@@ -52,12 +52,15 @@ function sign(@t: Transcript, name: str, email: str) -> signatures.Signature
     when = time.from_unix(whole_seconds: seconds, extra_nanoseconds: 0).must()
     return signatures.Signature(name: name, email: email, when: when, offset_minutes: OFFSET_MINUTES)
 
-# `text` without the project's folder, so no path of this machine shows.
+# `text` without the project's folder, so no path of this machine shows:
+# the folder and the separator after it, `/` or the system's own, which
+# `path.join_all` writes on Windows, `\` (the draft d-lane-ci-windows-4).
 #
 # - `t`: the transcript.
 # - `text`: an answer.
 function relative(t: Transcript lent, text: str) -> str
-    without = strings.replace_all(s: text, old: t.repo.root + "/", new: "")
+    slashed = strings.replace_all(s: text, old: t.repo.root + "/", new: "")
+    without = strings.replace_all(s: slashed, old: t.repo.root + path.sep(), new: "")
     return strings.replace_all(s: without, old: t.repo.root, new: ".")
 
 # Adds a line, or several joined by line feeds, to the transcript.
@@ -140,3 +143,9 @@ test "relative: the project's folder left out of an answer"
     t = begin("build/vcs-demo/project")
     assert relative(t, text: "Initialized empty repository in build/vcs-demo/project/.vcs/") == "Initialized empty repository in .vcs/"
     assert relative(t, text: "in build/vcs-demo/project") == "in ."
+
+    # The folder as the demo makes it, by the system's rules, and the
+    # repository's folder joined to it the same way, as `init` answers.
+    root = path.join_all(["build", "vcs-demo", "project"])
+    joined = begin(root)
+    assert relative(joined, text: f"Initialized empty repository in {joined.repo.dir}/") == "Initialized empty repository in .vcs/"

@@ -39,7 +39,8 @@ function scanner_of(file: str) -> str
     return ""
 
 # The files under `roots` a scanner reads, `/` between their parts, in the
-# order of their paths' bytes.
+# order of their paths' bytes: each cleaned by the system's rules first,
+# which write `\` on Windows, then slashed (the draft d-lane-ci-windows-4).
 #
 # - `roots`: the source folders, from the project's root.
 #
@@ -50,10 +51,10 @@ function source_files(roots: [str]) -> [str]?
     for root in roots
         for e in fs.walk(root)?
             if e.kind == .file
-                file = path.to_slash(path.join_all([root, e.name]))
+                file = path.to_slash(path.clean(path.join_all([root, e.name])))
 
                 if scanner_of(file) != ""
-                    files @ files.push(path.clean(file))
+                    files @ files.push(file)
 
     return ok(sort(files))
 
@@ -273,3 +274,13 @@ test "scanner_of: by extension, and a file passed over"
     assert scanner_of("templates/a.j2") == "template"
     assert scanner_of("README.md") == ""
     assert scanner_of("Makefile") == ""
+
+test "source_files: `/` between every part on every system, a file no scanner reads left out"
+    top = path.join_all(["build", "l10n-source-files"])
+    root = path.join_all([top, "src"])
+    fs.make_dir_all(path.join_all([root, "deep"])).must()
+    write_file(path: path.join_all([root, "deep", "cart.hero"]), text: "").must()
+    write_file(path: path.join_all([root, "notes.txt"]), text: "").must()
+    listed = source_files([root])
+    fs.remove_all(top).must()
+    assert listed.must() == ["build/l10n-source-files/src/deep/cart.hero"]
