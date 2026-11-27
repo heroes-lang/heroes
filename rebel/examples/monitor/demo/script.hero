@@ -14,6 +14,7 @@
 # heeding a stop, and is stopped by force at the end.
 
 use <rebel>/strings
+use <rebel>/toml
 
 # When the demo's clock starts.
 constant START: str
@@ -149,20 +150,20 @@ function config_text(exe: str, dir: str, port: str, otlp: str) -> str
     lines: [str] @= [
         "name = \"demo\""
         "interval = \"30s\""
-        f"control = \"{dir}/control.sock\""
+        "control = " + quoted(dir + "/control.sock")
         "host = false"
         "exact_figures = false"
-        f"notify = [\"{exe}\", \"workload\", \"notify\", \"--file\", \"{dir}/notifications.txt\"]"
+        "notify = [" + quoted(exe) + ", \"workload\", \"notify\", \"--file\", " + quoted(dir + "/notifications.txt") + "]"
         ""
         "[logs]"
-        f"dir = \"{dir}/logs\""
+        "dir = " + quoted(dir + "/logs")
         "max_bytes = \"2KiB\""
         "keep = 3"
         "daily = true"
         "compress = false"
         ""
         "[export]"
-        f"otlp = \"{otlp}\""
+        "otlp = " + quoted(otlp)
         "every = \"5m\""
         "gzip = true"
         ""
@@ -171,7 +172,7 @@ function config_text(exe: str, dir: str, port: str, otlp: str) -> str
         ""
         "[sensor]"
         "name = \"temperature\""
-        f"port = \"{sensor_port}\""
+        "port = " + quoted(sensor_port)
         "baud = 9600"
         "query = \"MEAS:TEMP?\""
         "unit = \"C\""
@@ -189,7 +190,7 @@ function config_text(exe: str, dir: str, port: str, otlp: str) -> str
         lines @ lines.push("")
         lines @ lines.push("[[service]]")
         lines @ lines.push(f"name = \"{name}\"")
-        lines @ lines.push(f"command = [\"{exe}\", \"workload\", \"service\", \"--name\", \"{name}\"]")
+        lines @ lines.push("command = [" + quoted(exe) + f", \"workload\", \"service\", \"--name\", \"{name}\"]")
         lines @ lines.push(f"depends_on = {needs}")
         lines @ lines.push("restart = \"on-failure\"")
         lines @ lines.push("backoff = \"1m\"")
@@ -206,7 +207,7 @@ function config_text(exe: str, dir: str, port: str, otlp: str) -> str
     for w in [["conf", "false"], ["spool", "true"]]
         lines @ lines.push("[[watch]]")
         lines @ lines.push(f"name = \"{w[0]}\"")
-        lines @ lines.push(f"path = \"{dir}/watched/{w[0]}\"")
+        lines @ lines.push("path = " + quoted(dir + "/watched/" + w[0]))
         lines @ lines.push(f"tree = {w[1]}")
         lines @ lines.push("")
 
@@ -230,6 +231,22 @@ function config_text(exe: str, dir: str, port: str, otlp: str) -> str
         lines @ lines.push("")
 
     return lines.join("\n")
+
+# `s` as a TOML string, written by `toml`'s own writer, so each `\` and `"`
+# it holds is escaped: on Windows the program's path and the demo's folder
+# hold `\`, which a string written by hand reads as an escape, `"\a"` none
+# (the draft d-lane-ci-windows-3).
+#
+# - `s`: the text.
+function quoted(s: str) -> str
+    line = toml.format(.table(members: {"v": .text(v: s)})).must()
+    return strings.trim_suffix(s: line.slice(from: 4, to: line.len()), suffix: "\n")
+
+test "quoted: a Windows path and a quote read back as written"
+    assert quoted("D:\\a\\monitor.exe") == "\"D:\\\\a\\\\monitor.exe\"" && quoted("say \"hi\"") == "\"say \\\"hi\\\"\""
+    text = config_text(exe: "D:\\a\\monitor.exe", dir: "build\\monitor-demo", port: "", otlp: "http://127.0.0.1:1")
+    read = toml.parse(text).must()
+    assert toml.text_at(toml.value_at(read, path: ["logs"]).must(), key: "dir").must() == "build\\monitor-demo/logs"
 
 test "steps: in the order of their moments, each within the clock's run"
     last: i64 @= 0

@@ -25,6 +25,7 @@ packages = [
     "sql/sqlite",
     "strings",
     "time",
+    "toml",
     "uuid",
     "xlsx",
 ]
