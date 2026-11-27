@@ -39,6 +39,7 @@ use emit/mangle
 use emit/probe_params
 use emit/shadowed
 use emit/stop_place
+use emit/thunk_text
 use emit/writer
 use ir/containers
 use ir/instances
@@ -159,7 +160,7 @@ function one(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: source.
     door = "hero_ccd_" + tag
     holder = "struct hero_ccx_" + tag
     writer.line(@w, text: holder + " { " + fields.join(" ") + " };")
-    writer.line(@w, text: "static " + result + " " + run + "(void *hero_p) {")
+    writer.line(@w, text: thunk_text.BARE_FRAME + "static " + result + " " + run + "(void *hero_p) {")
     writer.line(@w, text: "    " + holder + " *hero_v = (" + holder + " *)hero_p;")
     writer.line(@w, text: "    (void)hero_v;")
     writer.line(@w, text: "#if defined(HERO_CB_BACK_CALLED)")

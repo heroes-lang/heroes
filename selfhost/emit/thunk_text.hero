@@ -41,6 +41,15 @@ use source
 constant OWN_FRAME: str
     "__attribute__((__noinline__)) "
 
+# AND UNDER THE SANITIZER ITS FRAME HAS NO REDZONES (lane bpp): the thunk
+# holds no code of the program's, only the record it hands the runtime, and
+# with the sanitizer's redzones around that record its frame on C's stack was
+# about 192 bytes at `--sanitize -O2`, so the critic's alternation on a
+# 256 KiB coroutine stack was refused at 1,000 levels where the base runs
+# 3,000. The runner, the program's side, keeps the sanitizer whole.
+constant BARE_FRAME: str
+    "__attribute__((__no_sanitize__(\"address\"))) "
+
 # One thunk's text under `head`, each argument and the result handed on with
 # a variant's cast (`casts`, `back`; `emit/callback_variant.hero`), none for
 # the thunk itself.
@@ -129,7 +138,7 @@ function written(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: sou
                 text: "    hero_handle_alive(hero_v->hero_result" + suffix + ", \"the result of the callback `" + who + "`" + inside + "\");"
             )
     writer.line(@w, text: "}")
-    writer.line(@w, text: OWN_FRAME + head + " {")
+    writer.line(@w, text: OWN_FRAME + BARE_FRAME + head + " {")
     handed: str @= "0"
 
     if carried

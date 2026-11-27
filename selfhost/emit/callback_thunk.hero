@@ -330,7 +330,10 @@ test "a thunk's call is followed by the line that ends the count its first line 
 
     got = writer.finish(w)
     assert strings.holds(text: got, needle: ");\n    hero_callback_left();\n}")
-    assert strings.holds(text: got, needle: "__attribute__((__noinline__)) void h_0cb_t_on_signal(int32_t ")
+    assert strings.holds(
+        text: got,
+        needle: "__attribute__((__noinline__)) __attribute__((__no_sanitize__(\"address\"))) void h_0cb_t_on_signal(int32_t "
+    )
     assert strings.holds(
         text: got,
         needle: "    hero_cb_enter(&hero_v, hero_cbr_h_0cb_t_on_signal, (void *)\"t.on_signal\");\n"
