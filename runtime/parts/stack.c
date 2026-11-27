@@ -1142,11 +1142,18 @@ static bool hero_stack_coroutine_ran_out(uintptr_t addr, uintptr_t sp, uintptr_t
     return true;
 }
 
+/* A STACK OF THIS RUNTIME'S OWN that a callback C called ran on (panel 263's
+ * route (b''), `parts/cbstack.c`): its guard below it, its range for the
+ * walk. */
+static bool hero_cb_guard_hit(uintptr_t addr, uintptr_t sp, uintptr_t *lo, uintptr_t *hi);
+
 static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
     uintptr_t addr = (uintptr_t)si->si_addr;
     uintptr_t pc, fp, sp, lr;
     hero_stack_regs(ctx, &pc, &fp, &sp, &lr);
     if (hero_stack_ran_out(addr, sp, pc, hero_stack_lo)) hero_stack_tell_exhausted(pc, fp, lr, hero_stack_lo, hero_stack_hi);
+    uintptr_t cb_lo = 0, cb_hi = 0;
+    if (hero_cb_guard_hit(addr, sp, &cb_lo, &cb_hi)) hero_stack_tell_exhausted(pc, fp, lr, cb_lo, cb_hi);
     uintptr_t co_lo = 0, co_hi = 0, walk_lo = 0;
     if (hero_stack_coroutine_ran_out(addr, sp, pc, fp, &co_lo, &co_hi, &walk_lo)) {
         hero_stack_tell_exhausted(pc, fp, lr, walk_lo, co_hi);

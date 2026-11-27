@@ -710,6 +710,9 @@ static void hero_calls_tell_kept(const HeroCalls *c) {
     hero_calls_say(c, told);
 }
 
+/* `parts/cbstack.c`, included later. */
+static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
+
 /* Not inlined, so its own frame is a frame record the walk starts from. */
 __attribute__((noinline)) static void hero_calls_tell(void) {
     if (atomic_exchange(&hero_calls_told, 1) != 0) return;
@@ -721,7 +724,9 @@ __attribute__((noinline)) static void hero_calls_tell(void) {
     uintptr_t lo = hero_stack_lo, hi = hero_stack_hi;
 #endif
     uintptr_t fp = (uintptr_t)__builtin_frame_address(0);
-    if (hi == 0 || fp < lo || fp >= hi) return;
+    /* On a stack of this runtime's own a callback runs on (panel 263's route
+     * (b''), `parts/cbstack.c`), the walk is bounded by that stack. */
+    if ((hi == 0 || fp < lo || fp >= hi) && !hero_cb_bounds_of(fp, &lo, &hi)) return;
     hero_calls_walk(fp, lo, hi, &c);
 #else
     if (atomic_load(&hero_stack_handler_stop)) return;

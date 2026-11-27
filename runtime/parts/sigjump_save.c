@@ -73,6 +73,9 @@ hero_jmp_go(hero_jmp_jump_fn real, struct __jmp_buf_tag *env, int val) {
     __builtin_unreachable();
 }
 
+/* `parts/cbstack.c`, included later: what a jump abandons of route (b''). */
+static void hero_cb_jumped(uintptr_t target, uintptr_t here);
+
 /* A jump of the setjmp family to `env`: its target decoded at every jump,
  * inside a handler or not (one word of a buffer the C library reads next), so
  * a landing in frames already left is seen wherever it happens. Where the
@@ -87,6 +90,7 @@ static void hero_jmp_jump(const void *env) {
     bool standing = hero_sig_standing(own);
     if (!hero_jmp_recording()) {
         uintptr_t t = hero_jmp_sp_of((const struct __jmp_buf_tag *)env);
+        hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
         hero_signal_switch_left(own, t);
         if (standing) {
             hero_sig_landing(own, t);
@@ -97,6 +101,7 @@ static void hero_jmp_jump(const void *env) {
         uintptr_t t = 0;
         bool back = false;
         if (hero_jmp_recorded(own, env, standing, &t, &back)) {
+            hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
             hero_signal_switch_left(own, t);
             if (standing) {
                 hero_sig_landing(own, t);

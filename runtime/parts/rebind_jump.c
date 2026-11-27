@@ -161,6 +161,9 @@ static void hero_rebind_switch_begins(HeroSignalStack *own, const char *call, ui
  * the same way (defect 2745). A jump that leaves every handler the thread
  * stood in is asked whether it abandons this runtime's allocator
  * (`parts/sigguard.c`, panel 258's R1). */
+/* `parts/cbstack.c`, included later: what a jump abandons of route (b''). */
+static void hero_cb_jumped(uintptr_t target, uintptr_t here);
+
 __attribute__((noinline)) static void hero_rebind_jump(const void *env) {
     HeroSignalStack *own = hero_rebind_own();
     if (own == NULL || env == NULL) return;
@@ -168,6 +171,7 @@ __attribute__((noinline)) static void hero_rebind_jump(const void *env) {
     bool standing = hero_rebind_standing(own);
     if (hero_rebind_decoding(HERO_REBIND_JMP)) {
         uintptr_t t = hero_rebind_jmp_sp(env);
+        hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
         hero_signal_switch_left(own, t);
         if (standing) hero_rebind_landing(own, t);
         if (standing) hero_rebind_prune_to(own, t, true);
@@ -176,6 +180,7 @@ __attribute__((noinline)) static void hero_rebind_jump(const void *env) {
         uintptr_t t = 0;
         bool back = false;
         if (hero_rebind_target(own, env, &t, &back)) {
+            hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
             hero_signal_switch_left(own, t);
             if (standing) hero_rebind_landing(own, t);
             if (standing) hero_rebind_prune_to(own, t, true);
