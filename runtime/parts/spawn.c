@@ -432,6 +432,11 @@ static void hero_spawn_ended_unanswered(void *p) {
 }
 #endif
 
+/* The body the runtime's own door runs is entered on the stack the runtime
+ * made for its thread, never switched (panel 263's critic, `sum600.hero`;
+ * `parts/cbstack.c`, included later). */
+static void hero_cb_in_place_next(void);
+
 static void hero_spawn_enter(HeroSpawnSlot *slot) {
     /* The slot's own count of callbacks, which the thread before it in this
      * slot left as it ended, ordered before this one by the join that freed
@@ -497,6 +502,7 @@ static void hero_spawn_enter(HeroSpawnSlot *slot) {
 #if !defined(_WIN32)
     pthread_cleanup_push(hero_spawn_ended_unanswered, slot);
 #endif
+    hero_cb_in_place_next();
     slot->result = slot->body(slot->arg);
 #if !defined(_WIN32)
     pthread_cleanup_pop(0);

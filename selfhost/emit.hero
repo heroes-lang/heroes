@@ -20,6 +20,7 @@ use emit/bound_type
 use emit/bound_value
 use emit/builtins
 use emit/c_main
+use emit/callback_door
 use emit/callback_guard
 use emit/callback_thunk
 use emit/callback_variants
@@ -256,6 +257,10 @@ function emit_told(target: emit_decls.BuildTarget, p: containers.Program, c: sta
     guarded_decls = callbacks.decls
     callees = instances.hold(p)
 
+    # Panel 263's route (b''), lane bpp's prototype: every extern call of a
+    # program that hands C a function goes through its door.
+    names.doors @ callbacks.opened
+
     for at in shown
         if emit_decls.emitted(p.functions[at], target: target)
             signature.prototype(@w, p.functions[at], c, names, s, decls)
@@ -265,6 +270,7 @@ function emit_told(target: emit_decls.BuildTarget, p: containers.Program, c: sta
 
     callback_thunk.lookup_table(@w, p, c, names, s, decls, callbacks: callbacks)
     callback_variants.tables(@w, p, c, names, s, decls, callbacks: callbacks)
+    callback_door.definitions(@w, callees, shown, c, names, s, decls)
 
     # The padding tables of the group records these bodies lend (panel 215's
     # R1, `emit/padding_tables.hero`), before the first body that reads one.

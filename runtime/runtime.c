@@ -293,6 +293,12 @@
  * regions against that bound and keeps their records under the lock this
  * defines. */
 #include "parts/frame.c"
+/* Panel 263's route (b''), lane bpp's prototype: a callback's frames on a
+ * stack of this runtime's own, its C calls on C's. Needs `parts/frame.c`'s
+ * room, `parts/sigguard.c`'s stop and key, the known ranges of
+ * `parts/sigentries.c` and `parts/rebind_entries.c`, and `parts/stack.c`'s
+ * window. */
+#include "parts/cbstack.c"
 
 /* The buffer C fills, lent off the stack in a guarded region of its own
  * (panel 196's R4). After `array.c`, whose layout it copies in and out of;

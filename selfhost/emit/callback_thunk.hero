@@ -53,9 +53,8 @@ use emit/callback_guard
 use emit/callback_variant
 use emit/ctype
 use emit/large_value
-use emit/mangle
 use emit/signature
-use emit/unwound_frame
+use emit/thunk_text
 use emit/writer
 use ir/containers
 use ir/instances
@@ -72,35 +71,11 @@ use source
 function thunk_name(real: str) -> str
     return "h_" + ctype.SYNTHETIC + "cb_" + real.slice(from: 2, to: real.len())
 
-# The definition, beside the function's own: clear every handle a by-value
-# parameter reaches, call the function, check every handle the result reaches,
-# return. A `@` parameter is forwarded as the pointer it is and its cell is
-# left alone: C cannot call a function that takes one, and a Heroes call
-# through a value never arrives here.
-# A THUNK IS A FRAME OF ITS OWN, NEVER INLINED (panel 258's R1, provisional,
-# author ratification pending; defects 2752 and 2756). Its first line hands
-# the runtime its own frame, and the runtime gives back the large-value room
-# and the lend regions every frame at or below it took, since nothing of the
-# thread's stack there is alive (`runtime/parts/callback.c`, WHICH FRAMES A C
-# JUMP LEFT). Inlined, it named the frame of the function it was inlined
-# into: a header's `static inline` C that calls it is inlined into the
-# program's function at `-O2`, and the thunk with it, and then the runtime
-# gave back that function's own room while it still held it
-# (`run/fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record`
-# at `-O2`, `given back out of order (compiler bug)`, run); read as below the
-# frame only, a callback jumped over in that shape left its regions standing
-# (`lendjump` at `-O2`, 334.7 MB resident, run). C reaches a thunk through a
-# pointer, so no call C makes pays for the word; only a header's inline C,
-# which could have inlined it, keeps the call. Spelled as C reserves it, as
-# `emit/out_of_line.hero`'s word is.
-constant OWN_FRAME: str
-    "__attribute__((__noinline__)) "
-
 function definition(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl], f: containers.Function, guarded_decls: {i64: bool})
     if guarded_decls[f.decl].is_err() || !handed_to_c(c, names, s, decls, f)
         return
     real = signature.as_value(f, c, names, s, decls)
-    written(@w, c, names, s, decls, f, head: header(f, c, names, s, decls), casts: [], back: "")
+    thunk_text.written(@w, c, names, s, decls, f, head: header(f, c, names, s, decls), casts: [], back: "")
 
     # **THE THUNK IS CHECKED AGAINST ITS VALUE** where the two could differ
     # (panel 233's ffi-pragmatist, veto (a); panel 236): C calls the thunk by
@@ -115,63 +90,6 @@ function definition(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: 
             @w,
             text: "_Static_assert(__builtin_types_compatible_p(__typeof__(&" + thunk_name(real) + "), __typeof__(&" + real + ")), \"heroes-callback " + source.component_at(s, f.span.start) + "." + f.name + ": the thunk C is handed has its value's type\");"
         )
-
-# One thunk's text under `head`, each argument and the result handed on with
-# a variant's cast (`casts`, `back`; `emit/callback_variant.hero`), none for
-# the thunk itself.
-function written(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl], f: containers.Function, head: str, casts: [str], back: str)
-    real = signature.as_value(f, c, names, s, decls)
-    result = ctype.c_result(names, c: c, ty: f.result)
-    who = source.component_at(s, f.span.start) + "." + f.name
-    forwarded: [str] @= []
-
-    for slot_id in f.params
-        cast: str @= ""
-
-        if forwarded.len() < casts.len()
-            cast @ casts[forwarded.len()]
-        forwarded @ forwarded.push(cast + forwarded_name(f, slot_id: slot_id))
-
-    writer.blank(@w)
-    writer.at_generated(@w)
-    writer.line(@w, text: unwound_frame.thunk_words(names) + OWN_FRAME + head + " {")
-    writer.line(@w, text: "    " + in_signal(who) + unwound_frame.thunk_mark(names, thunk: thunk_name(real)))
-
-    for slot_id in f.params
-        declared = f.slots[slot_id]
-
-        if !is_mutable(declared)
-            for suffix in reaches.handle_suffixes(c, s, decls, ty: declared.ty)
-                writer.line(@w, text: "    hero_handle_lent(" + forwarded_name(f, slot_id: slot_id) + suffix + ");")
-
-    invocation = real + "(" + forwarded.join(", ") + ")"
-
-    # The call, and the line that ends the count the first line began
-    # (`hero_callback_left`, defect 2704): a thunk C jumped over never reaches
-    # it, which the end of the program reads as a frame that never finished.
-    if result == "void"
-        writer.line(@w, text: "    " + invocation + ";")
-        writer.line(@w, text: "    hero_callback_left();")
-    else
-        writer.line(@w, text: "    " + result + " hero_result = " + invocation + ";")
-        writer.line(@w, text: "    hero_callback_left();")
-
-        # The message names the field or element the dead handle sat in, as
-        # an argument's crossing does (design.md §4.17: a result reaching two
-        # handles said only *the result*, and the reader could not tell which
-        # of the two was given back; the landing's skeptic, probe `e8`).
-        for suffix in reaches.handle_suffixes(c, s, decls, ty: f.result)
-            inside: str @= ""
-
-            if suffix != ""
-                inside @ ", at `" + suffix + "`"
-            writer.line(
-                @w,
-                text: "    hero_handle_alive(hero_result" + suffix + ", \"the result of the callback `" + who + "`" + inside + "\");"
-            )
-
-        writer.line(@w, text: "    return " + back + "hero_result;")
-    writer.line(@w, text: "}")
 
 # Whether C can be handed `f`, defect 2337's rule widened by panel 261: its
 # value takes C's convention (`large_value.crosses`), no parameter is marked,
@@ -188,7 +106,7 @@ function handed_to_c(c: state.Checked, names: ctype.Names, s: source.Source, dec
         return false
 
     for slot_id in f.params
-        if is_mutable(f.slots[slot_id]) || stays_home(c, s, decls, ty: f.slots[slot_id].ty)
+        if thunk_text.is_mutable(f.slots[slot_id]) || stays_home(c, s, decls, ty: f.slots[slot_id].ty)
             return false
 
     return true
@@ -196,17 +114,6 @@ function handed_to_c(c: state.Checked, names: ctype.Names, s: source.Source, dec
 # A type no callback's may be that reaches a handle.
 function stays_home(c: state.Checked, s: source.Source, decls: [ast.Decl], ty: i64) -> bool
     return !ffi_crossing.crosses_the_boundary(c.types, decls, ty) && reaches.handle_suffixes(c, s, decls, ty: ty).len() > 0
-
-# THE THUNK'S FIRST LINE ASKS WHETHER A SIGNAL CALLED IT (panel 247's R1,
-# defect 2494): no Heroes code runs inside a signal handler (panel 246's R4),
-# and a function C is handed is reached from C only through its thunk, so the
-# question asked here is asked of every way in and costs a Heroes call nothing.
-# The runtime compares the thunk's own return address with a delivery's, asks
-# the kernel whether an alternate signal stack is running, and walks a few
-# frame records above (`runtime/parts/sigguard.c`); it refuses by `who`, the
-# Heroes name, or returns. Both builtins are the thunk's own and need nothing.
-function in_signal(who: str) -> str
-    return "hero_callback_entered(\"" + who + "\", __builtin_return_address(0), __builtin_frame_address(0));"
 
 # The thunk's signature: C's convention for the function's result and
 # parameters, each by value but an `@` one, spelled by `signature.one_param`
@@ -230,22 +137,6 @@ function header(f: containers.Function, c: state.Checked, names: ctype.Names, s:
     if params.len() > 0
         list @ params.join(", ")
     return result + " " + thunk_name(real) + "(" + list + ")"
-
-function is_mutable(slot: containers.Slot) -> bool
-    return match slot.kind
-        .param_slot ps  => ps.mutable
-        .local_slot     => false
-        .synthetic_slot => false
-        .return_slot    => false
-
-# What the thunk hands on: the parameter's own C name, which for a `@`
-# parameter is the pointer the signature declares.
-function forwarded_name(f: containers.Function, slot_id: i64) -> str
-    declared = f.slots[slot_id]
-
-    if is_mutable(declared)
-        return mangle.out_param(index: slot_id, name: declared.name)
-    return mangle.slot(index: slot_id, name: declared.name)
 
 # The table, once per TU that can hand C a function: a prototype for every
 # guarded function and its thunk, then the lookup. Emitted whenever an
@@ -411,7 +302,7 @@ test "a thunk's first line asks whether a signal called it, and the table learns
     )
     assert strings.holds(
         text: got,
-        needle: ") {\n    hero_callback_entered(\"t.on_signal\", __builtin_return_address(0), __builtin_frame_address(0));\n"
+        needle: "(struct hero_cbx_h_0cb_t_on_signal *)hero_p;\n    hero_callback_entered(\"t.on_signal\", hero_ret, hero_frame);\n"
     )
 
 # Defect 2704: the count the thunk's first line begins is ended on the line
@@ -439,7 +330,18 @@ test "a thunk's call is followed by the line that ends the count its first line 
 
     got = writer.finish(w)
     assert strings.holds(text: got, needle: ");\n    hero_callback_left();\n}")
-    assert strings.holds(text: got, needle: "__attribute__((__noinline__)) void h_0cb_t_on_signal(int32_t ")
+    assert strings.holds(
+        text: got,
+        needle: "__attribute__((__noinline__)) __attribute__((__no_sanitize__(\"address\"))) void h_0cb_t_on_signal(int32_t "
+    )
+    assert strings.holds(
+        text: got,
+        needle: "    hero_cb_enter(&hero_v, hero_cbr_h_0cb_t_on_signal, (void *)\"t.on_signal\");\n"
+    )
+
+test "a thunk's head names its record and runner"
+    assert thunk_text.head_name("int64_t h_0cb_alt_step(int64_t h0_n)") == "h_0cb_alt_step"
+    assert thunk_text.head_name("void h_0cb_t_bye(void)") == "h_0cb_t_bye"
 
 # Defect 2533: the last words of every refusal `in_signal`'s line can give
 # are spec § 13's own sentence (panel 247's R5), and the runtime holds a copy

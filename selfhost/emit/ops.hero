@@ -15,6 +15,7 @@ use checker
 use emit/builtins
 use emit/bytes_text
 use emit/call_spelling
+use emit/callback_door
 use emit/callback_thunk
 use emit/convert
 use emit/ctype
@@ -264,14 +265,10 @@ function call(@w: writer.Writer, p: instances.Held, f: containers.Function, site
 
             declared = instances.last_of(p, decl: e.decl)
 
+            # The result's cast, the door's own (`callback_door.result_cast`):
+            # `void *` and `const char *` where C's type may carry a qualifier.
             if !declared.is_err() && assign.len() > 0
-                match table.get(c.types, p.program.functions[declared.must()].result)
-                    .ptr                                                       => cast @ "(void *)"
-                    .cstr                                                      => cast @ "(const char *)"
-                    .int_ty | .float_ty | .bool | .str | .unit                 => cast @ cast
-                    .thread_ty | .mailbox_ty                                   => cast @ cast
-                    .array | .fixed | .map | .fallible | .function_ty | .named => cast @ cast
-                    .case_ty | .failure | .generic | .error                    => cast @ cast
+                cast @ callback_door.result_cast(c, p.program.functions[declared.must()])
 
             # A `when` clause reads the result (panel 177's item 6). Where the
             # program discarded it, the value is kept in a block-local the
@@ -285,7 +282,11 @@ function call(@w: writer.Writer, p: instances.Held, f: containers.Function, site
             # in parentheses where a round learned to pass its header's macro
             # (defect 2511, `emit/call_spelling.hero`).
             written = shadowed.written(extern_name, s: s, decls: decls)
-            invocation = call_spelling.callee(names.called, name: extern_name, written: written) + "(" + crossed.join(", ") + ")"
+            plain = call_spelling.callee(names.called, name: extern_name, written: written) + "(" + crossed.join(", ") + ")"
+
+            # Through the binding's door, where the program hands C a function
+            # (panel 263's route (b''), lane bpp, `emit/callback_door.hero`).
+            invocation = callback_door.through(p, c, names, s, decls, decl: e.decl, held: buffered, plain: plain)
             result_name: str? @= target
 
             if keeps && assign.len() == 0
