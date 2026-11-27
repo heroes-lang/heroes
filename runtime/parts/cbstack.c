@@ -87,6 +87,7 @@ _Thread_local void *hero_cb_current = NULL;
 #define HERO_CB_ASAN 1
 void __sanitizer_start_switch_fiber(void **fake_stack_save, const void *bottom, size_t size);
 void __sanitizer_finish_switch_fiber(void *fake_stack_save, const void **bottom_old, size_t *size_old);
+void __asan_unpoison_memory_region(void const volatile *addr, size_t size);
 #endif
 #endif
 
@@ -539,6 +540,23 @@ static void hero_cb_unlink(HeroCbDoor *d) {
     d->older = NULL;
 }
 
+/* FRAMES A JUMP LEFT ON A RUNTIME STACK, UNPOISONED (the sanitizer alone):
+ * the frames under a door a jump passed over never returned, so their
+ * redzones stand poisoned in the shadow, and the next callback's frames
+ * there were reported against them; the report's own walk then failed its
+ * frame's check (`asan_thread.cpp:369`, `fixedbugs-2704`'s and
+ * `fixedbugs-2756`'s cases at `--sanitize -O0`, lane bpp's first run of the
+ * signal guard's cases). As the runtime's own jump hooks clear the shadow of
+ * the frames a jump leaves (steps 199e to 199o). */
+static void hero_cb_unpoison(uintptr_t lo, uintptr_t hi) {
+#if defined(HERO_CB_ASAN)
+    if (hi > lo) __asan_unpoison_memory_region((const void *)lo, (size_t)(hi - lo));
+#else
+    (void)lo;
+    (void)hi;
+#endif
+}
+
 /* A callback nested under `d` still stands when `d`'s C call returned: C
  * jumped over its frames by a jump the hook could not place, since a nested
  * callback's C frames lie below `d`'s record on the same stack and a C call
@@ -548,6 +566,7 @@ static void hero_cb_abandon_under(HeroCbDoor *d) {
     HeroCbEntry *gone = d->occupant;
     d->occupant = NULL;
     if (gone == NULL) return;
+    hero_cb_unpoison(d->owner->stack->lo, *d->rec_at);
     HeroCbThread *t = d->thread;
     HeroCbDoor *at = t->newest;
     while (at != NULL && at != d) {
@@ -748,9 +767,11 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
         HeroCbEntry *e = d->owner;
         d->occupant = NULL;
         hero_cb_unlink(d);
+        hero_cb_unpoison(e->stack->lo, *d->rec_at);
         if ((uintptr_t)e->frame >= target) return;
         HeroCbDoor *up = e->under;
         if (up == NULL) {
+            hero_cb_unpoison(e->stack->lo, e->stack->hi);
             hero_cb_give(t, e->stack);
             return;
         }
