@@ -21,6 +21,7 @@ use emit/callback_thunk
 use emit/callback_variant
 use emit/ctype
 use emit/signature
+use emit/thunk_text
 use emit/writer
 use ir/containers
 use source
@@ -36,7 +37,7 @@ function own_base(names: ctype.Names, c: state.Checked, f: containers.Function) 
     for slot_id in f.params
         declared = f.slots[slot_id]
 
-        if callback_thunk.is_mutable(declared) || names.large[declared.ty].default(false)
+        if thunk_text.is_mutable(declared) || names.large[declared.ty].default(false)
             return fail(code: "none", msg: "a parameter that is a place")
         one = ctype.c_type(names, c: c, ty: declared.ty)?
         out @ out.push(one)
@@ -78,7 +79,7 @@ function definitions(@w: writer.Writer, c: state.Checked, names: ctype.Names, s:
 
     for v in distinct(names)
         if serves(names, c, f, v: v)
-            callback_thunk.written(
+            thunk_text.written(
                 @w,
                 c,
                 names,
@@ -95,7 +96,7 @@ function head(f: containers.Function, v: callback_variant.Variant, real: str) ->
     named: [str] @= []
 
     for slot_id in f.params
-        named @ named.push(callback_thunk.forwarded_name(f, slot_id: slot_id))
+        named @ named.push(thunk_text.forwarded_name(f, slot_id: slot_id))
 
     return callback_variant.header_of(v, thunk: callback_thunk.thunk_name(real), names: named)
 

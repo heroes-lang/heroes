@@ -1,0 +1,231 @@
+# The DOOR per bound C function: panel 263's route (b''), lane bpp's
+# prototype for a judgment, not a landing (design.md §1.12, §4.19; the
+# runtime's half is `runtime/parts/cbstack.c`).
+#
+# WHAT IT IS FOR. Under (b'') a callback's Heroes frames run on a stack the
+# runtime owns, and every call they make into a bound C function runs on the
+# stack C entered the callback on, so C that measures or copies its own
+# stack from the stack pointer sees its own (panel 263's ffi-pragmatist's
+# `csh.hero`). So in a program that hands C a function, each extern call goes
+# through a door of its own: where `hero_cb_current` says the caller runs on
+# no runtime stack, the door calls C directly; else it opens the runtime's
+# door, which says where on C's stack to go, and makes the call there
+# through `hero_cb_door_switch`, under the result's own C type, so whatever
+# the convention hands back (a register pair, a float register, the memory
+# x8 names) comes back untouched.
+#
+# WHAT IT IS BUILT FROM. The probe's parameters (`emit/probe_params.hero`)
+# and the probe's arguments (`emit/extern_probe.hero`), since the probe is
+# what checks a binding against its header and the call site passes what the
+# probe declares (`probe_params.parameter_list`'s own words); the door's body
+# is the probe's call with its result kept. A binding the probe cannot spell
+# gets no door, and its call stays direct.
+#
+# A PROGRAM THAT HANDS C NO FUNCTION gets no door and no byte of its C
+# moves: `names.doors` is set only where `callback_guard.callbacks_of` opened.
+
+use ast
+use check/freer_marks
+use check/state
+use check/table
+use emit/call_spelling
+use emit/callback_thunk
+use emit/ctype
+use emit/extern_probe
+use emit/externs as emit_externs
+use emit/guarded_args
+use emit/lend_type
+use emit/mangle
+use emit/probe_params
+use emit/shadowed
+use emit/stop_place
+use emit/writer
+use ir/containers
+use ir/instances
+use source
+
+# The door's C name, beside the probe's: `hero_ccd_` and the extern's
+# mangled name, one per binding of a unit.
+function door_name(s: source.Source, decls: [ast.Decl], f: containers.Function) -> str
+    return "hero_ccd_" + suffix(s, decls, f)
+
+function suffix(s: source.Source, decls: [ast.Decl], f: containers.Function) -> str
+    module = source.component_at(s, decls[f.decl].span.start)
+    return mangle.function_name(module: module, name: source.span_text(s, decls[f.decl].name))
+
+# The door's parameters, the probe's, where the probe can spell them.
+function parameters(names: ctype.Names, c: state.Checked, s: source.Source, decls: [ast.Decl], f: containers.Function) -> [str]?
+    if emit_externs.extern_spans(decls, f).header.is_err()
+        return fail(code: "none", msg: "no header")
+    name = source.span_text(s, decls[f.decl].name)
+    frees = !freer_marks.marked_as_freer(c.freers, name: name).is_err()
+    return probe_params.parameter_list(names, c, decls, f, frees: frees)
+
+# Whether a call of `f` goes through its door.
+function routed(names: ctype.Names, c: state.Checked, s: source.Source, decls: [ast.Decl], f: containers.Function) -> bool
+    return names.doors && !parameters(names, c, s, decls, f).is_err()
+
+# The cast the call site writes before a result it assigns (`emit/ops.hero`),
+# which the door writes before the result it returns.
+function result_cast(c: state.Checked, f: containers.Function) -> str
+    return match table.get(c.types, f.result)
+        .ptr                                                       => "(void *)"
+        .cstr                                                      => "(const char *)"
+        .int_ty | .float_ty | .bool | .str | .unit                 => ""
+        .thread_ty | .mailbox_ty                                   => ""
+        .array | .fixed | .map | .fallible | .function_ty | .named => ""
+        .case_ty | .failure | .generic | .error                    => ""
+
+# Every door the unit's bodies call (`at`, the functions this unit
+# defines), after the probes and the callback table and before any body: a
+# unit calls a binding whatever module declared it, so the doors are asked of
+# the calls, not of the unit's own declarations (the library's unit called
+# `hero_exit` and held no door for it, lane bpp's first build of the
+# compiler's own tests).
+function definitions(@w: writer.Writer, held: instances.Held, at: [i64], c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl])
+    if !names.doors
+        return
+    writer.at_generated(@w)
+
+    for decl in called(held.program, at: at)
+        declared = instances.last_of(held, decl: decl)
+
+        if declared.is_err()
+            continue
+        f = held.program.functions[declared.must()]
+        params = parameters(names, c, s, decls, f)
+
+        if params.is_err()
+            continue
+        one(@w, c, names, s, decls, f, params: params.must())
+
+    writer.blank(@w)
+
+# The bindings the functions at `at` call, by declaration, in the order the
+# calls stand, each once.
+function called(p: containers.Program, at: [i64]) -> [i64]
+    seen: {i64: bool} @= {}
+    out: [i64] @= []
+
+    for i in at
+        for blk in p.functions[i].blocks
+            for one_inst in blk.insts
+                match one_inst.op
+                    .call cl =>
+                        match cl.callee
+                            .extern_fn e =>
+                                if seen[e.decl].is_err()
+                                    seen[e.decl] @ true
+                                    out @ out.push(e.decl)
+                            .heroes_fn | .builtin_fn | .indirect => continue
+                    .func_ref | .lit | .load | .store | .push_owned | .unary | .binary | .cast  => continue
+                    .field | .index | .map_get | .len_of | .tag_of | .payload | .construct      => continue
+                    .copy_out | .abort_op | .incref | .decref | .decref_slot | .hole | .missing => continue
+
+    return out
+
+function one(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl], f: containers.Function, params: [str])
+    name = source.span_text(s, decls[f.decl].name)
+    callee = call_spelling.callee(names.called, name: name, written: shadowed.written(name, s: s, decls: decls))
+    tag = suffix(s, decls, f)
+    result = ctype.c_result(names, c: c, ty: f.result)
+    cast = result_cast(c, f)
+    direct = extern_probe.probe_arguments(f, c, names, callee: name)
+    beyond = arguments_of(f, c, names, callee: name, prefix: "hero_v->")
+    plain: [str] @= []
+    index: i64 @= 0
+
+    while index < f.params.len()
+        plain @ plain.push(mangle.argument(index))
+        index @ index + 1
+
+    fields: [str] @= ["void *hero_b;"]
+
+    for param in params
+        fields @ fields.push(param + ";")
+
+    list: str @= "void"
+
+    if params.len() > 0
+        list @ params.join(", ")
+    initial: [str] @= ["0"]
+
+    for one_name in plain
+        initial @ initial.push(one_name)
+
+    called_through = callee + "(" + beyond.join(", ") + ")"
+    called_direct = callee + "(" + direct.join(", ") + ")"
+    run = "hero_ccr_" + tag
+    door = "hero_ccd_" + tag
+    holder = "struct hero_ccx_" + tag
+    writer.line(@w, text: holder + " { " + fields.join(" ") + " };")
+    writer.line(@w, text: "static " + result + " " + run + "(void *hero_p) {")
+    writer.line(@w, text: "    " + holder + " *hero_v = (" + holder + " *)hero_p;")
+    writer.line(@w, text: "    (void)hero_v;")
+    writer.line(@w, text: "#if defined(HERO_CB_BACK_CALLED)")
+    writer.line(@w, text: "    void *hero_f = hero_cb_door_landed();")
+
+    if result == "void"
+        writer.line(@w, text: "    (void)" + called_through + ";")
+        writer.line(@w, text: "    hero_cb_door_leaving(hero_f);")
+        writer.line(@w, text: "#else")
+        writer.line(@w, text: "    (void)" + called_through + ";")
+    else
+        writer.line(@w, text: "    " + result + " hero_r = " + cast + called_through + ";")
+        writer.line(@w, text: "    hero_cb_door_leaving(hero_f);")
+        writer.line(@w, text: "    return hero_r;")
+        writer.line(@w, text: "#else")
+        writer.line(@w, text: "    return " + cast + called_through + ";")
+    writer.line(@w, text: "#endif")
+    writer.line(@w, text: "}")
+    writer.line(@w, text: "__attribute__((__unused__)) static " + result + " " + door + "(" + list + ") {")
+
+    if result == "void"
+        writer.line(
+            @w,
+            text: "    if (hero_cb_current == 0) { (void)" + called_direct + "; return; }"
+        )
+    else
+        writer.line(@w, text: "    if (hero_cb_current == 0) return " + cast + called_direct + ";")
+    writer.line(@w, text: "    HeroCbDoorSpace hero_h;")
+    writer.line(@w, text: "    " + holder + " hero_v = {" + initial.join(", ") + "};")
+    writer.line(@w, text: "    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);")
+    switched = "((" + result + " (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)" + run + ", hero_c)"
+
+    if result == "void"
+        writer.line(@w, text: "    " + switched + ";")
+        writer.line(@w, text: "    hero_cb_door_close(&hero_h);")
+    else
+        writer.line(@w, text: "    " + result + " hero_r = " + switched + ";")
+        writer.line(@w, text: "    hero_cb_door_close(&hero_h);")
+        writer.line(@w, text: "    return hero_r;")
+    writer.line(@w, text: "}")
+
+# The probe's arguments (`extern_probe.probe_arguments`) with each name read
+# through `prefix`, the door's record on the other side of the switch.
+function arguments_of(f: containers.Function, c: state.Checked, names: ctype.Names, callee: str, prefix: str) -> [str]
+    out: [str] @= []
+    index: i64 @= 0
+
+    for slot_id in f.params
+        name = prefix + mangle.argument(index)
+
+        if extern_probe.is_cast_out(c, f.slots[slot_id])
+            out @ out.push("(void *)" + name)
+        else
+            out @ out.push(name)
+        index @ index + 1
+
+    return lend_type.cast_lends(names.lend_units, name: callee, arguments: out)
+
+# The call `emit/ops.hero` writes for the binding `decl`: through its door,
+# its arguments the guarded ones before the lend casts (the door's own, the
+# probe's), where `routed` says so; else `plain`, as written before.
+function through(p: instances.Held, c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl], decl: i64, held: [str], plain: str) -> str
+    declared = instances.last_of(p, decl: decl)
+
+    if declared.is_err() || !routed(names, c, s, decls, p.program.functions[declared.must()])
+        return plain
+    guarded = guarded_args.guard_arguments(p, c, decls, decl: decl, arguments: held, where: "&" + stop_place.HERE)
+    unlent = callback_thunk.crossings(p, c, names, decl: decl, arguments: guarded)
+    return door_name(s, decls, p.program.functions[declared.must()]) + "(" + unlent.join(", ") + ")"

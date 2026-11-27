@@ -135,14 +135,14 @@ void hero_callback_left(void);
  * runtime's own; a door per extern, where `hero_cb_current` says its caller
  * stands on one, opens (`hero_cb_door_open`), makes the C call through
  * `hero_cb_door_switch` on the stack C entered the callback on, and closes. */
-typedef void (*HeroCbRun)(void *x, void *ret, void *frame);
-void hero_cb_enter(void *x, HeroCbRun run, void *who);
+typedef void (*HeroCbRun)(void *, void *, void *);
+void hero_cb_enter(void *, HeroCbRun, void *);
 typedef struct HeroCbDoorSpace {
-    void *words[10];
+    void *hero_words[10];
 } HeroCbDoorSpace;
-void *hero_cb_door_open(HeroCbDoorSpace *space, void *x);
-void hero_cb_door_close(HeroCbDoorSpace *space);
-void hero_cb_door_switch(void *x, void *run, void *top);
+void *hero_cb_door_open(HeroCbDoorSpace *, void *);
+void hero_cb_door_close(HeroCbDoorSpace *);
+void hero_cb_door_switch(void *, void *, void *);
 int64_t hero_cb_stacks_count(void);
 extern _Thread_local void *hero_cb_current;
 #if defined(__has_feature)
@@ -153,9 +153,11 @@ extern _Thread_local void *hero_cb_current;
 #if defined(HERO_CB_BACK_CALLED)
 void hero_cb_back(void);
 void *hero_cb_door_landed(void);
-void hero_cb_door_leaving(void *e);
-#else
-#define hero_cb_back() ((void)0)
+void hero_cb_door_leaving(void *);
+#define HERO_CB_BACK() hero_cb_back()
+#endif
+#if !defined(HERO_CB_BACK_CALLED)
+#define HERO_CB_BACK() ((void)0)
 #endif
 void hero_signal_learn(void);
 

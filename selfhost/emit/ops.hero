@@ -15,6 +15,7 @@ use checker
 use emit/builtins
 use emit/bytes_text
 use emit/call_spelling
+use emit/callback_door
 use emit/callback_thunk
 use emit/convert
 use emit/ctype
@@ -284,7 +285,11 @@ function call(@w: writer.Writer, p: instances.Held, f: containers.Function, site
             # in parentheses where a round learned to pass its header's macro
             # (defect 2511, `emit/call_spelling.hero`).
             written = shadowed.written(extern_name, s: s, decls: decls)
-            invocation = call_spelling.callee(names.called, name: extern_name, written: written) + "(" + crossed.join(", ") + ")"
+            plain = call_spelling.callee(names.called, name: extern_name, written: written) + "(" + crossed.join(", ") + ")"
+
+            # Through the binding's door, where the program hands C a function
+            # (panel 263's route (b''), lane bpp, `emit/callback_door.hero`).
+            invocation = callback_door.through(p, c, names, s, decls, decl: e.decl, held: buffered, plain: plain)
             result_name: str? @= target
 
             if keeps && assign.len() == 0

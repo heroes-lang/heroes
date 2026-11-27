@@ -27,6 +27,7 @@
 #pragma pop_macro("_Generic")
 #pragma pop_macro("_Noreturn")
 #pragma pop_macro("_Static_assert")
+#pragma pop_macro("_Thread_local")
 #pragma pop_macro("_USE_MATH_DEFINES")
 #pragma pop_macro("_WIN32")
 #pragma pop_macro("__DBL_MANT_DIG__")
