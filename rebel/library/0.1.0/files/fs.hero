@@ -131,7 +131,8 @@ record Info
     # the system says of a folder.
     size: i64
     # The permission bits, 0 to 0o7777. Windows keeps only whether the file
-    # is read-only: 0o444 where it is, 0o666 where not.
+    # is read-only: 0o444 where it is, 0o666 where not, and a folder, which
+    # Windows always lets be searched, 0o555 or 0o777.
     permission: i64
     # The last time the content was written.
     written: time.Instant
@@ -471,7 +472,8 @@ function link_info(path: str) -> Info?
 # - `path`: the path.
 #
 # Fails `file_not_found` where nothing is there. Windows keeps only whether
-# a file is read-only: 0o444 where it is, 0o666 where not.
+# a file is read-only: 0o444 where it is, 0o666 where not, and a folder, which
+# Windows always lets be searched, 0o555 or 0o777.
 #
 # It answers what `info(path).permission` holds, by the same one call to the
 # system: what it buys is the pair it makes with `set_permission`, for a
@@ -1659,6 +1661,19 @@ test "hard_link and symlink: a second name and a link to it, a name there alread
             assert read_file(dir + "/l").must() == "hello"
         .err e => assert fixture.windows() && e.code == PERMISSION
 
+    assert fixture.cleared(dir)
+
+# A folder may be walked on every system: on Windows, which keeps no search
+# bit, it reads 0o777, or 0o555 marked read-only, so a folder made with those
+# bits reads them back everywhere (the draft d-lane-ci-windows-5).
+test "permission_of: a folder reads its search bits on every system, 0o777 and 0o555"
+    dir = fixture.folder("face-folder-bits")
+    assert !make_dir_all(dir + "/d").is_err()
+    assert !set_permission(dir + "/d", permission: 0o777).is_err()
+    assert permission_of(dir + "/d").must() == 0o777 && info(dir + "/d").must().permission == 0o777
+    assert !set_permission(dir + "/d", permission: 0o555).is_err()
+    assert permission_of(dir + "/d").must() == 0o555
+    assert !set_permission(dir + "/d", permission: 0o777).is_err()
     assert fixture.cleared(dir)
 
 test "permission_of, set_permission and set_link_permission: bits read back, Windows' read-only, a link's own or unsupported, out of range"

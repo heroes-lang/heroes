@@ -1451,7 +1451,9 @@ int64_t hero_file_unstage(const char *staged) {
  * reason keeps the arm here). */
 
 /* The permission bits of the file at `path`, following a link; -1 where there
- * is none. Windows keeps one of them, read-only: 0444 or 0666 there. */
+ * is none. Windows keeps one of them, read-only: 0444 or 0666 there, and a
+ * folder, always searched there, 0555 or 0777, as Rebel's `fs` reads one
+ * (runtime/platform/hero_disk.c, `hero_disk_bits_of`). */
 int64_t hero_fs_mode(const char *path) {
     hero_fs_why_code = 0;
 #if defined(_WIN32)
@@ -1460,7 +1462,8 @@ int64_t hero_fs_mode(const char *path) {
         hero_fs_why_code = (int64_t)GetLastError();
         return -1;
     }
-    return (attrs & FILE_ATTRIBUTE_READONLY) != 0 ? 0444 : 0666;
+    int64_t bits = (attrs & FILE_ATTRIBUTE_READONLY) != 0 ? 0444 : 0666;
+    return (attrs & FILE_ATTRIBUTE_DIRECTORY) != 0 ? bits | 0111 : bits;
 #else
     struct stat info;
     if (stat(path, &info) != 0) {
