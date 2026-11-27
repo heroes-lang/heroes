@@ -162,9 +162,17 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
 /* The guard below every runtime stack: at least 64 KiB of no access, so a
  * frame of C's library compiled without probes still lands in it. */
 #define HERO_CB_GUARD ((size_t)64 << 10)
-/* The least a runtime stack holds; more where the thread's own is larger, so
- * a callback has at least the room it had on the thread that called C. */
-#define HERO_CB_SIZE_LEAST ((size_t)8 << 20)
+/* HOW LARGE A RUNTIME STACK IS: at least the room the callback had on the
+ * stack C entered it on, so no callback has less than it had before this
+ * route: the thread's own stack's size where C called from it; a known
+ * range's, `makecontext`'s, where C called from one, but never less than
+ * `HERO_CB_SIZE_FLOOR`; and `HERO_CB_SIZE_UNSEEN` where no range is known.
+ * Sized at 8 MiB everywhere, each held stack counted 8 MiB and its guard
+ * against the room's gibibyte, so the 127th callback left suspended in a
+ * coroutine nobody resumes was refused where the base ran 1,000 (lane bpp's
+ * `held.hero`, 64 KiB coroutines). */
+#define HERO_CB_SIZE_FLOOR ((size_t)64 << 10)
+#define HERO_CB_SIZE_UNSEEN ((size_t)8 << 20)
 /* How many open doors the nesting question compares a frame with, newest
  * first. */
 #define HERO_CB_DOORS_ASKED 16
@@ -183,7 +191,7 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
 /* How many free stacks a thread keeps; one more is unmapped. */
 #define HERO_CB_SPARES 4
 /* The registry the stack guard reads, lock-free. */
-#define HERO_CB_REGISTRY 1024
+#define HERO_CB_REGISTRY 8192
 
 typedef struct HeroCbStack {
     char *map;
@@ -305,18 +313,21 @@ static void hero_cb_unregister(HeroCbStack *s) {
     atomic_store(&hero_cb_registry_lo[s->registry_at], 0);
 }
 
-/* The size this thread's runtime stacks take: its own stack's, at least 8 MiB. */
-static size_t hero_cb_size_wanted(void) {
-    size_t own = hero_signal_stack.hi > hero_signal_stack.lo ? hero_signal_stack.hi - hero_signal_stack.lo : 0;
-    size_t want = own > HERO_CB_SIZE_LEAST ? own : HERO_CB_SIZE_LEAST;
+/* The size a callback entered on C's range `[lo, hi)` takes (`known` false
+ * where no range is known), rounded up to a page. */
+static size_t hero_cb_size_wanted(bool known, uintptr_t lo, uintptr_t hi) {
+    size_t want = HERO_CB_SIZE_UNSEEN;
+    if (known) {
+        want = hi - lo;
+        if (want < HERO_CB_SIZE_FLOOR) want = HERO_CB_SIZE_FLOOR;
+    }
     size_t page = (size_t)sysconf(_SC_PAGESIZE);
     return (want + page - 1) & ~(page - 1);
 }
 
-__attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t) {
+__attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_t size) {
     size_t page = (size_t)sysconf(_SC_PAGESIZE);
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
-    size_t size = hero_cb_size_wanted();
     size_t whole = guard + size + page; /* the page above holds the stack's own record */
     if (!hero_cb_room_try(whole)) hero_cb_room_full();
     char *map = mmap(NULL, whole, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
@@ -342,14 +353,16 @@ __attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t) {
     return s;
 }
 
-static HeroCbStack *hero_cb_take(HeroCbThread *t) {
-    HeroCbStack *s = t->spares;
-    if (s != NULL) {
-        t->spares = s->next_spare;
+/* A spare of at least `size` usable bytes, else a new one of `size`. */
+static HeroCbStack *hero_cb_take(HeroCbThread *t, size_t size) {
+    for (HeroCbStack **at = &t->spares; *at != NULL; at = &(*at)->next_spare) {
+        HeroCbStack *s = *at;
+        if (s->hi - s->lo < size) continue;
+        *at = s->next_spare;
         t->spare_count -= 1;
         return s;
     }
-    return hero_cb_map(t);
+    return hero_cb_map(t, size);
 }
 
 /* A stack given back is kept for the next entry, up to `HERO_CB_SPARES`;
@@ -511,7 +524,7 @@ __attribute__((noinline)) static _Noreturn void hero_cb_reserve_refused(const ch
     if (sigaltstack(NULL, &alt) == 0 && (alt.ss_flags & (SS_DISABLE | SS_ONSTACK)) == 0 && alt.ss_size >= ((size_t)16 << 10)) {
         top = (uintptr_t)alt.ss_sp + alt.ss_size;
     } else {
-        top = hero_cb_take(&hero_cb_thread)->hi;
+        top = hero_cb_take(&hero_cb_thread, HERO_CB_SIZE_FLOOR)->hi;
     }
     hero_cb_switch(&r, (HeroCbRun)hero_cb_reserve_told, (void *)top);
     __builtin_trap();
@@ -623,13 +636,19 @@ void hero_cb_enter(void *x, HeroCbRun run, void *who) {
     }
     HeroCbDoor *under = known && t->newest != NULL ? hero_cb_reached_in(t, (uintptr_t)frame, lo, hi) : NULL;
     if (under != NULL && under->occupant != NULL) under = NULL;
+    /* Nested, it continues on its caller's runtime stack only where that
+     * stack has at least the room left that C's had at the entry, which is
+     * what the callback had there before this route; else it takes a stack
+     * of its own, sized as a first entry's, so a deep alternation runs on a
+     * chain of runtime stacks rather than one per level. */
+    if (under != NULL && *under->rec_at - under->owner->stack->lo < here - lo) under = NULL;
     HeroCbStack *s;
     uintptr_t top;
     if (under != NULL) {
         s = under->owner->stack;
         top = *under->rec_at; /* below the door's switch frame the runtime stack is free while C runs */
     } else {
-        s = hero_cb_take(t);
+        s = hero_cb_take(t, hero_cb_size_wanted(known, lo, hi));
         top = s->hi;
     }
     HeroCbEntry *e = (HeroCbEntry *)((top - sizeof(HeroCbEntry)) & ~(uintptr_t)15);
