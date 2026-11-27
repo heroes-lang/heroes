@@ -52,6 +52,7 @@
 
 use bytes
 use cli/deps
+use cli/given_path
 use cli/process
 use cli/publish
 use cli/read_back
@@ -181,18 +182,23 @@ function answered(pkgconfig_flags: [str]) -> [str]
 # but a leading `/`'s, each `..` taking off the part before it, and one that
 # climbs past a relative path's first part kept, since it names a file no
 # directory under the current one holds. An absolute path does not climb
-# past its root. **A path already so is its own answer, asked of its bytes**
-# (`already`): clang prints most paths that way, and reading each as
-# characters to split it cost the refusal of a header a group reaches about
-# a hundred thousand instructions a path, several times a path (defect 2343).
+# past its root, `/` or on Windows a drive's, `C:/` (`head`). **A path
+# already so is its own answer, asked of its bytes** (`already`): clang
+# prints most paths that way, and reading each as characters to split it
+# cost the refusal of a header a group reaches about a hundred thousand
+# instructions a path, several times a path (defect 2343).
 function lexical(path: str) -> str
     if already(path)
         return path
-    p = clang_place.slashed(path)
-    rooted = p.len() > 0 && p[0] == '/'
+    return parted(clang_place.slashed(path))
+
+# `p`, its separators `/` already, read a part at a time after its root.
+function parted(p: str) -> str
+    root = head(p)
+    rooted = root.len() > 0 && root[root.len() - 1] == '/'
     kept: [str] @= []
 
-    for part in pieces(p)
+    for part in pieces(p.slice(from: root.len(), to: p.len()))
         if part == "" || part == "."
             continue
 
@@ -204,12 +210,27 @@ function lexical(path: str) -> str
             continue
         kept @ kept.push(part)
 
-    if rooted
-        return "/" + kept.join("/")
+    if root.len() > 0
+        return root + kept.join("/")
 
     if kept.len() == 0
         return "."
     return kept.join("/")
+
+# The root `p` opens with, its separators `/` already, as this system reads
+# it: `/`, and on Windows a drive's, `C:/`, or the current folder of a
+# drive, `C:`; "" for none. Elsewhere `C:` is a part like any other
+# (`given_path.rooted`).
+function head(p: str) -> str
+    if p.len() > 0 && p[0] == '/'
+        return "/"
+
+    if !given_path.rooted(p)
+        return ""
+
+    if p.len() > 2 && p[2] == '/'
+        return p.slice(from: 0, to: 3)
+    return p.slice(from: 0, to: 2)
 
 # Whether `path` is lexical as written: not empty, no `\\`, and no part empty,
 # `.` or `..` but the empty one before a leading `/`, asked a byte at a time.
@@ -263,13 +284,25 @@ function pieces(p: str) -> [str]
     out @ out.push(p.slice(from: start, to: p.len()))
     return out
 
-# Whether `dir` holds `path`, both read lexically: the directory's parts are
-# the path's first parts and the path has one more at least. `.` holds every
-# relative path that does not climb out of it.
+# Whether `dir` holds `path`, both read lexically: the two open with the same
+# root (`head`), the directory's parts are the path's first parts and the
+# path has one more at least. `.` holds every relative path that does not
+# climb out of it, and no path with a root: on Windows `C:/Program
+# Files/...` is the drive's, never a file of `.` (the draft
+# d-lane-ci-windows-1). A root, `/`, `C:/` or `C:`, holds every path under
+# it; "" holds none.
 function holds(dir: str, path: str) -> bool
+    root = head(dir)
+
+    if head(path) != root
+        return false
+
     if dir == "."
-        return path.len() > 0 && path[0] != '/' && path != "." && !strings.starts_with(text: path, prefix: "../") && path != ".."
-    return path.len() > dir.len() && strings.starts_with(text: path, prefix: dir) && (path[dir.len()] == '/' || dir == "/")
+        return path.len() > 0 && path != "." && !strings.starts_with(text: path, prefix: "../") && path != ".."
+
+    if dir.len() == root.len()
+        return root.len() > 0 && path.len() > dir.len()
+    return path.len() > dir.len() && strings.starts_with(text: path, prefix: dir) && path[dir.len()] == '/'
 
 ## Tests
 
@@ -285,37 +318,23 @@ test "a path is read a part at a time, `..` taking off the part before it and ne
 
     # A path asked as written is one the slow reading leaves as it is, and
     # every path answers as the slow reading does.
-    for path in ["/usr/include/stdio.h", "a/b.h", "a", "/", "", ".", "..", "./a", "a/", "/a//b", "a/./b", "a/../b", "a\\b", "/x/.hidden/..h"]
+    for path in ["/usr/include/stdio.h", "a/b.h", "a", "/", "", ".", "..", "./a", "a/", "/a//b", "a/./b", "a/../b", "a\\b", "/x/.hidden/..h", "C:/x/y.h", "C:/", "C:x", "C:/../y.h"]
         if already(path)
-            assert slow(path) == path
-        assert lexical(path) == slow(path)
+            assert parted(clang_place.slashed(path)) == path
+        assert lexical(path) == parted(clang_place.slashed(path))
 
     assert already("/usr/include/stdio.h") && already("a/b.h") && already("/x/.hidden/..h") && !already("./a") && !already("a\\b")
 
-# The reading `lexical` makes of a path not asked as written, for the test.
-function slow(path: str) -> str
-    p = clang_place.slashed(path)
-    rooted = p.len() > 0 && p[0] == '/'
-    kept: [str] @= []
+    # A drive is a root on Windows, which a `..` does not climb past; elsewhere
+    # `C:` is a folder's name like any other (the draft d-lane-ci-windows-1).
+    windows = process.exe_suffix() == ".exe"
 
-    for part in pieces(p)
-        if part == "" || part == "."
-            continue
-
-        if part == ".."
-            if kept.len() > 0 && kept[kept.len() - 1] != ".."
-                kept @ without_last(kept)
-            else if !rooted
-                kept @ kept.push("..")
-            continue
-        kept @ kept.push(part)
-
-    if rooted
-        return "/" + kept.join("/")
-
-    if kept.len() == 0
-        return "."
-    return kept.join("/")
+    if windows
+        assert lexical("C:/../y.h") == "C:/y.h" && lexical("C:\\x\\..\\..\\y.h") == "C:/y.h" && lexical("C:\\") == "C:/"
+        assert lexical("c:x/../../y.h") == "c:../y.h" && head("C:/x") == "C:/" && head("C:x") == "C:"
+    else
+        assert lexical("C:/../y.h") == "y.h" && lexical("C:\\x\\..\\..\\y.h") == "y.h" && lexical("C:\\") == "C:"
+        assert head("C:/x") == "" && head("C:x") == ""
 
 test "a directory holds a path by its parts, never by a prefix of a part"
     assert holds(dir: "heroes.packages/vec", path: "heroes.packages/vec/a.h")
@@ -328,6 +347,15 @@ test "a directory holds a path by its parts, never by a prefix of a part"
     assert holds(dir: ".", path: "a/b.h")
     assert !holds(dir: ".", path: "../b.h")
     assert !holds(dir: ".", path: "/b.h")
+
+    # `.` holds no path a drive roots on Windows, clang's own files among
+    # them, and a drive's root holds its files; elsewhere `C:` is a folder of
+    # `.` (the draft d-lane-ci-windows-1, the `--sanitize` ignorelist).
+    windows = process.exe_suffix() == ".exe"
+    ignorelist = "C:/Program Files/LLVM/lib/clang/20/share/asan_ignorelist.txt"
+    assert holds(dir: ".", path: ignorelist) == !windows && holds(dir: ".", path: "c:x.h") == !windows
+    assert holds(dir: lexical("C:\\"), path: "C:/x.h") && holds(dir: "C:", path: "C:/x.h") == !windows
+    assert !holds(dir: lexical("C:\\"), path: lexical("C:/")) && !holds(dir: lexical("D:\\"), path: "C:/x.h") && !holds(dir: "", path: "a.h")
 
 test "what clang -E -v says is read into the toolchain's own directories and files"
     said = "clang version 21\n \"/usr/bin/clang\" -cc1 -triple arm64 \"-fdepfile-entry=/Applications/X Y.app/SDK/SDKSettings.json\" -fdepfile-entry=/SDK/Other.json -fsanitize-system-ignorelist=/usr/lib/clang/21/share/asan_ignorelist.txt -E -x c e.c\n#include \"...\" search starts here:\n#include <...> search starts here:\n /usr/lib/clang/21/include\n /SDK/usr/include\n /SDK/System/Library/Frameworks (framework directory)\nEnd of search list.\n"
