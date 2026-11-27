@@ -329,23 +329,33 @@ static size_t hero_cb_size_wanted(bool known, uintptr_t lo, uintptr_t hi) {
 __attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_t size) {
     size_t page = (size_t)sysconf(_SC_PAGESIZE);
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
-    size_t whole = guard + size + page; /* the page above holds the stack's own record */
+    /* AND A GUARD ABOVE IT TOO. The system maps a runtime stack where it
+     * likes, and in Linux arm64 that was directly below the 512 KiB block C
+     * had `malloc`ed for its coroutine (glibc maps a block that large on its
+     * own), so C's own recursion under a callback (shape D, `-O0` n 6,000)
+     * ran off the block's bottom into the runtime stack's top and the
+     * runner's frames, and the program ended in a false `a null pointer was
+     * read through`, where the base, with nothing mapped there, was told
+     * `stack exhausted in c_deep` (lane bpp, 217f). A page of no access above
+     * the stack's record stops such a write at its first byte, and the guard
+     * tells it as the coroutine's stack running out, as the base did. */
+    size_t whole = guard + size + page + guard; /* the page above holds the stack's own record */
     if (!hero_cb_room_try(whole)) hero_cb_room_full();
     char *map = mmap(NULL, whole, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (map == MAP_FAILED) {
         hero_frame_room_free(whole);
         hero_cb_refuse("a callback C called could not be given a stack: the system mapped no memory for it");
     }
-    if (mprotect(map, guard, PROT_NONE) != 0) {
+    if (mprotect(map, guard, PROT_NONE) != 0 || mprotect(map + whole - guard, guard, PROT_NONE) != 0) {
         munmap(map, whole);
         hero_frame_room_free(whole);
-        hero_cb_refuse("a callback C called could not be given a stack: the system placed no guard below it");
+        hero_cb_refuse("a callback C called could not be given a stack: the system placed no guard around it");
     }
-    HeroCbStack *s = (HeroCbStack *)(map + whole - page);
+    HeroCbStack *s = (HeroCbStack *)(map + whole - guard - page);
     s->map = map;
     s->map_size = whole;
     s->lo = (uintptr_t)(map + guard);
-    s->hi = (uintptr_t)(map + whole - page);
+    s->hi = (uintptr_t)(map + whole - guard - page);
     s->next_spare = NULL;
     hero_cb_register(s);
     t->held += 1;
