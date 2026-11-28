@@ -205,8 +205,10 @@
  * (`sigjump.c`, which names its five siblings, and `sigentries.c`, the rules they
  * share with the wrapper), and `dlsym` answered with
  * their definitions for their names (`siglookup.c`); on Darwin, the rewritten
- * slots and the trampoline (`rebind.c`, which names its six siblings). Each
- * compiles to nothing where it does not stand. Right after `sigguard.c`,
+ * slots and the trampoline (`rebind.c`, which names its six siblings); and on
+ * both, under AddressSanitizer, the stack each switch and jump they see lands
+ * on told to the sanitizer (`sigfiber.c`, last, which their wrappers call).
+ * Each compiles to nothing where it does not stand. Right after `sigguard.c`,
  * whose thread record and key they use. */
 #include "parts/sigentries.c"
 #include "parts/siginstall.c"
@@ -224,6 +226,7 @@
 #include "parts/rebind_decode.c"
 #include "parts/rebind_jump.c"
 #include "parts/rebind_image.c"
+#include "parts/sigfiber.c"
 
 /* The runtime's door for a signal other than SIGINT and SIGTERM (panel 247's
  * G): its own C handler counts each delivery, and the program takes the count

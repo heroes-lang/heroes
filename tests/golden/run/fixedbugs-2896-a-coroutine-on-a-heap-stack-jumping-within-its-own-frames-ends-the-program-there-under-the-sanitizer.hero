@@ -1,0 +1,21 @@
+# Fixed 2026-11-28, defect 2896, lane sig4.
+# A coroutine on a heap stack leaves frames holding arrays by each jump of
+# the setjmp family, back to save points of its own, then ends the program by
+# `exit` on its own stack.
+# Symptom: before, the `run` form's `--sanitize` legs wrote AddressSanitizer's
+# warning that it ignored a call to clear the stack's shadow on stderr.
+# Cause: nothing had told the sanitizer of the coroutine's stack.
+# Fix: the runtime tells the sanitizer the stack each switch and jump it sees
+# lands on, and the thread's own once more at the program's end, so
+# LeakSanitizer, where it runs (Linux), scans the stack holding the program's
+# frames rather than the coroutine's and finds no block lost
+# (`runtime/parts/sigfiber.c`).
+extern "fixedbugs-2896-coroutines-on-heap-stacks-jumping-within-their-own-frames.h"
+    function hs_run(leave: i32, cb: (function(i64) -> i64)) -> i64
+
+function answer(n: i64) -> i64
+    print("answer ran for ", n)
+    return n * 10
+
+function main()
+    print("never printed: ", hs_run(leave: 3, cb: answer))

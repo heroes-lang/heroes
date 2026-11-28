@@ -20,6 +20,14 @@ static void *hero_rebind_ns_address(NSSymbol symbol);
 static void hero_rebind_lookup_and_bind(const char *name, void **address, NSModule *module);
 static void hero_rebind_lookup_and_bind_with_hint(const char *name, const char *hint, void **address, NSModule *module);
 static void hero_rebind_lookup_and_bind_fully(const char *name, void **address, NSModule *module);
+#if defined(HERO_REBIND_ASAN)
+/* `parts/sigfiber.c`, included later: the program's own two calls that tell
+ * AddressSanitizer of a switch of stacks, and the sanitizer's own two, found
+ * before any slot is rewritten (defect 2896). */
+static void hero_fiber_start(void **fake_stack_save, const void *bottom, size_t size);
+static void hero_fiber_finish(void *fake_stack_save, const void **bottom_old, size_t *size_old);
+static void hero_fiber_found(void);
+#endif
 
 /* The functions a slot bound to a name (Mach-O's spelling, a leading `_`) is
  * given instead, every one on either route: a save point records only for a
@@ -55,6 +63,10 @@ static const struct {
     {"__setjmp", (void *)hero_rebind__setjmp, HERO_REBIND_JMP},
     {"_sigsetjmp", (void *)hero_rebind_sigsetjmp, HERO_REBIND_JMP},
     {"_getcontext", (void *)hero_rebind_getcontext, HERO_REBIND_CTX},
+#if defined(HERO_REBIND_ASAN)
+    {"___sanitizer_start_switch_fiber", (void *)hero_fiber_start, 0},
+    {"___sanitizer_finish_switch_fiber", (void *)hero_fiber_finish, 0},
+#endif
 };
 
 static bool hero_rebind_wanted(size_t i) {
@@ -323,6 +335,9 @@ __attribute__((constructor(0))) static void hero_rebind_start(void) {
     atomic_store(&hero_rebind_real_bind_hint,
                  (hero_rebind_bind_hint_fn)dlsym(RTLD_DEFAULT, "_dyld_lookup_and_bind_with_hint"));
     atomic_store(&hero_rebind_real_bind_fully, (hero_rebind_bind_fn)dlsym(RTLD_DEFAULT, "_dyld_lookup_and_bind_fully"));
+#if defined(HERO_REBIND_ASAN)
+    hero_fiber_found();
+#endif
     hero_rebind_calibrate();
     _dyld_register_func_for_add_image(hero_rebind_image);
     for (int sig = 1; sig < NSIG; sig += 1) {

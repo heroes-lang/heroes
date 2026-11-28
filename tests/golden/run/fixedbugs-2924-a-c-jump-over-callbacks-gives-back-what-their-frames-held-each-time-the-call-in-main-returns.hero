@@ -1,0 +1,57 @@
+# Fixed 2026-11-28, defect 2924, lane sig4.
+# A C library jumps over the frames of the functions the program handed it,
+# 1,000 times, as libpng's `png_error` does, each round's frames holding
+# strings, an array and a record, the call holding the catch made by `main`;
+# the blocks still live are read after the first rounds and after the last.
+# Symptom: before, on this Mac every round left 9 blocks live until the
+# program's end, 10, 19, 28, ... and 9,001 after 1,000 rounds, at `-O0` and
+# `-O2`, where Linux arm64 read 1 (lane bpp-land's draft): the collected
+# values were released only by the exit's sweep.
+# Cause: a frame with no thunk above it is told by its address only where the
+# unwind's walk met the chain's last record, and Darwin's unwinder ends its
+# backtrace one frame short of it, below dyld's `start`, which it has no
+# tables for: no walk ever ended there, so `main`'s frame was told as nothing
+# and its call's return released nothing.
+# Fix: a walk the unwinder ended at the end of the stack, every frame met and
+# kept, whose last frame's record links to the chain's last, ended there,
+# where the frame at that record is no thunk (`runtime/parts/unwind.c`,
+# `hero_unwind_to_entry`).
+extern "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.h"
+    function uw_guard(cb: (function(i64) -> i64), n: i64) -> i64
+    function uw_throw()
+    function uwr_live() -> i64
+
+record Named
+    name: str
+    size: i64
+
+function deeper(n: i64) -> i64
+    words: [str] = [f"w{n}", f"x{n}"]
+    named = Named(name: f"named {n}", size: n)
+
+    if n >= 0
+        uw_throw()
+    return words.len() + named.size
+
+function body(n: i64) -> i64
+    held = f"held by the callback, round {n}"
+    _ = uw_guard(cb: inner, n: n)
+    return held.len() + deeper(n)
+
+function inner(n: i64) -> i64
+    kept = f"inner {n}"
+    uw_throw()
+    return kept.len()
+
+function main()
+    before = uwr_live()
+    jumped: i64 @= 0
+
+    for round in range(from: 0, to: 1000)
+        if uw_guard(cb: body, n: round) == -1
+            jumped @ jumped + 1
+
+        if round < 3
+            print("blocks live after round ", round, ": ", uwr_live() - before)
+
+    print("C jumped over the callbacks ", jumped, " times, blocks still live: ", uwr_live() - before)

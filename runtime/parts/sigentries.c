@@ -40,7 +40,10 @@
  *    standing entry until its handler ends (the coroutine may resume the
  *    handler through `uc_link`), whether or not a save was seen; any other
  *    `setcontext` is a jump. A jump that leaves the alternate stack an entry
- *    was pushed on leaves it; so does a jump made inside a handler's frames
+ *    was pushed on leaves it, but where it is made inside the handler's own
+ *    frames after a save point was made inside them and lands anywhere but
+ *    back in the call the signal interrupted, which parks the handler
+ *    (defect 2918); so does a jump made inside a handler's frames
  *    that lands off their stack, a coroutine's, or from the thread's own onto
  *    a coroutine's, where no save point was made inside them since the
  *    handler began (defect 2872 and its mirror), and with one, it parks the
@@ -337,15 +340,6 @@ static void hero_sig_range_entered(uintptr_t at) {
     hero_sig_range_links(i);
 }
 
-/* The coroutine of the range holding `sp` returned from its function, seen by
- * `hero_ctx_end` on that range's stack (defect 2868): the range holds no
- * frames of it any more. */
-static void hero_sig_range_ended(uintptr_t sp) {
-    uintptr_t lo = 0, hi = 0;
-    int i = hero_sig_range_slot(sp, &lo, &hi);
-    if (i >= 0) atomic_fetch_or_explicit(&hero_sig_stack_state[i], HERO_SIG_RANGE_ENDED, memory_order_relaxed);
-}
-
 /* The alternate stack registered now, where one is. */
 static bool hero_sig_alt_now(uintptr_t *lo, uintptr_t *hi) {
     stack_t alt;
@@ -541,6 +535,7 @@ static bool hero_sig_push(HeroSignalStack *own, uintptr_t at, uintptr_t alt_lo, 
     e->dead = 0;
     e->cut_from = 0;
     e->cut_to = 0;
+    e->int_sp = 0;
     atomic_signal_fence(memory_order_seq_cst);
     own->depth = i + 1;
     atomic_signal_fence(memory_order_seq_cst);
@@ -561,13 +556,18 @@ static void hero_sig_resumed(HeroSigEntry *e) {
 /* A landing at `t` inside a handler still standing on `t`'s range (at or below
  * its wrapper's frame) runs that handler again (`sp_0`: a coroutine resumes the
  * handler that swapped to it by a jump into the handler's own buffer, not
- * through the swap). */
+ * through the swap). A handler on the alternate stack that a jump off it left
+ * standing unsure whether it left (parked since defect 2918) is then one left
+ * by a jump and jumped back into, and the refusal says so (REENTERED), as it
+ * said while that jump dropped its entry and the landing pushed one. */
 static void hero_sig_landing(HeroSignalStack *own, uintptr_t t) {
     uintptr_t lo = 0, hi = 0;
     if (own->depth == 0 || !hero_sig_target_range(own, t, &lo, &hi)) return;
     for (int i = 0; i < own->depth; i += 1) {
         HeroSigEntry *e = &own->entries[i];
-        if (!e->dead && e->at >= lo && e->at < hi && e->at >= t) hero_sig_resumed(e);
+        if (e->dead || e->at < lo || e->at >= hi || e->at < t) continue;
+        hero_sig_resumed(e);
+        if (e->alt_hi > e->alt_lo && e->unsure >= 3) e->unsure = 2;
     }
 }
 
@@ -635,6 +635,34 @@ static int hero_sig_off_stack(const HeroSignalStack *own, const HeroSigEntry *e,
     return e->saved ? 2 : 1;
 }
 
+/* Whether a jump to `t` lands back in the call the signal of `e` interrupted:
+ * on the stack holding the stack pointer it interrupted, at or above it
+ * (panel 262's R1: a handler ends where C jumps out of it back into a call
+ * the signal interrupted). False where that stack pointer was not read or
+ * its stack is not known. */
+static bool hero_sig_back_into(const HeroSignalStack *own, const HeroSigEntry *e, uintptr_t t) {
+    uintptr_t lo = 0, hi = 0;
+    if (e->int_sp == 0 || t < e->int_sp) return false;
+    if (!hero_sig_target_range(own, e->int_sp, &lo, &hi) && !hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) return false;
+    return hero_sig_holds(lo, hi, t);
+}
+
+/* A HANDLER ON THE ALTERNATE STACK, LEFT BY A JUMP OFF IT (rule 6, defect
+ * 2918): the jump leaves the handler where it lands back in the call the
+ * signal interrupted, a save made inside the handler or not; where it is made
+ * inside the handler's own frames and lands anywhere else (a coroutine's
+ * stack, say), after a save point was made inside those frames that can
+ * switch back into them, it parks the handler, as a handler on a coroutine's
+ * stack is parked (defect 2872); else it leaves it, as before. Until then
+ * every jump off the alternate stack left its handler, and a handler that
+ * saved by `sigsetjmp` inside itself, jumped into a coroutine, and was jumped
+ * back into after the coroutine called the program's function had that
+ * function run while it stood (`mx_3` in Linux arm64, lane sig-family-3). */
+static bool hero_sig_parked_off_alt(const HeroSignalStack *own, const HeroSigEntry *e, uintptr_t here, uintptr_t t) {
+    if (!e->saved || here < e->alt_lo || here >= e->at) return false;
+    return !hero_sig_back_into(own, e, t);
+}
+
 static void hero_sig_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump) {
     uintptr_t here = (uintptr_t)__builtin_frame_address(0);
     uintptr_t lo = 0, hi = 0;
@@ -651,6 +679,10 @@ static void hero_sig_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump) {
         bool above = ranged && e->at >= lo && e->at < hi && e->at <= t;
         bool left_alt = by_jump && e->alt_hi > e->alt_lo && !hero_sig_holds(e->alt_lo, e->alt_hi, t);
         int off = by_jump ? hero_sig_off_stack(own, e, here, t) : 0;
+        if (left_alt && hero_sig_parked_off_alt(own, e, here, t)) {
+            left_alt = false;
+            off = 2;
+        }
         if (above || left_alt || off == 1) {
             hero_sig_left_by_jump(own, e, here);
             hero_sig_drop(own, i);

@@ -40,8 +40,12 @@ static void wi_leave(int sig) {
  * `_longjmp`, and on this `mmap`'d stack, which ASan was never told of, ASan
  * writes a warning instead (defect 2896, the program's own C); the
  * runtime's rewrite of the jump clears the coroutine's range itself (step
- * 199l). */
-__attribute__((no_sanitize("address"))) static void wi_entry(void) {
+ * 199l).
+ * Instrumented again 2026-11-28 (defect 2896's repair, lane sig4): the
+ * runtime tells the sanitizer the stack each switch and jump it sees lands
+ * on, so the sanitizer's own clearing works on this stack too and writes
+ * nothing (`runtime/parts/sigfiber.c`). */
+static void wi_entry(void) {
     wi_out = wi_fn(1);
     if (!_setjmp(wi_co_env)) _longjmp(wi_main_env, 1);
     wi_out = wi_fn(2);

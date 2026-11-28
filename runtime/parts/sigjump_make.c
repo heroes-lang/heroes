@@ -133,6 +133,19 @@ __asm__(".text\n.globl hero_ctx_end\n.hidden hero_ctx_end\n.type hero_ctx_end, @
 #endif
 
 #if defined(HERO_JMP_DECODES)
+/* The coroutine of the range holding `sp` returned from its function, seen by
+ * `hero_ctx_end` on that range's stack (defect 2868): the range holds no
+ * frames of it any more. Here, beside its one caller, and only where that
+ * caller is: where contexts do not decode (glibc's other architectures and
+ * the build that simulates them) the end is not seen and nothing calls it,
+ * and clang's `-Wall` said so on every program's first build there
+ * (`-Wunused-function`, 2026-11-28). */
+static void hero_sig_range_ended(uintptr_t sp) {
+    uintptr_t lo = 0, hi = 0;
+    int i = hero_sig_range_slot(sp, &lo, &hi);
+    if (i >= 0) atomic_fetch_or_explicit(&hero_sig_stack_state[i], HERO_SIG_RANGE_ENDED, memory_order_relaxed);
+}
+
 void hero_ctx_end(void);
 #if defined(__aarch64__)
 void hero_ctx_call(void);
@@ -164,6 +177,7 @@ void hero_ctx_ended(uintptr_t sp, const ucontext_t *link) {
     if (link == NULL) return;
     hero_ctx_watch_end(link);
     hero_sig_range_entered(hero_jmp_context_sp(link));
+    hero_fiber_jump(hero_jmp_context_sp(link));
 }
 #else
 static void hero_ctx_watch_end(const ucontext_t *ucp) { (void)ucp; }

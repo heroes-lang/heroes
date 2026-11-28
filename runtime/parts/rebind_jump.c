@@ -74,6 +74,13 @@ __attribute__((noinline)) static void hero_rebind_leaving(void) {
 #endif
 }
 
+/* `parts/sigfiber.c`, included later: under AddressSanitizer, the stack a
+ * switch or a jump lands on told to the sanitizer, by the stack pointer it
+ * will install (0 for one this runtime does not know), and the stack of the
+ * caller's own frame, once a switch has come back to it (defect 2896). */
+static void hero_fiber_jump(uintptr_t t);
+static void hero_fiber_here(void);
+
 static uintptr_t hero_rebind_jmp_sp(const void *env) {
     return hero_rebind_strip_d(hero_rebind_word((const unsigned char *)env, HERO_REBIND_SP_WORD * 8) ^
                                atomic_load_explicit(&hero_rebind_key_k, memory_order_relaxed));
@@ -104,6 +111,17 @@ static uintptr_t hero_rebind_ctx_sp(const void *uc) {
 __attribute__((used, visibility("hidden"))) void hero_rebind_ctx_ended(uintptr_t sp, const void *uc);
 
 #if defined(__aarch64__)
+/* The coroutine of the range holding `sp` returned from its function, seen by
+ * `hero_rebind_ctx_tramp` on that range's stack (defect 2868): the range holds
+ * no frames of it any more. Here, beside its one caller, and only where that
+ * caller is: where the end is not seen (x86-64) nothing calls it, and clang's
+ * `-Wall` said so on every build there (`-Wunused-function`, 2026-11-28). */
+static void hero_rebind_range_ended(uintptr_t sp) {
+    uintptr_t lo = 0, hi = 0;
+    int i = hero_rebind_range_slot(sp, &lo, &hi);
+    if (i >= 0) atomic_fetch_or_explicit(&hero_rebind_stack_state[i], HERO_REBIND_RANGE_ENDED, memory_order_relaxed);
+}
+
 __attribute__((naked)) static void hero_rebind_ctx_tramp(void) {
     __asm__ volatile("mov x22, x30\n\t"
                      "blr x21\n\t"
@@ -139,6 +157,7 @@ void hero_rebind_ctx_ended(uintptr_t sp, const void *uc) {
     if (link == NULL) return;
     hero_rebind_watch_end(link);
     hero_rebind_range_entered(hero_rebind_ctx_sp(link));
+    hero_fiber_jump(hero_rebind_ctx_sp(link));
 }
 #else
 static void hero_rebind_watch_end(const void *uc) { (void)uc; }
@@ -213,13 +232,15 @@ static void hero_rebind_switch_begins(HeroSignalStack *own, const char *call, ui
 /* `parts/cbstack.c`, included later: what a jump abandons of route (b''). */
 static void hero_cb_jumped(uintptr_t target, uintptr_t here);
 
-__attribute__((noinline)) static void hero_rebind_jump(const void *env) {
+__attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env) {
     HeroSignalStack *own = hero_rebind_own();
-    if (own == NULL || env == NULL) return;
+    if (own == NULL || env == NULL) return 0;
+    uintptr_t judged = 0;
     hero_rebind_relived(own, (uintptr_t)__builtin_frame_address(0));
     bool standing = hero_rebind_standing(own);
     if (hero_rebind_decoding(HERO_REBIND_JMP)) {
         uintptr_t t = hero_rebind_jmp_sp(env);
+        judged = t;
         hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
         hero_signal_switch_left(own, t);
         if (standing) hero_rebind_landing(own, t);
@@ -229,6 +250,7 @@ __attribute__((noinline)) static void hero_rebind_jump(const void *env) {
         uintptr_t t = 0;
         bool back = false;
         if (hero_rebind_target(own, env, &t, &back)) {
+            judged = t;
             hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
             hero_signal_switch_left(own, t);
             if (standing) hero_rebind_landing(own, t);
@@ -239,14 +261,16 @@ __attribute__((noinline)) static void hero_rebind_jump(const void *env) {
         }
     }
     if (standing && !hero_rebind_standing(own)) hero_signal_jump_checked();
+    return judged;
 }
 
 /* Rule 6 for `setcontext` to `uc`: a target on a coroutine's stack (a known
  * range) leaves the entries on that range above it and holds every other
- * until its handler ends; any other target is a jump. */
-__attribute__((noinline)) static void hero_rebind_set(const void *uc) {
+ * until its handler ends; any other target is a jump. The target judged, 0
+ * where none was. */
+__attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
     HeroSignalStack *own = hero_rebind_own();
-    if (own == NULL || !hero_rebind_ctx_valid(uc)) return;
+    if (own == NULL || !hero_rebind_ctx_valid(uc)) return 0;
     hero_rebind_relived(own, (uintptr_t)__builtin_frame_address(0));
     bool standing = hero_rebind_standing(own);
     uintptr_t t = 0;
@@ -260,7 +284,7 @@ __attribute__((noinline)) static void hero_rebind_set(const void *uc) {
         if (!hero_rebind_switch_target(own, uc, made, &t, &back)) {
             hero_rebind_unfollowed(own, uc, standing);
             if (standing && !hero_rebind_standing(own)) hero_signal_jump_checked();
-            return;
+            return 0;
         }
     }
     /* Rule 6's jump gives back what it abandons of route (b'') as a jump of the
@@ -304,6 +328,7 @@ __attribute__((noinline)) static void hero_rebind_set(const void *uc) {
         hero_rebind_landed(own, t, back);
     }
     if (standing && !hero_rebind_standing(own)) hero_signal_jump_checked();
+    return t;
 }
 
 /* Rule 5: a swap made while a handler stands suspends every standing entry
@@ -327,6 +352,7 @@ __attribute__((noinline, no_sanitize("address"))) static int hero_rebind_swapcon
     unsigned gens[HERO_SIG_DEPTH];
     int n = 0;
     uintptr_t entered = 0;
+    uintptr_t toward = 0;
     if (own != NULL) {
         hero_rebind_switch_begins(own, "swapcontext", (uintptr_t)__builtin_frame_address(0), from, to);
     }
@@ -339,10 +365,12 @@ __attribute__((noinline, no_sanitize("address"))) static int hero_rebind_swapcon
         bool known = field;
         if (field) {
             entered = hero_rebind_ctx_sp(to);
+            toward = entered;
             hero_rebind_range_entered(entered);
             hero_rebind_landing(own, entered);
         } else {
             known = hero_rebind_switch_target(own, to, hero_rebind_range_switched(to), &t, &back);
+            if (known) toward = t;
             if (known) hero_rebind_landing(own, t);
         }
         for (int i = 0; i < own->depth && n < HERO_SIG_DEPTH; i += 1) {
@@ -368,7 +396,9 @@ __attribute__((noinline, no_sanitize("address"))) static int hero_rebind_swapcon
         }
     }
     if (hero_rebind_decoding(HERO_REBIND_CTX) && hero_rebind_ctx_valid(to)) hero_rebind_watch_end(to);
+    hero_fiber_jump(toward);
     int r = atomic_load_explicit(&hero_rebind_real_swapcontext, memory_order_relaxed)(from, to);
+    hero_fiber_here();
     if (own != NULL) hero_signal_switch_back(own, &outer, (uintptr_t)__builtin_frame_address(0));
     if (own != NULL) {
         for (int j = 0; j < n; j += 1) {
@@ -423,6 +453,7 @@ static void hero_unwind_clear(void) { hero_rebind_leaving(); }
  * shadow of what it leaves is cleared, as every wrapper below does. */
 __attribute__((no_sanitize("address"))) static _Noreturn void hero_unwind_go(int kind, void *env, int value) {
     hero_rebind_leaving();
+    hero_fiber_jump(hero_rebind_jmp_sp(env));
     if (kind == HERO_UNWIND_SIGLONGJMP) {
         atomic_load_explicit(&hero_rebind_real_siglongjmp, memory_order_relaxed)((int *)env, value);
     } else if (kind == HERO_UNWIND__LONGJMP) {
@@ -436,9 +467,10 @@ __attribute__((no_sanitize("address"))) static _Noreturn void hero_unwind_go(int
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_siglongjmp(int *env, int value) {
     uintptr_t lo = 0, hi = 0;
     uintptr_t unwinds = hero_rebind_unwinds(env, &lo, &hi);
-    hero_rebind_jump(env);
+    uintptr_t t = hero_rebind_jump(env);
     if (unwinds != 0) hero_unwind_jump(env, value, HERO_UNWIND_SIGLONGJMP, unwinds, lo, hi);
     hero_rebind_leaving();
+    hero_fiber_jump(t);
     atomic_load_explicit(&hero_rebind_real_siglongjmp, memory_order_relaxed)(env, value);
     __builtin_unreachable();
 }
@@ -446,9 +478,10 @@ __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_siglon
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_longjmp(int *env, int value) {
     uintptr_t lo = 0, hi = 0;
     uintptr_t unwinds = hero_rebind_unwinds(env, &lo, &hi);
-    hero_rebind_jump(env);
+    uintptr_t t = hero_rebind_jump(env);
     if (unwinds != 0) hero_unwind_jump(env, value, HERO_UNWIND_LONGJMP, unwinds, lo, hi);
     hero_rebind_leaving();
+    hero_fiber_jump(t);
     atomic_load_explicit(&hero_rebind_real_longjmp, memory_order_relaxed)(env, value);
     __builtin_unreachable();
 }
@@ -456,9 +489,10 @@ __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_longjm
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind__longjmp(int *env, int value) {
     uintptr_t lo = 0, hi = 0;
     uintptr_t unwinds = hero_rebind_unwinds(env, &lo, &hi);
-    hero_rebind_jump(env);
+    uintptr_t t = hero_rebind_jump(env);
     if (unwinds != 0) hero_unwind_jump(env, value, HERO_UNWIND__LONGJMP, unwinds, lo, hi);
     hero_rebind_leaving();
+    hero_fiber_jump(t);
     atomic_load_explicit(&hero_rebind_real__longjmp, memory_order_relaxed)(env, value);
     __builtin_unreachable();
 }
@@ -477,10 +511,12 @@ __attribute__((noinline, no_sanitize("address"))) static int hero_rebind_setcont
     } else {
         hero_signal_switch_none(&outer);
     }
-    hero_rebind_set(context);
+    uintptr_t t = hero_rebind_set(context);
     if (hero_rebind_decoding(HERO_REBIND_CTX) && hero_rebind_ctx_valid(context)) hero_rebind_watch_end(context);
     hero_rebind_leaving();
+    hero_fiber_jump(t);
     int r = atomic_load_explicit(&hero_rebind_real_setcontext, memory_order_relaxed)(context);
+    hero_fiber_here();
     if (own != NULL) hero_signal_switch_back(own, &outer, (uintptr_t)__builtin_frame_address(0));
     return r;
 }

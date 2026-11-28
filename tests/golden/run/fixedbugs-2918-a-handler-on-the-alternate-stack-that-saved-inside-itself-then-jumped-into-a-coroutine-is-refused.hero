@@ -1,0 +1,22 @@
+# Fixed 2026-11-28, defect 2918, lane sig4.
+# A handler on an alternate stack saves a point by `sigsetjmp` inside its
+# own frames, then leaves them by `siglongjmp` into a coroutine on a heap
+# stack, which calls the program's function and jumps back into the handler.
+# Symptom: before, in Linux arm64 the function ran (`answer ran for 7`,
+# exit 0) while the handler was still to run again; this Mac refused it.
+# Cause: a jump leaving the alternate stack an entry was pushed on left that
+# entry whatever save its handler had made inside its frames, though that
+# save could switch back into them.
+# Fix: such a jump, made inside the handler's frames, parks the handler where
+# a save point was made inside them, unless it lands back in the call the
+# signal interrupted (the stack it interrupted, at or above where), which the
+# entry now records from the kernel's context.
+extern "fixedbugs-2918-a-handler-on-the-alternate-stack-that-saved-inside-itself.h"
+    function al_run(back: i32, cb: (function(i64) -> i64)) -> i64
+
+function answer(n: i64) -> i64
+    print("answer ran for ", n)
+    return n * 10
+
+function main()
+    print("al_0: ", al_run(back: 0, cb: answer))
