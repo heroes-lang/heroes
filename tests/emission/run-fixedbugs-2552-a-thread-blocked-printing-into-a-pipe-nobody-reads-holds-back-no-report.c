@@ -244,16 +244,18 @@ int64_t h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknorepo
 void h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_main(void);
 int64_t h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk(int64_t h0_n);
 int64_t h_0cb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk) return (void (*)(void))h_0cb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk;
+    if (hero_f == (void (*)(void))h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk, h_0cb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_unread_stdout { void *hero_b; };
-static int64_t hero_ccr_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_unread_stdout(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_unread_stdout(void *hero_p) {
     struct hero_ccx_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_unread_stdout *hero_v = (struct hero_ccx_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_unread_stdout *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return unread_stdout();
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_unread_stdout(void) {
@@ -266,9 +268,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2552athreadblocke
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_hero_thread_spawn { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_hero_thread_spawn(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_hero_thread_spawn(void *hero_p) {
     struct hero_ccx_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_hero_thread_spawn *hero_v = (struct hero_ccx_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_hero_thread_spawn *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_thread_spawn(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_hero_thread_spawn(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
@@ -281,9 +284,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2552athreadblocke
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_usleep { void *hero_b; uint32_t hero_a0; };
-static int32_t hero_ccr_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_usleep(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_usleep(void *hero_p) {
     struct hero_ccx_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_usleep *hero_v = (struct hero_ccx_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_usleep *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return usleep(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_usleep(uint32_t hero_a0) {
@@ -306,7 +310,7 @@ int64_t h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknorepo
     t7 = h1_i; t8 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.hero", "fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.talk", 29, 13); h1_i = t9; goto hero_bb1; hero_bb3:
 #line 31
     t10 = h0_n; return t10;
-#line 310 "fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport.c"
+#line 314 "fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport.c"
 }
 
 __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk(int64_t h0_n) {
@@ -325,7 +329,7 @@ void h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.hero", "fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.main", 34, 8}; t1 = hero_ccd_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_unread_stdout(); } t2 = ((__INT64_TYPE__)1); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
     t4 = h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk; t5 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.hero", "fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.main", 35, 13}; (void)hero_ccd_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t4), t5); }
     t7 = ((__UINT64_TYPE__)300000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.hero", "fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.main", 36, 13}; (void)hero_ccd_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_usleep(t7); } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 329 "fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport.c"
+#line 333 "fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -424,7 +428,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3b00acf861726dd1", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7265ab252e3b703a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport\tfixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report\n");

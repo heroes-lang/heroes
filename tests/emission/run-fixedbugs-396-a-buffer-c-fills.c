@@ -329,16 +329,18 @@ void h_fixedbugs396abuffercfills_inner(void);
 void h_fixedbugs396abuffercfills_main(void);
 void h_fixedbugs396abuffercfills_inner(void);
 void h_0cb_fixedbugs396abuffercfills_inner(void);
+void hero_cbt_h_0cb_fixedbugs396abuffercfills_inner(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs396abuffercfills_inner) return (void (*)(void))h_0cb_fixedbugs396abuffercfills_inner;
+    if (hero_f == (void (*)(void))h_fixedbugs396abuffercfills_inner) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs396abuffercfills_inner, h_0cb_fixedbugs396abuffercfills_inner);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugs396abuffercfills_digest32 { void *hero_b; uint8_t * hero_a0; };
-static int32_t hero_ccr_h_fixedbugs396abuffercfills_digest32(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs396abuffercfills_digest32(void *hero_p) {
     struct hero_ccx_h_fixedbugs396abuffercfills_digest32 *hero_v = (struct hero_ccx_h_fixedbugs396abuffercfills_digest32 *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return digest32((void *)hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs396abuffercfills_digest32(uint8_t * hero_a0) {
@@ -351,9 +353,10 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs396abuffercfills_
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs396abuffercfills_digest_const { void *hero_b; uint8_t * hero_a0; };
-static int32_t hero_ccr_h_fixedbugs396abuffercfills_digest_const(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs396abuffercfills_digest_const(void *hero_p) {
     struct hero_ccx_h_fixedbugs396abuffercfills_digest_const *hero_v = (struct hero_ccx_h_fixedbugs396abuffercfills_digest_const *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return digest_const((void *)hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs396abuffercfills_digest_const(uint8_t * hero_a0) {
@@ -366,9 +369,10 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs396abuffercfills_
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs396abuffercfills_fill_void { void *hero_b; uint8_t * hero_a0; uint64_t hero_a1; };
-static int64_t hero_ccr_h_fixedbugs396abuffercfills_fill_void(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs396abuffercfills_fill_void(void *hero_p) {
     struct hero_ccx_h_fixedbugs396abuffercfills_fill_void *hero_v = (struct hero_ccx_h_fixedbugs396abuffercfills_fill_void *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return fill_void((void *)hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs396abuffercfills_fill_void(uint8_t * hero_a0, uint64_t hero_a1) {
@@ -381,9 +385,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs396abuffercfills_
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs396abuffercfills_fill_ints4 { void *hero_b; int32_t * hero_a0; };
-static void hero_ccr_h_fixedbugs396abuffercfills_fill_ints4(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs396abuffercfills_fill_ints4(void *hero_p) {
     struct hero_ccx_h_fixedbugs396abuffercfills_fill_ints4 *hero_v = (struct hero_ccx_h_fixedbugs396abuffercfills_fill_ints4 *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)fill_ints4((void *)hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugs396abuffercfills_fill_ints4(int32_t * hero_a0) {
@@ -395,9 +400,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugs396abuffercfills_fil
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugs396abuffercfills_fill_pairs2 { void *hero_b; struct pair * hero_a0; };
-static void hero_ccr_h_fixedbugs396abuffercfills_fill_pairs2(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs396abuffercfills_fill_pairs2(void *hero_p) {
     struct hero_ccx_h_fixedbugs396abuffercfills_fill_pairs2 *hero_v = (struct hero_ccx_h_fixedbugs396abuffercfills_fill_pairs2 *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)fill_pairs2((void *)hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugs396abuffercfills_fill_pairs2(struct pair * hero_a0) {
@@ -409,9 +415,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugs396abuffercfills_fil
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugs396abuffercfills_fill_reals3 { void *hero_b; double * hero_a0; };
-static void hero_ccr_h_fixedbugs396abuffercfills_fill_reals3(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs396abuffercfills_fill_reals3(void *hero_p) {
     struct hero_ccx_h_fixedbugs396abuffercfills_fill_reals3 *hero_v = (struct hero_ccx_h_fixedbugs396abuffercfills_fill_reals3 *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)fill_reals3((void *)hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugs396abuffercfills_fill_reals3(double * hero_a0) {
@@ -423,9 +430,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugs396abuffercfills_fil
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugs396abuffercfills_double_bytes { void *hero_b; uint8_t * hero_a0; };
-static void hero_ccr_h_fixedbugs396abuffercfills_double_bytes(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs396abuffercfills_double_bytes(void *hero_p) {
     struct hero_ccx_h_fixedbugs396abuffercfills_double_bytes *hero_v = (struct hero_ccx_h_fixedbugs396abuffercfills_double_bytes *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)double_bytes((void *)hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugs396abuffercfills_double_bytes(uint8_t * hero_a0) {
@@ -437,9 +445,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugs396abuffercfills_dou
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugs396abuffercfills_fill_after { void *hero_b; uint8_t * hero_a0; h_0fn_294870dd hero_a1; };
-static void hero_ccr_h_fixedbugs396abuffercfills_fill_after(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs396abuffercfills_fill_after(void *hero_p) {
     struct hero_ccx_h_fixedbugs396abuffercfills_fill_after *hero_v = (struct hero_ccx_h_fixedbugs396abuffercfills_fill_after *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)fill_after((void *)hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugs396abuffercfills_fill_after(uint8_t * hero_a0, h_0fn_294870dd hero_a1) {
@@ -462,7 +471,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 20 "tests/golden/run/fixedbugs-396-a-buffer-c-fills.hero"
 int64_t h_fixedbugs396abuffercfills_DIGEST_LEN(void) {
-#line 466 "fixedbugs396abuffercfills.c"
+#line 475 "fixedbugs396abuffercfills.c"
     _Static_assert(HERO_RET_INT(DIGEST_LEN), "heroes-ffi-return DIGEST_LEN i64");
     _Static_assert(__builtin_constant_p(DIGEST_LEN), "heroes-ffi-const DIGEST_LEN");
 #pragma clang diagnostic push
@@ -474,7 +483,7 @@ int64_t h_fixedbugs396abuffercfills_DIGEST_LEN(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 20 "tests/golden/run/fixedbugs-396-a-buffer-c-fills.hero"
     return DIGEST_LEN;
-#line 478 "fixedbugs396abuffercfills.c"
+#line 487 "fixedbugs396abuffercfills.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -495,7 +504,7 @@ __attribute__((__no_sanitize__("address"))) void h_fixedbugs396abuffercfills_inn
     t1 = hero_array_new(&hero_desc_u8, 1); t10 = h1_own1; h1_own1 = t1; hero_array_decref(t10); t11 = h0_other; hero_array_incref(t1); h0_other = t1; hero_array_decref(t11);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-buffer-c-fills.hero", "fixedbugs-396-a-buffer-c-fills.inner", 39, 9}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer digest32 md 1272 1274 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e0_0 = ((__INT64_TYPE__)32); HERO_NODEBUG void *hero_lend_b0_0 = hero_lend_take_at(h0_other, hero_lend_e0_0, "digest32", "md", &hero_here); (void)hero_ccd_h_fixedbugs396abuffercfills_digest32((void *)hero_lend_b0_0); hero_unwind_returned(__builtin_frame_address(0)); h0_other = hero_lend_give_at(h0_other, hero_lend_b0_0, hero_lend_e0_0, &hero_here); } }
     t3 = HERO_STR_LIT(hero_str_42ff5603); t4 = h0_other; t5 = ((void)(t4 == ((void *)0) ? ((void)hero_array_len(t4), hero_unreachable()) : (void)0), t4->len); t6 = HERO_STR_LIT(hero_str_20); t7 = h0_other; t8 = ((__INT64_TYPE__)31); t9 = ((void)((t7 == ((void *)0) || t8 < 0 || t8 >= t7->len) ? hero_panic_index_at(t7, t8, "fixedbugs-396-a-buffer-c-fills.hero", "fixedbugs-396-a-buffer-c-fills.inner", 40, 39) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t7) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t7 + 1))[t8]); hero_print_str(t3); hero_print_int(t5); hero_print_str(t6); hero_print_int(t9); hero_print_end();
-#line 499 "fixedbugs396abuffercfills.c"
+#line 508 "fixedbugs396abuffercfills.c"
     hero_array_release_at(&h0_other);
     hero_array_release_at(&h1_own1);
     return;
@@ -586,7 +595,7 @@ void h_fixedbugs396abuffercfills_main(void) { HeroArrayHeader * h0_md = {0}; Her
     t168 = h10_late; t169 = ((void)(t168 == ((void *)0) ? ((void)hero_array_len(t168), hero_unreachable()) : (void)0), t168->len); t170 = HERO_STR_LIT(hero_str_20); t171 = h10_late; t172 = ((__INT64_TYPE__)15); t173 = ((void)((t171 == ((void *)0) || t172 < 0 || t172 >= t171->len) ? hero_panic_index_at(t171, t172, "fixedbugs-396-a-buffer-c-fills.hero", "fixedbugs-396-a-buffer-c-fills.main", 111, 28) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t171) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t171 + 1))[t172]); hero_print_int(t169); hero_print_str(t170); hero_print_int(t173); hero_print_end();
     t174 = hero_array_new(&hero_desc_u8, 1); t208 = h25_own25; h25_own25 = t174; hero_array_decref(t208); t209 = h11_big; hero_array_incref(t174); h11_big = t174; hero_array_decref(t209);
     t175 = ((__UINT64_TYPE__)16777216); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-buffer-c-fills.hero", "fixedbugs-396-a-buffer-c-fills.main", 113, 11}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(void *)0), void), "heroes-ffi-buffer fill_void buf 1332 1335 u8 void *"); HERO_NODEBUG int64_t hero_lend_e127_0 = hero_lend_count_u64_at((uint64_t)(t175), "fill_void", "buf", &hero_here); HERO_NODEBUG void *hero_lend_b127_0 = hero_lend_take_at(h11_big, hero_lend_e127_0, "fill_void", "buf", &hero_here); t176 = hero_ccd_h_fixedbugs396abuffercfills_fill_void((void *)hero_lend_b127_0, t175); hero_unwind_returned(__builtin_frame_address(0)); h11_big = hero_lend_give_at(h11_big, hero_lend_b127_0, hero_lend_e127_0, &hero_here); } } t177 = HERO_STR_LIT(hero_str_20); t178 = h11_big; t179 = ((void)(t178 == ((void *)0) ? ((void)hero_array_len(t178), hero_unreachable()) : (void)0), t178->len); t180 = HERO_STR_LIT(hero_str_20); t181 = h11_big; t182 = ((__INT64_TYPE__)16777215); t183 = ((void)((t181 == ((void *)0) || t182 < 0 || t182 >= t181->len) ? hero_panic_index_at(t181, t182, "fixedbugs-396-a-buffer-c-fills.hero", "fixedbugs-396-a-buffer-c-fills.main", 113, 62) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t181) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t181 + 1))[t182]); hero_print_int(t176); hero_print_str(t177); hero_print_int(t179); hero_print_str(t180); hero_print_int(t183); hero_print_end();
-#line 590 "fixedbugs396abuffercfills.c"
+#line 599 "fixedbugs396abuffercfills.c"
     hero_array_release_at(&h0_md);
     hero_array_release_at(&h1_before);
     hero_array_release_at(&h2_named);
@@ -772,7 +781,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("29d805153dc4c20c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("613d03420a8dc475", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs396abuffercfills\tfixedbugs-396-a-buffer-c-fills\n");

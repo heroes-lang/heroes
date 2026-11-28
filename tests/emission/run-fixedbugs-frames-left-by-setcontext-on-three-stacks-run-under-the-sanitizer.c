@@ -244,16 +244,18 @@ int64_t h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answe
 void h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_main(void);
 int64_t h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer(int64_t h0_n);
 int64_t h_0cb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer) return (void (*)(void))h_0cb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer;
+    if (hero_f == (void (*)(void))h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer, h_0cb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run { void *hero_b; int32_t hero_a0; h_0fn_48ac9712 hero_a1; };
-static int64_t hero_ccr_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run(void *hero_p) {
     struct hero_ccx_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run *hero_v = (struct hero_ccx_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return kp_run(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run(int32_t hero_a0, h_0fn_48ac9712 hero_a1) {
@@ -271,7 +273,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsframesleftbysetco
 int64_t h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer(int64_t h0_n) { hero_thread_guard("fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.answer"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_68c6c2a6); t2 = h0_n; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_n; t4 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.answer", 22, 12); return t5;
-#line 275 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
+#line 277 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer(int64_t h0_n) {
@@ -290,7 +292,7 @@ void h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_main(voi
     t1 = HERO_STR_LIT(hero_str_17d3d2b); t2 = ((__INT64_TYPE__)2); t3 = h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.main", 25, 50}; t4 = hero_ccd_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
     t5 = HERO_STR_LIT(hero_str_cdd28cd); t6 = ((__INT64_TYPE__)4); t7 = h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.main", 26, 56}; t8 = hero_ccd_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run(t6, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t7)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t5); hero_print_int(t8); hero_print_end();
     t9 = HERO_STR_LIT(hero_str_53f775e8); t10 = ((__INT64_TYPE__)6); t11 = h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.main", 27, 68}; t12 = hero_ccd_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run(t10, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t11)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t9); hero_print_int(t12); hero_print_end(); return;
-#line 294 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
+#line 296 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -407,7 +409,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("72f3ec401b4ab4d4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2a58ea6e6813b73c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer\tfixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer\n");

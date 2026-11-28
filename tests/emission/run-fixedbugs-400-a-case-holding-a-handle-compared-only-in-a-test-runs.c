@@ -384,7 +384,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0602a93d30a8d705", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3d67a76a7d71d96d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs400acaseholdingahandlecomparedonlyinatestruns\tfixedbugs-400-a-case-holding-a-handle-compared-only-in-a-test-runs\n");

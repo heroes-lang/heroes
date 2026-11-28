@@ -336,7 +336,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("71b072ed7b9ca3d6", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2915711b4865a63f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs571adeprecatedfunctionboundandnotcalledprintsnoclangwords\tfixedbugs-571-a-deprecated-function-bound-and-not-called-prints-no-clang-words\n");

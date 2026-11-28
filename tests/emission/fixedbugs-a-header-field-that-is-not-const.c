@@ -401,7 +401,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6dfde7c310d3aa47", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2562e5f15d9cacaf", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("aheaderfieldthatisnotconst\ta-header-field-that-is-not-const\n");

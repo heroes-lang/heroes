@@ -322,16 +322,18 @@ int64_t h_theplatformlayerstopsaserveronarequesttoend_serve(int64_t h0_port);
 void h_theplatformlayerstopsaserveronarequesttoend_main(void);
 int64_t h_theplatformlayerstopsaserveronarequesttoend_serve(int64_t h0_port);
 int64_t h_0cb_theplatformlayerstopsaserveronarequesttoend_serve(int64_t h0_port);
+void hero_cbt_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_theplatformlayerstopsaserveronarequesttoend_serve) return (void (*)(void))h_0cb_theplatformlayerstopsaserveronarequesttoend_serve;
+    if (hero_f == (void (*)(void))h_theplatformlayerstopsaserveronarequesttoend_serve) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve, h_0cb_theplatformlayerstopsaserveronarequesttoend_serve);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_listen { void *hero_b; const char * hero_a0; int64_t hero_a1; };
-static hero_net_socket * hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_net_listen(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static hero_net_socket * hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_net_listen(void *hero_p) {
     struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_listen *hero_v = (struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_listen *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_net_listen(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static hero_net_socket * hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_listen(const char * hero_a0, int64_t hero_a1) {
@@ -344,9 +346,10 @@ __attribute__((__unused__)) static hero_net_socket * hero_ccd_h_theplatformlayer
     return hero_r;
 }
 struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_port { void *hero_b; hero_net_socket * hero_a0; };
-static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_net_port(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_net_port(void *hero_p) {
     struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_port *hero_v = (struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_port *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_net_port(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_port(hero_net_socket * hero_a0) {
@@ -359,9 +362,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserv
     return hero_r;
 }
 struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_stop_note_port { void *hero_b; int64_t hero_a0; };
-static void hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_stop_note_port(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_stop_note_port(void *hero_p) {
     struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_stop_note_port *hero_v = (struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_stop_note_port *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)stop_note_port(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_stop_note_port(int64_t hero_a0) {
@@ -373,9 +377,10 @@ __attribute__((__unused__)) static void hero_ccd_h_theplatformlayerstopsaservero
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_accept { void *hero_b; hero_net_socket * hero_a0; };
-static hero_net_socket * hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_net_accept(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static hero_net_socket * hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_net_accept(void *hero_p) {
     struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_accept *hero_v = (struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_accept *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_net_accept(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static hero_net_socket * hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_accept(hero_net_socket * hero_a0) {
@@ -388,9 +393,10 @@ __attribute__((__unused__)) static hero_net_socket * hero_ccd_h_theplatformlayer
     return hero_r;
 }
 struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_last_error { void *hero_b; };
-static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_net_last_error(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_net_last_error(void *hero_p) {
     struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_last_error *hero_v = (struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_last_error *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_net_last_error();
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_last_error(void) {
@@ -403,9 +409,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserv
     return hero_r;
 }
 struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_stop_note_done { void *hero_b; };
-static void hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_stop_note_done(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_stop_note_done(void *hero_p) {
     struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_stop_note_done *hero_v = (struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_stop_note_done *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)stop_note_done();
 }
 __attribute__((__unused__)) static void hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_stop_note_done(void) {
@@ -417,9 +424,10 @@ __attribute__((__unused__)) static void hero_ccd_h_theplatformlayerstopsaservero
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_close { void *hero_b; hero_net_socket * hero_a0; };
-static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_net_close(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_net_close(void *hero_p) {
     struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_close *hero_v = (struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_close *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_net_close(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_close(hero_net_socket * hero_a0) {
@@ -432,9 +440,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserv
     return hero_r;
 }
 struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_stop_begin { void *hero_b; int64_t hero_a0; };
-static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_stop_begin(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_stop_begin(void *hero_p) {
     struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_stop_begin *hero_v = (struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_stop_begin *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return stop_begin(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_stop_begin(int64_t hero_a0) {
@@ -447,9 +456,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserv
     return hero_r;
 }
 struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_catch_stop { void *hero_b; };
-static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_net_catch_stop(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_net_catch_stop(void *hero_p) {
     struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_catch_stop *hero_v = (struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_catch_stop *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_net_catch_stop();
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_catch_stop(void) {
@@ -462,9 +472,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserv
     return hero_r;
 }
 struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_spawn { void *hero_b; h_0fn_65e16c85 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_spawn(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_spawn(void *hero_p) {
     struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_spawn *hero_v = (struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_spawn *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_thread_spawn(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_spawn(h_0fn_65e16c85 hero_a0, int64_t hero_a1) {
@@ -477,9 +488,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserv
     return hero_r;
 }
 struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_stop_send_now { void *hero_b; int64_t hero_a0; };
-static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_stop_send_now(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_stop_send_now(void *hero_p) {
     struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_stop_send_now *hero_v = (struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_stop_send_now *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return stop_send_now(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_stop_send_now(int64_t hero_a0) {
@@ -492,9 +504,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserv
     return hero_r;
 }
 struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_stop_asked { void *hero_b; };
-static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_net_stop_asked(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_net_stop_asked(void *hero_p) {
     struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_stop_asked *hero_v = (struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_net_stop_asked *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_net_stop_asked();
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_stop_asked(void) {
@@ -507,9 +520,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserv
     return hero_r;
 }
 struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_stop_send_after { void *hero_b; int64_t hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_stop_send_after(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_stop_send_after(void *hero_p) {
     struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_stop_send_after *hero_v = (struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_stop_send_after *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return stop_send_after(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_stop_send_after(int64_t hero_a0, int64_t hero_a1) {
@@ -522,9 +536,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserv
     return hero_r;
 }
 struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_join { void *hero_b; int64_t hero_a0; };
-static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_join(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_join(void *hero_p) {
     struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_join *hero_v = (struct hero_ccx_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_join *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_thread_join(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_join(int64_t hero_a0) {
@@ -540,7 +555,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserv
 
 #line 13 "tests/golden/run/the-platform-layer-stops-a-server-on-a-request-to-end.hero"
 int64_t h_theplatformlayerstopsaserveronarequesttoend_HERO_NET_STOPPED(void) {
-#line 544 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 559 "theplatformlayerstopsaserveronarequesttoend.c"
     _Static_assert(HERO_RET_INT(HERO_NET_STOPPED), "heroes-ffi-return HERO_NET_STOPPED i64");
     _Static_assert(__builtin_constant_p(HERO_NET_STOPPED), "heroes-ffi-const HERO_NET_STOPPED");
 #pragma clang diagnostic push
@@ -552,7 +567,7 @@ int64_t h_theplatformlayerstopsaserveronarequesttoend_HERO_NET_STOPPED(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 13 "tests/golden/run/the-platform-layer-stops-a-server-on-a-request-to-end.hero"
     return HERO_NET_STOPPED;
-#line 556 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 571 "theplatformlayerstopsaserveronarequesttoend.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -570,7 +585,7 @@ int64_t h_theplatformlayerstopsaserveronarequesttoend_HERO_NET_STOPPED(void) {
 
 #line 27 "tests/golden/run/the-platform-layer-stops-a-server-on-a-request-to-end.hero"
 int64_t h_theplatformlayerstopsaserveronarequesttoend_STOP_INTERRUPT(void) {
-#line 574 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 589 "theplatformlayerstopsaserveronarequesttoend.c"
     _Static_assert(HERO_RET_INT(STOP_INTERRUPT), "heroes-ffi-return STOP_INTERRUPT i64");
     _Static_assert(__builtin_constant_p(STOP_INTERRUPT), "heroes-ffi-const STOP_INTERRUPT");
 #pragma clang diagnostic push
@@ -582,7 +597,7 @@ int64_t h_theplatformlayerstopsaserveronarequesttoend_STOP_INTERRUPT(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 27 "tests/golden/run/the-platform-layer-stops-a-server-on-a-request-to-end.hero"
     return STOP_INTERRUPT;
-#line 586 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 601 "theplatformlayerstopsaserveronarequesttoend.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -600,7 +615,7 @@ int64_t h_theplatformlayerstopsaserveronarequesttoend_STOP_INTERRUPT(void) {
 
 #line 28 "tests/golden/run/the-platform-layer-stops-a-server-on-a-request-to-end.hero"
 int64_t h_theplatformlayerstopsaserveronarequesttoend_STOP_REQUEST(void) {
-#line 604 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 619 "theplatformlayerstopsaserveronarequesttoend.c"
     _Static_assert(HERO_RET_INT(STOP_REQUEST), "heroes-ffi-return STOP_REQUEST i64");
     _Static_assert(__builtin_constant_p(STOP_REQUEST), "heroes-ffi-const STOP_REQUEST");
 #pragma clang diagnostic push
@@ -612,7 +627,7 @@ int64_t h_theplatformlayerstopsaserveronarequesttoend_STOP_REQUEST(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 28 "tests/golden/run/the-platform-layer-stops-a-server-on-a-request-to-end.hero"
     return STOP_REQUEST;
-#line 616 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 631 "theplatformlayerstopsaserveronarequesttoend.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -649,7 +664,7 @@ int64_t h_theplatformlayerstopsaserveronarequesttoend_serve(int64_t h0_port) { h
     t17 = h2_accepted; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 49, 13}; { hero_handle_alive_at(t17, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t17, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_close(t17); if (hero_handle_ended(t17, hero_life_0_0) && h2_accepted == t17) h2_accepted = hero_handle_dead(); } }
     t19 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 50, 13}; { hero_handle_alive_at(t19, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t19, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_close(t19); if (hero_handle_ended(t19, hero_life_0_0) && h1_listener == t19) h1_listener = hero_handle_dead(); } }
     t21 = ((__INT64_TYPE__)-1); h4_ret0 = t21; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 653 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 668 "theplatformlayerstopsaserveronarequesttoend.c"
     t25 = h4_ret0;
     return t25;
 }
@@ -677,7 +692,7 @@ void h_theplatformlayerstopsaserveronarequesttoend_main(void) { int64_t h0_worke
     t30 = h1_kind; t31 = h_theplatformlayerstopsaserveronarequesttoend_HERO_NET_STOPPED(); t32 = t30 == t31; t33 = HERO_STR_LIT(hero_str_37366225); t34 = hero_bool_to_str(t32); t51 = h12_own12; h12_own12 = t34; hero_str_decref(t51); t35 = hero_str_concat(t33, t34); t52 = h13_own13; h13_own13 = t35; hero_str_decref(t52); hero_print_str(t35); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 64, 32}; t36 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_stop_asked(); } t37 = HERO_STR_LIT(hero_str_24f6e4c); t38 = hero_int_to_str(t36); t53 = h14_own14; h14_own14 = t38; hero_str_decref(t53); t39 = hero_str_concat(t37, t38); t54 = h15_own15; h15_own15 = t39; hero_str_decref(t54); hero_print_str(t39); hero_print_end();
     t40 = HERO_STR_LIT(hero_str_2af20233); hero_print_str(t40); hero_print_end();
-#line 681 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 696 "theplatformlayerstopsaserveronarequesttoend.c"
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
@@ -802,7 +817,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("353242497fd421fc", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6c9740764c9d2465", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayerstopsaserveronarequesttoend\tthe-platform-layer-stops-a-server-on-a-request-to-end\n");

@@ -268,22 +268,26 @@ int64_t h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersret
 void h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_main(void);
 int64_t h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step(int64_t h0_k);
 int64_t h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step(int64_t h0_k);
+void hero_cbt_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step(void);
 int64_t h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper(int64_t h0_k);
 int64_t h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper(int64_t h0_k);
+void hero_cbt_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper(void);
 int64_t h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body(int64_t h0_n);
 int64_t h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body(int64_t h0_n);
+void hero_cbt_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step) return (void (*)(void))h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step;
-    if (hero_f == (void (*)(void))h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper) return (void (*)(void))h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper;
-    if (hero_f == (void (*)(void))h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body) return (void (*)(void))h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body;
+    if (hero_f == (void (*)(void))h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step, h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step);
+    if (hero_f == (void (*)(void))h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper, h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper);
+    if (hero_f == (void (*)(void))h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body, h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cc_fail { void *hero_b; int64_t hero_a0; const char * hero_a1; };
-static void hero_ccr_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cc_fail(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cc_fail(void *hero_p) {
     struct hero_ccx_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cc_fail *hero_v = (struct hero_ccx_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cc_fail *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)cc_fail(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static void hero_ccd_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cc_fail(int64_t hero_a0, const char * hero_a1) {
@@ -295,9 +299,10 @@ __attribute__((__unused__)) static void hero_ccd_h_unwindacatchyieldingonacopied
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cc_try { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cc_try(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cc_try(void *hero_p) {
     struct hero_ccx_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cc_try *hero_v = (struct hero_ccx_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cc_try *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return cc_try(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cc_try(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
@@ -310,9 +315,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_unwindacatchyieldingonacop
     return hero_r;
 }
 struct hero_ccx_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_start { void *hero_b; int64_t hero_a0; h_0fn_48ac9712 hero_a1; };
-static void hero_ccr_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_start(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_start(void *hero_p) {
     struct hero_ccx_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_start *hero_v = (struct hero_ccx_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_start *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)cp_start(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static void hero_ccd_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_start(int64_t hero_a0, h_0fn_48ac9712 hero_a1) {
@@ -324,9 +330,10 @@ __attribute__((__unused__)) static void hero_ccd_h_unwindacatchyieldingonacopied
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_resume { void *hero_b; int64_t hero_a0; };
-static int64_t hero_ccr_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_resume(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_resume(void *hero_p) {
     struct hero_ccx_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_resume *hero_v = (struct hero_ccx_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_resume *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return cp_resume(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_resume(int64_t hero_a0) {
@@ -339,9 +346,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_unwindacatchyieldingonacop
     return hero_r;
 }
 struct hero_ccx_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_host { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_host(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_host(void *hero_p) {
     struct hero_ccx_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_host *hero_v = (struct hero_ccx_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_host *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return cp_host(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_host(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
@@ -362,7 +370,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindacatchyieldingonacop
     t7 = h0_k; t8 = ((__INT64_TYPE__)1); t9 = t7 == t8; if (t9) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 28
     t13 = h1_said; t14 = hero_str_len(t13);
-#line 366 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
+#line 374 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
     hero_str_release_at(&h1_said);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -371,7 +379,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindacatchyieldingonacop
 hero_bb2:
 #line 27 "tests/golden/run/unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero"
     t10 = h0_k; t11 = h1_said; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero", "unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.step", 27, 28}; t12 = hero_str_lend_at(t11, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero", "unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.step", 27, 9}; (void)hero_ccd_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cc_fail(t10, hero_cstr_nonnull_at(t12, &hero_here)); hero_unwind_returned(__builtin_frame_address(0)); } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 375 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
+#line 383 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step(int64_t h0_k) {
@@ -388,7 +396,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 30 "tests/golden/run/unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero"
 int64_t h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper(int64_t h0_k) { hero_thread_guard("unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.jumper"); HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step; t2 = h0_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero", "unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.jumper", 31, 12}; t3 = hero_ccd_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cc_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); hero_unwind_returned(__builtin_frame_address(0)); } return t3;
-#line 392 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
+#line 400 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper(int64_t h0_k) {
@@ -409,7 +417,7 @@ int64_t h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersret
     t5 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero", "unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.body", 36, 9}; t6 = hero_ccd_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_resume(t5); hero_unwind_returned(__builtin_frame_address(0)); } h1_a = t6;
     t7 = HERO_STR_LIT(hero_str_69c1dc72); t8 = h1_a; t9 = HERO_STR_LIT(hero_str_7d16d2d0); t10 = h0_n; t11 = ((__INT64_TYPE__)79); if (__builtin_add_overflow(t10, t11, &t12)) hero_panic_overflow_at("unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero", "unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.body", 37, 48); t13 = HERO_STR_LIT(hero_str_27f3246e); hero_print_str(t7); hero_print_int(t8); hero_print_str(t9); hero_print_int(t12); hero_print_str(t13); hero_print_end();
     t14 = h1_a; return t14;
-#line 413 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
+#line 421 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body(int64_t h0_n) {
@@ -426,7 +434,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 40 "tests/golden/run/unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero"
 void h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_524448e5); t2 = h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body; t3 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero", "unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.main", 41, 23}; t4 = hero_ccd_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_host((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 430 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
+#line 438 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -543,7 +551,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4c36344d154d113f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("039b327b621613a7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress\tunwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address\n");

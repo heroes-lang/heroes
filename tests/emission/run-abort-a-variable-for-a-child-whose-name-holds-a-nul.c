@@ -479,7 +479,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2a8453d77ec85ce1", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("61e952044b915f4a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("abortavariableforachildwhosenameholdsanul\tabort-a-variable-for-a-child-whose-name-holds-a-nul\n");

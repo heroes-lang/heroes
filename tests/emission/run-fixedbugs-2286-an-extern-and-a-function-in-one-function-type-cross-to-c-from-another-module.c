@@ -268,9 +268,10 @@ __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void))
 }
 
 struct hero_ccx_h_caller_fixedbugs_2286_call_ret { void *hero_b; h_0fn_1d97ba71 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_caller_fixedbugs_2286_call_ret(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_caller_fixedbugs_2286_call_ret(void *hero_p) {
     struct hero_ccx_h_caller_fixedbugs_2286_call_ret *hero_v = (struct hero_ccx_h_caller_fixedbugs_2286_call_ret *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return fixedbugs_2286_call_ret(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_caller_fixedbugs_2286_call_ret(h_0fn_1d97ba71 hero_a0, int64_t hero_a1) {
@@ -283,9 +284,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_caller_fixedbugs_2286_call
     return hero_r;
 }
 struct hero_ccx_h_holder_fixedbugs_2286_held_make { void *hero_b; int64_t hero_a0; };
-static struct fixedbugs_2286_held hero_ccr_h_holder_fixedbugs_2286_held_make(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static struct fixedbugs_2286_held hero_ccr_h_holder_fixedbugs_2286_held_make(void *hero_p) {
     struct hero_ccx_h_holder_fixedbugs_2286_held_make *hero_v = (struct hero_ccx_h_holder_fixedbugs_2286_held_make *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return fixedbugs_2286_held_make(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static struct fixedbugs_2286_held hero_ccd_h_holder_fixedbugs_2286_held_make(int64_t hero_a0) {
@@ -308,20 +310,20 @@ __attribute__((__noinline__)) void h_main_main(void) {
     t1 = h_holder_maker(); h0_f = t1;
     t2 = h0_f; t3 = ((__INT64_TYPE__)5); t4 = h_caller_hand(t2, t3); hero_print_int(t4); hero_print_end();
     t5 = h0_f; t6 = ((__INT64_TYPE__)6); t7 = t5(t6); t8 = t7.first; hero_print_int(t8); hero_print_end(); hero_frame_give(hero_big_t7); return;
-#line 312 "main.c"
+#line 314 "main.c"
 }
 #undef t7
 
 #line 8 "tests/golden/run/fixedbugs-2286-an-extern-and-a-function-in-one-function-type-cross-to-c-from-another-module.case/caller.hero"
 int64_t h_caller_hand(h_0fn_1d97ba71 h0_cb, int64_t h1_n) { HERO_NODEBUG h_0fn_1d97ba71 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_cb; t2 = h1_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"caller.hero", "caller.hand", 9, 12}; t3 = hero_ccd_h_caller_fixedbugs_2286_call_ret((h_0fn_1d97ba71)hero_callback_of((void (*)(void))t1), t2); } return t3;
-#line 319 "main.c"
+#line 321 "main.c"
 }
 
 #line 8 "tests/golden/run/fixedbugs-2286-an-extern-and-a-function-in-one-function-type-cross-to-c-from-another-module.case/holder.hero"
 h_0fn_1d97ba71 h_holder_maker(void) { HERO_NODEBUG h_0fn_1d97ba71 t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_value_fixedbugs_2286_held_make; return t1;
-#line 325 "main.c"
+#line 327 "main.c"
 }
 HERO_TU_LOCAL _Bool h_holder_0Held_eq(const struct fixedbugs_2286_held *hero_a, const struct fixedbugs_2286_held *hero_b) {
     hero_panic("h_holder_0Held_eq: a partial record has no structural equality");
@@ -428,7 +430,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("56c910b57abb8609", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0e2e0ee347848872", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

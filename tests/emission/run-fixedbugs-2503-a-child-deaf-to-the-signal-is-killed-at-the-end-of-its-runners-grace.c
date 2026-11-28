@@ -770,7 +770,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("623b6b487dc96b87", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("19a069764a926df0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2503achilddeaftothesignaliskilledattheendofitsrunnersgrace\tfixedbugs-2503-a-child-deaf-to-the-signal-is-killed-at-the-end-of-its-runners-grace\n");

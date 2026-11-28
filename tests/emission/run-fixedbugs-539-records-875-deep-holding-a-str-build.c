@@ -28281,7 +28281,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6736700a46431e18", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1e9b6e38130c2081", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs539records875deepholdingastrbuild\tfixedbugs-539-records-875-deep-holding-a-str-build\n");

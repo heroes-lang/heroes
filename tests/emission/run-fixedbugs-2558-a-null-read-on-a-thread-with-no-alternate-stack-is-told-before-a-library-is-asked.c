@@ -337,7 +337,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("67f66a221fb8a67e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1f5b68506c81a8e6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2558anullreadonathreadwithnoalternatestackistoldbeforealibraryisasked\tfixedbugs-2558-a-null-read-on-a-thread-with-no-alternate-stack-is-told-before-a-library-is-asked\n");

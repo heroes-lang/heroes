@@ -334,19 +334,22 @@ int64_t h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedk
 void h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_main(void);
 int64_t h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_run(int64_t h0_k);
 int64_t h_0cb_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_run(int64_t h0_k);
+void hero_cbt_h_0cb_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_run(void);
 int64_t h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_body(int64_t h0_n);
 int64_t h_0cb_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_body(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_body(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_run) return (void (*)(void))h_0cb_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_run;
-    if (hero_f == (void (*)(void))h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_body) return (void (*)(void))h_0cb_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_body;
+    if (hero_f == (void (*)(void))h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_run) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_run, h_0cb_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_run);
+    if (hero_f == (void (*)(void))h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_body, h_0cb_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_body);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_yield { void *hero_b; };
-static void hero_ccr_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_yield(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_yield(void *hero_p) {
     struct hero_ccx_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_yield *hero_v = (struct hero_ccx_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_yield *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)ow_yield();
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_yield(void) {
@@ -358,9 +361,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugsafunctiongivingbacki
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_resume { void *hero_b; int64_t hero_a0; };
-static int64_t hero_ccr_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_resume(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_resume(void *hero_p) {
     struct hero_ccx_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_resume *hero_v = (struct hero_ccx_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_resume *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return ow_resume(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_resume(int64_t hero_a0) {
@@ -373,9 +377,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsafunctiongivingba
     return hero_r;
 }
 struct hero_ccx_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_start { void *hero_b; int64_t hero_a0; h_0fn_48ac9712 hero_a1; };
-static void hero_ccr_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_start(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_start(void *hero_p) {
     struct hero_ccx_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_start *hero_v = (struct hero_ccx_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_start *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)ow_start(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_start(int64_t hero_a0, h_0fn_48ac9712 hero_a1) {
@@ -387,9 +392,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugsafunctiongivingbacki
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_host { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_host(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_host(void *hero_p) {
     struct hero_ccx_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_host *hero_v = (struct hero_ccx_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_host *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return ow_host(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_host(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
@@ -414,7 +420,7 @@ __attribute__((__noinline__)) void h_fixedbugsafunctiongivingbackitslargevalueaf
     t12 = h2_v1; t13 = h2_v1; t14 = h2_v1; t15 = h2_v1; t16 = h2_v1; t17 = h2_v1; t18 = h2_v1; t19 = h2_v1; t20 = (h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E2){.f_a = t12, .f_b = t13, .f_c = t14, .f_d = t15, .f_e = t16, .f_f = t17, .f_g = t18, .f_h = t19}; h3_v2 = t20;
     t21 = h3_v2; t22 = h3_v2; t23 = h3_v2; t24 = h3_v2; t25 = h3_v2; t26 = h3_v2; t27 = h3_v2; t28 = h3_v2; t29 = (h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E3){.f_a = t21, .f_b = t22, .f_c = t23, .f_d = t24, .f_e = t25, .f_f = t26, .f_g = t27, .f_h = t28}; h4_v3 = t29;
     t30 = h4_v3; t31 = h4_v3; t32 = h4_v3; t33 = h4_v3; t34 = h4_v3; t35 = h4_v3; t36 = h4_v3; t37 = h4_v3; t38 = *(h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *)__builtin_memset(&t38, 0, sizeof t38); t38.f_a = t30; t38.f_b = t31; t38.f_c = t32; t38.f_d = t33; t38.f_e = t34; t38.f_f = t35; t38.f_g = t36; t38.f_h = t37; if (hero_out != ((void *)0)) *hero_out = t38; hero_frame_give(hero_big_t38); return;
-#line 418 "fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole.c"
+#line 424 "fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole.c"
 }
 #undef t38
 
@@ -446,7 +452,7 @@ __attribute__((__noinline__)) void h_fixedbugsafunctiongivingbackitslargevalueaf
     h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *const hero_big_h1_v4 = (h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *)hero_frame_take(sizeof(h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4)); HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *const hero_big_t2 = (h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *)hero_frame_take(sizeof(h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4)); HERO_NODEBUG h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *const hero_big_t3 = (h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *)hero_frame_take(sizeof(h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4)); HERO_NODEBUG h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *const hero_big_t4 = (h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *)hero_frame_take(sizeof(h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4)); HERO_NODEBUG h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *const hero_big_t5 = (h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *)hero_frame_take(sizeof(h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4)); HERO_NODEBUG h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *const hero_big_t6 = (h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *)hero_frame_take(sizeof(h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4)); HERO_NODEBUG h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *const hero_big_t7 = (h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *)hero_frame_take(sizeof(h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4)); HERO_NODEBUG h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *const hero_big_t8 = (h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *)hero_frame_take(sizeof(h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4)); HERO_NODEBUG h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *const hero_big_t9 = (h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *)hero_frame_take(sizeof(h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4)); HERO_NODEBUG h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *const hero_big_t10 = (h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4 *)hero_frame_take(sizeof(h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E4)); HERO_NODEBUG h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E5 *const hero_big_t11 = (h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E5 *)hero_frame_take(sizeof(h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_e4(&t2, t1); h1_v4 = t2;
     t3 = h1_v4; t4 = h1_v4; t5 = h1_v4; t6 = h1_v4; t7 = h1_v4; t8 = h1_v4; t9 = h1_v4; t10 = h1_v4; t11 = *(h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E5 *)__builtin_memset(&t11, 0, sizeof t11); t11.f_a = t3; t11.f_b = t4; t11.f_c = t5; t11.f_d = t6; t11.f_e = t7; t11.f_f = t8; t11.f_g = t9; t11.f_h = t10; if (hero_out != ((void *)0)) *hero_out = t11; hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t9); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v4); return;
-#line 450 "fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole.c"
+#line 456 "fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole.c"
 }
 #undef h1_v4
 #undef t2
@@ -471,7 +477,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugsafunctiongivingbackitslargevalu
     t1 = h0_k; t2 = ((__INT64_TYPE__)10); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-function-giving-back-its-large-value-after-a-carved-coroutine-yielded-keeps-it-whole.hero", "fixedbugs-a-function-giving-back-its-large-value-after-a-carved-coroutine-yielded-keeps-it-whole.run", 87, 12); h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_e5(&t4, t3); h1_v = t4;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-function-giving-back-its-large-value-after-a-carved-coroutine-yielded-keeps-it-whole.hero", "fixedbugs-a-function-giving-back-its-large-value-after-a-carved-coroutine-yielded-keeps-it-whole.run", 88, 5}; (void)hero_ccd_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_yield(); hero_unwind_returned(__builtin_frame_address(0)); }
     t5 = h1_v.f_a.f_a.f_a.f_a.f_a.f_x; hero_frame_give(hero_big_t4); hero_frame_give(hero_big_h1_v); return t5;
-#line 475 "fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole.c"
+#line 481 "fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole.c"
 }
 #undef h1_v
 #undef t4
@@ -504,7 +510,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugsafunctiongivingbackitslargevalu
     t5 = h0_n; t6 = ((__INT64_TYPE__)100); if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-a-function-giving-back-its-large-value-after-a-carved-coroutine-yielded-keeps-it-whole.hero", "fixedbugs-a-function-giving-back-its-large-value-after-a-carved-coroutine-yielded-keeps-it-whole.held", 94, 16); h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_e4(&t8, t7); h3_other = t8;
     t9 = HERO_STR_LIT(hero_str_6f6a00e2); t10 = h1_mine.f_a.f_a.f_a.f_a.f_a.f_x; t11 = HERO_STR_LIT(hero_str_26f230b3); t12 = h3_other.f_a.f_a.f_a.f_a.f_x; t13 = HERO_STR_LIT(hero_str_78ed2c3d); t14 = h2_a; hero_print_str(t9); hero_print_int(t10); hero_print_str(t11); hero_print_int(t12); hero_print_str(t13); hero_print_int(t14); hero_print_end();
     t15 = h1_mine.f_h.f_h.f_h.f_h.f_h.f_x; hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h3_other); hero_frame_give(hero_big_h1_mine); return t15;
-#line 508 "fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole.c"
+#line 514 "fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole.c"
 }
 #undef h1_mine
 #undef h3_other
@@ -515,7 +521,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugsafunctiongivingbackitslargevalu
 int64_t h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_body(int64_t h0_n) { hero_thread_guard("fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole.body"); HERO_NODEBUG int64_t t1, t3, t4; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); t2 = h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-function-giving-back-its-large-value-after-a-carved-coroutine-yielded-keeps-it-whole.hero", "fixedbugs-a-function-giving-back-its-large-value-after-a-carved-coroutine-yielded-keeps-it-whole.body", 99, 5}; (void)hero_ccd_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_start(t1, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); hero_unwind_returned(__builtin_frame_address(0)); }
     t3 = h0_n; t4 = h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_held(t3); return t4;
-#line 519 "fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole.c"
+#line 525 "fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_body(int64_t h0_n) {
@@ -532,7 +538,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 102 "tests/golden/run/fixedbugs-a-function-giving-back-its-large-value-after-a-carved-coroutine-yielded-keeps-it-whole.hero"
 void h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_4bba1b7c); t2 = h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_body; t3 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-function-giving-back-its-large-value-after-a-carved-coroutine-yielded-keeps-it-whole.hero", "fixedbugs-a-function-giving-back-its-large-value-after-a-carved-coroutine-yielded-keeps-it-whole.main", 103, 23}; t4 = hero_ccd_h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_ow_host((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 536 "fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole.c"
+#line 542 "fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_0E0_eq(const h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E0 *hero_a, const h_fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;
@@ -791,7 +797,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("54919b6c67466548", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0bf6999a340f67b1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsafunctiongivingbackitslargevalueafteracarvedcoroutineyieldedkeepsitwhole\tfixedbugs-a-function-giving-back-its-large-value-after-a-carved-coroutine-yielded-keeps-it-whole\n");

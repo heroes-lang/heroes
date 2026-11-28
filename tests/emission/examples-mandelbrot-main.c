@@ -125,16 +125,18 @@ int64_t h_main_alone(void);
 void h_main_main(void);
 int64_t h_main_band(int64_t h0_index);
 int64_t h_0cb_main_band(int64_t h0_index);
+void hero_cbt_h_0cb_main_band(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_main_band) return (void (*)(void))h_0cb_main_band;
+    if (hero_f == (void (*)(void))h_main_band) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_main_band, h_0cb_main_band);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_main_hero_thread_spawn { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_main_hero_thread_spawn(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_main_hero_thread_spawn(void *hero_p) {
     struct hero_ccx_h_main_hero_thread_spawn *hero_v = (struct hero_ccx_h_main_hero_thread_spawn *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_thread_spawn(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_main_hero_thread_spawn(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
@@ -147,9 +149,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_main_hero_thread_spawn(h_0
     return hero_r;
 }
 struct hero_ccx_h_main_hero_thread_join { void *hero_b; int64_t hero_a0; };
-static int64_t hero_ccr_h_main_hero_thread_join(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_main_hero_thread_join(void *hero_p) {
     struct hero_ccx_h_main_hero_thread_join *hero_v = (struct hero_ccx_h_main_hero_thread_join *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_thread_join(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_main_hero_thread_join(int64_t hero_a0) {
@@ -166,25 +169,25 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_main_hero_thread_join(int6
 #line 20 "examples/mandelbrot/main.hero"
 int64_t h_main_SCALE(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1000); return t1;
-#line 170 "main.c"
+#line 173 "main.c"
 }
 
 #line 23 "examples/mandelbrot/main.hero"
 int64_t h_main_ROWS(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)64); return t1;
-#line 176 "main.c"
+#line 179 "main.c"
 }
 
 #line 26 "examples/mandelbrot/main.hero"
 int64_t h_main_COLS(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)64); return t1;
-#line 182 "main.c"
+#line 185 "main.c"
 }
 
 #line 29 "examples/mandelbrot/main.hero"
 int64_t h_main_LIMIT(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)100); return t1;
-#line 188 "main.c"
+#line 191 "main.c"
 }
 
 #line 34 "examples/mandelbrot/main.hero"
@@ -207,7 +210,7 @@ int64_t h_main_escapes_at(int64_t h0_cx, int64_t h1_cy) { int64_t h2_zx; int64_t
     t40 = h4_n; t41 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t40, t41, &t42)) hero_panic_overflow_at("main.hero", "main.escapes_at", 48, 13); h4_n = t42; goto hero_bb1; hero_bb5:
 #line 44
     t24 = h4_n; h8_ret0 = t24; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 211 "main.c"
+#line 214 "main.c"
     t44 = h8_ret0;
     return t44;
 }
@@ -224,7 +227,7 @@ int64_t h_main_row_total(int64_t h0_row) { int64_t h1_total; int64_t h2_cy; int6
     t31 = h3_col; t32 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t31, t32, &t33)) hero_panic_overflow_at("main.hero", "main.row_total", 61, 15); h3_col = t33; goto hero_bb1; hero_bb3:
 #line 63
     t34 = h1_total; return t34;
-#line 228 "main.c"
+#line 231 "main.c"
 }
 
 #line 66 "examples/mandelbrot/main.hero"
@@ -237,7 +240,7 @@ int64_t h_main_band(int64_t h0_index) { hero_thread_guard("main.band"); int64_t 
     t16 = h2_row; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("main.hero", "main.band", 72, 15); h2_row = t18; goto hero_bb1; hero_bb3:
 #line 74
     t19 = h1_total; return t19;
-#line 241 "main.c"
+#line 244 "main.c"
 }
 
 __attribute__((__noinline__)) static int64_t h_0rcb_main_band(int64_t h0_index) {
@@ -268,7 +271,7 @@ int64_t h_main_together(void) { HeroArrayHeader * h0_handles = {0}; int64_t h1_i
     t30 = h4_i0; t31 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t30, t31, &t32)) hero_panic_overflow_at("main.hero", "main.together", 86, 9); h4_i0 = t32; goto hero_bb4; hero_bb7:
 #line 89
     t33 = h2_total;
-#line 272 "main.c"
+#line 275 "main.c"
     hero_array_release_at(&h0_handles);
     hero_array_release_at(&h3_xs0);
     hero_array_release_at(&h6_own6);
@@ -285,13 +288,13 @@ int64_t h_main_alone(void) { int64_t h0_total; int64_t h1_row; HERO_NODEBUG int6
     t10 = h1_row; t11 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t10, t11, &t12)) hero_panic_overflow_at("main.hero", "main.alone", 97, 15); h1_row = t12; goto hero_bb1; hero_bb3:
 #line 99
     t13 = h0_total; return t13;
-#line 289 "main.c"
+#line 292 "main.c"
 }
 
 #line 101 "examples/mandelbrot/main.hero"
 void h_main_main(void) { HERO_NODEBUG HeroStr t1, t3, t5; HERO_NODEBUG int64_t t2, t4, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_45927d37); t2 = h_main_COLS(); t3 = HERO_STR_LIT(hero_str_4639add); t4 = h_main_ROWS(); t5 = HERO_STR_LIT(hero_str_54040d35); t6 = h_main_together(); hero_print_str(t1); hero_print_int(t2); hero_print_str(t3); hero_print_int(t4); hero_print_str(t5); hero_print_int(t6); hero_print_end(); return;
-#line 295 "main.c"
+#line 298 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -390,7 +393,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("558cd4253b8299a3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0cf1d253084b9c0c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

@@ -342,19 +342,22 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
 __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 int64_t h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_body(int64_t h0_n);
 int64_t h_0cb_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_body(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_body(void);
 int64_t h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_worker(int64_t h0_n);
 int64_t h_0cb_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_worker(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_worker(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_body) return (void (*)(void))h_0cb_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_body;
-    if (hero_f == (void (*)(void))h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_worker) return (void (*)(void))h_0cb_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_worker;
+    if (hero_f == (void (*)(void))h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_body, h_0cb_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_body);
+    if (hero_f == (void (*)(void))h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_worker) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_worker, h_0cb_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_worker);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_lv_throw { void *hero_b; int64_t hero_a0; };
-static void hero_ccr_h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_lv_throw(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_lv_throw(void *hero_p) {
     struct hero_ccx_h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_lv_throw *hero_v = (struct hero_ccx_h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_lv_throw *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)lv_throw(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_lv_throw(int64_t hero_a0) {
@@ -366,9 +369,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2752twothreadsjumpin
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_lv_try { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_lv_try(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_lv_try(void *hero_p) {
     struct hero_ccx_h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_lv_try *hero_v = (struct hero_ccx_h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_lv_try *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return lv_try(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_lv_try(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
@@ -393,7 +397,7 @@ __attribute__((__noinline__)) void h_fixedbugs2752twothreadsjumpingovercallbacks
     t12 = h2_v1; t13 = h2_v1; t14 = h2_v1; t15 = h2_v1; t16 = h2_v1; t17 = h2_v1; t18 = h2_v1; t19 = h2_v1; t20 = (h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E2){.f_a = t12, .f_b = t13, .f_c = t14, .f_d = t15, .f_e = t16, .f_f = t17, .f_g = t18, .f_h = t19}; h3_v2 = t20;
     t21 = h3_v2; t22 = h3_v2; t23 = h3_v2; t24 = h3_v2; t25 = h3_v2; t26 = h3_v2; t27 = h3_v2; t28 = h3_v2; t29 = (h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E3){.f_a = t21, .f_b = t22, .f_c = t23, .f_d = t24, .f_e = t25, .f_f = t26, .f_g = t27, .f_h = t28}; h4_v3 = t29;
     t30 = h4_v3; t31 = h4_v3; t32 = h4_v3; t33 = h4_v3; t34 = h4_v3; t35 = h4_v3; t36 = h4_v3; t37 = h4_v3; t38 = *(h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *)__builtin_memset(&t38, 0, sizeof t38); t38.f_a = t30; t38.f_b = t31; t38.f_c = t32; t38.f_d = t33; t38.f_e = t34; t38.f_f = t35; t38.f_g = t36; t38.f_h = t37; if (hero_out != ((void *)0)) *hero_out = t38; hero_frame_give(hero_big_t38); return;
-#line 397 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
+#line 401 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
 }
 #undef t38
 
@@ -425,7 +429,7 @@ __attribute__((__noinline__)) void h_fixedbugs2752twothreadsjumpingovercallbacks
     h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *const hero_big_h1_v4 = (h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4)); HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *const hero_big_t2 = (h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4)); HERO_NODEBUG h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *const hero_big_t3 = (h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4)); HERO_NODEBUG h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *const hero_big_t4 = (h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4)); HERO_NODEBUG h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *const hero_big_t5 = (h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4)); HERO_NODEBUG h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *const hero_big_t6 = (h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4)); HERO_NODEBUG h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *const hero_big_t7 = (h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4)); HERO_NODEBUG h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *const hero_big_t8 = (h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4)); HERO_NODEBUG h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *const hero_big_t9 = (h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4)); HERO_NODEBUG h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *const hero_big_t10 = (h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E4)); HERO_NODEBUG h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E5 *const hero_big_t11 = (h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E5 *)hero_frame_take(sizeof(h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_e4(&t2, t1); h1_v4 = t2;
     t3 = h1_v4; t4 = h1_v4; t5 = h1_v4; t6 = h1_v4; t7 = h1_v4; t8 = h1_v4; t9 = h1_v4; t10 = h1_v4; t11 = *(h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_E5 *)__builtin_memset(&t11, 0, sizeof t11); t11.f_a = t3; t11.f_b = t4; t11.f_c = t5; t11.f_d = t6; t11.f_e = t7; t11.f_f = t8; t11.f_g = t9; t11.f_h = t10; if (hero_out != ((void *)0)) *hero_out = t11; hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t9); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v4); return;
-#line 429 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
+#line 433 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
 }
 #undef h1_v4
 #undef t2
@@ -450,7 +454,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2752twothreadsjumpingovercallba
     t1 = h0_n; h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_e5(&t2, t1); h1_v = t2;
     t3 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.hero", "fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.body", 84, 5}; (void)hero_ccd_h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_lv_throw(t3); hero_unwind_returned(__builtin_frame_address(0)); }
     t4 = h1_v.f_a.f_a.f_a.f_a.f_a.f_x; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v); return t4;
-#line 454 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
+#line 458 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
 }
 #undef h1_v
 #undef t2
@@ -476,7 +480,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2752twothreadsjum
     t18 = h3_i0; t19 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t18, t19, &t20)) hero_panic_overflow_at("fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.hero", "fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.worker", 90, 9); h3_i0 = t20; goto hero_bb1; hero_bb4:
 #line 93
     t21 = h1_total; t22 = h0_n; if (__builtin_add_overflow(t21, t22, &t23)) hero_panic_overflow_at("fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.hero", "fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.worker", 93, 12);
-#line 480 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
+#line 484 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
     hero_array_release_at(&h2_xs0);
     hero_array_release_at(&h5_own5);
     return t23;
@@ -499,14 +503,14 @@ void h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownba
     t12 = h_fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback_worker; t13 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.hero", "fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.main", 97, 9}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t12; hero_box->hero_fn = t12; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t13); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t14 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t14 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t31 = h5_own5; h5_own5 = t14; h_0opt_16d320dd_release(&t31); t32 = h2_f1; h_0opt_16d320dd_retain(&t14); h2_f1 = t14; h_0opt_16d320dd_release(&t32); t15 = h2_f1; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 96
     t8 = h0_f0; t9 = t8.hero_as.hero_err;
-#line 503 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
+#line 507 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
     hero_panic_must_at(t9, "fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.hero", "fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.main", 96, 9);
     hero_unreachable();
 hero_bb3:
 #line 97 "tests/golden/run/fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.hero"
     t21 = h2_f1; t22 = t21.hero_as.hero_ok; h3_b = t22;
     t23 = HERO_STR_LIT(hero_str_7fbc23b3); t24 = h1_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.hero", "fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.main", 98, 23}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t24, &hero_here); t25 = *(int64_t *)__builtin_memset(&t25, 0, sizeof t25); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t25); hero_thread_box_free(hero_box); } t26 = HERO_STR_LIT(hero_str_20); t27 = h3_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.hero", "fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.main", 98, 38}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t27, &hero_here); t28 = *(int64_t *)__builtin_memset(&t28, 0, sizeof t28); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t28); hero_thread_box_free(hero_box); } hero_print_str(t23); hero_print_int(t25); hero_print_str(t26); hero_print_int(t28); hero_print_end();
-#line 510 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
+#line 514 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
     h_0opt_16d320dd_release(hero_slot_escape(&h0_f0));
     h_0opt_16d320dd_release(hero_slot_escape(&h2_f1));
     h_0opt_16d320dd_release(hero_slot_escape(&h4_own4));
@@ -515,7 +519,7 @@ hero_bb3:
 hero_bb4:
 #line 97 "tests/golden/run/fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.hero"
     t19 = h2_f1; t20 = t19.hero_as.hero_err;
-#line 519 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
+#line 523 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
     hero_panic_must_at(t20, "fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.hero", "fixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back.main", 97, 9);
     hero_unreachable();
 }
@@ -528,7 +532,7 @@ __attribute__((__no_sanitize__("address"))) HeroArrayHeader * h_library_range(in
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 532 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
+#line 536 "fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);
@@ -851,7 +855,7 @@ HERO_TU_LOCAL void h_0run_48ac9712(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("01e576127189146d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("394a743f3e5216d6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2752twothreadsjumpingovercallbacksthatholdroomeachgivetheirownback\tfixedbugs-2752-two-threads-jumping-over-callbacks-that-hold-room-each-give-their-own-back\n");

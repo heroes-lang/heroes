@@ -286,19 +286,22 @@ int64_t h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found(in
 void h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_main(void);
 int64_t h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again(int64_t h0_offset);
 int64_t h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again(int64_t h0_offset);
+void hero_cbt_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again(void);
 int64_t h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found(int64_t h0_offset);
 int64_t h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found(int64_t h0_offset);
+void hero_cbt_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again) return (void (*)(void))h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again;
-    if (hero_f == (void (*)(void))h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found) return (void (*)(void))h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found;
+    if (hero_f == (void (*)(void))h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again, h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again);
+    if (hero_f == (void (*)(void))h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found, h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_new { void *hero_b; };
-static sn * hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_new(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static sn * hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_new(void *hero_p) {
     struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_new *hero_v = (struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_new *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return sn_new();
 }
 __attribute__((__unused__)) static sn * hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_new(void) {
@@ -311,9 +314,10 @@ __attribute__((__unused__)) static sn * hero_ccd_h_fixedbugsacallbackhandedthead
     return hero_r;
 }
 struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_park { void *hero_b; sn * hero_a0; };
-static void hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_park(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_park(void *hero_p) {
     struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_park *hero_v = (struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_park *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)sn_park(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_park(sn * hero_a0) {
@@ -325,9 +329,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugsacallbackhandedthead
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_value { void *hero_b; sn * hero_a0; };
-static int64_t hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_value(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_value(void *hero_p) {
     struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_value *hero_v = (struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_value *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return sn_value(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_value(sn * hero_a0) {
@@ -340,9 +345,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsacallbackhandedth
     return hero_r;
 }
 struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_find { void *hero_b; };
-static sn * hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_find(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static sn * hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_find(void *hero_p) {
     struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_find *hero_v = (struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_find *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return sn_find();
 }
 __attribute__((__unused__)) static sn * hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_find(void) {
@@ -355,9 +361,10 @@ __attribute__((__unused__)) static sn * hero_ccd_h_fixedbugsacallbackhandedthead
     return hero_r;
 }
 struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_put { void *hero_b; sn * hero_a0; };
-static void hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_put(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_put(void *hero_p) {
     struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_put *hero_v = (struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_put *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)sn_put(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_put(sn * hero_a0) {
@@ -369,9 +376,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugsacallbackhandedthead
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free_then { void *hero_b; sn * hero_a0; h_0fn_48ac9712 hero_a1; };
-static int64_t hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free_then(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free_then(void *hero_p) {
     struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free_then *hero_v = (struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free_then *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return sn_free_then(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free_then(sn * hero_a0, h_0fn_48ac9712 hero_a1) {
@@ -384,9 +392,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsacallbackhandedth
     return hero_r;
 }
 struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_unpark { void *hero_b; };
-static sn * hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_unpark(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static sn * hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_unpark(void *hero_p) {
     struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_unpark *hero_v = (struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_unpark *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return sn_unpark();
 }
 __attribute__((__unused__)) static sn * hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_unpark(void) {
@@ -399,9 +408,10 @@ __attribute__((__unused__)) static sn * hero_ccd_h_fixedbugsacallbackhandedthead
     return hero_r;
 }
 struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free { void *hero_b; sn * hero_a0; };
-static void hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free(void *hero_p) {
     struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free *hero_v = (struct hero_ccx_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)sn_free(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free(sn * hero_a0) {
@@ -419,7 +429,7 @@ int64_t h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again(in
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.again", 29, 9}; t1 = hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_new(); hero_unwind_returned(__builtin_frame_address(0)); hero_handle_acquired_at(t1, "sn_free|sn_free_then", &hero_here); } h1_m = t1;
     t2 = h1_m; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.again", 30, 5}; hero_handle_alive_at(t2, "the argument `n` of `sn_park`", &hero_here); (void)hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_park(t2); hero_unwind_returned(__builtin_frame_address(0)); }
     t3 = h1_m; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.again", 31, 12}; hero_handle_alive_at(t3, "the argument `n` of `sn_value`", &hero_here); t4 = hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_value(t3); hero_unwind_returned(__builtin_frame_address(0)); } t5 = h0_offset; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.again", 31, 12); return t6;
-#line 423 "fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife.c"
+#line 433 "fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again(int64_t h0_offset) {
@@ -439,7 +449,7 @@ int64_t h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found(in
     t2 = h1_r; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.found", 35, 9}; hero_handle_alive_at(t2, "the argument `n` of `sn_value`", &hero_here); t3 = hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_value(t2); hero_unwind_returned(__builtin_frame_address(0)); } h2_v = t3;
     t4 = h1_r; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.found", 36, 5}; { hero_handle_alive_at(t4, "the argument `n` of `sn_put`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t4, "sn_put", ((void *)0), &hero_here); (void)hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_put(t4); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t4, hero_life_0_0) && h1_r == t4) h1_r = hero_handle_dead(); } }
     t5 = h2_v; t6 = h0_offset; if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.found", 37, 12); return t7;
-#line 443 "fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife.c"
+#line 453 "fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found(int64_t h0_offset) {
@@ -462,7 +472,7 @@ void h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_main(void) 
     t10 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.main", 44, 5}; { hero_handle_alive_at(t10, "the argument `n` of `sn_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t10, "sn_free", ((void *)0), &hero_here); (void)hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free(t10); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t10, hero_life_0_0) && h1_b == t10) h1_b = hero_handle_dead(); } }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.main", 45, 9}; t11 = hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_new(); hero_unwind_returned(__builtin_frame_address(0)); hero_handle_acquired_at(t11, "sn_free|sn_free_then", &hero_here); } h2_c = t11;
     t12 = HERO_STR_LIT(hero_str_4779ef9d); t13 = h2_c; t14 = h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.main", 46, 74}; { hero_handle_alive_at(t13, "the argument `n` of `sn_free_then`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t13, "sn_free_then", ((void *)0), &hero_here); t15 = hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free_then(t13, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t14)); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t13, hero_life_0_0) && h2_c == t13) h2_c = hero_handle_dead(); } } hero_print_str(t12); hero_print_int(t15); hero_print_end(); return;
-#line 466 "fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife.c"
+#line 476 "fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_0S_eq(sn * const *hero_a, sn * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
@@ -590,7 +600,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4d2739807f3d6d3f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("048c37ae4c066fa8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife\tfixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life\n");

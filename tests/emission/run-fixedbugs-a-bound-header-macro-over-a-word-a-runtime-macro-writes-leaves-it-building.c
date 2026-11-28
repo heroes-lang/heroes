@@ -469,7 +469,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4cbaae850aeebb6d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("041facb357b7bdd5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsaboundheadermacrooverawordaruntimemacrowritesleavesitbuilding\tfixedbugs-a-bound-header-macro-over-a-word-a-runtime-macro-writes-leaves-it-building\n");

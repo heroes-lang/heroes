@@ -421,7 +421,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("43b8bd9a507df1c2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7b1dbbc71d46f42b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2284apartialrecordoftwothousandnestednamedmembersbuildsinlinearwork\tfixedbugs-2284-a-partial-record-of-two-thousand-nested-named-members-builds-in-linear-work\n");

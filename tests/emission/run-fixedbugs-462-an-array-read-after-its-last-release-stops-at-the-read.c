@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("05ee18c416158ddd", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3d5316f162de9045", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs462anarrayreadafteritslastreleasestopsattheread\tfixedbugs-462-an-array-read-after-its-last-release-stops-at-the-read\n");

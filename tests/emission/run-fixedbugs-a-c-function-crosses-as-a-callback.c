@@ -262,9 +262,10 @@ __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void))
 }
 
 struct hero_ccx_h_fixedbugsacfunctioncrossesasacallback_blob_make { void *hero_b; };
-static void * hero_ccr_h_fixedbugsacfunctioncrossesasacallback_blob_make(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void * hero_ccr_h_fixedbugsacfunctioncrossesasacallback_blob_make(void *hero_p) {
     struct hero_ccx_h_fixedbugsacfunctioncrossesasacallback_blob_make *hero_v = (struct hero_ccx_h_fixedbugsacfunctioncrossesasacallback_blob_make *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return (void *)blob_make();
 }
 __attribute__((__unused__)) static void * hero_ccd_h_fixedbugsacfunctioncrossesasacallback_blob_make(void) {
@@ -277,9 +278,10 @@ __attribute__((__unused__)) static void * hero_ccd_h_fixedbugsacfunctioncrossesa
     return hero_r;
 }
 struct hero_ccx_h_fixedbugsacfunctioncrossesasacallback_counting_free { void *hero_b; void * hero_a0; };
-static void hero_ccr_h_fixedbugsacfunctioncrossesasacallback_counting_free(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugsacfunctioncrossesasacallback_counting_free(void *hero_p) {
     struct hero_ccx_h_fixedbugsacfunctioncrossesasacallback_counting_free *hero_v = (struct hero_ccx_h_fixedbugsacfunctioncrossesasacallback_counting_free *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)counting_free(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugsacfunctioncrossesasacallback_counting_free(void * hero_a0) {
@@ -291,9 +293,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugsacfunctioncrossesasa
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugsacfunctioncrossesasacallback_blob_take { void *hero_b; void * hero_a0; int64_t hero_a1; h_0fn_406f9b0 hero_a2; };
-static void hero_ccr_h_fixedbugsacfunctioncrossesasacallback_blob_take(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugsacfunctioncrossesasacallback_blob_take(void *hero_p) {
     struct hero_ccx_h_fixedbugsacfunctioncrossesasacallback_blob_take *hero_v = (struct hero_ccx_h_fixedbugsacfunctioncrossesasacallback_blob_take *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)blob_take(hero_v->hero_a0, hero_v->hero_a1, hero_v->hero_a2);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugsacfunctioncrossesasacallback_blob_take(void * hero_a0, int64_t hero_a1, h_0fn_406f9b0 hero_a2) {
@@ -305,9 +308,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugsacfunctioncrossesasa
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugsacfunctioncrossesasacallback_blob_first { void *hero_b; };
-static int64_t hero_ccr_h_fixedbugsacfunctioncrossesasacallback_blob_first(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugsacfunctioncrossesasacallback_blob_first(void *hero_p) {
     struct hero_ccx_h_fixedbugsacfunctioncrossesasacallback_blob_first *hero_v = (struct hero_ccx_h_fixedbugsacfunctioncrossesasacallback_blob_first *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return blob_first();
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsacfunctioncrossesasacallback_blob_first(void) {
@@ -320,9 +324,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsacfunctioncrosses
     return hero_r;
 }
 struct hero_ccx_h_fixedbugsacfunctioncrossesasacallback_blob_frees { void *hero_b; };
-static int64_t hero_ccr_h_fixedbugsacfunctioncrossesasacallback_blob_frees(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugsacfunctioncrossesasacallback_blob_frees(void *hero_p) {
     struct hero_ccx_h_fixedbugsacfunctioncrossesasacallback_blob_frees *hero_v = (struct hero_ccx_h_fixedbugsacfunctioncrossesasacallback_blob_frees *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return blob_frees();
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsacfunctioncrossesasacallback_blob_frees(void) {
@@ -345,7 +350,7 @@ void h_fixedbugsacfunctioncrossesasacallback_main(void) { void * h0_b; HERO_NODE
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-function-crosses-as-a-callback.hero", "fixedbugs-a-c-function-crosses-as-a-callback.main", 44, 11}; t5 = hero_ccd_h_fixedbugsacfunctioncrossesasacallback_blob_first(); } hero_print_int(t5); hero_print_end();
 #line 47
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-function-crosses-as-a-callback.hero", "fixedbugs-a-c-function-crosses-as-a-callback.main", 47, 11}; t6 = hero_ccd_h_fixedbugsacfunctioncrossesasacallback_blob_frees(); } hero_print_int(t6); hero_print_end(); return;
-#line 349 "fixedbugsacfunctioncrossesasacallback.c"
+#line 354 "fixedbugsacfunctioncrossesasacallback.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -444,7 +449,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4d8f896e43c411ca", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("04f4879c108d1433", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsacfunctioncrossesasacallback\tfixedbugs-a-c-function-crosses-as-a-callback\n");

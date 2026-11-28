@@ -1711,7 +1711,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("75ddbb0f7f7359c1", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2d42b93d4c3c5c2a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs218astrof1500piecesbuildsandruns\tfixedbugs-218-a-str-of-1500-pieces-builds-and-runs\n");

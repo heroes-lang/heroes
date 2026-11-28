@@ -406,7 +406,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2c9ce2d24eecb5a2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6401e0ff1bb5b80b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2514anumbertypedefisheldasthenumber\tfixedbugs-2514-a-number-typedef-is-held-as-the-number\n");

@@ -394,7 +394,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("496cef921082aff0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("00d1edc05d4bb258", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsahandledroppedwithamailboxistoldwhenmainreturns\tthreads-a-handle-dropped-with-a-mailbox-is-told-when-main-returns\n");

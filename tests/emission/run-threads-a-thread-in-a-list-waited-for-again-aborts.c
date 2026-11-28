@@ -312,7 +312,7 @@ HERO_TU_LOCAL void h_0run_48ac9712(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("398db8752eda4df1", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("70f2b6a27ba35059", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsathreadinalistwaitedforagainaborts\tthreads-a-thread-in-a-list-waited-for-again-aborts\n");
