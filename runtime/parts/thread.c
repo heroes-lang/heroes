@@ -148,6 +148,14 @@ static _Noreturn void hero_thread_refuse(const char *what) {
     hero_signal_stop(said, sizeof said / sizeof said[0]);
 }
 
+/* WHAT CAN WRITE THE WORD IT READS (defect 2914, panel 263): a recursion of
+ * the program's below a C stack with nothing of no access below it overwrote
+ * `hero_thread_is_home`, its own prologue's saved return address landing on
+ * it, and the guard refused a thread this program did start. Under route (b'')
+ * (`parts/cbstack.c`, defect 2913) a callback's frames run on a guarded stack
+ * of the runtime's, so only C's own frames, run past a stack of C's, reach the
+ * thread-local block there, a callback run in place aside (a spawned thread's
+ * body, or where no switch is written: x86-64, Windows). */
 void hero_thread_guard(const char *what) {
     if (hero_thread_is_home) return;
     hero_thread_refuse(what);

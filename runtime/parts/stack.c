@@ -1059,7 +1059,15 @@ static _Noreturn void hero_stack_tell_exhausted(uintptr_t pc, uintptr_t fp, uint
 }
 
 /* A C COROUTINE'S STACK, `makecontext`'s (defect 2870, 2026-11-27; panel
- * 262's compiler-engineer, `so`). The guard measured the thread's own stack
+ * 262's compiler-engineer, `so`). WHAT IT REACHES SINCE PANEL 263'S ROUTE
+ * (b'') (defect 2913, 2026-11-28): a callback C calls on such a stack runs its
+ * Heroes frames on a stack of the runtime's with a guard below it
+ * (`parts/cbstack.c`, `hero_cb_guard_hit` above), so a recursion of the
+ * program's never reaches here from a coroutine's stack; what does is C's own
+ * frames running past it (shape D, C's by spec § 9), a callback run in place
+ * (a spawned thread's body, or one entered where no switch is written, x86-64
+ * and Windows), and a stack no wrapper saw. The paragraphs below are the rule
+ * of 2026-11-27 and stand for those. The guard measured the thread's own stack
  * alone, so a callback recursing past the stack a C library gave its
  * coroutine faulted where no range of this file lay: the fault went on to the
  * default and the program died by it with nothing said, 139 on Linux arm64

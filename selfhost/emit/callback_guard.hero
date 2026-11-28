@@ -28,13 +28,20 @@
 # all: `func_ref`. So the rule is asked of the program in hand, in two questions
 # that both have to be yes: does this program declare an `extern` that takes a
 # callback, and is this function's address taken anywhere in it. A program that
-# binds no callback guards nobody — the compiler itself and all 45 corpus
-# programs — and one that does pays a load and a branch at the entry of the
+# binds no callback guards nobody, and one that does pays a load and a branch at the entry of the
 # functions whose address it took, `xs.fold(0, add)`'s `add` included. That last
 # one is the over-approximation, and it is the safe direction (CLAUDE.md §11's
 # loud fallback): a guard too many stops a program that was never in danger only
 # on a thread it did not start, which cannot happen; a guard too few is the
 # corruption this module exists to prevent.
+#
+# **Corrected 2026-11-28** (panel 263's R13 item 10; the sitting's
+# compiler-engineer, its § 10): until that day this paragraph named *the
+# compiler itself and all 45 corpus programs* as binding no callback, which was
+# false: the compiler hands C a function (`hero_thread_spawn_sized`,
+# `selfhost/main.hero`), and so do the eleven examples that declare
+# `hero_thread_spawn`; their thunks run in place on the stack the runtime made
+# for the thread (`runtime/parts/cbstack.c`, the spawn doors).
 #
 # THE FALSIFIABLE CLAIM this rests on, written as one because a premise about
 # the world expires in silence: *a Heroes function reaches C only through an
