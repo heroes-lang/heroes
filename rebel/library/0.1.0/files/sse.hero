@@ -743,12 +743,14 @@ test "publish and heartbeat: a client that has gone is dropped, its connection c
     kept_events @= fixture.watched(@kept)
     io.close(@gone.client.stream).must()
     left: i64 @= 2
-    tries: i64 @= 0
+    deadline = fixture.wait_deadline()
 
-    while left > 1 && tries < 50
+    # A write learns that the other end has gone once the system has carried
+    # that end's refusal back, so events are published until the hub has
+    # dropped it or the deadline passes (defect 2926).
+    while left > 1 && fixture.patient(deadline)
         _ = publish(@hub, event: http.Event(name: "", data: "x", id: "")).must()
         left @ count(hub)
-        tries @ tries + 1
 
     assert count(hub) == 1 && stream_of(hub, id: id).is_err() == false
     assert http.read_event(@kept.client, @kept_events).must().data == "x"

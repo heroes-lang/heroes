@@ -1,0 +1,30 @@
+# What the tests of `fs/watch` and its floor share and a program never
+# calls: a wait for what the system tells of a change, which asks until it
+# has been told or a deadline on the monotonic clock passes, never a count of
+# asks (defect 2926).
+
+use time
+
+# How long a test waits for what the system tells of a change before it
+# calls it absent, in nanoseconds: a minute, longer than a loaded machine
+# holds it back, and finite.
+constant PATIENCE_NS: i64
+    60_000_000_000
+
+# The deadline of a test's wait begun now, on the monotonic clock:
+# `PATIENCE_NS` from now.
+function wait_deadline() -> time.Mark
+    return time.Mark(nanoseconds: time.mark().must().nanoseconds + PATIENCE_NS)
+
+# Whether a test's wait may ask again: after a pause of a millisecond, true
+# while the monotonic clock stands before `deadline`, false once it has
+# reached it.
+#
+# - `deadline`: what `wait_deadline` answered when the wait began.
+function patient(deadline: time.Mark) -> bool
+    time.sleep(time.milliseconds(1))
+    return time.mark().must().nanoseconds < deadline.nanoseconds
+
+test "patient: a wait begun now asks again, one whose deadline has passed does not"
+    assert patient(wait_deadline())
+    assert !patient(time.mark().must())

@@ -2266,11 +2266,12 @@ test "connect live, many connections waited on by poll, each read when ready"
             key_a = poll.add_stream(set, s: stream_of(a).must(), interest: .read).must()
             key_b = poll.add_stream(set, s: stream_of(b).must(), interest: .read).must()
             seen: [u8] @= []
-            rounds: i64 @= 0
+            deadline = fixture.wait_deadline()
 
-            while seen.len() < 2 && rounds < 50
-                rounds @ rounds + 1
-
+            # The server hands each message on when it does: waited for until
+            # both stand or the deadline passes, never a count of asks (defect
+            # 2926).
+            while seen.len() < 2 && fixture.patient(deadline)
                 for ev in poll.wait(set, limit: time.milliseconds(500)).must()
                     if ev.key == key_a
                         read_ready(@a).must()

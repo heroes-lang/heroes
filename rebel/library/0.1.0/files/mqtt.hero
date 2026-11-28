@@ -50,6 +50,7 @@ use io
 use mqtt/internal/decoding
 use mqtt/internal/dialing
 use mqtt/internal/encoding
+use mqtt/internal/fixture
 use mqtt/internal/link
 use mqtt/internal/model
 use mqtt/internal/reading
@@ -2015,9 +2016,12 @@ test "connect live, many clients on one thread: two clients' streams waited on b
                     publish(@a, topic: "poll/b", payload: [2], qos: 1, retain: false).must()
                     publish(@b, topic: "poll/a", payload: [1], qos: 1, retain: false).must()
                     got: [i64] @= []
-                    tries: i64 @= 0
+                    deadline = fixture.wait_deadline()
 
-                    while got.len() < 2 && tries < 20
+                    # The server hands each message on when it does: waited for
+                    # until both stand or the deadline passes, never a count of
+                    # asks (defect 2926).
+                    while got.len() < 2 && fixture.patient(deadline)
                         if held_of(a) > 0
                             for m in read_ready(@a).must()
                                 got @ got.push(to_i64(m.payload[0]).must())
@@ -2034,8 +2038,6 @@ test "connect live, many clients on one thread: two clients' streams waited on b
                             if ev.key == kb
                                 for m in read_ready(@b).must()
                                     got @ got.push(to_i64(m.payload[0]).must())
-
-                        tries @ tries + 1
 
                     assert got.len() == 2 && got[0] + got[1] == 3
 

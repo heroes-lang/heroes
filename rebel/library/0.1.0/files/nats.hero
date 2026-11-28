@@ -1155,9 +1155,12 @@ test "connect live, many clients on one thread: two clients' streams waited on b
                     flush(@a, wait: time.seconds(5)).must()
                     flush(@b, wait: time.seconds(5)).must()
                     got: [i64] @= []
-                    tries: i64 @= 0
+                    deadline = live.wait_deadline()
 
-                    while got.len() < 2 && tries < 20
+                    # The server hands each message on when it does: waited for
+                    # until both stand or the deadline passes, never a count of
+                    # asks (defect 2926).
+                    while got.len() < 2 && live.patient(deadline)
                         if held_of(a) > 0
                             for m in read_ready(@a).must()
                                 got @ got.push(m.sid * 10 + to_i64(m.data[0]).must())
@@ -1174,8 +1177,6 @@ test "connect live, many clients on one thread: two clients' streams waited on b
                             if ev.key == kb
                                 for m in read_ready(@b).must()
                                     got @ got.push(m.sid * 10 + to_i64(m.data[0]).must())
-
-                        tries @ tries + 1
 
                     assert got.len() == 2 && got[0] + got[1] == sa * 10 + 1 + sb * 10 + 2
 

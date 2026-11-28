@@ -33,6 +33,7 @@
 use fs
 use fs/watch/hero_watch
 use fs/watch/internal/failure
+use fs/watch/internal/fixture
 use fs/watch/internal/taking
 use io
 use net
@@ -374,11 +375,13 @@ test "open: a folder's file made is told created"
     fs.touch(root + "/notes.txt").must()
     made = Event(path: paths.join_all([root, "notes.txt"]), change: .created, directory: false)
     seen @= false
+    deadline = fixture.wait_deadline()
 
-    for _ in range(from: 0, to: 4)
-        if !seen
-            for e in wait(w, limit: time.seconds(2)).must()
-                seen @ seen || e == made
+    # The system tells a change when it tells it: asked until it has, or the
+    # deadline passes (defect 2926).
+    while !seen && fixture.patient(deadline)
+        for e in wait(w, limit: time.seconds(2)).must()
+            seen @ seen || e == made
 
     assert seen
     close(@w).must()
@@ -391,9 +394,12 @@ test "open_tree: a file made two folders down"
     w @= open_tree(root).must()
     fs.touch(root + "/a/b/deep.txt").must()
     seen @= false
+    deadline = fixture.wait_deadline()
 
-    # The folders made just before the watch began may be told first.
-    for _ in range(from: 0, to: 4)
+    # The folders made just before the watch began may be told first, and the
+    # system tells each change when it tells it: asked until the file's has
+    # been told, or the deadline passes (defect 2926).
+    while !seen && fixture.patient(deadline)
         for e in wait(w, limit: time.milliseconds(500)).must()
             seen @ seen || e == Event(path: paths.join_all([root, "a", "b", "deep.txt"]), change: .created, directory: false)
 
@@ -411,12 +417,12 @@ test "open_with: room for two, and an overflow where the rest were lost"
         fs.touch(f"{root}/f{i}").must()
 
     # The changes are told when the system tells them: wait until the room and
-    # its overflow stand, ten seconds at most.
-    looked @= 0
+    # its overflow stand, or the deadline passes (defect 2926).
+    standing @= count(w).must()
+    deadline = fixture.wait_deadline()
 
-    while count(w).must() < 3 && looked < 200
-        time.sleep(time.milliseconds(50))
-        looked @ looked + 1
+    while standing < 3 && fixture.patient(deadline)
+        standing @ count(w).must()
 
     told = wait(w, limit: time.nanoseconds(0)).must()
     assert told.len() == 3
@@ -446,11 +452,13 @@ test "wait: a rename told with the path before"
         directory: false
     )
     told: [Event] @= []
+    deadline = fixture.wait_deadline()
 
-    for _ in range(from: 0, to: 3)
-        if told.len() == 0 || told[told.len() - 1] != renamed
-            for e in wait(w, limit: time.seconds(2)).must()
-                told @ told.push(e)
+    # Asked until the rename is the last change told, or the deadline passes
+    # (defect 2926).
+    while (told.len() == 0 || told[told.len() - 1] != renamed) && fixture.patient(deadline)
+        for e in wait(w, limit: time.seconds(2)).must()
+            told @ told.push(e)
 
     assert told.len() >= 1
     assert told[told.len() - 1] == renamed
@@ -498,7 +506,15 @@ test "count: one file made, one event waiting"
     w @= open(root).must()
     assert count(w).must() == 0
     fs.make_dir(root + "/inbox").must()
-    time.sleep(time.milliseconds(1000))
+    waiting @= count(w).must()
+    deadline = fixture.wait_deadline()
+
+    # The system tells the change when it tells it: counted until it stands
+    # or the deadline passes, never after a guessed second (defect 2926).
+    while waiting == 0 && fixture.patient(deadline)
+        waiting @ count(w).must()
+
+    assert waiting == 1
     assert count(w).must() == 1
     close(@w).must()
     fs.remove_all(root).must()

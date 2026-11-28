@@ -14,6 +14,7 @@
 use io/hero_stream
 use os
 use process/hero_proc
+use process/internal/clock
 use unicode
 
 extern "hero_os.h"
@@ -176,6 +177,26 @@ function unix_lines(text: str) -> str
 
     return kept.join("")
 
+# How long a test waits for what a child or the system does before it calls
+# it absent, in nanoseconds: a minute, longer than a loaded machine holds it
+# back, and finite. A count of asks stood for it until defect 2926.
+constant PATIENCE_NS: i64
+    60_000_000_000
+
+# The deadline of a test's wait begun now, on the monotonic clock:
+# `PATIENCE_NS` from now.
+function wait_deadline() -> i64
+    return clock.deadline(started: clock.now().must(), limit: PATIENCE_NS)
+
+# Whether a test's wait may ask again: after a pause of `clock.SHORTEST`,
+# true while the monotonic clock stands before `deadline`, false once it has
+# reached it.
+#
+# - `deadline`: what `wait_deadline` answered when the wait began.
+function patient(deadline: i64) -> bool
+    clock.rest(clock.SHORTEST)
+    return clock.now().must() < deadline
+
 ## The floor's tests
 
 # The words as the one list C reads: each followed by a zero byte.
@@ -277,3 +298,7 @@ function scratch(name: str) -> str
 # Whether `folder` is gone, removed with everything a test left in it.
 function cleared(folder: str) -> bool
     return hero_dir_remove_tree(folder.cstr()) == HERO_OS_OK
+
+test "patient: a wait begun now asks again, one whose deadline has passed does not"
+    assert patient(wait_deadline())
+    assert !patient(clock.now().must())
