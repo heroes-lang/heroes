@@ -1,0 +1,24 @@
+# Added 2026-11-28, lane bpp-hmc, beside the critic's `hmc.hero` (the shapes at depth one: a nested callback): inside
+# one coroutine on a 256 KiB `malloc`'d stack, C calls `outer` 20,000 times, `outer` calls C, which calls `inner`,
+# which calls C, which `setcontext`s back to a context saved above both on that same stack, leaving both for good. A
+# correct C program. Under route (b'') `outer` ran on a stack this runtime gave it and `inner` on a stack of its own;
+# the hook every jump and `setcontext` asks (`hero_cb_jumped`) gave back the inner one and stopped, since a callback
+# with a stack of its own names no door, so every round held the outer's stack for good: `the room ... is full ...
+# while 7709 callbacks C called have not returned, 3855 stacks`, at every build on this Mac (8063 and 4032 in Linux
+# arm64), and the same by `longjmp` (the lane's shape 11) with step 221v's runtime already. Now the hook finds the
+# door the inner callback stands under by the frame records above its thunk, as the decision found it, and goes on
+# (`runtime/parts/cbstack.c`).
+extern "fixedbugs-nested-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-both-stacks-back.h"
+    function nc_run(outer: (function(i64) -> i64), inner: (function(i64) -> i64), n: i64) -> i64
+    function nc_mid(k: i64) -> i64
+    function nc_leave()
+
+function inner(k: i64) -> i64
+    nc_leave()
+    return k
+
+function outer(k: i64) -> i64
+    return nc_mid(k: k)
+
+function main()
+    print("left ", nc_run(outer: outer, inner: inner, n: 20000))

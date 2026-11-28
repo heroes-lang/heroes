@@ -2515,14 +2515,31 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
         d->occupant = NULL;
         hero_cb_unlink(d);
         hero_cb_unpoison(e->stack->lo, *d->rec_at);
-        if ((uintptr_t)e->frame >= target) return;
+        uintptr_t thunk = (uintptr_t)e->frame;
+        if (thunk >= target) return;
         HeroCbDoor *up = e->under;
         if (up == NULL) {
             hero_cb_unpoison(e->stack->lo, e->stack->hi);
             hero_cb_give(t, e->stack);
-            return;
+            /* NESTED ON A STACK OF ITS OWN, IT STILL STANDS UNDER A DOOR (lane
+             * bpp-hmc): a callback C called from inside an older door's C call
+             * takes a stack of its own where its caller's has less room left
+             * than C's had (`hero_cb_decide`), and then names no door, so the
+             * landing above both gave back the inner one alone and held the
+             * outer, its stack with it, for good: on a coroutine's 256 KiB
+             * stack, a callback calling C that calls a callback, both left by
+             * C's `longjmp` or `setcontext` to a context saved above them, was
+             * refused with 3,855 stacks held and 7,709 callbacks left, where
+             * 20,000 were asked (the lane's shapes 11 and 2, this Mac; the same
+             * on the thread's own stack ran right). The door it stands under
+             * is found as the decision found its nesting, by the frame records
+             * above its thunk's on this same stack, and the walk goes on from
+             * there while the landing lies above it. */
+            up = hero_cb_reached_in(t, thunk, lo, hi);
+            if (up == NULL) return;
+        } else if (up->occupant == e) {
+            up->occupant = NULL;
         }
-        if (up->occupant == e) up->occupant = NULL;
         d = up;
     }
     /* The landing is inside this door's C call, which stays open: every
