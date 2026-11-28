@@ -238,7 +238,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5211457b227c8102", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("63ae262800d4e50b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("functiontypemarksanatfunctioncalledthroughitsvalue\tfunction-type-marks-an-at-function-called-through-its-value\n");

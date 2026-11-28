@@ -548,7 +548,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("72f4ed006bb89854", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0491cdae4a10fc5d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback\tfixedbugs-a-local-and-a-buffer-lent-across-a-librarys-own-switch-on-carved-stacks-are-each-given-back\n");

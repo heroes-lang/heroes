@@ -337,7 +337,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("585039562e9c19b9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("69ed1a030cf47dc2", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs569alibrarysownsignconversionisnottheprograms\tfixedbugs-569-a-library-s-own-sign-conversion-is-not-the-program-s\n");

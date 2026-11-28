@@ -578,7 +578,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2a060b5f3a92a8bf", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3ba2ec0c18eb0cc8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

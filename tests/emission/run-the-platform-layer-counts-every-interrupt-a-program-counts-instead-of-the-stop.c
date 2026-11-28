@@ -495,7 +495,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("204a465972572e5a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("31e7270650af9263", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayercountseveryinterruptaprogramcountsinsteadofthestop\tthe-platform-layer-counts-every-interrupt-a-program-counts-instead-of-the-stop\n");

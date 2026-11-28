@@ -324,7 +324,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4f45c0dc1559bd31", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("60e2a18973b22139", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs491nestedplacesandstringbytesarereadinplace\tfixedbugs-491-nested-places-and-string-bytes-are-read-in-place\n");

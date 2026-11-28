@@ -949,7 +949,7 @@ HERO_TU_LOCAL void h_0run_1203bd53(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3598e23f2a0756cd", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4735c2ec085fbad6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned\tfixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned\n");

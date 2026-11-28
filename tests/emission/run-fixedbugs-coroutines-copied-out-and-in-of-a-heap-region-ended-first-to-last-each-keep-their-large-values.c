@@ -758,7 +758,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("323911d41ecda9c9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("43d5f2817d260dd1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscoroutinescopiedoutandinofaheapregionendedfirsttolasteachkeeptheirlargevalues\tfixedbugs-coroutines-copied-out-and-in-of-a-heap-region-ended-first-to-last-each-keep-their-large-values\n");

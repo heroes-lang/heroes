@@ -217,7 +217,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5cff648c449cb2b2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6e9c453922f516bb", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("abortslicesplitsacharacter\tabort-slice-splits-a-character\n");

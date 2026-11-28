@@ -421,7 +421,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("46612831485e481f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("57fe08de26b6ac28", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2364arecordanothermodulesmacrowouldpackreadsasitsowntheotherway\tfixedbugs-2364-a-record-another-module-s-macro-would-pack-reads-as-its-own-the-other-way\nfixedbugs2364rp\trp\nfixedbugs2364thenpacked\tthen_packed\n");

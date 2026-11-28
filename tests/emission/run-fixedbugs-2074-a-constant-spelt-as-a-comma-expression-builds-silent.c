@@ -394,7 +394,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4fe4c70f7a5ed871", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6181a7bc58b73c7a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2074aconstantspeltasacommaexpressionbuildssilent\tfixedbugs-2074-a-constant-spelt-as-a-comma-expression-builds-silent\n");

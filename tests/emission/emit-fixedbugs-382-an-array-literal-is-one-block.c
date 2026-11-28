@@ -252,7 +252,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("124476f37945c91c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("23e157a0579e2d25", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs382anarrayliteralisoneblock\tfixedbugs-382-an-array-literal-is-one-block\n");

@@ -209,7 +209,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("695f7120528c718d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7afc51cd30e4d596", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsaprogramwhosenametakestwohundredcharacterslinkswhereitsnameoncestoodtwiceinthepaththelinkerwrotepastthetwohundredandsixtyawindowspathholdsandrunsandtellsso\tfixedbugs-a-program-whose-name-takes-two-hundred-characters-links-where-its-name-once-stood-twice-in-the-path-the-linker-wrote-past-the-two-hundred-and-sixty-a-windows-path-holds-and-runs-and-tells-so\n");

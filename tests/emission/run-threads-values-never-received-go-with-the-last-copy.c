@@ -345,7 +345,7 @@ HERO_TU_LOCAL void h_0take_4ce7463f(HeroCross *hero_b, void *hero_p) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3c05d57d545e65f8", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4da2b62a32b6ca01", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsvaluesneverreceivedgowiththelastcopy\tthreads-values-never-received-go-with-the-last-copy\n");

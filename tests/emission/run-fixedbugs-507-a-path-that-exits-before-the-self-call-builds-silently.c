@@ -257,7 +257,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5a801ff275aaf746", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6c1d009f54035b4f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs507apaththatexitsbeforetheselfcallbuildssilently\tfixedbugs-507-a-path-that-exits-before-the-self-call-builds-silently\n");

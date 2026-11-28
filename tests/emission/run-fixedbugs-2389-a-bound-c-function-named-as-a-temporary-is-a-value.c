@@ -343,7 +343,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("04db1d5c6f2aedb0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1677fe094d8351b9", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2389aboundcfunctionnamedasatemporaryisavalue\tfixedbugs-2389-a-bound-c-function-named-as-a-temporary-is-a-value\n");

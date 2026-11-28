@@ -387,7 +387,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("79cfba862d7ab87c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0b6c9b340bd31c85", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("deadhandlewrittenbycthroughacellitshouldonlywrite\tdead-handle-written-by-c-through-a-cell-it-should-only-write\n");

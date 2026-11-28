@@ -341,7 +341,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("64b47ca8309b4dfb", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("76515d550ef3b204", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2260acomputednegativeexitstatusnamesexit\tfixedbugs-2260-a-computed-negative-exit-status-names-exit\n");

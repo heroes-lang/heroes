@@ -274,7 +274,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("321fca2c7e026732", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("43bcaad95c5acb3b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2274akeywrittenagainkeepsitsplace\tfixedbugs-2274-a-key-written-again-keeps-its-place\n");

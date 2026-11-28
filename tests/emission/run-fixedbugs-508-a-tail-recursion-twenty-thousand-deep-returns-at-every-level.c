@@ -220,7 +220,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("44189c8e49c4a9a7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("55b57d3b281d0db0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs508atailrecursiontwentythousanddeepreturnsateverylevel\tfixedbugs-508-a-tail-recursion-twenty-thousand-deep-returns-at-every-level\n");

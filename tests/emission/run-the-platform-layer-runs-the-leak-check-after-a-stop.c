@@ -735,7 +735,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("29f0ba757d3e84b9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3b8d9b225b96e8c2", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayerrunstheleakcheckafterastop\tthe-platform-layer-runs-the-leak-check-after-a-stop\n");

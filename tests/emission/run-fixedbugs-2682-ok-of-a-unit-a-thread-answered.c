@@ -306,7 +306,7 @@ HERO_TU_LOCAL void h_0run_47d100e5(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0c4199d71b809857", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1dde7a8479d8fc5f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2682okofaunitathreadanswered\tfixedbugs-2682-ok-of-a-unit-a-thread-answered\n");

@@ -724,7 +724,7 @@ HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("57a61f5c63c3a7fb", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("69430009421c0c04", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns\tunwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns\n");

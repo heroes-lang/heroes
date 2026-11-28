@@ -375,7 +375,7 @@ HERO_TU_LOCAL void h_0run_48ac9712(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7617687604f56794", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("07b44924634dcb9c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsacopyofathreadisthatonethread\tthreads-a-copy-of-a-thread-is-that-one-thread\n");

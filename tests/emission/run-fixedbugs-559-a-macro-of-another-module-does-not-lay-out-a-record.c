@@ -394,7 +394,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1bd69a9117963d15", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2d737b3e75eea11d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs559amacroofanothermoduledoesnotlayoutarecord\tfixedbugs-559-a-macro-of-another-module-does-not-lay-out-a-record\nfixedbugs559wide\twide\n");

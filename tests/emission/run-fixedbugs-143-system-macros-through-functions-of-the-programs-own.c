@@ -382,7 +382,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3d6a7e884ab76913", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4f075f35290fcd1c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs143systemmacrosthroughfunctionsoftheprogramsown\tfixedbugs-143-system-macros-through-functions-of-the-programs-own\n");

@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4359e2130f4e047e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("54f6c2c06da66886", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2679ajumpwithnohandlerafteraheapbufferwasfreedruns\tfixedbugs-2679-a-jump-with-no-handler-after-a-heap-buffer-was-freed-runs\n");

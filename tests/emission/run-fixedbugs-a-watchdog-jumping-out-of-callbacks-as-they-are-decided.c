@@ -242,16 +242,18 @@ int64_t h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next(int64_t h
 void h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_main(void);
 int64_t h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next(int64_t h0_n);
 int64_t h_0cb_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next) return (void (*)(void))h_0cb_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next;
+    if (hero_f == (void (*)(void))h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next, h_0cb_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_wdd_run { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_wdd_run(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_wdd_run(void *hero_p) {
     struct hero_ccx_h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_wdd_run *hero_v = (struct hero_ccx_h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_wdd_run *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return wdd_run(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_wdd_run(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
@@ -268,7 +270,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsawatchdogjumpingo
 #line 20 "tests/golden/run/fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.hero"
 int64_t h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next(int64_t h0_n) { hero_thread_guard("fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided.next"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.hero", "fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.next", 21, 12); return t3;
-#line 272 "fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided.c"
+#line 274 "fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next(int64_t h0_n) {
@@ -285,7 +287,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 23 "tests/golden/run/fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.hero"
 void h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_main(void) { HERO_NODEBUG HeroStr t1, t5; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_4249d993); t2 = h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next; t3 = ((__INT64_TYPE__)20000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.hero", "fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.main", 24, 50}; t4 = hero_ccd_h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_wdd_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); hero_unwind_returned(__builtin_frame_address(0)); } t5 = HERO_STR_LIT(hero_str_72eea0ec); hero_print_str(t1); hero_print_int(t4); hero_print_str(t5); hero_print_end(); return;
-#line 289 "fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided.c"
+#line 291 "fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -402,7 +404,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7e3766ef225479a0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3bd0d5fc01aa0c80", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided\tfixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided\n");

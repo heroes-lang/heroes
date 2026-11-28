@@ -473,7 +473,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("437ac5a900d64a36", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5517a6565f2eae3e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs582apackpushinaheaderthegroupsheaderincludes\tfixedbugs-582-a-pack-push-in-a-header-the-group-s-header-includes\nfixedbugs582pair\tpair\n");

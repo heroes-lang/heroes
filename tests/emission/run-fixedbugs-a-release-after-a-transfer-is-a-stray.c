@@ -392,7 +392,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3e3f587c5b7aa609", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4fdc392939d30a12", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsareleaseafteratransferisastray\tfixedbugs-a-release-after-a-transfer-is-a-stray\n");

@@ -901,7 +901,7 @@ HERO_TU_LOCAL void h_0run_48ac9712(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("66c877d23426d717", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7865587f127f3b20", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone\tfixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone\n");

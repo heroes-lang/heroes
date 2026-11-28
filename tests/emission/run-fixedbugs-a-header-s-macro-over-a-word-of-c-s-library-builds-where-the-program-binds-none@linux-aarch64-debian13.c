@@ -277,11 +277,6 @@
 #undef sincos
 #define HERO_SAVED_sincos
 #endif
-#ifdef x
-#pragma push_macro("x")
-#undef x
-#define HERO_SAVED_x
-#endif
 #ifdef y
 #pragma push_macro("y")
 #undef y
@@ -467,10 +462,6 @@
 #undef HERO_SAVED_sincos
 #pragma pop_macro("sincos")
 #endif
-#ifdef HERO_SAVED_x
-#undef HERO_SAVED_x
-#pragma pop_macro("x")
-#endif
 #ifdef HERO_SAVED_y
 #undef HERO_SAVED_y
 #pragma pop_macro("y")
@@ -557,7 +548,7 @@ _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
 _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
 
-#line 561 "fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone.c"
+#line 552 "fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -607,7 +598,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 611 "fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone.c"
+#line 602 "fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -629,7 +620,7 @@ void h_fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone_
 
 #line 17 "tests/golden/run/fixedbugs-a-header-s-macro-over-a-word-of-c-s-library-builds-where-the-program-binds-none.hero"
 int64_t h_fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone_LIMIT(void) {
-#line 633 "fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone.c"
+#line 624 "fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone.c"
     _Static_assert(HERO_RET_INT(LIMIT), "heroes-ffi-return LIMIT i64");
     _Static_assert(__builtin_constant_p(LIMIT), "heroes-ffi-const LIMIT");
 #pragma clang diagnostic push
@@ -641,7 +632,7 @@ int64_t h_fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsno
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 17 "tests/golden/run/fixedbugs-a-header-s-macro-over-a-word-of-c-s-library-builds-where-the-program-binds-none.hero"
     return LIMIT;
-#line 645 "fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone.c"
+#line 636 "fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -659,7 +650,7 @@ int64_t h_fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsno
 
 #line 18 "tests/golden/run/fixedbugs-a-header-s-macro-over-a-word-of-c-s-library-builds-where-the-program-binds-none.hero"
 int64_t h_fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone_REACHES(void) {
-#line 663 "fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone.c"
+#line 654 "fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone.c"
     _Static_assert(HERO_RET_INT(REACHES), "heroes-ffi-return REACHES i64");
     _Static_assert(__builtin_constant_p(REACHES), "heroes-ffi-const REACHES");
 #pragma clang diagnostic push
@@ -671,7 +662,7 @@ int64_t h_fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsno
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 18 "tests/golden/run/fixedbugs-a-header-s-macro-over-a-word-of-c-s-library-builds-where-the-program-binds-none.hero"
     return REACHES;
-#line 675 "fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone.c"
+#line 666 "fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -691,7 +682,7 @@ int64_t h_fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsno
 void h_fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone_LIMIT(); hero_print_int(t1); hero_print_end();
     t2 = h_fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone_REACHES(); hero_print_int(t2); hero_print_end(); return;
-#line 695 "fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone.c"
+#line 686 "fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -790,7 +781,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("344ae38813481d4b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4fa6ea8b1da90a75", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsaheadersmacrooverawordofcslibrarybuildswheretheprogrambindsnone\tfixedbugs-a-header-s-macro-over-a-word-of-c-s-library-builds-where-the-program-binds-none\n");

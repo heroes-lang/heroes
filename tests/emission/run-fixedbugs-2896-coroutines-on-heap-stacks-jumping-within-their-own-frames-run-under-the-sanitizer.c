@@ -409,7 +409,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("00939c33735139ba", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("68b2dda61efff5f4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2896coroutinesonheapstacksjumpingwithintheirownframesrununderthesanitizer\tfixedbugs-2896-coroutines-on-heap-stacks-jumping-within-their-own-frames-run-under-the-sanitizer\n");

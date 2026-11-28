@@ -369,7 +369,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("66e5ecc973da8fd8", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7882cd765232f3e1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("deadhandlecomparedafteritsaddresswashandedoutagain\tdead-handle-compared-after-its-address-was-handed-out-again\n");

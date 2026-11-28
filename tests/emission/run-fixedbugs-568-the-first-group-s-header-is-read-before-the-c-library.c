@@ -330,7 +330,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7c32a1bb7ef3929f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0dcf82695d4bf6a8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs568thefirstgroupsheaderisreadbeforetheclibrary\tfixedbugs-568-the-first-group-s-header-is-read-before-the-c-library\n");

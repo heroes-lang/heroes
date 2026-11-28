@@ -474,7 +474,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2f7fb836287ef914", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("411c98e306d75d1d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffialentfieldcountedbyaconstant\tffi-a-lent-field-counted-by-a-constant\n");

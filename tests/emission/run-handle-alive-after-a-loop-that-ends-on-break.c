@@ -379,7 +379,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("544e6faf6967b33a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("65eb505c47c01743", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("handlealiveafteraloopthatendsonbreak\thandle-alive-after-a-loop-that-ends-on-break\n");

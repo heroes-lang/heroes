@@ -494,7 +494,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("62ed47e201def782", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("748a288f60375b8a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr\tfixedbugs-2600-exit-ends-at-once-while-a-thread-is-blocked-writing-stderr\n");

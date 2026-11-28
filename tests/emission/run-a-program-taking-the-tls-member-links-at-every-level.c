@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("30ffa1a95b6215d3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("429c825639ba79dc", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("aprogramtakingthetlsmemberlinksateverylevel\ta-program-taking-the-tls-member-links-at-every-level\n");

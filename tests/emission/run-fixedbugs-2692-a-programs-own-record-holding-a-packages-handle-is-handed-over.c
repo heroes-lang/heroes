@@ -676,7 +676,7 @@ HERO_TU_LOCAL void h_0run_7bb4f405(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7d1a139759d78f15", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0eb6f445382ff31e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("1vaultstore\tstore\n");
