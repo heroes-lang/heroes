@@ -111,6 +111,17 @@ static uintptr_t hero_rebind_ctx_sp(const void *uc) {
 __attribute__((used, visibility("hidden"))) void hero_rebind_ctx_ended(uintptr_t sp, const void *uc);
 
 #if defined(__aarch64__)
+/* The coroutine of the range holding `sp` returned from its function, seen by
+ * `hero_rebind_ctx_tramp` on that range's stack (defect 2868): the range holds
+ * no frames of it any more. Here, beside its one caller, and only where that
+ * caller is: where the end is not seen (x86-64) nothing calls it, and clang's
+ * `-Wall` said so on every build there (`-Wunused-function`, 2026-11-28). */
+static void hero_rebind_range_ended(uintptr_t sp) {
+    uintptr_t lo = 0, hi = 0;
+    int i = hero_rebind_range_slot(sp, &lo, &hi);
+    if (i >= 0) atomic_fetch_or_explicit(&hero_rebind_stack_state[i], HERO_REBIND_RANGE_ENDED, memory_order_relaxed);
+}
+
 __attribute__((naked)) static void hero_rebind_ctx_tramp(void) {
     __asm__ volatile("mov x22, x30\n\t"
                      "blr x21\n\t"

@@ -275,15 +275,6 @@ static void hero_rebind_range_entered(uintptr_t at) {
     hero_rebind_range_links(i);
 }
 
-/* The coroutine of the range holding `sp` returned from its function, seen by
- * `hero_rebind_ctx_tramp` on that range's stack (defect 2868): the range holds
- * no frames of it any more. */
-static void hero_rebind_range_ended(uintptr_t sp) {
-    uintptr_t lo = 0, hi = 0;
-    int i = hero_rebind_range_slot(sp, &lo, &hi);
-    if (i >= 0) atomic_fetch_or_explicit(&hero_rebind_stack_state[i], HERO_REBIND_RANGE_ENDED, memory_order_relaxed);
-}
-
 /* The alternate stack registered now, where one is. */
 static bool hero_rebind_alt_now(uintptr_t *lo, uintptr_t *hi) {
     stack_t alt;

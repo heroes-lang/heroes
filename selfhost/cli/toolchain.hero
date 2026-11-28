@@ -401,6 +401,43 @@ test "the toolchain finds the real runtime and compiles it through system()"
             assert e.code == "clang"
             assert strings.holds(text: e.msg, needle: "undeclared_name")
 
+# **The runtime compiles without a word from clang down every path its
+# preprocessor takes that this machine can compile** (2026-11-28, lane sig4):
+# a warning on a correct build is printed on the first build of every
+# program, which the `run` form reads as a red on stderr. The paths a build
+# here never takes were seen by nobody: under the simulation of glibc's other
+# architectures (`HERO_JMP_NO_DECODE` with `HERO_JMP_MAKE_IN_C`, the path
+# riscv64, loongarch64 and 32-bit arm take) and on Darwin x86-64, clang's
+# `-Wall` said `unused function 'hero_sig_range_ended'` and `unused function
+# 'hero_rebind_range_ended'`, each a function whose one caller exists only
+# where a coroutine's end is seen (measured that day in the
+# `heroes-linux-arm64` image and on this Mac with `-arch x86_64`). So each
+# path is compiled here under the compiler's own words, plain and under the
+# sanitizers: on a Linux target the two defines apart and together; on an
+# Apple target the other architecture of the two Apple's clang builds for.
+test "the runtime compiles without a word from clang down every path its preprocessor takes here"
+    t = locate_toolchain(hint: "", fingerprint: "port-test").must()
+    paths: [[str]] @= [[]]
+
+    if link_flags.groups_libraries(t.target)
+        paths @ paths.push(["-DHERO_JMP_NO_DECODE=1"])
+        paths @ paths.push(["-DHERO_JMP_MAKE_IN_C=1"])
+        paths @ paths.push(["-DHERO_JMP_NO_DECODE=1", "-DHERO_JMP_MAKE_IN_C=1"])
+    else if link_flags.apple(t.target) && strings.starts_with(text: t.target, prefix: "x86_64")
+        paths @ paths.push(["-arch", "arm64"])
+    else if link_flags.apple(t.target)
+        paths @ paths.push(["-arch", "x86_64"])
+    assert !process.mkdir_all("build/selftest-runtime-paths").is_err()
+    said = "build/selftest-runtime-paths/said.txt"
+
+    for path in paths
+        for sanitize in [false, true]
+            words: [str] @= strings.with_all(list: flags.level_words(level: "-O0", sanitize: sanitize), more: path)
+            words @ strings.with_all(list: words, more: ["-I", t.runtime, "-fsyntax-only", t.runtime + "/runtime.c"])
+            ran = process.run(program: "clang", words: words, out: process.discard(), err: said)
+            assert ran.started && ran.code == 0
+            assert read_file(said).must() == ""
+
 test "the runtime's object is named by what it read, beside the record that names it, and nothing private is left (defect 134)"
     t: Toolchain @= locate_toolchain(hint: "", fingerprint: "port-test").must()
     t.build @ "build/selftest-runtime-object"
