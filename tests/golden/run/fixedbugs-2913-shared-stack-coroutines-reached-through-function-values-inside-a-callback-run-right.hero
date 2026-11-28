@@ -1,0 +1,36 @@
+# Fixed 2026-11-28, defect 2913, panel 263's R13 item 12, lane bpp-land: the shape beside the shared-stack case,
+# `needstack` and both yields reached through Heroes function values rather than by name.
+# Symptom: with route (b'') as lane bpp built it, a call through a function value whose target is a C function ran
+# where its caller stood, on the runtime's stack, so the library measured the wrong stack: `task stack overflow`,
+# 134, at -O0 and -O2 on this Mac, where the base answers 10022002 (this lane's run).
+# Cause: a bound function taken as a value was the C function itself, and only a call by name went through the
+# binding's door.
+# Fix: where the program hands C a function, a bound function taken as a value is its adapter
+# (`emit/bound_value.hero`), which calls the binding's door (`emit/callback_door.hero`), so a call through the value
+# from a callback runs C on the stack C entered the callback on, and a call from C through it runs where C stands.
+extern "fixedbugs-2913-shared-stack-coroutines.h"
+    function csh_run(f: (function(i64) -> i64)) -> i64
+    function csh_yield()
+    function csh_needstack(n: i64) -> i64
+
+function yielder() -> (function() -> ())
+    return csh_yield
+
+function measurer() -> (function(n: i64) -> i64)
+    return csh_needstack
+
+function body(k: i64) -> i64
+    y = yielder()
+    m = measurer()
+    mine = 1000 * (k + 1)
+    room = m(1024)
+    y()
+    later = mine + 1
+    y()
+
+    if room < 1024
+        return 0
+    return later + 1
+
+function main()
+    print("both: ", csh_run(f: body))

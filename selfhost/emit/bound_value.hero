@@ -29,6 +29,7 @@ use ast
 use check/state
 use check/table
 use checker
+use emit/callback_door
 use emit/callback_variant
 use emit/ctype
 use emit/extern_probe
@@ -122,6 +123,10 @@ function adapters(@w: writer.Writer, p: containers.Program, c: state.Checked, na
         bound = declared(p, s, decls, name: name)
 
         if !bound.is_err()
+            door = callback_door.prototype(names, c, s, decls, bound.must())
+
+            if !door.is_err()
+                writer.line(@w, text: door.must())
             writer.line(@w, text: definition(bound.must(), c, names, s, decls, name: name))
 
     writer.blank(@w)
@@ -182,7 +187,14 @@ function definition(f: containers.Function, c: state.Checked, names: ctype.Names
             arguments @ arguments.push(handed[at])
         at @ at + 1
 
-    call = "(" + shadowed.written(name, s: s, decls: decls) + ")(" + arguments.join(", ") + ")"
+    # Through the binding's door where the program hands C a function (panel
+    # 263's R13 item 12): a value called from a callback on a stack of the
+    # runtime's runs the C function on the stack C entered the callback on.
+    called: str @= shadowed.written(name, s: s, decls: decls)
+
+    if callback_door.routed(names, c, s, decls, f)
+        called @ callback_door.door_name(s, decls, f)
+    call = "(" + called + ")(" + arguments.join(", ") + ")"
     returned = ctype.c_result(names, c: c, ty: f.result)
     body: str @= "return " + call + ";"
 

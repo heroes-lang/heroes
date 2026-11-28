@@ -67,6 +67,24 @@ function routed(names: ctype.Names, c: state.Checked, s: source.Source, decls: [
 
 # The cast the call site writes before a result it assigns (`emit/ops.hero`),
 # which the door writes before the result it returns.
+# The door's declaration, for the adapter of a bound function taken as a value
+# (`emit/bound_value.hero`), which is written before the doors and calls it:
+# a call through the value, made from a callback on a stack of the runtime's,
+# then runs on the stack C entered the callback on, as a call by name does
+# (panel 263's R13 item 12).
+function prototype(names: ctype.Names, c: state.Checked, s: source.Source, decls: [ast.Decl], f: containers.Function) -> str?
+    params = parameters(names, c, s, decls, f)
+
+    if params.is_err() || !names.doors
+        return fail(code: "none", msg: "no door")
+    list: str @= "void"
+
+    if params.must().len() > 0
+        list @ params.must().join(", ")
+    return ok(
+        "__attribute__((__unused__)) static " + ctype.c_result(names, c: c, ty: f.result) + " " + door_name(s, decls, f) + "(" + list + ");"
+    )
+
 function result_cast(c: state.Checked, f: containers.Function) -> str
     return match table.get(c.types, f.result)
         .ptr                                                       => "(void *)"
@@ -118,7 +136,16 @@ function called(p: containers.Program, at: [i64]) -> [i64]
                                     seen[e.decl] @ true
                                     out @ out.push(e.decl)
                             .heroes_fn | .builtin_fn | .indirect => continue
-                    .func_ref | .lit | .load | .store | .push_owned | .unary | .binary | .cast  => continue
+                    # A bound function taken as a value is called through its
+                    # adapter, which goes through the door too (item 12).
+                    .func_ref fr =>
+                        match fr.callee
+                            .extern_fn e =>
+                                if seen[e.decl].is_err()
+                                    seen[e.decl] @ true
+                                    out @ out.push(e.decl)
+                            .heroes_fn | .builtin_fn | .indirect => continue
+                    .lit | .load | .store | .push_owned | .unary | .binary | .cast              => continue
                     .field | .index | .map_get | .len_of | .tag_of | .payload | .construct      => continue
                     .copy_out | .abort_op | .incref | .decref | .decref_slot | .hole | .missing => continue
 

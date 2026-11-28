@@ -7,68 +7,76 @@
  * `WITH` in the tag above, because that operator takes an exception from
  * SPDX's own registry and this one is not in it. */
 
-/* parts/cbstack.c — panel 263's route (b''), a PROTOTYPE FOR A JUDGMENT, NOT A
- * LANDING (lane bpp, M-rebel-library step 217a; design.md §1.12, §4.19). The
- * author's answer *1a* of 2026-11-27: build it and measure it, then the critic
- * and the synthesis judge it against every seat's veto.
+/* parts/cbstack.c — panel 263's route (b'') (defect 2913, decision 2902; lane bpp's steps
+ * 217a to 217g, then lane bpp-land's 221a on, the amendment's R13; design.md
+ * §1.12, §4.19). Built to the amendment's list and put to the critic, the
+ * synthesis and the author: ratification pending.
  *
- * THE DEFECT IT ANSWERS (`d-lane-sig-family-2-1`). A callback C calls on a
- * stack C allocated with nothing of no access below it (a `malloc`'d coroutine,
- * a static array, OpenSSL's ASYNC fibre) recurses past the stack's lowest byte
- * and writes on through whatever lies below, at exit 0.
+ * THE DEFECT IT ANSWERS. A callback C calls on a stack C allocated with nothing
+ * of no access below it (a `malloc`'d coroutine, a static array, OpenSSL's
+ * ASYNC fibre) recursed past the stack's lowest byte and wrote on through
+ * whatever lay below, at exit 0.
  *
- * THE ROUTE, THREE RULES.
+ * THE ROUTE, FOUR RULES.
  *
- * 1. A callback's Heroes frames run on a stack this runtime owns, mapped over
- *    a guard of no access, so running out of it is a fault the stack guard
- *    tells (`parts/stack.c`'s handler asks `hero_cb_guard_hit`). The switch is
- *    made before the thunk's question (`hero_callback_entered` runs on the
- *    runtime's stack, handed the thunk's own C frame), so what a callback
- *    leaves on C's stack is the thunk's frame and one 16-byte record.
+ * 1. A callback's Heroes frames run on a stack this runtime owns, mapped
+ *    between two guards of no access, so running out of it is a fault the
+ *    stack guard tells (`parts/stack.c`'s handler asks `hero_cb_guard_hit`).
+ *    It is sized as the room C's stack gave the callback (R11): the thread's
+ *    own stack's size, a known range's (`makecontext`'s), never under 64 KiB,
+ *    and 8 MiB where no range is known.
  *
- * 2. Every call the program makes into a bound C function while it runs on
- *    such a stack runs on the stack C entered the callback on, just below the
- *    thunk's frame (`hero_cb_c_call`, which the emitter's door per extern
- *    calls), so C that measures or copies its own stack from the stack pointer
- *    sees its own stack (the ffi-pragmatist's `csh.hero`, libco's shared
- *    stacks, libtask's `needstack`).
+ * 2. The switch is made before anything is decided on C's stack (P4). C is
+ *    handed the THUNK, a function of the callback's own C type that calls the
+ *    RUNNER, the program's side, through the callback's trampoline; the
+ *    arguments travel in the registers C's convention gave them (P1), the
+ *    stub `hero_cb_enter_s` moves to the thread's decision stack before its
+ *    first store, decides there (`hero_cb_decide`) and runs the runner on the
+ *    runtime stack it chose; what C's stack holds of a callback while it runs
+ *    is the thunk's frame, refused past a reserve of 16 bytes above C's known
+ *    range's lowest byte, told on the decision stack.
  *
- * 3. A callback C calls from inside such a C call continues on the runtime
+ * 3. Every call the program makes into a bound C function while it runs on
+ *    such a stack goes through its door (`emit/callback_door.hero`), a call by
+ *    name or through a function value alike, and runs on the stack C entered
+ *    the callback on, just below the thunk's frame, so C that measures or
+ *    copies its own stack sees its own stack (the ffi-pragmatist's `csh.hero`,
+ *    libco's shared stacks, libtask's `needstack`); a door whose C side would
+ *    cross the entry's known range is refused before its switch.
+ *
+ * 4. A callback C calls from inside such a C call continues on the runtime
  *    stack its caller stands on, below the caller's frames, as OCaml 5's
- *    fibre does (the historian, § 6.7): there is never one runtime stack per
- *    nesting level. It does so only where it is NESTED, which is told by the
- *    frame's identity and never by an order of addresses: the frame records
- *    above the thunk, climbed inside the C stack's known range, reach the
- *    record the door's switch wrote (`HeroCbDoor.c_rec`), and that door holds
- *    no other callback still standing. Two coroutines' callbacks interleaving
- *    (`csh.hero`: one C block, two coroutines, each yielding from inside its
- *    callback) are not nested, and each takes a runtime stack of its own;
- *    sharing one would have the coroutine resumed second overwrite the frames
- *    of the one suspended below it.
+ *    fibre does (the historian, § 6.7), where that stack has the room C's had;
+ *    NESTED is told by the frame's identity and never by an order of
+ *    addresses: the frame records above the thunk, climbed inside the C
+ *    stack's known range, reach the record a door's switch wrote
+ *    (`HeroCbDoor.rec_at`), and that door holds no other callback still
+ *    standing. Two coroutines' callbacks interleaving (`csh.hero`) are not
+ *    nested, and each takes a runtime stack of its own.
  *
  * WHAT THE RUNTIME'S OWN DOORS DO NOT DO. A body `hero_thread_spawn` runs is
- * entered through a thunk on the stack the runtime made for its thread
- * (`parts/spawn.c` asks `hero_cb_in_place_next` first), so the compiler keeps
- * its 256 MiB threads (the critic's `sum600.hero`: switched, a 600-term sum is
- * refused). A thread this program did not start, a call the signal's delivery
- * made, and an entry made while Heroes code already runs on a runtime stack (C
- * a handler interrupted) run where they are: the question refuses the first
- * two at once, on C's stack, as before this route.
+ * entered in place on the stack the runtime made for its thread (`parts/spawn.c`
+ * asks `hero_cb_in_place_next` first), so the compiler keeps its 256 MiB
+ * threads. A thread this program did not start, a call the signal's delivery
+ * made, and an entry made while Heroes code already runs on a runtime stack run
+ * in place: the question refuses the first two, as before this route.
  *
- * WHAT IS HELD, AND ITS BOUND. A runtime stack is held while a callback
- * entered on it from C stands (suspended in a coroutine, or abandoned by a
- * jump this runtime did not see). Each one held is counted, at its usable
- * size and its record's page (R11), against the room `parts/frame.c` bounds at 1 GiB for the whole
- * program, and the abort past it names the stacks. A jump of the setjmp family
- * out of a callback (libpng's `png_error`) gives back what it abandoned
- * (`hero_cb_jumped`, from the jump's own hook), found by the frame's identity.
+ * WHAT IS HELD, AND ITS BOUND (R11). A runtime stack is held while a callback
+ * entered on it from C stands (suspended in a coroutine, or abandoned by a jump
+ * this runtime did not see), and counted, held or live, against the room
+ * `parts/frame.c` bounds at 1 GiB for the whole program, at its usable size and
+ * its record's page, its guards not; the room's abort names the stacks. A jump
+ * of the setjmp family out of a callback gives back what it abandoned
+ * (`hero_cb_jumped`) and panel 258's R2 unwinds across the stacks by the
+ * records' identity (`hero_cb_crosses`, `parts/unwind.c`).
  *
  * WHAT IT DOES NOT REACH, SAID. C's own frames on C's own stack (shape D: a C
- * recursion under a callback) are C's, as any C overrun is; a call through a
- * Heroes function value whose target is a C function runs where its caller
- * stands; a callback suspended on one thread and resumed on another is
- * unsupported; AArch64 alone switches (every other target runs as before this
- * route, the x86-64 and Windows switches unwritten). */
+ * recursion under a callback) are C's, as any C overrun is; a callback
+ * suspended on one thread and resumed on another is refused in words
+ * (`hero_cb_moved`); AArch64 outside Windows alone switches: on x86-64 and on
+ * Windows the thunk calls its runner itself and the callback runs where C
+ * called it, as before this route (their switches unwritten, the amendment's
+ * items 14 and 15). */
 
 /* The entry the thread's Heroes code runs under, on a runtime stack; NULL
  * where Heroes code runs on the stack C gave it (the thread's own, before
@@ -786,7 +794,10 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
  * kept by the stub: the thread's Heroes code back where it was, the stack
  * given back where the entry took one, and the sanitizer told C's stack is
  * next, before the stub's switch back to it. */
+static _Noreturn void hero_cb_moved(const char *who);
+
 __attribute__((used, noinline, visibility("hidden"))) void hero_cb_left(HeroCbEntry *e) {
+    if (e->thread != &hero_cb_thread) hero_cb_moved(e->who);
     hero_cb_current = e->prev_current;
     if (e->under != NULL) {
         if (e->under->occupant == e) e->under->occupant = NULL;
@@ -1048,8 +1059,25 @@ void *hero_cb_door_open(HeroCbDoorSpace *space, void *x) {
     return (void *)c_top;
 }
 
+/* A CALLBACK RESUMED ON ANOTHER THREAD, TOLD (panel 263's R13 item 12). A C
+ * library may suspend a callback inside a call it made (a coroutine yielding
+ * from inside it) and resume its context from another thread. Its doors, its
+ * runtime stack and the spares it gives back are the thread's that entered
+ * it, kept without a lock because no other thread reaches them; run on, the
+ * resumed callback would change another thread's lists under it. So its first
+ * act there, the return of the C call it was suspended in, or its own return,
+ * refuses, in words, before anything is touched. */
+static _Noreturn void hero_cb_moved(const char *who) {
+    const char *const said[] = {"panic: ", who != NULL ? who : "a function of this program",
+                                ", which C called back on one thread and suspended inside a call it made, was resumed "
+                                "by C on another thread: this runtime keeps a callback's stacks with the thread that "
+                                "entered it, and cannot run it on another"};
+    hero_signal_stop(said, sizeof said / sizeof said[0]);
+}
+
 void hero_cb_door_close(HeroCbDoorSpace *space) {
     HeroCbDoor *d = (HeroCbDoor *)space;
+    if (d->thread != &hero_cb_thread) hero_cb_moved(d->owner->who);
 #if defined(HERO_CB_ASAN)
     HeroCbEntry *e = d->owner;
     hero_cb_asan_to(&e->fake_c, e->r_bottom, e->r_size, d->fake_r, NULL, NULL);
