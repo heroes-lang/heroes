@@ -1,0 +1,18 @@
+# Added 2026-11-28, lane bpp-win (panel 263's critic, fourth reading, its `hm.hero`): C calls a callback 20,000
+# times from the main thread's own stack, and each callback calls C, which `setcontext`s back to a context saved
+# above it, leaving the callback for good, as a `longjmp` out of it would (rule 6 of `runtime/parts/sigjump_save.c`:
+# a `setcontext` to a target on no coroutine's stack is a jump). A correct C program, which `main` ran 20,000 times.
+# Under route (b'') each callback ran on a stack this runtime gave it, the thread's own size, counted against the
+# room: a jump of the setjmp family gave it back (`hero_cb_jumped`) and a `setcontext` did not, so the 128th was
+# refused, `the room ... is full ... while 128 callbacks C called have not returned`, at every build on this Mac and
+# Linux arm64. Now a `setcontext` off every coroutine's stack gives back what it abandons as the jump does.
+extern "fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back.h"
+    function hm_run(cb: (function(i64) -> i64), n: i64) -> i64
+    function hm_leave()
+
+function leave(k: i64) -> i64
+    hm_leave()
+    return k
+
+function main()
+    print("left ", hm_run(cb: leave, n: 20000))
