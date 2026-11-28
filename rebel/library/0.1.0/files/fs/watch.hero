@@ -636,12 +636,29 @@ test "a file watched: a sibling's changes not told, the file replaced by a renam
     for e in wait(w, limit: time.milliseconds(700)).must()
         assert e == Event(path: kept, change: .created, directory: false)
 
+    # Windows tells a rename over the file as its removal, then its creation,
+    # and may answer a wait with the removal alone: measured on the box, 1
+    # round in 40 (defect 2927). So each change is asked until it is told, or
+    # the deadline passes (defect 2926), the rename's until the file's
+    # creation, the append's until its change.
     fs.rename(from: root + "/other.txt", to: kept).must()
-    replaced = wait(w, limit: time.seconds(2)).must()
-    assert replaced[replaced.len() - 1] == Event(path: kept, change: .created, directory: false)
+    replaced @= false
+    renamed_by = fixture.wait_deadline()
+
+    while !replaced && fixture.patient(renamed_by)
+        for e in wait(w, limit: time.seconds(2)).must()
+            replaced @ replaced || e == Event(path: kept, change: .created, directory: false)
+
+    assert replaced
     fs.append_text(path: kept, text: "more").must()
-    written = wait(w, limit: time.seconds(2)).must()
-    assert written[written.len() - 1] == Event(path: kept, change: .changed, directory: false)
+    written @= false
+    written_by = fixture.wait_deadline()
+
+    while !written && fixture.patient(written_by)
+        for e in wait(w, limit: time.seconds(2)).must()
+            written @ written || e == Event(path: kept, change: .changed, directory: false)
+
+    assert written
     close(@w).must()
     fs.remove_all(root).must()
 
