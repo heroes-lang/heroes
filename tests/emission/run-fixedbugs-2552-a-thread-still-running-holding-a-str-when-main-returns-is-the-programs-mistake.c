@@ -407,7 +407,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1579f36b78ed4ed7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6236a9540d594763", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2552athreadstillrunningholdingastrwhenmainreturnsistheprogramsmistake\tfixedbugs-2552-a-thread-still-running-holding-a-str-when-main-returns-is-the-programs-mistake\n");

@@ -403,7 +403,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4b86fa5c4e65a758", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1843b04662d19fe3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2745anestedhandlerjumpsbackintotheouterhandlerwhichcallsthefunctionontheownstackisrefused\tfixedbugs-2745-a-nested-handler-jumps-back-into-the-outer-handler-which-calls-the-function-on-the-own-stack-is-refused\n");

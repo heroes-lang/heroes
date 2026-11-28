@@ -333,7 +333,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3ca39903470bfc56", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("09604eed5b77f4e1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsacoroutinethatfreesthecontextitwasswitchedtoandendsthroughuclinkruns\tfixedbugs-a-coroutine-that-frees-the-context-it-was-switched-to-and-ends-through-uc-link-runs\n");

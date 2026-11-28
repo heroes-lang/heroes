@@ -343,7 +343,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("56e3b6f0213e3f16", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("23a06cda35aa37a1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("layertheruntimesownheaderssaynolayerbesideagroupthatdoes\tlayer-the-runtimes-own-headers-say-no-layer-beside-a-group-that-does\n");

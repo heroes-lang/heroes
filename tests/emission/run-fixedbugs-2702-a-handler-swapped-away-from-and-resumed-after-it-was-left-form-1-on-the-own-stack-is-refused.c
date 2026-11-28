@@ -403,7 +403,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5b52b2933736d46c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("280f687d4ba2ccf7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2702ahandlerswappedawayfromandresumedafteritwasleftform1ontheownstackisrefused\tfixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-1-on-the-own-stack-is-refused\n");

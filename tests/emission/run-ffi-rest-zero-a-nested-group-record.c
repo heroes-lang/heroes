@@ -470,7 +470,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1474196f316c0438", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6130cf5845d7fcc3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffirestzeroanestedgrouprecord\tffi-rest-zero-a-nested-group-record\n");

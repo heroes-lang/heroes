@@ -474,7 +474,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4721dac135234b21", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("13de90ab498f43ac", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs504amapconstantopenedaloneonitslineruns\tfixedbugs-504-a-map-constant-opened-alone-on-its-line-runs\n");

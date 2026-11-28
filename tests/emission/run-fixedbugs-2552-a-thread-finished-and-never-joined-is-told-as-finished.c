@@ -405,7 +405,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4841202e49a27c50", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("14fdd6185e0e74db", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2552athreadfinishedandneverjoinedistoldasfinished\tfixedbugs-2552-a-thread-finished-and-never-joined-is-told-as-finished\n");

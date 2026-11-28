@@ -458,7 +458,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2d453f2428eaaf15", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7a01f50d3d56a7a0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2253aframelargerthaneverystackabortsonaspawnedthread\tfixedbugs-2253-a-frame-larger-than-every-stack-aborts-on-a-spawned-thread\n");

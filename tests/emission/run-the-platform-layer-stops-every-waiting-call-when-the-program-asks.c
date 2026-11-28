@@ -411,7 +411,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4c1bfcb66c009172", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("18d8b2a0006c89fe", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayerstopseverywaitingcallwhentheprogramasks\tthe-platform-layer-stops-every-waiting-call-when-the-program-asks\n");

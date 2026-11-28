@@ -946,7 +946,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("52c78c4b52033bc9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1f844235666f3454", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups\tfixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups\n");

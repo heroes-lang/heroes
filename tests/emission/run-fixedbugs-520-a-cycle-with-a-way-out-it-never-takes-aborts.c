@@ -227,7 +227,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("622def421f891c58", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2eeaa52c33f514e3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs520acyclewithawayoutitnevertakesaborts\tfixedbugs-520-a-cycle-with-a-way-out-it-never-takes-aborts\n");

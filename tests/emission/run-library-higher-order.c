@@ -497,7 +497,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("63a66db748e753cb", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("306323a15d534c56", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("libraryhigherorder\tlibrary-higher-order\n");

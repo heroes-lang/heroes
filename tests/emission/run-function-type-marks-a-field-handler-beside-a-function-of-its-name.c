@@ -248,7 +248,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("20a32e266a74a941", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6d5fe40f7ee0a1cc", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("functiontypemarksafieldhandlerbesideafunctionofitsname\tfunction-type-marks-a-field-handler-beside-a-function-of-its-name\n");

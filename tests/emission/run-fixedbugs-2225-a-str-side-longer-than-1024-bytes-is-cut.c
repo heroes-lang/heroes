@@ -273,7 +273,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("59b90d2a7266c4c6", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2675c31406d2bd52", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2225astrsidelongerthan1024bytesiscut\tfixedbugs-2225-a-str-side-longer-than-1024-bytes-is-cut\n");

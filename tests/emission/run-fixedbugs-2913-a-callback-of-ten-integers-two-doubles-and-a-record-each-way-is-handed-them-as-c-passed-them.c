@@ -463,7 +463,7 @@ HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("40f57ab6611634a6", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0db230a075822d31", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2913acallbackoftenintegerstwodoublesandarecordeachwayishandedthemascpassedthem\tfixedbugs-2913-a-callback-of-ten-integers-two-doubles-and-a-record-each-way-is-handed-them-as-c-passed-them\n");

@@ -241,7 +241,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("364229877743ae28", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("02fedf710bafa6b4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs413anelementisreachedwhenthecallismade\tfixedbugs-413-an-element-is-reached-when-the-call-is-made\n");

@@ -400,7 +400,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("02f6931d37c2d72b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4fb349064c2ecfb6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("placeacountpastthelentfieldopenswithnopath\tplace-a-count-past-the-lent-field-opens-with-no-path\n");

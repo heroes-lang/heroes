@@ -574,7 +574,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6e9417f8367d89f3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3b50cde24ae9827e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2257acfunctionheroeshandssignalforsigabrtneverrunsafterastop\tfixedbugs-2257-a-c-function-heroes-hands-signal-for-sigabrt-never-runs-after-a-stop\n");

@@ -453,7 +453,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3ff2d9ce449343ec", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0caf8fb858ff3c77", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiaunionarmcwroteiskept\tffi-a-union-arm-c-wrote-is-kept\n");

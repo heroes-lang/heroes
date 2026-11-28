@@ -337,7 +337,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("29961dba0243525b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7652d3a316af4ae6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs582aheadersfloatcontrolpreciseoffleavestheprogramssumsinorder\tfixedbugs-582-a-header-s-float-control-precise-off-leaves-the-program-s-sums-in-order\n");

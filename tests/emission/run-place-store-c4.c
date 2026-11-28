@@ -232,7 +232,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("407ff3330d6c22d5", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0d3ca91d21d81b60", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("placestorec4\tplace-store-c4\n");

@@ -251,9 +251,10 @@ constant RESERVED_LINES: [str]
         "__builtin_mul_overflow __builtin_offsetof __builtin_return_address __builtin_strlen"
         "__builtin_sub_overflow __builtin_types_compatible_p __cleanup__ __constructor__"
         "__has_feature __no_sanitize__ __nodebug__ __noinline__ __optnone__ __typeof__"
-        "__undefined_behavior_sanitizer__ __unused__ __used__ auto break case char const continue"
-        "default do double else enum extern float for goto if inline int long register restrict"
-        "return short signed sizeof static struct switch typedef union unsigned void volatile while"
+        "__undefined_behavior_sanitizer__ __unused__ __used__ __x86_64__ auto break case char const"
+        "continue default do double else enum extern float for goto if inline int long register"
+        "restrict return short signed sizeof static struct switch typedef union unsigned void volatile"
+        "while"
     ]
 
 # The line that saves the reserved names, and the one that gives them back.

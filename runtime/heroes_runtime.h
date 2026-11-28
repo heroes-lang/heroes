@@ -139,8 +139,9 @@ void hero_callback_left(void);
  * own, where the runner runs, and runs it on a stack of this runtime's
  * (`hero_cb_enter_s`). The runner asks the question with the thunk's return
  * address and frame, `HERO_CB_UP` frames above its own (the stub's record
- * stands between). Where no switch is written the thunk calls the runner
- * itself, one frame above. A door per extern, where `hero_cb_current` says its
+ * stands between). The switch is written for AArch64 outside Windows and for
+ * x86-64, System V and Windows; where none is written the thunk calls the
+ * runner itself, one frame above. A door per extern, where `hero_cb_current` says its
  * caller stands on a runtime stack, opens (`hero_cb_door_open`), makes the C
  * call through `hero_cb_door_switch` on the stack C entered the callback on,
  * and closes. */
@@ -153,8 +154,22 @@ typedef struct HeroCbDesc {
  * handed, at most, which is what the stub copies of the thunk's frame: under
  * AAPCS64 a parameter takes at most 64 bytes of the argument area (a vector
  * aggregate of four 16-byte members; a larger aggregate is passed by its
- * address), and at most 16 of alignment before it. */
+ * address), and at most 16 of alignment before it. Under the System V
+ * x86-64 convention an aggregate C passes in memory is copied whole into that
+ * area, whatever its size, so no count of parameters bounds it there: the
+ * stub copies the thunk's frame below its record whole. Under Microsoft's x64
+ * convention every parameter takes one 8-byte slot (a larger aggregate passes
+ * its address), the first four in registers, and a result returned through
+ * memory takes one slot more. */
+#if defined(__x86_64__) && !defined(_WIN32)
+#define HERO_CB_ARGS(n) (~(__UINTPTR_TYPE__)0)
+#endif
+#if defined(__x86_64__) && defined(_WIN32)
+#define HERO_CB_ARGS(n) ((__UINTPTR_TYPE__)((n) > 3 ? (n) - 3 : 0) * 8)
+#endif
+#if !defined(__x86_64__)
 #define HERO_CB_ARGS(n) ((__UINTPTR_TYPE__)(n) * 80)
+#endif
 #if defined(__aarch64__) && !defined(_WIN32)
 #define HERO_CB_SWITCHED 1
 #if defined(__APPLE__)
@@ -169,6 +184,31 @@ typedef struct HeroCbDesc {
 #define HERO_CB_TRAMPOLINE(t, d)                                                                                  \
     __asm__(".text\n.p2align 2\n.globl " HERO_CB_ASM_NAME(t) "\n" HERO_CB_ASM_HIDE(t) HERO_CB_ASM_NAME(t) ":\n" \
             ".cfi_startproc\n" HERO_CB_ASM_TO(d) "b " HERO_CB_ASM_NAME(hero_cb_enter_s) "\n.cfi_endproc\n")
+#endif
+/* x86-64 (panel 263's R13 items 14 and 15): the trampoline loads the
+ * descriptor into r11, which neither convention passes an argument in, and
+ * jumps to the stub, leaving C's stack as the thunk's call left it. A leaf
+ * that moves no stack pointer, so the System V unwind's default rule and
+ * Windows' rule for a function with no table entry both describe it. */
+#if defined(__x86_64__) && !defined(_WIN32)
+#define HERO_CB_SWITCHED 1
+#if defined(__APPLE__)
+#define HERO_CB_ASM_NAME(x) "_" #x
+#define HERO_CB_ASM_HIDE(x) ".private_extern _" #x "\n"
+#else
+#define HERO_CB_ASM_NAME(x) #x
+#define HERO_CB_ASM_HIDE(x) ".hidden " #x "\n.type " #x ", @function\n"
+#endif
+#define HERO_CB_TRAMPOLINE(t, d)                                                                                  \
+    __asm__(".text\n.p2align 4\n.globl " HERO_CB_ASM_NAME(t) "\n" HERO_CB_ASM_HIDE(t) HERO_CB_ASM_NAME(t) ":\n" \
+            ".cfi_startproc\nleaq " HERO_CB_ASM_NAME(d) "(%rip), %r11\njmp " HERO_CB_ASM_NAME(hero_cb_enter_s)    \
+            "\n.cfi_endproc\n")
+#endif
+#if defined(__x86_64__) && defined(_WIN32)
+#define HERO_CB_SWITCHED 1
+#define HERO_CB_TRAMPOLINE(t, d)                                                                                  \
+    __asm__(".text\n.p2align 4\n.globl " #t "\n.def " #t "\n.scl 2\n.type 32\n.endef\n" #t ":\nleaq " #d          \
+            "(%rip), %r11\njmp hero_cb_enter_s\n")
 #endif
 #if defined(HERO_CB_SWITCHED)
 #define HERO_CB_UP 2
@@ -188,13 +228,23 @@ typedef struct HeroCbDesc {
  * from `HERO_CB_UP` frame records above its own: AArch64's and x86-64's records
  * alike hold the caller's frame pointer and then the return address. Macros,
  * since this header holds no code (the `runtime` suite's rule 2). */
-#if defined(HERO_CB_SWITCHED)
+#if defined(HERO_CB_SWITCHED) && !defined(_WIN32)
 #define HERO_CB_FRAME(hero_fp) (*(void *const *)*(void *const *)(hero_fp))
 #endif
 #if !defined(HERO_CB_SWITCHED)
 #define HERO_CB_FRAME(hero_fp) (*(void *const *)(hero_fp))
 #endif
+#if !defined(_WIN32) || !defined(HERO_CB_SWITCHED)
 #define HERO_CB_RET(hero_fp) (((void *const *)HERO_CB_FRAME(hero_fp))[1])
+#endif
+/* Windows asks neither (`parts/sigguard.c`'s `hero_callback_entered` there
+ * reads no signal's delivery), and a thunk built without frame records keeps
+ * C's own value in rbp, which a walk would read as an address: switched, the
+ * runner reads nothing. */
+#if defined(_WIN32) && defined(HERO_CB_SWITCHED)
+#define HERO_CB_FRAME(hero_fp) ((void *)(hero_fp))
+#define HERO_CB_RET(hero_fp) ((void *)(hero_fp))
+#endif
 typedef struct HeroCbDoorSpace {
     void *hero_words[10];
 } HeroCbDoorSpace;

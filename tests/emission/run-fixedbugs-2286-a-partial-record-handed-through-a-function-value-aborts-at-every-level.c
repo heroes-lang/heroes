@@ -518,7 +518,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("411467ad694a939d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0dd11d977db68c28", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2286apartialrecordhandedthroughafunctionvalueabortsateverylevel\tfixedbugs-2286-a-partial-record-handed-through-a-function-value-aborts-at-every-level\n");

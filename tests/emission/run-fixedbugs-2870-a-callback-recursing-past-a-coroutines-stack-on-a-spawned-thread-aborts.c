@@ -463,7 +463,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("42669ebb46e9e82a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0f2354a55b55e0b5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts\tfixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts\n");

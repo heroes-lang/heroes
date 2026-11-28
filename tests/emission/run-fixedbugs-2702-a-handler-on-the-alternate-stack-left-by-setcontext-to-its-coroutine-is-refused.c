@@ -403,7 +403,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("006e38453185992f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4d2aee2e45f191ba", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2702ahandleronthealternatestackleftbysetcontexttoitscoroutineisrefused\tfixedbugs-2702-a-handler-on-the-alternate-stack-left-by-setcontext-to-its-coroutine-is-refused\n");

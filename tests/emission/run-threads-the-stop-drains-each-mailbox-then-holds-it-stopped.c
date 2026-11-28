@@ -533,7 +533,7 @@ HERO_TU_LOCAL void h_0run_67a3940f(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6d39d2a37f2c0c01", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("39f6888d1398048d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsthestopdrainseachmailboxthenholdsitstopped\tthreads-the-stop-drains-each-mailbox-then-holds-it-stopped\n");

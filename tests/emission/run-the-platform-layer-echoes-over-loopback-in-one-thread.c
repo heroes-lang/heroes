@@ -899,7 +899,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1b56bfee4a0ab76e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("681375d75e76aff9", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayerechoesoverloopbackinonethread\tthe-platform-layer-echoes-over-loopback-in-one-thread\n");

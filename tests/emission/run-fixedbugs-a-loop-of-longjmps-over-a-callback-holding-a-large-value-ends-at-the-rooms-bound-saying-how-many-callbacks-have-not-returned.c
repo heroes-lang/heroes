@@ -734,7 +734,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5c4c6d920b90ba25", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2909237c1ffcb2b0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned\tfixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned\n");

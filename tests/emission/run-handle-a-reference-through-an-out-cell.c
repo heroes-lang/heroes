@@ -380,7 +380,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("70838b0d07c5f6d5", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3d4040f71c31ef60", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("handleareferencethroughanoutcell\thandle-a-reference-through-an-out-cell\n");

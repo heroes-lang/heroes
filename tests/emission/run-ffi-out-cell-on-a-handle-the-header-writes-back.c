@@ -376,7 +376,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7218aa6d40e3e801", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3ed56057554fe08c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffioutcellonahandletheheaderwritesback\tffi-out-cell-on-a-handle-the-header-writes-back\n");

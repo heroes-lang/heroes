@@ -367,7 +367,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("47172e237ab6ccfb", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("13d3e40d0f22c587", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs577agroupsconstantinastepabortswhereitisread\tfixedbugs-577-a-group-s-constant-in-a-step-aborts-where-it-is-read\n");

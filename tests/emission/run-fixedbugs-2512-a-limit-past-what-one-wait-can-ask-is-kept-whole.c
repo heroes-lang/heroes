@@ -554,7 +554,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7223edc97a02da39", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3ee0a3b30e6ed2c5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2512alimitpastwhatonewaitcanaskiskeptwhole\tfixedbugs-2512-a-limit-past-what-one-wait-can-ask-is-kept-whole\n");

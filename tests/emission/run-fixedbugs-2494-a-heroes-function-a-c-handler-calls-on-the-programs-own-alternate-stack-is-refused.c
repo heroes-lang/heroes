@@ -481,7 +481,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("752161755fbe4183", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("41de175f742a3a0e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2494aheroesfunctionachandlercallsontheprogramsownalternatestackisrefused\tfixedbugs-2494-a-heroes-function-a-c-handler-calls-on-the-programs-own-alternate-stack-is-refused\n");

@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("76ecfd957e5ea4d7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("43a9b37f12ca9d63", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscabortswithnoleaseliveandtheruntimesaysitdidnot\tfixedbugs-c-aborts-with-no-lease-live-and-the-runtime-says-it-did-not\n");

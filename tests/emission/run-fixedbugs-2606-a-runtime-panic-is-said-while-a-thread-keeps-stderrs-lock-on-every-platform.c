@@ -434,7 +434,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("358a54fd23ce553d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("02470ae7383a4dc8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform\tfixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform\n");

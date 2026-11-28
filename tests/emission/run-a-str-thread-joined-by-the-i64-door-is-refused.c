@@ -277,7 +277,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1a57b4502f67e6ee", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("67146a3943d3df79", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("astrthreadjoinedbythei64doorisrefused\ta-str-thread-joined-by-the-i64-door-is-refused\n");

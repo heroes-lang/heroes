@@ -344,7 +344,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("379ccaa621188835", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("04598090358480c0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs335everywayoutkeepsitsreturnsline\tfixedbugs-335-every-way-out-keeps-its-return-s-line\n");

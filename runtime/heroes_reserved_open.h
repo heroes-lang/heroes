@@ -92,6 +92,7 @@
 #pragma push_macro("__undefined_behavior_sanitizer__")
 #pragma push_macro("__unused__")
 #pragma push_macro("__used__")
+#pragma push_macro("__x86_64__")
 #pragma push_macro("auto")
 #pragma push_macro("break")
 #pragma push_macro("case")

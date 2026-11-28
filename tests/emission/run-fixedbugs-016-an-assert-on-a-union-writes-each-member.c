@@ -383,7 +383,7 @@ HERO_TU_LOCAL void h_0show_610e812c(HeroShow *hero_o, const void *hero_p) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("42deba045a0a1645", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0f9b6fee6e760ed0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs016anassertonaunionwriteseachmember\tfixedbugs-016-an-assert-on-a-union-writes-each-member\n");
