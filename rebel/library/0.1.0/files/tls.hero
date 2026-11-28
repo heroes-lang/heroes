@@ -126,7 +126,12 @@ record Client
 # Python write it.
 record Server
     # The PEM of the server's certificate first, then of the authorities
-    # that signed it, which the server sends to its clients.
+    # that signed it, which the server sends to its clients. On Windows,
+    # whose TLS builds the chain it sends from the system's stores alone,
+    # the authorities are lent to the current user's store of intermediate
+    # authorities while the server's listener or connection stands, and an
+    # authority this server put there is taken out after; such a store
+    # confers no trust.
     chain: str
     # The PEM of the certificate's private key, not encrypted: PKCS #8
     # (`PRIVATE KEY`), or RSA's or EC's own form; RSA, or ECDSA on P-256,
