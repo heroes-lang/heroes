@@ -162,8 +162,13 @@ __attribute__((no_sanitize("address"))) static void hero_jmp_calibrate_here(void
 static void hero_ctx_learn_fn(void) {}
 
 static void hero_ctx_learn_start(void) {
-    static _Alignas(16) unsigned char stack[2048];
-    static ucontext_t made;
+    /* Scratch of this one call, made once before `main` by the calibration and
+     * never read after it: nothing keeps their address (the routine learned is
+     * a code address), so they are the call's own, and no thread shares them
+     * (the `runtime` suite's rule 3; until 2026-11-28 they were `static`). The
+     * context is only read, never entered, so its stack is never run on. */
+    _Alignas(16) unsigned char stack[2048];
+    ucontext_t made;
     memset(&made, 0, sizeof made);
     if (atomic_load_explicit(&hero_ctx_real_get, memory_order_relaxed)(&made) != 0) return;
     made.uc_stack.ss_sp = stack;

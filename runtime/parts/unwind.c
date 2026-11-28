@@ -107,16 +107,16 @@ static void hero_free_raw(void *p);
 #define HERO_UNWIND_LONGJMP_CHK 3
 
 /* Threads now inside an unwind this runtime began, read by every cleanup. */
-int64_t hero_unwind_running = 0;
+static _Atomic int64_t hero_unwind_running = 0;
 
 /* Groups waiting for the call holding their catch to return, read after every
  * call of a C library's group, under no lock. */
-static int64_t hero_unwind_waiting = 0;
+static _Atomic int64_t hero_unwind_waiting = 0;
 
 /* Whether a thunk of a program that unwinds was entered: set by its mark's
  * initialiser, which `selfhost/emit/unwind_scope.hero` writes in such a
  * program alone, so no other program ever walks a stack here. */
-static int64_t hero_unwind_scoped = 0;
+static _Atomic int64_t hero_unwind_scoped = 0;
 
 /* How many frames at and above the catch a group knows by their pointer. A
  * Heroes frame making the call that holds the catch stands further up only
@@ -254,7 +254,7 @@ void hero_unwind_unwound(void) {
     if (!hero_unwind_this.on) return;
     hero_unwind_this.frame_reached = true;
     hero_callback_left();
-    __atomic_add_fetch(&hero_callbacks_unwound, 1, __ATOMIC_RELAXED);
+    atomic_fetch_add_explicit(&hero_callbacks_unwound, 1, memory_order_relaxed);
 }
 
 /* A frame the unwind leaves whose cleanups ran: every one in scope at its
@@ -268,7 +268,45 @@ void hero_unwind_framed(void) {
 void hero_unwind_held(void) {
     if (!hero_unwind_this.on) return;
     hero_unwind_this.frame_reached = true;
-    __atomic_add_fetch(&hero_callbacks_residue, 1, __ATOMIC_RELAXED);
+    atomic_fetch_add_explicit(&hero_callbacks_residue, 1, memory_order_relaxed);
+}
+
+/* THE CLEANUPS (`heroes_runtime.h`): each counted slot's, the thunk's mark's,
+ * a collected frame's and a frame holding what the unwind leaves. On every
+ * path but an unwind this runtime began each reads one word and returns. */
+void hero_unwind_slot(void *hero_v, size_t hero_size, void (*hero_release)(void *)) {
+    if (__builtin_expect(atomic_load_explicit(&hero_unwind_running, memory_order_relaxed) != 0, 0)) {
+        hero_unwind_kept(hero_v, hero_size, hero_release);
+    }
+}
+void hero_unwind_str(void *hero_v) {
+    if (__builtin_expect(atomic_load_explicit(&hero_unwind_running, memory_order_relaxed) != 0, 0)) hero_unwind_kept_str(hero_v);
+}
+void hero_unwind_array(void *hero_v) {
+    if (__builtin_expect(atomic_load_explicit(&hero_unwind_running, memory_order_relaxed) != 0, 0)) hero_unwind_kept_array(hero_v);
+}
+void hero_unwind_map(void *hero_v) {
+    if (__builtin_expect(atomic_load_explicit(&hero_unwind_running, memory_order_relaxed) != 0, 0)) hero_unwind_kept_map(hero_v);
+}
+void hero_unwind_failure(void *hero_v) {
+    if (__builtin_expect(atomic_load_explicit(&hero_unwind_running, memory_order_relaxed) != 0, 0)) {
+        hero_unwind_kept_failure(hero_v);
+    }
+}
+void hero_unwind_mail(void *hero_v) {
+    if (__builtin_expect(atomic_load_explicit(&hero_unwind_running, memory_order_relaxed) != 0, 0)) hero_unwind_kept_mail(hero_v);
+}
+void hero_unwind_thunk(void *hero_v) {
+    (void)hero_v;
+    if (__builtin_expect(atomic_load_explicit(&hero_unwind_running, memory_order_relaxed) != 0, 0)) hero_unwind_unwound();
+}
+void hero_unwind_frame(void *hero_v) {
+    (void)hero_v;
+    if (__builtin_expect(atomic_load_explicit(&hero_unwind_running, memory_order_relaxed) != 0, 0)) hero_unwind_framed();
+}
+void hero_unwind_residue(void *hero_v) {
+    (void)hero_v;
+    if (__builtin_expect(atomic_load_explicit(&hero_unwind_running, memory_order_relaxed) != 0, 0)) hero_unwind_held();
 }
 
 /* THE THUNKS' PLACES: for each thunk's code, where its mark lies from its
@@ -284,8 +322,8 @@ typedef struct {
     intptr_t at;
 } HeroUnwindPlace;
 static HeroUnwindPlace hero_unwind_places[HERO_UNWIND_PLACES];
-static int64_t hero_unwind_places_n = 0;
-static int64_t hero_unwind_places_full = 0;
+static _Atomic int64_t hero_unwind_places_n = 0;
+static _Atomic int64_t hero_unwind_places_full = 0;
 
 /* This thread's side of a thunk's entry, one thread-local object so the
  * entry asks the thread's storage once (on Darwin each object read so is a
@@ -299,7 +337,7 @@ static _Thread_local HeroUnwindEntering hero_unwind_entering;
 
 /* The place of the thunk whose code starts at `code`, or -1. */
 static int64_t hero_unwind_place_of(uintptr_t code) {
-    int64_t n = __atomic_load_n(&hero_unwind_places_n, __ATOMIC_ACQUIRE);
+    int64_t n = atomic_load_explicit(&hero_unwind_places_n, memory_order_acquire);
     for (int64_t i = 0; i < n; i += 1) {
         if (hero_unwind_places[i].code == code) return i;
     }
@@ -310,14 +348,14 @@ static void hero_unwind_place(HeroUnwindEntering *mine, uintptr_t code, intptr_t
     mine->placed = code;
     if (hero_unwind_place_of(code) >= 0) return;
     hero_unwind_take();
-    int64_t n = hero_unwind_places_n;
+    int64_t n = atomic_load_explicit(&hero_unwind_places_n, memory_order_relaxed);
     if (hero_unwind_place_of(code) < 0) {
         if (n < HERO_UNWIND_PLACES) {
             hero_unwind_places[n].code = code;
             hero_unwind_places[n].at = at;
-            __atomic_store_n(&hero_unwind_places_n, n + 1, __ATOMIC_RELEASE);
+            atomic_store_explicit(&hero_unwind_places_n, n + 1, memory_order_release);
         } else {
-            __atomic_store_n(&hero_unwind_places_full, 1, __ATOMIC_RELEASE);
+            atomic_store_explicit(&hero_unwind_places_full, 1, memory_order_release);
         }
     }
     hero_unwind_drop();
@@ -325,14 +363,14 @@ static void hero_unwind_place(HeroUnwindEntering *mine, uintptr_t code, intptr_t
 
 /* The activations' numbers: never 0, never given twice in a run, each thread
  * taking them a block at a time. */
-static uint64_t hero_unwind_numbers = 0;
+static _Atomic uint64_t hero_unwind_numbers = 0;
 
 /* A thunk of a program that unwinds was entered: its mark's initialiser. It
  * opens the program to the hook, places the thunk's mark once per thread and
  * code, and gives this activation its number, which the mark holds. */
 uint64_t hero_unwind_handed(void *slot, void *frame, void (*self)(void)) {
-    if (__atomic_load_n(&hero_unwind_scoped, __ATOMIC_RELAXED) == 0) {
-        __atomic_store_n(&hero_unwind_scoped, 1, __ATOMIC_RELAXED);
+    if (atomic_load_explicit(&hero_unwind_scoped, memory_order_relaxed) == 0) {
+        atomic_store_explicit(&hero_unwind_scoped, 1, memory_order_relaxed);
     }
     HeroUnwindEntering *mine = &hero_unwind_entering;
     uintptr_t code = (uintptr_t)self;
@@ -341,7 +379,7 @@ uint64_t hero_unwind_handed(void *slot, void *frame, void (*self)(void)) {
     }
     if (__builtin_expect(mine->next == mine->end, 0)) {
         uint64_t block = (uint64_t)1 << 20;
-        mine->next = __atomic_fetch_add(&hero_unwind_numbers, block, __ATOMIC_RELAXED) + 1;
+        mine->next = atomic_fetch_add_explicit(&hero_unwind_numbers, block, memory_order_relaxed) + 1;
         mine->end = mine->next + block;
     }
     uint64_t number = mine->next;
@@ -376,7 +414,7 @@ __attribute__((noinline)) static void hero_unwind_settle(uintptr_t frame) {
             *at = g->next;
             g->next = done;
             done = g;
-            __atomic_sub_fetch(&hero_unwind_waiting, 1, __ATOMIC_RELEASE);
+            atomic_fetch_sub_explicit(&hero_unwind_waiting, 1, memory_order_release);
         } else {
             at = &g->next;
         }
@@ -390,18 +428,18 @@ __attribute__((noinline)) static void hero_unwind_settle(uintptr_t frame) {
 }
 
 void hero_unwind_returned(void *frame) {
-    if (__atomic_load_n(&hero_unwind_waiting, __ATOMIC_ACQUIRE) == 0) return;
+    if (atomic_load_explicit(&hero_unwind_waiting, memory_order_acquire) == 0) return;
     hero_unwind_settle((uintptr_t)frame);
 }
 
 /* What still waits at the end of the program: no C call is in progress, so
  * every catch has returned or never will. */
 static void hero_unwind_release_all(void) {
-    if (__atomic_load_n(&hero_unwind_waiting, __ATOMIC_ACQUIRE) == 0) return;
+    if (atomic_load_explicit(&hero_unwind_waiting, memory_order_acquire) == 0) return;
     hero_unwind_take();
     HeroUnwoundGroup *all = hero_unwind_groups;
     hero_unwind_groups = NULL;
-    __atomic_store_n(&hero_unwind_waiting, 0, __ATOMIC_RELEASE);
+    atomic_store_explicit(&hero_unwind_waiting, 0, memory_order_release);
     hero_unwind_drop();
     while (all != NULL) {
         HeroUnwoundGroup *next = all->next;
@@ -579,7 +617,7 @@ static _Unwind_Reason_Code hero_unwind_walked(struct _Unwind_Context *ctx, void 
  * where the walk met every frame up to the chain's end and the thunks' table
  * held every thunk, and nothing otherwise. */
 static void hero_unwind_told(HeroUnwoundGroup *g, const HeroUnwindWalk *walk) {
-    bool whole = walk->whole && walk->ended && __atomic_load_n(&hero_unwind_places_full, __ATOMIC_ACQUIRE) == 0;
+    bool whole = walk->whole && walk->ended && atomic_load_explicit(&hero_unwind_places_full, memory_order_acquire) == 0;
     for (int i = 0; i < g->frames_n; i += 1) {
         g->slots[i] = whole ? HERO_UNWIND_BY_ADDRESS : HERO_UNWIND_UNTOLD;
         g->tokens[i] = 0;
@@ -607,7 +645,7 @@ static void hero_unwind_finish(HeroUnwindThread *me) {
     HeroUnwoundGroup *g = me->group;
     me->group = NULL;
     me->on = 0;
-    __atomic_sub_fetch(&hero_unwind_running, 1, __ATOMIC_RELAXED);
+    atomic_fetch_sub_explicit(&hero_unwind_running, 1, memory_order_relaxed);
     if (g == NULL) return;
     if (g->values == NULL) {
         hero_free_raw(g);
@@ -616,7 +654,7 @@ static void hero_unwind_finish(HeroUnwindThread *me) {
     hero_unwind_take();
     g->next = hero_unwind_groups;
     hero_unwind_groups = g;
-    __atomic_add_fetch(&hero_unwind_waiting, 1, __ATOMIC_RELEASE);
+    atomic_fetch_add_explicit(&hero_unwind_waiting, 1, memory_order_release);
     hero_unwind_drop();
 }
 
@@ -652,7 +690,7 @@ __attribute__((no_sanitize("address"))) static _Unwind_Reason_Code hero_unwind_s
         int jump = me->kind;
         void *env = me->env;
         int value = me->value;
-        if (me->missed) __atomic_add_fetch(&hero_callbacks_residue, 1, __ATOMIC_RELAXED);
+        if (me->missed) atomic_fetch_add_explicit(&hero_callbacks_residue, 1, memory_order_relaxed);
         hero_unwind_finish(me);
         hero_unwind_go(jump, env, value);
     }
@@ -682,7 +720,7 @@ static void hero_unwind_adopt(HeroUnwoundGroup *into, const HeroUnwindWalk *walk
             continue;
         }
         *at = g->next;
-        __atomic_sub_fetch(&hero_unwind_waiting, 1, __ATOMIC_RELEASE);
+        atomic_fetch_sub_explicit(&hero_unwind_waiting, 1, memory_order_release);
         HeroUnwoundValue *v = g->values;
         while (v != NULL) {
             HeroUnwoundValue *next = v->next;
@@ -766,7 +804,7 @@ static uintptr_t hero_unwind_chained(uintptr_t fp, uintptr_t target, uintptr_t l
  * every other case it returns, and the caller jumps as it always did. */
 __attribute__((noinline)) static void hero_unwind_jump(void *env, int value, int kind, uintptr_t target, uintptr_t lo,
                                                      uintptr_t hi) {
-    if (__atomic_load_n(&hero_unwind_scoped, __ATOMIC_RELAXED) == 0 || env == NULL || target == 0) return;
+    if (atomic_load_explicit(&hero_unwind_scoped, memory_order_relaxed) == 0 || env == NULL || target == 0) return;
     _Atomic int64_t *mine = hero_callback_mine;
     if (mine == NULL || atomic_load_explicit(mine, memory_order_relaxed) <= 0) return;
     HeroUnwindThread *me = &hero_unwind_this;
@@ -801,7 +839,7 @@ __attribute__((noinline)) static void hero_unwind_jump(void *env, int value, int
     me->frame_reached = false;
     me->missed = false;
     me->on = 1;
-    __atomic_add_fetch(&hero_unwind_running, 1, __ATOMIC_RELAXED);
+    atomic_fetch_add_explicit(&hero_unwind_running, 1, memory_order_relaxed);
     memset(&me->exception, 0, sizeof me->exception);
     me->exception.exception_class = HERO_UNWIND_CLASS;
     /* UNDER ADDRESSSANITIZER THE SHADOW OF THE FRAMES THE UNWIND LEAVES IS

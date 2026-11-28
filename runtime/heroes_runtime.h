@@ -217,8 +217,10 @@ void hero_signal_learn(void);
  * tells a frame on a stack a C library copies from another at its address
  * (`hero_unwind_handed`). Added beside the declarations above and changing
  * none of them, so `HERO_RUNTIME_ABI` stands: a runtime without them is a
- * compile error at the first unit that names one. */
-extern int64_t hero_unwind_running;
+ * compile error at the first unit that names one. The cleanups are the
+ * runtime's functions, their bodies in `parts/unwind.c`, as this header holds
+ * no code (the `runtime` suite's rule 2: until 2026-11-28 nine `static inline`
+ * bodies stood here, and the suite was red on `main`). */
 void hero_unwind_kept(void *, size_t, void (*)(void *));
 void hero_unwind_kept_str(void *);
 void hero_unwind_kept_array(void *);
@@ -230,42 +232,15 @@ void hero_unwind_framed(void);
 void hero_unwind_held(void);
 void hero_unwind_returned(void *);
 uint64_t hero_unwind_handed(void *, void *, void (*)(void));
-static inline void hero_unwind_slot(void *hero_v, size_t hero_size, void (*hero_release)(void *)) {
-    if (__builtin_expect(__atomic_load_n(&hero_unwind_running, __ATOMIC_RELAXED) != 0, 0)) {
-        hero_unwind_kept(hero_v, hero_size, hero_release);
-    }
-}
-static inline void hero_unwind_str(void *hero_v) {
-    if (__builtin_expect(__atomic_load_n(&hero_unwind_running, __ATOMIC_RELAXED) != 0, 0)) hero_unwind_kept_str(hero_v);
-}
-static inline void hero_unwind_array(void *hero_v) {
-    if (__builtin_expect(__atomic_load_n(&hero_unwind_running, __ATOMIC_RELAXED) != 0, 0)) {
-        hero_unwind_kept_array(hero_v);
-    }
-}
-static inline void hero_unwind_map(void *hero_v) {
-    if (__builtin_expect(__atomic_load_n(&hero_unwind_running, __ATOMIC_RELAXED) != 0, 0)) hero_unwind_kept_map(hero_v);
-}
-static inline void hero_unwind_failure(void *hero_v) {
-    if (__builtin_expect(__atomic_load_n(&hero_unwind_running, __ATOMIC_RELAXED) != 0, 0)) {
-        hero_unwind_kept_failure(hero_v);
-    }
-}
-static inline void hero_unwind_mail(void *hero_v) {
-    if (__builtin_expect(__atomic_load_n(&hero_unwind_running, __ATOMIC_RELAXED) != 0, 0)) hero_unwind_kept_mail(hero_v);
-}
-static inline void hero_unwind_thunk(void *hero_v) {
-    (void)hero_v;
-    if (__builtin_expect(__atomic_load_n(&hero_unwind_running, __ATOMIC_RELAXED) != 0, 0)) hero_unwind_unwound();
-}
-static inline void hero_unwind_frame(void *hero_v) {
-    (void)hero_v;
-    if (__builtin_expect(__atomic_load_n(&hero_unwind_running, __ATOMIC_RELAXED) != 0, 0)) hero_unwind_framed();
-}
-static inline void hero_unwind_residue(void *hero_v) {
-    (void)hero_v;
-    if (__builtin_expect(__atomic_load_n(&hero_unwind_running, __ATOMIC_RELAXED) != 0, 0)) hero_unwind_held();
-}
+void hero_unwind_slot(void *, size_t, void (*)(void *));
+void hero_unwind_str(void *);
+void hero_unwind_array(void *);
+void hero_unwind_map(void *);
+void hero_unwind_failure(void *);
+void hero_unwind_mail(void *);
+void hero_unwind_thunk(void *);
+void hero_unwind_frame(void *);
+void hero_unwind_residue(void *);
 
 /* `heroes test`'s argument, parsed here so a generated unit still includes this
  * header and nothing else (CLAUDE.md §7). */
