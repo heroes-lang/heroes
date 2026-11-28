@@ -151,8 +151,12 @@ Milestone close — the checklist (this is its only copy):
   from the seed (stage 2, the seed regenerated only where M-bounded-seed's
   rhythm asks, since 2026-10-17), the tree copied from `git ls-files`, read before, blessed
   with `UPDATE_EMISSION=1`, read after; only the files of the cases this Mac
-  skips (`SKIP emission/...` in the Mac's gate) copied back, a moved line of
-  any other file being a platform divergence to file, not to bless;
+  skips (`SKIP emission/...` in the Mac's gate) copied back, **and the
+  container's own `<stem>@<platform>.c` of each program
+  `platform_skips.platform_emissions()` lists** (author, 2026-11-28, defect
+  2925: such a program is blessed on each platform, never one platform's bytes
+  for all), a moved line of any other file being a platform divergence to file,
+  not to bless;
 - **the latency ceiling** (M-latency-ceiling, decision 2282), on the still
   machine and after the gate: `heroes run tests/harness/latency.hero -- record
   <stage 2> --note <milestone>` appends the latency ledger's row and prints the

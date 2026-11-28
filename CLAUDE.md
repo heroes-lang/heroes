@@ -46,7 +46,9 @@ Refusals, not trade-offs; no measurement and no deadline outranks them.
   `tests/harness/issues.hero`, asked once** (author, 2026-10-12), **and the
   pushes of a session the author leaves unattended, asked once as they leave,
   for that session alone** (author, 2026-10-14). A push to the box, `win`, is never
-  asked (author, 2026-11-09).
+  asked (author, 2026-11-09), **nor, since 2026-11-28, one to GitHub** (author:
+  *from now on, everything, in general*): its gates run first, and its site
+  commits are said, never waited on.
 - **Destructive operations are asked for**; the sweep's, once (author, 2026-11-21).
 - **`UPDATE_GOLDEN=1` does not exist**, and in `tests/golden/check/` and
   `tests/golden/ir/` it is forbidden outright.
