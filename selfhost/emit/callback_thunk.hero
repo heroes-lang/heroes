@@ -302,7 +302,7 @@ test "a thunk's first line asks whether a signal called it, and the table learns
     )
     assert strings.holds(
         text: got,
-        needle: "(struct hero_cbx_h_0cb_t_on_signal *)hero_p;\n    hero_callback_entered(\"t.on_signal\", hero_ret, hero_frame);\n"
+        needle: "hero_cbr_h_0cb_t_on_signal(int32_t h0_sig) {\n    hero_callback_entered(\"t.on_signal\", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));\n"
     )
 
 # Defect 2704: the count the thunk's first line begins is ended on the line
@@ -336,8 +336,9 @@ test "a thunk's call is followed by the line that ends the count its first line 
     )
     assert strings.holds(
         text: got,
-        needle: "    hero_cb_enter(&hero_v, hero_cbr_h_0cb_t_on_signal, (void *)\"t.on_signal\");\n"
+        needle: "HERO_CB_DOOR_IN(hero_cbt_h_0cb_t_on_signal, hero_cbd_h_0cb_t_on_signal, hero_cbr_h_0cb_t_on_signal, \"t.on_signal\");\n"
     )
+    assert strings.holds(text: got, needle: "HERO_CB_IN(hero_cbt_h_0cb_t_on_signal, hero_cbr_h_0cb_t_on_signal))(")
 
 test "a thunk's head names its record and runner"
     assert thunk_text.head_name("int64_t h_0cb_alt_step(int64_t h0_n)") == "h_0cb_alt_step"

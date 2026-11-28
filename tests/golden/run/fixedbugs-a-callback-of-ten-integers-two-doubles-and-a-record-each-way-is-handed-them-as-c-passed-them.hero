@@ -1,0 +1,25 @@
+# Fixed 2026-11-28, defect d-lane-sig-family-2-1 (unfiled), panel 263's R13 item 1, lane bpp-land: a function of the
+# program C calls back with ten integers, two doubles and a 24-byte record, and returns a 24-byte record, the
+# ffi-pragmatist's `wide` signature: two integers and the record's address reach it on C's stack, and the result
+# goes back through the memory C names (x8 on AArch64, a hidden first argument on x86-64). C checks every argument
+# it handed and every field it got back, 1,000 calls.
+# Symptom: none; the case pins the route's P1, under which the arguments travel to the program's side in the
+# registers C's convention gave them and those C passed on its stack are copied below it by the runtime's stub.
+# Cause: lane bpp's prototype (step 217b) kept every argument and the result in a record on C's stack, 16 bytes a
+# level of a C and Heroes alternation and the band of correct programs refused below the base (panel 263's critic).
+# Fix: the thunk calls the runner, a C function of the callback's own type, through a trampoline that names the
+# callback's descriptor (`runtime/heroes_runtime.h`, `HERO_CB_DOOR_IN`); the stub (`runtime/parts/cbstack.c`,
+# `hero_cb_enter_s`) copies the bytes between the thunk's stack pointer and its frame record below the runner.
+extern "fixedbugs-a-callback-of-ten-integers-two-doubles-and-a-record-each-way-is-handed-them-as-c-passed-them.h"
+    record W24 tag W24
+        a: i64
+        b: i64
+        c: i64
+    function wide_call(f: (function(a0: i64, a1: i64, a2: i64, a3: i64, a4: i64, a5: i64, a6: i64, a7: i64, a8: i64, a9: i64, d0: f64, d1: f64, r: W24) -> W24), n: i64) -> i64
+
+function wide(a0: i64, a1: i64, a2: i64, a3: i64, a4: i64, a5: i64, a6: i64, a7: i64, a8: i64, a9: i64, d0: f64, d1: f64, r: W24) -> W24
+    s = a0 + a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8 + a9
+    return W24(a: r.a + s, b: r.b + to_i64(d0 * 60.0).must() + to_i64(d1 * 80.0).must(), c: r.c - s)
+
+function main()
+    print("wrong: ", wide_call(f: wide, n: 1000))

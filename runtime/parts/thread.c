@@ -83,6 +83,11 @@ static _Thread_local bool hero_thread_is_home = false;
  * Heroes code runs on the thread and, on a worker, while its signals are still
  * held off (`parts/spawn.c`, defect 2496), so the reading is never made inside
  * a signal, where glibc's `pthread_getattr_np` would allocate. */
+/* `parts/cbstack.c`, included later: the thread's decision stack (panel
+ * 263's route (b''), P4), mapped here, before any callback can be entered on
+ * the thread. */
+static void hero_cb_claimed(void);
+
 static void hero_thread_claim(size_t count_at) {
     hero_thread_is_home = true;
     /* And the thread's count of callbacks C called and that have not
@@ -90,6 +95,7 @@ static void hero_thread_claim(size_t count_at) {
      * reads (defect 2854). */
     hero_callback_claim(count_at);
     hero_signal_measure();
+    hero_cb_claimed();
 }
 
 /* The entry of every function this program may hand to C (panel 111 R4's

@@ -162,21 +162,13 @@ function one(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: source.
     writer.line(@w, text: "static " + result + " " + run + "(void *hero_p) {")
     writer.line(@w, text: "    " + holder + " *hero_v = (" + holder + " *)hero_p;")
     writer.line(@w, text: "    (void)hero_v;")
-    writer.line(@w, text: "#if defined(HERO_CB_BACK_CALLED)")
-    writer.line(@w, text: "    void *hero_f = hero_cb_door_landed();")
 
+    # Nothing else on C's side: the runtime tells the sanitizer the door's two
+    # switches from the runtime's stack (`hero_cb_door_open`, `_close`).
     if result == "void"
         writer.line(@w, text: "    (void)" + called_through + ";")
-        writer.line(@w, text: "    hero_cb_door_leaving(hero_f);")
-        writer.line(@w, text: "#else")
-        writer.line(@w, text: "    (void)" + called_through + ";")
     else
-        writer.line(@w, text: "    " + result + " hero_r = " + cast + called_through + ";")
-        writer.line(@w, text: "    hero_cb_door_leaving(hero_f);")
-        writer.line(@w, text: "    return hero_r;")
-        writer.line(@w, text: "#else")
         writer.line(@w, text: "    return " + cast + called_through + ";")
-    writer.line(@w, text: "#endif")
     writer.line(@w, text: "}")
     writer.line(@w, text: "__attribute__((__unused__)) static " + result + " " + door + "(" + list + ") {")
 

@@ -130,13 +130,64 @@ void hero_thread_guard(const char *what);
  * reaches it, and the end of the program reads what stayed counted. */
 void hero_callback_entered(const char *what, void *, void *);
 void hero_callback_left(void);
-/* Panel 263's route (b''), lane bpp's prototype (`parts/cbstack.c`): the thunk
- * hands its arguments to `hero_cb_enter`, which runs `run` on a stack of this
- * runtime's own; a door per extern, where `hero_cb_current` says its caller
- * stands on one, opens (`hero_cb_door_open`), makes the C call through
- * `hero_cb_door_switch` on the stack C entered the callback on, and closes. */
-typedef void (*HeroCbRun)(void *, void *, void *);
-void hero_cb_enter(void *, HeroCbRun, void *);
+/* PANEL 263'S ROUTE (b'') (`parts/cbstack.c`). A function C is handed is its
+ * THUNK, which calls the RUNNER, the program's side, through a TRAMPOLINE that
+ * names the callback's descriptor (`HERO_CB_DOOR_IN(...);`, a declaration
+ * wherever it expands): the arguments travel
+ * in the registers C's convention gave them, and C's stack keeps the thunk's
+ * frame alone, while the runtime's stub decides, on a stack of the thread's
+ * own, where the runner runs, and runs it on a stack of this runtime's
+ * (`hero_cb_enter_s`). The runner asks the question with the thunk's return
+ * address and frame, `HERO_CB_UP` frames above its own (the stub's record
+ * stands between). Where no switch is written the thunk calls the runner
+ * itself, one frame above. A door per extern, where `hero_cb_current` says its
+ * caller stands on a runtime stack, opens (`hero_cb_door_open`), makes the C
+ * call through `hero_cb_door_switch` on the stack C entered the callback on,
+ * and closes. */
+typedef struct HeroCbDesc {
+    void (*hero_run)(void);
+    const char *hero_who;
+} HeroCbDesc;
+#if defined(__aarch64__) && !defined(_WIN32)
+#define HERO_CB_SWITCHED 1
+#if defined(__APPLE__)
+#define HERO_CB_ASM_NAME(x) "_" #x
+#define HERO_CB_ASM_HIDE(x) ".private_extern _" #x "\n"
+#define HERO_CB_ASM_TO(d) "adrp x9, _" #d "@PAGE\nadd x9, x9, _" #d "@PAGEOFF\n"
+#else
+#define HERO_CB_ASM_NAME(x) #x
+#define HERO_CB_ASM_HIDE(x) ".hidden " #x "\n.type " #x ", %function\n"
+#define HERO_CB_ASM_TO(d) "adrp x9, " #d "\nadd x9, x9, :lo12:" #d "\n"
+#endif
+#define HERO_CB_TRAMPOLINE(t, d)                                                                                  \
+    __asm__(".text\n.p2align 2\n.globl " HERO_CB_ASM_NAME(t) "\n" HERO_CB_ASM_HIDE(t) HERO_CB_ASM_NAME(t) ":\n" \
+            ".cfi_startproc\n" HERO_CB_ASM_TO(d) "b " HERO_CB_ASM_NAME(hero_cb_enter_s) "\n.cfi_endproc\n")
+#endif
+#if defined(HERO_CB_SWITCHED)
+#define HERO_CB_UP 2
+#define HERO_CB_IN(trampoline, runner) trampoline
+#define HERO_CB_DOOR_IN(trampoline, desc, runner, who) \
+    HERO_CB_TRAMPOLINE(trampoline, desc);              \
+    void trampoline(void);                             \
+    __attribute__((__used__)) static const HeroCbDesc desc = {(void (*)(void))runner, who}
+#endif
+#if !defined(HERO_CB_SWITCHED)
+#define HERO_CB_UP 1
+#define HERO_CB_IN(trampoline, runner) runner
+#define HERO_CB_DOOR_IN(trampoline, desc, runner, who) \
+    __attribute__((__unused__)) static const HeroCbDesc desc = {(void (*)(void))runner, who}
+#endif
+/* The thunk's frame record and its return address into C, read by the runner
+ * from `HERO_CB_UP` frame records above its own: AArch64's and x86-64's records
+ * alike hold the caller's frame pointer and then the return address. Macros,
+ * since this header holds no code (the `runtime` suite's rule 2). */
+#if defined(HERO_CB_SWITCHED)
+#define HERO_CB_FRAME(hero_fp) (*(void *const *)*(void *const *)(hero_fp))
+#endif
+#if !defined(HERO_CB_SWITCHED)
+#define HERO_CB_FRAME(hero_fp) (*(void *const *)(hero_fp))
+#endif
+#define HERO_CB_RET(hero_fp) (((void *const *)HERO_CB_FRAME(hero_fp))[1])
 typedef struct HeroCbDoorSpace {
     void *hero_words[10];
 } HeroCbDoorSpace;
@@ -145,20 +196,6 @@ void hero_cb_door_close(HeroCbDoorSpace *);
 void hero_cb_door_switch(void *, void *, void *);
 int64_t hero_cb_stacks_count(void);
 extern _Thread_local void *hero_cb_current;
-#if defined(__has_feature)
-#if __has_feature(address_sanitizer)
-#define HERO_CB_BACK_CALLED 1
-#endif
-#endif
-#if defined(HERO_CB_BACK_CALLED)
-void hero_cb_back(void);
-void *hero_cb_door_landed(void);
-void hero_cb_door_leaving(void *);
-#define HERO_CB_BACK() hero_cb_back()
-#endif
-#if !defined(HERO_CB_BACK_CALLED)
-#define HERO_CB_BACK() ((void)0)
-#endif
 void hero_signal_learn(void);
 
 /* THE VALUES A C JUMP ABANDONS ARE RELEASED WHEN THE CALL HOLDING ITS CATCH
