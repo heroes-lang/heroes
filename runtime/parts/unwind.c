@@ -871,6 +871,36 @@ __attribute__((no_sanitize("address"))) static uintptr_t hero_unwind_chained(uin
     return 0;
 }
 
+/* WHETHER A WALK THE UNWINDER ENDED MET EVERY FRAME OF THE CHAIN BUT ITS LAST
+ * (defect 2924). A frame kept with no thunk at or above it is told by its
+ * address only where the walk ended at the chain's last record, the one whose
+ * saved frame pointer is 0 (`hero_unwind_told`). glibc's unwinder steps onto
+ * that frame, the thread's entry (`_start`, `start_thread`), and the walk
+ * meets it; Darwin's ends its backtrace at the frame below, `main`'s caller
+ * being dyld's `start`, whose record is the chain's last: so on this Mac no
+ * walk ever ended, every frame above the target was told as nothing, no
+ * return released a group, and what a C jump's unwind collected waited for
+ * the program's end, 9 blocks a round of 214a's own case, 9,001 after 1,000
+ * rounds where Linux arm64 read 1 (lane bpp-land's draft). So a walk the
+ * unwinder ended at the end of the stack (`_URC_END_OF_STACK`), every frame
+ * it met kept, whose last frame's record links to the chain's last, ended
+ * there, where the frame at that last record is no thunk: its function is no
+ * thunk's code where the unwinder's own tables name it, and where they do not
+ * (dyld's `start`, which is why the backtrace ends below it) it is no thunk,
+ * a thunk's unit being built with the tables the walk tells it by. Read by
+ * the kernel, as every record past the chain's check. */
+static bool hero_unwind_to_entry(const HeroUnwindWalk *walk, _Unwind_Reason_Code why) {
+    if (walk->ended || !walk->whole || !walk->found || walk->stopped || why != _URC_END_OF_STACK) return false;
+    if (walk->frames_n == 0 || walk->above_n != walk->frames_n) return false;
+    uintptr_t record[2] = {0, 0};
+    if (!hero_unwind_peek(walk->frames[walk->frames_n - 1], record, sizeof record) || record[0] != walk->limit) {
+        return false;
+    }
+    if (record[1] == 0) return false;
+    void *entry = _Unwind_FindEnclosingFunction((void *)(record[1] - 1));
+    return entry == NULL || hero_unwind_place_of((uintptr_t)entry) < 0;
+}
+
 /* THE HOOK, before a jump of the setjmp family made outside every signal
  * handler, the target decoded (`target`, the stack pointer the jump will
  * install): where the program unwinds and a callback stands on this thread,
@@ -894,7 +924,8 @@ __attribute__((noinline)) static void hero_unwind_jump(void *env, int value, int
     walk.hi = hi;
     walk.limit = limit;
     walk.whole = whole;
-    _Unwind_Backtrace(hero_unwind_walked, &walk);
+    _Unwind_Reason_Code why = _Unwind_Backtrace(hero_unwind_walked, &walk);
+    if (hero_unwind_to_entry(&walk, why)) walk.ended = true;
     if (walk.stopped || !walk.found || walk.frames_n == 0) return;
     HeroUnwoundGroup *g = (HeroUnwoundGroup *)hero_malloc_raw(sizeof(HeroUnwoundGroup));
     memset(g, 0, sizeof *g);
