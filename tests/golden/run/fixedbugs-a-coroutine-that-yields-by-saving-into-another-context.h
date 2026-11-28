@@ -29,8 +29,12 @@ static volatile int64_t ye_got = -7;
  * `siglongjmp`, and on a heap stack, which ASan was never told of, ASan writes
  * a warning instead (defect 2896, the program's own C); the runtime's rewrite
  * of the jump clears the coroutine's range itself (step 199l). It reached
- * that jump once the handler's jump into it ran (step 199r). */
-__attribute__((no_sanitize("address"))) static void ye_body(void) {
+ * that jump once the handler's jump into it ran (step 199r).
+ * Instrumented again 2026-11-28 (defect 2896's repair, lane sig4): the
+ * runtime tells the sanitizer the stack each switch and jump it sees lands
+ * on, so the sanitizer's own clearing works on this stack too and writes
+ * nothing (`runtime/parts/sigfiber.c`). */
+static void ye_body(void) {
     if (sigsetjmp(ye_kb, 0) == 0) swapcontext(&ye_other, &ye_main);
     ye_got = ye_f(4);
     siglongjmp(ye_back, 1);

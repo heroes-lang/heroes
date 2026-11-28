@@ -403,6 +403,8 @@ function unbuildable_on_windows() -> [Skip]
         Skip(name: "tests/golden/run/unwind-a-coroutine-on-the-heap-left-for-good-by-a-jump-to-its-host-is-not-unwound.hero", why: SYSV_SWITCH_ON_WINDOWS)
         Skip(name: "tests/golden/run/unwind-a-coroutine-of-a-librarys-own-switch-on-the-heap-left-for-good-is-not-unwound.hero", why: SYSV_SWITCH_ON_WINDOWS)
         Skip(name: "tests/golden/run/unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero", why: SYSV_SWITCH_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2896-coroutines-on-heap-stacks-jumping-within-their-own-frames-run-under-the-sanitizer.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2896-a-coroutine-on-a-heap-stack-jumping-within-its-own-frames-ends-the-program-there-under-the-sanitizer.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
     ]
 
 # Why the program at `source` is not built on this machine: one of
@@ -748,7 +750,10 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # the copying header of panel 259's System V switch, each stopping itself
     # with `#error` on Windows, refused there by `zig cc` 0.15.2 for both
     # Windows targets on 2026-11-27 (`SYSV_SWITCH_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 206
+    # Then the 2 of lane sig4 (defect 2896), their header refused at `ucontext.h`
+    # not found by `zig cc` 0.15.2 for Windows x86-64 on 2026-11-28
+    # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 208
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

@@ -1,0 +1,32 @@
+# Fixed 2026-11-28, defect 2896, lane sig4.
+# Coroutines on heap stacks leave frames holding arrays by `longjmp`,
+# `_longjmp` and `siglongjmp` in turn, each back to a save point of their
+# own, frames of another layout then running where they stood; each then
+# leaves its stack through `uc_link`, by a `swapcontext` back and forth, or by
+# a `setcontext` to the runner for good, and the runner jumps within its own
+# frames after it.
+# Symptom: before, the `run` form's `--sanitize` legs wrote AddressSanitizer's
+# `WARNING: ASan is ignoring requested __asan_handle_no_return: stack type:
+# default ... False positive error reports may follow` on stderr, on this Mac
+# and in Linux arm64; right plain.
+# Cause: clang's instrumentation asks the sanitizer to clear the stack's
+# shadow before each of the program's own jumps, from the stack pointer to the
+# top of the stack it believes the thread runs on, and nothing had told it of
+# the coroutine's: the distance is the heap's to the thread's stack, past its
+# limit, so it clears nothing and says so.
+# Fix: the runtime tells the sanitizer the stack every switch and jump it sees
+# lands on (`__sanitizer_start_switch_fiber` and `__sanitizer_finish_switch_fiber`
+# back to back, every signal blocked between them), and stands between the
+# program and those two calls, so a program that tells the sanitizer of its
+# own fibres is never told a second time (`runtime/parts/sigfiber.c`).
+extern "fixedbugs-2896-coroutines-on-heap-stacks-jumping-within-their-own-frames.h"
+    function hs_run(leave: i32, cb: (function(i64) -> i64)) -> i64
+
+function answer(n: i64) -> i64
+    print("answer ran for ", n)
+    return n * 10
+
+function main()
+    print("through uc_link (2700 is right): ", hs_run(leave: 0, cb: answer))
+    print("swapped back and forth (4060 is right): ", hs_run(leave: 1, cb: answer))
+    print("left by setcontext (2720 is right): ", hs_run(leave: 2, cb: answer))

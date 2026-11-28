@@ -449,6 +449,18 @@ typedef struct {
     /* The switch of contexts this thread has begun and not yet been seen to
      * end (defect 2871). */
     HeroSigSwitch switching;
+    /* What AddressSanitizer was last told of this thread's stack, under the
+     * sanitizer alone (defect 2896, `parts/sigfiber.c`): the stack told last,
+     * `fiber_lo == fiber_hi` for none; the sanitizer's own extent of the
+     * thread's stack, learned where a switch was first told, `fiber_known`
+     * once it is; and `fiber_open`, 1 while a switch the program's C began
+     * itself (`__sanitizer_start_switch_fiber`) is not yet finished. */
+    uintptr_t fiber_lo;
+    uintptr_t fiber_hi;
+    uintptr_t fiber_own_lo;
+    uintptr_t fiber_own_hi;
+    int fiber_known;
+    int fiber_open;
 #endif
 #if defined(HERO_SIG_WRAPS)
     /* B': the handlers this thread is inside, innermost last, `depth` past the

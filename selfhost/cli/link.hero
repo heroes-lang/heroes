@@ -171,6 +171,7 @@ function link_line(objects: [str], level: str, sanitize: bool, target: str, sear
     line: [str] @= strings.with_all(list: ["clang"], more: flags.level_words(level: level, sanitize: sanitize))
     line @ strings.with_all(list: line, more: link_flags.link_flags())
     line @ strings.with_all(list: line, more: link_flags.target_words(target))
+    line @ strings.with_all(list: line, more: link_flags.sanitized_words(sanitize: sanitize, target: target))
 
     for dir in search_library
         line @ strings.with_all(list: line, more: ["-L", dir])
@@ -770,6 +771,23 @@ test "the platform layer's archive stands inside a Linux link's group of librari
         layer: ["layer.a"]
     )
     assert apple.slice(from: apple.len() - 3, to: apple.len()) == ["a.o", "layer.a", "-lnow"]
+
+# Defect 2896: the sanitizer's two fibre calls wrapped on a sanitized Linux
+# link, so the runtime sees a switch the program tells the sanitizer of; on
+# no other link.
+test "a sanitized Linux link wraps the sanitizer's two fibre calls, and no other link does (defect 2896)"
+    none: [str] = []
+    wrapped: i64 @= 0
+
+    for word in link_line(objects: ["a.o"], level: "-O0", sanitize: true, target: "aarch64-unknown-linux-gnu", search_library: none, pkgconfig_flags: none, link_names: none, layer: [])
+        if strings.starts_with(text: word, prefix: "-Wl,--wrap=__sanitizer_")
+            wrapped @ wrapped + 1
+
+    assert wrapped == 2
+
+    for target in ["aarch64-unknown-linux-gnu", "arm64-apple-darwin25.6.0"]
+        for word in link_line(objects: ["a.o"], level: "-O0", sanitize: target != "aarch64-unknown-linux-gnu", target: target, search_library: none, pkgconfig_flags: none, link_names: none, layer: [])
+            assert !strings.starts_with(text: word, prefix: "-Wl,--wrap=")
 
 test "a Linux link holds its libraries in one group, and an Apple link holds none (panel 238)"
     none: [str] = []

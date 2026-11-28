@@ -140,6 +140,28 @@ function target_words(target: str) -> [str]
     none: [str] = []
     return none
 
+# **A sanitized link for a Linux target stands the runtime between the
+# program and AddressSanitizer's two calls that tell it of a switch of
+# stacks** (defect 2896, route (a'), decided 2026-11-28 by the batch's
+# default): the runtime tells the sanitizer the stack every switch and jump it
+# sees lands on, and a coroutine library's own pair around its `swapcontext`
+# with the runtime's inside it is a start inside a start, which the sanitizer
+# stops the process for (*starting fiber switch while in fiber switch*, 13
+# `coroutine` cases, lane sig-family-3). The runtime cannot define the two
+# itself there: clang links the sanitizer's runtime into the executable whole,
+# so a second definition is GNU ld's *multiple definition* (measured in the
+# `heroes-linux-arm64` image, 2026-11-28). `--wrap` sends every call of them,
+# the program's objects', its archives' and the runtime's own, to the
+# runtime's `__wrap_` pair (`runtime/parts/sigfiber.c`), which reaches the
+# sanitizer's by `__real_`; GNU ld 2.44 and lld both took it there. Darwin's
+# route rewrites the slots instead, and its linker has no such word; an MSVC
+# target's linker is unasked.
+function sanitized_words(sanitize: bool, target: str) -> [str]
+    if sanitize && groups_libraries(target)
+        return ["-Wl,--wrap=__sanitizer_start_switch_fiber", "-Wl,--wrap=__sanitizer_finish_switch_fiber"]
+    none: [str] = []
+    return none
+
 # **A Linux target reads its libraries as one group** (panel 238): GNU ld
 # searches an archive once, where it stands on the line, so an archive that
 # needs another named before it is an undefined reference (`heroes-linux-arm64`,
@@ -208,6 +230,20 @@ test "a link for an Apple or an MSVC target asks for a reproducible output, and 
     for flag in flags.flags()
         assert flag != "-Wl,-reproducible"
         assert flag != "-Wl,/Brepro"
+
+test "a sanitized link for a Linux target wraps the sanitizer's two fibre calls, and no other link does (defect 2896)"
+    wrapped = ["-Wl,--wrap=__sanitizer_start_switch_fiber", "-Wl,--wrap=__sanitizer_finish_switch_fiber"]
+    assert sanitized_words(sanitize: true, target: "aarch64-unknown-linux-gnu") == wrapped
+    assert sanitized_words(sanitize: true, target: "x86_64-pc-linux-gnu") == wrapped
+    assert sanitized_words(sanitize: false, target: "aarch64-unknown-linux-gnu").len() == 0
+    assert sanitized_words(sanitize: true, target: "arm64-apple-darwin25.6.0").len() == 0
+    assert sanitized_words(sanitize: true, target: "x86_64-pc-windows-msvc").len() == 0
+    assert sanitized_words(sanitize: true, target: "").len() == 0
+
+    # Never on a compile line: they are the linker's words alone.
+    for flag in flags.flags()
+        assert flag != wrapped[0]
+        assert flag != wrapped[1]
 
 test "a Linux target's libraries are one group, and no other target's (panel 238)"
     assert groups_libraries("aarch64-unknown-linux-gnu")

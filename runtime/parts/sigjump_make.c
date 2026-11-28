@@ -164,6 +164,7 @@ void hero_ctx_ended(uintptr_t sp, const ucontext_t *link) {
     if (link == NULL) return;
     hero_ctx_watch_end(link);
     hero_sig_range_entered(hero_jmp_context_sp(link));
+    hero_fiber_jump(hero_jmp_context_sp(link));
 }
 #else
 static void hero_ctx_watch_end(const ucontext_t *ucp) { (void)ucp; }

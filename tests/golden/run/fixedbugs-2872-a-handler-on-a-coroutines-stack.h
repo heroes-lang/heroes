@@ -48,8 +48,12 @@ __attribute__((noinline)) static int64_t ck_down(int n, int64_t v) {
  * asks ASan to clear the stack's shadow before its `siglongjmp`, and on the
  * coroutine's heap stack, which ASan was never told of, ASan writes a warning
  * instead (defect 2896, the program's own C); the runtime's rewrite of the
- * jump clears the coroutine's range itself (step 199l). */
-__attribute__((no_sanitize("address"))) static void ck_handler(int sig) {
+ * jump clears the coroutine's range itself (step 199l).
+ * Instrumented again 2026-11-28 (defect 2896's repair, lane sig4): the
+ * runtime tells the sanitizer the stack each switch and jump it sees lands
+ * on, so the sanitizer's own clearing works on this stack too and writes
+ * nothing (`runtime/parts/sigfiber.c`). */
+static void ck_handler(int sig) {
     (void)sig;
     if (ck_save && sigsetjmp(ck_inside, 0) != 0) return;
     if (ck_how == 0) siglongjmp(ck_env, 1);
