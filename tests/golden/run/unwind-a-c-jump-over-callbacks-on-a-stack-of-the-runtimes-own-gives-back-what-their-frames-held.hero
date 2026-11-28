@@ -1,0 +1,56 @@
+# Fixed 2026-11-28, panel 263's R13 item 4, lane bpp-land (panel 258's R2 across route (b'')'s stacks; the
+# completeness critic's third reading, its `uwx.hero`): a C library jumps over the frames of the functions the
+# program handed it, 1,000 times, as libpng's `png_error` does, each frame holding strings, an array and a record;
+# every callback now runs on a stack of the runtime's own, and C's jump is made from C's stack inside a door.
+# Symptom: with route (b'') as lane bpp built it, 11,000 blocks stayed live after the rounds (the critic's run and
+# this lane's, on this Mac), where step 214d alone, every frame on the thread's own stack, leaves 0; 214a's golden
+# cannot see it, its callbacks counted unfinished and the exit audit forgiving.
+# Cause: 214d's walk and its check of the frame records stopped at the first record off the thread's own stack,
+# which a door's record and the Heroes frames above it are, so nothing was unwound.
+# Fix: the walk crosses onto a runtime stack at a door's record and back at an entry's, each told by its identity,
+# never by an order of addresses (`runtime/parts/cbstack.c`, `hero_cb_crosses`; `runtime/parts/unwind.c`, its
+# stretches); a frame is compared with the jump's target by address only on the target's own stack. On a coroutine's
+# stack (a static array's, a `malloc`'d block's) 214d unwinds nothing by its own rule and 11,000 stay live, counted
+# and forgiven, as on `main`; the case runs on the thread's own stack.
+# What the case reads: the blocks live after the rounds, at most the 9 a round the frames C leaves hold (strings, an
+# array, a record) and one, every value collected: in Linux arm64 each group is released when the call holding its
+# catch returns (1 live); on this Mac every group waits on the unwind's list until the program's end (9,001 live, the
+# same on `main` with every frame on the thread's own stack, base `2106bfa45`), drafted apart
+# (`d-lane-bpp-land-2`). Uncollected, as lane bpp built the route, 11,001 here: more than the frames held.
+extern "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.h"
+    function uw_guard(cb: (function(i64) -> i64), n: i64) -> i64
+    function uw_throw()
+    function uwr_live() -> i64
+
+record Named
+    name: str
+    size: i64
+
+function deeper(n: i64) -> i64
+    words: [str] = [f"w{n}", f"x{n}"]
+    named = Named(name: f"named {n}", size: n)
+
+    if n >= 0
+        uw_throw()
+    return words.len() + named.size
+
+function body(n: i64) -> i64
+    held = f"held by the callback, round {n}"
+    _ = uw_guard(cb: inner, n: n)
+    return held.len() + deeper(n)
+
+function inner(n: i64) -> i64
+    kept = f"inner {n}"
+    uw_throw()
+    return kept.len()
+
+function main()
+    before = uwr_live()
+    jumped @= 0
+
+    for round in range(from: 0, to: 1000)
+        if uw_guard(cb: body, n: round) == -1
+            jumped @ jumped + 1
+
+    live = uwr_live() - before
+    print("C jumped over the callbacks ", jumped, " times, every value they held collected: ", live <= 9 * jumped + 1)

@@ -95,6 +95,10 @@
 #include <unwind.h>
 #endif
 
+/* `parts/cbstack.c`, later in this unit: whether a frame record is one of
+ * the crossings of route (b'')'s stacks the jump to `target` kept. */
+static bool hero_cb_crosses(uintptr_t target, uintptr_t fp, uintptr_t next, uintptr_t *lo, uintptr_t *hi);
+
 /* `parts/alloc.c`, later in this unit: the one `malloc` neither counter
  * weighs, so the list's own memory is no block of the program's. */
 static void *hero_malloc_raw(size_t size);
@@ -513,6 +517,10 @@ static bool hero_unwind_after_call(uintptr_t ip) {
  * on Darwin's and on GNU's unwinder alike (glibc's cancellation compares the
  * same number with a `jmp_buf`'s); the frame the jump lands in stands at the
  * target exactly, and every frame below it stands lower. */
+/* How many stacks one chain may stand on: the thread's own and a runtime
+ * stack per crossing, two crossings a door (`parts/cbstack.c`). */
+#define HERO_UNWIND_STRETCHES 130
+
 typedef struct {
     uintptr_t target;
     uintptr_t lo;
@@ -521,6 +529,18 @@ typedef struct {
      * sound, or its last: the walk never steps from a frame standing there
      * (`hero_unwind_chained`). */
     uintptr_t limit;
+    /* THE STRETCHES OF RECORDS THE CHECK READ, one per stack it stood on, in
+     * the chain's order: `[lo, hi)` the stack, `from` to `to` the records read
+     * there. A frame the walk meets is one the check read only where its
+     * frame pointer lies in a stretch; and two frames are compared by address
+     * only on one stack (panel 263's route (b''): the chain crosses onto a
+     * runtime stack at a door's record and back at an entry's, told by their
+     * identity, `parts/cbstack.c`'s `hero_cb_crosses`). */
+    int stretches_n;
+    uintptr_t stretch_lo[HERO_UNWIND_STRETCHES];
+    uintptr_t stretch_hi[HERO_UNWIND_STRETCHES];
+    uintptr_t stretch_from[HERO_UNWIND_STRETCHES];
+    uintptr_t stretch_to[HERO_UNWIND_STRETCHES];
     /* Whether the record at the limit ends the chain (its saved frame
      * pointer 0), and whether the walk ended there, every frame above the
      * target met. */
@@ -544,40 +564,64 @@ typedef struct {
     uint64_t thunk_number[HERO_UNWIND_ABOVE + 1];
 } HeroUnwindWalk;
 
+/* Whether `at` lies on a stack the chain's check stood on. */
+static bool hero_unwind_on_stretch_stack(const HeroUnwindWalk *walk, uintptr_t at) {
+    for (int i = 0; i < walk->stretches_n; i += 1) {
+        if (at >= walk->stretch_lo[i] && at < walk->stretch_hi[i]) return true;
+    }
+    return false;
+}
+
+/* Whether the frame record at `fp` is one the chain's check read. */
+static bool hero_unwind_read(const HeroUnwindWalk *walk, uintptr_t fp) {
+    for (int i = 0; i < walk->stretches_n; i += 1) {
+        if (fp >= walk->stretch_lo[i] && fp < walk->stretch_hi[i] && fp >= walk->stretch_from[i] &&
+            fp <= walk->stretch_to[i]) {
+            return true;
+        }
+    }
+    return false;
+}
+
 static _Unwind_Reason_Code hero_unwind_walked(struct _Unwind_Context *ctx, void *arg) {
     HeroUnwindWalk *walk = (HeroUnwindWalk *)arg;
     uintptr_t sp = (uintptr_t)_Unwind_GetCFA(ctx);
-    /* Below the target every frame must be on the thread's own stack and
-     * stopped at a call: a signal's frame (the unwinder's own flag) or a
-     * frame stopped anywhere else says the jump came out of a handler, and
-     * nothing is unwound (`hero_unwind_after_call`). */
+    uintptr_t fp = (uintptr_t)_Unwind_GetGR(ctx, HERO_UNWIND_FP);
+    /* Below the target every frame must stand on a stack the chain's check
+     * stood on, its record one the check read, and be stopped at a call: a
+     * signal's frame (the unwinder's own flag) or a frame stopped anywhere
+     * else says the jump came out of a handler, and nothing is unwound
+     * (`hero_unwind_after_call`). The thread's own stack holds the target;
+     * a runtime stack of route (b'') is crossed onto at a door's record and
+     * back at an entry's, and a frame there is never compared with the target
+     * by its address. */
+    bool on_target_stack = sp >= walk->lo && sp < walk->hi;
     if (!walk->found) {
         int signalled = 0;
         uintptr_t ip = (uintptr_t)_Unwind_GetIPInfo(ctx, &signalled);
-        if (signalled != 0 || sp < walk->lo || sp >= walk->hi || !hero_unwind_after_call(ip)) {
+        if (signalled != 0 || !hero_unwind_on_stretch_stack(walk, sp) || !hero_unwind_after_call(ip)) {
             walk->stopped = true;
             return _URC_NORMAL_STOP;
         }
-    } else if (sp < walk->lo || sp >= walk->hi) {
+    } else if (!hero_unwind_on_stretch_stack(walk, sp)) {
         return _URC_NORMAL_STOP;
     }
     if (!walk->found) {
-        if (sp == walk->target) {
+        if (on_target_stack && sp == walk->target) {
             walk->found = true;
-        } else if (sp > walk->target) {
+        } else if (on_target_stack && sp > walk->target) {
             walk->passed = true;
             return _URC_NORMAL_STOP;
         } else {
             if (walk->left_n < HERO_UNWIND_LEFT) walk->left[walk->left_n] = sp;
             walk->left_n += 1;
-            if ((uintptr_t)_Unwind_GetGR(ctx, HERO_UNWIND_FP) >= walk->limit) {
+            if (fp == walk->limit || !hero_unwind_read(walk, fp)) {
                 walk->stopped = true;
                 return _URC_NORMAL_STOP;
             }
             return _URC_NO_REASON;
         }
     }
-    uintptr_t fp = (uintptr_t)_Unwind_GetGR(ctx, HERO_UNWIND_FP);
     int at = walk->above_n;
     walk->above_n += 1;
     if (at < HERO_UNWIND_ABOVE) {
@@ -604,11 +648,12 @@ static _Unwind_Reason_Code hero_unwind_walked(struct _Unwind_Context *ctx, void 
         if (at >= HERO_UNWIND_ABOVE) return _URC_NORMAL_STOP;
     }
     /* The unwinder steps from this frame by reading its record, which the
-     * chain's check read sound only below the limit. */
-    if (fp >= walk->limit) {
-        walk->ended = fp == walk->limit;
+     * chain's check read sound only up to the limit, told by its identity. */
+    if (fp == walk->limit) {
+        walk->ended = true;
         return _URC_NORMAL_STOP;
     }
+    if (!hero_unwind_read(walk, fp)) return _URC_NORMAL_STOP;
     return _URC_NO_REASON;
 }
 
@@ -777,19 +822,49 @@ static bool hero_unwind_unmasked(void) {
  * coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values`,
  * `-O0`, 3 runs of 3, this lane). 0 where the chain below the target is not
  * one. */
-static uintptr_t hero_unwind_chained(uintptr_t fp, uintptr_t target, uintptr_t lo, uintptr_t hi, bool *whole) {
+/* Not instrumented under AddressSanitizer: it reads frame records of frames
+ * not its own, on the thread's stack and on route (b'')'s runtime stacks, as
+ * an unwinder does, and a redzone a frame left there is no word of its
+ * record (this lane's run of `uwx` at `--sanitize`: a stack-buffer-overflow
+ * reported on such a read). */
+__attribute__((no_sanitize("address"))) static uintptr_t hero_unwind_chained(uintptr_t fp, uintptr_t target, uintptr_t lo,
+                                                                            uintptr_t hi, bool *whole,
+                                                                            HeroUnwindWalk *walk) {
     *whole = false;
+    uintptr_t at_lo = lo, at_hi = hi;
+    walk->stretches_n = 1;
+    walk->stretch_lo[0] = lo;
+    walk->stretch_hi[0] = hi;
+    walk->stretch_from[0] = fp;
+    walk->stretch_to[0] = fp;
+    bool passed = false;
     for (int steps = 0; steps < 100000; steps += 1) {
-        bool readable = fp >= lo && fp + 2 * sizeof(uintptr_t) <= hi && (fp & (sizeof(uintptr_t) - 1)) == 0;
+        bool readable = fp >= at_lo && fp + 2 * sizeof(uintptr_t) <= at_hi && (fp & (sizeof(uintptr_t) - 1)) == 0;
         uintptr_t next = readable ? ((const uintptr_t *)fp)[0] : 0;
-        bool sound = readable && next > fp && next < hi;
-        if (fp >= target) {
+        walk->stretch_to[walk->stretches_n - 1] = fp;
+        uintptr_t to_lo = at_lo, to_hi = at_hi;
+        bool crossed = readable && hero_cb_crosses(target, fp, next, &to_lo, &to_hi);
+        bool sound = readable && (crossed || (next > fp && next < at_hi));
+        /* The target is reached on the stack it stands on, by order there. */
+        if (target >= at_lo && target < at_hi && fp >= target) passed = true;
+        if (passed) {
             if (!sound) {
                 *whole = readable && next == 0;
                 return fp;
             }
         } else if (!sound) {
             return 0;
+        }
+        if (crossed) {
+            int k = walk->stretches_n;
+            if (k >= HERO_UNWIND_STRETCHES) return passed ? fp : 0;
+            walk->stretch_lo[k] = to_lo;
+            walk->stretch_hi[k] = to_hi;
+            walk->stretch_from[k] = next;
+            walk->stretch_to[k] = next;
+            walk->stretches_n = k + 1;
+            at_lo = to_lo;
+            at_hi = to_hi;
         }
         fp = next;
     }
@@ -810,10 +885,10 @@ __attribute__((noinline)) static void hero_unwind_jump(void *env, int value, int
     HeroUnwindThread *me = &hero_unwind_this;
     if (me->on || !hero_unwind_unmasked()) return;
     bool whole = false;
-    uintptr_t limit = hero_unwind_chained((uintptr_t)__builtin_frame_address(0), target, lo, hi, &whole);
-    if (limit == 0) return;
     HeroUnwindWalk walk;
     memset(&walk, 0, sizeof walk);
+    uintptr_t limit = hero_unwind_chained((uintptr_t)__builtin_frame_address(0), target, lo, hi, &whole, &walk);
+    if (limit == 0) return;
     walk.target = target;
     walk.lo = lo;
     walk.hi = hi;

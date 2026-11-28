@@ -740,9 +740,6 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     e->c_bottom = b->c_bottom;
     e->c_size = b->c_size;
     e->fake_c = b->fake_c;
-    /* The decision stack's frames end here: the sanitizer moves to the
-     * runtime stack with none of them kept. */
-    hero_cb_asan_to(NULL, (const void *)s->lo, (size_t)((uintptr_t)e - s->lo), NULL, NULL, NULL);
 #endif
     return e;
 }
@@ -777,6 +774,17 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_d_landed(Hero
 __attribute__((used, noinline, visibility("hidden"))) void hero_cb_d_leaving(HeroCbDecided *b) {
     hero_cb_asan_to(NULL, b->c_bottom, b->c_size, b->fake_c, NULL, NULL);
 }
+
+/* And the decision stack's frames ended, the runtime stack next, none of the
+ * decision's kept. Told by the stub once the decision has returned, never
+ * from inside it: the switch's start drops the decision stack's fake frames,
+ * the decision's own among them where use-after-return detection is on
+ * (Linux's default), and its return then wrote through what was dropped
+ * (this lane's Linux arm64 runs at `--sanitize`, SEGV in `hero_cb_decide`'s
+ * last line, every program; with `detect_stack_use_after_return=0` it ran). */
+__attribute__((used, noinline, visibility("hidden"))) void hero_cb_r_to(HeroCbEntry *e) {
+    hero_cb_asan_to(NULL, (const void *)e->stack->lo, (size_t)((uintptr_t)e - e->stack->lo), NULL, NULL, NULL);
+}
 #define HERO_CB_ASAN_AT(call) call
 #else
 #define HERO_CB_ASAN_AT(call) ""
@@ -795,7 +803,7 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_d_leaving(Her
 #else
 #define HERO_CB_SLOT                                                                                  \
     "mrs x11, TPIDR_EL0\n"                                                                            \
-    "add x11, x11, :tprel_hi12:hero_cb_dtop, lsl #12\n"                                               \
+    "add x11, x11, :tprel_hi12:hero_cb_dtop\n"                                               \
     "add x11, x11, :tprel_lo12_nc:hero_cb_dtop\n"
 #endif
 
@@ -885,6 +893,8 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "mov x0, x29\n"
         "bl " HERO_CB_SYM(hero_cb_decide) "\n"
         "cbz x0, 8f\n"
+        "str x0, [x29, #40]\n"
+        HERO_CB_ASAN_AT("bl " HERO_CB_SYM(hero_cb_r_to) "\nldr x0, [x29, #40]\n")
         /* switched: the record below the entry, the arguments below it */
         "mov x9, x0\n"
         "sub x10, x9, #48\n"
@@ -1011,6 +1021,79 @@ void hero_cb_door_close(HeroCbDoorSpace *space) {
     hero_cb_unlink(d);
 }
 
+/* PANEL 258'S R2 ACROSS (b'')'S STACKS (panel 263's R13 item 4). A C jump
+ * made from inside a door's C call over callbacks is unwound by
+ * `parts/unwind.c` over frames on more than one stack: C's frames under the
+ * door, the Heroes frames on the runtime stack the door's record stands on,
+ * the stub's record of the entry, the thunk's frame on C's stack again, and so
+ * on outward. Its walk crosses from one stack to another only at those two
+ * records, each told by its identity, never by an order of addresses: a door's
+ * record by the address its switch wrote (`HeroCbDoor.rec_at`), which C's
+ * first frame under the door links to; an entry's by its place below the
+ * entry (`HERO_CB_RECORD_BYTES`), with the thunk's frame record it names. The
+ * jump's hook (`hero_cb_jumped`) closes the doors and gives the stacks back
+ * before the unwind walks, so it first keeps, for that one jump, what the walk
+ * crosses by: every open door of the thread, the stack its record stands on,
+ * its entry's record and the stack the entry's thunk stands on. */
+#define HERO_CB_CROSSINGS 64
+typedef struct {
+    uintptr_t target;
+    int n;
+    uintptr_t door_rec[HERO_CB_CROSSINGS];
+    uintptr_t r_lo[HERO_CB_CROSSINGS];
+    uintptr_t r_hi[HERO_CB_CROSSINGS];
+    uintptr_t entry_rec[HERO_CB_CROSSINGS];
+    uintptr_t entry_frame[HERO_CB_CROSSINGS];
+    uintptr_t c_lo[HERO_CB_CROSSINGS];
+    uintptr_t c_hi[HERO_CB_CROSSINGS];
+} HeroCbCrossings;
+static _Thread_local HeroCbCrossings hero_cb_crossings;
+
+static void hero_cb_keep_crossings(HeroCbThread *t, uintptr_t target) {
+    HeroCbCrossings *c = &hero_cb_crossings;
+    c->target = target;
+    c->n = 0;
+    for (HeroCbDoor *d = t->newest; d != NULL && c->n < HERO_CB_CROSSINGS; d = d->older) {
+        HeroCbEntry *e = d->owner;
+        int i = c->n;
+        c->door_rec[i] = *d->rec_at;
+        c->r_lo[i] = e->stack->lo;
+        c->r_hi[i] = e->stack->hi;
+        c->entry_rec[i] = (uintptr_t)e - HERO_CB_RECORD_BYTES;
+        c->entry_frame[i] = (uintptr_t)e->frame;
+        c->c_lo[i] = e->c_lo;
+        c->c_hi[i] = e->c_hi;
+        if (e->c_hi <= e->c_lo && hero_signal_stack.hi > hero_signal_stack.lo &&
+            (uintptr_t)e->frame >= hero_signal_stack.lo && (uintptr_t)e->frame < hero_signal_stack.hi) {
+            c->c_lo[i] = hero_signal_stack.lo;
+            c->c_hi[i] = hero_signal_stack.hi;
+        }
+        c->n = i + 1;
+    }
+}
+
+/* Whether the frame record at `fp`, holding `next`, is one of the jump to
+ * `target`'s crossings: then the range of the stack `next` stands on. */
+__attribute__((unused)) static bool hero_cb_crosses(uintptr_t target, uintptr_t fp, uintptr_t next, uintptr_t *lo,
+                                                    uintptr_t *hi) {
+    const HeroCbCrossings *c = &hero_cb_crossings;
+    if (c->target != target) return false;
+    for (int i = 0; i < c->n; i += 1) {
+        if (next == c->door_rec[i] && next >= c->r_lo[i] && next < c->r_hi[i]) {
+            *lo = c->r_lo[i];
+            *hi = c->r_hi[i];
+            return true;
+        }
+        if (fp == c->entry_rec[i] && next == c->entry_frame[i] && c->c_hi[i] > c->c_lo[i] && next >= c->c_lo[i] &&
+            next < c->c_hi[i]) {
+            *lo = c->c_lo[i];
+            *hi = c->c_hi[i];
+            return true;
+        }
+    }
+    return false;
+}
+
 /* A JUMP OF THE SETJMP FAMILY to `target` (the stack pointer it installs),
  * made from the frame at `here`, from the jump's own hook (Darwin's
  * `parts/rebind_jump.c`, Linux's `parts/sigjump_save.c`). Where the frame
@@ -1023,6 +1106,7 @@ void hero_cb_door_close(HeroCbDoorSpace *space) {
  * counted, as the end of the program reads it. */
 __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t here) {
     HeroCbThread *t = &hero_cb_thread;
+    hero_cb_keep_crossings(t, target);
     if (t->newest == NULL || target == 0) return;
     uintptr_t lo = 0, hi = 0;
     HeroCbDoor *d = hero_cb_reached(t, here, &lo, &hi);
@@ -1042,6 +1126,15 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
         if (up->occupant == e) up->occupant = NULL;
         d = up;
     }
+    /* The landing is inside this door's C call, which stays open: every
+     * callback nested under it is abandoned, its frames on the runtime stack
+     * below the door's record unpoisoned too, the frames of the entries the
+     * loop closed included. Unpoisoned only below the closed doors' records,
+     * the abandoned callbacks' own frames kept their redzones, and the next
+     * round's frames there were reported against them (`asan_thread.cpp:369`,
+     * 214a's case `unwind-a-c-jump-over-callbacks-...` at `--sanitize`, lane
+     * bpp's route as built and this lane's). */
+    if (d != NULL) hero_cb_unpoison(d->owner->stack->lo, *d->rec_at);
 }
 
 /* `parts/spawn.c`: the body the runtime's own thread runs is entered where it
@@ -1090,6 +1183,16 @@ __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *l
 __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t here) {
     (void)target;
     (void)here;
+}
+
+__attribute__((unused)) static bool hero_cb_crosses(uintptr_t target, uintptr_t fp, uintptr_t next, uintptr_t *lo,
+                                                    uintptr_t *hi) {
+    (void)target;
+    (void)fp;
+    (void)next;
+    (void)lo;
+    (void)hi;
+    return false;
 }
 
 static void hero_cb_in_place_next(void) {}
