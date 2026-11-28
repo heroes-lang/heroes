@@ -57,7 +57,8 @@ record Node
     digest: str
     # A folder's tree; "" for the rest.
     subtree: str
-    # A link's target, as the link holds it; "" for the rest.
+    # A link's target, as the link holds it, `/` between its parts; "" for
+    # the rest.
     target: str
 
 # A folder's entries.
