@@ -1,0 +1,19 @@
+# Added 2026-11-28, lane bpp-hmc (panel 263's critic, fifth reading, its `hmc.hero`): inside one coroutine on a
+# 256 KiB `malloc`'d stack, C calls a callback 20,000 times, and each callback calls C, which `setcontext`s back to a
+# context saved above it ON THAT SAME COROUTINE STACK, leaving the callback for good, as a `longjmp` out of it would.
+# A correct C program, which `main` ran 20,000 times. Under route (b'') each callback ran on a stack this runtime gave
+# it, counted against the room: step 221t gave back what a `setcontext` abandons only for a target on no coroutine's
+# stack, so here the 3,856th was refused on this Mac (the 4,033rd in Linux arm64), `the room ... is full ... while
+# 3855 callbacks C called have not returned`, at every build. Now a `setcontext` made from a coroutine's stack to a
+# target on that same stack gives back what it abandons as the jump does (`runtime/parts/rebind_jump.c`,
+# `sigjump_save.c`); one to another stack still leaves its callbacks suspended, to be resumed.
+extern "fixedbugs-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-their-stacks-back.h"
+    function hmc_run(cb: (function(i64) -> i64), n: i64) -> i64
+    function hmc_leave()
+
+function leave(k: i64) -> i64
+    hmc_leave()
+    return k
+
+function main()
+    print("left ", hmc_run(cb: leave, n: 20000))

@@ -418,6 +418,7 @@ function unbuildable_on_windows() -> [Skip]
         Skip(name: "tests/golden/run/unwind-a-coroutine-of-a-librarys-own-switch-on-the-heap-left-for-good-is-not-unwound.hero", why: SYSV_SWITCH_ON_WINDOWS)
         Skip(name: "tests/golden/run/unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero", why: SYSV_SWITCH_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-their-stacks-back.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
     ]
 
 # Why the program at `source` is not built on this machine: one of
@@ -778,8 +779,10 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # with `#error` on Windows, refused there by `zig cc` 0.15.2 for both
     # Windows targets on 2026-11-27 (`SYSV_SWITCH_ON_WINDOWS`). And 1 of lane
     # bpp-win's (2026-11-28): callbacks C leaves by `setcontext` on the
-    # thread's own stack (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 207
+    # thread's own stack (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`). And 1 of lane
+    # bpp-hmc's (2026-11-28): the same on a coroutine's own stack, whose
+    # header includes `ucontext.h` (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 208
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")
