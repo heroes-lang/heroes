@@ -223,7 +223,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6c7be0635c0f2ca3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("488a6cf2749b6979", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2212adoublehalfwaybetweentwospellingsprintstheevenone\tfixedbugs-2212-a-double-halfway-between-two-spellings-prints-the-even-one\n");

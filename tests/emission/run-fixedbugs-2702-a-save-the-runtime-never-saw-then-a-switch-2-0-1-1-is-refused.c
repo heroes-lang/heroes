@@ -405,7 +405,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0c9bdbcd2bc197fc", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("68aa685b444dd4d2", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused\tfixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-1-1-is-refused\n");

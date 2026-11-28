@@ -505,7 +505,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1896af6569ae75c4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("74a53bf3023ab29b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump\tfixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump\n");

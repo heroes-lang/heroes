@@ -208,7 +208,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("79a48cf84e09897b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("55b319876695c651", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs169asumof300termschecksandruns\tfixedbugs-169-a-sum-of-300-terms-checks-and-runs\n");

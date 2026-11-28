@@ -437,7 +437,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1ae84e85063f88b5", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("76f6db131ecbc58b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2385threearmsnamingbitfieldsoverthesamebitskeepeachonesvalue\tfixedbugs-2385-three-arms-naming-bit-fields-over-the-same-bits-keep-each-ones-value\n");

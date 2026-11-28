@@ -329,7 +329,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("726b795e16dd7569", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4e7a05ed2f69b23f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2036aheadersownprintfwithanargumentpastitsformatbuilds\tfixedbugs-2036-a-header-s-own-printf-with-an-argument-past-its-format-builds\n");

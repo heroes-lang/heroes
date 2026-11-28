@@ -416,7 +416,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("509181183b095054", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2ca00da753958d2a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayertellsanumbernevertakenback\tthe-platform-layer-tells-a-number-never-taken-back\n");

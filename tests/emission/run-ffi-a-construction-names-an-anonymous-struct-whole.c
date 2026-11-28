@@ -409,7 +409,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7e7cebc73a4c1119", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5a8b785652d84def", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiaconstructionnamesananonymousstructwhole\tffi-a-construction-names-an-anonymous-struct-whole\n");

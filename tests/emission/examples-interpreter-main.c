@@ -6959,7 +6959,7 @@ HERO_TU_LOCAL uint64_t h_0opt_5a58f2ca_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0921eb3d6f5158c3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("653077cb07dd959a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("lexscan\tscan\nlextoken\ttoken\nruneval\teval\nrunexpr\texpr\nrunvalue\tvalue\nsyncursor\tcursor\nsynexpr\texpr\nsynparse\tparse\nsyntree\ttree\nutileach\teach\n");

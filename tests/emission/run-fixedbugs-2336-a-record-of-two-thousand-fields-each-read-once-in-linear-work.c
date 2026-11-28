@@ -14596,7 +14596,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("766f3eaf4dc58b88", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("527dcb3e6651c85e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2336arecordoftwothousandfieldseachreadonceinlinearwork\tfixedbugs-2336-a-record-of-two-thousand-fields-each-read-once-in-linear-work\n");

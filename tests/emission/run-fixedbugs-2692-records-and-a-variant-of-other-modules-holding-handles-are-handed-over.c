@@ -984,7 +984,7 @@ HERO_TU_LOCAL void h_0run_7bb4f405(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3d6df1e91ba9a54e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("197c7e783435e224", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

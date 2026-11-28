@@ -272,7 +272,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5895e0a61891ed7a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("34a46d35311e2a50", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs510aconstantreturningafallibleispropagated\tfixedbugs-510-a-constant-returning-a-fallible-is-propagated\n");

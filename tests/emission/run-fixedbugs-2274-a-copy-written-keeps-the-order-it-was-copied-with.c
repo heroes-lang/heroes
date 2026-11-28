@@ -271,7 +271,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5cb7e84140c00be3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("38c674d0594c48b9", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2274acopywrittenkeepstheorderitwascopiedwith\tfixedbugs-2274-a-copy-written-keeps-the-order-it-was-copied-with\n");

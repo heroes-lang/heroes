@@ -451,7 +451,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("16ea34483050c4ee", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("72f8c0d648dd01c4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2364arecordreachedthroughanothersfieldreadsasitsown\tfixedbugs-2364-a-record-reached-through-another-s-field-reads-as-its-own\nfixedbugs2364defineswide\tdefines_wide\nfixedbugs2364outer\touter\n");

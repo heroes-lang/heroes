@@ -350,7 +350,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("06edb40e11bb46a8", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("62fc409c2a47837e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs387awritebyastoreanestedcallorinaloopaftertheread\tfixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read\n");

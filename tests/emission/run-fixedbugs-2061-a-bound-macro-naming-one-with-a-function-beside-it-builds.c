@@ -331,7 +331,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6f0dc1f048bef6dc", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4b1c4e7f614b33b2", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2061aboundmacronamingonewithafunctionbesideitbuilds\tfixedbugs-2061-a-bound-macro-naming-one-with-a-function-beside-it-builds\n");

@@ -409,7 +409,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4342a8e24a7f10fa", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1f513571630b4dd0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2702amakecontextstackswappedbackfromahandlerwiththehandlerontheownstackandthealternatestackbelowthecoroutinesisrefused\tfixedbugs-2702-a-makecontext-stack-swapped-back-from-a-handler-with-the-handler-on-the-own-stack-and-the-alternate-stack-below-the-coroutines-is-refused\n");

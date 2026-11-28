@@ -1100,7 +1100,7 @@ HERO_TU_LOCAL void h_0run_663c3019(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("60d2b2f8716a5fb3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3ce13f8709f69c8a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding\tfixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building\n");

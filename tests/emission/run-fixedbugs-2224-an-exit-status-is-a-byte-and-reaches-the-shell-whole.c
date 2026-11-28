@@ -254,7 +254,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1c3cb86f1257ad34", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("784b44fd2ae3ea0a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2224anexitstatusisabyteandreachestheshellwhole\tfixedbugs-2224-an-exit-status-is-a-byte-and-reaches-the-shell-whole\n");

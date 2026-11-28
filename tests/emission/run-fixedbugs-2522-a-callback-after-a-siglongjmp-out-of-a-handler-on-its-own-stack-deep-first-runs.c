@@ -507,7 +507,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("51b5a1cc194b1288", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2dc42e5b31d74f5e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2522acallbackafterasiglongjmpoutofahandleronitsownstackdeepfirstruns\tfixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-its-own-stack-deep-first-runs\n");

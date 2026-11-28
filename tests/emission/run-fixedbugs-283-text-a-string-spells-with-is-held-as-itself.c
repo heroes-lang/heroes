@@ -277,7 +277,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3b9336cb3476fce2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("17a1c35a4d0339b8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs283textastringspellswithisheldasitself\tfixedbugs-283-text-a-string-spells-with-is-held-as-itself\n");

@@ -475,7 +475,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6fab05483645ef43", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4bb991d74ed22c19", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiacharfieldbecomestext\tffi-a-char-field-becomes-text\n");

@@ -529,7 +529,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("209e95403033dadc", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7cad21ce48c017b2", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayercountsnointerruptoncethestopiscaught\tthe-platform-layer-counts-no-interrupt-once-the-stop-is-caught\n");

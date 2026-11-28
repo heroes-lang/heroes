@@ -229,7 +229,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5805ffb40a0c396f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("34148c4322987645", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs413anelementpasttheendisrefusedwhenthecallismade\tfixedbugs-413-an-element-past-the-end-is-refused-when-the-call-is-made\n");

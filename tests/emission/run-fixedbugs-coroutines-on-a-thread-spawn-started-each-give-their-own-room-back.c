@@ -814,7 +814,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3e3307652381e2e2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1a4193f43c0e1fb8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscoroutinesonathreadspawnstartedeachgivetheirownroomback\tfixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back\n");

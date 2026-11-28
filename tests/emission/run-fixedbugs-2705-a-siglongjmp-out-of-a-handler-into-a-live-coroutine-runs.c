@@ -405,7 +405,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("335e88366bb37229", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0f6d14c5043faf00", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2705asiglongjmpoutofahandlerintoalivecoroutineruns\tfixedbugs-2705-a-siglongjmp-out-of-a-handler-into-a-live-coroutine-runs\n");

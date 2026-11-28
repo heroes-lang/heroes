@@ -405,7 +405,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0b41fee6505b4c67", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("67508b7468e7893d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2552athreadthatneverendsistoldwhenmainreturns\tfixedbugs-2552-a-thread-that-never-ends-is-told-when-main-returns\n");

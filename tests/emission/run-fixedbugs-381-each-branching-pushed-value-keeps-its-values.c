@@ -594,7 +594,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2315c0cd1a51cc88", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7f244d5b32de095e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs381eachbranchingpushedvaluekeepsitsvalues\tfixedbugs-381-each-branching-pushed-value-keeps-its-values\n");

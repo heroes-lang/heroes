@@ -378,7 +378,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("02412c5b75165d8a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5e4fb8e90da29a61", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayerclocknevergoesback\tthe-platform-layer-clock-never-goes-back\n");

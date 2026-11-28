@@ -406,7 +406,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("72c7b910286c7242", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4ed6459f40f8af18", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread\tfixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread\n");

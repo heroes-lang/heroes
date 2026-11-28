@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("410aed1169bea951", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1d1979a0024ae628", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs171apointerinastructbehindamacrocalledwhilenull\tfixedbugs-171-a-pointer-in-a-struct-behind-a-macro-called-while-null\n");

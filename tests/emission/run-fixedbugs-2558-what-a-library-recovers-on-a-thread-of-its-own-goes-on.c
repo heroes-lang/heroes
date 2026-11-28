@@ -339,7 +339,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("773aaacd1f675b42", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5349375c37f39818", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson\tfixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on\n");

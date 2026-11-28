@@ -493,7 +493,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("05402c1a74bc44d0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("614eb8a80d4881a7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting\tfixedbugs-2600-a-function-the-program-registers-at-exit-runs-while-a-thread-is-blocked-printing\n");

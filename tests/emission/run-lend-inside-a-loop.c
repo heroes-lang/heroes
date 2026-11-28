@@ -343,7 +343,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("364cfb1f16a17a3e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("125b87ae2f2db714", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("lendinsidealoop\tlend-inside-a-loop\n");

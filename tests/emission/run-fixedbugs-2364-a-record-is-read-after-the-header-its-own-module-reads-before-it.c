@@ -393,7 +393,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7f0e6fb0051b2298", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5b1cfc3f1da75f6e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2364arecordisreadaftertheheaderitsownmodulereadsbeforeit\tfixedbugs-2364-a-record-is-read-after-the-header-its-own-module-reads-before-it\nfixedbugs2364rsconfigured\trs_configured\n");

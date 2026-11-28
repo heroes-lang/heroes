@@ -3342,7 +3342,7 @@ HERO_TU_LOCAL uint64_t h_0opt_fbbb698_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("07b9a3d41ce3d165", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("63c8306235700e3b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("bookentry\tentry\ndbsqlite\tsqlite\nreportlines\tlines\n");

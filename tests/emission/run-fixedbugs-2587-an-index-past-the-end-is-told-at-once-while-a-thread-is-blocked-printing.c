@@ -454,7 +454,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4fb860ee3888d49a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2bc6ed7d51151170", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting\tfixedbugs-2587-an-index-past-the-end-is-told-at-once-while-a-thread-is-blocked-printing\n");

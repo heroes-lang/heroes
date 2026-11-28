@@ -463,7 +463,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("24d3292e5dd29c79", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("00e1b5bd765ed94f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2364athirdmoduleshandlekeepsitsheaderafterthereorderedones\tfixedbugs-2364-a-third-module-s-handle-keeps-its-header-after-the-reordered-ones\nfixedbugs2364defineswide\tdefines_wide\nfixedbugs2364hd\thd\nfixedbugs2364rs\trs\n");

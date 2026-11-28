@@ -817,7 +817,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6b4e4a027bf593af", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("475cd6911481d086", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscoroutinesoncarvedstacksmadebyamakecontextdlsymwithrtlddefaultfoundleaveitslargevaluealone\tfixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-dlsym-with-rtld-default-found-leave-its-large-value-alone\n");

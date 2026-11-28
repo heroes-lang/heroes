@@ -241,7 +241,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0f5e0da03db829d7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6b6c9a2e564466ad", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2427au64past2tothe63roundsoncetothenearestfloat\tfixedbugs-2427-a-u64-past-2-to-the-63-rounds-once-to-the-nearest-float\n");

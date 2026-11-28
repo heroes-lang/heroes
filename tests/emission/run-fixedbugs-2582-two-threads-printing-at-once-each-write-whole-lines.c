@@ -668,7 +668,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6c80b29d6795c515", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("488f3f2c002201ec", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2582twothreadsprintingatonceeachwritewholelines\tfixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines\n");
