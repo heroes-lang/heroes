@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -108,7 +109,49 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("HERO_NET_STOPPED")
+#undef HERO_NET_STOPPED
+#pragma push_macro("STOP_REQUEST")
+#undef STOP_REQUEST
+#pragma push_macro("Socket")
+#undef Socket
+#pragma push_macro("hero_net_accept")
+#undef hero_net_accept
+#pragma push_macro("hero_net_catch_stop")
+#undef hero_net_catch_stop
+#pragma push_macro("hero_net_close")
+#undef hero_net_close
+#pragma push_macro("hero_net_last_error")
+#undef hero_net_last_error
+#pragma push_macro("hero_net_listen")
+#undef hero_net_listen
+#pragma push_macro("hero_net_port")
+#undef hero_net_port
+#pragma push_macro("hero_net_socket")
+#undef hero_net_socket
+#pragma push_macro("stop_begin")
+#undef stop_begin
+#pragma push_macro("stop_note_done")
+#undef stop_note_done
+#pragma push_macro("stop_note_port")
+#undef stop_note_port
+#pragma push_macro("stop_send_after")
+#undef stop_send_after
 #include "heroes_standard.h"
+#pragma pop_macro("HERO_NET_STOPPED")
+#pragma pop_macro("STOP_REQUEST")
+#pragma pop_macro("Socket")
+#pragma pop_macro("hero_net_accept")
+#pragma pop_macro("hero_net_catch_stop")
+#pragma pop_macro("hero_net_close")
+#pragma pop_macro("hero_net_last_error")
+#pragma pop_macro("hero_net_listen")
+#pragma pop_macro("hero_net_port")
+#pragma pop_macro("hero_net_socket")
+#pragma pop_macro("stop_begin")
+#pragma pop_macro("stop_note_done")
+#pragma pop_macro("stop_note_port")
+#pragma pop_macro("stop_send_after")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -176,7 +219,7 @@ HERO_STR_STATIC(hero_str_32909e0a, "a request to end is sent from another thread
 HERO_STR_STATIC(hero_str_37366225, "the worker's accept answered stopped: ");
 HERO_STR_STATIC(hero_str_2af20233, "main returns");
 
-#line 180 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 223 "theplatformlayerrunstheleakcheckafterastop.c"
 typedef int64_t (*h_0fn_65e16c85)(int64_t);
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -240,22 +283,22 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 244 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 287 "theplatformlayerrunstheleakcheckafterastop.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_theplatformlayerrunstheleakcheckafterastop_0Socket_eq(hero_net_socket * const *hero_a, hero_net_socket * const *hero_b);
+HERO_TU_LOCAL _Bool h_theplatformlayerrunstheleakcheckafterastop_0Socket_eq(hero_net_socket * const *hero_a, hero_net_socket * const *hero_b);
 HERO_TU_LOCAL uint64_t h_theplatformlayerrunstheleakcheckafterastop_0Socket_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int64_t h_theplatformlayerrunstheleakcheckafterastop_HERO_NET_STOPPED(void);
@@ -267,13 +310,192 @@ int64_t h_0cb_theplatformlayerrunstheleakcheckafterastop_serve(int64_t h0_port);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
     if (hero_f == (void (*)(void))h_theplatformlayerrunstheleakcheckafterastop_serve) return (void (*)(void))h_0cb_theplatformlayerrunstheleakcheckafterastop_serve;
-    return hero_f;
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_listen { void *hero_b; const char * hero_a0; int64_t hero_a1; };
+static hero_net_socket * hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_net_listen(void *hero_p) {
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_listen *hero_v = (struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_listen *)hero_p;
+    (void)hero_v;
+    return hero_net_listen(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static hero_net_socket * hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_listen(const char * hero_a0, int64_t hero_a1) {
+    if (hero_cb_current == 0) return hero_net_listen(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_listen hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    hero_net_socket * hero_r = ((hero_net_socket * (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_net_listen, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_port { void *hero_b; hero_net_socket * hero_a0; };
+static int64_t hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_net_port(void *hero_p) {
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_port *hero_v = (struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_port *)hero_p;
+    (void)hero_v;
+    return hero_net_port(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_port(hero_net_socket * hero_a0) {
+    if (hero_cb_current == 0) return hero_net_port(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_port hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_net_port, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_note_port { void *hero_b; int64_t hero_a0; };
+static void hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_stop_note_port(void *hero_p) {
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_note_port *hero_v = (struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_note_port *)hero_p;
+    (void)hero_v;
+    (void)stop_note_port(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static void hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_stop_note_port(int64_t hero_a0) {
+    if (hero_cb_current == 0) { (void)stop_note_port(hero_a0); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_note_port hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_stop_note_port, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_accept { void *hero_b; hero_net_socket * hero_a0; };
+static hero_net_socket * hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_net_accept(void *hero_p) {
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_accept *hero_v = (struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_accept *)hero_p;
+    (void)hero_v;
+    return hero_net_accept(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static hero_net_socket * hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_accept(hero_net_socket * hero_a0) {
+    if (hero_cb_current == 0) return hero_net_accept(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_accept hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    hero_net_socket * hero_r = ((hero_net_socket * (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_net_accept, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_last_error { void *hero_b; };
+static int64_t hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_net_last_error(void *hero_p) {
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_last_error *hero_v = (struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_last_error *)hero_p;
+    (void)hero_v;
+    return hero_net_last_error();
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_last_error(void) {
+    if (hero_cb_current == 0) return hero_net_last_error();
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_last_error hero_v = {0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_net_last_error, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_note_done { void *hero_b; };
+static void hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_stop_note_done(void *hero_p) {
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_note_done *hero_v = (struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_note_done *)hero_p;
+    (void)hero_v;
+    (void)stop_note_done();
+}
+__attribute__((__unused__)) static void hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_stop_note_done(void) {
+    if (hero_cb_current == 0) { (void)stop_note_done(); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_note_done hero_v = {0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_stop_note_done, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_close { void *hero_b; hero_net_socket * hero_a0; };
+static int64_t hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_net_close(void *hero_p) {
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_close *hero_v = (struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_close *)hero_p;
+    (void)hero_v;
+    return hero_net_close(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_close(hero_net_socket * hero_a0) {
+    if (hero_cb_current == 0) return hero_net_close(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_close hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_net_close, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_begin { void *hero_b; int64_t hero_a0; };
+static int64_t hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_stop_begin(void *hero_p) {
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_begin *hero_v = (struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_begin *)hero_p;
+    (void)hero_v;
+    return stop_begin(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_stop_begin(int64_t hero_a0) {
+    if (hero_cb_current == 0) return stop_begin(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_begin hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_stop_begin, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_catch_stop { void *hero_b; };
+static int64_t hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_net_catch_stop(void *hero_p) {
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_catch_stop *hero_v = (struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_catch_stop *)hero_p;
+    (void)hero_v;
+    return hero_net_catch_stop();
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_catch_stop(void) {
+    if (hero_cb_current == 0) return hero_net_catch_stop();
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_net_catch_stop hero_v = {0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_net_catch_stop, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_spawn { void *hero_b; h_0fn_65e16c85 hero_a0; int64_t hero_a1; };
+static int64_t hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_spawn(void *hero_p) {
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_spawn *hero_v = (struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_spawn *)hero_p;
+    (void)hero_v;
+    return hero_thread_spawn(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_spawn(h_0fn_65e16c85 hero_a0, int64_t hero_a1) {
+    if (hero_cb_current == 0) return hero_thread_spawn(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_spawn hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_spawn, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_send_after { void *hero_b; int64_t hero_a0; int64_t hero_a1; };
+static int64_t hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_stop_send_after(void *hero_p) {
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_send_after *hero_v = (struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_send_after *)hero_p;
+    (void)hero_v;
+    return stop_send_after(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_stop_send_after(int64_t hero_a0, int64_t hero_a1) {
+    if (hero_cb_current == 0) return stop_send_after(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_stop_send_after hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_stop_send_after, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_join { void *hero_b; int64_t hero_a0; };
+static int64_t hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_join(void *hero_p) {
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_join *hero_v = (struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_join *)hero_p;
+    (void)hero_v;
+    return hero_thread_join(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_join(int64_t hero_a0) {
+    if (hero_cb_current == 0) return hero_thread_join(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_join hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_join, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
 #line 11 "tests/golden/run/the-platform-layer-runs-the-leak-check-after-a-stop.hero"
 int64_t h_theplatformlayerrunstheleakcheckafterastop_HERO_NET_STOPPED(void) {
-#line 277 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 499 "theplatformlayerrunstheleakcheckafterastop.c"
     _Static_assert(HERO_RET_INT(HERO_NET_STOPPED), "heroes-ffi-return HERO_NET_STOPPED i64");
     _Static_assert(__builtin_constant_p(HERO_NET_STOPPED), "heroes-ffi-const HERO_NET_STOPPED");
 #pragma clang diagnostic push
@@ -285,7 +507,7 @@ int64_t h_theplatformlayerrunstheleakcheckafterastop_HERO_NET_STOPPED(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 11 "tests/golden/run/the-platform-layer-runs-the-leak-check-after-a-stop.hero"
     return HERO_NET_STOPPED;
-#line 289 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 511 "theplatformlayerrunstheleakcheckafterastop.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -303,7 +525,7 @@ int64_t h_theplatformlayerrunstheleakcheckafterastop_HERO_NET_STOPPED(void) {
 
 #line 24 "tests/golden/run/the-platform-layer-runs-the-leak-check-after-a-stop.hero"
 int64_t h_theplatformlayerrunstheleakcheckafterastop_STOP_REQUEST(void) {
-#line 307 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 529 "theplatformlayerrunstheleakcheckafterastop.c"
     _Static_assert(HERO_RET_INT(STOP_REQUEST), "heroes-ffi-return STOP_REQUEST i64");
     _Static_assert(__builtin_constant_p(STOP_REQUEST), "heroes-ffi-const STOP_REQUEST");
 #pragma clang diagnostic push
@@ -315,7 +537,7 @@ int64_t h_theplatformlayerrunstheleakcheckafterastop_STOP_REQUEST(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 24 "tests/golden/run/the-platform-layer-runs-the-leak-check-after-a-stop.hero"
     return STOP_REQUEST;
-#line 319 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 541 "theplatformlayerrunstheleakcheckafterastop.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -332,50 +554,54 @@ int64_t h_theplatformlayerrunstheleakcheckafterastop_STOP_REQUEST(void) {
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
 #line 33 "tests/golden/run/the-platform-layer-runs-the-leak-check-after-a-stop.hero"
-int64_t h_theplatformlayerrunstheleakcheckafterastop_serve(int64_t h0_port) { hero_thread_guard("theplatformlayerrunstheleakcheckafterastop.serve"); hero_net_socket * h1_listener; hero_net_socket * h2_accepted; int64_t h3_kind; HERO_NODEBUG int64_t h4_ret0, t3, t8, t10, t13, t21, t24, t25; HERO_NODEBUG HeroStr t1; HERO_NODEBUG const char *t2; HERO_NODEBUG hero_net_socket *t4, *t5, *t6, *t9, *t11, *t12, *t14, *t15, *t17, *t19, *t22; HERO_NODEBUG bool t7, t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_69fd5e8e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 34, 41}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = h0_port; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 34, 16}; t4 = hero_net_listen(hero_cstr_nonnull_at(t2, &hero_here), t3); hero_handle_acquired_at(t4, "hero_net_close", &hero_here); } h1_listener = t4;
+int64_t h_theplatformlayerrunstheleakcheckafterastop_serve(int64_t h0_port) { hero_thread_guard("theplatformlayerrunstheleakcheckafterastop.serve"); hero_net_socket * h1_listener; hero_net_socket * h2_accepted; int64_t h3_kind; HERO_NODEBUG int64_t h4_ret0, t3, t8, t10, t13, t21, t24, t25; HERO_NODEBUG HeroStr t1; HERO_NODEBUG const char *t2; HERO_NODEBUG hero_net_socket *t4, *t5, *t6, *t9, *t11, *t12, *t14, *t15, *t17, *t19, *t22; HERO_NODEBUG _Bool t7, t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = HERO_STR_LIT(hero_str_69fd5e8e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 34, 41}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = h0_port; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 34, 16}; t4 = hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_listen(hero_cstr_nonnull_at(t2, &hero_here), t3); hero_handle_acquired_at(t4, "hero_net_close", &hero_here); } h1_listener = t4;
 #line 36
     t5 = h1_listener; t6 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 36, 8}; t7 = hero_handle_eq_at(t5, t6, &hero_here); } if (t7) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 38
-    t9 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 38, 20}; hero_handle_alive_at(t9, "the argument `s` of `hero_net_port`", &hero_here); t10 = hero_net_port(t9); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 38, 5}; (void)stop_note_port(t10); }
-    t11 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 39, 16}; hero_handle_alive_at(t11, "the argument `listener` of `hero_net_accept`", &hero_here); t12 = hero_net_accept(t11); hero_handle_acquired_at(t12, "hero_net_close", &hero_here); } h2_accepted = t12;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 40, 12}; t13 = hero_net_last_error(); } h3_kind = t13;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 41, 5}; (void)stop_note_done(); }
+    t9 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 38, 20}; hero_handle_alive_at(t9, "the argument `s` of `hero_net_port`", &hero_here); t10 = hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_port(t9); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 38, 5}; (void)hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_stop_note_port(t10); }
+    t11 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 39, 16}; hero_handle_alive_at(t11, "the argument `listener` of `hero_net_accept`", &hero_here); t12 = hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_accept(t11); hero_handle_acquired_at(t12, "hero_net_close", &hero_here); } h2_accepted = t12;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 40, 12}; t13 = hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_last_error(); } h3_kind = t13;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 41, 5}; (void)hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_stop_note_done(); }
 #line 43
     t14 = h2_accepted; t15 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 43, 8}; t16 = !hero_handle_eq_at(t14, t15, &hero_here); } if (t16) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 37
-    t8 = INT64_C(-2); h4_ret0 = t8; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+    t8 = ((__INT64_TYPE__)-2); h4_ret0 = t8; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
 #line 47
-    t22 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 47, 9}; { hero_handle_alive_at(t22, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t22, "hero_net_close", NULL, &hero_here); (void)hero_net_close(t22); if (hero_handle_ended(t22, hero_life_0_0) && h1_listener == t22) h1_listener = hero_handle_dead(); } }
+    t22 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 47, 9}; { hero_handle_alive_at(t22, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t22, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_close(t22); if (hero_handle_ended(t22, hero_life_0_0) && h1_listener == t22) h1_listener = hero_handle_dead(); } }
     t24 = h3_kind; h4_ret0 = t24; goto hero_bb7; hero_bb5:
 #line 44
-    t17 = h2_accepted; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 44, 13}; { hero_handle_alive_at(t17, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t17, "hero_net_close", NULL, &hero_here); (void)hero_net_close(t17); if (hero_handle_ended(t17, hero_life_0_0) && h2_accepted == t17) h2_accepted = hero_handle_dead(); } }
-    t19 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 45, 13}; { hero_handle_alive_at(t19, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t19, "hero_net_close", NULL, &hero_here); (void)hero_net_close(t19); if (hero_handle_ended(t19, hero_life_0_0) && h1_listener == t19) h1_listener = hero_handle_dead(); } }
-    t21 = INT64_C(-1); h4_ret0 = t21; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 356 "theplatformlayerrunstheleakcheckafterastop.c"
+    t17 = h2_accepted; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 44, 13}; { hero_handle_alive_at(t17, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t17, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_close(t17); if (hero_handle_ended(t17, hero_life_0_0) && h2_accepted == t17) h2_accepted = hero_handle_dead(); } }
+    t19 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.serve", 45, 13}; { hero_handle_alive_at(t19, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t19, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_close(t19); if (hero_handle_ended(t19, hero_life_0_0) && h1_listener == t19) h1_listener = hero_handle_dead(); } }
+    t21 = ((__INT64_TYPE__)-1); h4_ret0 = t21; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
+#line 578 "theplatformlayerrunstheleakcheckafterastop.c"
     t25 = h4_ret0;
     return t25;
 }
 
-__attribute__((__noinline__)) int64_t h_0cb_theplatformlayerrunstheleakcheckafterastop_serve(int64_t h0_port) {
-    hero_callback_entered("theplatformlayerrunstheleakcheckafterastop.serve", __builtin_return_address(0), __builtin_frame_address(0));
+__attribute__((__noinline__)) static int64_t h_0rcb_theplatformlayerrunstheleakcheckafterastop_serve(int64_t h0_port) {
+    hero_callback_entered("theplatformlayerrunstheleakcheckafterastop.serve", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
     int64_t hero_result = h_theplatformlayerrunstheleakcheckafterastop_serve(h0_port);
     hero_callback_left();
     return hero_result;
 }
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_theplatformlayerrunstheleakcheckafterastop_serve, hero_cbd_h_0cb_theplatformlayerrunstheleakcheckafterastop_serve, h_0rcb_theplatformlayerrunstheleakcheckafterastop_serve, "theplatformlayerrunstheleakcheckafterastop.serve", 1);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_theplatformlayerrunstheleakcheckafterastop_serve(int64_t h0_port) {
+    return ((int64_t (*)(int64_t h0_port))HERO_CB_IN(hero_cbt_h_0cb_theplatformlayerrunstheleakcheckafterastop_serve, h_0rcb_theplatformlayerrunstheleakcheckafterastop_serve))(h0_port);
+}
 
 #line 50 "tests/golden/run/the-platform-layer-runs-the-leak-check-after-a-stop.hero"
-void h_theplatformlayerrunstheleakcheckafterastop_main(void) { hero_net_socket * h0_kept; int64_t h1_worker; int64_t h2_kind; HERO_NODEBUG HeroStr h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, h10_own10 = {0}, h11_own11 = {0}, h12_own12 = {0}, t3, t4, t5, t7, t8, t9, t10, t18, t19, t20, t27, t28, t29, t35, t36, t37, t38, t39, t40, t41, t42, t43, t44, t45, t46, t47, t48; HERO_NODEBUG int64_t t1, t2, t6, t12, t15, t16, t22, t23, t24, t25, t26, t30, t31, t32, t33; HERO_NODEBUG const char *t11; HERO_NODEBUG hero_net_socket *t13, *t14; HERO_NODEBUG bool t17, t34; HERO_NODEBUG h_0fn_48ac9712 t21; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 51, 73}; t2 = stop_begin(t1); } t3 = HERO_STR_LIT(hero_str_3d09994f); t4 = hero_int_to_str(t2); t39 = h3_own3; h3_own3 = t4; hero_str_decref(t39); t5 = hero_str_concat(t3, t4); t40 = h4_own4; h4_own4 = t5; hero_str_decref(t40); hero_print_str(t5); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 52, 34}; t6 = hero_net_catch_stop(); } t7 = HERO_STR_LIT(hero_str_64d754d7); t8 = hero_int_to_str(t6); t41 = h5_own5; h5_own5 = t8; hero_str_decref(t41); t9 = hero_str_concat(t7, t8); t42 = h6_own6; h6_own6 = t9; hero_str_decref(t42); hero_print_str(t9); hero_print_end();
-    t10 = HERO_STR_LIT(hero_str_69fd5e8e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 53, 37}; t11 = hero_str_lend_at(t10, &hero_here); } t12 = INT64_C(0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 53, 12}; t13 = hero_net_listen(hero_cstr_nonnull_at(t11, &hero_here), t12); hero_handle_acquired_at(t13, "hero_net_close", &hero_here); } h0_kept = t13;
-    t14 = h0_kept; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 54, 68}; hero_handle_alive_at(t14, "the argument `s` of `hero_net_port`", &hero_here); t15 = hero_net_port(t14); } t16 = INT64_C(0); t17 = t15 > t16; t18 = HERO_STR_LIT(hero_str_6cd66b3); t19 = hero_bool_to_str(t17); t43 = h7_own7; h7_own7 = t19; hero_str_decref(t43); t20 = hero_str_concat(t18, t19); t44 = h8_own8; h8_own8 = t20; hero_str_decref(t44); hero_print_str(t20); hero_print_end();
-    t21 = h_theplatformlayerrunstheleakcheckafterastop_serve; t22 = INT64_C(0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 55, 14}; t23 = hero_thread_spawn((h_0fn_65e16c85)hero_callback_of((void (*)(void))t21), t22); } h1_worker = t23;
-    t24 = h_theplatformlayerrunstheleakcheckafterastop_STOP_REQUEST(); t25 = INT64_C(300); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 56, 60}; t26 = stop_send_after(t24, t25); } t27 = HERO_STR_LIT(hero_str_32909e0a); t28 = hero_int_to_str(t26); t45 = h9_own9; h9_own9 = t28; hero_str_decref(t45); t29 = hero_str_concat(t27, t28); t46 = h10_own10; h10_own10 = t29; hero_str_decref(t46); hero_print_str(t29); hero_print_end();
-    t30 = h1_worker; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 57, 12}; t31 = hero_thread_join(t30); } h2_kind = t31;
+void h_theplatformlayerrunstheleakcheckafterastop_main(void) { hero_net_socket * h0_kept; int64_t h1_worker; int64_t h2_kind; HERO_NODEBUG HeroStr h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, h10_own10 = {0}, h11_own11 = {0}, h12_own12 = {0}, t3, t4, t5, t7, t8, t9, t10, t18, t19, t20, t27, t28, t29, t35, t36, t37, t38, t39, t40, t41, t42, t43, t44, t45, t46, t47, t48; HERO_NODEBUG int64_t t1, t2, t6, t12, t15, t16, t22, t23, t24, t25, t26, t30, t31, t32, t33; HERO_NODEBUG const char *t11; HERO_NODEBUG hero_net_socket *t13, *t14; HERO_NODEBUG _Bool t17, t34; HERO_NODEBUG h_0fn_48ac9712 t21; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 51, 73}; t2 = hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_stop_begin(t1); } t3 = HERO_STR_LIT(hero_str_3d09994f); t4 = hero_int_to_str(t2); t39 = h3_own3; h3_own3 = t4; hero_str_decref(t39); t5 = hero_str_concat(t3, t4); t40 = h4_own4; h4_own4 = t5; hero_str_decref(t40); hero_print_str(t5); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 52, 34}; t6 = hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_catch_stop(); } t7 = HERO_STR_LIT(hero_str_64d754d7); t8 = hero_int_to_str(t6); t41 = h5_own5; h5_own5 = t8; hero_str_decref(t41); t9 = hero_str_concat(t7, t8); t42 = h6_own6; h6_own6 = t9; hero_str_decref(t42); hero_print_str(t9); hero_print_end();
+    t10 = HERO_STR_LIT(hero_str_69fd5e8e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 53, 37}; t11 = hero_str_lend_at(t10, &hero_here); } t12 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 53, 12}; t13 = hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_listen(hero_cstr_nonnull_at(t11, &hero_here), t12); hero_handle_acquired_at(t13, "hero_net_close", &hero_here); } h0_kept = t13;
+    t14 = h0_kept; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 54, 68}; hero_handle_alive_at(t14, "the argument `s` of `hero_net_port`", &hero_here); t15 = hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_net_port(t14); } t16 = ((__INT64_TYPE__)0); t17 = t15 > t16; t18 = HERO_STR_LIT(hero_str_6cd66b3); t19 = hero_bool_to_str(t17); t43 = h7_own7; h7_own7 = t19; hero_str_decref(t43); t20 = hero_str_concat(t18, t19); t44 = h8_own8; h8_own8 = t20; hero_str_decref(t44); hero_print_str(t20); hero_print_end();
+    t21 = h_theplatformlayerrunstheleakcheckafterastop_serve; t22 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 55, 14}; t23 = hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_spawn((h_0fn_65e16c85)hero_callback_of((void (*)(void))t21), t22); } h1_worker = t23;
+    t24 = h_theplatformlayerrunstheleakcheckafterastop_STOP_REQUEST(); t25 = ((__INT64_TYPE__)300); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 56, 60}; t26 = hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_stop_send_after(t24, t25); } t27 = HERO_STR_LIT(hero_str_32909e0a); t28 = hero_int_to_str(t26); t45 = h9_own9; h9_own9 = t28; hero_str_decref(t45); t29 = hero_str_concat(t27, t28); t46 = h10_own10; h10_own10 = t29; hero_str_decref(t46); hero_print_str(t29); hero_print_end();
+    t30 = h1_worker; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 57, 12}; t31 = hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_join(t30); } h2_kind = t31;
     t32 = h2_kind; t33 = h_theplatformlayerrunstheleakcheckafterastop_HERO_NET_STOPPED(); t34 = t32 == t33; t35 = HERO_STR_LIT(hero_str_37366225); t36 = hero_bool_to_str(t34); t47 = h11_own11; h11_own11 = t36; hero_str_decref(t47); t37 = hero_str_concat(t35, t36); t48 = h12_own12; h12_own12 = t37; hero_str_decref(t48); hero_print_str(t37); hero_print_end();
     t38 = HERO_STR_LIT(hero_str_2af20233); hero_print_str(t38); hero_print_end();
-#line 379 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 605 "theplatformlayerrunstheleakcheckafterastop.c"
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
     hero_str_release_at(&h5_own5);
@@ -388,19 +614,19 @@ void h_theplatformlayerrunstheleakcheckafterastop_main(void) { hero_net_socket *
     hero_str_release_at(&h12_own12);
     return;
 }
-HERO_TU_LOCAL bool h_theplatformlayerrunstheleakcheckafterastop_0Socket_eq(hero_net_socket * const *hero_a, hero_net_socket * const *hero_b) {
+HERO_TU_LOCAL _Bool h_theplatformlayerrunstheleakcheckafterastop_0Socket_eq(hero_net_socket * const *hero_a, hero_net_socket * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
 }
 
 HERO_TU_LOCAL uint64_t h_theplatformlayerrunstheleakcheckafterastop_0Socket_hash(const void *hero_elem) {
     hero_net_socket * const *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -408,31 +634,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -440,31 +666,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -472,31 +698,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("353fbb6c4294daaf", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("733e19083626f4bf", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayerrunstheleakcheckafterastop\tthe-platform-layer-runs-the-leak-check-after-a-stop\n");

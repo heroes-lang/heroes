@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -109,13 +110,55 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("SDL_CommonEvent")
+#undef SDL_CommonEvent
+#pragma push_macro("SDL_Event")
+#undef SDL_Event
+#pragma push_macro("SDL_Init")
+#undef SDL_Init
+#pragma push_macro("SDL_PollEvent")
+#undef SDL_PollEvent
+#pragma push_macro("SDL_PushEvent")
+#undef SDL_PushEvent
+#pragma push_macro("SDL_Quit")
+#undef SDL_Quit
+#pragma push_macro("SDL_UserEvent")
+#undef SDL_UserEvent
 #pragma push_macro("code")
 #undef code
+#pragma push_macro("common")
+#undef common
+#pragma push_macro("data1")
+#undef data1
+#pragma push_macro("data2")
+#undef data2
+#pragma push_macro("reserved")
+#undef reserved
+#pragma push_macro("timestamp")
+#undef timestamp
 #pragma push_macro("type")
 #undef type
+#pragma push_macro("user")
+#undef user
+#pragma push_macro("windowID")
+#undef windowID
 #include "heroes_standard.h"
+#pragma pop_macro("SDL_CommonEvent")
+#pragma pop_macro("SDL_Event")
+#pragma pop_macro("SDL_Init")
+#pragma pop_macro("SDL_PollEvent")
+#pragma pop_macro("SDL_PushEvent")
+#pragma pop_macro("SDL_Quit")
+#pragma pop_macro("SDL_UserEvent")
 #pragma pop_macro("code")
+#pragma pop_macro("common")
+#pragma pop_macro("data1")
+#pragma pop_macro("data2")
+#pragma pop_macro("reserved")
+#pragma pop_macro("timestamp")
 #pragma pop_macro("type")
+#pragma pop_macro("user")
+#pragma pop_macro("windowID")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -143,11 +186,11 @@ _Static_assert(__builtin_classify_type(((SDL_UserEvent *)0)->data2) == 5 && _Gen
 _Static_assert(__builtin_classify_type(((SDL_Event *)0)->type) == 1 && sizeof(((SDL_Event *)0)->type) == sizeof(uint32_t) && (_Generic(((SDL_Event *)0)->type, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field SDL_Event type");
 _Static_assert(_Generic(&((SDL_Event *)0)->common, SDL_CommonEvent *: 1, default: 0) && sizeof(((SDL_Event *)0)->common) == sizeof(SDL_CommonEvent), "heroes-ffi-field SDL_Event common");
 _Static_assert(_Generic(&((SDL_Event *)0)->user, SDL_UserEvent *: 1, default: 0) && sizeof(((SDL_Event *)0)->user) == sizeof(SDL_UserEvent), "heroes-ffi-field SDL_Event user");
-#line 147 "ffiaconstructionpollsansdl3event.c"
+#line 190 "ffiaconstructionpollsansdl3event.c"
 
 #line 29 "tests/golden/run/ffi-a-construction-polls-an-sdl3-event.hero"
 _Static_assert(__builtin_classify_type(*(SDL_UserEvent *)0) != 13, "heroes-ffi-union SDL_UserEvent type reserved timestamp windowID code data1 data2");
-#line 151 "ffiaconstructionpollsansdl3event.c"
+#line 194 "ffiaconstructionpollsansdl3event.c"
 _Static_assert(__builtin_classify_type(*(union { int hero_a; float hero_b; } *)0) == 13, "a union must classify as 13, or every heroes-ffi-union assertion above is vacuous");
 _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)0) == 12, "a struct must classify as 12, or every heroes-ffi-union assertion above refuses every record");
 
@@ -243,26 +286,26 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 247 "ffiaconstructionpollsansdl3event.c"
+#line 290 "ffiaconstructionpollsansdl3event.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_ffiaconstructionpollsansdl3event_0SDL_CommonEvent_eq(const SDL_CommonEvent *hero_a, const SDL_CommonEvent *hero_b);
+HERO_TU_LOCAL _Bool h_ffiaconstructionpollsansdl3event_0SDL_CommonEvent_eq(const SDL_CommonEvent *hero_a, const SDL_CommonEvent *hero_b);
 HERO_TU_LOCAL uint64_t h_ffiaconstructionpollsansdl3event_0SDL_CommonEvent_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_ffiaconstructionpollsansdl3event_0SDL_UserEvent_eq(const SDL_UserEvent *hero_a, const SDL_UserEvent *hero_b);
+HERO_TU_LOCAL _Bool h_ffiaconstructionpollsansdl3event_0SDL_UserEvent_eq(const SDL_UserEvent *hero_a, const SDL_UserEvent *hero_b);
 HERO_TU_LOCAL uint64_t h_ffiaconstructionpollsansdl3event_0SDL_UserEvent_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_ffiaconstructionpollsansdl3event_0SDL_Event_eq(const SDL_Event *hero_a, const SDL_Event *hero_b);
+HERO_TU_LOCAL _Bool h_ffiaconstructionpollsansdl3event_0SDL_Event_eq(const SDL_Event *hero_a, const SDL_Event *hero_b);
 HERO_TU_LOCAL uint64_t h_ffiaconstructionpollsansdl3event_0SDL_Event_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_ffiaconstructionpollsansdl3event_main(void);
@@ -573,42 +616,42 @@ void h_ffiaconstructionpollsansdl3event_main(void) {
 #line 46
 #define h6_got (*hero_lend_h6_got)
 #line 46
-    SDL_Event *const hero_lend_h0_sent = (SDL_Event *)hero_lend_local(sizeof(SDL_Event), "ffiaconstructionpollsansdl3event.main", "sent"); bool h1_found; int32_t h2_code; uint32_t h3_keyed; int64_t h4_tries; HERO_NODEBUG bool h5_b0, h7_b1, t2, t12, t13, t17, t18, t21, t22, t25, t28, t29, t30, t36, t40; SDL_Event *const hero_lend_h6_got = (SDL_Event *)hero_lend_local(sizeof(SDL_Event), "ffiaconstructionpollsansdl3event.main", "got"); HERO_NODEBUG uint32_t t1, t3, t4, t6, t15, t23, t26, t27, t32, t38, t39; HERO_NODEBUG uint64_t t5; HERO_NODEBUG int32_t t7, t14, t31, t37; HERO_NODEBUG void *t8, *t9; HERO_NODEBUG SDL_UserEvent t10; HERO_NODEBUG SDL_Event t11, t24; HERO_NODEBUG int64_t t16, t19, t20, t33, t34, t35; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = UINT64_C(16384); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-polls-an-sdl3-event.hero", "ffi-a-construction-polls-an-sdl3-event.main", 47, 11}; t2 = SDL_Init(t1); } hero_print_bool(t2); hero_print_end();
+    SDL_Event *const hero_lend_h0_sent = (SDL_Event *)hero_lend_local(sizeof(SDL_Event), "ffiaconstructionpollsansdl3event.main", "sent"); _Bool h1_found; int32_t h2_code; uint32_t h3_keyed; int64_t h4_tries; HERO_NODEBUG _Bool h5_b0, h7_b1, t2, t12, t13, t17, t18, t21, t22, t25, t28, t29, t30, t36, t40; SDL_Event *const hero_lend_h6_got = (SDL_Event *)hero_lend_local(sizeof(SDL_Event), "ffiaconstructionpollsansdl3event.main", "got"); HERO_NODEBUG uint32_t t1, t3, t4, t6, t15, t23, t26, t27, t32, t38, t39; HERO_NODEBUG uint64_t t5; HERO_NODEBUG int32_t t7, t14, t31, t37; HERO_NODEBUG void *t8, *t9; HERO_NODEBUG SDL_UserEvent t10; HERO_NODEBUG SDL_Event t11, t24; HERO_NODEBUG int64_t t16, t19, t20, t33, t34, t35; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = ((__UINT64_TYPE__)16384); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-polls-an-sdl3-event.hero", "ffi-a-construction-polls-an-sdl3-event.main", 47, 11}; t2 = SDL_Init(t1); } hero_print_bool(t2); hero_print_end();
 #line 49
-    t3 = UINT64_C(32768); t4 = UINT64_C(0); t5 = UINT64_C(0); t6 = UINT64_C(0); t7 = INT64_C(42); t8 = ((void *)0); t9 = ((void *)0); t10 = (SDL_UserEvent){.type = t3, .reserved = t4, .timestamp = t5, .windowID = t6, .code = t7, .data1 = t8, .data2 = t9};
+    t3 = ((__UINT64_TYPE__)32768); t4 = ((__UINT64_TYPE__)0); t5 = ((__UINT64_TYPE__)0); t6 = ((__UINT64_TYPE__)0); t7 = ((__INT64_TYPE__)42); t8 = ((void *)0); t9 = ((void *)0); t10 = (SDL_UserEvent){.type = t3, .reserved = t4, .timestamp = t5, .windowID = t6, .code = t7, .data1 = t8, .data2 = t9};
 #line 48
     t11 = (SDL_Event){.user = t10}; h0_sent = t11; hero_pad_fill(&h0_sent, sizeof(SDL_Event), 1, hero_pad_g_2, hero_pad_n_2);
 #line 51
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-polls-an-sdl3-event.hero", "ffi-a-construction-polls-an-sdl3-event.main", 51, 11}; hero_lend_local_name(hero_lend_h0_sent, "SDL_PushEvent", "event"); hero_pad_fill(&h0_sent, sizeof(SDL_Event), 1, hero_pad_g_2, hero_pad_n_2); t12 = SDL_PushEvent(&h0_sent); } hero_print_bool(t12); hero_print_end();
     t13 = false; h1_found = t13;
-    t14 = INT64_C(0); h2_code = t14;
-    t15 = UINT64_C(0); h3_keyed = t15;
-    t16 = INT64_C(0); h4_tries = t16; goto hero_bb1; hero_bb1:
+    t14 = ((__INT64_TYPE__)0); h2_code = t14;
+    t15 = ((__UINT64_TYPE__)0); h3_keyed = t15;
+    t16 = ((__INT64_TYPE__)0); h4_tries = t16; goto hero_bb1; hero_bb1:
 #line 57
     t17 = h1_found; t18 = !t17; h5_b0 = t18; if (t18) goto hero_bb4; else goto hero_bb5; hero_bb2:
-    t23 = UINT64_C(0); t24 = (SDL_Event){.type = t23}; h6_got = t24; hero_pad_fill(&h6_got, sizeof(SDL_Event), 1, hero_pad_g_2, hero_pad_n_2);
+    t23 = ((__UINT64_TYPE__)0); t24 = (SDL_Event){.type = t23}; h6_got = t24; hero_pad_fill(&h6_got, sizeof(SDL_Event), 1, hero_pad_g_2, hero_pad_n_2);
 #line 60
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-polls-an-sdl3-event.hero", "ffi-a-construction-polls-an-sdl3-event.main", 60, 12}; hero_lend_local_name(hero_lend_h6_got, "SDL_PollEvent", "event"); hero_pad_fill(&h6_got, sizeof(SDL_Event), 1, hero_pad_g_2, hero_pad_n_2); t25 = SDL_PollEvent(&h6_got); } h7_b1 = t25; if (t25) goto hero_bb7; else goto hero_bb8; hero_bb3:
 #line 66
     t36 = h1_found; hero_print_bool(t36); hero_print_end();
     t37 = h2_code; hero_print_int(t37); hero_print_end();
-    t38 = h3_keyed; t39 = UINT64_C(32768); t40 = t38 == t39; hero_print_bool(t40); hero_print_end();
+    t38 = h3_keyed; t39 = ((__UINT64_TYPE__)32768); t40 = t38 == t39; hero_print_bool(t40); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-polls-an-sdl3-event.hero", "ffi-a-construction-polls-an-sdl3-event.main", 69, 5}; (void)SDL_Quit(); } hero_lend_local_give(hero_lend_h6_got); hero_lend_local_give(hero_lend_h0_sent); return; hero_bb4:
 #line 57
-    t19 = h4_tries; t20 = INT64_C(64); t21 = t19 < t20; h5_b0 = t21; goto hero_bb5; hero_bb5: t22 = h5_b0; if (t22) goto hero_bb2; else goto hero_bb3; hero_bb6:
+    t19 = h4_tries; t20 = ((__INT64_TYPE__)64); t21 = t19 < t20; h5_b0 = t21; goto hero_bb5; hero_bb5: t22 = h5_b0; if (t22) goto hero_bb2; else goto hero_bb3; hero_bb6:
 #line 64
-    t33 = h4_tries; t34 = INT64_C(1); if (__builtin_add_overflow(t33, t34, &t35)) hero_panic_overflow_at("ffi-a-construction-polls-an-sdl3-event.hero", "ffi-a-construction-polls-an-sdl3-event.main", 64, 17); h4_tries = t35; goto hero_bb1; hero_bb7:
+    t33 = h4_tries; t34 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t33, t34, &t35)) hero_panic_overflow_at("ffi-a-construction-polls-an-sdl3-event.hero", "ffi-a-construction-polls-an-sdl3-event.main", 64, 17); h4_tries = t35; goto hero_bb1; hero_bb7:
 #line 60
-    t26 = h6_got.type; t27 = UINT64_C(32768); t28 = t26 == t27; h7_b1 = t28; goto hero_bb8; hero_bb8: t29 = h7_b1; if (t29) goto hero_bb9; else goto hero_bb10; hero_bb9:
+    t26 = h6_got.type; t27 = ((__UINT64_TYPE__)32768); t28 = t26 == t27; h7_b1 = t28; goto hero_bb8; hero_bb8: t29 = h7_b1; if (t29) goto hero_bb9; else goto hero_bb10; hero_bb9:
     t30 = true; h1_found = t30;
     t31 = h6_got.user.code; h2_code = t31;
     t32 = h6_got.common.type; h3_keyed = t32; goto hero_bb6; hero_bb10: goto hero_bb6;
-#line 608 "ffiaconstructionpollsansdl3event.c"
+#line 651 "ffiaconstructionpollsansdl3event.c"
 }
 #undef h0_sent
 #undef h6_got
-HERO_TU_LOCAL bool h_ffiaconstructionpollsansdl3event_0SDL_CommonEvent_eq(const SDL_CommonEvent *hero_a, const SDL_CommonEvent *hero_b) {
+HERO_TU_LOCAL _Bool h_ffiaconstructionpollsansdl3event_0SDL_CommonEvent_eq(const SDL_CommonEvent *hero_a, const SDL_CommonEvent *hero_b) {
     if (!(hero_a->type == hero_b->type)) return false;
     if (!(hero_a->reserved == hero_b->reserved)) return false;
     if (!(hero_a->timestamp == hero_b->timestamp)) return false;
@@ -617,14 +660,14 @@ HERO_TU_LOCAL bool h_ffiaconstructionpollsansdl3event_0SDL_CommonEvent_eq(const 
 
 HERO_TU_LOCAL uint64_t h_ffiaconstructionpollsansdl3event_0SDL_CommonEvent_hash(const void *hero_elem) {
     const SDL_CommonEvent *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_u32)->hash(&hero_v->type)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u32)->hash(&hero_v->reserved)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u64)->hash(&hero_v->timestamp)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u32)(&hero_v->type)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u32)(&hero_v->reserved)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u64)(&hero_v->timestamp)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_ffiaconstructionpollsansdl3event_0SDL_UserEvent_eq(const SDL_UserEvent *hero_a, const SDL_UserEvent *hero_b) {
+HERO_TU_LOCAL _Bool h_ffiaconstructionpollsansdl3event_0SDL_UserEvent_eq(const SDL_UserEvent *hero_a, const SDL_UserEvent *hero_b) {
     if (!(hero_a->type == hero_b->type)) return false;
     if (!(hero_a->reserved == hero_b->reserved)) return false;
     if (!(hero_a->timestamp == hero_b->timestamp)) return false;
@@ -637,18 +680,18 @@ HERO_TU_LOCAL bool h_ffiaconstructionpollsansdl3event_0SDL_UserEvent_eq(const SD
 
 HERO_TU_LOCAL uint64_t h_ffiaconstructionpollsansdl3event_0SDL_UserEvent_hash(const void *hero_elem) {
     const SDL_UserEvent *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_u32)->hash(&hero_v->type)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u32)->hash(&hero_v->reserved)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u64)->hash(&hero_v->timestamp)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u32)->hash(&hero_v->windowID)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->code)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (hero_unreachable(), UINT64_C(0))) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (hero_unreachable(), UINT64_C(0))) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u32)(&hero_v->type)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u32)(&hero_v->reserved)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u64)(&hero_v->timestamp)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u32)(&hero_v->windowID)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->code)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ (hero_unreachable(), ((__UINT64_TYPE__)0))) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ (hero_unreachable(), ((__UINT64_TYPE__)0))) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_ffiaconstructionpollsansdl3event_0SDL_Event_eq(const SDL_Event *hero_a, const SDL_Event *hero_b) {
+HERO_TU_LOCAL _Bool h_ffiaconstructionpollsansdl3event_0SDL_Event_eq(const SDL_Event *hero_a, const SDL_Event *hero_b) {
     if (!(hero_a->type == hero_b->type)) return false;
     if (!(h_ffiaconstructionpollsansdl3event_0SDL_CommonEvent_eq(&hero_a->common, &hero_b->common))) return false;
     if (!(h_ffiaconstructionpollsansdl3event_0SDL_UserEvent_eq(&hero_a->user, &hero_b->user))) return false;
@@ -657,15 +700,15 @@ HERO_TU_LOCAL bool h_ffiaconstructionpollsansdl3event_0SDL_Event_eq(const SDL_Ev
 
 HERO_TU_LOCAL uint64_t h_ffiaconstructionpollsansdl3event_0SDL_Event_hash(const void *hero_elem) {
     const SDL_Event *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_u32)->hash(&hero_v->type)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_ffiaconstructionpollsansdl3event_0SDL_CommonEvent_hash(&hero_v->common)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_ffiaconstructionpollsansdl3event_0SDL_UserEvent_hash(&hero_v->user)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u32)(&hero_v->type)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_ffiaconstructionpollsansdl3event_0SDL_CommonEvent_hash(&hero_v->common)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_ffiaconstructionpollsansdl3event_0SDL_UserEvent_hash(&hero_v->user)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -673,31 +716,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -705,31 +748,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -737,31 +780,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6730519013e4a545", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1ac1ac2b09c2c1c5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiaconstructionpollsansdl3event\tffi-a-construction-polls-an-sdl3-event\n");

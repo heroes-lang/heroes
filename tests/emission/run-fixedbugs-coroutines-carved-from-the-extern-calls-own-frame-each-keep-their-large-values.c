@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -165,7 +166,8 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return he
 HERO_STR_STATIC(hero_str_5e5cd0de, "below: ");
 HERO_STR_STATIC(hero_str_1f930663, " (3032 is right)");
 
-#line 169 "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.c"
+#line 170 "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.c"
+/* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef struct h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E0 {
     int64_t f_x;
 } h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E0;
@@ -277,7 +279,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 281 "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.c"
+#line 283 "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_0E0_eq(const h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E0 *hero_a, const h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E0 *hero_b);
@@ -294,14 +296,20 @@ HERO_TU_LOCAL _Bool h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkee
 HERO_TU_LOCAL uint64_t h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_0E5_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
@@ -314,7 +322,37 @@ int64_t h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirla
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
     if (hero_f == (void (*)(void))h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run) return (void (*)(void))h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run;
-    return hero_f;
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_yield { void *hero_b; };
+static void hero_ccr_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_yield(void *hero_p) {
+    struct hero_ccx_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_yield *hero_v = (struct hero_ccx_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_yield *)hero_p;
+    (void)hero_v;
+    (void)ow_yield();
+}
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_yield(void) {
+    if (hero_cb_current == 0) { (void)ow_yield(); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_yield hero_v = {0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_yield, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_below { void *hero_b; h_0fn_48ac9712 hero_a0; };
+static int64_t hero_ccr_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_below(void *hero_p) {
+    struct hero_ccx_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_below *hero_v = (struct hero_ccx_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_below *)hero_p;
+    (void)hero_v;
+    return ow_below(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_below(h_0fn_48ac9712 hero_a0) {
+    if (hero_cb_current == 0) return ow_below(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_below hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_below, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
@@ -329,7 +367,7 @@ __attribute__((__noinline__)) void h_fixedbugscoroutinescarvedfromtheexterncalls
     t12 = h2_v1; t13 = h2_v1; t14 = h2_v1; t15 = h2_v1; t16 = h2_v1; t17 = h2_v1; t18 = h2_v1; t19 = h2_v1; t20 = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E2){.f_a = t12, .f_b = t13, .f_c = t14, .f_d = t15, .f_e = t16, .f_f = t17, .f_g = t18, .f_h = t19}; h3_v2 = t20;
     t21 = h3_v2; t22 = h3_v2; t23 = h3_v2; t24 = h3_v2; t25 = h3_v2; t26 = h3_v2; t27 = h3_v2; t28 = h3_v2; t29 = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E3){.f_a = t21, .f_b = t22, .f_c = t23, .f_d = t24, .f_e = t25, .f_f = t26, .f_g = t27, .f_h = t28}; h4_v3 = t29;
     t30 = h4_v3; t31 = h4_v3; t32 = h4_v3; t33 = h4_v3; t34 = h4_v3; t35 = h4_v3; t36 = h4_v3; t37 = h4_v3; t38 = *(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *)__builtin_memset(&t38, 0, sizeof t38); t38.f_a = t30; t38.f_b = t31; t38.f_c = t32; t38.f_d = t33; t38.f_e = t34; t38.f_f = t35; t38.f_g = t36; t38.f_h = t37; if (hero_out != ((void *)0)) *hero_out = t38; hero_frame_give(hero_big_t38); return;
-#line 333 "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.c"
+#line 371 "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.c"
 }
 #undef t38
 
@@ -361,7 +399,7 @@ __attribute__((__noinline__)) void h_fixedbugscoroutinescarvedfromtheexterncalls
     h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *const hero_big_h1_v4 = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4)); HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *const hero_big_t2 = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4)); HERO_NODEBUG h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *const hero_big_t3 = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4)); HERO_NODEBUG h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *const hero_big_t4 = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4)); HERO_NODEBUG h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *const hero_big_t5 = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4)); HERO_NODEBUG h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *const hero_big_t6 = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4)); HERO_NODEBUG h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *const hero_big_t7 = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4)); HERO_NODEBUG h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *const hero_big_t8 = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4)); HERO_NODEBUG h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *const hero_big_t9 = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4)); HERO_NODEBUG h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *const hero_big_t10 = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E4)); HERO_NODEBUG h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5 *const hero_big_t11 = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5 *)hero_frame_take(sizeof(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_e4(&t2, t1); h1_v4 = t2;
     t3 = h1_v4; t4 = h1_v4; t5 = h1_v4; t6 = h1_v4; t7 = h1_v4; t8 = h1_v4; t9 = h1_v4; t10 = h1_v4; t11 = *(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5 *)__builtin_memset(&t11, 0, sizeof t11); t11.f_a = t3; t11.f_b = t4; t11.f_c = t5; t11.f_d = t6; t11.f_e = t7; t11.f_f = t8; t11.f_g = t9; t11.f_h = t10; if (hero_out != ((void *)0)) *hero_out = t11; hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t9); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v4); return;
-#line 365 "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.c"
+#line 403 "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.c"
 }
 #undef h1_v4
 #undef t2
@@ -388,27 +426,31 @@ __attribute__((__noinline__)) int64_t h_fixedbugscoroutinescarvedfromtheexternca
 #line 83
     hero_thread_guard("fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.run"); h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5 *const hero_big_h1_v = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5 *)hero_frame_take(sizeof(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5)); h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5 *const hero_big_h2_w = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5 *)hero_frame_take(sizeof(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5)); HERO_NODEBUG int64_t t1, t2, t3, t5, t6, t7, t9, t10, t11; HERO_NODEBUG h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5 *const hero_big_t4 = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5 *)hero_frame_take(sizeof(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5)); HERO_NODEBUG h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5 *const hero_big_t8 = (h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5 *)hero_frame_take(sizeof(h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_k; t2 = ((__INT64_TYPE__)10); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.hero", "fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.run", 84, 12); h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_e5(&t4, t3); h1_v = t4;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.hero", "fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.run", 85, 5}; (void)ow_yield(); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.hero", "fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.run", 85, 5}; (void)hero_ccd_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_yield(); hero_unwind_returned(__builtin_frame_address(0)); }
     t5 = h0_k; t6 = ((__INT64_TYPE__)20); if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.hero", "fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.run", 86, 12); h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_e5(&t8, t7); h2_w = t8;
     t9 = h1_v.f_a.f_a.f_a.f_a.f_a.f_x; t10 = h2_w.f_b.f_b.f_b.f_b.f_b.f_x; if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.hero", "fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.run", 87, 12); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_h2_w); hero_frame_give(hero_big_h1_v); return t11;
-#line 395 "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.c"
+#line 433 "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.c"
 }
 #undef h1_v
 #undef h2_w
 #undef t4
 #undef t8
 
-__attribute__((__noinline__)) int64_t h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run(int64_t h0_k) {
-    hero_callback_entered("fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.run", __builtin_return_address(0), __builtin_frame_address(0));
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run(int64_t h0_k) {
+    hero_callback_entered("fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.run", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run);
     int64_t hero_result = h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run(h0_k);
     hero_callback_left();
     return hero_result;
 }
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run, hero_cbd_h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run, h_0rcb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run, "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.run", 1);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run(int64_t h0_k) {
+    return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run, h_0rcb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run))(h0_k);
+}
 
 #line 89 "tests/golden/run/fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.hero"
 void h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_main(void) { HERO_NODEBUG HeroStr t1, t4; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_5e5cd0de); t2 = h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.hero", "fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.main", 90, 22}; t3 = ow_below((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); } t4 = HERO_STR_LIT(hero_str_1f930663); hero_print_str(t1); hero_print_int(t3); hero_print_str(t4); hero_print_end(); return;
-#line 412 "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.c"
+    t1 = HERO_STR_LIT(hero_str_5e5cd0de); t2 = h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.hero", "fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.main", 90, 22}; t3 = hero_ccd_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_below((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); hero_unwind_returned(__builtin_frame_address(0)); } t4 = HERO_STR_LIT(hero_str_1f930663); hero_print_str(t1); hero_print_int(t3); hero_print_str(t4); hero_print_end(); return;
+#line 454 "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_0E0_eq(const h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E0 *hero_a, const h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;
@@ -648,8 +690,26 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v) {
+    h_0opt_f87774a_release((h_0opt_f87774a *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_f87774a), h_0opt_f87774a_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v) {
+    h_0opt_a8ea2_release((h_0opt_a8ea2 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v) {
+    h_0opt_e201354_release((h_0opt_e201354 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
+}
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4b027a123e28342a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("532651c96e188401", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues\tfixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values\n");

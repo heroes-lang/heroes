@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,25 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("Held")
+#undef Held
+#pragma push_macro("first")
+#undef first
+#pragma push_macro("fixedbugs_2286_call_param")
+#undef fixedbugs_2286_call_param
+#pragma push_macro("fixedbugs_2286_call_ret")
+#undef fixedbugs_2286_call_ret
+#pragma push_macro("fixedbugs_2286_held")
+#undef fixedbugs_2286_held
+#pragma push_macro("fixedbugs_2286_held_make")
+#undef fixedbugs_2286_held_make
 #include "heroes_standard.h"
+#pragma pop_macro("Held")
+#pragma pop_macro("first")
+#pragma pop_macro("fixedbugs_2286_call_param")
+#pragma pop_macro("fixedbugs_2286_call_ret")
+#pragma pop_macro("fixedbugs_2286_held")
+#pragma pop_macro("fixedbugs_2286_held_make")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -121,7 +140,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 
 #line 11 "tests/golden/run/fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero"
 _Static_assert(__builtin_classify_type(((struct fixedbugs_2286_held *)0)->first) == 1 && sizeof(((struct fixedbugs_2286_held *)0)->first) == sizeof(int64_t) && (_Generic(((struct fixedbugs_2286_held *)0)->first, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Held first");
-#line 125 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
+#line 144 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
 
 #define HERO_RET_INT(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 8 : sizeof(c) <= 8))
 #define HERO_C_INTEGER(c) _Generic((c), _Bool:1, char:1, signed char:1, short:1, int:1, long:1, long long:1, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, default:0)
@@ -162,6 +181,7 @@ _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
 _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
 
+/* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_3223de4d)(struct fixedbugs_2286_held);
 typedef struct fixedbugs_2286_held (*h_0fn_a161227)(int64_t);
 typedef struct h_0opt_f87774a {
@@ -217,24 +237,38 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 221 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
+#line 241 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
 #pragma clang diagnostic pop
 
-__attribute__((__unused__)) static struct fixedbugs_2286_held hero_value_fixedbugs_2286_held_make(int64_t hero_a0) { return (fixedbugs_2286_held_make)(hero_a0); }
+__attribute__((__unused__)) static struct fixedbugs_2286_held hero_ccd_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_held_make(int64_t hero_a0);
+__attribute__((__unused__)) static struct fixedbugs_2286_held hero_value_fixedbugs_2286_held_make(int64_t hero_a0) { return (hero_ccd_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_held_make)(hero_a0); }
+static void (*hero_cbv_pairs[2])(void);
+static HeroCbValues hero_cbv_list;
+__attribute__((__constructor__)) static void hero_cbv_add(void) {
+    hero_cbv_pairs[0] = (void (*)(void))hero_value_fixedbugs_2286_held_make;
+    hero_cbv_pairs[1] = (void (*)(void))__builtin_choose_expr(__builtin_types_compatible_p(__typeof__(&hero_value_fixedbugs_2286_held_make), __typeof__(&fixedbugs_2286_held_make)), fixedbugs_2286_held_make, hero_value_fixedbugs_2286_held_make);
+    hero_cb_values_add(&hero_cbv_list, hero_cbv_pairs, 1);
+}
 
-HERO_TU_LOCAL bool h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_0Held_eq(const struct fixedbugs_2286_held *hero_a, const struct fixedbugs_2286_held *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_0Held_eq(const struct fixedbugs_2286_held *hero_a, const struct fixedbugs_2286_held *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_0Held_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int64_t h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first(const struct fixedbugs_2286_held *hero_in_h0_h);
@@ -253,7 +287,53 @@ __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void))
     hero_signal_learn();
     if (hero_f == (void (*)(void))hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first) return (void (*)(void))h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first;
     if (hero_f == (void (*)(void))hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make) return (void (*)(void))h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make;
-    return hero_f;
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_held_make { void *hero_b; int64_t hero_a0; };
+static struct fixedbugs_2286_held hero_ccr_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_held_make(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_held_make *hero_v = (struct hero_ccx_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_held_make *)hero_p;
+    (void)hero_v;
+    return fixedbugs_2286_held_make(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static struct fixedbugs_2286_held hero_ccd_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_held_make(int64_t hero_a0) {
+    if (hero_cb_current == 0) return fixedbugs_2286_held_make(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_held_make hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    struct fixedbugs_2286_held hero_r = ((struct fixedbugs_2286_held (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_held_make, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_param { void *hero_b; h_0fn_3223de4d hero_a0; int64_t hero_a1; };
+static int64_t hero_ccr_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_param(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_param *hero_v = (struct hero_ccx_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_param *)hero_p;
+    (void)hero_v;
+    return fixedbugs_2286_call_param(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_param(h_0fn_3223de4d hero_a0, int64_t hero_a1) {
+    if (hero_cb_current == 0) return fixedbugs_2286_call_param(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_param hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_param, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_ret { void *hero_b; h_0fn_a161227 hero_a0; int64_t hero_a1; };
+static int64_t hero_ccr_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_ret(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_ret *hero_v = (struct hero_ccx_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_ret *)hero_p;
+    (void)hero_v;
+    return fixedbugs_2286_call_ret(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_ret(h_0fn_a161227 hero_a0, int64_t hero_a1) {
+    if (hero_cb_current == 0) return fixedbugs_2286_call_ret(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_ret hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_ret, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
@@ -263,16 +343,20 @@ int64_t h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fi
 #define h0_h (*hero_in_h0_h)
 #line 16
     hero_thread_guard("fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.first"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_h.first; t2 = INT64_C(100); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero", "fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.first", 17, 12); return t3;
-#line 268 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
+    t1 = h0_h.first; t2 = ((__INT64_TYPE__)100); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero", "fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.first", 17, 12); return t3;
+#line 348 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
 }
 #undef h0_h
 
-__attribute__((__noinline__)) int64_t h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first(struct fixedbugs_2286_held h0_h) {
-    hero_callback_entered("fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.first", __builtin_return_address(0), __builtin_frame_address(0));
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first(struct fixedbugs_2286_held h0_h) {
+    hero_callback_entered("fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.first", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first);
     int64_t hero_result = hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first(h0_h);
     hero_callback_left();
     return hero_result;
+}
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first, hero_cbd_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first, h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first, "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.first", 1);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first(struct fixedbugs_2286_held h0_h) {
+    return ((int64_t (*)(struct fixedbugs_2286_held h0_h))HERO_CB_IN(hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first, h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first))(h0_h);
 }
 _Static_assert(__builtin_types_compatible_p(__typeof__(&h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first), __typeof__(&hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first)), "heroes-callback fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.first: the thunk C is handed has its value's type");
 __attribute__((__unused__)) int64_t hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first(struct fixedbugs_2286_held h0_h) {
@@ -285,16 +369,20 @@ __attribute__((__noinline__)) void h_fixedbugs2286ccallsbackafunctiontakingandre
 #define t4 (*hero_big_t4)
 #line 19
     hero_thread_guard("fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.make"); HERO_NODEBUG int64_t t1, t2, t3; HERO_NODEBUG struct fixedbugs_2286_held *const hero_big_t4 = (struct fixedbugs_2286_held *)hero_frame_take(sizeof(struct fixedbugs_2286_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; t2 = INT64_C(1000); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero", "fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.make", 20, 24); t4 = *(struct fixedbugs_2286_held *)__builtin_memset(&t4, 0, sizeof t4); __builtin_memset(&t4, 0, sizeof t4); t4.first = t3; if (hero_out != NULL) *hero_out = t4; hero_frame_give(hero_big_t4); return;
-#line 290 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
+    t1 = h0_n; t2 = ((__INT64_TYPE__)1000); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero", "fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.make", 20, 24); t4 = *(struct fixedbugs_2286_held *)__builtin_memset(&t4, 0, sizeof t4); __builtin_memset(&t4, 0, sizeof t4); t4.first = t3; if (hero_out != ((void *)0)) *hero_out = t4; hero_frame_give(hero_big_t4); return;
+#line 374 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
 }
 #undef t4
 
-__attribute__((__noinline__)) struct fixedbugs_2286_held h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.make", __builtin_return_address(0), __builtin_frame_address(0));
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static struct fixedbugs_2286_held h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make(int64_t h0_n) {
+    hero_callback_entered("fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.make", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make);
     struct fixedbugs_2286_held hero_result = hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make(h0_n);
     hero_callback_left();
     return hero_result;
+}
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make, hero_cbd_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make, h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make, "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.make", 1);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) struct fixedbugs_2286_held h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make(int64_t h0_n) {
+    return ((struct fixedbugs_2286_held (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make, h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make))(h0_n);
 }
 _Static_assert(__builtin_types_compatible_p(__typeof__(&h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make), __typeof__(&hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make)), "heroes-callback fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.make: the thunk C is handed has its value's type");
 __attribute__((__unused__)) struct fixedbugs_2286_held hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make(int64_t h0_n) {
@@ -304,13 +392,13 @@ __attribute__((__unused__)) struct fixedbugs_2286_held hero_value_h_fixedbugs228
 }
 
 #line 22 "tests/golden/run/fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero"
-h_0fn_a161227 h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_pick(int64_t h0_n) { HERO_NODEBUG h_0fn_a161227 h1_ret0, t4, t5, t6; HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; t2 = INT64_C(0); t3 = t1 > t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
+h_0fn_a161227 h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_pick(int64_t h0_n) { HERO_NODEBUG h_0fn_a161227 h1_ret0, t4, t5, t6; HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_n; t2 = ((__INT64_TYPE__)0); t3 = t1 > t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 25
     t5 = hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make; h1_ret0 = t5; goto hero_bb4; hero_bb2:
 #line 24
-    t4 = __builtin_choose_expr(__builtin_types_compatible_p(__typeof__(t4), __typeof__(&fixedbugs_2286_held_make)), fixedbugs_2286_held_make, hero_value_fixedbugs_2286_held_make); h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 314 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
+    t4 = hero_value_fixedbugs_2286_held_make; h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
+#line 402 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
     t6 = h1_ret0;
     return t6;
 }
@@ -325,21 +413,21 @@ __attribute__((__noinline__)) void h_fixedbugs2286ccallsbackafunctiontakingandre
 #define t27 (*hero_big_t27)
 #line 27
     h_0fn_a161227 h0_f; h_0fn_a161227 h1_g; HERO_NODEBUG h_0fn_3223de4d t1; HERO_NODEBUG int64_t t2, t3, t5, t6, t7, t10, t11, t12, t15, t16, t18, t20, t22, t24, t26, t28; HERO_NODEBUG h_0fn_a161227 t4, t8, t9, t13, t14, t17, t21, t25; HERO_NODEBUG struct fixedbugs_2286_held *const hero_big_t19 = (struct fixedbugs_2286_held *)hero_frame_take(sizeof(struct fixedbugs_2286_held)); HERO_NODEBUG struct fixedbugs_2286_held *const hero_big_t23 = (struct fixedbugs_2286_held *)hero_frame_take(sizeof(struct fixedbugs_2286_held)); HERO_NODEBUG struct fixedbugs_2286_held *const hero_big_t27 = (struct fixedbugs_2286_held *)hero_frame_take(sizeof(struct fixedbugs_2286_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first; t2 = INT64_C(1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero", "fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.main", 28, 11}; t3 = fixedbugs_2286_call_param((h_0fn_3223de4d)hero_callback_of((void (*)(void))t1), t2); } hero_print_int(t3); hero_print_end();
-    t4 = hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make; t5 = INT64_C(2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero", "fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.main", 29, 11}; t6 = fixedbugs_2286_call_ret((h_0fn_a161227)hero_callback_of((void (*)(void))t4), t5); } hero_print_int(t6); hero_print_end();
-    t7 = INT64_C(1); t8 = h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_pick(t7); h0_f = t8;
-    t9 = h0_f; t10 = INT64_C(3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero", "fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.main", 31, 11}; t11 = fixedbugs_2286_call_ret((h_0fn_a161227)hero_callback_of((void (*)(void))t9), t10); } hero_print_int(t11); hero_print_end();
-    t12 = INT64_C(0); t13 = h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_pick(t12); h1_g = t13;
-    t14 = h1_g; t15 = INT64_C(4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero", "fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.main", 33, 11}; t16 = fixedbugs_2286_call_ret((h_0fn_a161227)hero_callback_of((void (*)(void))t14), t15); } hero_print_int(t16); hero_print_end();
-    t17 = h0_f; t18 = INT64_C(5); t19 = t17(t18); t20 = t19.first; hero_print_int(t20); hero_print_end();
-    t21 = h1_g; t22 = INT64_C(6); t23 = t21(t22); t24 = t23.first; hero_print_int(t24); hero_print_end();
-    t25 = h1_g; t26 = INT64_C(7); t27 = t25(t26); t28 = h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first(&t27); hero_print_int(t28); hero_print_end(); hero_frame_give(hero_big_t27); hero_frame_give(hero_big_t23); hero_frame_give(hero_big_t19); return;
-#line 338 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
+    t1 = hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first; t2 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero", "fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.main", 28, 11}; t3 = hero_ccd_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_param((h_0fn_3223de4d)hero_callback_of((void (*)(void))t1), t2); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t3); hero_print_end();
+    t4 = hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make; t5 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero", "fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.main", 29, 11}; t6 = hero_ccd_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_ret((h_0fn_a161227)hero_callback_of((void (*)(void))t4), t5); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t6); hero_print_end();
+    t7 = ((__INT64_TYPE__)1); t8 = h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_pick(t7); h0_f = t8;
+    t9 = h0_f; t10 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero", "fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.main", 31, 11}; t11 = hero_ccd_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_ret((h_0fn_a161227)hero_callback_of((void (*)(void))t9), t10); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t11); hero_print_end();
+    t12 = ((__INT64_TYPE__)0); t13 = h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_pick(t12); h1_g = t13;
+    t14 = h1_g; t15 = ((__INT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero", "fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.main", 33, 11}; t16 = hero_ccd_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fixedbugs_2286_call_ret((h_0fn_a161227)hero_callback_of((void (*)(void))t14), t15); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t16); hero_print_end();
+    t17 = h0_f; t18 = ((__INT64_TYPE__)5); t19 = t17(t18); t20 = t19.first; hero_print_int(t20); hero_print_end();
+    t21 = h1_g; t22 = ((__INT64_TYPE__)6); t23 = t21(t22); t24 = t23.first; hero_print_int(t24); hero_print_end();
+    t25 = h1_g; t26 = ((__INT64_TYPE__)7); t27 = t25(t26); t28 = h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first(&t27); hero_print_int(t28); hero_print_end(); hero_frame_give(hero_big_t27); hero_frame_give(hero_big_t23); hero_frame_give(hero_big_t19); return;
+#line 426 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
 }
 #undef t19
 #undef t23
 #undef t27
-HERO_TU_LOCAL bool h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_0Held_eq(const struct fixedbugs_2286_held *hero_a, const struct fixedbugs_2286_held *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_0Held_eq(const struct fixedbugs_2286_held *hero_a, const struct fixedbugs_2286_held *hero_b) {
     hero_panic("h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_0Held_eq: a partial record has no structural equality");
 }
 
@@ -348,7 +436,7 @@ HERO_TU_LOCAL uint64_t h_fixedbugs2286ccallsbackafunctiontakingandreturningalarg
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -356,31 +444,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -388,31 +476,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -420,31 +508,49 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v) {
+    h_0opt_f87774a_release((h_0opt_f87774a *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_f87774a), h_0opt_f87774a_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v) {
+    h_0opt_a8ea2_release((h_0opt_a8ea2 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v) {
+    h_0opt_e201354_release((h_0opt_e201354 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
+}
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2bf59bba48b8b127", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5f86f6543e96cda7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord\tfixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record\n");

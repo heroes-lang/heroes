@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -108,7 +109,28 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("REG_EXTENDED")
+#undef REG_EXTENDED
+#pragma push_macro("re_nsub")
+#undef re_nsub
+#pragma push_macro("regcomp")
+#undef regcomp
+#pragma push_macro("regex_t")
+#undef regex_t
+#pragma push_macro("regexec")
+#undef regexec
+#pragma push_macro("regfree")
+#undef regfree
+#pragma push_macro("strlen")
+#undef strlen
 #include "heroes_standard.h"
+#pragma pop_macro("REG_EXTENDED")
+#pragma pop_macro("re_nsub")
+#pragma pop_macro("regcomp")
+#pragma pop_macro("regex_t")
+#pragma pop_macro("regexec")
+#pragma pop_macro("regfree")
+#pragma pop_macro("strlen")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -122,7 +144,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 
 #line 17 "tests/golden/run/fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero"
 _Static_assert(__builtin_classify_type(((regex_t *)0)->re_nsub) == 1 && sizeof(((regex_t *)0)->re_nsub) == sizeof(uint64_t) && (_Generic(((regex_t *)0)->re_nsub, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field regex_t re_nsub");
-#line 126 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
+#line 148 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
 
 #define HERO_RET_INT(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 8 : sizeof(c) <= 8))
 #define HERO_C_INTEGER(c) _Generic((c), _Bool:1, char:1, signed char:1, short:1, int:1, long:1, long long:1, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, default:0)
@@ -232,26 +254,26 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 236 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
+#line 258 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_0regex_t_eq(const regex_t *hero_a, const regex_t *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_0regex_t_eq(const regex_t *hero_a, const regex_t *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_0regex_t_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int32_t h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_REG_EXTENDED(void);
-bool h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_matches(HeroStr h0_pattern, HeroStr h1_text);
+_Bool h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_matches(HeroStr h0_pattern, HeroStr h1_text);
 void h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_report(HeroStr h0_pattern, HeroStr h1_yes, HeroStr h2_no);
 void h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_main(void);
 void *hero_pad_nowhere(void);
@@ -277,7 +299,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 15 "tests/golden/run/fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero"
 int32_t h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_REG_EXTENDED(void) {
-#line 281 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
+#line 303 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
     _Static_assert(HERO_RET_I32(REG_EXTENDED), "heroes-ffi-return REG_EXTENDED i32");
     _Static_assert(__builtin_constant_p(REG_EXTENDED), "heroes-ffi-const REG_EXTENDED");
 #pragma clang diagnostic push
@@ -289,7 +311,7 @@ int32_t h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_REG_EXTENDED(
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 15 "tests/golden/run/fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero"
     return REG_EXTENDED;
-#line 293 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
+#line 315 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -306,24 +328,24 @@ int32_t h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_REG_EXTENDED(
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
 #line 26 "tests/golden/run/fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero"
-__attribute__((__noinline__)) bool h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_matches(HeroStr h0_pattern, HeroStr h1_text) {
+__attribute__((__noinline__)) _Bool h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_matches(HeroStr h0_pattern, HeroStr h1_text) {
 #line 26
 #define h2_re (*hero_lend_h2_re)
 #line 26
 #define t2 (*hero_big_t2)
 #line 26
-    regex_t *const hero_lend_h2_re = (regex_t *)hero_lend_local(sizeof(regex_t), "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.matches", "re"); int64_t h3_rc; HERO_NODEBUG bool h4_ret0, t8, t11, t20, t21; HERO_NODEBUG uint64_t t1, t14; HERO_NODEBUG regex_t *const hero_big_t2 = (regex_t *)hero_frame_take(sizeof(regex_t)); HERO_NODEBUG HeroStr t3, t9, t10, t12; HERO_NODEBUG const char *t4, *t13; HERO_NODEBUG int32_t t5, t16; HERO_NODEBUG int64_t t6, t7, t17, t18, t19; HERO_NODEBUG void *t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = UINT64_C(0); t2 = *(regex_t *)__builtin_memset(&t2, 0, sizeof t2); t2.re_nsub = t1; h2_re = t2; hero_pad_fill(&h2_re, sizeof(regex_t), 1, hero_pad_g_1, hero_pad_n_1);
+    regex_t *const hero_lend_h2_re = (regex_t *)hero_lend_local(sizeof(regex_t), "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.matches", "re"); int64_t h3_rc; HERO_NODEBUG _Bool h4_ret0, t8, t11, t20, t21; HERO_NODEBUG uint64_t t1, t14; HERO_NODEBUG regex_t *const hero_big_t2 = (regex_t *)hero_frame_take(sizeof(regex_t)); HERO_NODEBUG HeroStr t3, t9, t10, t12; HERO_NODEBUG const char *t4, *t13; HERO_NODEBUG int32_t t5, t16; HERO_NODEBUG int64_t t6, t7, t17, t18, t19; HERO_NODEBUG void *t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = ((__UINT64_TYPE__)0); t2 = *(regex_t *)__builtin_memset(&t2, 0, sizeof t2); t2.re_nsub = t1; h2_re = t2; hero_pad_fill(&h2_re, sizeof(regex_t), 1, hero_pad_g_1, hero_pad_n_1);
 #line 29
-    t3 = h0_pattern; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero", "fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.matches", 29, 21}; t4 = hero_str_lend_at(t3, &hero_here); } t5 = h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_REG_EXTENDED(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero", "fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.matches", 29, 8}; hero_lend_local_name(hero_lend_h2_re, "regcomp", "preg"); hero_pad_fill(&h2_re, sizeof(regex_t), 1, hero_pad_g_1, hero_pad_n_1); t6 = regcomp(&h2_re, hero_cstr_nonnull_at(t4, &hero_here), t5); } t7 = INT64_C(0); t8 = t6 != t7; if (t8) goto hero_bb2; else goto hero_bb3; hero_bb1:
+    t3 = h0_pattern; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero", "fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.matches", 29, 21}; t4 = hero_str_lend_at(t3, &hero_here); } t5 = h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_REG_EXTENDED(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero", "fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.matches", 29, 8}; hero_lend_local_name(hero_lend_h2_re, "regcomp", "preg"); hero_pad_fill(&h2_re, sizeof(regex_t), 1, hero_pad_g_1, hero_pad_n_1); t6 = regcomp(&h2_re, hero_cstr_nonnull_at(t4, &hero_here), t5); } t7 = ((__INT64_TYPE__)0); t8 = t6 != t7; if (t8) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 32
-    t12 = h1_text; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero", "fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.matches", 32, 23}; t13 = hero_str_lend_at(t12, &hero_here); } t14 = UINT64_C(0); t15 = ((void *)0); t16 = INT64_C(0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero", "fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.matches", 32, 10}; hero_lend_local_name(hero_lend_h2_re, "regexec", "preg"); hero_pad_fill(&h2_re, sizeof(regex_t), 1, hero_pad_g_1, hero_pad_n_1); t17 = regexec(&h2_re, hero_cstr_nonnull_at(t13, &hero_here), t14, t15, t16); } h3_rc = t17;
+    t12 = h1_text; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero", "fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.matches", 32, 23}; t13 = hero_str_lend_at(t12, &hero_here); } t14 = ((__UINT64_TYPE__)0); t15 = ((void *)0); t16 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero", "fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.matches", 32, 10}; hero_lend_local_name(hero_lend_h2_re, "regexec", "preg"); hero_pad_fill(&h2_re, sizeof(regex_t), 1, hero_pad_g_1, hero_pad_n_1); t17 = regexec(&h2_re, hero_cstr_nonnull_at(t13, &hero_here), t14, t15, t16); } h3_rc = t17;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero", "fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.matches", 33, 5}; hero_lend_local_name(hero_lend_h2_re, "regfree", "preg"); hero_pad_fill(&h2_re, sizeof(regex_t), 1, hero_pad_g_1, hero_pad_n_1); (void)regfree(&h2_re); }
-    t18 = h3_rc; t19 = INT64_C(0); t20 = t18 == t19; h4_ret0 = t20; goto hero_bb4; hero_bb2:
+    t18 = h3_rc; t19 = ((__INT64_TYPE__)0); t20 = t18 == t19; h4_ret0 = t20; goto hero_bb4; hero_bb2:
 #line 30
     t9 = HERO_STR_LIT(hero_str_674ef2c2); t10 = h0_pattern; hero_print_str(t9); hero_print_str(t10); hero_print_end();
     t11 = false; h4_ret0 = t11; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 327 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
+#line 349 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
     t21 = h4_ret0;
     hero_lend_local_give(hero_lend_h2_re);
     hero_frame_give(hero_big_t2);
@@ -333,25 +355,25 @@ __attribute__((__noinline__)) bool h_fixedbugs173aregularexpressiongetsthebytesi
 #undef t2
 
 #line 36 "tests/golden/run/fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero"
-void h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_report(HeroStr h0_pattern, HeroStr h1_yes, HeroStr h2_no) { HERO_NODEBUG HeroStr t1, t2, t3, t4, t7, t8, t9, t10, t11, t12, t14, t15, t16, t17, t18; HERO_NODEBUG const char *t5; HERO_NODEBUG uint64_t t6; HERO_NODEBUG bool t13, t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+void h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_report(HeroStr h0_pattern, HeroStr h1_yes, HeroStr h2_no) { HERO_NODEBUG HeroStr t1, t2, t3, t4, t7, t8, t9, t10, t11, t12, t14, t15, t16, t17, t18; HERO_NODEBUG const char *t5; HERO_NODEBUG uint64_t t6; HERO_NODEBUG _Bool t13, t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_55115239); t2 = h0_pattern; t3 = HERO_STR_LIT(hero_str_16a4); t4 = h0_pattern; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero", "fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.report", 37, 48}; t5 = hero_str_lend_at(t4, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero", "fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.report", 37, 41}; t6 = strlen(hero_cstr_nonnull_at(t5, &hero_here)); } t7 = HERO_STR_LIT(hero_str_391e7e27); hero_print_str(t1); hero_print_str(t2); hero_print_str(t3); hero_print_uint(t6); hero_print_str(t7); hero_print_end();
     t8 = HERO_STR_LIT(hero_str_4522500); t9 = h1_yes; t10 = HERO_STR_LIT(hero_str_4559bcf); t11 = h0_pattern; t12 = h1_yes; t13 = h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_matches(t11, t12); hero_print_str(t8); hero_print_str(t9); hero_print_str(t10); hero_print_bool(t13); hero_print_end();
     t14 = HERO_STR_LIT(hero_str_4522500); t15 = h2_no; t16 = HERO_STR_LIT(hero_str_4559bcf); t17 = h0_pattern; t18 = h2_no; t19 = h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_matches(t17, t18); hero_print_str(t14); hero_print_str(t15); hero_print_str(t16); hero_print_bool(t19); hero_print_end(); return;
-#line 341 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
+#line 363 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
 }
 
 #line 41 "tests/golden/run/fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote.hero"
 void h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_main(void) { int64_t h0_digits; HERO_NODEBUG HeroStr h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, t1, t2, t3, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15; HERO_NODEBUG int64_t t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_1415a99b); t2 = HERO_STR_LIT(hero_str_50f0fc0c); t3 = HERO_STR_LIT(hero_str_62826420); h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_report(t1, t2, t3);
-    t4 = INT64_C(3); h0_digits = t4;
+    t4 = ((__INT64_TYPE__)3); h0_digits = t4;
     t5 = h0_digits; t6 = HERO_STR_LIT(hero_str_1248629f); t7 = hero_int_to_str(t5); t13 = h1_own1; h1_own1 = t7; hero_str_decref(t13); t8 = HERO_STR_LIT(hero_str_401b); t9 = hero_str_concat(t6, t7); t14 = h2_own2; h2_own2 = t9; hero_str_decref(t14); t10 = hero_str_concat(t9, t8); t15 = h3_own3; h3_own3 = t10; hero_str_decref(t15); t11 = HERO_STR_LIT(hero_str_dfc31); t12 = HERO_STR_LIT(hero_str_7280d90); h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_report(t10, t11, t12);
-#line 349 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
+#line 371 "fixedbugs173aregularexpressiongetsthebytesitsauthorwrote.c"
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     return;
 }
-HERO_TU_LOCAL bool h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_0regex_t_eq(const regex_t *hero_a, const regex_t *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_0regex_t_eq(const regex_t *hero_a, const regex_t *hero_b) {
     hero_panic("h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrote_0regex_t_eq: a partial record has no structural equality");
 }
 
@@ -360,7 +382,7 @@ HERO_TU_LOCAL uint64_t h_fixedbugs173aregularexpressiongetsthebytesitsauthorwrot
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -368,31 +390,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -400,31 +422,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -432,31 +454,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("00845f221c752f8c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3415b9bc12534c0c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs173aregularexpressiongetsthebytesitsauthorwrote\tfixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote\n");

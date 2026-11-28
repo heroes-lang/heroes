@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -165,7 +166,7 @@ _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
 _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
 
-#line 169 "main.c"
+#line 170 "main.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -219,7 +220,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 223 "main.c"
+#line 224 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -241,7 +242,7 @@ void h_main_main(void);
 void h_main_main(void) { HERO_NODEBUG float t1, t2, t3, t4, t5, t6, t7; HERO_NODEBUG _Bool t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x1.4p+2; t2 = 0x1p+1; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 26, 11}; t3 = fdimf(t1, t2); } hero_print_f32(t3); hero_print_end();
     t4 = 0x1p+0; t5 = 0x1p+1; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 27, 11}; t6 = nextafterf(t4, t5); } t7 = 0x1p+0; if (t6 != t6 || t7 != t7) hero_panic_at("a nan in `>`: it is neither less nor greater, so both arms would be false", "main.hero", "main.main", 27, 11); t8 = t6 > t7; hero_print_bool(t8); hero_print_end(); return;
-#line 245 "main.c"
+#line 246 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -340,7 +341,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("54ac40056b36e3ab", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("301ffa701a042f51", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

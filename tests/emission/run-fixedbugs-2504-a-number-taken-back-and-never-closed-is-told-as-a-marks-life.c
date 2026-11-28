@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,34 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("Socket")
+#undef Socket
+#pragma push_macro("hero_net_accept")
+#undef hero_net_accept
+#pragma push_macro("hero_net_close")
+#undef hero_net_close
+#pragma push_macro("hero_net_connect")
+#undef hero_net_connect
+#pragma push_macro("hero_net_listen")
+#undef hero_net_listen
+#pragma push_macro("hero_net_number")
+#undef hero_net_number
+#pragma push_macro("hero_net_of")
+#undef hero_net_of
+#pragma push_macro("hero_net_port")
+#undef hero_net_port
+#pragma push_macro("hero_net_socket")
+#undef hero_net_socket
 #include "heroes_standard.h"
+#pragma pop_macro("Socket")
+#pragma pop_macro("hero_net_accept")
+#pragma pop_macro("hero_net_close")
+#pragma pop_macro("hero_net_connect")
+#pragma pop_macro("hero_net_listen")
+#pragma pop_macro("hero_net_number")
+#pragma pop_macro("hero_net_of")
+#pragma pop_macro("hero_net_port")
+#pragma pop_macro("hero_net_socket")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -169,7 +197,7 @@ HERO_STR_STATIC(hero_str_5001dc37, "no accept");
 HERO_STR_STATIC(hero_str_4c9be69, "the number is taken back as a socket: ");
 HERO_STR_STATIC(hero_str_63687781, "the socket taken back is never closed, and main returns");
 
-#line 173 "fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife.c"
+#line 201 "fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -227,29 +255,29 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 231 "fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife.c"
+#line 259 "fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife_0Socket_eq(hero_net_socket * const *hero_a, hero_net_socket * const *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife_0Socket_eq(hero_net_socket * const *hero_a, hero_net_socket * const *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife_0Socket_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife_main(void);
 
 #line 17 "tests/golden/run/fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero"
-void h_fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife_main(void) { hero_net_socket * h0_listener; hero_net_socket * h1_client; hero_net_socket * h2_accepted; int64_t h3_number; hero_net_socket * h4_again; HERO_NODEBUG HeroStr h5_own5 = {0}, h6_own6 = {0}, t1, t8, t9, t19, t29, t37, t38, t39, t44, t45, t46; HERO_NODEBUG const char *t2, *t10; HERO_NODEBUG int64_t t3, t12, t31, t32; HERO_NODEBUG hero_net_socket *t4, *t5, *t6, *t11, *t13, *t14, *t15, *t17, *t20, *t21, *t22, *t23, *t25, *t27, *t30, *t33, *t34, *t35, *t40, *t42; HERO_NODEBUG bool t7, t16, t24, t36; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_69fd5e8e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 18, 41}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = INT64_C(0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 18, 16}; t4 = hero_net_listen(hero_cstr_nonnull_at(t2, &hero_here), t3); hero_handle_acquired_at(t4, "hero_net_close", &hero_here); } h0_listener = t4;
+void h_fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife_main(void) { hero_net_socket * h0_listener; hero_net_socket * h1_client; hero_net_socket * h2_accepted; int64_t h3_number; hero_net_socket * h4_again; HERO_NODEBUG HeroStr h5_own5 = {0}, h6_own6 = {0}, t1, t8, t9, t19, t29, t37, t38, t39, t44, t45, t46; HERO_NODEBUG const char *t2, *t10; HERO_NODEBUG int64_t t3, t12, t31, t32; HERO_NODEBUG hero_net_socket *t4, *t5, *t6, *t11, *t13, *t14, *t15, *t17, *t20, *t21, *t22, *t23, *t25, *t27, *t30, *t33, *t34, *t35, *t40, *t42; HERO_NODEBUG _Bool t7, t16, t24, t36; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = HERO_STR_LIT(hero_str_69fd5e8e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 18, 41}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 18, 16}; t4 = hero_net_listen(hero_cstr_nonnull_at(t2, &hero_here), t3); hero_handle_acquired_at(t4, "hero_net_close", &hero_here); } h0_listener = t4;
 #line 20
     t5 = h0_listener; t6 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 20, 8}; t7 = hero_handle_eq_at(t5, t6, &hero_here); } if (t7) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 23
@@ -263,37 +291,37 @@ void h_fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife_main(void) 
 #line 31
     t22 = h2_accepted; t23 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 31, 8}; t24 = hero_handle_eq_at(t22, t23, &hero_here); } if (t24) goto hero_bb8; else goto hero_bb9; hero_bb5:
 #line 26
-    t17 = h0_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 26, 13}; { hero_handle_alive_at(t17, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t17, "hero_net_close", NULL, &hero_here); (void)hero_net_close(t17); if (hero_handle_ended(t17, hero_life_0_0) && h0_listener == t17) h0_listener = hero_handle_dead(); } }
+    t17 = h0_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 26, 13}; { hero_handle_alive_at(t17, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t17, "hero_net_close", ((void *)0), &hero_here); (void)hero_net_close(t17); if (hero_handle_ended(t17, hero_life_0_0) && h0_listener == t17) h0_listener = hero_handle_dead(); } }
     t19 = HERO_STR_LIT(hero_str_19e56000); hero_print_str(t19); hero_print_end(); goto hero_bb10; hero_bb6: goto hero_bb4; hero_bb7:
 #line 36
-    t30 = h2_accepted; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 36, 14}; { hero_handle_alive_at(t30, "the argument `s` of `hero_net_number`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t30, "hero_net_number", NULL, &hero_here); t31 = hero_net_number(t30); if (hero_handle_ended(t30, hero_life_0_0) && h2_accepted == t30) h2_accepted = hero_handle_dead(); } } h3_number = t31;
+    t30 = h2_accepted; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 36, 14}; { hero_handle_alive_at(t30, "the argument `s` of `hero_net_number`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t30, "hero_net_number", ((void *)0), &hero_here); t31 = hero_net_number(t30); if (hero_handle_ended(t30, hero_life_0_0) && h2_accepted == t30) h2_accepted = hero_handle_dead(); } } h3_number = t31;
     t32 = h3_number; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 37, 13}; t33 = hero_net_of(t32); hero_handle_acquired_at(t33, "hero_net_close|hero_net_number", &hero_here); } h4_again = t33;
     t34 = h4_again; t35 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 38, 52}; t36 = !hero_handle_eq_at(t34, t35, &hero_here); } t37 = HERO_STR_LIT(hero_str_4c9be69); t38 = hero_bool_to_str(t36); t45 = h5_own5; h5_own5 = t38; hero_str_decref(t45); t39 = hero_str_concat(t37, t38); t46 = h6_own6; h6_own6 = t39; hero_str_decref(t46); hero_print_str(t39); hero_print_end();
-    t40 = h1_client; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 39, 9}; { hero_handle_alive_at(t40, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t40, "hero_net_close", NULL, &hero_here); (void)hero_net_close(t40); if (hero_handle_ended(t40, hero_life_0_0) && h1_client == t40) h1_client = hero_handle_dead(); } }
-    t42 = h0_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 40, 9}; { hero_handle_alive_at(t42, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t42, "hero_net_close", NULL, &hero_here); (void)hero_net_close(t42); if (hero_handle_ended(t42, hero_life_0_0) && h0_listener == t42) h0_listener = hero_handle_dead(); } }
+    t40 = h1_client; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 39, 9}; { hero_handle_alive_at(t40, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t40, "hero_net_close", ((void *)0), &hero_here); (void)hero_net_close(t40); if (hero_handle_ended(t40, hero_life_0_0) && h1_client == t40) h1_client = hero_handle_dead(); } }
+    t42 = h0_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 40, 9}; { hero_handle_alive_at(t42, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t42, "hero_net_close", ((void *)0), &hero_here); (void)hero_net_close(t42); if (hero_handle_ended(t42, hero_life_0_0) && h0_listener == t42) h0_listener = hero_handle_dead(); } }
     t44 = HERO_STR_LIT(hero_str_63687781); hero_print_str(t44); hero_print_end(); goto hero_bb10; hero_bb8:
 #line 32
-    t25 = h1_client; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 32, 13}; { hero_handle_alive_at(t25, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t25, "hero_net_close", NULL, &hero_here); (void)hero_net_close(t25); if (hero_handle_ended(t25, hero_life_0_0) && h1_client == t25) h1_client = hero_handle_dead(); } }
-    t27 = h0_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 33, 13}; { hero_handle_alive_at(t27, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t27, "hero_net_close", NULL, &hero_here); (void)hero_net_close(t27); if (hero_handle_ended(t27, hero_life_0_0) && h0_listener == t27) h0_listener = hero_handle_dead(); } }
+    t25 = h1_client; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 32, 13}; { hero_handle_alive_at(t25, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t25, "hero_net_close", ((void *)0), &hero_here); (void)hero_net_close(t25); if (hero_handle_ended(t25, hero_life_0_0) && h1_client == t25) h1_client = hero_handle_dead(); } }
+    t27 = h0_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.hero", "fixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life.main", 33, 13}; { hero_handle_alive_at(t27, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t27, "hero_net_close", ((void *)0), &hero_here); (void)hero_net_close(t27); if (hero_handle_ended(t27, hero_life_0_0) && h0_listener == t27) h0_listener = hero_handle_dead(); } }
     t29 = HERO_STR_LIT(hero_str_5001dc37); hero_print_str(t29); hero_print_end(); goto hero_bb10; hero_bb9: goto hero_bb7; hero_bb10:
-#line 280 "fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife.c"
+#line 308 "fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife.c"
     hero_str_release_at(&h5_own5);
     hero_str_release_at(&h6_own6);
     return;
 }
-HERO_TU_LOCAL bool h_fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife_0Socket_eq(hero_net_socket * const *hero_a, hero_net_socket * const *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife_0Socket_eq(hero_net_socket * const *hero_a, hero_net_socket * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife_0Socket_hash(const void *hero_elem) {
     hero_net_socket * const *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -301,31 +329,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -333,31 +361,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -365,31 +393,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2fadd72d5e484546", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6b31fa5d7bd152ee", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2504anumbertakenbackandneverclosedistoldasamarkslife\tfixedbugs-2504-a-number-taken-back-and-never-closed-is-told-as-a-marks-life\n");

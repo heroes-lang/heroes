@@ -172,35 +172,35 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 #line 173 "fixedbugs2278alargeoptionholdsitspayloadofftheframe.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O0 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O0 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O0 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O0 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O1 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O1 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O1 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O1 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O2 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O2 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O2 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O2 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O3 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O3 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O3 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O3 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_7b19c530_retain(const h_0opt_7b19c530 *hero_v);
 HERO_TU_LOCAL void h_0opt_7b19c530_release(h_0opt_7b19c530 *hero_v);
-HERO_TU_LOCAL bool h_0opt_7b19c530_eq(const h_0opt_7b19c530 *hero_a, const h_0opt_7b19c530 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_7b19c530_eq(const h_0opt_7b19c530 *hero_a, const h_0opt_7b19c530 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_7b19c530_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 static void h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_desc_copy(void *hero_dst, const void *hero_src) {
@@ -209,7 +209,7 @@ static void h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_desc_copy(
 static void h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_desc_drop(void *hero_elem) {
     (void)hero_elem;
 }
-static bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_desc_eq(const void *hero_a, const void *hero_b) {
+static _Bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_eq((const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *)hero_a, (const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_desc = {
@@ -260,7 +260,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278alargeoptionholdsitspayloadoff
 #define t17 (*hero_big_t17)
 #line 82
     HERO_NODEBUG int64_t t1, t3, t5, t7, t9, t11, t13, t15; HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O3 t2, t4, t6, t8, t10, t12, t14, t16; HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *const hero_big_t17 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; t2 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t1); t3 = h0_n; t4 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t3); t5 = h0_n; t6 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t5); t7 = h0_n; t8 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t7); t9 = h0_n; t10 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t9); t11 = h0_n; t12 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t11); t13 = h0_n; t14 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t13); t15 = h0_n; t16 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t15); t17 = *(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *)__builtin_memset(&t17, 0, sizeof t17); t17.f_a = t2; t17.f_b = t4; t17.f_c = t6; t17.f_d = t8; t17.f_e = t10; t17.f_f = t12; t17.f_g = t14; t17.f_h = t16; if (hero_out != NULL) *hero_out = t17; hero_frame_give(hero_big_t17); return;
+    t1 = h0_n; t2 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t1); t3 = h0_n; t4 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t3); t5 = h0_n; t6 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t5); t7 = h0_n; t8 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t7); t9 = h0_n; t10 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t9); t11 = h0_n; t12 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t11); t13 = h0_n; t14 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t13); t15 = h0_n; t16 = h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make3(t15); t17 = *(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *)__builtin_memset(&t17, 0, sizeof t17); t17.f_a = t2; t17.f_b = t4; t17.f_c = t6; t17.f_d = t8; t17.f_e = t10; t17.f_f = t12; t17.f_g = t14; t17.f_h = t16; if (hero_out != ((void *)0)) *hero_out = t17; hero_frame_give(hero_big_t17); return;
 #line 265 "fixedbugs2278alargeoptionholdsitspayloadofftheframe.c"
 }
 #undef t17
@@ -287,7 +287,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278alargeoptionholdsitspayloadoff
 #define t17 (*hero_big_t17)
 #line 85
     HERO_NODEBUG int64_t t1, t3, t5, t7, t9, t11, t13, t15; HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *const hero_big_t2 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *const hero_big_t4 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *const hero_big_t6 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *const hero_big_t8 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *const hero_big_t10 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *const hero_big_t12 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *const hero_big_t14 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *const hero_big_t16 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *const hero_big_t17 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t2, t1); t3 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t4, t3); t5 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t6, t5); t7 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t8, t7); t9 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t10, t9); t11 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t12, t11); t13 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t14, t13); t15 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t16, t15); t17 = *(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *)__builtin_memset(&t17, 0, sizeof t17); t17.f_a = t2; t17.f_b = t4; t17.f_c = t6; t17.f_d = t8; t17.f_e = t10; t17.f_f = t12; t17.f_g = t14; t17.f_h = t16; if (hero_out != NULL) *hero_out = t17; hero_frame_give(hero_big_t17); hero_frame_give(hero_big_t16); hero_frame_give(hero_big_t14); hero_frame_give(hero_big_t12); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t2); return;
+    t1 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t2, t1); t3 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t4, t3); t5 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t6, t5); t7 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t8, t7); t9 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t10, t9); t11 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t12, t11); t13 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t14, t13); t15 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make4(&t16, t15); t17 = *(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *)__builtin_memset(&t17, 0, sizeof t17); t17.f_a = t2; t17.f_b = t4; t17.f_c = t6; t17.f_d = t8; t17.f_e = t10; t17.f_f = t12; t17.f_g = t14; t17.f_h = t16; if (hero_out != ((void *)0)) *hero_out = t17; hero_frame_give(hero_big_t17); hero_frame_give(hero_big_t16); hero_frame_give(hero_big_t14); hero_frame_give(hero_big_t12); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t2); return;
 #line 292 "fixedbugs2278alargeoptionholdsitspayloadofftheframe.c"
 }
 #undef t2
@@ -322,7 +322,7 @@ __attribute__((__noinline__)) void h_fixedbugs2278alargeoptionholdsitspayloadoff
 #define t17 (*hero_big_t17)
 #line 88
     HERO_NODEBUG int64_t t1, t3, t5, t7, t9, t11, t13, t15; HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *const hero_big_t2 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *const hero_big_t4 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *const hero_big_t6 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *const hero_big_t8 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *const hero_big_t10 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *const hero_big_t12 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *const hero_big_t14 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *const hero_big_t16 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *const hero_big_t17 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t2, t1); t3 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t4, t3); t5 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t6, t5); t7 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t8, t7); t9 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t10, t9); t11 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t12, t11); t13 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t14, t13); t15 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t16, t15); t17 = *(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *)__builtin_memset(&t17, 0, sizeof t17); t17.f_a = t2; t17.f_b = t4; t17.f_c = t6; t17.f_d = t8; t17.f_e = t10; t17.f_f = t12; t17.f_g = t14; t17.f_h = t16; if (hero_out != NULL) *hero_out = t17; hero_frame_give(hero_big_t17); hero_frame_give(hero_big_t16); hero_frame_give(hero_big_t14); hero_frame_give(hero_big_t12); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t2); return;
+    t1 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t2, t1); t3 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t4, t3); t5 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t6, t5); t7 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t8, t7); t9 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t10, t9); t11 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t12, t11); t13 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t14, t13); t15 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make5(&t16, t15); t17 = *(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *)__builtin_memset(&t17, 0, sizeof t17); t17.f_a = t2; t17.f_b = t4; t17.f_c = t6; t17.f_d = t8; t17.f_e = t10; t17.f_f = t12; t17.f_g = t14; t17.f_h = t16; if (hero_out != ((void *)0)) *hero_out = t17; hero_frame_give(hero_big_t17); hero_frame_give(hero_big_t16); hero_frame_give(hero_big_t14); hero_frame_give(hero_big_t12); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t2); return;
 #line 327 "fixedbugs2278alargeoptionholdsitspayloadofftheframe.c"
 }
 #undef t2
@@ -356,18 +356,18 @@ __attribute__((__noinline__)) void h_fixedbugs2278alargeoptionholdsitspayloadoff
 #line 91
 #define t12 (*hero_big_t12)
 #line 91
-    HERO_NODEBUG h_0opt_7b19c530 *const hero_big_h1_ret0 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h1_ret0, 0, sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_h2_own2 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h2_own2, 0, sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_h3_own3 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h3_own3, 0, sizeof(h_0opt_7b19c530)); HERO_NODEBUG int64_t t1, t2, t7; HERO_NODEBUG bool t3; HERO_NODEBUG HeroStr t4, t5; HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t6 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *const hero_big_t8 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t9 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t10 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t11 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t12 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; t2 = INT64_C(0); t3 = t1 < t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
+    HERO_NODEBUG h_0opt_7b19c530 *const hero_big_h1_ret0 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h1_ret0, 0, sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_h2_own2 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h2_own2, 0, sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_h3_own3 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h3_own3, 0, sizeof(h_0opt_7b19c530)); HERO_NODEBUG int64_t t1, t2, t7; HERO_NODEBUG _Bool t3; HERO_NODEBUG HeroStr t4, t5; HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t6 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *const hero_big_t8 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t9 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t10 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t11 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t12 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_n; t2 = ((__INT64_TYPE__)0); t3 = t1 < t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 95
-    t7 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make6(&t8, t7); t9 = *(h_0opt_7b19c530 *)__builtin_memset(&t9, 0, sizeof t9); t9.hero_tag = INT64_C(0); t9.hero_as.hero_ok = t8; t11 = h2_own2; h2_own2 = t9; h_0opt_7b19c530_release(&t11); h1_ret0 = t9; goto hero_bb4; hero_bb2:
+    t7 = h0_n; h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_make6(&t8, t7); t9 = *(h_0opt_7b19c530 *)__builtin_memset(&t9, 0, sizeof t9); t9.hero_tag = ((__INT64_TYPE__)0); t9.hero_as.hero_ok = t8; t11 = h2_own2; h2_own2 = t9; h_0opt_7b19c530_release(&t11); h1_ret0 = t9; goto hero_bb4; hero_bb2:
 #line 93
-    t4 = HERO_STR_LIT(hero_str_2cc761e); t5 = HERO_STR_LIT(hero_str_7d5c5b11); hero_str_incref(t4); hero_str_incref(t5); t6 = *(h_0opt_7b19c530 *)__builtin_memset(&t6, 0, sizeof t6); t6.hero_tag = INT64_C(1); t6.hero_as.hero_err.code = t4; t6.hero_as.hero_err.msg = t5; t12 = h3_own3; h3_own3 = t6; h_0opt_7b19c530_release(&t12); h1_ret0 = t6; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
+    t4 = HERO_STR_LIT(hero_str_2cc761e); t5 = HERO_STR_LIT(hero_str_7d5c5b11); hero_str_incref(t4); hero_str_incref(t5); t6 = *(h_0opt_7b19c530 *)__builtin_memset(&t6, 0, sizeof t6); t6.hero_tag = ((__INT64_TYPE__)1); t6.hero_as.hero_err = (HeroFailure){.hero_code = t4, .hero_msg = t5}; t12 = h3_own3; h3_own3 = t6; h_0opt_7b19c530_release(&t12); h1_ret0 = t6; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
 #line 366 "fixedbugs2278alargeoptionholdsitspayloadofftheframe.c"
     t10 = h1_ret0;
     h_0opt_7b19c530_retain(&t10);
     h_0opt_7b19c530_release(hero_slot_escape(&h2_own2));
     h_0opt_7b19c530_release(hero_slot_escape(&h3_own3));
-    if (hero_out != NULL) *hero_out = t10;
+    if (hero_out != ((void *)0)) *hero_out = t10;
     hero_frame_give(hero_big_t12);
     hero_frame_give(hero_big_t11);
     hero_frame_give(hero_big_t10);
@@ -432,11 +432,11 @@ __attribute__((__noinline__)) void h_fixedbugs2278alargeoptionholdsitspayloadoff
 #line 97
 #define t32 (*hero_big_t32)
 #line 97
-    HERO_NODEBUG h_0opt_7b19c530 *const hero_big_h0_f0 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h0_f0, 0, sizeof(h_0opt_7b19c530)); h_0opt_7b19c530 *const hero_big_h1_bad = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h1_bad, 0, sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_h2_f1 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h2_f1, 0, sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_h3_own3 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h3_own3, 0, sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_h4_own4 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h4_own4, 0, sizeof(h_0opt_7b19c530)); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t5, t6, t18, t19, t20, t21, t25, t26; HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t3 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t4 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG bool t7, t27; HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t8 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG HeroFailure t9; HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t10 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *const hero_big_t11 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *const hero_big_t12 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *const hero_big_t13 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O3 t14; HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O2 t15; HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O1 t16; HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O0 t17; HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t22 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t23 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t24 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t28 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t29 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t30 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t31 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t32 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    HERO_NODEBUG h_0opt_7b19c530 *const hero_big_h0_f0 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h0_f0, 0, sizeof(h_0opt_7b19c530)); h_0opt_7b19c530 *const hero_big_h1_bad = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h1_bad, 0, sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_h2_f1 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h2_f1, 0, sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_h3_own3 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h3_own3, 0, sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_h4_own4 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); __builtin_memset(hero_big_h4_own4, 0, sizeof(h_0opt_7b19c530)); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t5, t6, t18, t19, t20, t21, t25, t26; HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t3 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t4 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG _Bool t7, t27; HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t8 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG HeroFailure t9; HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t10 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *const hero_big_t11 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *const hero_big_t12 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *const hero_big_t13 = (h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *)hero_frame_take(sizeof(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4)); HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O3 t14; HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O2 t15; HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O1 t16; HERO_NODEBUG h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O0 t17; HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t22 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t23 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t24 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t28 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t29 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t30 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t31 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_NODEBUG h_0opt_7b19c530 *const hero_big_t32 = (h_0opt_7b19c530 *)hero_frame_take(sizeof(h_0opt_7b19c530)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
-    t2 = INT64_C(1); h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_boxed(&t3, t2); t28 = h3_own3; h3_own3 = t3; h_0opt_7b19c530_release(&t28); t29 = h0_f0; h_0opt_7b19c530_retain(&t3); h0_f0 = t3; h_0opt_7b19c530_release(&t29); t4 = h0_f0; t5 = t4.hero_tag; t6 = INT64_C(0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h0_f0; t11 = t10.hero_as.hero_ok; t12 = t11.f_a; t13 = t12.f_a; t14 = t13.f_a; t15 = t14.f_a; t16 = t15.f_a; t17 = t16.f_a; t18 = t17.f_x; hero_print_int(t18); hero_print_end();
-    t19 = INT64_C(0); t20 = INT64_C(1); if (__builtin_sub_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs-2278-a-large-option-holds-its-payload-off-the-frame.hero", "fixedbugs-2278-a-large-option-holds-its-payload-off-the-frame.main", 100, 17); h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_boxed(&t22, t21); t30 = h4_own4; h4_own4 = t22; h_0opt_7b19c530_release(&t30); t31 = h1_bad; h_0opt_7b19c530_retain(&t22); h1_bad = t22; h_0opt_7b19c530_release(&t31);
-    t23 = h1_bad; t32 = h2_f1; h_0opt_7b19c530_retain(&t23); h2_f1 = t23; h_0opt_7b19c530_release(&t32); t24 = h2_f1; t25 = t24.hero_tag; t26 = INT64_C(1); t27 = t25 == t26; hero_print_bool(t27); hero_print_end();
+    t2 = ((__INT64_TYPE__)1); h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_boxed(&t3, t2); t28 = h3_own3; h3_own3 = t3; h_0opt_7b19c530_release(&t28); t29 = h0_f0; h_0opt_7b19c530_retain(&t3); h0_f0 = t3; h_0opt_7b19c530_release(&t29); t4 = h0_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h0_f0; t11 = t10.hero_as.hero_ok; t12 = t11.f_a; t13 = t12.f_a; t14 = t13.f_a; t15 = t14.f_a; t16 = t15.f_a; t17 = t16.f_a; t18 = t17.f_x; hero_print_int(t18); hero_print_end();
+    t19 = ((__INT64_TYPE__)0); t20 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs-2278-a-large-option-holds-its-payload-off-the-frame.hero", "fixedbugs-2278-a-large-option-holds-its-payload-off-the-frame.main", 100, 17); h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_boxed(&t22, t21); t30 = h4_own4; h4_own4 = t22; h_0opt_7b19c530_release(&t30); t31 = h1_bad; h_0opt_7b19c530_retain(&t22); h1_bad = t22; h_0opt_7b19c530_release(&t31);
+    t23 = h1_bad; t32 = h2_f1; h_0opt_7b19c530_retain(&t23); h2_f1 = t23; h_0opt_7b19c530_release(&t32); t24 = h2_f1; t25 = t24.hero_tag; t26 = ((__INT64_TYPE__)1); t27 = t25 == t26; hero_print_bool(t27); hero_print_end();
 #line 441 "fixedbugs2278alargeoptionholdsitspayloadofftheframe.c"
     h_0opt_7b19c530_release(hero_slot_escape(&h0_f0));
     h_0opt_7b19c530_release(hero_slot_escape(&h1_bad));
@@ -491,19 +491,19 @@ hero_bb2:
 #undef t30
 #undef t31
 #undef t32
-HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O0 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O0 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O0 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(const void *hero_elem) {
     const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O0 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_x)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_x)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O1 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O1 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O1 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O1 *hero_b) {
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -517,19 +517,19 @@ HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_eq(
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(const void *hero_elem) {
     const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O1 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O0_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O2 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O2 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O2 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O2 *hero_b) {
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -543,19 +543,19 @@ HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_eq(
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(const void *hero_elem) {
     const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O2 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O1_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O3 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O3 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O3 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O3 *hero_b) {
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -569,19 +569,19 @@ HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_eq(
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(const void *hero_elem) {
     const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O3 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O2_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *hero_b) {
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -595,19 +595,19 @@ HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_eq(
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(const void *hero_elem) {
     const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O4 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O3_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *hero_b) {
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -621,19 +621,19 @@ HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_eq(
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(const void *hero_elem) {
     const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O5 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O4_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_eq(const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *hero_a, const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *hero_b) {
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -647,20 +647,20 @@ HERO_TU_LOCAL bool h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_eq(
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_hash(const void *hero_elem) {
     const h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_O6 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O5_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_7b19c530_retain(const h_0opt_7b19c530 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -668,31 +668,31 @@ HERO_TU_LOCAL void h_0opt_7b19c530_retain(const h_0opt_7b19c530 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_7b19c530_release(h_0opt_7b19c530 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_7b19c530_eq(const h_0opt_7b19c530 *hero_a, const h_0opt_7b19c530 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_7b19c530_eq(const h_0opt_7b19c530 *hero_a, const h_0opt_7b19c530 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_desc)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_desc)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_7b19c530_hash(const void *hero_elem) {
     const h_0opt_7b19c530 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_desc)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&h_fixedbugs2278alargeoptionholdsitspayloadofftheframe_0O6_desc)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -700,31 +700,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -732,31 +732,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -764,31 +764,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("73dbb2753f361a7f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("276d0d10351436ff", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2278alargeoptionholdsitspayloadofftheframe\tfixedbugs-2278-a-large-option-holds-its-payload-off-the-frame\n");

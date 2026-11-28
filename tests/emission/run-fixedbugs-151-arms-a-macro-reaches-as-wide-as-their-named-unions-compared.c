@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,28 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("ACT")
+#undef ACT
+#pragma push_macro("ADDR")
+#undef ADDR
+#pragma push_macro("act_one")
+#undef act_one
+#pragma push_macro("addr_bytes")
+#undef addr_bytes
+#pragma push_macro("flags")
+#undef flags
+#pragma push_macro("make_act")
+#undef make_act
+#pragma push_macro("make_addr")
+#undef make_addr
 #include "heroes_standard.h"
+#pragma pop_macro("ACT")
+#pragma pop_macro("ADDR")
+#pragma pop_macro("act_one")
+#pragma pop_macro("addr_bytes")
+#pragma pop_macro("flags")
+#pragma pop_macro("make_act")
+#pragma pop_macro("make_addr")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -124,13 +146,13 @@ _Static_assert(sizeof(ADDR) - __builtin_offsetof(ADDR, addr_bytes) != 0, "heroes
 #line 13
 _Static_assert(__builtin_classify_type(((ACT *)0)->act_one) == 5 && _Generic(((ACT *)0)->act_one, __typeof__(((ACT *)0)->act_one): 1, default: 0) && sizeof(((ACT *)0)->act_one) == sizeof(void *), "heroes-ffi-field ACT act_one");
 _Static_assert(__builtin_classify_type(((ACT *)0)->flags) == 1 && sizeof(((ACT *)0)->flags) == sizeof(int32_t) && (_Generic(((ACT *)0)->flags, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field ACT flags");
-#line 128 "fixedbugs151armsamacroreachesaswideastheirnamedunionscompared.c"
+#line 150 "fixedbugs151armsamacroreachesaswideastheirnamedunionscompared.c"
 
 #line 10 "tests/golden/run/fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero"
 _Static_assert(__builtin_classify_type(*(ADDR *)0) != 13 || sizeof(((ADDR *)0)->addr_bytes) == sizeof(ADDR), "heroes-ffi-union-narrow ADDR addr_bytes");
 #line 12
 _Static_assert(__builtin_classify_type(*(ACT *)0) != 13 || sizeof(((ACT *)0)->act_one) == sizeof(ACT), "heroes-ffi-union-narrow ACT act_one"); _Static_assert(__builtin_classify_type(*(ACT *)0) != 13 || sizeof(((ACT *)0)->flags) == sizeof(ACT), "heroes-ffi-union-narrow ACT flags");
-#line 134 "fixedbugs151armsamacroreachesaswideastheirnamedunionscompared.c"
+#line 156 "fixedbugs151armsamacroreachesaswideastheirnamedunionscompared.c"
 _Static_assert(__builtin_classify_type(*(union { int hero_a; float hero_b; } *)0) == 13, "a union must classify as 13, or every heroes-ffi-union assertion above is vacuous");
 _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)0) == 12, "a struct must classify as 12, or every heroes-ffi-union assertion above refuses every record");
 
@@ -226,70 +248,70 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 230 "fixedbugs151armsamacroreachesaswideastheirnamedunionscompared.c"
+#line 252 "fixedbugs151armsamacroreachesaswideastheirnamedunionscompared.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ADDR_eq(const ADDR *hero_a, const ADDR *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ADDR_eq(const ADDR *hero_a, const ADDR *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ADDR_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ACT_eq(const ACT *hero_a, const ACT *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ACT_eq(const ACT *hero_a, const ACT *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ACT_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_main(void);
 
 #line 18 "tests/golden/run/fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero"
-void h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_main(void) { HERO_NODEBUG uint8_t t1, t3, t7, t9, t13, t17; HERO_NODEBUG ADDR t2, t4, t8, t10, t14; HERO_NODEBUG bool t5, t11, t22, t28; HERO_NODEBUG HeroStr t6, t12, t23; HERO_NODEBUG int64_t t16; HERO_NODEBUG int32_t t18, t20, t24, t26; HERO_NODEBUG ACT t19, t21, t25, t27; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+void h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_main(void) { HERO_NODEBUG uint8_t t1, t3, t7, t9, t13, t17; HERO_NODEBUG ADDR t2, t4, t8, t10, t14; HERO_NODEBUG _Bool t5, t11, t22, t28; HERO_NODEBUG HeroStr t6, t12, t23; HERO_NODEBUG int64_t t16; HERO_NODEBUG int32_t t18, t20, t24, t26; HERO_NODEBUG ACT t19, t21, t25, t27; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
 #line 20
-    t1 = UINT64_C(1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 20, 9}; t2 = make_addr(t1); } t3 = UINT64_C(1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 20, 31}; t4 = make_addr(t3); } t5 = h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ADDR_eq(&t2, &t4);
+    t1 = ((__UINT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 20, 9}; t2 = make_addr(t1); } t3 = ((__UINT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 20, 31}; t4 = make_addr(t3); } t5 = h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ADDR_eq(&t2, &t4);
     t6 = HERO_STR_LIT(hero_str_20);
-    t7 = UINT64_C(1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 22, 9}; t8 = make_addr(t7); } t9 = UINT64_C(2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 22, 31}; t10 = make_addr(t9); } t11 = h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ADDR_eq(&t8, &t10);
+    t7 = ((__UINT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 22, 9}; t8 = make_addr(t7); } t9 = ((__UINT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 22, 31}; t10 = make_addr(t9); } t11 = h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ADDR_eq(&t8, &t10);
     t12 = HERO_STR_LIT(hero_str_20);
-    t13 = UINT64_C(7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 24, 9}; t14 = make_addr(t13); } t16 = INT64_C(15); t17 = t14.addr_bytes[((uint64_t)(t16) >= UINT64_C(16) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 24, 9), (int64_t)0) : (t16))];
+    t13 = ((__UINT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 24, 9}; t14 = make_addr(t13); } t16 = ((__INT64_TYPE__)15); t17 = t14.addr_bytes[((uint64_t)(t16) >= ((__UINT64_TYPE__)16) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 24, 9), (int64_t)0) : (t16))];
 #line 19
     hero_print_bool(t5); hero_print_str(t6); hero_print_bool(t11); hero_print_str(t12); hero_print_int(t17); hero_print_end();
 #line 26
-    t18 = INT64_C(2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 26, 11}; t19 = make_act(t18); } t20 = INT64_C(2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 26, 33}; t21 = make_act(t20); } t22 = h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ACT_eq(&t19, &t21); t23 = HERO_STR_LIT(hero_str_20); t24 = INT64_C(2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 26, 58}; t25 = make_act(t24); } t26 = INT64_C(3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 26, 80}; t27 = make_act(t26); } t28 = h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ACT_eq(&t25, &t27); hero_print_bool(t22); hero_print_str(t23); hero_print_bool(t28); hero_print_end(); return;
-#line 264 "fixedbugs151armsamacroreachesaswideastheirnamedunionscompared.c"
+    t18 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 26, 11}; t19 = make_act(t18); } t20 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 26, 33}; t21 = make_act(t20); } t22 = h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ACT_eq(&t19, &t21); t23 = HERO_STR_LIT(hero_str_20); t24 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 26, 58}; t25 = make_act(t24); } t26 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.hero", "fixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared.main", 26, 80}; t27 = make_act(t26); } t28 = h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ACT_eq(&t25, &t27); hero_print_bool(t22); hero_print_str(t23); hero_print_bool(t28); hero_print_end(); return;
+#line 286 "fixedbugs151armsamacroreachesaswideastheirnamedunionscompared.c"
 }
-HERO_TU_LOCAL bool h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ADDR_eq(const ADDR *hero_a, const ADDR *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ADDR_eq(const ADDR *hero_a, const ADDR *hero_b) {
     if (!((hero_a->addr_bytes[0] == hero_b->addr_bytes[0] && hero_a->addr_bytes[1] == hero_b->addr_bytes[1] && hero_a->addr_bytes[2] == hero_b->addr_bytes[2] && hero_a->addr_bytes[3] == hero_b->addr_bytes[3] && hero_a->addr_bytes[4] == hero_b->addr_bytes[4] && hero_a->addr_bytes[5] == hero_b->addr_bytes[5] && hero_a->addr_bytes[6] == hero_b->addr_bytes[6] && hero_a->addr_bytes[7] == hero_b->addr_bytes[7] && hero_a->addr_bytes[8] == hero_b->addr_bytes[8] && hero_a->addr_bytes[9] == hero_b->addr_bytes[9] && hero_a->addr_bytes[10] == hero_b->addr_bytes[10] && hero_a->addr_bytes[11] == hero_b->addr_bytes[11] && hero_a->addr_bytes[12] == hero_b->addr_bytes[12] && hero_a->addr_bytes[13] == hero_b->addr_bytes[13] && hero_a->addr_bytes[14] == hero_b->addr_bytes[14] && hero_a->addr_bytes[15] == hero_b->addr_bytes[15]))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ADDR_hash(const void *hero_elem) {
     const ADDR *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[2])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[3])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[4])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[5])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[6])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[7])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[8])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[9])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[10])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[11])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[12])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[13])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[14])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->addr_bytes[15])) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[2])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[3])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[4])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[5])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[6])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[7])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[8])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[9])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[10])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[11])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[12])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[13])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[14])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->addr_bytes[15])) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ACT_eq(const ACT *hero_a, const ACT *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ACT_eq(const ACT *hero_a, const ACT *hero_b) {
     if (!(hero_a->act_one == hero_b->act_one)) return false;
     if (!(hero_a->flags == hero_b->flags)) return false;
     return true;
@@ -297,14 +319,14 @@ HERO_TU_LOCAL bool h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompar
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151armsamacroreachesaswideastheirnamedunionscompared_0ACT_hash(const void *hero_elem) {
     const ACT *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (hero_unreachable(), UINT64_C(0))) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->flags)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (hero_unreachable(), ((__UINT64_TYPE__)0))) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->flags)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -312,31 +334,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -344,31 +366,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -376,31 +398,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1113b4ab2ce65cd2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("44a50f4522c47952", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs151armsamacroreachesaswideastheirnamedunionscompared\tfixedbugs-151-arms-a-macro-reaches-as-wide-as-their-named-unions-compared\n");

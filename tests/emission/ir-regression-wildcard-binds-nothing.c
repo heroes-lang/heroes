@@ -106,21 +106,21 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 #line 107 "regressionwildcardbindsnothing.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_regressionwildcardbindsnothing_0Token_c_num_eq(const h_regressionwildcardbindsnothing_0Token_c_num *hero_a, const h_regressionwildcardbindsnothing_0Token_c_num *hero_b);
+HERO_TU_LOCAL _Bool h_regressionwildcardbindsnothing_0Token_c_num_eq(const h_regressionwildcardbindsnothing_0Token_c_num *hero_a, const h_regressionwildcardbindsnothing_0Token_c_num *hero_b);
 HERO_TU_LOCAL uint64_t h_regressionwildcardbindsnothing_0Token_c_num_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_regressionwildcardbindsnothing_0Token_eq(const h_regressionwildcardbindsnothing_Token *hero_a, const h_regressionwildcardbindsnothing_Token *hero_b);
+HERO_TU_LOCAL _Bool h_regressionwildcardbindsnothing_0Token_eq(const h_regressionwildcardbindsnothing_Token *hero_a, const h_regressionwildcardbindsnothing_Token *hero_b);
 HERO_TU_LOCAL uint64_t h_regressionwildcardbindsnothing_0Token_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int64_t h_regressionwildcardbindsnothing_kind_of(h_regressionwildcardbindsnothing_Token h0_t);
@@ -129,43 +129,43 @@ int64_t h_regressionwildcardbindsnothing_count_of(HeroArrayHeader * h0_xs);
 #line 13 "tests/golden/ir/regression-wildcard-binds-nothing.hero"
 int64_t h_regressionwildcardbindsnothing_kind_of(h_regressionwildcardbindsnothing_Token h0_t) { HERO_NODEBUG h_regressionwildcardbindsnothing_Token h1_s0, t1, t2; HERO_NODEBUG int64_t h2_r0, t3, t4, t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_t; h1_s0 = t1; t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t6 = h2_r0; return t6; hero_bb2:
-    t4 = INT64_C(0);
+    t4 = ((__INT64_TYPE__)0);
 #line 14
     h2_r0 = t4; goto hero_bb1; hero_bb3:
 #line 16
-    t5 = INT64_C(1);
+    t5 = ((__INT64_TYPE__)1);
 #line 14
     h2_r0 = t5; goto hero_bb1;
 #line 140 "regressionwildcardbindsnothing.c"
 }
 
 #line 18 "tests/golden/ir/regression-wildcard-binds-nothing.hero"
-int64_t h_regressionwildcardbindsnothing_count_of(HeroArrayHeader * h0_xs) { int64_t h1_n; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *t2, *t5, *t15; HERO_NODEBUG int64_t h3_i0, t1, t3, t4, t6, t8, t9, t10, t11, t12, t13, t14; HERO_NODEBUG bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(0); h1_n = t1;
+int64_t h_regressionwildcardbindsnothing_count_of(HeroArrayHeader * h0_xs) { int64_t h1_n; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *t2, *t5, *t15; HERO_NODEBUG int64_t h3_i0, t1, t3, t4, t6, t8, t9, t10, t11, t12, t13, t14; HERO_NODEBUG _Bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = ((__INT64_TYPE__)0); h1_n = t1;
 #line 21
-    t2 = h0_xs; t15 = h2_xs0; hero_array_incref(t2); h2_xs0 = t2; hero_array_decref(t15); t3 = INT64_C(0); h3_i0 = t3; goto hero_bb1; hero_bb1: t4 = h3_i0; t5 = h2_xs0; t6 = ((void)(t5 == NULL ? ((void)hero_array_len(t5), hero_unreachable()) : (void)0), t5->len); t7 = t4 < t6; if (t7) goto hero_bb2; else goto hero_bb4; hero_bb2:
-    t8 = h1_n; t9 = INT64_C(1); if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("regression-wildcard-binds-nothing.hero", "regression-wildcard-binds-nothing.count_of", 22, 13); h1_n = t10; goto hero_bb3; hero_bb3:
+    t2 = h0_xs; t15 = h2_xs0; hero_array_incref(t2); h2_xs0 = t2; hero_array_decref(t15); t3 = ((__INT64_TYPE__)0); h3_i0 = t3; goto hero_bb1; hero_bb1: t4 = h3_i0; t5 = h2_xs0; t6 = ((void)(t5 == ((void *)0) ? ((void)hero_array_len(t5), hero_unreachable()) : (void)0), t5->len); t7 = t4 < t6; if (t7) goto hero_bb2; else goto hero_bb4; hero_bb2:
+    t8 = h1_n; t9 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("regression-wildcard-binds-nothing.hero", "regression-wildcard-binds-nothing.count_of", 22, 13); h1_n = t10; goto hero_bb3; hero_bb3:
 #line 21
-    t11 = h3_i0; t12 = INT64_C(1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("regression-wildcard-binds-nothing.hero", "regression-wildcard-binds-nothing.count_of", 21, 9); h3_i0 = t13; goto hero_bb1; hero_bb4:
+    t11 = h3_i0; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("regression-wildcard-binds-nothing.hero", "regression-wildcard-binds-nothing.count_of", 21, 9); h3_i0 = t13; goto hero_bb1; hero_bb4:
 #line 24
     t14 = h1_n;
 #line 153 "regressionwildcardbindsnothing.c"
     hero_array_release_at(&h2_xs0);
     return t14;
 }
-HERO_TU_LOCAL bool h_regressionwildcardbindsnothing_0Token_c_num_eq(const h_regressionwildcardbindsnothing_0Token_c_num *hero_a, const h_regressionwildcardbindsnothing_0Token_c_num *hero_b) {
+HERO_TU_LOCAL _Bool h_regressionwildcardbindsnothing_0Token_c_num_eq(const h_regressionwildcardbindsnothing_0Token_c_num *hero_a, const h_regressionwildcardbindsnothing_0Token_c_num *hero_b) {
     if (!(hero_a->f_v == hero_b->f_v)) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_regressionwildcardbindsnothing_0Token_c_num_hash(const void *hero_elem) {
     const h_regressionwildcardbindsnothing_0Token_c_num *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_v)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_v)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_regressionwildcardbindsnothing_0Token_eq(const h_regressionwildcardbindsnothing_Token *hero_a, const h_regressionwildcardbindsnothing_Token *hero_b) {
+HERO_TU_LOCAL _Bool h_regressionwildcardbindsnothing_0Token_eq(const h_regressionwildcardbindsnothing_Token *hero_a, const h_regressionwildcardbindsnothing_Token *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
     switch (hero_a->hero_tag) {
         case h_regressionwildcardbindsnothing_0Token_tag_num: return h_regressionwildcardbindsnothing_0Token_c_num_eq(&hero_a->hero_as.hero_c_num, &hero_b->hero_as.hero_c_num);
@@ -176,17 +176,17 @@ HERO_TU_LOCAL bool h_regressionwildcardbindsnothing_0Token_eq(const h_regression
 
 HERO_TU_LOCAL uint64_t h_regressionwildcardbindsnothing_0Token_hash(const void *hero_elem) {
     const h_regressionwildcardbindsnothing_Token *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
     switch (hero_v->hero_tag) {
-        case h_regressionwildcardbindsnothing_0Token_tag_num: return (hero_h ^ h_regressionwildcardbindsnothing_0Token_c_num_hash(&hero_v->hero_as.hero_c_num)) * UINT64_C(0x100000001b3);
+        case h_regressionwildcardbindsnothing_0Token_tag_num: return (hero_h ^ h_regressionwildcardbindsnothing_0Token_c_num_hash(&hero_v->hero_as.hero_c_num)) * ((__UINT64_TYPE__)0x100000001b3);
         case h_regressionwildcardbindsnothing_0Token_tag_plus: return hero_h;
     }
     hero_unreachable();
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -194,31 +194,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -226,31 +226,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -258,26 +258,26 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 

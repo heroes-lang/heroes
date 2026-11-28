@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -108,7 +109,19 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("SIGUSR1")
+#undef SIGUSR1
+#pragma push_macro("frameless_install")
+#undef frameless_install
+#pragma push_macro("frameless_raise")
+#undef frameless_raise
+#pragma push_macro("frameless_seen")
+#undef frameless_seen
 #include "heroes_standard.h"
+#pragma pop_macro("SIGUSR1")
+#pragma pop_macro("frameless_install")
+#pragma pop_macro("frameless_raise")
+#pragma pop_macro("frameless_seen")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -163,7 +176,8 @@ HERO_STR_STATIC(hero_str_522fdfd0, "installed ");
 HERO_STR_STATIC(hero_str_75165c6, "raised ");
 HERO_STR_STATIC(hero_str_704c2f90, "seen ");
 
-#line 167 "fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.c"
+#line 180 "fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.c"
+/* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -217,20 +231,26 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 221 "fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.c"
+#line 235 "fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int32_t h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_SIGUSR1(void);
@@ -241,13 +261,59 @@ int64_t h_0cb_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisr
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
     if (hero_f == (void (*)(void))h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_answer) return (void (*)(void))h_0cb_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_answer;
-    return hero_f;
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_install { void *hero_b; int32_t hero_a0; h_0fn_48ac9712 hero_a1; };
+static int32_t hero_ccr_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_install(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_install *hero_v = (struct hero_ccx_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_install *)hero_p;
+    (void)hero_v;
+    return frameless_install(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_install(int32_t hero_a0, h_0fn_48ac9712 hero_a1) {
+    if (hero_cb_current == 0) return frameless_install(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_install hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int32_t hero_r = ((int32_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_install, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_raise { void *hero_b; int32_t hero_a0; };
+static int32_t hero_ccr_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_raise(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_raise *hero_v = (struct hero_ccx_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_raise *)hero_p;
+    (void)hero_v;
+    return frameless_raise(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_raise(int32_t hero_a0) {
+    if (hero_cb_current == 0) return frameless_raise(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_raise hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int32_t hero_r = ((int32_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_raise, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_seen { void *hero_b; };
+static int64_t hero_ccr_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_seen(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_seen *hero_v = (struct hero_ccx_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_seen *)hero_p;
+    (void)hero_v;
+    return frameless_seen();
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_seen(void) {
+    if (hero_cb_current == 0) return frameless_seen();
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_seen hero_v = {0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_seen, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
 #line 17 "tests/golden/run/fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.hero"
 int32_t h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_SIGUSR1(void) {
-#line 251 "fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.c"
+#line 317 "fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.c"
     _Static_assert(HERO_RET_I32(SIGUSR1), "heroes-ffi-return SIGUSR1 i32");
     _Static_assert(__builtin_constant_p(SIGUSR1), "heroes-ffi-const SIGUSR1");
 #pragma clang diagnostic push
@@ -259,7 +325,7 @@ int32_t h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefus
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 17 "tests/golden/run/fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.hero"
     return SIGUSR1;
-#line 263 "fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.c"
+#line 329 "fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -278,26 +344,30 @@ int32_t h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefus
 #line 19 "tests/golden/run/fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.hero"
 int64_t h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_answer(int64_t h0_sig) { hero_thread_guard("fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.answer"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_68c6c2a6); t2 = h0_sig; hero_print_str(t1); hero_print_int(t2); hero_print_end();
-    t3 = h0_sig; t4 = INT64_C(2); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.hero", "fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.answer", 21, 12); return t5;
-#line 283 "fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.c"
+    t3 = h0_sig; t4 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.hero", "fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.answer", 21, 12); return t5;
+#line 349 "fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.c"
 }
 
-__attribute__((__noinline__)) int64_t h_0cb_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_answer(int64_t h0_sig) {
-    hero_callback_entered("fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.answer", __builtin_return_address(0), __builtin_frame_address(0));
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_answer(int64_t h0_sig) {
+    hero_callback_entered("fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.answer", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_answer);
     int64_t hero_result = h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_answer(h0_sig);
     hero_callback_left();
     return hero_result;
 }
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_answer, hero_cbd_h_0cb_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_answer, h_0rcb_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_answer, "fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.answer", 1);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_answer(int64_t h0_sig) {
+    return ((int64_t (*)(int64_t h0_sig))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_answer, h_0rcb_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_answer))(h0_sig);
+}
 
 #line 23 "tests/golden/run/fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.hero"
 void h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_main(void) { HERO_NODEBUG HeroStr t1, t5, t8; HERO_NODEBUG int32_t t2, t4, t6, t7; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_NODEBUG int64_t t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_522fdfd0); t2 = h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_SIGUSR1(); t3 = h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.hero", "fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.main", 24, 25}; t4 = frameless_install(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
-    t5 = HERO_STR_LIT(hero_str_75165c6); t6 = h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.hero", "fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.main", 25, 22}; t7 = frameless_raise(t6); } hero_print_str(t5); hero_print_int(t7); hero_print_end();
-    t8 = HERO_STR_LIT(hero_str_704c2f90); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.hero", "fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.main", 26, 20}; t9 = frameless_seen(); } hero_print_str(t8); hero_print_int(t9); hero_print_end(); return;
-#line 298 "fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.c"
+    t1 = HERO_STR_LIT(hero_str_522fdfd0); t2 = h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_SIGUSR1(); t3 = h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.hero", "fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.main", 24, 25}; t4 = hero_ccd_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_install(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
+    t5 = HERO_STR_LIT(hero_str_75165c6); t6 = h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.hero", "fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.main", 25, 22}; t7 = hero_ccd_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_raise(t6); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t5); hero_print_int(t7); hero_print_end();
+    t8 = HERO_STR_LIT(hero_str_704c2f90); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.hero", "fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.main", 26, 20}; t9 = hero_ccd_h_fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused_frameless_seen(); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t8); hero_print_int(t9); hero_print_end(); return;
+#line 368 "fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -305,31 +375,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -337,31 +407,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -369,31 +439,49 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v) {
+    h_0opt_f87774a_release((h_0opt_f87774a *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_f87774a), h_0opt_f87774a_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v) {
+    h_0opt_a8ea2_release((h_0opt_a8ea2 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v) {
+    h_0opt_e201354_release((h_0opt_e201354 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
+}
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1564d4494fb3f1f9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("48f62ee345920e79", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2522aframelesshandlerwhoseframeregisterholdsthecontextisrefused\tfixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused\n");

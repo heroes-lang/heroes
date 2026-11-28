@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,739 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("sqlite3_libversion_number")
+#undef sqlite3_libversion_number
+#ifdef MAC_OS_VERSION_11_0
+#pragma push_macro("MAC_OS_VERSION_11_0")
+#undef MAC_OS_VERSION_11_0
+#define HERO_SAVED_MAC_OS_VERSION_11_0
+#endif
+#ifdef MAC_OS_VERSION_11_1
+#pragma push_macro("MAC_OS_VERSION_11_1")
+#undef MAC_OS_VERSION_11_1
+#define HERO_SAVED_MAC_OS_VERSION_11_1
+#endif
+#ifdef MAC_OS_VERSION_11_3
+#pragma push_macro("MAC_OS_VERSION_11_3")
+#undef MAC_OS_VERSION_11_3
+#define HERO_SAVED_MAC_OS_VERSION_11_3
+#endif
+#ifdef MAC_OS_VERSION_11_4
+#pragma push_macro("MAC_OS_VERSION_11_4")
+#undef MAC_OS_VERSION_11_4
+#define HERO_SAVED_MAC_OS_VERSION_11_4
+#endif
+#ifdef MAC_OS_VERSION_11_5
+#pragma push_macro("MAC_OS_VERSION_11_5")
+#undef MAC_OS_VERSION_11_5
+#define HERO_SAVED_MAC_OS_VERSION_11_5
+#endif
+#ifdef MAC_OS_VERSION_11_6
+#pragma push_macro("MAC_OS_VERSION_11_6")
+#undef MAC_OS_VERSION_11_6
+#define HERO_SAVED_MAC_OS_VERSION_11_6
+#endif
+#ifdef MAC_OS_VERSION_12_0
+#pragma push_macro("MAC_OS_VERSION_12_0")
+#undef MAC_OS_VERSION_12_0
+#define HERO_SAVED_MAC_OS_VERSION_12_0
+#endif
+#ifdef MAC_OS_VERSION_12_1
+#pragma push_macro("MAC_OS_VERSION_12_1")
+#undef MAC_OS_VERSION_12_1
+#define HERO_SAVED_MAC_OS_VERSION_12_1
+#endif
+#ifdef MAC_OS_VERSION_12_2
+#pragma push_macro("MAC_OS_VERSION_12_2")
+#undef MAC_OS_VERSION_12_2
+#define HERO_SAVED_MAC_OS_VERSION_12_2
+#endif
+#ifdef MAC_OS_VERSION_12_3
+#pragma push_macro("MAC_OS_VERSION_12_3")
+#undef MAC_OS_VERSION_12_3
+#define HERO_SAVED_MAC_OS_VERSION_12_3
+#endif
+#ifdef MAC_OS_VERSION_12_4
+#pragma push_macro("MAC_OS_VERSION_12_4")
+#undef MAC_OS_VERSION_12_4
+#define HERO_SAVED_MAC_OS_VERSION_12_4
+#endif
+#ifdef MAC_OS_VERSION_12_5
+#pragma push_macro("MAC_OS_VERSION_12_5")
+#undef MAC_OS_VERSION_12_5
+#define HERO_SAVED_MAC_OS_VERSION_12_5
+#endif
+#ifdef MAC_OS_VERSION_12_6
+#pragma push_macro("MAC_OS_VERSION_12_6")
+#undef MAC_OS_VERSION_12_6
+#define HERO_SAVED_MAC_OS_VERSION_12_6
+#endif
+#ifdef MAC_OS_VERSION_12_7
+#pragma push_macro("MAC_OS_VERSION_12_7")
+#undef MAC_OS_VERSION_12_7
+#define HERO_SAVED_MAC_OS_VERSION_12_7
+#endif
+#ifdef MAC_OS_VERSION_13_0
+#pragma push_macro("MAC_OS_VERSION_13_0")
+#undef MAC_OS_VERSION_13_0
+#define HERO_SAVED_MAC_OS_VERSION_13_0
+#endif
+#ifdef MAC_OS_VERSION_13_1
+#pragma push_macro("MAC_OS_VERSION_13_1")
+#undef MAC_OS_VERSION_13_1
+#define HERO_SAVED_MAC_OS_VERSION_13_1
+#endif
+#ifdef MAC_OS_VERSION_13_2
+#pragma push_macro("MAC_OS_VERSION_13_2")
+#undef MAC_OS_VERSION_13_2
+#define HERO_SAVED_MAC_OS_VERSION_13_2
+#endif
+#ifdef MAC_OS_VERSION_13_3
+#pragma push_macro("MAC_OS_VERSION_13_3")
+#undef MAC_OS_VERSION_13_3
+#define HERO_SAVED_MAC_OS_VERSION_13_3
+#endif
+#ifdef MAC_OS_VERSION_13_4
+#pragma push_macro("MAC_OS_VERSION_13_4")
+#undef MAC_OS_VERSION_13_4
+#define HERO_SAVED_MAC_OS_VERSION_13_4
+#endif
+#ifdef MAC_OS_VERSION_13_5
+#pragma push_macro("MAC_OS_VERSION_13_5")
+#undef MAC_OS_VERSION_13_5
+#define HERO_SAVED_MAC_OS_VERSION_13_5
+#endif
+#ifdef MAC_OS_VERSION_13_6
+#pragma push_macro("MAC_OS_VERSION_13_6")
+#undef MAC_OS_VERSION_13_6
+#define HERO_SAVED_MAC_OS_VERSION_13_6
+#endif
+#ifdef MAC_OS_VERSION_13_7
+#pragma push_macro("MAC_OS_VERSION_13_7")
+#undef MAC_OS_VERSION_13_7
+#define HERO_SAVED_MAC_OS_VERSION_13_7
+#endif
+#ifdef MAC_OS_VERSION_14_0
+#pragma push_macro("MAC_OS_VERSION_14_0")
+#undef MAC_OS_VERSION_14_0
+#define HERO_SAVED_MAC_OS_VERSION_14_0
+#endif
+#ifdef MAC_OS_VERSION_14_1
+#pragma push_macro("MAC_OS_VERSION_14_1")
+#undef MAC_OS_VERSION_14_1
+#define HERO_SAVED_MAC_OS_VERSION_14_1
+#endif
+#ifdef MAC_OS_VERSION_14_2
+#pragma push_macro("MAC_OS_VERSION_14_2")
+#undef MAC_OS_VERSION_14_2
+#define HERO_SAVED_MAC_OS_VERSION_14_2
+#endif
+#ifdef MAC_OS_VERSION_14_3
+#pragma push_macro("MAC_OS_VERSION_14_3")
+#undef MAC_OS_VERSION_14_3
+#define HERO_SAVED_MAC_OS_VERSION_14_3
+#endif
+#ifdef MAC_OS_VERSION_14_4
+#pragma push_macro("MAC_OS_VERSION_14_4")
+#undef MAC_OS_VERSION_14_4
+#define HERO_SAVED_MAC_OS_VERSION_14_4
+#endif
+#ifdef MAC_OS_VERSION_14_5
+#pragma push_macro("MAC_OS_VERSION_14_5")
+#undef MAC_OS_VERSION_14_5
+#define HERO_SAVED_MAC_OS_VERSION_14_5
+#endif
+#ifdef MAC_OS_VERSION_14_6
+#pragma push_macro("MAC_OS_VERSION_14_6")
+#undef MAC_OS_VERSION_14_6
+#define HERO_SAVED_MAC_OS_VERSION_14_6
+#endif
+#ifdef MAC_OS_VERSION_14_7
+#pragma push_macro("MAC_OS_VERSION_14_7")
+#undef MAC_OS_VERSION_14_7
+#define HERO_SAVED_MAC_OS_VERSION_14_7
+#endif
+#ifdef MAC_OS_VERSION_15_0
+#pragma push_macro("MAC_OS_VERSION_15_0")
+#undef MAC_OS_VERSION_15_0
+#define HERO_SAVED_MAC_OS_VERSION_15_0
+#endif
+#ifdef MAC_OS_VERSION_15_1
+#pragma push_macro("MAC_OS_VERSION_15_1")
+#undef MAC_OS_VERSION_15_1
+#define HERO_SAVED_MAC_OS_VERSION_15_1
+#endif
+#ifdef MAC_OS_VERSION_15_2
+#pragma push_macro("MAC_OS_VERSION_15_2")
+#undef MAC_OS_VERSION_15_2
+#define HERO_SAVED_MAC_OS_VERSION_15_2
+#endif
+#ifdef MAC_OS_VERSION_15_3
+#pragma push_macro("MAC_OS_VERSION_15_3")
+#undef MAC_OS_VERSION_15_3
+#define HERO_SAVED_MAC_OS_VERSION_15_3
+#endif
+#ifdef MAC_OS_VERSION_15_4
+#pragma push_macro("MAC_OS_VERSION_15_4")
+#undef MAC_OS_VERSION_15_4
+#define HERO_SAVED_MAC_OS_VERSION_15_4
+#endif
+#ifdef MAC_OS_VERSION_15_5
+#pragma push_macro("MAC_OS_VERSION_15_5")
+#undef MAC_OS_VERSION_15_5
+#define HERO_SAVED_MAC_OS_VERSION_15_5
+#endif
+#ifdef MAC_OS_VERSION_15_6
+#pragma push_macro("MAC_OS_VERSION_15_6")
+#undef MAC_OS_VERSION_15_6
+#define HERO_SAVED_MAC_OS_VERSION_15_6
+#endif
+#ifdef MAC_OS_VERSION_16_0
+#pragma push_macro("MAC_OS_VERSION_16_0")
+#undef MAC_OS_VERSION_16_0
+#define HERO_SAVED_MAC_OS_VERSION_16_0
+#endif
+#ifdef MAC_OS_VERSION_26_0
+#pragma push_macro("MAC_OS_VERSION_26_0")
+#undef MAC_OS_VERSION_26_0
+#define HERO_SAVED_MAC_OS_VERSION_26_0
+#endif
+#ifdef MAC_OS_VERSION_26_1
+#pragma push_macro("MAC_OS_VERSION_26_1")
+#undef MAC_OS_VERSION_26_1
+#define HERO_SAVED_MAC_OS_VERSION_26_1
+#endif
+#ifdef MAC_OS_VERSION_26_2
+#pragma push_macro("MAC_OS_VERSION_26_2")
+#undef MAC_OS_VERSION_26_2
+#define HERO_SAVED_MAC_OS_VERSION_26_2
+#endif
+#ifdef MAC_OS_VERSION_26_3
+#pragma push_macro("MAC_OS_VERSION_26_3")
+#undef MAC_OS_VERSION_26_3
+#define HERO_SAVED_MAC_OS_VERSION_26_3
+#endif
+#ifdef MAC_OS_VERSION_26_4
+#pragma push_macro("MAC_OS_VERSION_26_4")
+#undef MAC_OS_VERSION_26_4
+#define HERO_SAVED_MAC_OS_VERSION_26_4
+#endif
+#ifdef MAC_OS_VERSION_26_5
+#pragma push_macro("MAC_OS_VERSION_26_5")
+#undef MAC_OS_VERSION_26_5
+#define HERO_SAVED_MAC_OS_VERSION_26_5
+#endif
+#ifdef MAC_OS_VERSION_26_6
+#pragma push_macro("MAC_OS_VERSION_26_6")
+#undef MAC_OS_VERSION_26_6
+#define HERO_SAVED_MAC_OS_VERSION_26_6
+#endif
+#ifdef MAC_OS_VERSION_27_0
+#pragma push_macro("MAC_OS_VERSION_27_0")
+#undef MAC_OS_VERSION_27_0
+#define HERO_SAVED_MAC_OS_VERSION_27_0
+#endif
+#ifdef MAC_OS_VERSION_27_2
+#pragma push_macro("MAC_OS_VERSION_27_2")
+#undef MAC_OS_VERSION_27_2
+#define HERO_SAVED_MAC_OS_VERSION_27_2
+#endif
+#ifdef MAC_OS_X_VERSION_10_0
+#pragma push_macro("MAC_OS_X_VERSION_10_0")
+#undef MAC_OS_X_VERSION_10_0
+#define HERO_SAVED_MAC_OS_X_VERSION_10_0
+#endif
+#ifdef MAC_OS_X_VERSION_10_1
+#pragma push_macro("MAC_OS_X_VERSION_10_1")
+#undef MAC_OS_X_VERSION_10_1
+#define HERO_SAVED_MAC_OS_X_VERSION_10_1
+#endif
+#ifdef MAC_OS_X_VERSION_10_10
+#pragma push_macro("MAC_OS_X_VERSION_10_10")
+#undef MAC_OS_X_VERSION_10_10
+#define HERO_SAVED_MAC_OS_X_VERSION_10_10
+#endif
+#ifdef MAC_OS_X_VERSION_10_10_2
+#pragma push_macro("MAC_OS_X_VERSION_10_10_2")
+#undef MAC_OS_X_VERSION_10_10_2
+#define HERO_SAVED_MAC_OS_X_VERSION_10_10_2
+#endif
+#ifdef MAC_OS_X_VERSION_10_10_3
+#pragma push_macro("MAC_OS_X_VERSION_10_10_3")
+#undef MAC_OS_X_VERSION_10_10_3
+#define HERO_SAVED_MAC_OS_X_VERSION_10_10_3
+#endif
+#ifdef MAC_OS_X_VERSION_10_11
+#pragma push_macro("MAC_OS_X_VERSION_10_11")
+#undef MAC_OS_X_VERSION_10_11
+#define HERO_SAVED_MAC_OS_X_VERSION_10_11
+#endif
+#ifdef MAC_OS_X_VERSION_10_11_2
+#pragma push_macro("MAC_OS_X_VERSION_10_11_2")
+#undef MAC_OS_X_VERSION_10_11_2
+#define HERO_SAVED_MAC_OS_X_VERSION_10_11_2
+#endif
+#ifdef MAC_OS_X_VERSION_10_11_3
+#pragma push_macro("MAC_OS_X_VERSION_10_11_3")
+#undef MAC_OS_X_VERSION_10_11_3
+#define HERO_SAVED_MAC_OS_X_VERSION_10_11_3
+#endif
+#ifdef MAC_OS_X_VERSION_10_11_4
+#pragma push_macro("MAC_OS_X_VERSION_10_11_4")
+#undef MAC_OS_X_VERSION_10_11_4
+#define HERO_SAVED_MAC_OS_X_VERSION_10_11_4
+#endif
+#ifdef MAC_OS_X_VERSION_10_12
+#pragma push_macro("MAC_OS_X_VERSION_10_12")
+#undef MAC_OS_X_VERSION_10_12
+#define HERO_SAVED_MAC_OS_X_VERSION_10_12
+#endif
+#ifdef MAC_OS_X_VERSION_10_12_1
+#pragma push_macro("MAC_OS_X_VERSION_10_12_1")
+#undef MAC_OS_X_VERSION_10_12_1
+#define HERO_SAVED_MAC_OS_X_VERSION_10_12_1
+#endif
+#ifdef MAC_OS_X_VERSION_10_12_2
+#pragma push_macro("MAC_OS_X_VERSION_10_12_2")
+#undef MAC_OS_X_VERSION_10_12_2
+#define HERO_SAVED_MAC_OS_X_VERSION_10_12_2
+#endif
+#ifdef MAC_OS_X_VERSION_10_12_4
+#pragma push_macro("MAC_OS_X_VERSION_10_12_4")
+#undef MAC_OS_X_VERSION_10_12_4
+#define HERO_SAVED_MAC_OS_X_VERSION_10_12_4
+#endif
+#ifdef MAC_OS_X_VERSION_10_13
+#pragma push_macro("MAC_OS_X_VERSION_10_13")
+#undef MAC_OS_X_VERSION_10_13
+#define HERO_SAVED_MAC_OS_X_VERSION_10_13
+#endif
+#ifdef MAC_OS_X_VERSION_10_13_1
+#pragma push_macro("MAC_OS_X_VERSION_10_13_1")
+#undef MAC_OS_X_VERSION_10_13_1
+#define HERO_SAVED_MAC_OS_X_VERSION_10_13_1
+#endif
+#ifdef MAC_OS_X_VERSION_10_13_2
+#pragma push_macro("MAC_OS_X_VERSION_10_13_2")
+#undef MAC_OS_X_VERSION_10_13_2
+#define HERO_SAVED_MAC_OS_X_VERSION_10_13_2
+#endif
+#ifdef MAC_OS_X_VERSION_10_13_4
+#pragma push_macro("MAC_OS_X_VERSION_10_13_4")
+#undef MAC_OS_X_VERSION_10_13_4
+#define HERO_SAVED_MAC_OS_X_VERSION_10_13_4
+#endif
+#ifdef MAC_OS_X_VERSION_10_14
+#pragma push_macro("MAC_OS_X_VERSION_10_14")
+#undef MAC_OS_X_VERSION_10_14
+#define HERO_SAVED_MAC_OS_X_VERSION_10_14
+#endif
+#ifdef MAC_OS_X_VERSION_10_14_1
+#pragma push_macro("MAC_OS_X_VERSION_10_14_1")
+#undef MAC_OS_X_VERSION_10_14_1
+#define HERO_SAVED_MAC_OS_X_VERSION_10_14_1
+#endif
+#ifdef MAC_OS_X_VERSION_10_14_4
+#pragma push_macro("MAC_OS_X_VERSION_10_14_4")
+#undef MAC_OS_X_VERSION_10_14_4
+#define HERO_SAVED_MAC_OS_X_VERSION_10_14_4
+#endif
+#ifdef MAC_OS_X_VERSION_10_14_5
+#pragma push_macro("MAC_OS_X_VERSION_10_14_5")
+#undef MAC_OS_X_VERSION_10_14_5
+#define HERO_SAVED_MAC_OS_X_VERSION_10_14_5
+#endif
+#ifdef MAC_OS_X_VERSION_10_14_6
+#pragma push_macro("MAC_OS_X_VERSION_10_14_6")
+#undef MAC_OS_X_VERSION_10_14_6
+#define HERO_SAVED_MAC_OS_X_VERSION_10_14_6
+#endif
+#ifdef MAC_OS_X_VERSION_10_15
+#pragma push_macro("MAC_OS_X_VERSION_10_15")
+#undef MAC_OS_X_VERSION_10_15
+#define HERO_SAVED_MAC_OS_X_VERSION_10_15
+#endif
+#ifdef MAC_OS_X_VERSION_10_15_1
+#pragma push_macro("MAC_OS_X_VERSION_10_15_1")
+#undef MAC_OS_X_VERSION_10_15_1
+#define HERO_SAVED_MAC_OS_X_VERSION_10_15_1
+#endif
+#ifdef MAC_OS_X_VERSION_10_15_4
+#pragma push_macro("MAC_OS_X_VERSION_10_15_4")
+#undef MAC_OS_X_VERSION_10_15_4
+#define HERO_SAVED_MAC_OS_X_VERSION_10_15_4
+#endif
+#ifdef MAC_OS_X_VERSION_10_16
+#pragma push_macro("MAC_OS_X_VERSION_10_16")
+#undef MAC_OS_X_VERSION_10_16
+#define HERO_SAVED_MAC_OS_X_VERSION_10_16
+#endif
+#ifdef MAC_OS_X_VERSION_10_2
+#pragma push_macro("MAC_OS_X_VERSION_10_2")
+#undef MAC_OS_X_VERSION_10_2
+#define HERO_SAVED_MAC_OS_X_VERSION_10_2
+#endif
+#ifdef MAC_OS_X_VERSION_10_3
+#pragma push_macro("MAC_OS_X_VERSION_10_3")
+#undef MAC_OS_X_VERSION_10_3
+#define HERO_SAVED_MAC_OS_X_VERSION_10_3
+#endif
+#ifdef MAC_OS_X_VERSION_10_4
+#pragma push_macro("MAC_OS_X_VERSION_10_4")
+#undef MAC_OS_X_VERSION_10_4
+#define HERO_SAVED_MAC_OS_X_VERSION_10_4
+#endif
+#ifdef MAC_OS_X_VERSION_10_5
+#pragma push_macro("MAC_OS_X_VERSION_10_5")
+#undef MAC_OS_X_VERSION_10_5
+#define HERO_SAVED_MAC_OS_X_VERSION_10_5
+#endif
+#ifdef MAC_OS_X_VERSION_10_6
+#pragma push_macro("MAC_OS_X_VERSION_10_6")
+#undef MAC_OS_X_VERSION_10_6
+#define HERO_SAVED_MAC_OS_X_VERSION_10_6
+#endif
+#ifdef MAC_OS_X_VERSION_10_7
+#pragma push_macro("MAC_OS_X_VERSION_10_7")
+#undef MAC_OS_X_VERSION_10_7
+#define HERO_SAVED_MAC_OS_X_VERSION_10_7
+#endif
+#ifdef MAC_OS_X_VERSION_10_8
+#pragma push_macro("MAC_OS_X_VERSION_10_8")
+#undef MAC_OS_X_VERSION_10_8
+#define HERO_SAVED_MAC_OS_X_VERSION_10_8
+#endif
+#ifdef MAC_OS_X_VERSION_10_9
+#pragma push_macro("MAC_OS_X_VERSION_10_9")
+#undef MAC_OS_X_VERSION_10_9
+#define HERO_SAVED_MAC_OS_X_VERSION_10_9
+#endif
 #include "heroes_standard.h"
+#pragma pop_macro("sqlite3_libversion_number")
+#ifdef HERO_SAVED_MAC_OS_VERSION_11_0
+#undef HERO_SAVED_MAC_OS_VERSION_11_0
+#pragma pop_macro("MAC_OS_VERSION_11_0")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_11_1
+#undef HERO_SAVED_MAC_OS_VERSION_11_1
+#pragma pop_macro("MAC_OS_VERSION_11_1")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_11_3
+#undef HERO_SAVED_MAC_OS_VERSION_11_3
+#pragma pop_macro("MAC_OS_VERSION_11_3")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_11_4
+#undef HERO_SAVED_MAC_OS_VERSION_11_4
+#pragma pop_macro("MAC_OS_VERSION_11_4")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_11_5
+#undef HERO_SAVED_MAC_OS_VERSION_11_5
+#pragma pop_macro("MAC_OS_VERSION_11_5")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_11_6
+#undef HERO_SAVED_MAC_OS_VERSION_11_6
+#pragma pop_macro("MAC_OS_VERSION_11_6")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_12_0
+#undef HERO_SAVED_MAC_OS_VERSION_12_0
+#pragma pop_macro("MAC_OS_VERSION_12_0")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_12_1
+#undef HERO_SAVED_MAC_OS_VERSION_12_1
+#pragma pop_macro("MAC_OS_VERSION_12_1")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_12_2
+#undef HERO_SAVED_MAC_OS_VERSION_12_2
+#pragma pop_macro("MAC_OS_VERSION_12_2")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_12_3
+#undef HERO_SAVED_MAC_OS_VERSION_12_3
+#pragma pop_macro("MAC_OS_VERSION_12_3")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_12_4
+#undef HERO_SAVED_MAC_OS_VERSION_12_4
+#pragma pop_macro("MAC_OS_VERSION_12_4")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_12_5
+#undef HERO_SAVED_MAC_OS_VERSION_12_5
+#pragma pop_macro("MAC_OS_VERSION_12_5")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_12_6
+#undef HERO_SAVED_MAC_OS_VERSION_12_6
+#pragma pop_macro("MAC_OS_VERSION_12_6")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_12_7
+#undef HERO_SAVED_MAC_OS_VERSION_12_7
+#pragma pop_macro("MAC_OS_VERSION_12_7")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_13_0
+#undef HERO_SAVED_MAC_OS_VERSION_13_0
+#pragma pop_macro("MAC_OS_VERSION_13_0")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_13_1
+#undef HERO_SAVED_MAC_OS_VERSION_13_1
+#pragma pop_macro("MAC_OS_VERSION_13_1")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_13_2
+#undef HERO_SAVED_MAC_OS_VERSION_13_2
+#pragma pop_macro("MAC_OS_VERSION_13_2")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_13_3
+#undef HERO_SAVED_MAC_OS_VERSION_13_3
+#pragma pop_macro("MAC_OS_VERSION_13_3")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_13_4
+#undef HERO_SAVED_MAC_OS_VERSION_13_4
+#pragma pop_macro("MAC_OS_VERSION_13_4")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_13_5
+#undef HERO_SAVED_MAC_OS_VERSION_13_5
+#pragma pop_macro("MAC_OS_VERSION_13_5")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_13_6
+#undef HERO_SAVED_MAC_OS_VERSION_13_6
+#pragma pop_macro("MAC_OS_VERSION_13_6")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_13_7
+#undef HERO_SAVED_MAC_OS_VERSION_13_7
+#pragma pop_macro("MAC_OS_VERSION_13_7")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_14_0
+#undef HERO_SAVED_MAC_OS_VERSION_14_0
+#pragma pop_macro("MAC_OS_VERSION_14_0")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_14_1
+#undef HERO_SAVED_MAC_OS_VERSION_14_1
+#pragma pop_macro("MAC_OS_VERSION_14_1")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_14_2
+#undef HERO_SAVED_MAC_OS_VERSION_14_2
+#pragma pop_macro("MAC_OS_VERSION_14_2")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_14_3
+#undef HERO_SAVED_MAC_OS_VERSION_14_3
+#pragma pop_macro("MAC_OS_VERSION_14_3")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_14_4
+#undef HERO_SAVED_MAC_OS_VERSION_14_4
+#pragma pop_macro("MAC_OS_VERSION_14_4")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_14_5
+#undef HERO_SAVED_MAC_OS_VERSION_14_5
+#pragma pop_macro("MAC_OS_VERSION_14_5")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_14_6
+#undef HERO_SAVED_MAC_OS_VERSION_14_6
+#pragma pop_macro("MAC_OS_VERSION_14_6")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_14_7
+#undef HERO_SAVED_MAC_OS_VERSION_14_7
+#pragma pop_macro("MAC_OS_VERSION_14_7")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_15_0
+#undef HERO_SAVED_MAC_OS_VERSION_15_0
+#pragma pop_macro("MAC_OS_VERSION_15_0")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_15_1
+#undef HERO_SAVED_MAC_OS_VERSION_15_1
+#pragma pop_macro("MAC_OS_VERSION_15_1")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_15_2
+#undef HERO_SAVED_MAC_OS_VERSION_15_2
+#pragma pop_macro("MAC_OS_VERSION_15_2")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_15_3
+#undef HERO_SAVED_MAC_OS_VERSION_15_3
+#pragma pop_macro("MAC_OS_VERSION_15_3")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_15_4
+#undef HERO_SAVED_MAC_OS_VERSION_15_4
+#pragma pop_macro("MAC_OS_VERSION_15_4")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_15_5
+#undef HERO_SAVED_MAC_OS_VERSION_15_5
+#pragma pop_macro("MAC_OS_VERSION_15_5")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_15_6
+#undef HERO_SAVED_MAC_OS_VERSION_15_6
+#pragma pop_macro("MAC_OS_VERSION_15_6")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_16_0
+#undef HERO_SAVED_MAC_OS_VERSION_16_0
+#pragma pop_macro("MAC_OS_VERSION_16_0")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_26_0
+#undef HERO_SAVED_MAC_OS_VERSION_26_0
+#pragma pop_macro("MAC_OS_VERSION_26_0")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_26_1
+#undef HERO_SAVED_MAC_OS_VERSION_26_1
+#pragma pop_macro("MAC_OS_VERSION_26_1")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_26_2
+#undef HERO_SAVED_MAC_OS_VERSION_26_2
+#pragma pop_macro("MAC_OS_VERSION_26_2")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_26_3
+#undef HERO_SAVED_MAC_OS_VERSION_26_3
+#pragma pop_macro("MAC_OS_VERSION_26_3")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_26_4
+#undef HERO_SAVED_MAC_OS_VERSION_26_4
+#pragma pop_macro("MAC_OS_VERSION_26_4")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_26_5
+#undef HERO_SAVED_MAC_OS_VERSION_26_5
+#pragma pop_macro("MAC_OS_VERSION_26_5")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_26_6
+#undef HERO_SAVED_MAC_OS_VERSION_26_6
+#pragma pop_macro("MAC_OS_VERSION_26_6")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_27_0
+#undef HERO_SAVED_MAC_OS_VERSION_27_0
+#pragma pop_macro("MAC_OS_VERSION_27_0")
+#endif
+#ifdef HERO_SAVED_MAC_OS_VERSION_27_2
+#undef HERO_SAVED_MAC_OS_VERSION_27_2
+#pragma pop_macro("MAC_OS_VERSION_27_2")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_0
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_0
+#pragma pop_macro("MAC_OS_X_VERSION_10_0")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_1
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_1
+#pragma pop_macro("MAC_OS_X_VERSION_10_1")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_10
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_10
+#pragma pop_macro("MAC_OS_X_VERSION_10_10")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_10_2
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_10_2
+#pragma pop_macro("MAC_OS_X_VERSION_10_10_2")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_10_3
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_10_3
+#pragma pop_macro("MAC_OS_X_VERSION_10_10_3")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_11
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_11
+#pragma pop_macro("MAC_OS_X_VERSION_10_11")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_11_2
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_11_2
+#pragma pop_macro("MAC_OS_X_VERSION_10_11_2")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_11_3
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_11_3
+#pragma pop_macro("MAC_OS_X_VERSION_10_11_3")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_11_4
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_11_4
+#pragma pop_macro("MAC_OS_X_VERSION_10_11_4")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_12
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_12
+#pragma pop_macro("MAC_OS_X_VERSION_10_12")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_12_1
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_12_1
+#pragma pop_macro("MAC_OS_X_VERSION_10_12_1")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_12_2
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_12_2
+#pragma pop_macro("MAC_OS_X_VERSION_10_12_2")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_12_4
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_12_4
+#pragma pop_macro("MAC_OS_X_VERSION_10_12_4")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_13
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_13
+#pragma pop_macro("MAC_OS_X_VERSION_10_13")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_13_1
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_13_1
+#pragma pop_macro("MAC_OS_X_VERSION_10_13_1")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_13_2
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_13_2
+#pragma pop_macro("MAC_OS_X_VERSION_10_13_2")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_13_4
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_13_4
+#pragma pop_macro("MAC_OS_X_VERSION_10_13_4")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_14
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_14
+#pragma pop_macro("MAC_OS_X_VERSION_10_14")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_14_1
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_14_1
+#pragma pop_macro("MAC_OS_X_VERSION_10_14_1")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_14_4
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_14_4
+#pragma pop_macro("MAC_OS_X_VERSION_10_14_4")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_14_5
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_14_5
+#pragma pop_macro("MAC_OS_X_VERSION_10_14_5")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_14_6
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_14_6
+#pragma pop_macro("MAC_OS_X_VERSION_10_14_6")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_15
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_15
+#pragma pop_macro("MAC_OS_X_VERSION_10_15")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_15_1
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_15_1
+#pragma pop_macro("MAC_OS_X_VERSION_10_15_1")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_15_4
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_15_4
+#pragma pop_macro("MAC_OS_X_VERSION_10_15_4")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_16
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_16
+#pragma pop_macro("MAC_OS_X_VERSION_10_16")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_2
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_2
+#pragma pop_macro("MAC_OS_X_VERSION_10_2")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_3
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_3
+#pragma pop_macro("MAC_OS_X_VERSION_10_3")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_4
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_4
+#pragma pop_macro("MAC_OS_X_VERSION_10_4")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_5
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_5
+#pragma pop_macro("MAC_OS_X_VERSION_10_5")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_6
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_6
+#pragma pop_macro("MAC_OS_X_VERSION_10_6")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_7
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_7
+#pragma pop_macro("MAC_OS_X_VERSION_10_7")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_8
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_8
+#pragma pop_macro("MAC_OS_X_VERSION_10_8")
+#endif
+#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_9
+#undef HERO_SAVED_MAC_OS_X_VERSION_10_9
+#pragma pop_macro("MAC_OS_X_VERSION_10_9")
+#endif
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -157,7 +890,7 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return he
 
 HERO_STR_STATIC(hero_str_279ecc0f, "sqlite ");
 
-#line 161 "ffimissinglink.c"
+#line 894 "ffimissinglink.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -207,20 +940,20 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 211 "ffimissinglink.c"
+#line 944 "ffimissinglink.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_ffimissinglink_main(void);
@@ -228,10 +961,10 @@ void h_ffimissinglink_main(void);
 #line 59 "tests/golden/fixedbugs/ffi-missing-link.hero"
 void h_ffimissinglink_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_279ecc0f); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-missing-link.hero", "ffi-missing-link.main", 60, 22}; t2 = sqlite3_libversion_number(); } hero_print_str(t1); hero_print_int(t2); hero_print_end(); return;
-#line 232 "ffimissinglink.c"
+#line 965 "ffimissinglink.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -239,31 +972,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -271,31 +1004,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -303,31 +1036,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("38e290b536edbe65", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6c73eb4f2ccbdae5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffimissinglink\tffi-missing-link\n");

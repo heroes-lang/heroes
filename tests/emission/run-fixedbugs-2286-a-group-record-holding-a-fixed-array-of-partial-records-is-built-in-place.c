@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,25 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("Held")
+#undef Held
+#pragma push_macro("HeldArray")
+#undef HeldArray
+#pragma push_macro("first")
+#undef first
+#pragma push_macro("fixedbugs_2286_held_array")
+#undef fixedbugs_2286_held_array
+#pragma push_macro("heroes_held")
+#undef heroes_held
+#pragma push_macro("hs")
+#undef hs
 #include "heroes_standard.h"
+#pragma pop_macro("Held")
+#pragma pop_macro("HeldArray")
+#pragma pop_macro("first")
+#pragma pop_macro("fixedbugs_2286_held_array")
+#pragma pop_macro("heroes_held")
+#pragma pop_macro("hs")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -123,7 +142,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 _Static_assert(__builtin_classify_type(((struct heroes_held *)0)->first) == 1 && sizeof(((struct heroes_held *)0)->first) == sizeof(int64_t) && (_Generic(((struct heroes_held *)0)->first, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Held first");
 #line 11
 _Static_assert(sizeof(struct fixedbugs_2286_held_array) - __builtin_offsetof(struct fixedbugs_2286_held_array, hs) != 0, "heroes-ffi-flex HeldArray hs"); _Static_assert(_Generic(&((struct fixedbugs_2286_held_array *)0)->hs, struct heroes_held (*)[1]: 1, default: 0) && sizeof(struct fixedbugs_2286_held_array) - __builtin_offsetof(struct fixedbugs_2286_held_array, hs) >= sizeof(struct heroes_held[1]), "heroes-ffi-field HeldArray hs");
-#line 127 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
+#line 146 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
 
 #define HERO_RET_INT(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 8 : sizeof(c) <= 8))
 #define HERO_C_INTEGER(c) _Generic((c), _Bool:1, char:1, signed char:1, short:1, int:1, long:1, long long:1, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, default:0)
@@ -199,24 +218,24 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 203 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
+#line 222 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0Held_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0HeldArray_eq(const struct fixedbugs_2286_held_array *hero_a, const struct fixedbugs_2286_held_array *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0HeldArray_eq(const struct fixedbugs_2286_held_array *hero_a, const struct fixedbugs_2286_held_array *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0HeldArray_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_make(struct fixedbugs_2286_held_array *hero_out, int64_t h0_n);
@@ -250,8 +269,8 @@ __attribute__((__noinline__)) void h_fixedbugs2286agrouprecordholdingafixedarray
 #define t4 (*hero_big_t4)
 #line 13
     HERO_NODEBUG int64_t t1; HERO_NODEBUG struct heroes_held *const hero_big_t2 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG struct fixedbugs_2286_held_array *const hero_big_t4 = (struct fixedbugs_2286_held_array *)hero_frame_take(sizeof(struct fixedbugs_2286_held_array)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; t2 = *(struct heroes_held *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; t4 = *(struct fixedbugs_2286_held_array *)__builtin_memset(&t4, 0, sizeof t4); t4.hs[0] = t2; if (hero_out != NULL) *hero_out = t4; hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t2); return;
-#line 255 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
+    t1 = h0_n; t2 = *(struct heroes_held *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; t4 = *(struct fixedbugs_2286_held_array *)__builtin_memset(&t4, 0, sizeof t4); t4.hs[0] = t2; if (hero_out != ((void *)0)) *hero_out = t4; hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t2); return;
+#line 274 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
 }
 #undef t2
 #undef t4
@@ -269,9 +288,9 @@ __attribute__((__noinline__)) void h_fixedbugs2286agrouprecordholdingafixedarray
 #define t2 (*hero_big_t2)
 #line 16
     struct fixedbugs_2286_held_array *const hero_big_h0_a = (struct fixedbugs_2286_held_array *)hero_frame_take(sizeof(struct fixedbugs_2286_held_array)); HERO_NODEBUG int64_t t1, t3, t4; HERO_NODEBUG struct fixedbugs_2286_held_array *const hero_big_t2 = (struct fixedbugs_2286_held_array *)hero_frame_take(sizeof(struct fixedbugs_2286_held_array)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(7); h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_make(&t2, t1); h0_a = t2; hero_pad_fill(&h0_a, sizeof(struct fixedbugs_2286_held_array), 1, hero_pad_g_1, hero_pad_n_1); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h0_a) + hero_pad_k0 * sizeof(struct fixedbugs_2286_held_array) + __builtin_offsetof(struct fixedbugs_2286_held_array, hs), sizeof(struct heroes_held), sizeof(((struct fixedbugs_2286_held_array *)0)->hs) / sizeof(struct heroes_held), hero_pad_g_0, hero_pad_n_0); }
-    t3 = INT64_C(0); t4 = h0_a.hs[((uint64_t)(t3) >= UINT64_C(1) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-2286-a-group-record-holding-a-fixed-array-of-partial-records-is-built-in-place.hero", "fixedbugs-2286-a-group-record-holding-a-fixed-array-of-partial-records-is-built-in-place.go", 18, 11), (int64_t)0) : (t3))].first; hero_print_int(t4); hero_print_end(); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_a); return;
-#line 275 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
+    t1 = ((__INT64_TYPE__)7); h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_make(&t2, t1); h0_a = t2; hero_pad_fill(&h0_a, sizeof(struct fixedbugs_2286_held_array), 1, hero_pad_g_1, hero_pad_n_1); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h0_a) + hero_pad_k0 * sizeof(struct fixedbugs_2286_held_array) + __builtin_offsetof(struct fixedbugs_2286_held_array, hs), sizeof(struct heroes_held), sizeof(((struct fixedbugs_2286_held_array *)0)->hs) / sizeof(struct heroes_held), hero_pad_g_0, hero_pad_n_0); }
+    t3 = ((__INT64_TYPE__)0); t4 = h0_a.hs[((uint64_t)(t3) >= ((__UINT64_TYPE__)1) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-2286-a-group-record-holding-a-fixed-array-of-partial-records-is-built-in-place.hero", "fixedbugs-2286-a-group-record-holding-a-fixed-array-of-partial-records-is-built-in-place.go", 18, 11), (int64_t)0) : (t3))].first; hero_print_int(t4); hero_print_end(); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_a); return;
+#line 294 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
 }
 #undef h0_a
 #undef t2
@@ -280,9 +299,9 @@ __attribute__((__noinline__)) void h_fixedbugs2286agrouprecordholdingafixedarray
 void h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_main(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_go(); return;
-#line 284 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
+#line 303 "fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace.c"
 }
-HERO_TU_LOCAL bool h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b) {
     hero_panic("h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0Held_eq: a partial record has no structural equality");
 }
 
@@ -290,20 +309,20 @@ HERO_TU_LOCAL uint64_t h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrec
     (void)hero_elem; hero_panic("h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0Held_hash: a partial record has no structural hash");
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0HeldArray_eq(const struct fixedbugs_2286_held_array *hero_a, const struct fixedbugs_2286_held_array *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0HeldArray_eq(const struct fixedbugs_2286_held_array *hero_a, const struct fixedbugs_2286_held_array *hero_b) {
     if (!((h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0Held_eq(&hero_a->hs[0], &hero_b->hs[0])))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0HeldArray_hash(const void *hero_elem) {
     const struct fixedbugs_2286_held_array *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0Held_hash(&hero_v->hs[0])) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace_0Held_hash(&hero_v->hs[0])) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -311,31 +330,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -343,31 +362,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -375,31 +394,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("411a43e6212107a3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("74ab9e8016ff2423", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace\tfixedbugs-2286-a-group-record-holding-a-fixed-array-of-partial-records-is-built-in-place\n");

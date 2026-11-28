@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,10 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("hero_tls_available")
+#undef hero_tls_available
 #include "heroes_standard.h"
+#pragma pop_macro("hero_tls_available")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -157,7 +161,7 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return he
 
 HERO_STR_STATIC(hero_str_2cd9501, "tls: ");
 
-#line 161 "aprogramtakingthetlsmemberlinksateverylevel.c"
+#line 165 "aprogramtakingthetlsmemberlinksateverylevel.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -207,7 +211,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 211 "aprogramtakingthetlsmemberlinksateverylevel.c"
+#line 215 "aprogramtakingthetlsmemberlinksateverylevel.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -228,7 +232,7 @@ void h_aprogramtakingthetlsmemberlinksateverylevel_main(void);
 #line 11 "tests/golden/run/a-program-taking-the-tls-member-links-at-every-level.hero"
 void h_aprogramtakingthetlsmemberlinksateverylevel_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, t4, t5, t6, t7, t8; HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-program-taking-the-tls-member-links-at-every-level.hero", "a-program-taking-the-tls-member-links-at-every-level.main", 12, 19}; t1 = hero_tls_available(); } t2 = ((__INT64_TYPE__)0); t3 = t1 >= t2; t4 = HERO_STR_LIT(hero_str_2cd9501); t5 = hero_bool_to_str(t3); t7 = h0_own0; h0_own0 = t5; hero_str_decref(t7); t6 = hero_str_concat(t4, t5); t8 = h1_own1; h1_own1 = t6; hero_str_decref(t8); hero_print_str(t6); hero_print_end();
-#line 232 "aprogramtakingthetlsmemberlinksateverylevel.c"
+#line 236 "aprogramtakingthetlsmemberlinksateverylevel.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     return;
@@ -330,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2964d61b2455acdc", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7a4d003c144a85d9", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("aprogramtakingthetlsmemberlinksateverylevel\ta-program-taking-the-tls-member-links-at-every-level\n");

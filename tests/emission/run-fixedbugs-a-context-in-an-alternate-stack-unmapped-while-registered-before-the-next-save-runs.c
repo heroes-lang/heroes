@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,10 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("ur_run")
+#undef ur_run
 #include "heroes_standard.h"
+#pragma pop_macro("ur_run")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -157,7 +161,7 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return he
 
 HERO_STR_STATIC(hero_str_5159f904, "ur_3: ");
 
-#line 161 "fixedbugsacontextinanalternatestackunmappedwhileregisteredbeforethenextsaveruns.c"
+#line 165 "fixedbugsacontextinanalternatestackunmappedwhileregisteredbeforethenextsaveruns.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -209,7 +213,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 213 "fixedbugsacontextinanalternatestackunmappedwhileregisteredbeforethenextsaveruns.c"
+#line 217 "fixedbugsacontextinanalternatestackunmappedwhileregisteredbeforethenextsaveruns.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -230,7 +234,7 @@ void h_fixedbugsacontextinanalternatestackunmappedwhileregisteredbeforethenextsa
 #line 21 "tests/golden/run/fixedbugs-a-context-in-an-alternate-stack-unmapped-while-registered-before-the-next-save-runs.hero"
 void h_fixedbugsacontextinanalternatestackunmappedwhileregisteredbeforethenextsaveruns_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int32_t t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_5159f904); t2 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-context-in-an-alternate-stack-unmapped-while-registered-before-the-next-save-runs.hero", "fixedbugs-a-context-in-an-alternate-stack-unmapped-while-registered-before-the-next-save-runs.main", 22, 21}; t3 = ur_run(t2); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
-#line 234 "fixedbugsacontextinanalternatestackunmappedwhileregisteredbeforethenextsaveruns.c"
+#line 238 "fixedbugsacontextinanalternatestackunmappedwhileregisteredbeforethenextsaveruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -329,7 +333,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("54d5384b4b633bb9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("401a14b933b41d71", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsacontextinanalternatestackunmappedwhileregisteredbeforethenextsaveruns\tfixedbugs-a-context-in-an-alternate-stack-unmapped-while-registered-before-the-next-save-runs\n");

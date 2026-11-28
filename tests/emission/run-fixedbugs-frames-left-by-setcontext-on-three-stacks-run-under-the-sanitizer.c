@@ -165,6 +165,7 @@ HERO_STR_STATIC(hero_str_cdd28cd, "a coroutine's heap stack (490 is right): ");
 HERO_STR_STATIC(hero_str_53f775e8, "an alternate stack, three deliveries (560 is right): ");
 
 #line 168 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
+/* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -217,19 +218,25 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 221 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
+#line 222 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
@@ -240,7 +247,23 @@ int64_t h_0cb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_a
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
     if (hero_f == (void (*)(void))h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer) return (void (*)(void))h_0cb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer;
-    return hero_f;
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run { void *hero_b; int32_t hero_a0; h_0fn_48ac9712 hero_a1; };
+static int64_t hero_ccr_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run(void *hero_p) {
+    struct hero_ccx_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run *hero_v = (struct hero_ccx_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run *)hero_p;
+    (void)hero_v;
+    return kp_run(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run(int32_t hero_a0, h_0fn_48ac9712 hero_a1) {
+    if (hero_cb_current == 0) return kp_run(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
@@ -248,22 +271,26 @@ __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void))
 int64_t h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer(int64_t h0_n) { hero_thread_guard("fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.answer"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_68c6c2a6); t2 = h0_n; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_n; t4 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.answer", 22, 12); return t5;
-#line 252 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
+#line 275 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
 }
 
-__attribute__((__noinline__)) int64_t h_0cb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer(int64_t h0_n) {
-    hero_callback_entered("fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.answer", __builtin_return_address(0), __builtin_frame_address(0));
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer(int64_t h0_n) {
+    hero_callback_entered("fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.answer", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer);
     int64_t hero_result = h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer(h0_n);
     hero_callback_left();
     return hero_result;
 }
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer, hero_cbd_h_0cb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer, h_0rcb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer, "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.answer", 1);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer(int64_t h0_n) {
+    return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer, h_0rcb_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer))(h0_n);
+}
 
 #line 24 "tests/golden/run/fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero"
 void h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_main(void) { HERO_NODEBUG HeroStr t1, t5, t9; HERO_NODEBUG int32_t t2, t6, t10; HERO_NODEBUG h_0fn_48ac9712 t3, t7, t11; HERO_NODEBUG int64_t t4, t8, t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_17d3d2b); t2 = ((__INT64_TYPE__)2); t3 = h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.main", 25, 50}; t4 = kp_run(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
-    t5 = HERO_STR_LIT(hero_str_cdd28cd); t6 = ((__INT64_TYPE__)4); t7 = h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.main", 26, 56}; t8 = kp_run(t6, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t7)); } hero_print_str(t5); hero_print_int(t8); hero_print_end();
-    t9 = HERO_STR_LIT(hero_str_53f775e8); t10 = ((__INT64_TYPE__)6); t11 = h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.main", 27, 68}; t12 = kp_run(t10, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t11)); } hero_print_str(t9); hero_print_int(t12); hero_print_end(); return;
-#line 267 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
+    t1 = HERO_STR_LIT(hero_str_17d3d2b); t2 = ((__INT64_TYPE__)2); t3 = h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.main", 25, 50}; t4 = hero_ccd_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
+    t5 = HERO_STR_LIT(hero_str_cdd28cd); t6 = ((__INT64_TYPE__)4); t7 = h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.main", 26, 56}; t8 = hero_ccd_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run(t6, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t7)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t5); hero_print_int(t8); hero_print_end();
+    t9 = HERO_STR_LIT(hero_str_53f775e8); t10 = ((__INT64_TYPE__)6); t11 = h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", "fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.main", 27, 68}; t12 = hero_ccd_h_fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer_kp_run(t10, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t11)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t9); hero_print_int(t12); hero_print_end(); return;
+#line 294 "fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -361,8 +388,26 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v) {
+    h_0opt_f87774a_release((h_0opt_f87774a *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_f87774a), h_0opt_f87774a_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v) {
+    h_0opt_a8ea2_release((h_0opt_a8ea2 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v) {
+    h_0opt_e201354_release((h_0opt_e201354 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
+}
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2adc39392af05cc2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2637365706debc49", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsframesleftbysetcontextonthreestacksrununderthesanitizer\tfixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer\n");

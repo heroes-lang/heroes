@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,13 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("keep_stderr")
+#undef keep_stderr
+#pragma push_macro("pause_us")
+#undef pause_us
 #include "heroes_standard.h"
+#pragma pop_macro("keep_stderr")
+#pragma pop_macro("pause_us")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -160,7 +167,7 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return he
 
 HERO_STR_STATIC(hero_str_9d22388, "main stops now");
 
-#line 164 "fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.c"
+#line 171 "fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -217,7 +224,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 221 "fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.c"
+#line 228 "fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -240,30 +247,95 @@ int64_t h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockonever
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
     if (hero_f == (void (*)(void))h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep) return (void (*)(void))h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep;
-    return hero_f;
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep_stderr { void *hero_b; int64_t hero_a0; };
+static int64_t hero_ccr_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep_stderr(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep_stderr *hero_v = (struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep_stderr *)hero_p;
+    (void)hero_v;
+    return keep_stderr(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep_stderr(int64_t hero_a0) {
+    if (hero_cb_current == 0) return keep_stderr(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep_stderr hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep_stderr, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_spawn { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
+static int64_t hero_ccr_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_spawn(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_spawn *hero_v = (struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_spawn *)hero_p;
+    (void)hero_v;
+    return hero_thread_spawn(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_spawn(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
+    if (hero_cb_current == 0) return hero_thread_spawn(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_spawn hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_spawn, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_pause_us { void *hero_b; int64_t hero_a0; };
+static int64_t hero_ccr_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_pause_us(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_pause_us *hero_v = (struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_pause_us *)hero_p;
+    (void)hero_v;
+    return pause_us(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_pause_us(int64_t hero_a0) {
+    if (hero_cb_current == 0) return pause_us(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_pause_us hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_pause_us, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_join { void *hero_b; int64_t hero_a0; };
+static int64_t hero_ccr_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_join(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_join *hero_v = (struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_join *)hero_p;
+    (void)hero_v;
+    return hero_thread_join(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_join(int64_t hero_a0) {
+    if (hero_cb_current == 0) return hero_thread_join(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_join hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_join, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
 #line 20 "tests/golden/run/fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.hero"
 int64_t h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep(int64_t h0_n) { hero_thread_guard("fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.keep"); HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.keep", 21, 12}; t2 = keep_stderr(t1); } return t2;
-#line 251 "fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.c"
+    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.keep", 21, 12}; t2 = hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep_stderr(t1); } return t2;
+#line 319 "fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.c"
 }
 
-__attribute__((__noinline__)) int64_t h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.keep", __builtin_return_address(0), __builtin_frame_address(0));
+__attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep(int64_t h0_n) {
+    hero_callback_entered("fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.keep", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
     int64_t hero_result = h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep(h0_n);
     hero_callback_left();
     return hero_result;
 }
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep, hero_cbd_h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep, h_0rcb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep, "fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.keep", 1);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep(int64_t h0_n) {
+    return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep, h_0rcb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep))(h0_n);
+}
 
 #line 23 "tests/golden/run/fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.hero"
 void h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_main(void) { int64_t h0_t; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t4, t7, t8, t9; HERO_NODEBUG HeroStr t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.main", 24, 9}; t3 = hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_t = t3;
-    t4 = ((__INT64_TYPE__)300000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.main", 25, 9}; (void)pause_us(t4); }
+    t1 = h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.main", 24, 9}; t3 = hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_t = t3;
+    t4 = ((__INT64_TYPE__)300000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.main", 25, 9}; (void)hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_pause_us(t4); }
     t6 = HERO_STR_LIT(hero_str_9d22388); hero_print_str(t6); hero_print_end();
-    t7 = h0_t; t8 = ((__INT64_TYPE__)1000); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.main", 27, 34); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.main", 27, 9}; (void)hero_thread_join(t9); } return;
-#line 267 "fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.c"
+    t7 = h0_t; t8 = ((__INT64_TYPE__)1000); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.main", 27, 34); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.main", 27, 9}; (void)hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_join(t9); } return;
+#line 339 "fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -362,7 +434,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("546a44b3595db433", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("358a54fd23ce553d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform\tfixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform\n");

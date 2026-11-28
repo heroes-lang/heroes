@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,19 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("FROM_A_FLOAT")
+#undef FROM_A_FLOAT
+#pragma push_macro("HIGH_BIT")
+#undef HIGH_BIT
+#pragma push_macro("NARROWED")
+#undef NARROWED
+#pragma push_macro("WRAPPED")
+#undef WRAPPED
 #include "heroes_standard.h"
+#pragma pop_macro("FROM_A_FLOAT")
+#pragma pop_macro("HIGH_BIT")
+#pragma pop_macro("NARROWED")
+#pragma pop_macro("WRAPPED")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -154,7 +167,7 @@ _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
 _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
 
-#line 158 "fixedbugs2072valuescdefinesstillbuild.c"
+#line 171 "fixedbugs2072valuescdefinesstillbuild.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -204,20 +217,20 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 208 "fixedbugs2072valuescdefinesstillbuild.c"
+#line 221 "fixedbugs2072valuescdefinesstillbuild.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 uint64_t h_fixedbugs2072valuescdefinesstillbuild_WRAPPED(void);
@@ -228,7 +241,7 @@ void h_fixedbugs2072valuescdefinesstillbuild_main(void);
 
 #line 7 "tests/golden/run/fixedbugs-2072-values-c-defines-still-build.hero"
 uint64_t h_fixedbugs2072valuescdefinesstillbuild_WRAPPED(void) {
-#line 232 "fixedbugs2072valuescdefinesstillbuild.c"
+#line 245 "fixedbugs2072valuescdefinesstillbuild.c"
     _Static_assert(HERO_RET_U64(WRAPPED), "heroes-ffi-return WRAPPED u64");
     _Static_assert(__builtin_constant_p(WRAPPED), "heroes-ffi-const WRAPPED");
 #pragma clang diagnostic push
@@ -240,7 +253,7 @@ uint64_t h_fixedbugs2072valuescdefinesstillbuild_WRAPPED(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 7 "tests/golden/run/fixedbugs-2072-values-c-defines-still-build.hero"
     return WRAPPED;
-#line 244 "fixedbugs2072valuescdefinesstillbuild.c"
+#line 257 "fixedbugs2072valuescdefinesstillbuild.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -258,7 +271,7 @@ uint64_t h_fixedbugs2072valuescdefinesstillbuild_WRAPPED(void) {
 
 #line 8 "tests/golden/run/fixedbugs-2072-values-c-defines-still-build.hero"
 uint32_t h_fixedbugs2072valuescdefinesstillbuild_HIGH_BIT(void) {
-#line 262 "fixedbugs2072valuescdefinesstillbuild.c"
+#line 275 "fixedbugs2072valuescdefinesstillbuild.c"
     _Static_assert(HERO_RET_U32(HIGH_BIT), "heroes-ffi-return HIGH_BIT u32");
     _Static_assert(__builtin_constant_p(HIGH_BIT), "heroes-ffi-const HIGH_BIT");
 #pragma clang diagnostic push
@@ -270,7 +283,7 @@ uint32_t h_fixedbugs2072valuescdefinesstillbuild_HIGH_BIT(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 8 "tests/golden/run/fixedbugs-2072-values-c-defines-still-build.hero"
     return HIGH_BIT;
-#line 274 "fixedbugs2072valuescdefinesstillbuild.c"
+#line 287 "fixedbugs2072valuescdefinesstillbuild.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -288,7 +301,7 @@ uint32_t h_fixedbugs2072valuescdefinesstillbuild_HIGH_BIT(void) {
 
 #line 9 "tests/golden/run/fixedbugs-2072-values-c-defines-still-build.hero"
 int32_t h_fixedbugs2072valuescdefinesstillbuild_FROM_A_FLOAT(void) {
-#line 292 "fixedbugs2072valuescdefinesstillbuild.c"
+#line 305 "fixedbugs2072valuescdefinesstillbuild.c"
     _Static_assert(HERO_RET_I32(FROM_A_FLOAT), "heroes-ffi-return FROM_A_FLOAT i32");
     _Static_assert(__builtin_constant_p(FROM_A_FLOAT), "heroes-ffi-const FROM_A_FLOAT");
 #pragma clang diagnostic push
@@ -300,7 +313,7 @@ int32_t h_fixedbugs2072valuescdefinesstillbuild_FROM_A_FLOAT(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 9 "tests/golden/run/fixedbugs-2072-values-c-defines-still-build.hero"
     return FROM_A_FLOAT;
-#line 304 "fixedbugs2072valuescdefinesstillbuild.c"
+#line 317 "fixedbugs2072valuescdefinesstillbuild.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -318,7 +331,7 @@ int32_t h_fixedbugs2072valuescdefinesstillbuild_FROM_A_FLOAT(void) {
 
 #line 10 "tests/golden/run/fixedbugs-2072-values-c-defines-still-build.hero"
 int16_t h_fixedbugs2072valuescdefinesstillbuild_NARROWED(void) {
-#line 322 "fixedbugs2072valuescdefinesstillbuild.c"
+#line 335 "fixedbugs2072valuescdefinesstillbuild.c"
     _Static_assert(HERO_RET_I16(NARROWED), "heroes-ffi-return NARROWED i16");
     _Static_assert(__builtin_constant_p(NARROWED), "heroes-ffi-const NARROWED");
 #pragma clang diagnostic push
@@ -330,7 +343,7 @@ int16_t h_fixedbugs2072valuescdefinesstillbuild_NARROWED(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 10 "tests/golden/run/fixedbugs-2072-values-c-defines-still-build.hero"
     return NARROWED;
-#line 334 "fixedbugs2072valuescdefinesstillbuild.c"
+#line 347 "fixedbugs2072valuescdefinesstillbuild.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -352,10 +365,10 @@ void h_fixedbugs2072valuescdefinesstillbuild_main(void) { HERO_NODEBUG uint64_t 
     t2 = h_fixedbugs2072valuescdefinesstillbuild_HIGH_BIT(); hero_print_int(t2); hero_print_end();
     t3 = h_fixedbugs2072valuescdefinesstillbuild_FROM_A_FLOAT(); hero_print_int(t3); hero_print_end();
     t4 = h_fixedbugs2072valuescdefinesstillbuild_NARROWED(); hero_print_int(t4); hero_print_end(); return;
-#line 356 "fixedbugs2072valuescdefinesstillbuild.c"
+#line 369 "fixedbugs2072valuescdefinesstillbuild.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -363,31 +376,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -395,31 +408,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -427,31 +440,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("12ef473757183fcf", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4680a1d14cf65c4f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2072valuescdefinesstillbuild\tfixedbugs-2072-values-c-defines-still-build\n");

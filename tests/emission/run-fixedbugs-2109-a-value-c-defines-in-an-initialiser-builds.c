@@ -20,12 +20,14 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
 #pragma float_control(push)
 #include "heroes_guard_open.h"
 #include <fixedbugs-2109-defined.h>
+#pragma push_macro("x")
 #include "heroes_guard_close.h"
 #pragma push_macro("clang")
 #undef clang
@@ -107,7 +109,58 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("E_30")
+#undef E_30
+#pragma push_macro("E_B")
+#undef E_B
+#pragma push_macro("E_FDIV")
+#undef E_FDIV
+#pragma push_macro("E_NEXT")
+#undef E_NEXT
+#pragma push_macro("E_OFF")
+#undef E_OFF
+#pragma push_macro("E_SIZE")
+#undef E_SIZE
+#pragma push_macro("M_ROBJ_OK")
+#undef M_ROBJ_OK
+#pragma push_macro("Pt")
+#undef Pt
+#pragma push_macro("R_OK")
+#undef R_OK
+#pragma push_macro("S_BCPV")
+#undef S_BCPV
+#pragma push_macro("S_FOK")
+#undef S_FOK
+#pragma push_macro("S_FROME")
+#undef S_FROME
+#pragma push_macro("S_NEGOK")
+#undef S_NEGOK
+#pragma push_macro("S_WRAP")
+#undef S_WRAP
+#pragma push_macro("pt")
+#undef pt
+#pragma push_macro("x")
+#undef x
+#pragma push_macro("y")
+#undef y
 #include "heroes_standard.h"
+#pragma pop_macro("E_30")
+#pragma pop_macro("E_B")
+#pragma pop_macro("E_FDIV")
+#pragma pop_macro("E_NEXT")
+#pragma pop_macro("E_OFF")
+#pragma pop_macro("E_SIZE")
+#pragma pop_macro("M_ROBJ_OK")
+#pragma pop_macro("Pt")
+#pragma pop_macro("R_OK")
+#pragma pop_macro("S_BCPV")
+#pragma pop_macro("S_FOK")
+#pragma pop_macro("S_FROME")
+#pragma pop_macro("S_NEGOK")
+#pragma pop_macro("S_WRAP")
+#pragma pop_macro("pt")
+#pragma pop_macro("x")
+#pragma pop_macro("y")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -122,7 +175,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #line 12 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 _Static_assert(__builtin_classify_type(((struct pt *)0)->x) == 1 && sizeof(((struct pt *)0)->x) == sizeof(int32_t) && (_Generic(((struct pt *)0)->x, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Pt x");
 _Static_assert(__builtin_classify_type(((struct pt *)0)->y) == 1 && sizeof(((struct pt *)0)->y) == sizeof(int32_t) && (_Generic(((struct pt *)0)->y, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Pt y");
-#line 126 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 179 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 
 #define HERO_RET_INT(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 8 : sizeof(c) <= 8))
 #define HERO_C_INTEGER(c) _Generic((c), _Bool:1, char:1, signed char:1, short:1, int:1, long:1, long long:1, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, default:0)
@@ -208,22 +261,22 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 212 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 265 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_0Pt_eq(const struct pt *hero_a, const struct pt *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_0Pt_eq(const struct pt *hero_a, const struct pt *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_0Pt_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_B(void);
@@ -251,7 +304,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 14 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_B(void) {
-#line 255 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 308 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(E_B), "heroes-ffi-return E_B i32");
     _Static_assert(__builtin_constant_p(E_B), "heroes-ffi-const E_B");
 #pragma clang diagnostic push
@@ -263,7 +316,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_B(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 14 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return E_B;
-#line 267 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 320 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -281,7 +334,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_B(void) {
 
 #line 15 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_NEXT(void) {
-#line 285 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 338 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(E_NEXT), "heroes-ffi-return E_NEXT i32");
     _Static_assert(__builtin_constant_p(E_NEXT), "heroes-ffi-const E_NEXT");
 #pragma clang diagnostic push
@@ -293,7 +346,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_NEXT(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 15 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return E_NEXT;
-#line 297 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 350 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -311,7 +364,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_NEXT(void) {
 
 #line 16 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_SIZE(void) {
-#line 315 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 368 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(E_SIZE), "heroes-ffi-return E_SIZE i32");
     _Static_assert(__builtin_constant_p(E_SIZE), "heroes-ffi-const E_SIZE");
 #pragma clang diagnostic push
@@ -323,7 +376,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_SIZE(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 16 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return E_SIZE;
-#line 327 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 380 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -341,7 +394,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_SIZE(void) {
 
 #line 17 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_OFF(void) {
-#line 345 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 398 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(E_OFF), "heroes-ffi-return E_OFF i32");
     _Static_assert(__builtin_constant_p(E_OFF), "heroes-ffi-const E_OFF");
 #pragma clang diagnostic push
@@ -353,7 +406,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_OFF(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 17 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return E_OFF;
-#line 357 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 410 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -371,7 +424,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_OFF(void) {
 
 #line 18 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_30(void) {
-#line 375 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 428 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(E_30), "heroes-ffi-return E_30 i32");
     _Static_assert(__builtin_constant_p(E_30), "heroes-ffi-const E_30");
 #pragma clang diagnostic push
@@ -383,7 +436,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_30(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 18 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return E_30;
-#line 387 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 440 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -401,7 +454,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_30(void) {
 
 #line 19 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_FDIV(void) {
-#line 405 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 458 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(E_FDIV), "heroes-ffi-return E_FDIV i32");
     _Static_assert(__builtin_constant_p(E_FDIV), "heroes-ffi-const E_FDIV");
 #pragma clang diagnostic push
@@ -413,7 +466,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_FDIV(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 19 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return E_FDIV;
-#line 417 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 470 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -431,7 +484,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_E_FDIV(void) {
 
 #line 20 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_FROME(void) {
-#line 435 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 488 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(S_FROME), "heroes-ffi-return S_FROME i32");
     _Static_assert(__builtin_constant_p(S_FROME), "heroes-ffi-const S_FROME");
 #pragma clang diagnostic push
@@ -443,7 +496,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_FROME(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 20 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return S_FROME;
-#line 447 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 500 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -461,7 +514,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_FROME(void) {
 
 #line 21 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 uint32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_WRAP(void) {
-#line 465 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 518 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_U32(S_WRAP), "heroes-ffi-return S_WRAP u32");
     _Static_assert(__builtin_constant_p(S_WRAP), "heroes-ffi-const S_WRAP");
 #pragma clang diagnostic push
@@ -473,7 +526,7 @@ uint32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_WRAP(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 21 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return S_WRAP;
-#line 477 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 530 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -491,7 +544,7 @@ uint32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_WRAP(void) {
 
 #line 22 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_NEGOK(void) {
-#line 495 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 548 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(S_NEGOK), "heroes-ffi-return S_NEGOK i32");
     _Static_assert(__builtin_constant_p(S_NEGOK), "heroes-ffi-const S_NEGOK");
 #pragma clang diagnostic push
@@ -503,7 +556,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_NEGOK(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 22 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return S_NEGOK;
-#line 507 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 560 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -521,12 +574,12 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_NEGOK(void) {
 
 #line 23 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 double h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_FOK(void) {
-#line 525 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 578 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_F64(S_FOK), "heroes-ffi-return S_FOK f64");
     _Static_assert(__builtin_constant_p(S_FOK), "heroes-ffi-const S_FOK");
 #line 23 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return S_FOK;
-#line 530 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 583 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 }
 #pragma clang diagnostic error "-Wreturn-type"
 #pragma clang diagnostic error "-Wuninitialized"
@@ -543,7 +596,7 @@ double h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_FOK(void) {
 
 #line 24 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_BCPV(void) {
-#line 547 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 600 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
     _Static_assert(HERO_RET_I32(S_BCPV), "heroes-ffi-return S_BCPV i32");
     _Static_assert(__builtin_constant_p(S_BCPV), "heroes-ffi-const S_BCPV");
 #pragma clang diagnostic push
@@ -555,7 +608,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_BCPV(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 24 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     return S_BCPV;
-#line 559 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 612 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -573,7 +626,7 @@ int32_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_S_BCPV(void) {
 
 #line 25 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 struct pt h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_R_OK(void) {
-#line 577 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 630 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic push
 #pragma clang diagnostic error "-Wexcess-initializers"
 #pragma clang diagnostic error "-Wconstant-conversion"
@@ -585,7 +638,7 @@ struct pt h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_R_OK(void) {
 #pragma clang diagnostic ignored "-Winitializer-overrides"
 #line 25 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     static struct pt hero_constant_value = R_OK;
-#line 589 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 642 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
     return hero_constant_value;
 }
@@ -604,7 +657,7 @@ struct pt h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_R_OK(void) {
 
 #line 26 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
 struct pt h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_M_ROBJ_OK(void) {
-#line 608 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 661 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic push
 #pragma clang diagnostic error "-Wexcess-initializers"
 #pragma clang diagnostic error "-Wconstant-conversion"
@@ -616,7 +669,7 @@ struct pt h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_M_ROBJ_OK(void) {
 #pragma clang diagnostic ignored "-Winitializer-overrides"
 #line 26 "tests/golden/run/fixedbugs-2109-a-value-c-defines-in-an-initialiser-builds.hero"
     static struct pt hero_constant_value = M_ROBJ_OK;
-#line 620 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 673 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 #pragma clang diagnostic pop
     return hero_constant_value;
 }
@@ -651,9 +704,9 @@ void h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_main(void) { struct pt h
     t14 = h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_M_ROBJ_OK(); h1_o = t14; hero_pad_fill(&h1_o, sizeof(struct pt), 1, hero_pad_g_0, hero_pad_n_0);
     t15 = h1_o.x; hero_print_int(t15); hero_print_end();
     t16 = h1_o.y; hero_print_int(t16); hero_print_end(); return;
-#line 655 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
+#line 708 "fixedbugs2109avaluecdefinesinaninitialiserbuilds.c"
 }
-HERO_TU_LOCAL bool h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_0Pt_eq(const struct pt *hero_a, const struct pt *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_0Pt_eq(const struct pt *hero_a, const struct pt *hero_b) {
     if (!(hero_a->x == hero_b->x)) return false;
     if (!(hero_a->y == hero_b->y)) return false;
     return true;
@@ -661,14 +714,14 @@ HERO_TU_LOCAL bool h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_0Pt_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2109avaluecdefinesinaninitialiserbuilds_0Pt_hash(const void *hero_elem) {
     const struct pt *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->x)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->y)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->x)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->y)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -676,31 +729,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -708,31 +761,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -740,31 +793,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("24c9fac72504c1af", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("585b55611ae2de2f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2109avaluecdefinesinaninitialiserbuilds\tfixedbugs-2109-a-value-c-defines-in-an-initialiser-builds\n");

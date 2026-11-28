@@ -163,6 +163,7 @@ HERO_STR_STATIC(hero_str_67e7572d, "the watchdog starts");
 HERO_STR_STATIC(hero_str_31c2a418, "a million alarms and none inside the allocator: ");
 
 #line 166 "fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump.c"
+/* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -215,19 +216,25 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 219 "fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump.c"
+#line 220 "fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
@@ -240,12 +247,28 @@ int64_t h_0cb_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnami
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
     if (hero_f == (void (*)(void))h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work) return (void (*)(void))h_0cb_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work;
-    return hero_f;
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_wdj_run { void *hero_b; h_0fn_48ac9712 hero_a0; };
+static int64_t hero_ccr_h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_wdj_run(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_wdj_run *hero_v = (struct hero_ccx_h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_wdj_run *)hero_p;
+    (void)hero_v;
+    return wdj_run(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_wdj_run(h_0fn_48ac9712 hero_a0) {
+    if (hero_cb_current == 0) return wdj_run(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_wdj_run hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_wdj_run, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
 #line 18 "tests/golden/run/fixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump.hero"
-int64_t h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work(int64_t h0_n) { hero_thread_guard("fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump.work"); HeroArrayHeader * h1_xs = {0}; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h5_own5 = {0}, *h6_own6 = {0}, *t1, *t4, *t7, *t10, *t21, *t23, *t24, *t25, *t26; HERO_NODEBUG int64_t h3_i0, t2, t3, t5, t6, t8, t11, t12, t14, t15, t16, t18, t19, t20, t22; int64_t h4_i; HERO_NODEBUG _Bool t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+__attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work(int64_t h0_n) { hero_thread_guard("fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump.work"); HeroArrayHeader * h1_xs __attribute__((__cleanup__(hero_unwind_array))) = {0}; HERO_NODEBUG HeroArrayHeader *h2_xs0 __attribute__((__cleanup__(hero_unwind_array))) = {0}, *h5_own5 __attribute__((__cleanup__(hero_unwind_array))) = {0}, *h6_own6 __attribute__((__cleanup__(hero_unwind_array))) = {0}, *t1, *t4, *t7, *t10, *t21, *t23, *t24, *t25, *t26; HERO_NODEBUG int64_t h3_i0, t2, t3, t5, t6, t8, t11, t12, t14, t15, t16, t18, t19, t20, t22; int64_t h4_i; HERO_NODEBUG _Bool t9; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_int, 1); t23 = h5_own5; h5_own5 = t1; hero_array_decref(t23); t24 = h1_xs; hero_array_incref(t1); h1_xs = t1; hero_array_decref(t24);
 #line 21
     t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)64); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump.hero", "fixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump.work", 21, 14}; t4 = h_library_range(t2, t3, &hero_here); } t25 = h6_own6; h6_own6 = t4; hero_array_decref(t25); t26 = h2_xs0; hero_array_incref(t4); h2_xs0 = t4; hero_array_decref(t26); t5 = ((__INT64_TYPE__)0); h3_i0 = t5; goto hero_bb1; hero_bb1: t6 = h3_i0; t7 = h2_xs0; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); t9 = t6 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2: t10 = h2_xs0; t11 = h3_i0; t12 = ((void)((t10 == ((void *)0) || t11 < 0 || t11 >= t10->len) ? hero_panic_index_at(t10, t11, "fixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump.hero", "fixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump.work", 21, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t10) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t10 + 1))[t11]); h4_i = t12;
@@ -254,7 +277,7 @@ int64_t h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingth
     t18 = h3_i0; t19 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t18, t19, &t20)) hero_panic_overflow_at("fixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump.hero", "fixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump.work", 21, 9); h3_i0 = t20; goto hero_bb1; hero_bb4:
 #line 24
     t21 = h1_xs; t22 = ((void)(t21 == ((void *)0) ? ((void)hero_array_len(t21), hero_unreachable()) : (void)0), t21->len);
-#line 258 "fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump.c"
+#line 281 "fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump.c"
     hero_array_release_at(&h1_xs);
     hero_array_release_at(&h2_xs0);
     hero_array_release_at(&h5_own5);
@@ -262,29 +285,33 @@ int64_t h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingth
     return t22;
 }
 
-__attribute__((__noinline__)) int64_t h_0cb_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump.work", __builtin_return_address(0), __builtin_frame_address(0));
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work(int64_t h0_n) {
+    hero_callback_entered("fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump.work", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work);
     int64_t hero_result = h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work(h0_n);
     hero_callback_left();
     return hero_result;
+}
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work, hero_cbd_h_0cb_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work, h_0rcb_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work, "fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump.work", 1);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work(int64_t h0_n) {
+    return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work, h_0rcb_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work))(h0_n);
 }
 
 #line 26 "tests/golden/run/fixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump.hero"
 void h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_main(void) { HERO_NODEBUG HeroStr t1, t2; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_NODEBUG int64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_67e7572d); hero_print_str(t1); hero_print_end();
-    t2 = HERO_STR_LIT(hero_str_31c2a418); t3 = h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump.hero", "fixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump.main", 28, 63}; t4 = wdj_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); } hero_print_str(t2); hero_print_int(t4); hero_print_end(); return;
-#line 277 "fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump.c"
+    t2 = HERO_STR_LIT(hero_str_31c2a418); t3 = h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_work; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump.hero", "fixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump.main", 28, 63}; t4 = hero_ccd_h_fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump_wdj_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t2); hero_print_int(t4); hero_print_end(); return;
+#line 304 "fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump.c"
 }
 
 #line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+__attribute__((__no_sanitize__("address"))) HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out __attribute__((__cleanup__(hero_unwind_array))) = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 __attribute__((__cleanup__(hero_unwind_array))) = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
     t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
     t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 288 "fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump.c"
+#line 315 "fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);
@@ -390,8 +417,26 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v) {
+    h_0opt_f87774a_release((h_0opt_f87774a *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_f87774a), h_0opt_f87774a_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v) {
+    h_0opt_a8ea2_release((h_0opt_a8ea2 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v) {
+    h_0opt_e201354_release((h_0opt_e201354 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
+}
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3804bfe3009f7977", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("335fbd015c8dd8fd", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2873awatchdogjumpingoutoftheallocatorisstoppedinwordsnamingthejump\tfixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump\n");

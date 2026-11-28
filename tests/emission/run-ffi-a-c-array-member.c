@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,121 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("LoadVrStereoConfig")
+#undef LoadVrStereoConfig
+#pragma push_macro("Matrix")
+#undef Matrix
+#pragma push_macro("UnloadVrStereoConfig")
+#undef UnloadVrStereoConfig
+#pragma push_macro("VrDeviceInfo")
+#undef VrDeviceInfo
+#pragma push_macro("VrStereoConfig")
+#undef VrStereoConfig
+#pragma push_macro("chromaAbCorrection")
+#undef chromaAbCorrection
+#pragma push_macro("eyeToScreenDistance")
+#undef eyeToScreenDistance
+#pragma push_macro("hResolution")
+#undef hResolution
+#pragma push_macro("hScreenSize")
+#undef hScreenSize
+#pragma push_macro("interpupillaryDistance")
+#undef interpupillaryDistance
+#pragma push_macro("leftLensCenter")
+#undef leftLensCenter
+#pragma push_macro("leftScreenCenter")
+#undef leftScreenCenter
+#pragma push_macro("lensDistortionValues")
+#undef lensDistortionValues
+#pragma push_macro("lensSeparationDistance")
+#undef lensSeparationDistance
+#pragma push_macro("m0")
+#undef m0
+#pragma push_macro("m1")
+#undef m1
+#pragma push_macro("m10")
+#undef m10
+#pragma push_macro("m11")
+#undef m11
+#pragma push_macro("m12")
+#undef m12
+#pragma push_macro("m13")
+#undef m13
+#pragma push_macro("m14")
+#undef m14
+#pragma push_macro("m15")
+#undef m15
+#pragma push_macro("m2")
+#undef m2
+#pragma push_macro("m3")
+#undef m3
+#pragma push_macro("m4")
+#undef m4
+#pragma push_macro("m5")
+#undef m5
+#pragma push_macro("m6")
+#undef m6
+#pragma push_macro("m7")
+#undef m7
+#pragma push_macro("m8")
+#undef m8
+#pragma push_macro("m9")
+#undef m9
+#pragma push_macro("projection")
+#undef projection
+#pragma push_macro("rightLensCenter")
+#undef rightLensCenter
+#pragma push_macro("rightScreenCenter")
+#undef rightScreenCenter
+#pragma push_macro("scale")
+#undef scale
+#pragma push_macro("scaleIn")
+#undef scaleIn
+#pragma push_macro("vResolution")
+#undef vResolution
+#pragma push_macro("vScreenSize")
+#undef vScreenSize
+#pragma push_macro("viewOffset")
+#undef viewOffset
 #include "heroes_standard.h"
+#pragma pop_macro("LoadVrStereoConfig")
+#pragma pop_macro("Matrix")
+#pragma pop_macro("UnloadVrStereoConfig")
+#pragma pop_macro("VrDeviceInfo")
+#pragma pop_macro("VrStereoConfig")
+#pragma pop_macro("chromaAbCorrection")
+#pragma pop_macro("eyeToScreenDistance")
+#pragma pop_macro("hResolution")
+#pragma pop_macro("hScreenSize")
+#pragma pop_macro("interpupillaryDistance")
+#pragma pop_macro("leftLensCenter")
+#pragma pop_macro("leftScreenCenter")
+#pragma pop_macro("lensDistortionValues")
+#pragma pop_macro("lensSeparationDistance")
+#pragma pop_macro("m0")
+#pragma pop_macro("m1")
+#pragma pop_macro("m10")
+#pragma pop_macro("m11")
+#pragma pop_macro("m12")
+#pragma pop_macro("m13")
+#pragma pop_macro("m14")
+#pragma pop_macro("m15")
+#pragma pop_macro("m2")
+#pragma pop_macro("m3")
+#pragma pop_macro("m4")
+#pragma pop_macro("m5")
+#pragma pop_macro("m6")
+#pragma pop_macro("m7")
+#pragma pop_macro("m8")
+#pragma pop_macro("m9")
+#pragma pop_macro("projection")
+#pragma pop_macro("rightLensCenter")
+#pragma pop_macro("rightScreenCenter")
+#pragma pop_macro("scale")
+#pragma pop_macro("scaleIn")
+#pragma pop_macro("vResolution")
+#pragma pop_macro("vScreenSize")
+#pragma pop_macro("viewOffset")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -155,11 +270,11 @@ _Static_assert(_Generic(&((VrDeviceInfo *)0)->lensSeparationDistance, float *: 1
 _Static_assert(_Generic(&((VrDeviceInfo *)0)->interpupillaryDistance, float *: 1, default: 0) && sizeof(((VrDeviceInfo *)0)->interpupillaryDistance) == sizeof(float), "heroes-ffi-field VrDeviceInfo interpupillaryDistance");
 _Static_assert(sizeof(VrDeviceInfo) - __builtin_offsetof(VrDeviceInfo, lensDistortionValues) != 0, "heroes-ffi-flex VrDeviceInfo lensDistortionValues"); _Static_assert(_Generic(&((VrDeviceInfo *)0)->lensDistortionValues, float (*)[4]: 1, default: 0) && sizeof(VrDeviceInfo) - __builtin_offsetof(VrDeviceInfo, lensDistortionValues) >= sizeof(float[4]), "heroes-ffi-field VrDeviceInfo lensDistortionValues");
 _Static_assert(sizeof(VrDeviceInfo) - __builtin_offsetof(VrDeviceInfo, chromaAbCorrection) != 0, "heroes-ffi-flex VrDeviceInfo chromaAbCorrection"); _Static_assert(_Generic(&((VrDeviceInfo *)0)->chromaAbCorrection, float (*)[4]: 1, default: 0) && sizeof(VrDeviceInfo) - __builtin_offsetof(VrDeviceInfo, chromaAbCorrection) >= sizeof(float[4]), "heroes-ffi-field VrDeviceInfo chromaAbCorrection");
-#line 159 "ffiacarraymember.c"
+#line 274 "ffiacarraymember.c"
 
 #line 68 "tests/golden/run/ffi-a-c-array-member.hero"
 _Static_assert(__builtin_classify_type(*(VrDeviceInfo *)0) != 13, "heroes-ffi-union VrDeviceInfo hResolution vResolution hScreenSize vScreenSize eyeToScreenDistance lensSeparationDistance interpupillaryDistance lensDistortionValues chromaAbCorrection");
-#line 163 "ffiacarraymember.c"
+#line 278 "ffiacarraymember.c"
 _Static_assert(__builtin_classify_type(*(union { int hero_a; float hero_b; } *)0) == 13, "a union must classify as 13, or every heroes-ffi-union assertion above is vacuous");
 _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)0) == 12, "a struct must classify as 12, or every heroes-ffi-union assertion above refuses every record");
 
@@ -253,26 +368,26 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 257 "ffiacarraymember.c"
+#line 372 "ffiacarraymember.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_ffiacarraymember_0Matrix_eq(const Matrix *hero_a, const Matrix *hero_b);
+HERO_TU_LOCAL _Bool h_ffiacarraymember_0Matrix_eq(const Matrix *hero_a, const Matrix *hero_b);
 HERO_TU_LOCAL uint64_t h_ffiacarraymember_0Matrix_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_ffiacarraymember_0VrStereoConfig_eq(const VrStereoConfig *hero_a, const VrStereoConfig *hero_b);
+HERO_TU_LOCAL _Bool h_ffiacarraymember_0VrStereoConfig_eq(const VrStereoConfig *hero_a, const VrStereoConfig *hero_b);
 HERO_TU_LOCAL uint64_t h_ffiacarraymember_0VrStereoConfig_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_ffiacarraymember_0VrDeviceInfo_eq(const VrDeviceInfo *hero_a, const VrDeviceInfo *hero_b);
+HERO_TU_LOCAL _Bool h_ffiacarraymember_0VrDeviceInfo_eq(const VrDeviceInfo *hero_a, const VrDeviceInfo *hero_b);
 HERO_TU_LOCAL uint64_t h_ffiacarraymember_0VrDeviceInfo_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_ffiacarraymember_main(void);
@@ -294,10 +409,10 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 
 #line 81 "tests/golden/run/ffi-a-c-array-member.hero"
-void h_ffiacarraymember_main(void) { VrDeviceInfo h0_device; VrStereoConfig h1_config; HERO_NODEBUG int32_t t1, t2; HERO_NODEBUG float t3, t4, t5, t6, t7, t8, t9, t10, t11, t13, t14, t15, t16, t17, t21, t25, t26, t29, t30; HERO_NODEBUG VrDeviceInfo t19, t22; HERO_NODEBUG int64_t t20, t24, t28; HERO_NODEBUG VrStereoConfig t23, t32; HERO_NODEBUG bool t27, t31; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+void h_ffiacarraymember_main(void) { VrDeviceInfo h0_device; VrStereoConfig h1_config; HERO_NODEBUG int32_t t1, t2; HERO_NODEBUG float t3, t4, t5, t6, t7, t8, t9, t10, t11, t13, t14, t15, t16, t17, t21, t25, t26, t29, t30; HERO_NODEBUG VrDeviceInfo t19, t22; HERO_NODEBUG int64_t t20, t24, t28; HERO_NODEBUG VrStereoConfig t23, t32; HERO_NODEBUG _Bool t27, t31; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
 #line 85
-    t1 = INT64_C(2160);
-    t2 = INT64_C(1200);
+    t1 = ((__INT64_TYPE__)2160);
+    t2 = ((__INT64_TYPE__)1200);
     t3 = 0x1.12021p-3;
     t4 = 0x1.1205bcp-4;
     t5 = 0x1.4fdf3cp-5;
@@ -308,15 +423,15 @@ void h_ffiacarraymember_main(void) { VrDeviceInfo h0_device; VrStereoConfig h1_c
 #line 84
     t19 = (VrDeviceInfo){.hResolution = t1, .vResolution = t2, .hScreenSize = t3, .vScreenSize = t4, .eyeToScreenDistance = t5, .lensSeparationDistance = t6, .interpupillaryDistance = t7, .lensDistortionValues = {t8, t9, t10, t11}, .chromaAbCorrection = {t13, t15, t16, t17}}; h0_device = t19; hero_pad_fill(&h0_device, sizeof(VrDeviceInfo), 1, hero_pad_g_2, hero_pad_n_2);
 #line 95
-    t20 = INT64_C(1); t21 = h0_device.lensDistortionValues[((uint64_t)(t20) >= UINT64_C(4) ? (hero_panic_at("index out of range for a fixed array", "ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 95, 11), (int64_t)0) : (t20))]; hero_print_f32(t21); hero_print_end();
+    t20 = ((__INT64_TYPE__)1); t21 = h0_device.lensDistortionValues[((uint64_t)(t20) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 95, 11), (int64_t)0) : (t20))]; hero_print_f32(t21); hero_print_end();
 #line 98
     t22 = h0_device; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 98, 14}; t23 = LoadVrStereoConfig(t22); } h1_config = t23; hero_pad_fill(&h1_config, sizeof(VrStereoConfig), 1, hero_pad_g_1, hero_pad_n_1); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h1_config) + hero_pad_k0 * sizeof(VrStereoConfig) + __builtin_offsetof(VrStereoConfig, projection), sizeof(Matrix), sizeof(((VrStereoConfig *)0)->projection) / sizeof(Matrix), hero_pad_g_0, hero_pad_n_0); } for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h1_config) + hero_pad_k0 * sizeof(VrStereoConfig) + __builtin_offsetof(VrStereoConfig, viewOffset), sizeof(Matrix), sizeof(((VrStereoConfig *)0)->viewOffset) / sizeof(Matrix), hero_pad_g_0, hero_pad_n_0); }
-    t24 = INT64_C(0); t25 = h1_config.scale[((uint64_t)(t24) >= UINT64_C(2) ? (hero_panic_at("index out of range for a fixed array", "ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 99, 11), (int64_t)0) : (t24))]; t26 = 0x0p+0; if (t25 != t25 || t26 != t26) hero_panic_at("a nan in `>`: it is neither less nor greater, so both arms would be false", "ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 99, 11); t27 = t25 > t26; hero_print_bool(t27); hero_print_end();
-    t28 = INT64_C(1); t29 = h1_config.leftScreenCenter[((uint64_t)(t28) >= UINT64_C(2) ? (hero_panic_at("index out of range for a fixed array", "ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 100, 11), (int64_t)0) : (t28))]; t30 = 0x0p+0; if (t29 != t29 || t30 != t30) hero_panic_at("a nan in `>`: it is neither less nor greater, so both arms would be false", "ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 100, 11); t31 = t29 > t30; hero_print_bool(t31); hero_print_end();
+    t24 = ((__INT64_TYPE__)0); t25 = h1_config.scale[((uint64_t)(t24) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 99, 11), (int64_t)0) : (t24))]; t26 = 0x0p+0; if (t25 != t25 || t26 != t26) hero_panic_at("a nan in `>`: it is neither less nor greater, so both arms would be false", "ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 99, 11); t27 = t25 > t26; hero_print_bool(t27); hero_print_end();
+    t28 = ((__INT64_TYPE__)1); t29 = h1_config.leftScreenCenter[((uint64_t)(t28) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 100, 11), (int64_t)0) : (t28))]; t30 = 0x0p+0; if (t29 != t29 || t30 != t30) hero_panic_at("a nan in `>`: it is neither less nor greater, so both arms would be false", "ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 100, 11); t31 = t29 > t30; hero_print_bool(t31); hero_print_end();
     t32 = h1_config; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 101, 5}; (void)UnloadVrStereoConfig(t32); } return;
-#line 318 "ffiacarraymember.c"
+#line 433 "ffiacarraymember.c"
 }
-HERO_TU_LOCAL bool h_ffiacarraymember_0Matrix_eq(const Matrix *hero_a, const Matrix *hero_b) {
+HERO_TU_LOCAL _Bool h_ffiacarraymember_0Matrix_eq(const Matrix *hero_a, const Matrix *hero_b) {
     if (!(hero_a->m0 == hero_b->m0)) return false;
     if (!(hero_a->m4 == hero_b->m4)) return false;
     if (!(hero_a->m8 == hero_b->m8)) return false;
@@ -338,27 +453,27 @@ HERO_TU_LOCAL bool h_ffiacarraymember_0Matrix_eq(const Matrix *hero_a, const Mat
 
 HERO_TU_LOCAL uint64_t h_ffiacarraymember_0Matrix_hash(const void *hero_elem) {
     const Matrix *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m0)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m4)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m8)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m12)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m1)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m5)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m9)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m13)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m2)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m6)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m10)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m14)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m3)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m7)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m11)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->m15)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m0)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m4)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m8)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m12)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m1)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m5)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m9)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m13)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m2)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m6)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m10)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m14)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m3)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m7)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m11)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->m15)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_ffiacarraymember_0VrStereoConfig_eq(const VrStereoConfig *hero_a, const VrStereoConfig *hero_b) {
+HERO_TU_LOCAL _Bool h_ffiacarraymember_0VrStereoConfig_eq(const VrStereoConfig *hero_a, const VrStereoConfig *hero_b) {
     if (!((h_ffiacarraymember_0Matrix_eq(&hero_a->projection[0], &hero_b->projection[0]) && h_ffiacarraymember_0Matrix_eq(&hero_a->projection[1], &hero_b->projection[1])))) return false;
     if (!((h_ffiacarraymember_0Matrix_eq(&hero_a->viewOffset[0], &hero_b->viewOffset[0]) && h_ffiacarraymember_0Matrix_eq(&hero_a->viewOffset[1], &hero_b->viewOffset[1])))) return false;
     if (!((hero_a->leftLensCenter[0] == hero_b->leftLensCenter[0] && hero_a->leftLensCenter[1] == hero_b->leftLensCenter[1]))) return false;
@@ -372,27 +487,27 @@ HERO_TU_LOCAL bool h_ffiacarraymember_0VrStereoConfig_eq(const VrStereoConfig *h
 
 HERO_TU_LOCAL uint64_t h_ffiacarraymember_0VrStereoConfig_hash(const void *hero_elem) {
     const VrStereoConfig *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_ffiacarraymember_0Matrix_hash(&hero_v->projection[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_ffiacarraymember_0Matrix_hash(&hero_v->projection[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_ffiacarraymember_0Matrix_hash(&hero_v->viewOffset[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_ffiacarraymember_0Matrix_hash(&hero_v->viewOffset[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->leftLensCenter[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->leftLensCenter[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->rightLensCenter[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->rightLensCenter[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->leftScreenCenter[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->leftScreenCenter[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->rightScreenCenter[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->rightScreenCenter[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->scale[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->scale[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->scaleIn[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->scaleIn[1])) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_ffiacarraymember_0Matrix_hash(&hero_v->projection[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_ffiacarraymember_0Matrix_hash(&hero_v->projection[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_ffiacarraymember_0Matrix_hash(&hero_v->viewOffset[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_ffiacarraymember_0Matrix_hash(&hero_v->viewOffset[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->leftLensCenter[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->leftLensCenter[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->rightLensCenter[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->rightLensCenter[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->leftScreenCenter[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->leftScreenCenter[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->rightScreenCenter[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->rightScreenCenter[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->scale[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->scale[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->scaleIn[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->scaleIn[1])) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_ffiacarraymember_0VrDeviceInfo_eq(const VrDeviceInfo *hero_a, const VrDeviceInfo *hero_b) {
+HERO_TU_LOCAL _Bool h_ffiacarraymember_0VrDeviceInfo_eq(const VrDeviceInfo *hero_a, const VrDeviceInfo *hero_b) {
     if (!(hero_a->hResolution == hero_b->hResolution)) return false;
     if (!(hero_a->vResolution == hero_b->vResolution)) return false;
     if (!(hero_a->hScreenSize == hero_b->hScreenSize)) return false;
@@ -407,27 +522,27 @@ HERO_TU_LOCAL bool h_ffiacarraymember_0VrDeviceInfo_eq(const VrDeviceInfo *hero_
 
 HERO_TU_LOCAL uint64_t h_ffiacarraymember_0VrDeviceInfo_hash(const void *hero_elem) {
     const VrDeviceInfo *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->hResolution)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->vResolution)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->hScreenSize)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->vScreenSize)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->eyeToScreenDistance)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->lensSeparationDistance)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->interpupillaryDistance)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->lensDistortionValues[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->lensDistortionValues[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->lensDistortionValues[2])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->lensDistortionValues[3])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->chromaAbCorrection[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->chromaAbCorrection[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->chromaAbCorrection[2])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->chromaAbCorrection[3])) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->hResolution)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->vResolution)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->hScreenSize)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->vScreenSize)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->eyeToScreenDistance)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->lensSeparationDistance)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->interpupillaryDistance)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->lensDistortionValues[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->lensDistortionValues[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->lensDistortionValues[2])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->lensDistortionValues[3])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->chromaAbCorrection[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->chromaAbCorrection[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->chromaAbCorrection[2])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->chromaAbCorrection[3])) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -435,31 +550,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -467,31 +582,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -499,31 +614,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6d150c264f1f2068", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("20a666c144fd3ce8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiacarraymember\tffi-a-c-array-member\n");

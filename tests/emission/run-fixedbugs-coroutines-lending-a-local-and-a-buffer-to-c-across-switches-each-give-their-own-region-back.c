@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,22 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("cr_bump")
+#undef cr_bump
+#pragma push_macro("cr_resume")
+#undef cr_resume
+#pragma push_macro("cr_start")
+#undef cr_start
+#pragma push_macro("cr_yield")
+#undef cr_yield
+#pragma push_macro("cr_yield_lent")
+#undef cr_yield_lent
 #include "heroes_standard.h"
+#pragma pop_macro("cr_bump")
+#pragma pop_macro("cr_resume")
+#pragma pop_macro("cr_start")
+#pragma pop_macro("cr_yield")
+#pragma pop_macro("cr_yield_lent")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -164,7 +180,8 @@ HERO_STR_STATIC(hero_str_65f8025a, " lent ");
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_74ec6011, "lent across switches: ");
 
-#line 168 "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.c"
+#line 184 "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.c"
+/* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef struct h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E0 {
     int64_t f_x;
 } h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E0;
@@ -280,32 +297,38 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 284 "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.c"
+#line 301 "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E0 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E0 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E0 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E0 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E1 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E1 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E1 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E1 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E2 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E2 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E2 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E2 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E3 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E3 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E3 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E3 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E5_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E5 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E5 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E5_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E5 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E5 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E5_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_e4(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *hero_out, int64_t h0_n);
@@ -317,7 +340,79 @@ int64_t h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgiv
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
     if (hero_f == (void (*)(void))h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run) return (void (*)(void))h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run;
-    return hero_f;
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_bump { void *hero_b; int64_t * hero_a0; };
+static void hero_ccr_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_bump(void *hero_p) {
+    struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_bump *hero_v = (struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_bump *)hero_p;
+    (void)hero_v;
+    (void)cr_bump((void *)hero_v->hero_a0);
+}
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_bump(int64_t * hero_a0) {
+    if (hero_cb_current == 0) { (void)cr_bump((void *)hero_a0); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_bump hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_bump, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield_lent { void *hero_b; int64_t hero_a0; uint8_t * hero_a1; };
+static void hero_ccr_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield_lent(void *hero_p) {
+    struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield_lent *hero_v = (struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield_lent *)hero_p;
+    (void)hero_v;
+    (void)cr_yield_lent(hero_v->hero_a0, (void *)hero_v->hero_a1);
+}
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield_lent(int64_t hero_a0, uint8_t * hero_a1) {
+    if (hero_cb_current == 0) { (void)cr_yield_lent(hero_a0, (void *)hero_a1); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield_lent hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield_lent, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield { void *hero_b; };
+static void hero_ccr_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield(void *hero_p) {
+    struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield *hero_v = (struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield *)hero_p;
+    (void)hero_v;
+    (void)cr_yield();
+}
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield(void) {
+    if (hero_cb_current == 0) { (void)cr_yield(); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield hero_v = {0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_start { void *hero_b; int64_t hero_a0; h_0fn_48ac9712 hero_a1; };
+static void hero_ccr_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_start(void *hero_p) {
+    struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_start *hero_v = (struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_start *)hero_p;
+    (void)hero_v;
+    (void)cr_start(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_start(int64_t hero_a0, h_0fn_48ac9712 hero_a1) {
+    if (hero_cb_current == 0) { (void)cr_start(hero_a0, hero_a1); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_start hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_start, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_resume { void *hero_b; int64_t hero_a0; };
+static int64_t hero_ccr_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_resume(void *hero_p) {
+    struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_resume *hero_v = (struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_resume *)hero_p;
+    (void)hero_v;
+    return cr_resume(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_resume(int64_t hero_a0) {
+    if (hero_cb_current == 0) return cr_resume(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_resume hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_resume, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
@@ -331,8 +426,8 @@ __attribute__((__noinline__)) void h_fixedbugscoroutineslendingalocalandabuffert
     t3 = h1_v0; t4 = h1_v0; t5 = h1_v0; t6 = h1_v0; t7 = h1_v0; t8 = h1_v0; t9 = h1_v0; t10 = h1_v0; t11 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E1){.f_a = t3, .f_b = t4, .f_c = t5, .f_d = t6, .f_e = t7, .f_f = t8, .f_g = t9, .f_h = t10}; h2_v1 = t11;
     t12 = h2_v1; t13 = h2_v1; t14 = h2_v1; t15 = h2_v1; t16 = h2_v1; t17 = h2_v1; t18 = h2_v1; t19 = h2_v1; t20 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E2){.f_a = t12, .f_b = t13, .f_c = t14, .f_d = t15, .f_e = t16, .f_f = t17, .f_g = t18, .f_h = t19}; h3_v2 = t20;
     t21 = h3_v2; t22 = h3_v2; t23 = h3_v2; t24 = h3_v2; t25 = h3_v2; t26 = h3_v2; t27 = h3_v2; t28 = h3_v2; t29 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E3){.f_a = t21, .f_b = t22, .f_c = t23, .f_d = t24, .f_e = t25, .f_f = t26, .f_g = t27, .f_h = t28}; h4_v3 = t29;
-    t30 = h4_v3; t31 = h4_v3; t32 = h4_v3; t33 = h4_v3; t34 = h4_v3; t35 = h4_v3; t36 = h4_v3; t37 = h4_v3; t38 = *(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)__builtin_memset(&t38, 0, sizeof t38); t38.f_a = t30; t38.f_b = t31; t38.f_c = t32; t38.f_d = t33; t38.f_e = t34; t38.f_f = t35; t38.f_g = t36; t38.f_h = t37; if (hero_out != NULL) *hero_out = t38; hero_frame_give(hero_big_t38); return;
-#line 336 "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.c"
+    t30 = h4_v3; t31 = h4_v3; t32 = h4_v3; t33 = h4_v3; t34 = h4_v3; t35 = h4_v3; t36 = h4_v3; t37 = h4_v3; t38 = *(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)__builtin_memset(&t38, 0, sizeof t38); t38.f_a = t30; t38.f_b = t31; t38.f_c = t32; t38.f_d = t33; t38.f_e = t34; t38.f_f = t35; t38.f_g = t36; t38.f_h = t37; if (hero_out != ((void *)0)) *hero_out = t38; hero_frame_give(hero_big_t38); return;
+#line 431 "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.c"
 }
 #undef t38
 
@@ -363,8 +458,8 @@ __attribute__((__noinline__)) void h_fixedbugscoroutineslendingalocalandabuffert
 #line 82
     h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *const hero_big_h1_v4 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4)); HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *const hero_big_t2 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4)); HERO_NODEBUG h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *const hero_big_t3 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4)); HERO_NODEBUG h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *const hero_big_t4 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4)); HERO_NODEBUG h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *const hero_big_t5 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4)); HERO_NODEBUG h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *const hero_big_t6 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4)); HERO_NODEBUG h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *const hero_big_t7 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4)); HERO_NODEBUG h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *const hero_big_t8 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4)); HERO_NODEBUG h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *const hero_big_t9 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4)); HERO_NODEBUG h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *const hero_big_t10 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4)); HERO_NODEBUG h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E5 *const hero_big_t11 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E5 *)hero_frame_take(sizeof(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_e4(&t2, t1); h1_v4 = t2;
-    t3 = h1_v4; t4 = h1_v4; t5 = h1_v4; t6 = h1_v4; t7 = h1_v4; t8 = h1_v4; t9 = h1_v4; t10 = h1_v4; t11 = *(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E5 *)__builtin_memset(&t11, 0, sizeof t11); t11.f_a = t3; t11.f_b = t4; t11.f_c = t5; t11.f_d = t6; t11.f_e = t7; t11.f_f = t8; t11.f_g = t9; t11.f_h = t10; if (hero_out != NULL) *hero_out = t11; hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t9); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v4); return;
-#line 368 "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.c"
+    t3 = h1_v4; t4 = h1_v4; t5 = h1_v4; t6 = h1_v4; t7 = h1_v4; t8 = h1_v4; t9 = h1_v4; t10 = h1_v4; t11 = *(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E5 *)__builtin_memset(&t11, 0, sizeof t11); t11.f_a = t3; t11.f_b = t4; t11.f_c = t5; t11.f_d = t6; t11.f_e = t7; t11.f_f = t8; t11.f_g = t9; t11.f_h = t10; if (hero_out != ((void *)0)) *hero_out = t11; hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t9); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v4); return;
+#line 463 "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.c"
 }
 #undef h1_v4
 #undef t2
@@ -379,7 +474,7 @@ __attribute__((__noinline__)) void h_fixedbugscoroutineslendingalocalandabuffert
 #undef t11
 
 #line 86 "tests/golden/run/fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero"
-__attribute__((__noinline__)) int64_t h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run(int64_t h0_k) {
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) int64_t h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run(int64_t h0_k) {
 #line 86
 #define h1_n (*hero_lend_h1_n)
 #line 86
@@ -387,18 +482,18 @@ __attribute__((__noinline__)) int64_t h_fixedbugscoroutineslendingalocalandabuff
 #line 86
 #define t7 (*hero_big_t7)
 #line 86
-    hero_thread_guard("fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.run"); int64_t *const hero_lend_h1_n = (int64_t *)hero_lend_local(sizeof(int64_t), "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.run", "n"); HeroArrayHeader * h2_buf = {0}; h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *const hero_big_h3_v = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4)); HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t4, *t11, *t15, *t21, *t22; HERO_NODEBUG int64_t t1, t2, t3, t5, t6, t9, t12, t16, t18, t19, t20; HERO_NODEBUG h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *const hero_big_t7 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4)); HERO_NODEBUG HeroStr t8, t10, t14; HERO_NODEBUG uint8_t t13, t17; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_k; t2 = INT64_C(100); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 87, 15); h1_n = t3;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 88, 5}; hero_lend_local_name(hero_lend_h1_n, "cr_bump", "n"); (void)cr_bump((void *)&h1_n); }
+    hero_thread_guard("fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.run"); int64_t *const hero_lend_h1_n = (int64_t *)hero_lend_local(sizeof(int64_t), "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.run", "n"); HeroArrayHeader * h2_buf __attribute__((__cleanup__(hero_unwind_array))) = {0}; h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *const hero_big_h3_v = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4)); HERO_NODEBUG HeroArrayHeader *h4_own4 __attribute__((__cleanup__(hero_unwind_array))) = {0}, *t4, *t11, *t15, *t21, *t22; HERO_NODEBUG int64_t t1, t2, t3, t5, t6, t9, t12, t16, t18, t19, t20; HERO_NODEBUG h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *const hero_big_t7 = (h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4)); HERO_NODEBUG HeroStr t8, t10, t14; HERO_NODEBUG uint8_t t13, t17; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_k; t2 = ((__INT64_TYPE__)100); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 87, 15); h1_n = t3;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 88, 5}; hero_lend_local_name(hero_lend_h1_n, "cr_bump", "n"); (void)hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_bump((void *)&h1_n); hero_unwind_returned(__builtin_frame_address(0)); }
     t4 = hero_array_new(&hero_desc_u8, 1); t21 = h4_own4; h4_own4 = t4; hero_array_decref(t21); t22 = h2_buf; hero_array_incref(t4); h2_buf = t4; hero_array_decref(t22);
-    t5 = h0_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 90, 5}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer cr_yield_lent buf 1164 1167 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e1_1 = INT64_C(8); HERO_NODEBUG void *hero_lend_b1_1 = hero_lend_take_at(h2_buf, hero_lend_e1_1, "cr_yield_lent", "buf", &hero_here); (void)cr_yield_lent(t5, (void *)hero_lend_b1_1); h2_buf = hero_lend_give_at(h2_buf, hero_lend_b1_1, hero_lend_e1_1, &hero_here); } }
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 91, 5}; hero_lend_local_name(hero_lend_h1_n, "cr_bump", "n"); (void)cr_bump((void *)&h1_n); }
+    t5 = h0_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 90, 5}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer cr_yield_lent buf 1164 1167 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e1_1 = ((__INT64_TYPE__)8); HERO_NODEBUG void *hero_lend_b1_1 = hero_lend_take_at(h2_buf, hero_lend_e1_1, "cr_yield_lent", "buf", &hero_here); (void)hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield_lent(t5, (void *)hero_lend_b1_1); hero_unwind_returned(__builtin_frame_address(0)); h2_buf = hero_lend_give_at(h2_buf, hero_lend_b1_1, hero_lend_e1_1, &hero_here); } }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 91, 5}; hero_lend_local_name(hero_lend_h1_n, "cr_bump", "n"); (void)hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_bump((void *)&h1_n); hero_unwind_returned(__builtin_frame_address(0)); }
     t6 = h0_k; h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_e4(&t7, t6); h3_v = t7;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 93, 5}; (void)cr_yield(); }
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 94, 5}; hero_lend_local_name(hero_lend_h1_n, "cr_bump", "n"); (void)cr_bump((void *)&h1_n); }
-    t8 = HERO_STR_LIT(hero_str_46006e6c); t9 = h0_k; t10 = HERO_STR_LIT(hero_str_65f8025a); t11 = h2_buf; t12 = INT64_C(0); t13 = ((void)((t11 == NULL || t12 < 0 || t12 >= t11->len) ? hero_panic_index_at(t11, t12, "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 95, 38) : (void)0), (void)(t11->elem->size != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t11 + 1))[t12]); t14 = HERO_STR_LIT(hero_str_20); t15 = h2_buf; t16 = INT64_C(1); t17 = ((void)((t15 == NULL || t16 < 0 || t16 >= t15->len) ? hero_panic_index_at(t15, t16, "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 95, 51) : (void)0), (void)(t15->elem->size != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t15 + 1))[t16]); hero_print_str(t8); hero_print_int(t9); hero_print_str(t10); hero_print_int(t13); hero_print_str(t14); hero_print_int(t17); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 93, 5}; (void)hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_yield(); hero_unwind_returned(__builtin_frame_address(0)); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 94, 5}; hero_lend_local_name(hero_lend_h1_n, "cr_bump", "n"); (void)hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_bump((void *)&h1_n); hero_unwind_returned(__builtin_frame_address(0)); }
+    t8 = HERO_STR_LIT(hero_str_46006e6c); t9 = h0_k; t10 = HERO_STR_LIT(hero_str_65f8025a); t11 = h2_buf; t12 = ((__INT64_TYPE__)0); t13 = ((void)((t11 == ((void *)0) || t12 < 0 || t12 >= t11->len) ? hero_panic_index_at(t11, t12, "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 95, 38) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t11) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t11 + 1))[t12]); t14 = HERO_STR_LIT(hero_str_20); t15 = h2_buf; t16 = ((__INT64_TYPE__)1); t17 = ((void)((t15 == ((void *)0) || t16 < 0 || t16 >= t15->len) ? hero_panic_index_at(t15, t16, "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 95, 51) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t15) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t15 + 1))[t16]); hero_print_str(t8); hero_print_int(t9); hero_print_str(t10); hero_print_int(t13); hero_print_str(t14); hero_print_int(t17); hero_print_end();
     t18 = h1_n; t19 = h3_v.f_a.f_a.f_a.f_a.f_x; if (__builtin_add_overflow(t18, t19, &t20)) hero_panic_overflow_at("fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.run", 96, 12);
-#line 402 "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.c"
+#line 497 "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.c"
     hero_array_release_at(&h2_buf);
     hero_array_release_at(&h4_own4);
     hero_lend_local_give(hero_lend_h1_n);
@@ -410,40 +505,44 @@ __attribute__((__noinline__)) int64_t h_fixedbugscoroutineslendingalocalandabuff
 #undef h3_v
 #undef t7
 
-__attribute__((__noinline__)) int64_t h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run(int64_t h0_k) {
-    hero_callback_entered("fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.run", __builtin_return_address(0), __builtin_frame_address(0));
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run(int64_t h0_k) {
+    hero_callback_entered("fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.run", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run);
     int64_t hero_result = h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run(h0_k);
     hero_callback_left();
     return hero_result;
 }
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run, hero_cbd_h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run, h_0rcb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run, "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.run", 1);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run(int64_t h0_k) {
+    return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run, h_0rcb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run))(h0_k);
+}
 
 #line 98 "tests/golden/run/fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero"
 void h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_main(void) { int64_t h0_a; int64_t h1_b; int64_t h2_c; HERO_NODEBUG int64_t t1, t3, t5, t7, t9, t11, t13, t14, t15, t16, t17, t18, t20, t22, t24; HERO_NODEBUG h_0fn_48ac9712 t2, t4, t6; HERO_NODEBUG HeroStr t19, t21, t23; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(0); t2 = h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 99, 5}; (void)cr_start(t1, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); }
-    t3 = INT64_C(1); t4 = h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 100, 5}; (void)cr_start(t3, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t4)); }
-    t5 = INT64_C(2); t6 = h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 101, 5}; (void)cr_start(t5, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t6)); }
-    t7 = INT64_C(2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 102, 9}; (void)cr_resume(t7); }
-    t9 = INT64_C(0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 103, 9}; (void)cr_resume(t9); }
-    t11 = INT64_C(1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 104, 9}; (void)cr_resume(t11); }
-    t13 = INT64_C(1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 105, 9}; t14 = cr_resume(t13); } h0_a = t14;
-    t15 = INT64_C(2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 106, 9}; t16 = cr_resume(t15); } h1_b = t16;
-    t17 = INT64_C(0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 107, 9}; t18 = cr_resume(t17); } h2_c = t18;
+    t1 = ((__INT64_TYPE__)0); t2 = h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 99, 5}; (void)hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_start(t1, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); hero_unwind_returned(__builtin_frame_address(0)); }
+    t3 = ((__INT64_TYPE__)1); t4 = h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 100, 5}; (void)hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_start(t3, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t4)); hero_unwind_returned(__builtin_frame_address(0)); }
+    t5 = ((__INT64_TYPE__)2); t6 = h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 101, 5}; (void)hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_start(t5, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t6)); hero_unwind_returned(__builtin_frame_address(0)); }
+    t7 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 102, 9}; (void)hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_resume(t7); hero_unwind_returned(__builtin_frame_address(0)); }
+    t9 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 103, 9}; (void)hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_resume(t9); hero_unwind_returned(__builtin_frame_address(0)); }
+    t11 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 104, 9}; (void)hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_resume(t11); hero_unwind_returned(__builtin_frame_address(0)); }
+    t13 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 105, 9}; t14 = hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_resume(t13); hero_unwind_returned(__builtin_frame_address(0)); } h0_a = t14;
+    t15 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 106, 9}; t16 = hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_resume(t15); hero_unwind_returned(__builtin_frame_address(0)); } h1_b = t16;
+    t17 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 107, 9}; t18 = hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_resume(t17); hero_unwind_returned(__builtin_frame_address(0)); } h2_c = t18;
     t19 = HERO_STR_LIT(hero_str_74ec6011); t20 = h2_c; t21 = HERO_STR_LIT(hero_str_20); t22 = h0_a; t23 = HERO_STR_LIT(hero_str_20); t24 = h1_b; hero_print_str(t19); hero_print_int(t20); hero_print_str(t21); hero_print_int(t22); hero_print_str(t23); hero_print_int(t24); hero_print_end(); return;
-#line 433 "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.c"
+#line 532 "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.c"
 }
-HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E0 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E0 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E0 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(const void *hero_elem) {
     const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E0 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_x)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_x)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E1 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E1 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E1 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E1 *hero_b) {
     if (!(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -457,19 +556,19 @@ HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitches
 
 HERO_TU_LOCAL uint64_t h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(const void *hero_elem) {
     const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E1 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E2 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E2 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E2 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E2 *hero_b) {
     if (!(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -483,19 +582,19 @@ HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitches
 
 HERO_TU_LOCAL uint64_t h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(const void *hero_elem) {
     const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E2 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E1_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E3 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E3 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E3 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E3 *hero_b) {
     if (!(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -509,19 +608,19 @@ HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitches
 
 HERO_TU_LOCAL uint64_t h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(const void *hero_elem) {
     const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E3 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E2_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *hero_b) {
     if (!(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -535,19 +634,19 @@ HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitches
 
 HERO_TU_LOCAL uint64_t h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(const void *hero_elem) {
     const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E4 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E3_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E5_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E5 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E5 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E5_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E5 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E5 *hero_b) {
     if (!(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -561,20 +660,20 @@ HERO_TU_LOCAL bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitches
 
 HERO_TU_LOCAL uint64_t h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E5_hash(const void *hero_elem) {
     const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E5 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E4_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -582,31 +681,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -614,31 +713,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -646,31 +745,49 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v) {
+    h_0opt_f87774a_release((h_0opt_f87774a *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_f87774a), h_0opt_f87774a_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v) {
+    h_0opt_a8ea2_release((h_0opt_a8ea2 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v) {
+    h_0opt_e201354_release((h_0opt_e201354 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
+}
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4645d9aa54d4973e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("320bd05e55e7451a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback\tfixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back\n");

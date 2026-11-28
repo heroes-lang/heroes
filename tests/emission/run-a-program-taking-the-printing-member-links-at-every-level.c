@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,10 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("hero_printing_last_error")
+#undef hero_printing_last_error
 #include "heroes_standard.h"
+#pragma pop_macro("hero_printing_last_error")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -157,7 +161,7 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return he
 
 HERO_STR_STATIC(hero_str_3a7b7b00, "printing: ");
 
-#line 161 "aprogramtakingtheprintingmemberlinksateverylevel.c"
+#line 165 "aprogramtakingtheprintingmemberlinksateverylevel.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -207,7 +211,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 211 "aprogramtakingtheprintingmemberlinksateverylevel.c"
+#line 215 "aprogramtakingtheprintingmemberlinksateverylevel.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -228,7 +232,7 @@ void h_aprogramtakingtheprintingmemberlinksateverylevel_main(void);
 #line 11 "tests/golden/run/a-program-taking-the-printing-member-links-at-every-level.hero"
 void h_aprogramtakingtheprintingmemberlinksateverylevel_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, t2, t3, t4, t5, t6; HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-program-taking-the-printing-member-links-at-every-level.hero", "a-program-taking-the-printing-member-links-at-every-level.main", 12, 24}; t1 = hero_printing_last_error(); } t2 = HERO_STR_LIT(hero_str_3a7b7b00); t3 = hero_int_to_str(t1); t5 = h0_own0; h0_own0 = t3; hero_str_decref(t5); t4 = hero_str_concat(t2, t3); t6 = h1_own1; h1_own1 = t4; hero_str_decref(t6); hero_print_str(t4); hero_print_end();
-#line 232 "aprogramtakingtheprintingmemberlinksateverylevel.c"
+#line 236 "aprogramtakingtheprintingmemberlinksateverylevel.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     return;
@@ -330,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0d19e6c52f3075a0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3f0c709f3e960d0e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("aprogramtakingtheprintingmemberlinksateverylevel\ta-program-taking-the-printing-member-links-at-every-level\n");

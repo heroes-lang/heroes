@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,31 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("ZStream")
+#undef ZStream
+#pragma push_macro("avail_in")
+#undef avail_in
+#pragma push_macro("avail_out")
+#undef avail_out
+#pragma push_macro("deflateEnd")
+#undef deflateEnd
+#pragma push_macro("deflateInit_")
+#undef deflateInit_
+#pragma push_macro("deflateReset")
+#undef deflateReset
+#pragma push_macro("z_stream_s")
+#undef z_stream_s
+#pragma push_macro("zlibVersion")
+#undef zlibVersion
 #include "heroes_standard.h"
+#pragma pop_macro("ZStream")
+#pragma pop_macro("avail_in")
+#pragma pop_macro("avail_out")
+#pragma pop_macro("deflateEnd")
+#pragma pop_macro("deflateInit_")
+#pragma pop_macro("deflateReset")
+#pragma pop_macro("z_stream_s")
+#pragma pop_macro("zlibVersion")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -122,7 +147,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #line 20 "tests/golden/run/fixedbugs-413-zlib-knows-a-stream-by-its-address.hero"
 _Static_assert(__builtin_classify_type(((struct z_stream_s *)0)->avail_in) == 1 && sizeof(((struct z_stream_s *)0)->avail_in) == sizeof(uint32_t) && (_Generic(((struct z_stream_s *)0)->avail_in, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field ZStream avail_in");
 _Static_assert(__builtin_classify_type(((struct z_stream_s *)0)->avail_out) == 1 && sizeof(((struct z_stream_s *)0)->avail_out) == sizeof(uint32_t) && (_Generic(((struct z_stream_s *)0)->avail_out, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 1), "heroes-ffi-field ZStream avail_out");
-#line 126 "fixedbugs413zlibknowsastreambyitsaddress.c"
+#line 151 "fixedbugs413zlibknowsastreambyitsaddress.c"
 
 #define HERO_RET_INT(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 8 : sizeof(c) <= 8))
 #define HERO_C_INTEGER(c) _Generic((c), _Bool:1, char:1, signed char:1, short:1, int:1, long:1, long long:1, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, default:0)
@@ -218,22 +243,22 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 222 "fixedbugs413zlibknowsastreambyitsaddress.c"
+#line 247 "fixedbugs413zlibknowsastreambyitsaddress.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs413zlibknowsastreambyitsaddress_0ZStream_eq(const struct z_stream_s *hero_a, const struct z_stream_s *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs413zlibknowsastreambyitsaddress_0ZStream_eq(const struct z_stream_s *hero_a, const struct z_stream_s *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs413zlibknowsastreambyitsaddress_0ZStream_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 static void h_fixedbugs413zlibknowsastreambyitsaddress_0ZStream_desc_copy(void *hero_dst, const void *hero_src) {
@@ -242,7 +267,7 @@ static void h_fixedbugs413zlibknowsastreambyitsaddress_0ZStream_desc_copy(void *
 static void h_fixedbugs413zlibknowsastreambyitsaddress_0ZStream_desc_drop(void *hero_elem) {
     (void)hero_elem;
 }
-static bool h_fixedbugs413zlibknowsastreambyitsaddress_0ZStream_desc_eq(const void *hero_a, const void *hero_b) {
+static _Bool h_fixedbugs413zlibknowsastreambyitsaddress_0ZStream_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs413zlibknowsastreambyitsaddress_0ZStream_eq((const struct z_stream_s *)hero_a, (const struct z_stream_s *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs413zlibknowsastreambyitsaddress_0ZStream_desc = {
@@ -308,8 +333,8 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 27 "tests/golden/run/fixedbugs-413-zlib-knows-a-stream-by-its-address.hero"
 int32_t h_fixedbugs413zlibknowsastreambyitsaddress_init(struct z_stream_s *ph0_s) { HERO_NODEBUG int32_t t1, t3, t4; HERO_NODEBUG const char *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.init", 28, 49}; t2 = (const char *)zlibVersion(); } t3 = INT64_C(112); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.init", 28, 12}; hero_lend_local_name(ph0_s, "deflateInit_", "s"); hero_pad_fill(&(*ph0_s), sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t4 = deflateInit_(&(*ph0_s), t1, hero_cstr_nonnull_at(t2, &hero_here), t3); } return t4;
-#line 313 "fixedbugs413zlibknowsastreambyitsaddress.c"
+    t1 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.init", 28, 49}; t2 = (const char *)zlibVersion(); } t3 = ((__INT64_TYPE__)112); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.init", 28, 12}; hero_lend_local_name(ph0_s, "deflateInit_", "s"); hero_pad_fill(&(*ph0_s), sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t4 = deflateInit_(&(*ph0_s), t1, hero_cstr_nonnull_at(t2, &hero_here), t3); } return t4;
+#line 338 "fixedbugs413zlibknowsastreambyitsaddress.c"
 }
 
 #line 30 "tests/golden/run/fixedbugs-413-zlib-knows-a-stream-by-its-address.hero"
@@ -329,25 +354,25 @@ __attribute__((__noinline__)) void h_fixedbugs413zlibknowsastreambyitsaddress_ma
 #line 30
     struct z_stream_s *const hero_lend_h0_s = (struct z_stream_s *)hero_lend_local(sizeof(struct z_stream_s), "fixedbugs413zlibknowsastreambyitsaddress.main", "s"); int32_t h1_a; int32_t h2_b; int32_t h3_c; HeroArrayHeader * h4_zs = {0}; int32_t h5_d; int32_t h6_e; int32_t h7_f; struct z_stream_s *const hero_lend_h8_t = (struct z_stream_s *)hero_lend_local(sizeof(struct z_stream_s), "fixedbugs413zlibknowsastreambyitsaddress.main", "t"); int32_t h9_g; int32_t h10_h; int32_t h11_i; int32_t h12_j; int32_t h13_k; int32_t h14_l; HERO_NODEBUG HeroArrayHeader *h15_own15 = {0}, *t15, *t50, *t51; HERO_NODEBUG struct z_stream_s *const hero_big_t1 = (struct z_stream_s *)hero_frame_take(sizeof(struct z_stream_s)); HERO_NODEBUG int32_t t2, t4, t5, t6, t7, t8, t10, t12, t17, t19, t20, t22, t24, t25, t27, t29, t31, t32, t33, t34, t36, t38, t40, t42, t44, t45, t47, t49; HERO_NODEBUG const char *t3, *t18; HERO_NODEBUG HeroStr t9, t11, t26, t28, t35, t37, t46, t48; HERO_NODEBUG struct z_stream_s *const hero_big_t13 = (struct z_stream_s *)hero_frame_take(sizeof(struct z_stream_s)); HERO_NODEBUG struct z_stream_s *const hero_big_t14 = (struct z_stream_s *)hero_frame_take(sizeof(struct z_stream_s)); HERO_NODEBUG int64_t t16, t21, t23, t39, t41, t43; HERO_NODEBUG struct z_stream_s *const hero_big_t30 = (struct z_stream_s *)hero_frame_take(sizeof(struct z_stream_s)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = *(struct z_stream_s *)__builtin_memset(&t1, 0, sizeof t1); __builtin_memset(&t1, 0, sizeof t1); h0_s = t1; hero_pad_fill(&h0_s, sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0);
-    t2 = INT64_C(-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 32, 46}; t3 = (const char *)zlibVersion(); } t4 = INT64_C(112); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 32, 9}; hero_lend_local_name(hero_lend_h0_s, "deflateInit_", "s"); hero_pad_fill(&h0_s, sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t5 = deflateInit_(&h0_s, t2, hero_cstr_nonnull_at(t3, &hero_here), t4); } h1_a = t5;
+    t2 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 32, 46}; t3 = (const char *)zlibVersion(); } t4 = ((__INT64_TYPE__)112); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 32, 9}; hero_lend_local_name(hero_lend_h0_s, "deflateInit_", "s"); hero_pad_fill(&h0_s, sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t5 = deflateInit_(&h0_s, t2, hero_cstr_nonnull_at(t3, &hero_here), t4); } h1_a = t5;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 33, 9}; hero_lend_local_name(hero_lend_h0_s, "deflateReset", "s"); hero_pad_fill(&h0_s, sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t6 = deflateReset(&h0_s); } h2_b = t6;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 34, 9}; hero_lend_local_name(hero_lend_h0_s, "deflateEnd", "s"); hero_pad_fill(&h0_s, sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t7 = deflateEnd(&h0_s); } h3_c = t7;
     t8 = h1_a; t9 = HERO_STR_LIT(hero_str_20); t10 = h2_b; t11 = HERO_STR_LIT(hero_str_20); t12 = h3_c; hero_print_int(t8); hero_print_str(t9); hero_print_int(t10); hero_print_str(t11); hero_print_int(t12); hero_print_end();
     t13 = *(struct z_stream_s *)__builtin_memset(&t13, 0, sizeof t13); __builtin_memset(&t13, 0, sizeof t13); t14 = *(struct z_stream_s *)__builtin_memset(&t14, 0, sizeof t14); __builtin_memset(&t14, 0, sizeof t14); t15 = hero_array_new(&h_fixedbugs413zlibknowsastreambyitsaddress_0ZStream_desc, 2); hero_array_push_owned(&t15, &t13); hero_array_push_owned(&t15, &t14); t50 = h15_own15; h15_own15 = t15; hero_array_decref(t50); t51 = h4_zs; hero_array_incref(t15); h4_zs = t15; hero_array_decref(t51);
-    t16 = INT64_C(0); t17 = INT64_C(-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 37, 50}; t18 = (const char *)zlibVersion(); } t19 = INT64_C(112); hero_array_unshare(&(h4_zs)); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 37, 9}; hero_pad_fill(&(*((void)((h4_zs == NULL || t16 < 0 || t16 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t16, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 37, 9) : (void)0), (void)(h4_zs->elem->size != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t16)), sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t20 = deflateInit_(&(*((void)((h4_zs == NULL || t16 < 0 || t16 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t16, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 37, 9) : (void)0), (void)(h4_zs->elem->size != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t16)), t17, hero_cstr_nonnull_at(t18, &hero_here), t19); } h5_d = t20;
-    t21 = INT64_C(0); hero_array_unshare(&(h4_zs)); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 38, 9}; hero_pad_fill(&(*((void)((h4_zs == NULL || t21 < 0 || t21 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t21, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 38, 9) : (void)0), (void)(h4_zs->elem->size != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t21)), sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t22 = deflateReset(&(*((void)((h4_zs == NULL || t21 < 0 || t21 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t21, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 38, 9) : (void)0), (void)(h4_zs->elem->size != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t21))); } h6_e = t22;
-    t23 = INT64_C(0); hero_array_unshare(&(h4_zs)); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 39, 9}; hero_pad_fill(&(*((void)((h4_zs == NULL || t23 < 0 || t23 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t23, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 39, 9) : (void)0), (void)(h4_zs->elem->size != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t23)), sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t24 = deflateEnd(&(*((void)((h4_zs == NULL || t23 < 0 || t23 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t23, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 39, 9) : (void)0), (void)(h4_zs->elem->size != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t23))); } h7_f = t24;
+    t16 = ((__INT64_TYPE__)0); t17 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 37, 50}; t18 = (const char *)zlibVersion(); } t19 = ((__INT64_TYPE__)112); hero_array_unshare(&(h4_zs)); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 37, 9}; hero_pad_fill(&(*((void)((h4_zs == ((void *)0) || t16 < 0 || t16 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t16, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 37, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h4_zs) != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t16)), sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t20 = deflateInit_(&(*((void)((h4_zs == ((void *)0) || t16 < 0 || t16 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t16, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 37, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h4_zs) != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t16)), t17, hero_cstr_nonnull_at(t18, &hero_here), t19); } h5_d = t20;
+    t21 = ((__INT64_TYPE__)0); hero_array_unshare(&(h4_zs)); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 38, 9}; hero_pad_fill(&(*((void)((h4_zs == ((void *)0) || t21 < 0 || t21 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t21, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 38, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h4_zs) != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t21)), sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t22 = deflateReset(&(*((void)((h4_zs == ((void *)0) || t21 < 0 || t21 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t21, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 38, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h4_zs) != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t21))); } h6_e = t22;
+    t23 = ((__INT64_TYPE__)0); hero_array_unshare(&(h4_zs)); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 39, 9}; hero_pad_fill(&(*((void)((h4_zs == ((void *)0) || t23 < 0 || t23 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t23, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 39, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h4_zs) != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t23)), sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t24 = deflateEnd(&(*((void)((h4_zs == ((void *)0) || t23 < 0 || t23 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t23, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 39, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h4_zs) != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t23))); } h7_f = t24;
     t25 = h5_d; t26 = HERO_STR_LIT(hero_str_20); t27 = h6_e; t28 = HERO_STR_LIT(hero_str_20); t29 = h7_f; hero_print_int(t25); hero_print_str(t26); hero_print_int(t27); hero_print_str(t28); hero_print_int(t29); hero_print_end();
     t30 = *(struct z_stream_s *)__builtin_memset(&t30, 0, sizeof t30); __builtin_memset(&t30, 0, sizeof t30); h8_t = t30; hero_pad_fill(&h8_t, sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0);
     t31 = h_fixedbugs413zlibknowsastreambyitsaddress_init(&h8_t); h9_g = t31;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 43, 9}; hero_lend_local_name(hero_lend_h8_t, "deflateReset", "s"); hero_pad_fill(&h8_t, sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t32 = deflateReset(&h8_t); } h10_h = t32;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 44, 9}; hero_lend_local_name(hero_lend_h8_t, "deflateEnd", "s"); hero_pad_fill(&h8_t, sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t33 = deflateEnd(&h8_t); } h11_i = t33;
     t34 = h9_g; t35 = HERO_STR_LIT(hero_str_20); t36 = h10_h; t37 = HERO_STR_LIT(hero_str_20); t38 = h11_i; hero_print_int(t34); hero_print_str(t35); hero_print_int(t36); hero_print_str(t37); hero_print_int(t38); hero_print_end();
-    t39 = INT64_C(1); hero_array_unshare(&(h4_zs)); t40 = h_fixedbugs413zlibknowsastreambyitsaddress_init(&(*((void)((h4_zs == NULL || t39 < 0 || t39 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t39, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 46, 9) : (void)0), (void)(h4_zs->elem->size != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t39))); h12_j = t40;
-    t41 = INT64_C(1); hero_array_unshare(&(h4_zs)); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 47, 9}; hero_pad_fill(&(*((void)((h4_zs == NULL || t41 < 0 || t41 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t41, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 47, 9) : (void)0), (void)(h4_zs->elem->size != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t41)), sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t42 = deflateReset(&(*((void)((h4_zs == NULL || t41 < 0 || t41 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t41, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 47, 9) : (void)0), (void)(h4_zs->elem->size != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t41))); } h13_k = t42;
-    t43 = INT64_C(1); hero_array_unshare(&(h4_zs)); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 48, 9}; hero_pad_fill(&(*((void)((h4_zs == NULL || t43 < 0 || t43 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t43, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 48, 9) : (void)0), (void)(h4_zs->elem->size != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t43)), sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t44 = deflateEnd(&(*((void)((h4_zs == NULL || t43 < 0 || t43 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t43, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 48, 9) : (void)0), (void)(h4_zs->elem->size != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t43))); } h14_l = t44;
+    t39 = ((__INT64_TYPE__)1); hero_array_unshare(&(h4_zs)); t40 = h_fixedbugs413zlibknowsastreambyitsaddress_init(&(*((void)((h4_zs == ((void *)0) || t39 < 0 || t39 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t39, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 46, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h4_zs) != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t39))); h12_j = t40;
+    t41 = ((__INT64_TYPE__)1); hero_array_unshare(&(h4_zs)); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 47, 9}; hero_pad_fill(&(*((void)((h4_zs == ((void *)0) || t41 < 0 || t41 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t41, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 47, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h4_zs) != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t41)), sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t42 = deflateReset(&(*((void)((h4_zs == ((void *)0) || t41 < 0 || t41 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t41, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 47, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h4_zs) != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t41))); } h13_k = t42;
+    t43 = ((__INT64_TYPE__)1); hero_array_unshare(&(h4_zs)); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 48, 9}; hero_pad_fill(&(*((void)((h4_zs == ((void *)0) || t43 < 0 || t43 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t43, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 48, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h4_zs) != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t43)), sizeof(struct z_stream_s), 1, hero_pad_g_0, hero_pad_n_0); t44 = deflateEnd(&(*((void)((h4_zs == ((void *)0) || t43 < 0 || t43 >= h4_zs->len) ? hero_panic_index_at(h4_zs, t43, "fixedbugs-413-zlib-knows-a-stream-by-its-address.hero", "fixedbugs-413-zlib-knows-a-stream-by-its-address.main", 48, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h4_zs) != sizeof(struct z_stream_s) ? hero_unreachable() : (void)0), (struct z_stream_s *)(void *)(h4_zs + 1) + t43))); } h14_l = t44;
     t45 = h12_j; t46 = HERO_STR_LIT(hero_str_20); t47 = h13_k; t48 = HERO_STR_LIT(hero_str_20); t49 = h14_l; hero_print_int(t45); hero_print_str(t46); hero_print_int(t47); hero_print_str(t48); hero_print_int(t49); hero_print_end();
-#line 351 "fixedbugs413zlibknowsastreambyitsaddress.c"
+#line 376 "fixedbugs413zlibknowsastreambyitsaddress.c"
     hero_array_release_at(&h4_zs);
     hero_array_release_at(&h15_own15);
     hero_lend_local_give(hero_lend_h8_t);
@@ -364,7 +389,7 @@ __attribute__((__noinline__)) void h_fixedbugs413zlibknowsastreambyitsaddress_ma
 #undef t13
 #undef t14
 #undef t30
-HERO_TU_LOCAL bool h_fixedbugs413zlibknowsastreambyitsaddress_0ZStream_eq(const struct z_stream_s *hero_a, const struct z_stream_s *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs413zlibknowsastreambyitsaddress_0ZStream_eq(const struct z_stream_s *hero_a, const struct z_stream_s *hero_b) {
     hero_panic("h_fixedbugs413zlibknowsastreambyitsaddress_0ZStream_eq: a partial record has no structural equality");
 }
 
@@ -373,7 +398,7 @@ HERO_TU_LOCAL uint64_t h_fixedbugs413zlibknowsastreambyitsaddress_0ZStream_hash(
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -381,31 +406,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -413,31 +438,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -445,31 +470,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5db7f3f700fbff19", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("11494e9276da1b98", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs413zlibknowsastreambyitsaddress\tfixedbugs-413-zlib-knows-a-stream-by-its-address\n");

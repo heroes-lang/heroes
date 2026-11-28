@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,19 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("cr_quit")
+#undef cr_quit
+#pragma push_macro("cr_resume")
+#undef cr_resume
+#pragma push_macro("cr_start")
+#undef cr_start
+#pragma push_macro("cr_yield")
+#undef cr_yield
 #include "heroes_standard.h"
+#pragma pop_macro("cr_quit")
+#pragma pop_macro("cr_resume")
+#pragma pop_macro("cr_start")
+#pragma pop_macro("cr_yield")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -162,7 +175,8 @@ HERO_STR_STATIC(hero_str_2d0fb121, "left before a yield, 5000 times: ");
 HERO_STR_STATIC(hero_str_20, " ");
 HERO_STR_STATIC(hero_str_5a4fc54e, "left after a yield, 5000 times: ");
 
-#line 166 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
+#line 179 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
+/* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef struct h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E0 {
     int64_t f_x;
 } h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E0;
@@ -263,9 +277,9 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 16 "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero"
+#line 21 "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_start(int64_t hero_a0, h_0fn_48ac9712 hero_a1) { (void)(cr_start)(hero_a0, hero_a1); }
-#line 18
+#line 23
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_resume(int64_t hero_a0) { (void)(cr_resume)(hero_a0); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
@@ -276,32 +290,38 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 280 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
+#line 294 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E0 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E0 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E0 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E0 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E1 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E1 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E1 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E1 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E2 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E2 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E2 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E2 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E3 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E3 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E3 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E3 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E5_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E5_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E5_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_e4(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *hero_out, int64_t h0_n);
@@ -320,54 +340,112 @@ __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void))
     hero_signal_learn();
     if (hero_f == (void (*)(void))h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before) return (void (*)(void))h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before;
     if (hero_f == (void (*)(void))h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after) return (void (*)(void))h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after;
-    return hero_f;
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_quit { void *hero_b; };
+static void hero_ccr_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_quit(void *hero_p) {
+    struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_quit *hero_v = (struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_quit *)hero_p;
+    (void)hero_v;
+    (void)cr_quit();
+}
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_quit(void) {
+    if (hero_cb_current == 0) { (void)cr_quit(); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_quit hero_v = {0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_quit, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_yield { void *hero_b; };
+static void hero_ccr_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_yield(void *hero_p) {
+    struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_yield *hero_v = (struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_yield *)hero_p;
+    (void)hero_v;
+    (void)cr_yield();
+}
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_yield(void) {
+    if (hero_cb_current == 0) { (void)cr_yield(); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_yield hero_v = {0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_yield, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_start { void *hero_b; int64_t hero_a0; h_0fn_48ac9712 hero_a1; };
+static void hero_ccr_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_start(void *hero_p) {
+    struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_start *hero_v = (struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_start *)hero_p;
+    (void)hero_v;
+    (void)cr_start(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_start(int64_t hero_a0, h_0fn_48ac9712 hero_a1) {
+    if (hero_cb_current == 0) { (void)cr_start(hero_a0, hero_a1); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_start hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_start, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_resume { void *hero_b; int64_t hero_a0; };
+static int64_t hero_ccr_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_resume(void *hero_p) {
+    struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_resume *hero_v = (struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_resume *)hero_p;
+    (void)hero_v;
+    return cr_resume(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_resume(int64_t hero_a0) {
+    if (hero_cb_current == 0) return cr_resume(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_resume hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_resume, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
-#line 74 "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero"
+#line 79 "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero"
 __attribute__((__noinline__)) void h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_e4(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *hero_out, int64_t h0_n) {
-#line 74
+#line 79
 #define t38 (*hero_big_t38)
-#line 74
+#line 79
     h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E0 h1_v0; h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E1 h2_v1; h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E2 h3_v2; h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E3 h4_v3; HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E0 t2, t3, t4, t5, t6, t7, t8, t9, t10; HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E1 t11, t12, t13, t14, t15, t16, t17, t18, t19; HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E2 t20, t21, t22, t23, t24, t25, t26, t27, t28; HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E3 t29, t30, t31, t32, t33, t34, t35, t36, t37; HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *const hero_big_t38 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E0){.f_x = t1}; h1_v0 = t2;
     t3 = h1_v0; t4 = h1_v0; t5 = h1_v0; t6 = h1_v0; t7 = h1_v0; t8 = h1_v0; t9 = h1_v0; t10 = h1_v0; t11 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E1){.f_a = t3, .f_b = t4, .f_c = t5, .f_d = t6, .f_e = t7, .f_f = t8, .f_g = t9, .f_h = t10}; h2_v1 = t11;
     t12 = h2_v1; t13 = h2_v1; t14 = h2_v1; t15 = h2_v1; t16 = h2_v1; t17 = h2_v1; t18 = h2_v1; t19 = h2_v1; t20 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E2){.f_a = t12, .f_b = t13, .f_c = t14, .f_d = t15, .f_e = t16, .f_f = t17, .f_g = t18, .f_h = t19}; h3_v2 = t20;
     t21 = h3_v2; t22 = h3_v2; t23 = h3_v2; t24 = h3_v2; t25 = h3_v2; t26 = h3_v2; t27 = h3_v2; t28 = h3_v2; t29 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E3){.f_a = t21, .f_b = t22, .f_c = t23, .f_d = t24, .f_e = t25, .f_f = t26, .f_g = t27, .f_h = t28}; h4_v3 = t29;
-    t30 = h4_v3; t31 = h4_v3; t32 = h4_v3; t33 = h4_v3; t34 = h4_v3; t35 = h4_v3; t36 = h4_v3; t37 = h4_v3; t38 = *(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)__builtin_memset(&t38, 0, sizeof t38); t38.f_a = t30; t38.f_b = t31; t38.f_c = t32; t38.f_d = t33; t38.f_e = t34; t38.f_f = t35; t38.f_g = t36; t38.f_h = t37; if (hero_out != NULL) *hero_out = t38; hero_frame_give(hero_big_t38); return;
-#line 339 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
+    t30 = h4_v3; t31 = h4_v3; t32 = h4_v3; t33 = h4_v3; t34 = h4_v3; t35 = h4_v3; t36 = h4_v3; t37 = h4_v3; t38 = *(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)__builtin_memset(&t38, 0, sizeof t38); t38.f_a = t30; t38.f_b = t31; t38.f_c = t32; t38.f_d = t33; t38.f_e = t34; t38.f_f = t35; t38.f_g = t36; t38.f_h = t37; if (hero_out != ((void *)0)) *hero_out = t38; hero_frame_give(hero_big_t38); return;
+#line 417 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
 }
 #undef t38
 
-#line 81 "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero"
+#line 86 "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero"
 __attribute__((__noinline__)) void h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_e5(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *hero_out, int64_t h0_n) {
-#line 81
+#line 86
 #define h1_v4 (*hero_big_h1_v4)
-#line 81
+#line 86
 #define t2 (*hero_big_t2)
-#line 81
+#line 86
 #define t3 (*hero_big_t3)
-#line 81
+#line 86
 #define t4 (*hero_big_t4)
-#line 81
+#line 86
 #define t5 (*hero_big_t5)
-#line 81
+#line 86
 #define t6 (*hero_big_t6)
-#line 81
+#line 86
 #define t7 (*hero_big_t7)
-#line 81
+#line 86
 #define t8 (*hero_big_t8)
-#line 81
+#line 86
 #define t9 (*hero_big_t9)
-#line 81
+#line 86
 #define t10 (*hero_big_t10)
-#line 81
+#line 86
 #define t11 (*hero_big_t11)
-#line 81
+#line 86
     h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *const hero_big_h1_v4 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4)); HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *const hero_big_t2 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4)); HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *const hero_big_t3 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4)); HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *const hero_big_t4 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4)); HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *const hero_big_t5 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4)); HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *const hero_big_t6 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4)); HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *const hero_big_t7 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4)); HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *const hero_big_t8 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4)); HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *const hero_big_t9 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4)); HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *const hero_big_t10 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4)); HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *const hero_big_t11 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_e4(&t2, t1); h1_v4 = t2;
-    t3 = h1_v4; t4 = h1_v4; t5 = h1_v4; t6 = h1_v4; t7 = h1_v4; t8 = h1_v4; t9 = h1_v4; t10 = h1_v4; t11 = *(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *)__builtin_memset(&t11, 0, sizeof t11); t11.f_a = t3; t11.f_b = t4; t11.f_c = t5; t11.f_d = t6; t11.f_e = t7; t11.f_f = t8; t11.f_g = t9; t11.f_h = t10; if (hero_out != NULL) *hero_out = t11; hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t9); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v4); return;
-#line 371 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
+    t3 = h1_v4; t4 = h1_v4; t5 = h1_v4; t6 = h1_v4; t7 = h1_v4; t8 = h1_v4; t9 = h1_v4; t10 = h1_v4; t11 = *(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *)__builtin_memset(&t11, 0, sizeof t11); t11.f_a = t3; t11.f_b = t4; t11.f_c = t5; t11.f_d = t6; t11.f_e = t7; t11.f_f = t8; t11.f_g = t9; t11.f_h = t10; if (hero_out != ((void *)0)) *hero_out = t11; hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t9); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v4); return;
+#line 449 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
 }
 #undef h1_v4
 #undef t2
@@ -381,96 +459,104 @@ __attribute__((__noinline__)) void h_fixedbugsacoroutineleftforgoodholdingalarge
 #undef t10
 #undef t11
 
-#line 85 "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero"
+#line 90 "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero"
 __attribute__((__noinline__)) int64_t h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before(int64_t h0_k) {
-#line 85
+#line 90
 #define h1_v (*hero_big_h1_v)
-#line 85
+#line 90
 #define t4 (*hero_big_t4)
-#line 85
+#line 90
     hero_thread_guard("fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.before"); h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *const hero_big_h1_v = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5)); HERO_NODEBUG int64_t t1, t2, t3, t5; HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *const hero_big_t4 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_k; t2 = INT64_C(10); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.before", 86, 12); h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_e5(&t4, t3); h1_v = t4;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.before", 87, 5}; (void)cr_quit(); }
+    t1 = h0_k; t2 = ((__INT64_TYPE__)10); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.before", 91, 12); h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_e5(&t4, t3); h1_v = t4;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.before", 92, 5}; (void)hero_ccd_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_quit(); hero_unwind_returned(__builtin_frame_address(0)); }
     t5 = h1_v.f_a.f_a.f_a.f_a.f_a.f_x; hero_frame_give(hero_big_t4); hero_frame_give(hero_big_h1_v); return t5;
-#line 396 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
+#line 474 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
 }
 #undef h1_v
 #undef t4
 
-__attribute__((__noinline__)) int64_t h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before(int64_t h0_k) {
-    hero_callback_entered("fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.before", __builtin_return_address(0), __builtin_frame_address(0));
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before(int64_t h0_k) {
+    hero_callback_entered("fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.before", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before);
     int64_t hero_result = h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before(h0_k);
     hero_callback_left();
     return hero_result;
 }
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before, hero_cbd_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before, h_0rcb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before, "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.before", 1);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before(int64_t h0_k) {
+    return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before, h_0rcb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before))(h0_k);
+}
 
-#line 90 "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero"
+#line 95 "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero"
 __attribute__((__noinline__)) int64_t h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after(int64_t h0_k) {
-#line 90
+#line 95
 #define h1_v (*hero_big_h1_v)
-#line 90
+#line 95
 #define t4 (*hero_big_t4)
-#line 90
+#line 95
     hero_thread_guard("fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.after"); h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *const hero_big_h1_v = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5)); HERO_NODEBUG int64_t t1, t2, t3, t5; HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *const hero_big_t4 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_k; t2 = INT64_C(10); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.after", 91, 12); h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_e5(&t4, t3); h1_v = t4;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.after", 92, 5}; (void)cr_yield(); }
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.after", 93, 5}; (void)cr_quit(); }
+    t1 = h0_k; t2 = ((__INT64_TYPE__)10); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.after", 96, 12); h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_e5(&t4, t3); h1_v = t4;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.after", 97, 5}; (void)hero_ccd_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_yield(); hero_unwind_returned(__builtin_frame_address(0)); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.after", 98, 5}; (void)hero_ccd_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_quit(); hero_unwind_returned(__builtin_frame_address(0)); }
     t5 = h1_v.f_a.f_a.f_a.f_a.f_a.f_x; hero_frame_give(hero_big_t4); hero_frame_give(hero_big_h1_v); return t5;
-#line 420 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
+#line 502 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
 }
 #undef h1_v
 #undef t4
 
-__attribute__((__noinline__)) int64_t h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after(int64_t h0_k) {
-    hero_callback_entered("fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.after", __builtin_return_address(0), __builtin_frame_address(0));
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after(int64_t h0_k) {
+    hero_callback_entered("fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.after", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after);
     int64_t hero_result = h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after(h0_k);
     hero_callback_left();
     return hero_result;
 }
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after, hero_cbd_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after, h_0rcb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after, "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.after", 1);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after(int64_t h0_k) {
+    return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after, h_0rcb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after))(h0_k);
+}
 
-#line 96 "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero"
+#line 101 "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero"
 __attribute__((__noinline__)) int64_t h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_hold(int64_t h0_n) {
-#line 96
+#line 101
 #define h1_m (*hero_big_h1_m)
-#line 96
+#line 101
 #define t2 (*hero_big_t2)
-#line 96
+#line 101
     h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *const hero_big_h1_m = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5)); HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *const hero_big_t2 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_e5(&t2, t1); h1_m = t2;
     t3 = h1_m.f_h.f_h.f_h.f_h.f_h.f_x; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_m); return t3;
-#line 442 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
+#line 528 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
 }
 #undef h1_m
 #undef t2
 
-#line 100 "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero"
+#line 105 "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero"
 __attribute__((__noinline__)) void h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_main(void) {
-#line 100
+#line 105
 #define h1_big (*hero_big_h1_big)
-#line 100
+#line 105
 #define t3 (*hero_big_t3)
-#line 100
-    int64_t h0_total; h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *const hero_big_h1_big = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4)); HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h5_xs1 = {0}, *h8_own8 = {0}, *h9_own9 = {0}, *t6, *t9, *t12, *t32, *t35, *t38, *t58, *t59, *t60, *t61; HERO_NODEBUG int64_t h3_i0, h6_i1, t1, t2, t4, t5, t7, t8, t10, t13, t14, t15, t17, t18, t19, t20, t21, t22, t23, t24, t25, t27, t29, t30, t31, t33, t34, t36, t39, t40, t41, t43, t45, t46, t47, t48, t49, t50, t51, t52, t53, t55, t57; int64_t h4_i; int64_t h7_i; HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *const hero_big_t3 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4)); HERO_NODEBUG bool t11, t37; HERO_NODEBUG h_0fn_48ac9712 t16, t42; HERO_NODEBUG HeroStr t26, t28, t54, t56; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(0); h0_total = t1;
-    t2 = INT64_C(3); h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_e4(&t3, t2); h1_big = t3;
-#line 104
-    t4 = INT64_C(0); t5 = INT64_C(5000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 104, 14}; t6 = h_library_range(t4, t5, &hero_here); } t58 = h8_own8; h8_own8 = t6; hero_array_decref(t58); t59 = h2_xs0; hero_array_incref(t6); h2_xs0 = t6; hero_array_decref(t59); t7 = INT64_C(0); h3_i0 = t7; goto hero_bb1; hero_bb1: t8 = h3_i0; t9 = h2_xs0; t10 = ((void)(t9 == NULL ? ((void)hero_array_len(t9), hero_unreachable()) : (void)0), t9->len); t11 = t8 < t10; if (t11) goto hero_bb2; else goto hero_bb4; hero_bb2: t12 = h2_xs0; t13 = h3_i0; t14 = ((void)((t12 == NULL || t13 < 0 || t13 >= t12->len) ? hero_panic_index_at(t12, t13, "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 104, 9) : (void)0), (void)(t12->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t12 + 1))[t13]); h4_i = t14;
-    t15 = INT64_C(0); t16 = h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 105, 9}; (void)cr_start(t15, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t16)); }
-    t17 = h0_total; t18 = h4_i; t19 = INT64_C(7); if (t19 == 0) hero_panic_at("division by zero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 106, 30); if (t18 == INT64_MIN && t19 == INT64_C(-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 106, 30); t20 = t18 % t19; t21 = h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_hold(t20); if (__builtin_add_overflow(t17, t21, &t22)) hero_panic_overflow_at("fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 106, 17); h0_total = t22; goto hero_bb3; hero_bb3:
-#line 104
-    t23 = h3_i0; t24 = INT64_C(1); if (__builtin_add_overflow(t23, t24, &t25)) hero_panic_overflow_at("fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 104, 9); h3_i0 = t25; goto hero_bb1; hero_bb4:
-#line 108
+#line 105
+    int64_t h0_total; h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *const hero_big_h1_big = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4)); HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h5_xs1 = {0}, *h8_own8 = {0}, *h9_own9 = {0}, *t6, *t9, *t12, *t32, *t35, *t38, *t58, *t59, *t60, *t61; HERO_NODEBUG int64_t h3_i0, h6_i1, t1, t2, t4, t5, t7, t8, t10, t13, t14, t15, t17, t18, t19, t20, t21, t22, t23, t24, t25, t27, t29, t30, t31, t33, t34, t36, t39, t40, t41, t43, t45, t46, t47, t48, t49, t50, t51, t52, t53, t55, t57; int64_t h4_i; int64_t h7_i; HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *const hero_big_t3 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4)); HERO_NODEBUG _Bool t11, t37; HERO_NODEBUG h_0fn_48ac9712 t16, t42; HERO_NODEBUG HeroStr t26, t28, t54, t56; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = ((__INT64_TYPE__)0); h0_total = t1;
+    t2 = ((__INT64_TYPE__)3); h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_e4(&t3, t2); h1_big = t3;
+#line 109
+    t4 = ((__INT64_TYPE__)0); t5 = ((__INT64_TYPE__)5000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 109, 14}; t6 = h_library_range(t4, t5, &hero_here); } t58 = h8_own8; h8_own8 = t6; hero_array_decref(t58); t59 = h2_xs0; hero_array_incref(t6); h2_xs0 = t6; hero_array_decref(t59); t7 = ((__INT64_TYPE__)0); h3_i0 = t7; goto hero_bb1; hero_bb1: t8 = h3_i0; t9 = h2_xs0; t10 = ((void)(t9 == ((void *)0) ? ((void)hero_array_len(t9), hero_unreachable()) : (void)0), t9->len); t11 = t8 < t10; if (t11) goto hero_bb2; else goto hero_bb4; hero_bb2: t12 = h2_xs0; t13 = h3_i0; t14 = ((void)((t12 == ((void *)0) || t13 < 0 || t13 >= t12->len) ? hero_panic_index_at(t12, t13, "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 109, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t12) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t12 + 1))[t13]); h4_i = t14;
+    t15 = ((__INT64_TYPE__)0); t16 = h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 110, 9}; (void)hero_ccd_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_start(t15, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t16)); hero_unwind_returned(__builtin_frame_address(0)); }
+    t17 = h0_total; t18 = h4_i; t19 = ((__INT64_TYPE__)7); if (t19 == 0) hero_panic_at("division by zero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 111, 30); if (t18 == (-__INT64_MAX__ - 1) && t19 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 111, 30); t20 = t18 % t19; t21 = h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_hold(t20); if (__builtin_add_overflow(t17, t21, &t22)) hero_panic_overflow_at("fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 111, 17); h0_total = t22; goto hero_bb3; hero_bb3:
+#line 109
+    t23 = h3_i0; t24 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t23, t24, &t25)) hero_panic_overflow_at("fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 109, 9); h3_i0 = t25; goto hero_bb1; hero_bb4:
+#line 113
     t26 = HERO_STR_LIT(hero_str_2d0fb121); t27 = h0_total; t28 = HERO_STR_LIT(hero_str_20); t29 = h1_big.f_a.f_a.f_a.f_a.f_x; hero_print_str(t26); hero_print_int(t27); hero_print_str(t28); hero_print_int(t29); hero_print_end();
-#line 110
-    t30 = INT64_C(0); t31 = INT64_C(5000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 110, 14}; t32 = h_library_range(t30, t31, &hero_here); } t60 = h9_own9; h9_own9 = t32; hero_array_decref(t60); t61 = h5_xs1; hero_array_incref(t32); h5_xs1 = t32; hero_array_decref(t61); t33 = INT64_C(0); h6_i1 = t33; goto hero_bb5; hero_bb5: t34 = h6_i1; t35 = h5_xs1; t36 = ((void)(t35 == NULL ? ((void)hero_array_len(t35), hero_unreachable()) : (void)0), t35->len); t37 = t34 < t36; if (t37) goto hero_bb6; else goto hero_bb8; hero_bb6: t38 = h5_xs1; t39 = h6_i1; t40 = ((void)((t38 == NULL || t39 < 0 || t39 >= t38->len) ? hero_panic_index_at(t38, t39, "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 110, 9) : (void)0), (void)(t38->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t38 + 1))[t39]); h7_i = t40;
-    t41 = INT64_C(1); t42 = h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 111, 9}; (void)cr_start(t41, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t42)); }
-    t43 = INT64_C(1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 112, 13}; (void)cr_resume(t43); }
-    t45 = h0_total; t46 = h7_i; t47 = INT64_C(5); if (t47 == 0) hero_panic_at("division by zero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 113, 30); if (t46 == INT64_MIN && t47 == INT64_C(-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 113, 30); t48 = t46 % t47; t49 = h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_hold(t48); if (__builtin_add_overflow(t45, t49, &t50)) hero_panic_overflow_at("fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 113, 17); h0_total = t50; goto hero_bb7; hero_bb7:
-#line 110
-    t51 = h6_i1; t52 = INT64_C(1); if (__builtin_add_overflow(t51, t52, &t53)) hero_panic_overflow_at("fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 110, 9); h6_i1 = t53; goto hero_bb5; hero_bb8:
 #line 115
+    t30 = ((__INT64_TYPE__)0); t31 = ((__INT64_TYPE__)5000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 115, 14}; t32 = h_library_range(t30, t31, &hero_here); } t60 = h9_own9; h9_own9 = t32; hero_array_decref(t60); t61 = h5_xs1; hero_array_incref(t32); h5_xs1 = t32; hero_array_decref(t61); t33 = ((__INT64_TYPE__)0); h6_i1 = t33; goto hero_bb5; hero_bb5: t34 = h6_i1; t35 = h5_xs1; t36 = ((void)(t35 == ((void *)0) ? ((void)hero_array_len(t35), hero_unreachable()) : (void)0), t35->len); t37 = t34 < t36; if (t37) goto hero_bb6; else goto hero_bb8; hero_bb6: t38 = h5_xs1; t39 = h6_i1; t40 = ((void)((t38 == ((void *)0) || t39 < 0 || t39 >= t38->len) ? hero_panic_index_at(t38, t39, "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 115, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t38) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t38 + 1))[t39]); h7_i = t40;
+    t41 = ((__INT64_TYPE__)1); t42 = h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 116, 9}; (void)hero_ccd_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_start(t41, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t42)); hero_unwind_returned(__builtin_frame_address(0)); }
+    t43 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 117, 13}; (void)hero_ccd_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_resume(t43); hero_unwind_returned(__builtin_frame_address(0)); }
+    t45 = h0_total; t46 = h7_i; t47 = ((__INT64_TYPE__)5); if (t47 == 0) hero_panic_at("division by zero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 118, 30); if (t46 == (-__INT64_MAX__ - 1) && t47 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 118, 30); t48 = t46 % t47; t49 = h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_hold(t48); if (__builtin_add_overflow(t45, t49, &t50)) hero_panic_overflow_at("fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 118, 17); h0_total = t50; goto hero_bb7; hero_bb7:
+#line 115
+    t51 = h6_i1; t52 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t51, t52, &t53)) hero_panic_overflow_at("fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 115, 9); h6_i1 = t53; goto hero_bb5; hero_bb8:
+#line 120
     t54 = HERO_STR_LIT(hero_str_5a4fc54e); t55 = h0_total; t56 = HERO_STR_LIT(hero_str_20); t57 = h1_big.f_b.f_b.f_b.f_b.f_x; hero_print_str(t54); hero_print_int(t55); hero_print_str(t56); hero_print_int(t57); hero_print_end();
-#line 474 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
+#line 560 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
     hero_array_release_at(&h2_xs0);
     hero_array_release_at(&h5_xs1);
     hero_array_release_at(&h8_own8);
@@ -483,14 +569,14 @@ __attribute__((__noinline__)) void h_fixedbugsacoroutineleftforgoodholdingalarge
 #undef t3
 
 #line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
     t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
     t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = INT64_C(1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(hero_caller->path, hero_caller->name, hero_caller->line, hero_caller->column); h3_i = t11; goto hero_bb1; hero_bb3:
+    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 494 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
+#line 580 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);
@@ -500,19 +586,19 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t
     HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
     return h_library_range(h0_from, h1_to, &hero_here);
 }
-HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E0 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E0 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E0 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(const void *hero_elem) {
     const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E0 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_x)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_x)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E1 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E1 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E1 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E1 *hero_b) {
     if (!(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -526,19 +612,19 @@ HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomg
 
 HERO_TU_LOCAL uint64_t h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(const void *hero_elem) {
     const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E1 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E0_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E2 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E2 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E2 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E2 *hero_b) {
     if (!(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -552,19 +638,19 @@ HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomg
 
 HERO_TU_LOCAL uint64_t h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(const void *hero_elem) {
     const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E2 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E1_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E3 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E3 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E3 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E3 *hero_b) {
     if (!(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -578,19 +664,19 @@ HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomg
 
 HERO_TU_LOCAL uint64_t h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(const void *hero_elem) {
     const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E3 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E2_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *hero_b) {
     if (!(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -604,19 +690,19 @@ HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomg
 
 HERO_TU_LOCAL uint64_t h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(const void *hero_elem) {
     const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E4 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E3_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E5_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E5_eq(const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *hero_a, const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *hero_b) {
     if (!(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -630,20 +716,20 @@ HERO_TU_LOCAL bool h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomg
 
 HERO_TU_LOCAL uint64_t h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E5_hash(const void *hero_elem) {
     const h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_0E4_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -651,31 +737,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -683,31 +769,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -715,31 +801,49 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v) {
+    h_0opt_f87774a_release((h_0opt_f87774a *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_f87774a), h_0opt_f87774a_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v) {
+    h_0opt_a8ea2_release((h_0opt_a8ea2 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v) {
+    h_0opt_e201354_release((h_0opt_e201354 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
+}
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2566f53635c5ffb4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("043c4cbb78c93852", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack\tfixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack\n");

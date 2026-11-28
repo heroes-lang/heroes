@@ -95,15 +95,15 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 static void h_0opt_a8ea2_desc_copy(void *hero_dst, const void *hero_src) {
@@ -113,7 +113,7 @@ static void h_0opt_a8ea2_desc_copy(void *hero_dst, const void *hero_src) {
 static void h_0opt_a8ea2_desc_drop(void *hero_elem) {
     h_0opt_a8ea2_release((h_0opt_a8ea2 *)hero_elem);
 }
-static bool h_0opt_a8ea2_desc_eq(const void *hero_a, const void *hero_b) {
+static _Bool h_0opt_a8ea2_desc_eq(const void *hero_a, const void *hero_b) {
     return h_0opt_a8ea2_eq((const h_0opt_a8ea2 *)hero_a, (const h_0opt_a8ea2 *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_0opt_a8ea2_desc = {
@@ -128,18 +128,18 @@ void h_fixedbugs2682unitoptionsofanarraypassthroughinafor_main(void);
 HERO_TU_LOCAL h_0opt_a8ea2 h_fixedbugs2682unitoptionsofanarraypassthroughinafor_0pass_14a1(h_0opt_a8ea2 h0_r);
 
 #line 15 "tests/golden/run/fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.hero"
-void h_fixedbugs2682unitoptionsofanarraypassthroughinafor_main(void) { h_0opt_a8ea2 h0_x = {0}; h_0opt_a8ea2 h1_y = {0}; HeroArrayHeader * h2_out = {0}; HERO_NODEBUG HeroArrayHeader *h3_xs0 = {0}, *h10_own10 = {0}, *h11_own11 = {0}, *t5, *t8, *t11, *t14, *t24, *t31, *t42, *t43, *t44, *t45; HERO_NODEBUG int64_t h4_i0, t9, t10, t12, t15, t21, t22, t23, t25, t28, t29, t32, t35, t36; h_0opt_a8ea2 h5_r = {0}; HERO_NODEBUG h_0opt_a8ea2 h6_f0 = {0}, h7_f1 = {0}, h8_own8 = {0}, h9_own9 = {0}, h12_own12 = {0}, t1, t4, t6, t7, t16, t18, t19, t26, t27, t33, t34, t38, t39, t40, t41, t46, t47, t48, t49; HERO_NODEBUG HeroStr t2, t3; HERO_NODEBUG bool t13, t30, t37; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = (h_0opt_a8ea2){.hero_tag = INT64_C(0)}; t38 = h8_own8; h8_own8 = t1; h_0opt_a8ea2_release(&t38); t39 = h0_x; h_0opt_a8ea2_retain(&t1); h0_x = t1; h_0opt_a8ea2_release(&t39);
-    t2 = HERO_STR_LIT(hero_str_e711c1a); t3 = HERO_STR_LIT(hero_str_35320d8e); hero_str_incref(t2); hero_str_incref(t3); t4 = (h_0opt_a8ea2){.hero_tag = INT64_C(1), .hero_as.hero_err = {.code = t2, .msg = t3}}; t40 = h9_own9; h9_own9 = t4; h_0opt_a8ea2_release(&t40); t41 = h1_y; h_0opt_a8ea2_retain(&t4); h1_y = t4; h_0opt_a8ea2_release(&t41);
+void h_fixedbugs2682unitoptionsofanarraypassthroughinafor_main(void) { h_0opt_a8ea2 h0_x = {0}; h_0opt_a8ea2 h1_y = {0}; HeroArrayHeader * h2_out = {0}; HERO_NODEBUG HeroArrayHeader *h3_xs0 = {0}, *h10_own10 = {0}, *h11_own11 = {0}, *t5, *t8, *t11, *t14, *t24, *t31, *t42, *t43, *t44, *t45; HERO_NODEBUG int64_t h4_i0, t9, t10, t12, t15, t21, t22, t23, t25, t28, t29, t32, t35, t36; h_0opt_a8ea2 h5_r = {0}; HERO_NODEBUG h_0opt_a8ea2 h6_f0 = {0}, h7_f1 = {0}, h8_own8 = {0}, h9_own9 = {0}, h12_own12 = {0}, t1, t4, t6, t7, t16, t18, t19, t26, t27, t33, t34, t38, t39, t40, t41, t46, t47, t48, t49; HERO_NODEBUG HeroStr t2, t3; HERO_NODEBUG _Bool t13, t30, t37; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t38 = h8_own8; h8_own8 = t1; h_0opt_a8ea2_release(&t38); t39 = h0_x; h_0opt_a8ea2_retain(&t1); h0_x = t1; h_0opt_a8ea2_release(&t39);
+    t2 = HERO_STR_LIT(hero_str_e711c1a); t3 = HERO_STR_LIT(hero_str_35320d8e); hero_str_incref(t2); hero_str_incref(t3); t4 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t2, .hero_msg = t3}}; t40 = h9_own9; h9_own9 = t4; h_0opt_a8ea2_release(&t40); t41 = h1_y; h_0opt_a8ea2_retain(&t4); h1_y = t4; h_0opt_a8ea2_release(&t41);
     t5 = hero_array_new(&h_0opt_a8ea2_desc, 1); t42 = h10_own10; h10_own10 = t5; hero_array_decref(t42); t43 = h2_out; hero_array_incref(t5); h2_out = t5; hero_array_decref(t43);
 #line 20
-    t6 = h0_x; t7 = h1_y; t8 = hero_array_new(&h_0opt_a8ea2_desc, 2); hero_array_push_owned(&t8, &t6); hero_array_push_owned(&t8, &t7); t44 = h11_own11; h11_own11 = t8; hero_array_decref(t44); t45 = h3_xs0; hero_array_incref(t8); h3_xs0 = t8; hero_array_decref(t45); t9 = INT64_C(0); h4_i0 = t9; goto hero_bb1; hero_bb1: t10 = h4_i0; t11 = h3_xs0; t12 = ((void)(t11 == NULL ? ((void)hero_array_len(t11), hero_unreachable()) : (void)0), t11->len); t13 = t10 < t12; if (t13) goto hero_bb2; else goto hero_bb4; hero_bb2: t14 = h3_xs0; t15 = h4_i0; t16 = ((void)((t14 == NULL || t15 < 0 || t15 >= t14->len) ? hero_panic_index_at(t14, t15, "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.hero", "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.main", 20, 9) : (void)0), (void)(t14->elem->size != sizeof(h_0opt_a8ea2) ? hero_unreachable() : (void)0), ((h_0opt_a8ea2 const *)(const void *)(t14 + 1))[t15]); t46 = h5_r; h_0opt_a8ea2_retain(&t16); h5_r = t16; h_0opt_a8ea2_release(&t46);
+    t6 = h0_x; t7 = h1_y; t8 = hero_array_new(&h_0opt_a8ea2_desc, 2); hero_array_push_owned(&t8, &t6); hero_array_push_owned(&t8, &t7); t44 = h11_own11; h11_own11 = t8; hero_array_decref(t44); t45 = h3_xs0; hero_array_incref(t8); h3_xs0 = t8; hero_array_decref(t45); t9 = ((__INT64_TYPE__)0); h4_i0 = t9; goto hero_bb1; hero_bb1: t10 = h4_i0; t11 = h3_xs0; t12 = ((void)(t11 == ((void *)0) ? ((void)hero_array_len(t11), hero_unreachable()) : (void)0), t11->len); t13 = t10 < t12; if (t13) goto hero_bb2; else goto hero_bb4; hero_bb2: t14 = h3_xs0; t15 = h4_i0; t16 = ((void)((t14 == ((void *)0) || t15 < 0 || t15 >= t14->len) ? hero_panic_index_at(t14, t15, "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.hero", "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.main", 20, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t14) != sizeof(h_0opt_a8ea2) ? hero_unreachable() : (void)0), ((h_0opt_a8ea2 const *)(const void *)(t14 + 1))[t15]); t46 = h5_r; h_0opt_a8ea2_retain(&t16); h5_r = t16; h_0opt_a8ea2_release(&t46);
     t18 = h5_r; t19 = h_fixedbugs2682unitoptionsofanarraypassthroughinafor_0pass_14a1(t18); t47 = h12_own12; h12_own12 = t19; h_0opt_a8ea2_release(&t47); hero_array_push_owned(&h2_out, &t19); goto hero_bb3; hero_bb3:
 #line 20
-    t21 = h4_i0; t22 = INT64_C(1); if (__builtin_add_overflow(t21, t22, &t23)) hero_panic_overflow_at("fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.hero", "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.main", 20, 9); h4_i0 = t23; goto hero_bb1; hero_bb4:
+    t21 = h4_i0; t22 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t21, t22, &t23)) hero_panic_overflow_at("fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.hero", "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.main", 20, 9); h4_i0 = t23; goto hero_bb1; hero_bb4:
 #line 23
-    t24 = h2_out; t25 = INT64_C(0); t26 = ((void)((t24 == NULL || t25 < 0 || t25 >= t24->len) ? hero_panic_index_at(t24, t25, "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.hero", "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.main", 23, 11) : (void)0), (void)(t24->elem->size != sizeof(h_0opt_a8ea2) ? hero_unreachable() : (void)0), ((h_0opt_a8ea2 const *)(const void *)(t24 + 1))[t25]); t48 = h6_f0; h_0opt_a8ea2_retain(&t26); h6_f0 = t26; h_0opt_a8ea2_release(&t48); t27 = h6_f0; t28 = t27.hero_tag; t29 = INT64_C(1); t30 = t28 == t29; hero_print_bool(t30); hero_print_end();
-    t31 = h2_out; t32 = INT64_C(1); t33 = ((void)((t31 == NULL || t32 < 0 || t32 >= t31->len) ? hero_panic_index_at(t31, t32, "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.hero", "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.main", 24, 11) : (void)0), (void)(t31->elem->size != sizeof(h_0opt_a8ea2) ? hero_unreachable() : (void)0), ((h_0opt_a8ea2 const *)(const void *)(t31 + 1))[t32]); t49 = h7_f1; h_0opt_a8ea2_retain(&t33); h7_f1 = t33; h_0opt_a8ea2_release(&t49); t34 = h7_f1; t35 = t34.hero_tag; t36 = INT64_C(1); t37 = t35 == t36; hero_print_bool(t37); hero_print_end();
+    t24 = h2_out; t25 = ((__INT64_TYPE__)0); t26 = ((void)((t24 == ((void *)0) || t25 < 0 || t25 >= t24->len) ? hero_panic_index_at(t24, t25, "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.hero", "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.main", 23, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t24) != sizeof(h_0opt_a8ea2) ? hero_unreachable() : (void)0), ((h_0opt_a8ea2 const *)(const void *)(t24 + 1))[t25]); t48 = h6_f0; h_0opt_a8ea2_retain(&t26); h6_f0 = t26; h_0opt_a8ea2_release(&t48); t27 = h6_f0; t28 = t27.hero_tag; t29 = ((__INT64_TYPE__)1); t30 = t28 == t29; hero_print_bool(t30); hero_print_end();
+    t31 = h2_out; t32 = ((__INT64_TYPE__)1); t33 = ((void)((t31 == ((void *)0) || t32 < 0 || t32 >= t31->len) ? hero_panic_index_at(t31, t32, "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.hero", "fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.main", 24, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t31) != sizeof(h_0opt_a8ea2) ? hero_unreachable() : (void)0), ((h_0opt_a8ea2 const *)(const void *)(t31 + 1))[t32]); t49 = h7_f1; h_0opt_a8ea2_retain(&t33); h7_f1 = t33; h_0opt_a8ea2_release(&t49); t34 = h7_f1; t35 = t34.hero_tag; t36 = ((__INT64_TYPE__)1); t37 = t35 == t36; hero_print_bool(t37); hero_print_end();
 #line 144 "fixedbugs2682unitoptionsofanarraypassthroughinafor.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h0_x));
     h_0opt_a8ea2_release(hero_slot_escape(&h1_y));
@@ -159,8 +159,8 @@ void h_fixedbugs2682unitoptionsofanarraypassthroughinafor_main(void) { h_0opt_a8
 #line 10 "tests/golden/run/fixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for.hero"
 /* pass<()> */ HERO_TU_LOCAL h_0opt_a8ea2 h_fixedbugs2682unitoptionsofanarraypassthroughinafor_0pass_14a1(h_0opt_a8ea2 h0_r) { HERO_NODEBUG h_0opt_a8ea2 h1_s0 = {0}, h4_ret0 = {0}, h5_own5 = {0}, h6_own6 = {0}, t1, t2, t7, t8, t12, t13, t14, t15, t17; HeroFailure h3_e = {0}; HERO_NODEBUG int64_t t3; HERO_NODEBUG HeroFailure t9, t16; HERO_NODEBUG HeroStr t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r; t14 = h1_s0; h_0opt_a8ea2_retain(&t1); h1_s0 = t1; h_0opt_a8ea2_release(&t14); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb2:
-    t7 = (h_0opt_a8ea2){.hero_tag = INT64_C(0)}; t15 = h5_own5; h5_own5 = t7; h_0opt_a8ea2_release(&t15); h4_ret0 = t7; goto hero_bb4; hero_bb3:
-    t8 = h1_s0; t9 = t8.hero_as.hero_err; t16 = h3_e; hero_failure_retain(&t9); h3_e = t9; hero_failure_release(&t16); t10 = h3_e.code; t11 = h3_e.msg; hero_str_incref(t10); hero_str_incref(t11); t12 = (h_0opt_a8ea2){.hero_tag = INT64_C(1), .hero_as.hero_err = {.code = t10, .msg = t11}}; t17 = h6_own6; h6_own6 = t12; h_0opt_a8ea2_release(&t17); h4_ret0 = t12; goto hero_bb4; hero_bb4:
+    t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t15 = h5_own5; h5_own5 = t7; h_0opt_a8ea2_release(&t15); h4_ret0 = t7; goto hero_bb4; hero_bb3:
+    t8 = h1_s0; t9 = t8.hero_as.hero_err; t16 = h3_e; hero_failure_retain(&t9); h3_e = t9; hero_failure_release(&t16); t10 = h3_e.hero_code; t11 = h3_e.hero_msg; hero_str_incref(t10); hero_str_incref(t11); t12 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t10, .hero_msg = t11}}; t17 = h6_own6; h6_own6 = t12; h_0opt_a8ea2_release(&t17); h4_ret0 = t12; goto hero_bb4; hero_bb4:
 #line 165 "fixedbugs2682unitoptionsofanarraypassthroughinafor.c"
     t13 = h4_ret0;
     h_0opt_a8ea2_retain(&t13);
@@ -171,7 +171,7 @@ void h_fixedbugs2682unitoptionsofanarraypassthroughinafor_main(void) { h_0opt_a8
     return t13;
 }
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -179,31 +179,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -211,31 +211,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -243,31 +243,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7f526f2111fbcbd2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("32e3c9bc07d9e852", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2682unitoptionsofanarraypassthroughinafor\tfixedbugs-2682-unit-options-of-an-array-pass-through-in-a-for\n");

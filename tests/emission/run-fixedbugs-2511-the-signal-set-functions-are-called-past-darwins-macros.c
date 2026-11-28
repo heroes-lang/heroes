@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -108,7 +109,34 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("SIGINT")
+#undef SIGINT
+#pragma push_macro("SIGTERM")
+#undef SIGTERM
+#pragma push_macro("calloc")
+#undef calloc
+#pragma push_macro("free")
+#undef free
+#pragma push_macro("sigaddset")
+#undef sigaddset
+#pragma push_macro("sigdelset")
+#undef sigdelset
+#pragma push_macro("sigemptyset")
+#undef sigemptyset
+#pragma push_macro("sigfillset")
+#undef sigfillset
+#pragma push_macro("sigismember")
+#undef sigismember
 #include "heroes_standard.h"
+#pragma pop_macro("SIGINT")
+#pragma pop_macro("SIGTERM")
+#pragma pop_macro("calloc")
+#pragma pop_macro("free")
+#pragma pop_macro("sigaddset")
+#pragma pop_macro("sigdelset")
+#pragma pop_macro("sigemptyset")
+#pragma pop_macro("sigfillset")
+#pragma pop_macro("sigismember")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -162,7 +190,7 @@ _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
 _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
 
-#line 166 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
+#line 194 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -221,20 +249,20 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 225 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
+#line 253 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int32_t h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGINT(void);
@@ -243,7 +271,7 @@ void h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_main(void);
 
 #line 15 "tests/golden/run/fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero"
 int32_t h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGINT(void) {
-#line 247 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
+#line 275 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
     _Static_assert(HERO_RET_I32(SIGINT), "heroes-ffi-return SIGINT i32");
     _Static_assert(__builtin_constant_p(SIGINT), "heroes-ffi-const SIGINT");
 #pragma clang diagnostic push
@@ -255,7 +283,7 @@ int32_t h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGINT(vo
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 15 "tests/golden/run/fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero"
     return SIGINT;
-#line 259 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
+#line 287 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -273,7 +301,7 @@ int32_t h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGINT(vo
 
 #line 16 "tests/golden/run/fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero"
 int32_t h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGTERM(void) {
-#line 277 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
+#line 305 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
     _Static_assert(HERO_RET_I32(SIGTERM), "heroes-ffi-return SIGTERM i32");
     _Static_assert(__builtin_constant_p(SIGTERM), "heroes-ffi-const SIGTERM");
 #pragma clang diagnostic push
@@ -285,7 +313,7 @@ int32_t h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGTERM(v
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 16 "tests/golden/run/fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero"
     return SIGTERM;
-#line 289 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
+#line 317 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -303,7 +331,7 @@ int32_t h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGTERM(v
 
 #line 27 "tests/golden/run/fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero"
 void h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_main(void) { void * h0_set; HERO_NODEBUG uint64_t t1, t2; HERO_NODEBUG void *t3, *t4, *t6, *t9, *t12, *t15, *t17, *t20, *t23, *t26; HERO_NODEBUG int32_t t5, t7, t8, t10, t11, t13, t14, t16, t18, t19, t21, t22, t24, t25; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = UINT64_C(1); t2 = UINT64_C(128); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero", "fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.main", 28, 11}; t3 = (void *)calloc(t1, t2); } h0_set = t3;
+    t1 = ((__UINT64_TYPE__)1); t2 = ((__UINT64_TYPE__)128); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero", "fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.main", 28, 11}; t3 = (void *)calloc(t1, t2); } h0_set = t3;
     t4 = h0_set; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero", "fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.main", 29, 11}; t5 = (sigemptyset)(t4); } hero_print_int(t5); hero_print_end();
     t6 = h0_set; t7 = h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGINT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero", "fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.main", 30, 11}; t8 = (sigaddset)(t6, t7); } hero_print_int(t8); hero_print_end();
     t9 = h0_set; t10 = h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGINT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero", "fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.main", 31, 11}; t11 = (sigismember)(t9, t10); } hero_print_int(t11); hero_print_end();
@@ -313,10 +341,10 @@ void h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_main(void) {
     t20 = h0_set; t21 = h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGINT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero", "fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.main", 35, 11}; t22 = (sigismember)(t20, t21); } hero_print_int(t22); hero_print_end();
     t23 = h0_set; t24 = h_fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros_SIGTERM(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero", "fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.main", 36, 11}; t25 = (sigismember)(t23, t24); } hero_print_int(t25); hero_print_end();
     t26 = h0_set; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero", "fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.main", 37, 5}; (void)free(t26); } return;
-#line 317 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
+#line 345 "fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -324,31 +352,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -356,31 +384,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -388,31 +416,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6f665d455e0f9c7b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("22f7b7e053edb8fb", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2511thesignalsetfunctionsarecalledpastdarwinsmacros\tfixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros\n");

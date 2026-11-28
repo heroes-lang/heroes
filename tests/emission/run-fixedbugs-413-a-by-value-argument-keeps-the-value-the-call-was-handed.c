@@ -102,21 +102,21 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 
 HERO_TU_LOCAL void h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_retain(const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B *hero_v);
 HERO_TU_LOCAL void h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B *hero_v);
-HERO_TU_LOCAL bool h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_eq(const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B *hero_a, const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_eq(const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B *hero_a, const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0P_eq(const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P *hero_a, const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0P_eq(const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P *hero_a, const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0P_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int64_t h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_rewrite(h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P *ph0_p, h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P h1_q);
@@ -129,15 +129,15 @@ void h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_main(void);
 
 #line 28 "tests/golden/run/fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero"
 int64_t h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_rewrite(h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P *ph0_p, h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P h1_q) { HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(5); t2 = (h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P){.f_a = t1}; (*ph0_p) = t2;
+    t1 = ((__INT64_TYPE__)5); t2 = (h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P){.f_a = t1}; (*ph0_p) = t2;
     t3 = h1_q.f_a; return t3;
 #line 135 "fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded.c"
 }
 
 #line 32 "tests/golden/run/fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero"
 int64_t h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_set_element(int64_t *ph0_e, HeroArrayHeader * h1_q) { HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t2, *t5; HERO_NODEBUG int64_t t1, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(9); (*ph0_e) = t1;
-    t2 = h1_q; hero_array_incref(t2); t5 = h2_own2; h2_own2 = t2; hero_array_decref(t5); t3 = INT64_C(0); t4 = ((void)((t2 == NULL || t3 < 0 || t3 >= t2->len) ? hero_panic_index_at(t2, t3, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.set_element", 34, 12) : (void)0), (void)(t2->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t2 + 1))[t3]);
+    t1 = ((__INT64_TYPE__)9); (*ph0_e) = t1;
+    t2 = h1_q; hero_array_incref(t2); t5 = h2_own2; h2_own2 = t2; hero_array_decref(t5); t3 = ((__INT64_TYPE__)0); t4 = ((void)((t2 == ((void *)0) || t3 < 0 || t3 >= t2->len) ? hero_panic_index_at(t2, t3, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.set_element", 34, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t2) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t2 + 1))[t3]);
 #line 142 "fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded.c"
     hero_array_release_at(&h2_own2);
     return t4;
@@ -145,8 +145,8 @@ int64_t h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_set_element(
 
 #line 36 "tests/golden/run/fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero"
 int64_t h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_set_in_field(HeroArrayHeader * *ph0_items, h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B h1_q) { HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t3, *t6; HERO_NODEBUG int64_t t1, t2, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(0); t2 = INT64_C(7); { HERO_NODEBUG HeroArrayHeader **hero_slot = &((*ph0_items)); if (*hero_slot == NULL || t1 < 0 || t1 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t1, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.set_in_field", 37, 5); hero_array_set(hero_slot, t1, &t2); }
-    t3 = h1_q.f_items; hero_array_incref(t3); t6 = h2_own2; h2_own2 = t3; hero_array_decref(t6); t4 = INT64_C(0); t5 = ((void)((t3 == NULL || t4 < 0 || t4 >= t3->len) ? hero_panic_index_at(t3, t4, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.set_in_field", 38, 12) : (void)0), (void)(t3->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t3 + 1))[t4]);
+    t1 = ((__INT64_TYPE__)0); t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG HeroArrayHeader **hero_slot = &((*ph0_items)); if (*hero_slot == ((void *)0) || t1 < 0 || t1 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t1, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.set_in_field", 37, 5); hero_array_set(hero_slot, t1, &t2); }
+    t3 = h1_q.f_items; hero_array_incref(t3); t6 = h2_own2; h2_own2 = t3; hero_array_decref(t6); t4 = ((__INT64_TYPE__)0); t5 = ((void)((t3 == ((void *)0) || t4 < 0 || t4 >= t3->len) ? hero_panic_index_at(t3, t4, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.set_in_field", 38, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t3) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t3 + 1))[t4]);
 #line 151 "fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded.c"
     hero_array_release_at(&h2_own2);
     return t5;
@@ -154,8 +154,8 @@ int64_t h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_set_in_field
 
 #line 40 "tests/golden/run/fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero"
 int64_t h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_set_in_record(h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B *ph0_b, HeroArrayHeader * h1_items) { HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t3, *t6; HERO_NODEBUG int64_t t1, t2, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(0); t2 = INT64_C(7); { HERO_NODEBUG HeroArrayHeader **hero_slot = &((*ph0_b).f_items); if (*hero_slot == NULL || t1 < 0 || t1 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t1, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.set_in_record", 41, 5); hero_array_set(hero_slot, t1, &t2); }
-    t3 = h1_items; hero_array_incref(t3); t6 = h2_own2; h2_own2 = t3; hero_array_decref(t6); t4 = INT64_C(0); t5 = ((void)((t3 == NULL || t4 < 0 || t4 >= t3->len) ? hero_panic_index_at(t3, t4, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.set_in_record", 42, 12) : (void)0), (void)(t3->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t3 + 1))[t4]);
+    t1 = ((__INT64_TYPE__)0); t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG HeroArrayHeader **hero_slot = &((*ph0_b).f_items); if (*hero_slot == ((void *)0) || t1 < 0 || t1 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t1, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.set_in_record", 41, 5); hero_array_set(hero_slot, t1, &t2); }
+    t3 = h1_items; hero_array_incref(t3); t6 = h2_own2; h2_own2 = t3; hero_array_decref(t6); t4 = ((__INT64_TYPE__)0); t5 = ((void)((t3 == ((void *)0) || t4 < 0 || t4 >= t3->len) ? hero_panic_index_at(t3, t4, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.set_in_record", 42, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t3) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t3 + 1))[t4]);
 #line 160 "fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded.c"
     hero_array_release_at(&h2_own2);
     return t5;
@@ -163,8 +163,8 @@ int64_t h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_set_in_recor
 
 #line 44 "tests/golden/run/fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero"
 int64_t h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_replace(h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B *ph0_b, HeroArrayHeader * h1_items) { HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t3, *t4, *t7, *t11, *t12; HERO_NODEBUG int64_t t1, t2, t5, t6, t8, t9, t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(5); t2 = INT64_C(6); t3 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t11 = h2_own2; h2_own2 = t3; hero_array_decref(t11); t12 = (*ph0_b).f_items; hero_array_incref(t3); (*ph0_b).f_items = t3; hero_array_decref(t12);
-    t4 = h1_items; t5 = INT64_C(0); t6 = ((void)((t4 == NULL || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.replace", 46, 12) : (void)0), (void)(t4->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t4 + 1))[t5]); t7 = h1_items; t8 = INT64_C(1); t9 = ((void)((t7 == NULL || t8 < 0 || t8 >= t7->len) ? hero_panic_index_at(t7, t8, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.replace", 46, 23) : (void)0), (void)(t7->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t7 + 1))[t8]); if (__builtin_add_overflow(t6, t9, &t10)) hero_panic_overflow_at("fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.replace", 46, 12);
+    t1 = ((__INT64_TYPE__)5); t2 = ((__INT64_TYPE__)6); t3 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t11 = h2_own2; h2_own2 = t3; hero_array_decref(t11); t12 = (*ph0_b).f_items; hero_array_incref(t3); (*ph0_b).f_items = t3; hero_array_decref(t12);
+    t4 = h1_items; t5 = ((__INT64_TYPE__)0); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.replace", 46, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t4 + 1))[t5]); t7 = h1_items; t8 = ((__INT64_TYPE__)1); t9 = ((void)((t7 == ((void *)0) || t8 < 0 || t8 >= t7->len) ? hero_panic_index_at(t7, t8, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.replace", 46, 23) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t7) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t7 + 1))[t8]); if (__builtin_add_overflow(t6, t9, &t10)) hero_panic_overflow_at("fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.replace", 46, 12);
 #line 169 "fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded.c"
     hero_array_release_at(&h2_own2);
     return t10;
@@ -172,31 +172,31 @@ int64_t h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_replace(h_fi
 
 #line 48 "tests/golden/run/fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero"
 int64_t h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_through(HeroArrayHeader * *ph0_xs) { HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG HeroArrayHeader *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(0); t2 = (*ph0_xs); hero_array_incref(t2); hero_array_unshare(&((*ph0_xs))); t3 = h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_set_element(&(*((void)(((*ph0_xs) == NULL || t1 < 0 || t1 >= (*ph0_xs)->len) ? hero_panic_index_at((*ph0_xs), t1, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.through", 49, 12) : (void)0), (void)((*ph0_xs)->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), (int64_t *)(void *)((*ph0_xs) + 1) + t1)), t2); hero_array_decref(t2); return t3;
+    t1 = ((__INT64_TYPE__)0); t2 = (*ph0_xs); hero_array_incref(t2); hero_array_unshare(&((*ph0_xs))); t3 = h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_set_element(&(*((void)(((*ph0_xs) == ((void *)0) || t1 < 0 || t1 >= (*ph0_xs)->len) ? hero_panic_index_at((*ph0_xs), t1, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.through", 49, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE((*ph0_xs)) != sizeof(int64_t) ? hero_unreachable() : (void)0), (int64_t *)(void *)((*ph0_xs) + 1) + t1)), t2); hero_array_decref(t2); return t3;
 #line 177 "fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded.c"
 }
 
 #line 51 "tests/golden/run/fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero"
 void h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_main(void) { h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P h0_x; HeroArrayHeader * h1_xs = {0}; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B h2_f = {0}; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B h3_r = {0}; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B h4_z = {0}; HeroArrayHeader * h5_ws = {0}; HERO_NODEBUG HeroArrayHeader *h6_own6 = {0}, *h7_own7 = {0}, *h9_own9 = {0}, *h11_own11 = {0}, *h13_own13 = {0}, *t7, *t15, *t18, *t23, *t30, *t35, *t39, *t42, *t47, *t51, *t54, *t57, *t66, *t69, *t70, *t71, *t74, *t77, *t80, *t81; HERO_NODEBUG h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B h8_own8 = {0}, h10_own10 = {0}, h12_own12 = {0}, t24, t27, t36, t48, t72, t73, t75, t76, t78, t79; HERO_NODEBUG int64_t t1, t4, t6, t9, t12, t14, t16, t19, t20, t21, t22, t25, t26, t28, t31, t32, t33, t34, t37, t38, t40, t43, t44, t45, t46, t49, t50, t52, t55, t56, t59, t62, t64, t67, t68; HERO_NODEBUG h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P t2, t3; HERO_NODEBUG HeroStr t5, t17, t29, t41, t53, t65; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(1); t2 = (h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P){.f_a = t1}; h0_x = t2;
+    t1 = ((__INT64_TYPE__)1); t2 = (h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P){.f_a = t1}; h0_x = t2;
     t3 = h0_x; t4 = h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_rewrite(&h0_x, t3); t5 = HERO_STR_LIT(hero_str_20); t6 = h0_x.f_a; hero_print_int(t4); hero_print_str(t5); hero_print_int(t6); hero_print_end();
     t7 = hero_array_new(&hero_desc_int, 1); t69 = h6_own6; h6_own6 = t7; hero_array_decref(t69); t70 = h1_xs; hero_array_incref(t7); h1_xs = t7; hero_array_decref(t70);
-    t9 = INT64_C(1); hero_array_push_owned(&h1_xs, &t9);
-    t12 = INT64_C(2); hero_array_push_owned(&h1_xs, &t12);
-    t14 = INT64_C(0); t15 = h1_xs; hero_array_incref(t15); hero_array_unshare(&(h1_xs)); t16 = h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_set_element(&(*((void)((h1_xs == NULL || t14 < 0 || t14 >= h1_xs->len) ? hero_panic_index_at(h1_xs, t14, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 57, 11) : (void)0), (void)(h1_xs->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), (int64_t *)(void *)(h1_xs + 1) + t14)), t15); hero_array_decref(t15); t17 = HERO_STR_LIT(hero_str_20); t18 = h1_xs; t19 = INT64_C(0); t20 = ((void)((t18 == NULL || t19 < 0 || t19 >= t18->len) ? hero_panic_index_at(t18, t19, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 57, 44) : (void)0), (void)(t18->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t18 + 1))[t19]); hero_print_int(t16); hero_print_str(t17); hero_print_int(t20); hero_print_end();
-    t21 = INT64_C(1); t22 = INT64_C(2); t23 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t23, &t21); hero_array_push_owned(&t23, &t22); t71 = h7_own7; h7_own7 = t23; hero_array_decref(t71); hero_array_incref(t23); t24 = (h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B){.f_items = t23}; t72 = h8_own8; h8_own8 = t24; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(&t72); t73 = h2_f; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_retain(&t24); h2_f = t24; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(&t73);
-    t25 = INT64_C(1); t26 = INT64_C(3); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h2_f.f_items); if (*hero_slot == NULL || t25 < 0 || t25 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t25, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 59, 5); hero_array_set(hero_slot, t25, &t26); }
-    t27 = h2_f; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_retain(&t27); t28 = h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_set_in_field(&h2_f.f_items, t27); h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(&t27); t29 = HERO_STR_LIT(hero_str_20); t30 = h2_f.f_items; t31 = INT64_C(0); t32 = ((void)((t30 == NULL || t31 < 0 || t31 >= t30->len) ? hero_panic_index_at(t30, t31, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 60, 46) : (void)0), (void)(t30->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t30 + 1))[t31]); hero_print_int(t28); hero_print_str(t29); hero_print_int(t32); hero_print_end();
-    t33 = INT64_C(1); t34 = INT64_C(2); t35 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t35, &t33); hero_array_push_owned(&t35, &t34); t74 = h9_own9; h9_own9 = t35; hero_array_decref(t74); hero_array_incref(t35); t36 = (h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B){.f_items = t35}; t75 = h10_own10; h10_own10 = t36; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(&t75); t76 = h3_r; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_retain(&t36); h3_r = t36; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(&t76);
-    t37 = INT64_C(1); t38 = INT64_C(3); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h3_r.f_items); if (*hero_slot == NULL || t37 < 0 || t37 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t37, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 62, 5); hero_array_set(hero_slot, t37, &t38); }
-    t39 = h3_r.f_items; hero_array_incref(t39); t40 = h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_set_in_record(&h3_r, t39); hero_array_decref(t39); t41 = HERO_STR_LIT(hero_str_20); t42 = h3_r.f_items; t43 = INT64_C(0); t44 = ((void)((t42 == NULL || t43 < 0 || t43 >= t42->len) ? hero_panic_index_at(t42, t43, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 63, 44) : (void)0), (void)(t42->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t42 + 1))[t43]); hero_print_int(t40); hero_print_str(t41); hero_print_int(t44); hero_print_end();
-    t45 = INT64_C(1); t46 = INT64_C(2); t47 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t47, &t45); hero_array_push_owned(&t47, &t46); t77 = h11_own11; h11_own11 = t47; hero_array_decref(t77); hero_array_incref(t47); t48 = (h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B){.f_items = t47}; t78 = h12_own12; h12_own12 = t48; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(&t78); t79 = h4_z; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_retain(&t48); h4_z = t48; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(&t79);
-    t49 = INT64_C(1); t50 = INT64_C(3); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h4_z.f_items); if (*hero_slot == NULL || t49 < 0 || t49 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t49, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 65, 5); hero_array_set(hero_slot, t49, &t50); }
-    t51 = h4_z.f_items; hero_array_incref(t51); t52 = h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_replace(&h4_z, t51); hero_array_decref(t51); t53 = HERO_STR_LIT(hero_str_20); t54 = h4_z.f_items; t55 = INT64_C(0); t56 = ((void)((t54 == NULL || t55 < 0 || t55 >= t54->len) ? hero_panic_index_at(t54, t55, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 66, 38) : (void)0), (void)(t54->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t54 + 1))[t55]); hero_print_int(t52); hero_print_str(t53); hero_print_int(t56); hero_print_end();
+    t9 = ((__INT64_TYPE__)1); hero_array_push_owned(&h1_xs, &t9);
+    t12 = ((__INT64_TYPE__)2); hero_array_push_owned(&h1_xs, &t12);
+    t14 = ((__INT64_TYPE__)0); t15 = h1_xs; hero_array_incref(t15); hero_array_unshare(&(h1_xs)); t16 = h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_set_element(&(*((void)((h1_xs == ((void *)0) || t14 < 0 || t14 >= h1_xs->len) ? hero_panic_index_at(h1_xs, t14, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 57, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h1_xs) != sizeof(int64_t) ? hero_unreachable() : (void)0), (int64_t *)(void *)(h1_xs + 1) + t14)), t15); hero_array_decref(t15); t17 = HERO_STR_LIT(hero_str_20); t18 = h1_xs; t19 = ((__INT64_TYPE__)0); t20 = ((void)((t18 == ((void *)0) || t19 < 0 || t19 >= t18->len) ? hero_panic_index_at(t18, t19, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 57, 44) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t18) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t18 + 1))[t19]); hero_print_int(t16); hero_print_str(t17); hero_print_int(t20); hero_print_end();
+    t21 = ((__INT64_TYPE__)1); t22 = ((__INT64_TYPE__)2); t23 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t23, &t21); hero_array_push_owned(&t23, &t22); t71 = h7_own7; h7_own7 = t23; hero_array_decref(t71); hero_array_incref(t23); t24 = (h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B){.f_items = t23}; t72 = h8_own8; h8_own8 = t24; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(&t72); t73 = h2_f; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_retain(&t24); h2_f = t24; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(&t73);
+    t25 = ((__INT64_TYPE__)1); t26 = ((__INT64_TYPE__)3); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h2_f.f_items); if (*hero_slot == ((void *)0) || t25 < 0 || t25 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t25, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 59, 5); hero_array_set(hero_slot, t25, &t26); }
+    t27 = h2_f; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_retain(&t27); t28 = h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_set_in_field(&h2_f.f_items, t27); h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(&t27); t29 = HERO_STR_LIT(hero_str_20); t30 = h2_f.f_items; t31 = ((__INT64_TYPE__)0); t32 = ((void)((t30 == ((void *)0) || t31 < 0 || t31 >= t30->len) ? hero_panic_index_at(t30, t31, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 60, 46) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t30) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t30 + 1))[t31]); hero_print_int(t28); hero_print_str(t29); hero_print_int(t32); hero_print_end();
+    t33 = ((__INT64_TYPE__)1); t34 = ((__INT64_TYPE__)2); t35 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t35, &t33); hero_array_push_owned(&t35, &t34); t74 = h9_own9; h9_own9 = t35; hero_array_decref(t74); hero_array_incref(t35); t36 = (h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B){.f_items = t35}; t75 = h10_own10; h10_own10 = t36; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(&t75); t76 = h3_r; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_retain(&t36); h3_r = t36; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(&t76);
+    t37 = ((__INT64_TYPE__)1); t38 = ((__INT64_TYPE__)3); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h3_r.f_items); if (*hero_slot == ((void *)0) || t37 < 0 || t37 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t37, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 62, 5); hero_array_set(hero_slot, t37, &t38); }
+    t39 = h3_r.f_items; hero_array_incref(t39); t40 = h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_set_in_record(&h3_r, t39); hero_array_decref(t39); t41 = HERO_STR_LIT(hero_str_20); t42 = h3_r.f_items; t43 = ((__INT64_TYPE__)0); t44 = ((void)((t42 == ((void *)0) || t43 < 0 || t43 >= t42->len) ? hero_panic_index_at(t42, t43, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 63, 44) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t42) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t42 + 1))[t43]); hero_print_int(t40); hero_print_str(t41); hero_print_int(t44); hero_print_end();
+    t45 = ((__INT64_TYPE__)1); t46 = ((__INT64_TYPE__)2); t47 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t47, &t45); hero_array_push_owned(&t47, &t46); t77 = h11_own11; h11_own11 = t47; hero_array_decref(t77); hero_array_incref(t47); t48 = (h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B){.f_items = t47}; t78 = h12_own12; h12_own12 = t48; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(&t78); t79 = h4_z; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_retain(&t48); h4_z = t48; h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(&t79);
+    t49 = ((__INT64_TYPE__)1); t50 = ((__INT64_TYPE__)3); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h4_z.f_items); if (*hero_slot == ((void *)0) || t49 < 0 || t49 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t49, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 65, 5); hero_array_set(hero_slot, t49, &t50); }
+    t51 = h4_z.f_items; hero_array_incref(t51); t52 = h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_replace(&h4_z, t51); hero_array_decref(t51); t53 = HERO_STR_LIT(hero_str_20); t54 = h4_z.f_items; t55 = ((__INT64_TYPE__)0); t56 = ((void)((t54 == ((void *)0) || t55 < 0 || t55 >= t54->len) ? hero_panic_index_at(t54, t55, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 66, 38) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t54) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t54 + 1))[t55]); hero_print_int(t52); hero_print_str(t53); hero_print_int(t56); hero_print_end();
     t57 = hero_array_new(&hero_desc_int, 1); t80 = h13_own13; h13_own13 = t57; hero_array_decref(t80); t81 = h5_ws; hero_array_incref(t57); h5_ws = t57; hero_array_decref(t81);
-    t59 = INT64_C(1); hero_array_push_owned(&h5_ws, &t59);
-    t62 = INT64_C(2); hero_array_push_owned(&h5_ws, &t62);
-    t64 = h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_through(&h5_ws); t65 = HERO_STR_LIT(hero_str_20); t66 = h5_ws; t67 = INT64_C(0); t68 = ((void)((t66 == NULL || t67 < 0 || t67 >= t66->len) ? hero_panic_index_at(t66, t67, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 70, 30) : (void)0), (void)(t66->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t66 + 1))[t67]); hero_print_int(t64); hero_print_str(t65); hero_print_int(t68); hero_print_end();
+    t59 = ((__INT64_TYPE__)1); hero_array_push_owned(&h5_ws, &t59);
+    t62 = ((__INT64_TYPE__)2); hero_array_push_owned(&h5_ws, &t62);
+    t64 = h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_through(&h5_ws); t65 = HERO_STR_LIT(hero_str_20); t66 = h5_ws; t67 = ((__INT64_TYPE__)0); t68 = ((void)((t66 == ((void *)0) || t67 < 0 || t67 >= t66->len) ? hero_panic_index_at(t66, t67, "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.hero", "fixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed.main", 70, 30) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t66) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t66 + 1))[t67]); hero_print_int(t64); hero_print_str(t65); hero_print_int(t68); hero_print_end();
 #line 201 "fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded.c"
     hero_array_release_at(&h1_xs);
     h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_release(hero_slot_escape(&h2_f));
@@ -221,32 +221,32 @@ HERO_TU_LOCAL void h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0
     hero_array_decref(hero_v->f_items);
 }
 
-HERO_TU_LOCAL bool h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_eq(const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B *hero_a, const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_eq(const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B *hero_a, const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B *hero_b) {
     if (!(hero_array_eq(hero_a->f_items, hero_b->f_items))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0B_hash(const void *hero_elem) {
     const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_B *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_array)->hash(&hero_v->f_items)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_array)(&hero_v->f_items)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0P_eq(const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P *hero_a, const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0P_eq(const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P *hero_a, const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P *hero_b) {
     if (!(hero_a->f_a == hero_b->f_a)) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_0P_hash(const void *hero_elem) {
     const h_fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded_P *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -254,31 +254,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -286,31 +286,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -318,31 +318,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2338ac6a1cc7d874", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("56ca070412a5f4f4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded\tfixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed\n");

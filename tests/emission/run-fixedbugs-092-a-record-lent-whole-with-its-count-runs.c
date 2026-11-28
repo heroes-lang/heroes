@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -27,6 +28,7 @@
 #include "heroes_guard_open.h"
 #include <fixedbugs-092-records.h>
 #pragma push_macro("a")
+#pragma push_macro("d")
 #include "heroes_guard_close.h"
 #pragma push_macro("clang")
 #undef clang
@@ -108,10 +110,79 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("One")
+#undef One
+#pragma push_macro("Outer")
+#undef Outer
+#pragma push_macro("Pad")
+#undef Pad
+#pragma push_macro("Pfd")
+#undef Pfd
 #pragma push_macro("a")
 #undef a
+#pragma push_macro("c")
+#undef c
+#pragma push_macro("copy_n")
+#undef copy_n
+#pragma push_macro("d")
+#undef d
+#pragma push_macro("events")
+#undef events
+#pragma push_macro("fd")
+#undef fd
+#pragma push_macro("fill")
+#undef fill
+#pragma push_macro("fill_len")
+#undef fill_len
+#pragma push_macro("fill_lpvoid")
+#undef fill_lpvoid
+#pragma push_macro("fill_pad")
+#undef fill_pad
+#pragma push_macro("inner")
+#undef inner
+#pragma push_macro("one")
+#undef one
+#pragma push_macro("outer")
+#undef outer
+#pragma push_macro("pad")
+#undef pad
+#pragma push_macro("peek")
+#undef peek
+#pragma push_macro("pfd")
+#undef pfd
+#pragma push_macro("poll_like")
+#undef poll_like
+#pragma push_macro("poll_typedef")
+#undef poll_typedef
+#pragma push_macro("revents")
+#undef revents
+#pragma push_macro("z")
+#undef z
 #include "heroes_standard.h"
+#pragma pop_macro("One")
+#pragma pop_macro("Outer")
+#pragma pop_macro("Pad")
+#pragma pop_macro("Pfd")
 #pragma pop_macro("a")
+#pragma pop_macro("c")
+#pragma pop_macro("copy_n")
+#pragma pop_macro("d")
+#pragma pop_macro("events")
+#pragma pop_macro("fd")
+#pragma pop_macro("fill")
+#pragma pop_macro("fill_len")
+#pragma pop_macro("fill_lpvoid")
+#pragma pop_macro("fill_pad")
+#pragma pop_macro("inner")
+#pragma pop_macro("one")
+#pragma pop_macro("outer")
+#pragma pop_macro("pad")
+#pragma pop_macro("peek")
+#pragma pop_macro("pfd")
+#pragma pop_macro("poll_like")
+#pragma pop_macro("poll_typedef")
+#pragma pop_macro("revents")
+#pragma pop_macro("z")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -135,7 +206,7 @@ _Static_assert(__builtin_classify_type(((struct outer *)0)->z) == 1 && sizeof(((
 _Static_assert(__builtin_classify_type(((struct pfd *)0)->fd) == 1 && sizeof(((struct pfd *)0)->fd) == sizeof(int32_t) && (_Generic(((struct pfd *)0)->fd, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Pfd fd");
 _Static_assert(__builtin_classify_type(((struct pfd *)0)->events) == 1 && sizeof(((struct pfd *)0)->events) == sizeof(int16_t) && (_Generic(((struct pfd *)0)->events, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Pfd events");
 _Static_assert(__builtin_classify_type(((struct pfd *)0)->revents) == 1 && sizeof(((struct pfd *)0)->revents) == sizeof(int16_t) && (_Generic(((struct pfd *)0)->revents, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Pfd revents");
-#line 139 "fixedbugs092arecordlentwholewithitscountruns.c"
+#line 210 "fixedbugs092arecordlentwholewithitscountruns.c"
 
 #line 14 "tests/golden/run/fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero"
 _Static_assert(__builtin_classify_type(*(struct pad *)0) != 13, "heroes-ffi-union Pad c d");
@@ -143,7 +214,7 @@ _Static_assert(__builtin_classify_type(*(struct pad *)0) != 13, "heroes-ffi-unio
 _Static_assert(__builtin_classify_type(*(struct outer *)0) != 13, "heroes-ffi-union Outer inner z");
 #line 20
 _Static_assert(__builtin_classify_type(*(struct pfd *)0) != 13, "heroes-ffi-union Pfd fd events revents");
-#line 147 "fixedbugs092arecordlentwholewithitscountruns.c"
+#line 218 "fixedbugs092arecordlentwholewithitscountruns.c"
 _Static_assert(__builtin_classify_type(*(union { int hero_a; float hero_b; } *)0) == 13, "a union must classify as 13, or every heroes-ffi-union assertion above is vacuous");
 _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)0) == 12, "a struct must classify as 12, or every heroes-ffi-union assertion above refuses every record");
 
@@ -248,28 +319,28 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 252 "fixedbugs092arecordlentwholewithitscountruns.c"
+#line 323 "fixedbugs092arecordlentwholewithitscountruns.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs092arecordlentwholewithitscountruns_0One_eq(const struct one *hero_a, const struct one *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs092arecordlentwholewithitscountruns_0One_eq(const struct one *hero_a, const struct one *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs092arecordlentwholewithitscountruns_0One_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs092arecordlentwholewithitscountruns_0Pad_eq(const struct pad *hero_a, const struct pad *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs092arecordlentwholewithitscountruns_0Pad_eq(const struct pad *hero_a, const struct pad *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs092arecordlentwholewithitscountruns_0Pad_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs092arecordlentwholewithitscountruns_0Outer_eq(const struct outer *hero_a, const struct outer *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs092arecordlentwholewithitscountruns_0Outer_eq(const struct outer *hero_a, const struct outer *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs092arecordlentwholewithitscountruns_0Outer_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs092arecordlentwholewithitscountruns_0Pfd_eq(const struct pfd *hero_a, const struct pfd *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs092arecordlentwholewithitscountruns_0Pfd_eq(const struct pfd *hero_a, const struct pfd *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs092arecordlentwholewithitscountruns_0Pfd_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 uint64_t h_fixedbugs092arecordlentwholewithitscountruns_at_run_time(uint64_t h0_k);
@@ -298,7 +369,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 33 "tests/golden/run/fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero"
 uint64_t h_fixedbugs092arecordlentwholewithitscountruns_at_run_time(uint64_t h0_k) { HERO_NODEBUG uint64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_k; return t1;
-#line 302 "fixedbugs092arecordlentwholewithitscountruns.c"
+#line 373 "fixedbugs092arecordlentwholewithitscountruns.c"
 }
 
 #line 36 "tests/golden/run/fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero"
@@ -313,45 +384,45 @@ void h_fixedbugs092arecordlentwholewithitscountruns_main(void) {
 #define h4_n (*hero_lend_h4_n)
 #line 36
     struct one *const hero_lend_h0_o = (struct one *)hero_lend_local(sizeof(struct one), "fixedbugs092arecordlentwholewithitscountruns.main", "o"); struct pad *const hero_lend_h1_p = (struct pad *)hero_lend_local(sizeof(struct pad), "fixedbugs092arecordlentwholewithitscountruns.main", "p"); struct outer h2_w; struct pfd *const hero_lend_h3_q = (struct pfd *)hero_lend_local(sizeof(struct pfd), "fixedbugs092arecordlentwholewithitscountruns.main", "q"); uint32_t *const hero_lend_h4_n = (uint32_t *)hero_lend_local(sizeof(uint32_t), "fixedbugs092arecordlentwholewithitscountruns.main", "n"); HERO_NODEBUG int32_t t1, t6, t8, t10, t16, t23, t31, t36; HERO_NODEBUG struct one t2, t7; HERO_NODEBUG int8_t t3; HERO_NODEBUG int64_t t4, t15, t18, t19, t22, t25, t27, t29, t39; HERO_NODEBUG struct pad t5; HERO_NODEBUG struct outer t9; HERO_NODEBUG int16_t t11, t12, t32, t33, t37; HERO_NODEBUG struct pfd t13; HERO_NODEBUG uint64_t t14, t17, t20, t21, t24, t26, t30, t34, t35, t38; HERO_NODEBUG uint32_t t28; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(0); t2 = (struct one){.a = t1}; h0_o = t2; hero_pad_fill(&h0_o, sizeof(struct one), 1, hero_pad_g_0, hero_pad_n_0);
-    t3 = INT64_C(0); t4 = INT64_C(0); t5 = (struct pad){.c = t3, .d = t4}; h1_p = t5; hero_pad_fill(&h1_p, sizeof(struct pad), 1, hero_pad_g_1, hero_pad_n_1);
-    t6 = INT64_C(0); t7 = (struct one){.a = t6}; t8 = INT64_C(7); t9 = (struct outer){.inner = t7, .z = t8}; h2_w = t9; hero_pad_fill(&h2_w, sizeof(struct outer), 1, hero_pad_g_2, hero_pad_n_2);
-    t10 = INT64_C(0); t11 = INT64_C(1); t12 = INT64_C(0); t13 = (struct pfd){.fd = t10, .events = t11, .revents = t12}; h3_q = t13; hero_pad_fill(&h3_q, sizeof(struct pfd), 1, hero_pad_g_3, hero_pad_n_3);
-    t14 = UINT64_C(4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 41, 11}; _Static_assert(sizeof(*(void *)0) != 1 || ((uint64_t)(UINT64_C(4)) <= (uint64_t)sizeof(h0_o)), "heroes-ffi-extent-record fill buf n 1820 1821 bytes void *"); _Static_assert(sizeof(*(void *)0) == 1 || ((uint64_t)(UINT64_C(4)) <= (uint64_t)(sizeof(h0_o) / sizeof(*(void *)0))), "heroes-ffi-extent-record fill buf n 1820 1821 unit void *"); hero_lend_local_name(hero_lend_h0_o, "fill", "buf"); hero_pad_fill(&h0_o, sizeof(struct one), 1, hero_pad_g_0, hero_pad_n_0); t15 = fill(&h0_o, t14); } hero_print_int(t15); hero_print_end();
+    t1 = ((__INT64_TYPE__)0); t2 = (struct one){.a = t1}; h0_o = t2; hero_pad_fill(&h0_o, sizeof(struct one), 1, hero_pad_g_0, hero_pad_n_0);
+    t3 = ((__INT64_TYPE__)0); t4 = ((__INT64_TYPE__)0); t5 = (struct pad){.c = t3, .d = t4}; h1_p = t5; hero_pad_fill(&h1_p, sizeof(struct pad), 1, hero_pad_g_1, hero_pad_n_1);
+    t6 = ((__INT64_TYPE__)0); t7 = (struct one){.a = t6}; t8 = ((__INT64_TYPE__)7); t9 = (struct outer){.inner = t7, .z = t8}; h2_w = t9; hero_pad_fill(&h2_w, sizeof(struct outer), 1, hero_pad_g_2, hero_pad_n_2);
+    t10 = ((__INT64_TYPE__)0); t11 = ((__INT64_TYPE__)1); t12 = ((__INT64_TYPE__)0); t13 = (struct pfd){.fd = t10, .events = t11, .revents = t12}; h3_q = t13; hero_pad_fill(&h3_q, sizeof(struct pfd), 1, hero_pad_g_3, hero_pad_n_3);
+    t14 = ((__UINT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 41, 11}; _Static_assert(sizeof(*(void *)0) != 1 || ((uint64_t)(((__UINT64_TYPE__)4)) <= (uint64_t)sizeof(h0_o)), "heroes-ffi-extent-record fill buf n 1820 1821 bytes void *"); _Static_assert(sizeof(*(void *)0) == 1 || ((uint64_t)(((__UINT64_TYPE__)4)) <= (uint64_t)(sizeof(h0_o) / sizeof(*(void *)0))), "heroes-ffi-extent-record fill buf n 1820 1821 unit void *"); hero_lend_local_name(hero_lend_h0_o, "fill", "buf"); hero_pad_fill(&h0_o, sizeof(struct one), 1, hero_pad_g_0, hero_pad_n_0); t15 = fill(&h0_o, t14); } hero_print_int(t15); hero_print_end();
     t16 = h0_o.a; hero_print_int(t16); hero_print_end();
-    t17 = UINT64_C(16); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 43, 11}; _Static_assert(sizeof(*(void *)0) != 1 || ((uint64_t)(UINT64_C(16)) <= (uint64_t)sizeof(h1_p)), "heroes-ffi-extent-record fill_pad buf n 1865 1867 bytes void *"); _Static_assert(sizeof(*(void *)0) == 1 || ((uint64_t)(UINT64_C(16)) <= (uint64_t)(sizeof(h1_p) / sizeof(*(void *)0))), "heroes-ffi-extent-record fill_pad buf n 1865 1867 unit void *"); hero_lend_local_name(hero_lend_h1_p, "fill_pad", "buf"); hero_pad_fill(&h1_p, sizeof(struct pad), 1, hero_pad_g_1, hero_pad_n_1); t18 = fill_pad(&h1_p, t17); } hero_print_int(t18); hero_print_end();
+    t17 = ((__UINT64_TYPE__)16); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 43, 11}; _Static_assert(sizeof(*(void *)0) != 1 || ((uint64_t)(((__UINT64_TYPE__)16)) <= (uint64_t)sizeof(h1_p)), "heroes-ffi-extent-record fill_pad buf n 1865 1867 bytes void *"); _Static_assert(sizeof(*(void *)0) == 1 || ((uint64_t)(((__UINT64_TYPE__)16)) <= (uint64_t)(sizeof(h1_p) / sizeof(*(void *)0))), "heroes-ffi-extent-record fill_pad buf n 1865 1867 unit void *"); hero_lend_local_name(hero_lend_h1_p, "fill_pad", "buf"); hero_pad_fill(&h1_p, sizeof(struct pad), 1, hero_pad_g_1, hero_pad_n_1); t18 = fill_pad(&h1_p, t17); } hero_print_int(t18); hero_print_end();
     t19 = h1_p.d; hero_print_int(t19); hero_print_end();
-    t20 = UINT64_C(4); t21 = h_fixedbugs092arecordlentwholewithitscountruns_at_run_time(t20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 45, 11}; if ((uint64_t)(t21) > (uint64_t)(sizeof(h2_w.inner) / sizeof(*(void *)0))) hero_panic_at(sizeof(*(void *)0) == 1 ? "`fill` was given a count past the record lent whole to `buf`, read from `n` at run time and counted in bytes" : "`fill` was given a count past the record lent whole to `buf`, read from `n` at run time and counted in what the header's `void *` points at", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 45, 11); hero_pad_fill(&h2_w.inner, sizeof(struct one), 1, hero_pad_g_0, hero_pad_n_0); t22 = fill(&h2_w.inner, t21); } hero_print_int(t22); hero_print_end();
+    t20 = ((__UINT64_TYPE__)4); t21 = h_fixedbugs092arecordlentwholewithitscountruns_at_run_time(t20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 45, 11}; if ((uint64_t)(t21) > (uint64_t)(sizeof(h2_w.inner) / sizeof(*(void *)0))) hero_panic_at(sizeof(*(void *)0) == 1 ? "`fill` was given a count past the record lent whole to `buf`, read from `n` at run time and counted in bytes" : "`fill` was given a count past the record lent whole to `buf`, read from `n` at run time and counted in what the header's `void *` points at", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 45, 11); hero_pad_fill(&h2_w.inner, sizeof(struct one), 1, hero_pad_g_0, hero_pad_n_0); t22 = fill(&h2_w.inner, t21); } hero_print_int(t22); hero_print_end();
     t23 = h2_w.z; hero_print_int(t23); hero_print_end();
-    t24 = UINT64_C(4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 47, 11}; _Static_assert(sizeof(*(LPVOID)0) != 1 || ((uint64_t)(UINT64_C(4)) <= (uint64_t)sizeof(h0_o)), "heroes-ffi-extent-record fill_lpvoid buf n 1977 1978 bytes LPVOID"); _Static_assert(sizeof(*(LPVOID)0) == 1 || ((uint64_t)(UINT64_C(4)) <= (uint64_t)(sizeof(h0_o) / sizeof(*(LPVOID)0))), "heroes-ffi-extent-record fill_lpvoid buf n 1977 1978 unit LPVOID"); hero_lend_local_name(hero_lend_h0_o, "fill_lpvoid", "buf"); hero_pad_fill(&h0_o, sizeof(struct one), 1, hero_pad_g_0, hero_pad_n_0); t25 = fill_lpvoid(&h0_o, t24); } hero_print_int(t25); hero_print_end();
-    t26 = UINT64_C(4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 48, 11}; _Static_assert(sizeof(*(const void *)0) != 1 || ((uint64_t)(UINT64_C(4)) <= (uint64_t)sizeof(h0_o)), "heroes-ffi-extent-record peek buf n 2003 2004 bytes const void *"); _Static_assert(sizeof(*(const void *)0) == 1 || ((uint64_t)(UINT64_C(4)) <= (uint64_t)(sizeof(h0_o) / sizeof(*(const void *)0))), "heroes-ffi-extent-record peek buf n 2003 2004 unit const void *"); hero_lend_local_name(hero_lend_h0_o, "peek", "buf"); hero_pad_fill(&h0_o, sizeof(struct one), 1, hero_pad_g_0, hero_pad_n_0); t27 = peek(&h0_o, t26); } hero_print_int(t27); hero_print_end();
-    t28 = UINT64_C(4); h4_n = t28;
+    t24 = ((__UINT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 47, 11}; _Static_assert(sizeof(*(LPVOID)0) != 1 || ((uint64_t)(((__UINT64_TYPE__)4)) <= (uint64_t)sizeof(h0_o)), "heroes-ffi-extent-record fill_lpvoid buf n 1977 1978 bytes LPVOID"); _Static_assert(sizeof(*(LPVOID)0) == 1 || ((uint64_t)(((__UINT64_TYPE__)4)) <= (uint64_t)(sizeof(h0_o) / sizeof(*(LPVOID)0))), "heroes-ffi-extent-record fill_lpvoid buf n 1977 1978 unit LPVOID"); hero_lend_local_name(hero_lend_h0_o, "fill_lpvoid", "buf"); hero_pad_fill(&h0_o, sizeof(struct one), 1, hero_pad_g_0, hero_pad_n_0); t25 = fill_lpvoid(&h0_o, t24); } hero_print_int(t25); hero_print_end();
+    t26 = ((__UINT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 48, 11}; _Static_assert(sizeof(*(const void *)0) != 1 || ((uint64_t)(((__UINT64_TYPE__)4)) <= (uint64_t)sizeof(h0_o)), "heroes-ffi-extent-record peek buf n 2003 2004 bytes const void *"); _Static_assert(sizeof(*(const void *)0) == 1 || ((uint64_t)(((__UINT64_TYPE__)4)) <= (uint64_t)(sizeof(h0_o) / sizeof(*(const void *)0))), "heroes-ffi-extent-record peek buf n 2003 2004 unit const void *"); hero_lend_local_name(hero_lend_h0_o, "peek", "buf"); hero_pad_fill(&h0_o, sizeof(struct one), 1, hero_pad_g_0, hero_pad_n_0); t27 = peek(&h0_o, t26); } hero_print_int(t27); hero_print_end();
+    t28 = ((__UINT64_TYPE__)4); h4_n = t28;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 50, 11}; if ((uint64_t)(h4_n) > (uint64_t)(sizeof(h0_o) / sizeof(*(void *)0))) hero_panic_at(sizeof(*(void *)0) == 1 ? "`fill_len` was given a count past the record lent whole to `buf`, read from `n` at run time and counted in bytes" : "`fill_len` was given a count past the record lent whole to `buf`, read from `n` at run time and counted in what the header's `void *` points at", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 50, 11); hero_lend_local_name(hero_lend_h0_o, "fill_len", "buf"); hero_lend_local_name(hero_lend_h4_n, "fill_len", "n"); hero_pad_fill(&h0_o, sizeof(struct one), 1, hero_pad_g_0, hero_pad_n_0); t29 = fill_len(&h0_o, (void *)&h4_n); } hero_print_int(t29); hero_print_end();
-    t30 = UINT64_C(1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 51, 11}; _Static_assert(sizeof(*(struct pfd *)0) != 1 || ((uint64_t)(UINT64_C(1)) <= (uint64_t)sizeof(h3_q)), "heroes-ffi-extent-record poll_like fds nfds 2081 2082 bytes struct pfd *"); _Static_assert(sizeof(*(struct pfd *)0) == 1 || ((uint64_t)(UINT64_C(1)) <= (uint64_t)(sizeof(h3_q) / sizeof(*(struct pfd *)0))), "heroes-ffi-extent-record poll_like fds nfds 2081 2082 unit struct pfd *"); hero_lend_local_name(hero_lend_h3_q, "poll_like", "fds"); hero_pad_fill(&h3_q, sizeof(struct pfd), 1, hero_pad_g_3, hero_pad_n_3); t31 = poll_like(&h3_q, t30); } hero_print_int(t31); hero_print_end();
+    t30 = ((__UINT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 51, 11}; _Static_assert(sizeof(*(struct pfd *)0) != 1 || ((uint64_t)(((__UINT64_TYPE__)1)) <= (uint64_t)sizeof(h3_q)), "heroes-ffi-extent-record poll_like fds nfds 2081 2082 bytes struct pfd *"); _Static_assert(sizeof(*(struct pfd *)0) == 1 || ((uint64_t)(((__UINT64_TYPE__)1)) <= (uint64_t)(sizeof(h3_q) / sizeof(*(struct pfd *)0))), "heroes-ffi-extent-record poll_like fds nfds 2081 2082 unit struct pfd *"); hero_lend_local_name(hero_lend_h3_q, "poll_like", "fds"); hero_pad_fill(&h3_q, sizeof(struct pfd), 1, hero_pad_g_3, hero_pad_n_3); t31 = poll_like(&h3_q, t30); } hero_print_int(t31); hero_print_end();
     t32 = h3_q.revents; hero_print_int(t32); hero_print_end();
-    t33 = INT64_C(0); h3_q.revents = t33;
-    t34 = UINT64_C(1); t35 = h_fixedbugs092arecordlentwholewithitscountruns_at_run_time(t34); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 54, 11}; if ((uint64_t)(t35) > (uint64_t)(sizeof(h3_q) / sizeof(*(LPPFD)0))) hero_panic_at(sizeof(*(LPPFD)0) == 1 ? "`poll_typedef` was given a count past the record lent whole to `fds`, read from `nfds` at run time and counted in bytes" : "`poll_typedef` was given a count past the record lent whole to `fds`, read from `nfds` at run time and counted in what the header's `LPPFD` points at", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 54, 11); hero_lend_local_name(hero_lend_h3_q, "poll_typedef", "fds"); hero_pad_fill(&h3_q, sizeof(struct pfd), 1, hero_pad_g_3, hero_pad_n_3); t36 = poll_typedef(&h3_q, t35); } hero_print_int(t36); hero_print_end();
+    t33 = ((__INT64_TYPE__)0); h3_q.revents = t33;
+    t34 = ((__UINT64_TYPE__)1); t35 = h_fixedbugs092arecordlentwholewithitscountruns_at_run_time(t34); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 54, 11}; if ((uint64_t)(t35) > (uint64_t)(sizeof(h3_q) / sizeof(*(LPPFD)0))) hero_panic_at(sizeof(*(LPPFD)0) == 1 ? "`poll_typedef` was given a count past the record lent whole to `fds`, read from `nfds` at run time and counted in bytes" : "`poll_typedef` was given a count past the record lent whole to `fds`, read from `nfds` at run time and counted in what the header's `LPPFD` points at", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 54, 11); hero_lend_local_name(hero_lend_h3_q, "poll_typedef", "fds"); hero_pad_fill(&h3_q, sizeof(struct pfd), 1, hero_pad_g_3, hero_pad_n_3); t36 = poll_typedef(&h3_q, t35); } hero_print_int(t36); hero_print_end();
     t37 = h3_q.revents; hero_print_int(t37); hero_print_end();
-    t38 = UINT64_C(4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 56, 11}; _Static_assert(sizeof(*(void *)0) != 1 || ((uint64_t)(UINT64_C(4)) <= (uint64_t)sizeof(h1_p)), "heroes-ffi-extent-record copy_n dst n 2226 2227 bytes void *"); _Static_assert(sizeof(*(void *)0) == 1 || ((uint64_t)(UINT64_C(4)) <= (uint64_t)(sizeof(h1_p) / sizeof(*(void *)0))), "heroes-ffi-extent-record copy_n dst n 2226 2227 unit void *"); _Static_assert(sizeof(*(const void *)0) != 1 || ((uint64_t)(UINT64_C(4)) <= (uint64_t)sizeof(h0_o)), "heroes-ffi-extent-record copy_n src n 2226 2227 bytes const void *"); _Static_assert(sizeof(*(const void *)0) == 1 || ((uint64_t)(UINT64_C(4)) <= (uint64_t)(sizeof(h0_o) / sizeof(*(const void *)0))), "heroes-ffi-extent-record copy_n src n 2226 2227 unit const void *"); hero_lend_local_name(hero_lend_h1_p, "copy_n", "dst"); hero_lend_local_name(hero_lend_h0_o, "copy_n", "src"); hero_pad_fill(&h1_p, sizeof(struct pad), 1, hero_pad_g_1, hero_pad_n_1); hero_pad_fill(&h0_o, sizeof(struct one), 1, hero_pad_g_0, hero_pad_n_0); t39 = copy_n(&h1_p, &h0_o, t38); } hero_print_int(t39); hero_print_end(); hero_lend_local_give(hero_lend_h4_n); hero_lend_local_give(hero_lend_h3_q); hero_lend_local_give(hero_lend_h1_p); hero_lend_local_give(hero_lend_h0_o); return;
-#line 337 "fixedbugs092arecordlentwholewithitscountruns.c"
+    t38 = ((__UINT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-a-record-lent-whole-with-its-count-runs.hero", "fixedbugs-092-a-record-lent-whole-with-its-count-runs.main", 56, 11}; _Static_assert(sizeof(*(void *)0) != 1 || ((uint64_t)(((__UINT64_TYPE__)4)) <= (uint64_t)sizeof(h1_p)), "heroes-ffi-extent-record copy_n dst n 2226 2227 bytes void *"); _Static_assert(sizeof(*(void *)0) == 1 || ((uint64_t)(((__UINT64_TYPE__)4)) <= (uint64_t)(sizeof(h1_p) / sizeof(*(void *)0))), "heroes-ffi-extent-record copy_n dst n 2226 2227 unit void *"); _Static_assert(sizeof(*(const void *)0) != 1 || ((uint64_t)(((__UINT64_TYPE__)4)) <= (uint64_t)sizeof(h0_o)), "heroes-ffi-extent-record copy_n src n 2226 2227 bytes const void *"); _Static_assert(sizeof(*(const void *)0) == 1 || ((uint64_t)(((__UINT64_TYPE__)4)) <= (uint64_t)(sizeof(h0_o) / sizeof(*(const void *)0))), "heroes-ffi-extent-record copy_n src n 2226 2227 unit const void *"); hero_lend_local_name(hero_lend_h1_p, "copy_n", "dst"); hero_lend_local_name(hero_lend_h0_o, "copy_n", "src"); hero_pad_fill(&h1_p, sizeof(struct pad), 1, hero_pad_g_1, hero_pad_n_1); hero_pad_fill(&h0_o, sizeof(struct one), 1, hero_pad_g_0, hero_pad_n_0); t39 = copy_n(&h1_p, &h0_o, t38); } hero_print_int(t39); hero_print_end(); hero_lend_local_give(hero_lend_h4_n); hero_lend_local_give(hero_lend_h3_q); hero_lend_local_give(hero_lend_h1_p); hero_lend_local_give(hero_lend_h0_o); return;
+#line 408 "fixedbugs092arecordlentwholewithitscountruns.c"
 }
 #undef h0_o
 #undef h1_p
 #undef h3_q
 #undef h4_n
-HERO_TU_LOCAL bool h_fixedbugs092arecordlentwholewithitscountruns_0One_eq(const struct one *hero_a, const struct one *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs092arecordlentwholewithitscountruns_0One_eq(const struct one *hero_a, const struct one *hero_b) {
     if (!(hero_a->a == hero_b->a)) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs092arecordlentwholewithitscountruns_0One_hash(const void *hero_elem) {
     const struct one *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->a)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->a)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs092arecordlentwholewithitscountruns_0Pad_eq(const struct pad *hero_a, const struct pad *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs092arecordlentwholewithitscountruns_0Pad_eq(const struct pad *hero_a, const struct pad *hero_b) {
     if (!(hero_a->c == hero_b->c)) return false;
     if (!(hero_a->d == hero_b->d)) return false;
     return true;
@@ -359,13 +430,13 @@ HERO_TU_LOCAL bool h_fixedbugs092arecordlentwholewithitscountruns_0Pad_eq(const 
 
 HERO_TU_LOCAL uint64_t h_fixedbugs092arecordlentwholewithitscountruns_0Pad_hash(const void *hero_elem) {
     const struct pad *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_i8)->hash(&hero_v->c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->d)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i8)(&hero_v->c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->d)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs092arecordlentwholewithitscountruns_0Outer_eq(const struct outer *hero_a, const struct outer *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs092arecordlentwholewithitscountruns_0Outer_eq(const struct outer *hero_a, const struct outer *hero_b) {
     if (!(h_fixedbugs092arecordlentwholewithitscountruns_0One_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->z == hero_b->z)) return false;
     return true;
@@ -373,13 +444,13 @@ HERO_TU_LOCAL bool h_fixedbugs092arecordlentwholewithitscountruns_0Outer_eq(cons
 
 HERO_TU_LOCAL uint64_t h_fixedbugs092arecordlentwholewithitscountruns_0Outer_hash(const void *hero_elem) {
     const struct outer *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs092arecordlentwholewithitscountruns_0One_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->z)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs092arecordlentwholewithitscountruns_0One_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->z)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs092arecordlentwholewithitscountruns_0Pfd_eq(const struct pfd *hero_a, const struct pfd *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs092arecordlentwholewithitscountruns_0Pfd_eq(const struct pfd *hero_a, const struct pfd *hero_b) {
     if (!(hero_a->fd == hero_b->fd)) return false;
     if (!(hero_a->events == hero_b->events)) return false;
     if (!(hero_a->revents == hero_b->revents)) return false;
@@ -388,15 +459,15 @@ HERO_TU_LOCAL bool h_fixedbugs092arecordlentwholewithitscountruns_0Pfd_eq(const 
 
 HERO_TU_LOCAL uint64_t h_fixedbugs092arecordlentwholewithitscountruns_0Pfd_hash(const void *hero_elem) {
     const struct pfd *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->fd)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i16)->hash(&hero_v->events)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i16)->hash(&hero_v->revents)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->fd)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i16)(&hero_v->events)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i16)(&hero_v->revents)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -404,31 +475,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -436,31 +507,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -468,31 +539,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("25b668db3e0de358", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5947c37533ebffd8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs092arecordlentwholewithitscountruns\tfixedbugs-092-a-record-lent-whole-with-its-count-runs\n");

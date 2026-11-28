@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -169,7 +170,7 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return he
 HERO_STR_STATIC(hero_str_18a4523b, " pairs of edges and 50000 of any bits: ");
 HERO_STR_STATIC(hero_str_19002385, " not C's");
 
-#line 173 "fixedbugsafloatremainderistheclibrarysfmodbitforbit.c"
+#line 174 "fixedbugsafloatremainderistheclibrarysfmodbitforbit.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -223,7 +224,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 227 "fixedbugsafloatremainderistheclibrarysfmodbitforbit.c"
+#line 228 "fixedbugsafloatremainderistheclibrarysfmodbitforbit.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -254,7 +255,7 @@ _Bool h_fixedbugsafloatremainderistheclibrarysfmodbitforbit_differs(double h0_x,
 #line 24
     t10 = h3_theirs; t11 = h3_theirs; t12 = t10 != t11; h4_b0 = t12; goto hero_bb3; hero_bb3: t13 = h4_b0; if (t13) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t14 = false; h5_ret0 = t14; goto hero_bb6; hero_bb5: goto hero_bb1; hero_bb6:
-#line 258 "fixedbugsafloatremainderistheclibrarysfmodbitforbit.c"
+#line 259 "fixedbugsafloatremainderistheclibrarysfmodbitforbit.c"
     t20 = h5_ret0;
     return t20;
 }
@@ -264,7 +265,7 @@ int64_t h_fixedbugsafloatremainderistheclibrarysfmodbitforbit_next(int64_t h0_st
     t1 = h0_state; t2 = h0_state; t3 = ((__INT64_TYPE__)13); if (t3 < 0 || t3 > 63) hero_panic_at("shift count outside 0..63", "fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.hero", "fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.next", 30, 17); t4 = (int64_t)((uint64_t)t2 << (uint64_t)t3); t5 = t1 ^ t4; h1_a = t5;
     t6 = h1_a; t7 = h1_a; t8 = ((__INT64_TYPE__)7); if (t8 < 0 || t8 > 63) hero_panic_at("shift count outside 0..63", "fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.hero", "fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.next", 31, 13); t9 = (t7 < 0) ? ~(int64_t)((~(uint64_t)t7) >> (uint64_t)t8) : (int64_t)((uint64_t)t7 >> (uint64_t)t8); t10 = ((__INT64_TYPE__)144115188075855871); t11 = t9 & t10; t12 = t6 ^ t11; h2_b = t12;
     t13 = h2_b; t14 = h2_b; t15 = ((__INT64_TYPE__)17); if (t15 < 0 || t15 > 63) hero_panic_at("shift count outside 0..63", "fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.hero", "fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.next", 32, 16); t16 = (int64_t)((uint64_t)t14 << (uint64_t)t15); t17 = t13 ^ t16; return t17;
-#line 268 "fixedbugsafloatremainderistheclibrarysfmodbitforbit.c"
+#line 269 "fixedbugsafloatremainderistheclibrarysfmodbitforbit.c"
 }
 
 #line 34 "tests/golden/run/fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.hero"
@@ -346,7 +347,7 @@ void h_fixedbugsafloatremainderistheclibrarysfmodbitforbit_main(void) { HeroArra
     t145 = ((__INT64_TYPE__)9221120237041090851); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.hero", "fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.main", 96, 25}; t146 = rem_case_of_bits(t145); } t147 = ((__INT64_TYPE__)9218868437227407241); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.hero", "fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.main", 96, 64}; t148 = rem_case_of_bits(t147); } t149 = hero_f64_rem(t146, t148); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.hero", "fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.main", 96, 11}; t150 = rem_case_bits(t149); } hero_print_int(t150); hero_print_end();
     t151 = ((__INT64_TYPE__)9218868437227405312); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.hero", "fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.main", 97, 25}; t152 = rem_case_of_bits(t151); } t153 = 0x1p+1; t154 = hero_f64_rem(t152, t153); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.hero", "fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.main", 97, 11}; t155 = rem_case_bits(t154); } hero_print_int(t155); hero_print_end();
     t156 = 0x1p+1; t157 = 0x0p+0; t158 = hero_f64_rem(t156, t157); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.hero", "fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.main", 98, 11}; t159 = rem_case_bits(t158); } hero_print_int(t159); hero_print_end();
-#line 350 "fixedbugsafloatremainderistheclibrarysfmodbitforbit.c"
+#line 351 "fixedbugsafloatremainderistheclibrarysfmodbitforbit.c"
     hero_array_release_at(&h0_edges);
     hero_array_release_at(&h4_xs0);
     hero_array_release_at(&h7_xs1);
@@ -366,7 +367,7 @@ hero_bb23:
     t123 = h17_k; t124 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t123, t124, &t125)) hero_panic_overflow_at("fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.hero", "fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.main", 91, 13); h17_k = t125; goto hero_bb20; hero_bb24:
 #line 90
     t120 = h3_wrong; t121 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t120, t121, &t122)) hero_panic_overflow_at("fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.hero", "fixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit.main", 90, 21); h3_wrong = t122; goto hero_bb23; hero_bb25: goto hero_bb23;
-#line 370 "fixedbugsafloatremainderistheclibrarysfmodbitforbit.c"
+#line 371 "fixedbugsafloatremainderistheclibrarysfmodbitforbit.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -465,7 +466,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("177651674a3d8e0d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("11d842107fec8f58", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsafloatremainderistheclibrarysfmodbitforbit\tfixedbugs-a-float-remainder-is-the-c-library-s-fmod-bit-for-bit\n");

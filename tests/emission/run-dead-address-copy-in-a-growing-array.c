@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,22 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("CDb")
+#undef CDb
+#pragma push_macro("cdb")
+#undef cdb
+#pragma push_macro("db_changes")
+#undef db_changes
+#pragma push_macro("db_close")
+#undef db_close
+#pragma push_macro("db_open")
+#undef db_open
 #include "heroes_standard.h"
+#pragma pop_macro("CDb")
+#pragma pop_macro("cdb")
+#pragma pop_macro("db_changes")
+#pragma pop_macro("db_close")
+#pragma pop_macro("db_open")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -161,7 +177,7 @@ HERO_STR_STATIC(hero_str_41b4cad0, ":memory:");
 HERO_STR_STATIC(hero_str_2cb37c54, "cannot_open");
 HERO_STR_STATIC(hero_str_38b9, "no");
 
-#line 165 "deadaddresscopyinagrowingarray.c"
+#line 181 "deadaddresscopyinagrowingarray.c"
 typedef struct h_deadaddresscopyinagrowingarray_Db {
     cdb * f_handle;
 } h_deadaddresscopyinagrowingarray_Db;
@@ -227,28 +243,28 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 231 "deadaddresscopyinagrowingarray.c"
+#line 247 "deadaddresscopyinagrowingarray.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_deadaddresscopyinagrowingarray_0CDb_eq(cdb * const *hero_a, cdb * const *hero_b);
+HERO_TU_LOCAL _Bool h_deadaddresscopyinagrowingarray_0CDb_eq(cdb * const *hero_a, cdb * const *hero_b);
 HERO_TU_LOCAL uint64_t h_deadaddresscopyinagrowingarray_0CDb_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_deadaddresscopyinagrowingarray_0Db_eq(const h_deadaddresscopyinagrowingarray_Db *hero_a, const h_deadaddresscopyinagrowingarray_Db *hero_b);
+HERO_TU_LOCAL _Bool h_deadaddresscopyinagrowingarray_0Db_eq(const h_deadaddresscopyinagrowingarray_Db *hero_a, const h_deadaddresscopyinagrowingarray_Db *hero_b);
 HERO_TU_LOCAL uint64_t h_deadaddresscopyinagrowingarray_0Db_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_5553b083_retain(const h_0opt_5553b083 *hero_v);
 HERO_TU_LOCAL void h_0opt_5553b083_release(h_0opt_5553b083 *hero_v);
-HERO_TU_LOCAL bool h_0opt_5553b083_eq(const h_0opt_5553b083 *hero_a, const h_0opt_5553b083 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_5553b083_eq(const h_0opt_5553b083 *hero_a, const h_0opt_5553b083 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_5553b083_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 static void h_deadaddresscopyinagrowingarray_0CDb_desc_copy(void *hero_dst, const void *hero_src) {
@@ -257,7 +273,7 @@ static void h_deadaddresscopyinagrowingarray_0CDb_desc_copy(void *hero_dst, cons
 static void h_deadaddresscopyinagrowingarray_0CDb_desc_drop(void *hero_elem) {
     (void)hero_elem;
 }
-static bool h_deadaddresscopyinagrowingarray_0CDb_desc_eq(const void *hero_a, const void *hero_b) {
+static _Bool h_deadaddresscopyinagrowingarray_0CDb_desc_eq(const void *hero_a, const void *hero_b) {
     return h_deadaddresscopyinagrowingarray_0CDb_eq((cdb * const *)hero_a, (cdb * const *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_deadaddresscopyinagrowingarray_0CDb_desc = {
@@ -274,7 +290,7 @@ static void h_deadaddresscopyinagrowingarray_0Db_desc_copy(void *hero_dst, const
 static void h_deadaddresscopyinagrowingarray_0Db_desc_drop(void *hero_elem) {
     (void)hero_elem;
 }
-static bool h_deadaddresscopyinagrowingarray_0Db_desc_eq(const void *hero_a, const void *hero_b) {
+static _Bool h_deadaddresscopyinagrowingarray_0Db_desc_eq(const void *hero_a, const void *hero_b) {
     return h_deadaddresscopyinagrowingarray_0Db_eq((const h_deadaddresscopyinagrowingarray_Db *)hero_a, (const h_deadaddresscopyinagrowingarray_Db *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_deadaddresscopyinagrowingarray_0Db_desc = {
@@ -294,15 +310,15 @@ h_0opt_5553b083 h_deadaddresscopyinagrowingarray_opened(void) {
 #line 16
 #define h0_db (*hero_lend_h0_db)
 #line 16
-    cdb * *const hero_lend_h0_db = (cdb * *)hero_lend_local(sizeof(cdb *), "deadaddresscopyinagrowingarray.opened", "db"); HERO_NODEBUG h_0opt_5553b083 h1_ret0 = {0}, h2_own2 = {0}, h3_own3 = {0}, t9, t12, t13, t14, t15; HERO_NODEBUG cdb *t1, *t10; HERO_NODEBUG HeroStr t2, t7, t8; HERO_NODEBUG const char *t3; HERO_NODEBUG int64_t t4, t5; HERO_NODEBUG bool t6; HERO_NODEBUG h_deadaddresscopyinagrowingarray_Db t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    cdb * *const hero_lend_h0_db = (cdb * *)hero_lend_local(sizeof(cdb *), "deadaddresscopyinagrowingarray.opened", "db"); HERO_NODEBUG h_0opt_5553b083 h1_ret0 = {0}, h2_own2 = {0}, h3_own3 = {0}, t9, t12, t13, t14, t15; HERO_NODEBUG cdb *t1, *t10; HERO_NODEBUG HeroStr t2, t7, t8; HERO_NODEBUG const char *t3; HERO_NODEBUG int64_t t4, t5; HERO_NODEBUG _Bool t6; HERO_NODEBUG h_deadaddresscopyinagrowingarray_Db t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((void *)0); h0_db = t1;
 #line 19
-    t2 = HERO_STR_LIT(hero_str_41b4cad0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-in-a-growing-array.hero", "dead-address-copy-in-a-growing-array.opened", 19, 22}; t3 = hero_str_lend_at(t2, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-in-a-growing-array.hero", "dead-address-copy-in-a-growing-array.opened", 19, 8}; hero_lend_local_name(hero_lend_h0_db, "db_open", "out"); t4 = db_open(hero_cstr_nonnull_at(t3, &hero_here), &h0_db); hero_handle_acquired_at(h0_db, "db_close", &hero_here); } t5 = INT64_C(0); t6 = t4 != t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
+    t2 = HERO_STR_LIT(hero_str_41b4cad0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-in-a-growing-array.hero", "dead-address-copy-in-a-growing-array.opened", 19, 22}; t3 = hero_str_lend_at(t2, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-in-a-growing-array.hero", "dead-address-copy-in-a-growing-array.opened", 19, 8}; hero_lend_local_name(hero_lend_h0_db, "db_open", "out"); t4 = db_open(hero_cstr_nonnull_at(t3, &hero_here), &h0_db); hero_handle_acquired_at(h0_db, "db_close", &hero_here); } t5 = ((__INT64_TYPE__)0); t6 = t4 != t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 21
-    t10 = h0_db; t11 = (h_deadaddresscopyinagrowingarray_Db){.f_handle = t10}; t12 = (h_0opt_5553b083){.hero_tag = INT64_C(0), .hero_as.hero_ok = t11}; t14 = h2_own2; h2_own2 = t12; h_0opt_5553b083_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
+    t10 = h0_db; t11 = (h_deadaddresscopyinagrowingarray_Db){.f_handle = t10}; t12 = (h_0opt_5553b083){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t11}; t14 = h2_own2; h2_own2 = t12; h_0opt_5553b083_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 20
-    t7 = HERO_STR_LIT(hero_str_2cb37c54); t8 = HERO_STR_LIT(hero_str_38b9); hero_str_incref(t7); hero_str_incref(t8); t9 = (h_0opt_5553b083){.hero_tag = INT64_C(1), .hero_as.hero_err = {.code = t7, .msg = t8}}; t15 = h3_own3; h3_own3 = t9; h_0opt_5553b083_release(&t15); h1_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 306 "deadaddresscopyinagrowingarray.c"
+    t7 = HERO_STR_LIT(hero_str_2cb37c54); t8 = HERO_STR_LIT(hero_str_38b9); hero_str_incref(t7); hero_str_incref(t8); t9 = (h_0opt_5553b083){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t7, .hero_msg = t8}}; t15 = h3_own3; h3_own3 = t9; h_0opt_5553b083_release(&t15); h1_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
+#line 322 "deadaddresscopyinagrowingarray.c"
     t13 = h1_ret0;
     h_0opt_5553b083_retain(&t13);
     h_0opt_5553b083_release(hero_slot_escape(&h2_own2));
@@ -314,17 +330,17 @@ h_0opt_5553b083 h_deadaddresscopyinagrowingarray_opened(void) {
 
 #line 23 "tests/golden/run/dead-address-copy-in-a-growing-array.hero"
 int64_t h_deadaddresscopyinagrowingarray_closed(h_deadaddresscopyinagrowingarray_Db *ph0_db) { HERO_NODEBUG cdb *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = (*ph0_db).f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-in-a-growing-array.hero", "dead-address-copy-in-a-growing-array.closed", 24, 12}; { hero_handle_alive_at(t1, "the argument `db` of `db_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "db_close", NULL, &hero_here); t2 = db_close(t1); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_db).f_handle == t1) (*ph0_db).f_handle = hero_handle_dead(); } } return t2;
-#line 319 "deadaddresscopyinagrowingarray.c"
+    t1 = (*ph0_db).f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-in-a-growing-array.hero", "dead-address-copy-in-a-growing-array.closed", 24, 12}; { hero_handle_alive_at(t1, "the argument `db` of `db_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "db_close", ((void *)0), &hero_here); t2 = db_close(t1); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_db).f_handle == t1) (*ph0_db).f_handle = hero_handle_dead(); } } return t2;
+#line 335 "deadaddresscopyinagrowingarray.c"
 }
 
 #line 26 "tests/golden/run/dead-address-copy-in-a-growing-array.hero"
-void h_deadaddresscopyinagrowingarray_main(void) { HERO_NODEBUG h_0opt_5553b083 h0_f0 = {0}, h3_own3 = {0}, t1, t2, t6, t8, t17, t18; h_deadaddresscopyinagrowingarray_Db h1_db; HeroArrayHeader * h2_handles = {0}; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t11, *t13, *t19, *t20; HERO_NODEBUG int64_t t3, t4, t14; HERO_NODEBUG bool t5; HERO_NODEBUG HeroFailure t7; HERO_NODEBUG h_deadaddresscopyinagrowingarray_Db t9; HERO_NODEBUG cdb *t10, *t15; HERO_NODEBUG int32_t t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_deadaddresscopyinagrowingarray_opened(); t17 = h3_own3; h3_own3 = t1; h_0opt_5553b083_release(&t17); t18 = h0_f0; h_0opt_5553b083_retain(&t1); h0_f0 = t1; h_0opt_5553b083_release(&t18); t2 = h0_f0; t3 = t2.hero_tag; t4 = INT64_C(0); t5 = t3 == t4; if (t5) goto hero_bb1; else goto hero_bb2; hero_bb1: t8 = h0_f0; t9 = t8.hero_as.hero_ok; h1_db = t9;
+void h_deadaddresscopyinagrowingarray_main(void) { HERO_NODEBUG h_0opt_5553b083 h0_f0 = {0}, h3_own3 = {0}, t1, t2, t6, t8, t17, t18; h_deadaddresscopyinagrowingarray_Db h1_db; HeroArrayHeader * h2_handles = {0}; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t11, *t13, *t19, *t20; HERO_NODEBUG int64_t t3, t4, t14; HERO_NODEBUG _Bool t5; HERO_NODEBUG HeroFailure t7; HERO_NODEBUG h_deadaddresscopyinagrowingarray_Db t9; HERO_NODEBUG cdb *t10, *t15; HERO_NODEBUG int32_t t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h_deadaddresscopyinagrowingarray_opened(); t17 = h3_own3; h3_own3 = t1; h_0opt_5553b083_release(&t17); t18 = h0_f0; h_0opt_5553b083_retain(&t1); h0_f0 = t1; h_0opt_5553b083_release(&t18); t2 = h0_f0; t3 = t2.hero_tag; t4 = ((__INT64_TYPE__)0); t5 = t3 == t4; if (t5) goto hero_bb1; else goto hero_bb2; hero_bb1: t8 = h0_f0; t9 = t8.hero_as.hero_ok; h1_db = t9;
     t10 = h1_db.f_handle; t11 = hero_array_new(&h_deadaddresscopyinagrowingarray_0CDb_desc, 1); hero_array_push_owned(&t11, &t10); t19 = h4_own4; h4_own4 = t11; hero_array_decref(t19); t20 = h2_handles; hero_array_incref(t11); h2_handles = t11; hero_array_decref(t20);
     h_deadaddresscopyinagrowingarray_closed(&h1_db);
-    t13 = h2_handles; t14 = INT64_C(0); t15 = ((void)((t13 == NULL || t14 < 0 || t14 >= t13->len) ? hero_panic_index_at(t13, t14, "dead-address-copy-in-a-growing-array.hero", "dead-address-copy-in-a-growing-array.main", 30, 26) : (void)0), (void)(t13->elem->size != sizeof(cdb *) ? hero_unreachable() : (void)0), ((cdb * const *)(const void *)(t13 + 1))[t14]); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-in-a-growing-array.hero", "dead-address-copy-in-a-growing-array.main", 30, 11}; hero_handle_alive_at(t15, "the argument `db` of `db_changes`", &hero_here); t16 = db_changes(t15); } hero_print_int(t16); hero_print_end();
-#line 328 "deadaddresscopyinagrowingarray.c"
+    t13 = h2_handles; t14 = ((__INT64_TYPE__)0); t15 = ((void)((t13 == ((void *)0) || t14 < 0 || t14 >= t13->len) ? hero_panic_index_at(t13, t14, "dead-address-copy-in-a-growing-array.hero", "dead-address-copy-in-a-growing-array.main", 30, 26) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t13) != sizeof(cdb *) ? hero_unreachable() : (void)0), ((cdb * const *)(const void *)(t13 + 1))[t14]); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-in-a-growing-array.hero", "dead-address-copy-in-a-growing-array.main", 30, 11}; hero_handle_alive_at(t15, "the argument `db` of `db_changes`", &hero_here); t16 = db_changes(t15); } hero_print_int(t16); hero_print_end();
+#line 344 "deadaddresscopyinagrowingarray.c"
     h_0opt_5553b083_release(hero_slot_escape(&h0_f0));
     hero_array_release_at(&h2_handles);
     h_0opt_5553b083_release(hero_slot_escape(&h3_own3));
@@ -333,35 +349,35 @@ void h_deadaddresscopyinagrowingarray_main(void) { HERO_NODEBUG h_0opt_5553b083 
 hero_bb2:
 #line 27 "tests/golden/run/dead-address-copy-in-a-growing-array.hero"
     t6 = h0_f0; t7 = t6.hero_as.hero_err;
-#line 337 "deadaddresscopyinagrowingarray.c"
+#line 353 "deadaddresscopyinagrowingarray.c"
     hero_panic_must_at(t7, "dead-address-copy-in-a-growing-array.hero", "dead-address-copy-in-a-growing-array.main", 27, 15);
     hero_unreachable();
 }
-HERO_TU_LOCAL bool h_deadaddresscopyinagrowingarray_0CDb_eq(cdb * const *hero_a, cdb * const *hero_b) {
+HERO_TU_LOCAL _Bool h_deadaddresscopyinagrowingarray_0CDb_eq(cdb * const *hero_a, cdb * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
 }
 
 HERO_TU_LOCAL uint64_t h_deadaddresscopyinagrowingarray_0CDb_hash(const void *hero_elem) {
     cdb * const *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_deadaddresscopyinagrowingarray_0Db_eq(const h_deadaddresscopyinagrowingarray_Db *hero_a, const h_deadaddresscopyinagrowingarray_Db *hero_b) {
+HERO_TU_LOCAL _Bool h_deadaddresscopyinagrowingarray_0Db_eq(const h_deadaddresscopyinagrowingarray_Db *hero_a, const h_deadaddresscopyinagrowingarray_Db *hero_b) {
     if (!(h_deadaddresscopyinagrowingarray_0CDb_eq(&hero_a->f_handle, &hero_b->f_handle))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_deadaddresscopyinagrowingarray_0Db_hash(const void *hero_elem) {
     const h_deadaddresscopyinagrowingarray_Db *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_deadaddresscopyinagrowingarray_0CDb_hash(&hero_v->f_handle)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_deadaddresscopyinagrowingarray_0CDb_hash(&hero_v->f_handle)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_5553b083_retain(const h_0opt_5553b083 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -369,31 +385,31 @@ HERO_TU_LOCAL void h_0opt_5553b083_retain(const h_0opt_5553b083 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_5553b083_release(h_0opt_5553b083 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_5553b083_eq(const h_0opt_5553b083 *hero_a, const h_0opt_5553b083 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_5553b083_eq(const h_0opt_5553b083 *hero_a, const h_0opt_5553b083 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&h_deadaddresscopyinagrowingarray_0Db_desc)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&h_deadaddresscopyinagrowingarray_0Db_desc)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_5553b083_hash(const void *hero_elem) {
     const h_0opt_5553b083 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&h_deadaddresscopyinagrowingarray_0Db_desc)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&h_deadaddresscopyinagrowingarray_0Db_desc)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -401,31 +417,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -433,31 +449,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -465,31 +481,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("02900a896e9a3843", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("36216523647854c3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("deadaddresscopyinagrowingarray\tdead-address-copy-in-a-growing-array\n");

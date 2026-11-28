@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,13 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("lv_fill_throw")
+#undef lv_fill_throw
+#pragma push_macro("lv_try")
+#undef lv_try
 #include "heroes_standard.h"
+#pragma pop_macro("lv_fill_throw")
+#pragma pop_macro("lv_try")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -159,7 +166,8 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return he
 HERO_STR_STATIC(hero_str_188c0f4b, "never");
 HERO_STR_STATIC(hero_str_43c1a33f, "jumped, sum ");
 
-#line 163 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
+#line 170 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
+/* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -213,19 +221,25 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 217 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
+#line 225 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
@@ -239,33 +253,68 @@ int64_t h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionba
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
     if (hero_f == (void (*)(void))h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body) return (void (*)(void))h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body;
-    return hero_f;
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_fill_throw { void *hero_b; uint8_t * hero_a0; };
+static int32_t hero_ccr_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_fill_throw(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_fill_throw *hero_v = (struct hero_ccx_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_fill_throw *)hero_p;
+    (void)hero_v;
+    return lv_fill_throw((void *)hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_fill_throw(uint8_t * hero_a0) {
+    if (hero_cb_current == 0) return lv_fill_throw((void *)hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_fill_throw hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int32_t hero_r = ((int32_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_fill_throw, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_try { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
+static int64_t hero_ccr_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_try(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_try *hero_v = (struct hero_ccx_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_try *)hero_p;
+    (void)hero_v;
+    return lv_try(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_try(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
+    if (hero_cb_current == 0) return lv_try(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_try hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_try, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
 #line 19 "tests/golden/run/fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.hero"
-int64_t h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body(int64_t h0_n) { hero_thread_guard("fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.body"); HeroArrayHeader * h1_md = {0}; HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t1, *t3, *t7, *t8; HERO_NODEBUG int32_t t2; HERO_NODEBUG int64_t t4, t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+__attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body(int64_t h0_n) { hero_thread_guard("fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.body"); HeroArrayHeader * h1_md __attribute__((__cleanup__(hero_unwind_array))) = {0}; HERO_NODEBUG HeroArrayHeader *h2_own2 __attribute__((__cleanup__(hero_unwind_array))) = {0}, *t1, *t3, *t7, *t8; HERO_NODEBUG int32_t t2; HERO_NODEBUG int64_t t4, t5, t6; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_u8, 1); t7 = h2_own2; h2_own2 = t1; hero_array_decref(t7); t8 = h1_md; hero_array_incref(t1); h1_md = t1; hero_array_decref(t8);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.hero", "fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.body", 21, 22}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer lv_fill_throw md 1081 1083 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e0_0 = ((__INT64_TYPE__)4096); HERO_NODEBUG void *hero_lend_b0_0 = hero_lend_take_at(h1_md, hero_lend_e0_0, "lv_fill_throw", "md", &hero_here); t2 = lv_fill_throw((void *)hero_lend_b0_0); h1_md = hero_lend_give_at(h1_md, hero_lend_b0_0, hero_lend_e0_0, &hero_here); } } h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_print_nothing(t2);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.hero", "fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.body", 21, 22}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer lv_fill_throw md 1081 1083 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e0_0 = ((__INT64_TYPE__)4096); HERO_NODEBUG void *hero_lend_b0_0 = hero_lend_take_at(h1_md, hero_lend_e0_0, "lv_fill_throw", "md", &hero_here); t2 = hero_ccd_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_fill_throw((void *)hero_lend_b0_0); hero_unwind_returned(__builtin_frame_address(0)); h1_md = hero_lend_give_at(h1_md, hero_lend_b0_0, hero_lend_e0_0, &hero_here); } } h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_print_nothing(t2);
     t3 = h1_md; t4 = ((void)(t3 == ((void *)0) ? ((void)hero_array_len(t3), hero_unreachable()) : (void)0), t3->len); t5 = h0_n; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.hero", "fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.body", 22, 12);
-#line 252 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
+#line 297 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
     hero_array_release_at(&h1_md);
     hero_array_release_at(&h2_own2);
     return t6;
 }
 
-__attribute__((__noinline__)) int64_t h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.body", __builtin_return_address(0), __builtin_frame_address(0));
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body(int64_t h0_n) {
+    hero_callback_entered("fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.body", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body);
     int64_t hero_result = h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body(h0_n);
     hero_callback_left();
     return hero_result;
+}
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body, hero_cbd_h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body, h_0rcb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body, "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.body", 1);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body(int64_t h0_n) {
+    return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body, h_0rcb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body))(h0_n);
 }
 
 #line 24 "tests/golden/run/fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.hero"
 void h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_print_nothing(int32_t h0_n) { HERO_NODEBUG int32_t t1, t2; HERO_NODEBUG _Bool t3; HERO_NODEBUG HeroStr t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)99); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
     t4 = HERO_STR_LIT(hero_str_188c0f4b); hero_print_str(t4); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 269 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
+#line 318 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.hero"
@@ -273,12 +322,12 @@ void h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_main
     t1 = ((__INT64_TYPE__)0); h0_total = t1;
 #line 31
     t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)20000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.hero", "fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.main", 31, 14}; t4 = h_library_range(t2, t3, &hero_here); } t20 = h3_own3; h3_own3 = t4; hero_array_decref(t20); t21 = h1_xs0; hero_array_incref(t4); h1_xs0 = t4; hero_array_decref(t21); t5 = ((__INT64_TYPE__)0); h2_i0 = t5; goto hero_bb1; hero_bb1: t6 = h2_i0; t7 = h1_xs0; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); t9 = t6 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2:
-    t10 = h0_total; t11 = h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body; t12 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.hero", "fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.main", 32, 25}; t13 = lv_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t11), t12); } if (__builtin_add_overflow(t10, t13, &t14)) hero_panic_overflow_at("fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.hero", "fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.main", 32, 17); h0_total = t14; goto hero_bb3; hero_bb3:
+    t10 = h0_total; t11 = h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body; t12 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.hero", "fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.main", 32, 25}; t13 = hero_ccd_h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_lv_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t11), t12); hero_unwind_returned(__builtin_frame_address(0)); } if (__builtin_add_overflow(t10, t13, &t14)) hero_panic_overflow_at("fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.hero", "fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.main", 32, 17); h0_total = t14; goto hero_bb3; hero_bb3:
 #line 31
     t15 = h2_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.hero", "fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.main", 31, 9); h2_i0 = t17; goto hero_bb1; hero_bb4:
 #line 34
     t18 = HERO_STR_LIT(hero_str_43c1a33f); t19 = h0_total; hero_print_str(t18); hero_print_int(t19); hero_print_end();
-#line 282 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
+#line 331 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
     hero_array_release_at(&h1_xs0);
     hero_array_release_at(&h3_own3);
     return;
@@ -292,7 +341,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 296 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
+#line 345 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);
@@ -398,8 +447,26 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v) {
+    h_0opt_f87774a_release((h_0opt_f87774a *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_f87774a), h_0opt_f87774a_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v) {
+    h_0opt_a8ea2_release((h_0opt_a8ea2 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v) {
+    h_0opt_e201354_release((h_0opt_e201354 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
+}
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("73ffbaca04f74939", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0d173af7229c1ff0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback\tfixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back\n");

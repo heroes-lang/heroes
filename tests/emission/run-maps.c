@@ -117,23 +117,23 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 #line 118 "maps.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_maps_0Point_eq(const h_maps_Point *hero_a, const h_maps_Point *hero_b);
+HERO_TU_LOCAL _Bool h_maps_0Point_eq(const h_maps_Point *hero_a, const h_maps_Point *hero_b);
 HERO_TU_LOCAL uint64_t h_maps_0Point_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_23a6fed9_retain(const h_0opt_23a6fed9 *hero_v);
 HERO_TU_LOCAL void h_0opt_23a6fed9_release(h_0opt_23a6fed9 *hero_v);
-HERO_TU_LOCAL bool h_0opt_23a6fed9_eq(const h_0opt_23a6fed9 *hero_a, const h_0opt_23a6fed9 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_23a6fed9_eq(const h_0opt_23a6fed9 *hero_a, const h_0opt_23a6fed9 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_23a6fed9_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 
 static void h_maps_0Point_desc_copy(void *hero_dst, const void *hero_src) {
@@ -142,7 +142,7 @@ static void h_maps_0Point_desc_copy(void *hero_dst, const void *hero_src) {
 static void h_maps_0Point_desc_drop(void *hero_elem) {
     (void)hero_elem;
 }
-static bool h_maps_0Point_desc_eq(const void *hero_a, const void *hero_b) {
+static _Bool h_maps_0Point_desc_eq(const void *hero_a, const void *hero_b) {
     return h_maps_0Point_eq((const h_maps_Point *)hero_a, (const h_maps_Point *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_maps_0Point_desc = {
@@ -156,55 +156,55 @@ HERO_TU_QUIET static const HeroDesc h_maps_0Point_desc = {
 void h_maps_main(void);
 
 #line 34 "tests/golden/run/maps.hero"
-void h_maps_main(void) { HeroMapHeader * h0_m = {0}; HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_f1 = {0}, h3_f2 = {0}, h5_f3 = {0}, h7_f4 = {0}, h9_f5 = {0}, h21_f9 = {0}, h23_f10 = {0}, h25_f11 = {0}, h33_f12 = {0}, h36_own36 = {0}, h37_own37 = {0}, h38_own38 = {0}, h39_own39 = {0}, h40_own40 = {0}, h45_own45 = {0}, h55_own55 = {0}, h58_own58 = {0}, h59_own59 = {0}, h64_own64 = {0}, t12, t13, t20, t21, t28, t29, t33, t39, t40, t44, t50, t51, t89, t90, t94, t169, t170, t188, t189, t193, t199, t200, t204, t235, t236, t240, t256, t257, t258, t259, t260, t261, t262, t263, t264, t265, t271, t272, t293, t294, t298, t299, t300, t301, t309, t310; HERO_NODEBUG int64_t h4_r0, h6_r1, h10_r2, h24_r6, h26_r7, h31_i0, h34_r8, t2, t4, t6, t9, t14, t15, t22, t23, t30, t31, t34, t35, t36, t41, t42, t45, t46, t47, t52, t53, t57, t59, t61, t66, t68, t73, t75, t77, t81, t83, t86, t91, t92, t95, t96, t97, t98, t102, t108, t111, t112, t119, t122, t123, t130, t131, t134, t135, t143, t144, t148, t149, t152, t155, t156, t159, t160, t166, t171, t172, t179, t181, t183, t185, t190, t191, t194, t195, t196, t201, t202, t205, t206, t207, t209, t210, t211, t214, t217, t218, t219, t220, t221, t224, t225, t227, t230, t232, t237, t238, t241, t242, t243, t244, t245, t246, t247, t249, t252, t253; HeroMapHeader * h8_d = {0}; HeroMapHeader * h11_ns = {0}; HERO_NODEBUG h_0opt_f87774a h12_f6 = {0}, h14_f7 = {0}, h49_own49 = {0}, h50_own50 = {0}, t109, t110, t114, t120, t121, t125, t277, t278, t281, t282; HERO_NODEBUG HeroStr h13_r3 = {0}, h15_r4 = {0}, h46_own46 = {0}, h47_own47 = {0}, h61_own61 = {0}, h62_own62 = {0}, t1, t3, t5, t11, t19, t27, t38, t49, t56, t58, t60, t65, t67, t72, t74, t76, t80, t82, t88, t99, t100, t101, t103, t104, t105, t115, t116, t117, t126, t127, t128, t129, t133, t139, t154, t158, t168, t178, t180, t182, t187, t198, t213, t215, t216, t231, t234, t273, t274, t279, t280, t283, t284, t304, t305, t308; HeroMapHeader * h16_ps = {0}; h_0opt_23a6fed9 h17_got = {0}; HERO_NODEBUG h_0opt_23a6fed9 h18_f8 = {0}, h52_own52 = {0}, t140, t141, t142, t146, t287, t288, t289; HERO_NODEBUG h_maps_Point h19_r5, t132, t136, t147, t150, t151, t157, t161; HeroMapHeader * h20_e = {0}; HeroMapHeader * h22_w = {0}; HeroMapHeader * h27_big = {0}; int64_t h28_i; int64_t h29_total; HERO_NODEBUG HeroArrayHeader *h30_xs0 = {0}, *h63_own63 = {0}, *h65_own65 = {0}, *t223, *t226, *t229, *t251, *t306, *t307, *t311; HeroStr h32_k = {0}; HERO_NODEBUG HeroMapHeader *h35_own35 = {0}, *h41_own41 = {0}, *h42_own42 = {0}, *h43_own43 = {0}, *h44_own44 = {0}, *h48_own48 = {0}, *h51_own51 = {0}, *h53_own53 = {0}, *h54_own54 = {0}, *h56_own56 = {0}, *h57_own57 = {0}, *h60_own60 = {0}, *t7, *t8, *t10, *t18, *t26, *t37, *t48, *t55, *t62, *t64, *t69, *t71, *t78, *t84, *t85, *t87, *t106, *t107, *t118, *t137, *t138, *t153, *t162, *t164, *t165, *t167, *t174, *t175, *t177, *t184, *t186, *t197, *t208, *t222, *t233, *t248, *t250, *t254, *t255, *t266, *t267, *t268, *t269, *t270, *t275, *t276, *t285, *t286, *t290, *t291, *t292, *t295, *t296, *t297, *t302, *t303; HERO_NODEBUG bool t16, t17, t24, t25, t32, t43, t54, t63, t70, t79, t93, t113, t124, t145, t163, t173, t176, t192, t203, t212, t228, t239; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_61); t2 = INT64_C(1); t3 = HERO_STR_LIT(hero_str_62); t4 = INT64_C(2); t5 = HERO_STR_LIT(hero_str_63); t6 = INT64_C(3); t7 = hero_map_new(&hero_desc_str, &hero_desc_int, 3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 35, 9}; hero_map_put_at(t7, &t1, &t2, &hero_here); hero_map_put_at(t7, &t3, &t4, &hero_here); hero_map_put_at(t7, &t5, &t6, &hero_here); } t254 = h35_own35; h35_own35 = t7; hero_map_decref(t254); t255 = h0_m; hero_map_incref(t7); h0_m = t7; hero_map_decref(t255);
+void h_maps_main(void) { HeroMapHeader * h0_m = {0}; HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_f1 = {0}, h3_f2 = {0}, h5_f3 = {0}, h7_f4 = {0}, h9_f5 = {0}, h21_f9 = {0}, h23_f10 = {0}, h25_f11 = {0}, h33_f12 = {0}, h36_own36 = {0}, h37_own37 = {0}, h38_own38 = {0}, h39_own39 = {0}, h40_own40 = {0}, h45_own45 = {0}, h55_own55 = {0}, h58_own58 = {0}, h59_own59 = {0}, h64_own64 = {0}, t12, t13, t20, t21, t28, t29, t33, t39, t40, t44, t50, t51, t89, t90, t94, t169, t170, t188, t189, t193, t199, t200, t204, t235, t236, t240, t256, t257, t258, t259, t260, t261, t262, t263, t264, t265, t271, t272, t293, t294, t298, t299, t300, t301, t309, t310; HERO_NODEBUG int64_t h4_r0, h6_r1, h10_r2, h24_r6, h26_r7, h31_i0, h34_r8, t2, t4, t6, t9, t14, t15, t22, t23, t30, t31, t34, t35, t36, t41, t42, t45, t46, t47, t52, t53, t57, t59, t61, t66, t68, t73, t75, t77, t81, t83, t86, t91, t92, t95, t96, t97, t98, t102, t108, t111, t112, t119, t122, t123, t130, t131, t134, t135, t143, t144, t148, t149, t152, t155, t156, t159, t160, t166, t171, t172, t179, t181, t183, t185, t190, t191, t194, t195, t196, t201, t202, t205, t206, t207, t209, t210, t211, t214, t217, t218, t219, t220, t221, t224, t225, t227, t230, t232, t237, t238, t241, t242, t243, t244, t245, t246, t247, t249, t252, t253; HeroMapHeader * h8_d = {0}; HeroMapHeader * h11_ns = {0}; HERO_NODEBUG h_0opt_f87774a h12_f6 = {0}, h14_f7 = {0}, h49_own49 = {0}, h50_own50 = {0}, t109, t110, t114, t120, t121, t125, t277, t278, t281, t282; HERO_NODEBUG HeroStr h13_r3 = {0}, h15_r4 = {0}, h46_own46 = {0}, h47_own47 = {0}, h61_own61 = {0}, h62_own62 = {0}, t1, t3, t5, t11, t19, t27, t38, t49, t56, t58, t60, t65, t67, t72, t74, t76, t80, t82, t88, t99, t100, t101, t103, t104, t105, t115, t116, t117, t126, t127, t128, t129, t133, t139, t154, t158, t168, t178, t180, t182, t187, t198, t213, t215, t216, t231, t234, t273, t274, t279, t280, t283, t284, t304, t305, t308; HeroMapHeader * h16_ps = {0}; h_0opt_23a6fed9 h17_got = {0}; HERO_NODEBUG h_0opt_23a6fed9 h18_f8 = {0}, h52_own52 = {0}, t140, t141, t142, t146, t287, t288, t289; HERO_NODEBUG h_maps_Point h19_r5, t132, t136, t147, t150, t151, t157, t161; HeroMapHeader * h20_e = {0}; HeroMapHeader * h22_w = {0}; HeroMapHeader * h27_big = {0}; int64_t h28_i; int64_t h29_total; HERO_NODEBUG HeroArrayHeader *h30_xs0 = {0}, *h63_own63 = {0}, *h65_own65 = {0}, *t223, *t226, *t229, *t251, *t306, *t307, *t311; HeroStr h32_k = {0}; HERO_NODEBUG HeroMapHeader *h35_own35 = {0}, *h41_own41 = {0}, *h42_own42 = {0}, *h43_own43 = {0}, *h44_own44 = {0}, *h48_own48 = {0}, *h51_own51 = {0}, *h53_own53 = {0}, *h54_own54 = {0}, *h56_own56 = {0}, *h57_own57 = {0}, *h60_own60 = {0}, *t7, *t8, *t10, *t18, *t26, *t37, *t48, *t55, *t62, *t64, *t69, *t71, *t78, *t84, *t85, *t87, *t106, *t107, *t118, *t137, *t138, *t153, *t162, *t164, *t165, *t167, *t174, *t175, *t177, *t184, *t186, *t197, *t208, *t222, *t233, *t248, *t250, *t254, *t255, *t266, *t267, *t268, *t269, *t270, *t275, *t276, *t285, *t286, *t290, *t291, *t292, *t295, *t296, *t297, *t302, *t303; HERO_NODEBUG _Bool t16, t17, t24, t25, t32, t43, t54, t63, t70, t79, t93, t113, t124, t145, t163, t173, t176, t192, t203, t212, t228, t239; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = HERO_STR_LIT(hero_str_61); t2 = ((__INT64_TYPE__)1); t3 = HERO_STR_LIT(hero_str_62); t4 = ((__INT64_TYPE__)2); t5 = HERO_STR_LIT(hero_str_63); t6 = ((__INT64_TYPE__)3); t7 = hero_map_new(&hero_desc_str, &hero_desc_int, 3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 35, 9}; hero_map_put_at(t7, &t1, &t2, &hero_here); hero_map_put_at(t7, &t3, &t4, &hero_here); hero_map_put_at(t7, &t5, &t6, &hero_here); } t254 = h35_own35; h35_own35 = t7; hero_map_decref(t254); t255 = h0_m; hero_map_incref(t7); h0_m = t7; hero_map_decref(t255);
     t8 = h0_m; t9 = hero_map_len(t8); hero_print_int(t9); hero_print_end();
-    t10 = h0_m; t11 = HERO_STR_LIT(hero_str_61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 37, 12}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t10, &t11, &hero_here); if (hero_found == NULL) { t12 = (h_0opt_e201354){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t12 = (h_0opt_e201354){.hero_tag = INT64_C(0)}; (&hero_desc_int)->copy(&t12.hero_as.hero_ok, hero_found); } } t256 = h36_own36; h36_own36 = t12; h_0opt_e201354_release(&t256); t257 = h1_f0; h_0opt_e201354_retain(&t12); h1_f0 = t12; h_0opt_e201354_release(&t257); t13 = h1_f0; t14 = t13.hero_tag; t15 = INT64_C(1); t16 = t14 == t15; t17 = !t16; t18 = h0_m; t19 = HERO_STR_LIT(hero_str_7a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 37, 30}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t18, &t19, &hero_here); if (hero_found == NULL) { t20 = (h_0opt_e201354){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t20 = (h_0opt_e201354){.hero_tag = INT64_C(0)}; (&hero_desc_int)->copy(&t20.hero_as.hero_ok, hero_found); } } t258 = h37_own37; h37_own37 = t20; h_0opt_e201354_release(&t258); t259 = h2_f1; h_0opt_e201354_retain(&t20); h2_f1 = t20; h_0opt_e201354_release(&t259); t21 = h2_f1; t22 = t21.hero_tag; t23 = INT64_C(1); t24 = t22 == t23; t25 = !t24; hero_print_bool(t17); hero_print_bool(t25); hero_print_end();
-    t26 = h0_m; t27 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 38, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t26, &t27, &hero_here); if (hero_found == NULL) { t28 = (h_0opt_e201354){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t28 = (h_0opt_e201354){.hero_tag = INT64_C(0)}; (&hero_desc_int)->copy(&t28.hero_as.hero_ok, hero_found); } } t260 = h38_own38; h38_own38 = t28; h_0opt_e201354_release(&t260); t261 = h3_f2; h_0opt_e201354_retain(&t28); h3_f2 = t28; h_0opt_e201354_release(&t261); t29 = h3_f2; t30 = t29.hero_tag; t31 = INT64_C(0); t32 = t30 == t31; if (t32) goto hero_bb1; else goto hero_bb2; hero_bb1: t33 = h3_f2; t34 = t33.hero_as.hero_ok; h4_r0 = t34; goto hero_bb3; hero_bb2: t35 = INT64_C(0); h4_r0 = t35; goto hero_bb3; hero_bb3: t36 = h4_r0; hero_print_int(t36); hero_print_end();
-    t37 = h0_m; t38 = HERO_STR_LIT(hero_str_7a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 39, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t37, &t38, &hero_here); if (hero_found == NULL) { t39 = (h_0opt_e201354){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t39 = (h_0opt_e201354){.hero_tag = INT64_C(0)}; (&hero_desc_int)->copy(&t39.hero_as.hero_ok, hero_found); } } t262 = h39_own39; h39_own39 = t39; h_0opt_e201354_release(&t262); t263 = h5_f3; h_0opt_e201354_retain(&t39); h5_f3 = t39; h_0opt_e201354_release(&t263); t40 = h5_f3; t41 = t40.hero_tag; t42 = INT64_C(0); t43 = t41 == t42; if (t43) goto hero_bb4; else goto hero_bb5; hero_bb4: t44 = h5_f3; t45 = t44.hero_as.hero_ok; h6_r1 = t45; goto hero_bb6; hero_bb5: t46 = INT64_C(-1); h6_r1 = t46; goto hero_bb6; hero_bb6: t47 = h6_r1; hero_print_int(t47); hero_print_end();
-    t48 = h0_m; t49 = HERO_STR_LIT(hero_str_7a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 40, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t48, &t49, &hero_here); if (hero_found == NULL) { t50 = (h_0opt_e201354){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t50 = (h_0opt_e201354){.hero_tag = INT64_C(0)}; (&hero_desc_int)->copy(&t50.hero_as.hero_ok, hero_found); } } t264 = h40_own40; h40_own40 = t50; h_0opt_e201354_release(&t264); t265 = h7_f4; h_0opt_e201354_retain(&t50); h7_f4 = t50; h_0opt_e201354_release(&t265); t51 = h7_f4; t52 = t51.hero_tag; t53 = INT64_C(1); t54 = t52 == t53; hero_print_bool(t54); hero_print_end();
+    t10 = h0_m; t11 = HERO_STR_LIT(hero_str_61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 37, 12}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t10, &t11, &hero_here); if (hero_found == ((void *)0)) { t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t12.hero_as.hero_ok, hero_found); } } t256 = h36_own36; h36_own36 = t12; h_0opt_e201354_release(&t256); t257 = h1_f0; h_0opt_e201354_retain(&t12); h1_f0 = t12; h_0opt_e201354_release(&t257); t13 = h1_f0; t14 = t13.hero_tag; t15 = ((__INT64_TYPE__)1); t16 = t14 == t15; t17 = !t16; t18 = h0_m; t19 = HERO_STR_LIT(hero_str_7a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 37, 30}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t18, &t19, &hero_here); if (hero_found == ((void *)0)) { t20 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t20 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t20.hero_as.hero_ok, hero_found); } } t258 = h37_own37; h37_own37 = t20; h_0opt_e201354_release(&t258); t259 = h2_f1; h_0opt_e201354_retain(&t20); h2_f1 = t20; h_0opt_e201354_release(&t259); t21 = h2_f1; t22 = t21.hero_tag; t23 = ((__INT64_TYPE__)1); t24 = t22 == t23; t25 = !t24; hero_print_bool(t17); hero_print_bool(t25); hero_print_end();
+    t26 = h0_m; t27 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 38, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t26, &t27, &hero_here); if (hero_found == ((void *)0)) { t28 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t28 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t28.hero_as.hero_ok, hero_found); } } t260 = h38_own38; h38_own38 = t28; h_0opt_e201354_release(&t260); t261 = h3_f2; h_0opt_e201354_retain(&t28); h3_f2 = t28; h_0opt_e201354_release(&t261); t29 = h3_f2; t30 = t29.hero_tag; t31 = ((__INT64_TYPE__)0); t32 = t30 == t31; if (t32) goto hero_bb1; else goto hero_bb2; hero_bb1: t33 = h3_f2; t34 = t33.hero_as.hero_ok; h4_r0 = t34; goto hero_bb3; hero_bb2: t35 = ((__INT64_TYPE__)0); h4_r0 = t35; goto hero_bb3; hero_bb3: t36 = h4_r0; hero_print_int(t36); hero_print_end();
+    t37 = h0_m; t38 = HERO_STR_LIT(hero_str_7a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 39, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t37, &t38, &hero_here); if (hero_found == ((void *)0)) { t39 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t39 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t39.hero_as.hero_ok, hero_found); } } t262 = h39_own39; h39_own39 = t39; h_0opt_e201354_release(&t262); t263 = h5_f3; h_0opt_e201354_retain(&t39); h5_f3 = t39; h_0opt_e201354_release(&t263); t40 = h5_f3; t41 = t40.hero_tag; t42 = ((__INT64_TYPE__)0); t43 = t41 == t42; if (t43) goto hero_bb4; else goto hero_bb5; hero_bb4: t44 = h5_f3; t45 = t44.hero_as.hero_ok; h6_r1 = t45; goto hero_bb6; hero_bb5: t46 = ((__INT64_TYPE__)-1); h6_r1 = t46; goto hero_bb6; hero_bb6: t47 = h6_r1; hero_print_int(t47); hero_print_end();
+    t48 = h0_m; t49 = HERO_STR_LIT(hero_str_7a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 40, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t48, &t49, &hero_here); if (hero_found == ((void *)0)) { t50 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t50 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t50.hero_as.hero_ok, hero_found); } } t264 = h40_own40; h40_own40 = t50; h_0opt_e201354_release(&t264); t265 = h7_f4; h_0opt_e201354_retain(&t50); h7_f4 = t50; h_0opt_e201354_release(&t265); t51 = h7_f4; t52 = t51.hero_tag; t53 = ((__INT64_TYPE__)1); t54 = t52 == t53; hero_print_bool(t54); hero_print_end();
 #line 43
-    t55 = h0_m; t56 = HERO_STR_LIT(hero_str_63); t57 = INT64_C(3); t58 = HERO_STR_LIT(hero_str_62); t59 = INT64_C(2); t60 = HERO_STR_LIT(hero_str_61); t61 = INT64_C(1); t62 = hero_map_new(&hero_desc_str, &hero_desc_int, 3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 43, 16}; hero_map_put_at(t62, &t56, &t57, &hero_here); hero_map_put_at(t62, &t58, &t59, &hero_here); hero_map_put_at(t62, &t60, &t61, &hero_here); } t266 = h41_own41; h41_own41 = t62; hero_map_decref(t266); t63 = hero_map_eq(t55, t62); hero_print_bool(t63); hero_print_end();
-    t64 = h0_m; t65 = HERO_STR_LIT(hero_str_61); t66 = INT64_C(1); t67 = HERO_STR_LIT(hero_str_62); t68 = INT64_C(2); t69 = hero_map_new(&hero_desc_str, &hero_desc_int, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 44, 16}; hero_map_put_at(t69, &t65, &t66, &hero_here); hero_map_put_at(t69, &t67, &t68, &hero_here); } t267 = h42_own42; h42_own42 = t69; hero_map_decref(t267); t70 = hero_map_eq(t64, t69); hero_print_bool(t70); hero_print_end();
-    t71 = h0_m; t72 = HERO_STR_LIT(hero_str_61); t73 = INT64_C(1); t74 = HERO_STR_LIT(hero_str_62); t75 = INT64_C(2); t76 = HERO_STR_LIT(hero_str_63); t77 = INT64_C(4); t78 = hero_map_new(&hero_desc_str, &hero_desc_int, 3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 45, 16}; hero_map_put_at(t78, &t72, &t73, &hero_here); hero_map_put_at(t78, &t74, &t75, &hero_here); hero_map_put_at(t78, &t76, &t77, &hero_here); } t268 = h43_own43; h43_own43 = t78; hero_map_decref(t268); t79 = hero_map_eq(t71, t78); hero_print_bool(t79); hero_print_end();
+    t55 = h0_m; t56 = HERO_STR_LIT(hero_str_63); t57 = ((__INT64_TYPE__)3); t58 = HERO_STR_LIT(hero_str_62); t59 = ((__INT64_TYPE__)2); t60 = HERO_STR_LIT(hero_str_61); t61 = ((__INT64_TYPE__)1); t62 = hero_map_new(&hero_desc_str, &hero_desc_int, 3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 43, 16}; hero_map_put_at(t62, &t56, &t57, &hero_here); hero_map_put_at(t62, &t58, &t59, &hero_here); hero_map_put_at(t62, &t60, &t61, &hero_here); } t266 = h41_own41; h41_own41 = t62; hero_map_decref(t266); t63 = hero_map_eq(t55, t62); hero_print_bool(t63); hero_print_end();
+    t64 = h0_m; t65 = HERO_STR_LIT(hero_str_61); t66 = ((__INT64_TYPE__)1); t67 = HERO_STR_LIT(hero_str_62); t68 = ((__INT64_TYPE__)2); t69 = hero_map_new(&hero_desc_str, &hero_desc_int, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 44, 16}; hero_map_put_at(t69, &t65, &t66, &hero_here); hero_map_put_at(t69, &t67, &t68, &hero_here); } t267 = h42_own42; h42_own42 = t69; hero_map_decref(t267); t70 = hero_map_eq(t64, t69); hero_print_bool(t70); hero_print_end();
+    t71 = h0_m; t72 = HERO_STR_LIT(hero_str_61); t73 = ((__INT64_TYPE__)1); t74 = HERO_STR_LIT(hero_str_62); t75 = ((__INT64_TYPE__)2); t76 = HERO_STR_LIT(hero_str_63); t77 = ((__INT64_TYPE__)4); t78 = hero_map_new(&hero_desc_str, &hero_desc_int, 3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 45, 16}; hero_map_put_at(t78, &t72, &t73, &hero_here); hero_map_put_at(t78, &t74, &t75, &hero_here); hero_map_put_at(t78, &t76, &t77, &hero_here); } t268 = h43_own43; h43_own43 = t78; hero_map_decref(t268); t79 = hero_map_eq(t71, t78); hero_print_bool(t79); hero_print_end();
 #line 48
-    t80 = HERO_STR_LIT(hero_str_6b); t81 = INT64_C(1); t82 = HERO_STR_LIT(hero_str_6b); t83 = INT64_C(2); t84 = hero_map_new(&hero_desc_str, &hero_desc_int, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 48, 9}; hero_map_put_at(t84, &t80, &t81, &hero_here); hero_map_put_at(t84, &t82, &t83, &hero_here); } t269 = h44_own44; h44_own44 = t84; hero_map_decref(t269); t270 = h8_d; hero_map_incref(t84); h8_d = t84; hero_map_decref(t270);
-    t85 = h8_d; t86 = hero_map_len(t85); t87 = h8_d; t88 = HERO_STR_LIT(hero_str_6b); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 49, 19}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t87, &t88, &hero_here); if (hero_found == NULL) { t89 = (h_0opt_e201354){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t89 = (h_0opt_e201354){.hero_tag = INT64_C(0)}; (&hero_desc_int)->copy(&t89.hero_as.hero_ok, hero_found); } } t271 = h45_own45; h45_own45 = t89; h_0opt_e201354_release(&t271); t272 = h9_f5; h_0opt_e201354_retain(&t89); h9_f5 = t89; h_0opt_e201354_release(&t272); t90 = h9_f5; t91 = t90.hero_tag; t92 = INT64_C(0); t93 = t91 == t92; if (t93) goto hero_bb7; else goto hero_bb8; hero_bb7: t94 = h9_f5; t95 = t94.hero_as.hero_ok; h10_r2 = t95; goto hero_bb9; hero_bb8: t96 = INT64_C(0); h10_r2 = t96; goto hero_bb9; hero_bb9: t97 = h10_r2; hero_print_int(t86); hero_print_int(t97); hero_print_end();
+    t80 = HERO_STR_LIT(hero_str_6b); t81 = ((__INT64_TYPE__)1); t82 = HERO_STR_LIT(hero_str_6b); t83 = ((__INT64_TYPE__)2); t84 = hero_map_new(&hero_desc_str, &hero_desc_int, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 48, 9}; hero_map_put_at(t84, &t80, &t81, &hero_here); hero_map_put_at(t84, &t82, &t83, &hero_here); } t269 = h44_own44; h44_own44 = t84; hero_map_decref(t269); t270 = h8_d; hero_map_incref(t84); h8_d = t84; hero_map_decref(t270);
+    t85 = h8_d; t86 = hero_map_len(t85); t87 = h8_d; t88 = HERO_STR_LIT(hero_str_6b); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 49, 19}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t87, &t88, &hero_here); if (hero_found == ((void *)0)) { t89 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t89 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t89.hero_as.hero_ok, hero_found); } } t271 = h45_own45; h45_own45 = t89; h_0opt_e201354_release(&t271); t272 = h9_f5; h_0opt_e201354_retain(&t89); h9_f5 = t89; h_0opt_e201354_release(&t272); t90 = h9_f5; t91 = t90.hero_tag; t92 = ((__INT64_TYPE__)0); t93 = t91 == t92; if (t93) goto hero_bb7; else goto hero_bb8; hero_bb7: t94 = h9_f5; t95 = t94.hero_as.hero_ok; h10_r2 = t95; goto hero_bb9; hero_bb8: t96 = ((__INT64_TYPE__)0); h10_r2 = t96; goto hero_bb9; hero_bb9: t97 = h10_r2; hero_print_int(t86); hero_print_int(t97); hero_print_end();
 #line 52
-    t98 = INT64_C(1); t99 = HERO_STR_LIT(hero_str_1d4996); t100 = HERO_STR_LIT(hero_str_21); t101 = hero_str_concat(t99, t100); t273 = h46_own46; h46_own46 = t101; hero_str_decref(t273); t102 = INT64_C(2); t103 = HERO_STR_LIT(hero_str_1e9d68); t104 = HERO_STR_LIT(hero_str_21); t105 = hero_str_concat(t103, t104); t274 = h47_own47; h47_own47 = t105; hero_str_decref(t274); t106 = hero_map_new(&hero_desc_int, &hero_desc_str, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 52, 10}; hero_map_put_at(t106, &t98, &t101, &hero_here); hero_map_put_at(t106, &t102, &t105, &hero_here); } t275 = h48_own48; h48_own48 = t106; hero_map_decref(t275); t276 = h11_ns; hero_map_incref(t106); h11_ns = t106; hero_map_decref(t276);
-    t107 = h11_ns; t108 = INT64_C(1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 53, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t107, &t108, &hero_here); if (hero_found == NULL) { t109 = (h_0opt_f87774a){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t109 = (h_0opt_f87774a){.hero_tag = INT64_C(0)}; (&hero_desc_str)->copy(&t109.hero_as.hero_ok, hero_found); } } t277 = h49_own49; h49_own49 = t109; h_0opt_f87774a_release(&t277); t278 = h12_f6; h_0opt_f87774a_retain(&t109); h12_f6 = t109; h_0opt_f87774a_release(&t278); t110 = h12_f6; t111 = t110.hero_tag; t112 = INT64_C(0); t113 = t111 == t112; if (t113) goto hero_bb10; else goto hero_bb11; hero_bb10: t114 = h12_f6; t115 = t114.hero_as.hero_ok; t279 = h13_r3; hero_str_incref(t115); h13_r3 = t115; hero_str_decref(t279); goto hero_bb12; hero_bb11: t116 = HERO_STR_LIT(hero_str_edaa230); t280 = h13_r3; hero_str_incref(t116); h13_r3 = t116; hero_str_decref(t280); goto hero_bb12; hero_bb12: t117 = h13_r3; hero_print_str(t117); hero_print_end();
-    t118 = h11_ns; t119 = INT64_C(9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 54, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t118, &t119, &hero_here); if (hero_found == NULL) { t120 = (h_0opt_f87774a){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t120 = (h_0opt_f87774a){.hero_tag = INT64_C(0)}; (&hero_desc_str)->copy(&t120.hero_as.hero_ok, hero_found); } } t281 = h50_own50; h50_own50 = t120; h_0opt_f87774a_release(&t281); t282 = h14_f7; h_0opt_f87774a_retain(&t120); h14_f7 = t120; h_0opt_f87774a_release(&t282); t121 = h14_f7; t122 = t121.hero_tag; t123 = INT64_C(0); t124 = t122 == t123; if (t124) goto hero_bb13; else goto hero_bb14; hero_bb13: t125 = h14_f7; t126 = t125.hero_as.hero_ok; t283 = h15_r4; hero_str_incref(t126); h15_r4 = t126; hero_str_decref(t283); goto hero_bb15; hero_bb14: t127 = HERO_STR_LIT(hero_str_edaa230); t284 = h15_r4; hero_str_incref(t127); h15_r4 = t127; hero_str_decref(t284); goto hero_bb15; hero_bb15: t128 = h15_r4; hero_print_str(t128); hero_print_end();
+    t98 = ((__INT64_TYPE__)1); t99 = HERO_STR_LIT(hero_str_1d4996); t100 = HERO_STR_LIT(hero_str_21); t101 = hero_str_concat(t99, t100); t273 = h46_own46; h46_own46 = t101; hero_str_decref(t273); t102 = ((__INT64_TYPE__)2); t103 = HERO_STR_LIT(hero_str_1e9d68); t104 = HERO_STR_LIT(hero_str_21); t105 = hero_str_concat(t103, t104); t274 = h47_own47; h47_own47 = t105; hero_str_decref(t274); t106 = hero_map_new(&hero_desc_int, &hero_desc_str, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 52, 10}; hero_map_put_at(t106, &t98, &t101, &hero_here); hero_map_put_at(t106, &t102, &t105, &hero_here); } t275 = h48_own48; h48_own48 = t106; hero_map_decref(t275); t276 = h11_ns; hero_map_incref(t106); h11_ns = t106; hero_map_decref(t276);
+    t107 = h11_ns; t108 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 53, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t107, &t108, &hero_here); if (hero_found == ((void *)0)) { t109 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t109 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_str)(&t109.hero_as.hero_ok, hero_found); } } t277 = h49_own49; h49_own49 = t109; h_0opt_f87774a_release(&t277); t278 = h12_f6; h_0opt_f87774a_retain(&t109); h12_f6 = t109; h_0opt_f87774a_release(&t278); t110 = h12_f6; t111 = t110.hero_tag; t112 = ((__INT64_TYPE__)0); t113 = t111 == t112; if (t113) goto hero_bb10; else goto hero_bb11; hero_bb10: t114 = h12_f6; t115 = t114.hero_as.hero_ok; t279 = h13_r3; hero_str_incref(t115); h13_r3 = t115; hero_str_decref(t279); goto hero_bb12; hero_bb11: t116 = HERO_STR_LIT(hero_str_edaa230); t280 = h13_r3; hero_str_incref(t116); h13_r3 = t116; hero_str_decref(t280); goto hero_bb12; hero_bb12: t117 = h13_r3; hero_print_str(t117); hero_print_end();
+    t118 = h11_ns; t119 = ((__INT64_TYPE__)9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 54, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t118, &t119, &hero_here); if (hero_found == ((void *)0)) { t120 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t120 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_str)(&t120.hero_as.hero_ok, hero_found); } } t281 = h50_own50; h50_own50 = t120; h_0opt_f87774a_release(&t281); t282 = h14_f7; h_0opt_f87774a_retain(&t120); h14_f7 = t120; h_0opt_f87774a_release(&t282); t121 = h14_f7; t122 = t121.hero_tag; t123 = ((__INT64_TYPE__)0); t124 = t122 == t123; if (t124) goto hero_bb13; else goto hero_bb14; hero_bb13: t125 = h14_f7; t126 = t125.hero_as.hero_ok; t283 = h15_r4; hero_str_incref(t126); h15_r4 = t126; hero_str_decref(t283); goto hero_bb15; hero_bb14: t127 = HERO_STR_LIT(hero_str_edaa230); t284 = h15_r4; hero_str_incref(t127); h15_r4 = t127; hero_str_decref(t284); goto hero_bb15; hero_bb15: t128 = h15_r4; hero_print_str(t128); hero_print_end();
 #line 57
-    t129 = HERO_STR_LIT(hero_str_6da4f223); t130 = INT64_C(0); t131 = INT64_C(0); t132 = (h_maps_Point){.f_x = t130, .f_y = t131}; t133 = HERO_STR_LIT(hero_str_fca7be4); t134 = INT64_C(1); t135 = INT64_C(1); t136 = (h_maps_Point){.f_x = t134, .f_y = t135}; t137 = hero_map_new(&hero_desc_str, &h_maps_0Point_desc, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 57, 10}; hero_map_put_at(t137, &t129, &t132, &hero_here); hero_map_put_at(t137, &t133, &t136, &hero_here); } t285 = h51_own51; h51_own51 = t137; hero_map_decref(t285); t286 = h16_ps; hero_map_incref(t137); h16_ps = t137; hero_map_decref(t286);
-    t138 = h16_ps; t139 = HERO_STR_LIT(hero_str_fca7be4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 58, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t138, &t139, &hero_here); if (hero_found == NULL) { t140 = (h_0opt_23a6fed9){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t140 = (h_0opt_23a6fed9){.hero_tag = INT64_C(0)}; (&h_maps_0Point_desc)->copy(&t140.hero_as.hero_ok, hero_found); } } t287 = h52_own52; h52_own52 = t140; h_0opt_23a6fed9_release(&t287); t288 = h17_got; h_0opt_23a6fed9_retain(&t140); h17_got = t140; h_0opt_23a6fed9_release(&t288);
-    t141 = h17_got; t289 = h18_f8; h_0opt_23a6fed9_retain(&t141); h18_f8 = t141; h_0opt_23a6fed9_release(&t289); t142 = h18_f8; t143 = t142.hero_tag; t144 = INT64_C(0); t145 = t143 == t144; if (t145) goto hero_bb16; else goto hero_bb17; hero_bb16: t146 = h18_f8; t147 = t146.hero_as.hero_ok; h19_r5 = t147; goto hero_bb18; hero_bb17: t148 = INT64_C(-1); t149 = INT64_C(-1); t150 = (h_maps_Point){.f_x = t148, .f_y = t149}; h19_r5 = t150; goto hero_bb18; hero_bb18: t151 = h19_r5; t152 = t151.f_x; hero_print_int(t152); hero_print_end();
-    t153 = h16_ps; t154 = HERO_STR_LIT(hero_str_fca7be4); t155 = INT64_C(1); t156 = INT64_C(1); t157 = (h_maps_Point){.f_x = t155, .f_y = t156}; t158 = HERO_STR_LIT(hero_str_6da4f223); t159 = INT64_C(0); t160 = INT64_C(0); t161 = (h_maps_Point){.f_x = t159, .f_y = t160}; t162 = hero_map_new(&hero_desc_str, &h_maps_0Point_desc, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 60, 17}; hero_map_put_at(t162, &t154, &t157, &hero_here); hero_map_put_at(t162, &t158, &t161, &hero_here); } t290 = h53_own53; h53_own53 = t162; hero_map_decref(t290); t163 = hero_map_eq(t153, t162); hero_print_bool(t163); hero_print_end();
+    t129 = HERO_STR_LIT(hero_str_6da4f223); t130 = ((__INT64_TYPE__)0); t131 = ((__INT64_TYPE__)0); t132 = (h_maps_Point){.f_x = t130, .f_y = t131}; t133 = HERO_STR_LIT(hero_str_fca7be4); t134 = ((__INT64_TYPE__)1); t135 = ((__INT64_TYPE__)1); t136 = (h_maps_Point){.f_x = t134, .f_y = t135}; t137 = hero_map_new(&hero_desc_str, &h_maps_0Point_desc, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 57, 10}; hero_map_put_at(t137, &t129, &t132, &hero_here); hero_map_put_at(t137, &t133, &t136, &hero_here); } t285 = h51_own51; h51_own51 = t137; hero_map_decref(t285); t286 = h16_ps; hero_map_incref(t137); h16_ps = t137; hero_map_decref(t286);
+    t138 = h16_ps; t139 = HERO_STR_LIT(hero_str_fca7be4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 58, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t138, &t139, &hero_here); if (hero_found == ((void *)0)) { t140 = (h_0opt_23a6fed9){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t140 = (h_0opt_23a6fed9){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&h_maps_0Point_desc)(&t140.hero_as.hero_ok, hero_found); } } t287 = h52_own52; h52_own52 = t140; h_0opt_23a6fed9_release(&t287); t288 = h17_got; h_0opt_23a6fed9_retain(&t140); h17_got = t140; h_0opt_23a6fed9_release(&t288);
+    t141 = h17_got; t289 = h18_f8; h_0opt_23a6fed9_retain(&t141); h18_f8 = t141; h_0opt_23a6fed9_release(&t289); t142 = h18_f8; t143 = t142.hero_tag; t144 = ((__INT64_TYPE__)0); t145 = t143 == t144; if (t145) goto hero_bb16; else goto hero_bb17; hero_bb16: t146 = h18_f8; t147 = t146.hero_as.hero_ok; h19_r5 = t147; goto hero_bb18; hero_bb17: t148 = ((__INT64_TYPE__)-1); t149 = ((__INT64_TYPE__)-1); t150 = (h_maps_Point){.f_x = t148, .f_y = t149}; h19_r5 = t150; goto hero_bb18; hero_bb18: t151 = h19_r5; t152 = t151.f_x; hero_print_int(t152); hero_print_end();
+    t153 = h16_ps; t154 = HERO_STR_LIT(hero_str_fca7be4); t155 = ((__INT64_TYPE__)1); t156 = ((__INT64_TYPE__)1); t157 = (h_maps_Point){.f_x = t155, .f_y = t156}; t158 = HERO_STR_LIT(hero_str_6da4f223); t159 = ((__INT64_TYPE__)0); t160 = ((__INT64_TYPE__)0); t161 = (h_maps_Point){.f_x = t159, .f_y = t160}; t162 = hero_map_new(&hero_desc_str, &h_maps_0Point_desc, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 60, 17}; hero_map_put_at(t162, &t154, &t157, &hero_here); hero_map_put_at(t162, &t158, &t161, &hero_here); } t290 = h53_own53; h53_own53 = t162; hero_map_decref(t290); t163 = hero_map_eq(t153, t162); hero_print_bool(t163); hero_print_end();
 #line 63
     t164 = hero_map_new(&hero_desc_str, &hero_desc_int, 0); t291 = h54_own54; h54_own54 = t164; hero_map_decref(t291); t292 = h20_e; hero_map_incref(t164); h20_e = t164; hero_map_decref(t292);
-    t165 = h20_e; t166 = hero_map_len(t165); t167 = h20_e; t168 = HERO_STR_LIT(hero_str_61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 64, 19}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t167, &t168, &hero_here); if (hero_found == NULL) { t169 = (h_0opt_e201354){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t169 = (h_0opt_e201354){.hero_tag = INT64_C(0)}; (&hero_desc_int)->copy(&t169.hero_as.hero_ok, hero_found); } } t293 = h55_own55; h55_own55 = t169; h_0opt_e201354_release(&t293); t294 = h21_f9; h_0opt_e201354_retain(&t169); h21_f9 = t169; h_0opt_e201354_release(&t294); t170 = h21_f9; t171 = t170.hero_tag; t172 = INT64_C(1); t173 = t171 == t172; hero_print_int(t166); hero_print_bool(t173); hero_print_end();
+    t165 = h20_e; t166 = hero_map_len(t165); t167 = h20_e; t168 = HERO_STR_LIT(hero_str_61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 64, 19}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t167, &t168, &hero_here); if (hero_found == ((void *)0)) { t169 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t169 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t169.hero_as.hero_ok, hero_found); } } t293 = h55_own55; h55_own55 = t169; h_0opt_e201354_release(&t293); t294 = h21_f9; h_0opt_e201354_retain(&t169); h21_f9 = t169; h_0opt_e201354_release(&t294); t170 = h21_f9; t171 = t170.hero_tag; t172 = ((__INT64_TYPE__)1); t173 = t171 == t172; hero_print_int(t166); hero_print_bool(t173); hero_print_end();
     t174 = h20_e; t175 = hero_map_new(&hero_desc_str, &hero_desc_int, 0); t295 = h56_own56; h56_own56 = t175; hero_map_decref(t295); t176 = hero_map_eq(t174, t175); hero_print_bool(t176); hero_print_end();
 #line 69
     t177 = hero_map_new(&hero_desc_str, &hero_desc_int, 0); t296 = h57_own57; h57_own57 = t177; hero_map_decref(t296); t297 = h22_w; hero_map_incref(t177); h22_w = t177; hero_map_decref(t297);
-    t178 = HERO_STR_LIT(hero_str_78); t179 = INT64_C(1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 70, 5}; hero_map_set_at(&(h22_w), &t178, &t179, &hero_here); }
-    t180 = HERO_STR_LIT(hero_str_79); t181 = INT64_C(2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 71, 5}; hero_map_set_at(&(h22_w), &t180, &t181, &hero_here); }
-    t182 = HERO_STR_LIT(hero_str_78); t183 = INT64_C(9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 72, 5}; hero_map_set_at(&(h22_w), &t182, &t183, &hero_here); }
-    t184 = h22_w; t185 = hero_map_len(t184); t186 = h22_w; t187 = HERO_STR_LIT(hero_str_78); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 73, 19}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t186, &t187, &hero_here); if (hero_found == NULL) { t188 = (h_0opt_e201354){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t188 = (h_0opt_e201354){.hero_tag = INT64_C(0)}; (&hero_desc_int)->copy(&t188.hero_as.hero_ok, hero_found); } } t298 = h58_own58; h58_own58 = t188; h_0opt_e201354_release(&t298); t299 = h23_f10; h_0opt_e201354_retain(&t188); h23_f10 = t188; h_0opt_e201354_release(&t299); t189 = h23_f10; t190 = t189.hero_tag; t191 = INT64_C(0); t192 = t190 == t191; if (t192) goto hero_bb19; else goto hero_bb20; hero_bb19: t193 = h23_f10; t194 = t193.hero_as.hero_ok; h24_r6 = t194; goto hero_bb21; hero_bb20: t195 = INT64_C(0); h24_r6 = t195; goto hero_bb21; hero_bb21: t196 = h24_r6; t197 = h22_w; t198 = HERO_STR_LIT(hero_str_79); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 73, 38}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t197, &t198, &hero_here); if (hero_found == NULL) { t199 = (h_0opt_e201354){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t199 = (h_0opt_e201354){.hero_tag = INT64_C(0)}; (&hero_desc_int)->copy(&t199.hero_as.hero_ok, hero_found); } } t300 = h59_own59; h59_own59 = t199; h_0opt_e201354_release(&t300); t301 = h25_f11; h_0opt_e201354_retain(&t199); h25_f11 = t199; h_0opt_e201354_release(&t301); t200 = h25_f11; t201 = t200.hero_tag; t202 = INT64_C(0); t203 = t201 == t202; if (t203) goto hero_bb22; else goto hero_bb23; hero_bb22: t204 = h25_f11; t205 = t204.hero_as.hero_ok; h26_r7 = t205; goto hero_bb24; hero_bb23: t206 = INT64_C(0); h26_r7 = t206; goto hero_bb24; hero_bb24: t207 = h26_r7; hero_print_int(t185); hero_print_int(t196); hero_print_int(t207); hero_print_end();
+    t178 = HERO_STR_LIT(hero_str_78); t179 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 70, 5}; hero_map_set_at(&(h22_w), &t178, &t179, &hero_here); }
+    t180 = HERO_STR_LIT(hero_str_79); t181 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 71, 5}; hero_map_set_at(&(h22_w), &t180, &t181, &hero_here); }
+    t182 = HERO_STR_LIT(hero_str_78); t183 = ((__INT64_TYPE__)9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 72, 5}; hero_map_set_at(&(h22_w), &t182, &t183, &hero_here); }
+    t184 = h22_w; t185 = hero_map_len(t184); t186 = h22_w; t187 = HERO_STR_LIT(hero_str_78); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 73, 19}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t186, &t187, &hero_here); if (hero_found == ((void *)0)) { t188 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t188 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t188.hero_as.hero_ok, hero_found); } } t298 = h58_own58; h58_own58 = t188; h_0opt_e201354_release(&t298); t299 = h23_f10; h_0opt_e201354_retain(&t188); h23_f10 = t188; h_0opt_e201354_release(&t299); t189 = h23_f10; t190 = t189.hero_tag; t191 = ((__INT64_TYPE__)0); t192 = t190 == t191; if (t192) goto hero_bb19; else goto hero_bb20; hero_bb19: t193 = h23_f10; t194 = t193.hero_as.hero_ok; h24_r6 = t194; goto hero_bb21; hero_bb20: t195 = ((__INT64_TYPE__)0); h24_r6 = t195; goto hero_bb21; hero_bb21: t196 = h24_r6; t197 = h22_w; t198 = HERO_STR_LIT(hero_str_79); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 73, 38}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t197, &t198, &hero_here); if (hero_found == ((void *)0)) { t199 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t199 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t199.hero_as.hero_ok, hero_found); } } t300 = h59_own59; h59_own59 = t199; h_0opt_e201354_release(&t300); t301 = h25_f11; h_0opt_e201354_retain(&t199); h25_f11 = t199; h_0opt_e201354_release(&t301); t200 = h25_f11; t201 = t200.hero_tag; t202 = ((__INT64_TYPE__)0); t203 = t201 == t202; if (t203) goto hero_bb22; else goto hero_bb23; hero_bb22: t204 = h25_f11; t205 = t204.hero_as.hero_ok; h26_r7 = t205; goto hero_bb24; hero_bb23: t206 = ((__INT64_TYPE__)0); h26_r7 = t206; goto hero_bb24; hero_bb24: t207 = h26_r7; hero_print_int(t185); hero_print_int(t196); hero_print_int(t207); hero_print_end();
 #line 77
     t208 = hero_map_new(&hero_desc_str, &hero_desc_int, 0); t302 = h60_own60; h60_own60 = t208; hero_map_decref(t302); t303 = h27_big; hero_map_incref(t208); h27_big = t208; hero_map_decref(t303);
-    t209 = INT64_C(0); h28_i = t209; goto hero_bb25; hero_bb25:
+    t209 = ((__INT64_TYPE__)0); h28_i = t209; goto hero_bb25; hero_bb25:
 #line 80
-    t210 = h28_i; t211 = INT64_C(40); t212 = t210 < t211; if (t212) goto hero_bb26; else goto hero_bb27; hero_bb26:
+    t210 = h28_i; t211 = ((__INT64_TYPE__)40); t212 = t210 < t211; if (t212) goto hero_bb26; else goto hero_bb27; hero_bb26:
     t213 = HERO_STR_LIT(hero_str_6b); t214 = h28_i; t215 = hero_int_to_str(t214); t304 = h61_own61; h61_own61 = t215; hero_str_decref(t304); t216 = hero_str_concat(t213, t215); t305 = h62_own62; h62_own62 = t216; hero_str_decref(t305); t217 = h28_i; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 81, 9}; hero_map_set_at(&(h27_big), &t216, &t217, &hero_here); }
-    t218 = h28_i; t219 = INT64_C(1); if (__builtin_add_overflow(t218, t219, &t220)) hero_panic_overflow_at("maps.hero", "maps.main", 82, 13); h28_i = t220; goto hero_bb25; hero_bb27:
+    t218 = h28_i; t219 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t218, t219, &t220)) hero_panic_overflow_at("maps.hero", "maps.main", 82, 13); h28_i = t220; goto hero_bb25; hero_bb27:
 #line 84
-    t221 = INT64_C(0); h29_total = t221;
+    t221 = ((__INT64_TYPE__)0); h29_total = t221;
 #line 86
-    t222 = h27_big; t223 = hero_map_keys(t222); t306 = h63_own63; h63_own63 = t223; hero_array_decref(t306); t307 = h30_xs0; hero_array_incref(t223); h30_xs0 = t223; hero_array_decref(t307); t224 = INT64_C(0); h31_i0 = t224; goto hero_bb28; hero_bb28: t225 = h31_i0; t226 = h30_xs0; t227 = ((void)(t226 == NULL ? ((void)hero_array_len(t226), hero_unreachable()) : (void)0), t226->len); t228 = t225 < t227; if (t228) goto hero_bb29; else goto hero_bb31; hero_bb29: t229 = h30_xs0; t230 = h31_i0; t231 = ((void)((t229 == NULL || t230 < 0 || t230 >= t229->len) ? hero_panic_index_at(t229, t230, "maps.hero", "maps.main", 86, 9) : (void)0), (void)(t229->elem->size != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t229 + 1))[t230]); t308 = h32_k; hero_str_incref(t231); h32_k = t231; hero_str_decref(t308);
-    t232 = h29_total; t233 = h27_big; t234 = h32_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 87, 25}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t233, &t234, &hero_here); if (hero_found == NULL) { t235 = (h_0opt_e201354){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t235 = (h_0opt_e201354){.hero_tag = INT64_C(0)}; (&hero_desc_int)->copy(&t235.hero_as.hero_ok, hero_found); } } t309 = h64_own64; h64_own64 = t235; h_0opt_e201354_release(&t309); t310 = h33_f12; h_0opt_e201354_retain(&t235); h33_f12 = t235; h_0opt_e201354_release(&t310); t236 = h33_f12; t237 = t236.hero_tag; t238 = INT64_C(0); t239 = t237 == t238; if (t239) goto hero_bb32; else goto hero_bb33; hero_bb30:
+    t222 = h27_big; t223 = hero_map_keys(t222); t306 = h63_own63; h63_own63 = t223; hero_array_decref(t306); t307 = h30_xs0; hero_array_incref(t223); h30_xs0 = t223; hero_array_decref(t307); t224 = ((__INT64_TYPE__)0); h31_i0 = t224; goto hero_bb28; hero_bb28: t225 = h31_i0; t226 = h30_xs0; t227 = ((void)(t226 == ((void *)0) ? ((void)hero_array_len(t226), hero_unreachable()) : (void)0), t226->len); t228 = t225 < t227; if (t228) goto hero_bb29; else goto hero_bb31; hero_bb29: t229 = h30_xs0; t230 = h31_i0; t231 = ((void)((t229 == ((void *)0) || t230 < 0 || t230 >= t229->len) ? hero_panic_index_at(t229, t230, "maps.hero", "maps.main", 86, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t229) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t229 + 1))[t230]); t308 = h32_k; hero_str_incref(t231); h32_k = t231; hero_str_decref(t308);
+    t232 = h29_total; t233 = h27_big; t234 = h32_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"maps.hero", "maps.main", 87, 25}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t233, &t234, &hero_here); if (hero_found == ((void *)0)) { t235 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t235 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t235.hero_as.hero_ok, hero_found); } } t309 = h64_own64; h64_own64 = t235; h_0opt_e201354_release(&t309); t310 = h33_f12; h_0opt_e201354_retain(&t235); h33_f12 = t235; h_0opt_e201354_release(&t310); t236 = h33_f12; t237 = t236.hero_tag; t238 = ((__INT64_TYPE__)0); t239 = t237 == t238; if (t239) goto hero_bb32; else goto hero_bb33; hero_bb30:
 #line 86
-    t245 = h31_i0; t246 = INT64_C(1); if (__builtin_add_overflow(t245, t246, &t247)) hero_panic_overflow_at("maps.hero", "maps.main", 86, 9); h31_i0 = t247; goto hero_bb28; hero_bb31:
+    t245 = h31_i0; t246 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t245, t246, &t247)) hero_panic_overflow_at("maps.hero", "maps.main", 86, 9); h31_i0 = t247; goto hero_bb28; hero_bb31:
 #line 89
-    t248 = h27_big; t249 = hero_map_len(t248); t250 = h27_big; t251 = hero_map_keys(t250); t311 = h65_own65; h65_own65 = t251; hero_array_decref(t311); t252 = ((void)(t251 == NULL ? ((void)hero_array_len(t251), hero_unreachable()) : (void)0), t251->len); t253 = h29_total; hero_print_int(t249); hero_print_int(t252); hero_print_int(t253); hero_print_end();
+    t248 = h27_big; t249 = hero_map_len(t248); t250 = h27_big; t251 = hero_map_keys(t250); t311 = h65_own65; h65_own65 = t251; hero_array_decref(t311); t252 = ((void)(t251 == ((void *)0) ? ((void)hero_array_len(t251), hero_unreachable()) : (void)0), t251->len); t253 = h29_total; hero_print_int(t249); hero_print_int(t252); hero_print_int(t253); hero_print_end();
 #line 209 "maps.c"
     hero_map_release_at(&h0_m);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
@@ -265,10 +265,10 @@ void h_maps_main(void) { HeroMapHeader * h0_m = {0}; HERO_NODEBUG h_0opt_e201354
     return;
 hero_bb32:
 #line 87 "tests/golden/run/maps.hero"
-    t240 = h33_f12; t241 = t240.hero_as.hero_ok; h34_r8 = t241; goto hero_bb34; hero_bb33: t242 = INT64_C(0); h34_r8 = t242; goto hero_bb34; hero_bb34: t243 = h34_r8; if (__builtin_add_overflow(t232, t243, &t244)) hero_panic_overflow_at("maps.hero", "maps.main", 87, 17); h29_total = t244; goto hero_bb30;
+    t240 = h33_f12; t241 = t240.hero_as.hero_ok; h34_r8 = t241; goto hero_bb34; hero_bb33: t242 = ((__INT64_TYPE__)0); h34_r8 = t242; goto hero_bb34; hero_bb34: t243 = h34_r8; if (__builtin_add_overflow(t232, t243, &t244)) hero_panic_overflow_at("maps.hero", "maps.main", 87, 17); h29_total = t244; goto hero_bb30;
 #line 270 "maps.c"
 }
-HERO_TU_LOCAL bool h_maps_0Point_eq(const h_maps_Point *hero_a, const h_maps_Point *hero_b) {
+HERO_TU_LOCAL _Bool h_maps_0Point_eq(const h_maps_Point *hero_a, const h_maps_Point *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;
     if (!(hero_a->f_y == hero_b->f_y)) return false;
     return true;
@@ -276,14 +276,14 @@ HERO_TU_LOCAL bool h_maps_0Point_eq(const h_maps_Point *hero_a, const h_maps_Poi
 
 HERO_TU_LOCAL uint64_t h_maps_0Point_hash(const void *hero_elem) {
     const h_maps_Point *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_x)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_y)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_x)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_y)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -291,31 +291,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -323,31 +323,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_23a6fed9_retain(const h_0opt_23a6fed9 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -355,31 +355,31 @@ HERO_TU_LOCAL void h_0opt_23a6fed9_retain(const h_0opt_23a6fed9 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_23a6fed9_release(h_0opt_23a6fed9 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_23a6fed9_eq(const h_0opt_23a6fed9 *hero_a, const h_0opt_23a6fed9 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_23a6fed9_eq(const h_0opt_23a6fed9 *hero_a, const h_0opt_23a6fed9 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&h_maps_0Point_desc)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&h_maps_0Point_desc)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_23a6fed9_hash(const void *hero_elem) {
     const h_0opt_23a6fed9 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&h_maps_0Point_desc)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&h_maps_0Point_desc)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -387,31 +387,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3016f05a6ea73b2f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("63a84af4648557af", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_maps_main();

@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -108,9 +109,30 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("Counter")
+#undef Counter
+#pragma push_macro("add_to")
+#undef add_to
+#pragma push_macro("counter")
+#undef counter
+#pragma push_macro("counter_init")
+#undef counter_init
+#pragma push_macro("counter_lock")
+#undef counter_lock
+#pragma push_macro("counter_made")
+#undef counter_made
+#pragma push_macro("counter_unlock")
+#undef counter_unlock
 #pragma push_macro("n")
 #undef n
 #include "heroes_standard.h"
+#pragma pop_macro("Counter")
+#pragma pop_macro("add_to")
+#pragma pop_macro("counter")
+#pragma pop_macro("counter_init")
+#pragma pop_macro("counter_lock")
+#pragma pop_macro("counter_made")
+#pragma pop_macro("counter_unlock")
 #pragma pop_macro("n")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
@@ -125,7 +147,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 
 #line 11 "tests/golden/run/ffi-a-record-holding-a-lock-is-lent-in-place.hero"
 _Static_assert(__builtin_classify_type(((struct counter *)0)->n) == 1 && sizeof(((struct counter *)0)->n) == sizeof(int64_t) && (_Generic(((struct counter *)0)->n, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Counter n");
-#line 129 "ffiarecordholdingalockislentinplace.c"
+#line 151 "ffiarecordholdingalockislentinplace.c"
 
 #define HERO_RET_INT(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 8 : sizeof(c) <= 8))
 #define HERO_C_INTEGER(c) _Generic((c), _Bool:1, char:1, signed char:1, short:1, int:1, long:1, long long:1, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, default:0)
@@ -229,24 +251,24 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 233 "ffiarecordholdingalockislentinplace.c"
+#line 255 "ffiarecordholdingalockislentinplace.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_ffiarecordholdingalockislentinplace_0Counter_eq(const struct counter *hero_a, const struct counter *hero_b);
+HERO_TU_LOCAL _Bool h_ffiarecordholdingalockislentinplace_0Counter_eq(const struct counter *hero_a, const struct counter *hero_b);
 HERO_TU_LOCAL uint64_t h_ffiarecordholdingalockislentinplace_0Counter_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_ffiarecordholdingalockislentinplace_0Holder_eq(const h_ffiarecordholdingalockislentinplace_Holder *hero_a, const h_ffiarecordholdingalockislentinplace_Holder *hero_b);
+HERO_TU_LOCAL _Bool h_ffiarecordholdingalockislentinplace_0Holder_eq(const h_ffiarecordholdingalockislentinplace_Holder *hero_a, const h_ffiarecordholdingalockislentinplace_Holder *hero_b);
 HERO_TU_LOCAL uint64_t h_ffiarecordholdingalockislentinplace_0Holder_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_ffiarecordholdingalockislentinplace_twice(struct counter *ph0_c);
@@ -278,7 +300,7 @@ void h_ffiarecordholdingalockislentinplace_twice(struct counter *ph0_c) { HERO_E
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-record-holding-a-lock-is-lent-in-place.hero", "ffi-a-record-holding-a-lock-is-lent-in-place.twice", 24, 9}; (void)add_to((void *)&(*ph0_c).n); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-record-holding-a-lock-is-lent-in-place.hero", "ffi-a-record-holding-a-lock-is-lent-in-place.twice", 25, 9}; (void)add_to((void *)&(*ph0_c).n); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-record-holding-a-lock-is-lent-in-place.hero", "ffi-a-record-holding-a-lock-is-lent-in-place.twice", 26, 9}; hero_lend_local_name(ph0_c, "counter_unlock", "c"); hero_pad_fill(&(*ph0_c), sizeof(struct counter), 1, hero_pad_g_0, hero_pad_n_0); (void)counter_unlock(&(*ph0_c)); } return;
-#line 282 "ffiarecordholdingalockislentinplace.c"
+#line 304 "ffiarecordholdingalockislentinplace.c"
 }
 
 #line 28 "tests/golden/run/ffi-a-record-holding-a-lock-is-lent-in-place.hero"
@@ -299,18 +321,18 @@ __attribute__((__noinline__)) void h_ffiarecordholdingalockislentinplace_main(vo
 #define t12 (*hero_big_t12)
 #line 28
     struct counter *const hero_lend_h0_c = (struct counter *)hero_lend_local(sizeof(struct counter), "ffiarecordholdingalockislentinplace.main", "c"); h_ffiarecordholdingalockislentinplace_Holder *const hero_big_h1_h = (h_ffiarecordholdingalockislentinplace_Holder *)hero_frame_take(sizeof(h_ffiarecordholdingalockislentinplace_Holder)); struct counter *const hero_lend_h2_m = (struct counter *)hero_lend_local(sizeof(struct counter), "ffiarecordholdingalockislentinplace.main", "m"); HERO_NODEBUG int64_t t1, t4, t6, t9, t10, t11, t15, t17, t19, t21; HERO_NODEBUG struct counter *const hero_big_t2 = (struct counter *)hero_frame_take(sizeof(struct counter)); HERO_NODEBUG struct counter *const hero_big_t5 = (struct counter *)hero_frame_take(sizeof(struct counter)); HERO_NODEBUG h_ffiarecordholdingalockislentinplace_Holder *const hero_big_t7 = (h_ffiarecordholdingalockislentinplace_Holder *)hero_frame_take(sizeof(h_ffiarecordholdingalockislentinplace_Holder)); HERO_NODEBUG struct counter *const hero_big_t12 = (struct counter *)hero_frame_take(sizeof(struct counter)); HERO_NODEBUG HeroStr t16, t18, t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(0); t2 = *(struct counter *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.n = t1; h0_c = t2; hero_pad_fill(&h0_c, sizeof(struct counter), 1, hero_pad_g_0, hero_pad_n_0);
+    t1 = ((__INT64_TYPE__)0); t2 = *(struct counter *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.n = t1; h0_c = t2; hero_pad_fill(&h0_c, sizeof(struct counter), 1, hero_pad_g_0, hero_pad_n_0);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-record-holding-a-lock-is-lent-in-place.hero", "ffi-a-record-holding-a-lock-is-lent-in-place.main", 30, 9}; hero_lend_local_name(hero_lend_h0_c, "counter_init", "c"); hero_pad_fill(&h0_c, sizeof(struct counter), 1, hero_pad_g_0, hero_pad_n_0); (void)counter_init(&h0_c); }
     h_ffiarecordholdingalockislentinplace_twice(&h0_c);
-    t4 = INT64_C(5); t5 = *(struct counter *)__builtin_memset(&t5, 0, sizeof t5); __builtin_memset(&t5, 0, sizeof t5); t5.n = t4; t6 = INT64_C(1); t7 = *(h_ffiarecordholdingalockislentinplace_Holder *)__builtin_memset(&t7, 0, sizeof t7); t7.f_c = t5; t7.f_k = t6; h1_h = t7;
+    t4 = ((__INT64_TYPE__)5); t5 = *(struct counter *)__builtin_memset(&t5, 0, sizeof t5); __builtin_memset(&t5, 0, sizeof t5); t5.n = t4; t6 = ((__INT64_TYPE__)1); t7 = *(h_ffiarecordholdingalockislentinplace_Holder *)__builtin_memset(&t7, 0, sizeof t7); t7.f_c = t5; t7.f_k = t6; h1_h = t7;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-record-holding-a-lock-is-lent-in-place.hero", "ffi-a-record-holding-a-lock-is-lent-in-place.main", 33, 9}; hero_pad_fill(&h1_h.f_c, sizeof(struct counter), 1, hero_pad_g_0, hero_pad_n_0); (void)counter_init(&h1_h.f_c); }
     h_ffiarecordholdingalockislentinplace_twice(&h1_h.f_c);
-    t9 = h1_h.f_c.n; t10 = INT64_C(1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("ffi-a-record-holding-a-lock-is-lent-in-place.hero", "ffi-a-record-holding-a-lock-is-lent-in-place.main", 35, 13); h1_h.f_c.n = t11;
+    t9 = h1_h.f_c.n; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("ffi-a-record-holding-a-lock-is-lent-in-place.hero", "ffi-a-record-holding-a-lock-is-lent-in-place.main", 35, 13); h1_h.f_c.n = t11;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-record-holding-a-lock-is-lent-in-place.hero", "ffi-a-record-holding-a-lock-is-lent-in-place.main", 36, 19}; t12 = counter_made(); } h2_m = t12; hero_pad_fill(&h2_m, sizeof(struct counter), 1, hero_pad_g_0, hero_pad_n_0);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-record-holding-a-lock-is-lent-in-place.hero", "ffi-a-record-holding-a-lock-is-lent-in-place.main", 37, 9}; hero_lend_local_name(hero_lend_h2_m, "counter_lock", "c"); hero_pad_fill(&h2_m, sizeof(struct counter), 1, hero_pad_g_0, hero_pad_n_0); (void)counter_lock(&h2_m); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-record-holding-a-lock-is-lent-in-place.hero", "ffi-a-record-holding-a-lock-is-lent-in-place.main", 38, 9}; hero_lend_local_name(hero_lend_h2_m, "counter_unlock", "c"); hero_pad_fill(&h2_m, sizeof(struct counter), 1, hero_pad_g_0, hero_pad_n_0); (void)counter_unlock(&h2_m); }
     t15 = h0_c.n; t16 = HERO_STR_LIT(hero_str_20); t17 = h1_h.f_c.n; t18 = HERO_STR_LIT(hero_str_20); t19 = h1_h.f_k; t20 = HERO_STR_LIT(hero_str_20); t21 = h2_m.n; hero_print_int(t15); hero_print_str(t16); hero_print_int(t17); hero_print_str(t18); hero_print_int(t19); hero_print_str(t20); hero_print_int(t21); hero_print_end(); hero_lend_local_give(hero_lend_h2_m); hero_lend_local_give(hero_lend_h0_c); hero_frame_give(hero_big_t12); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_h); return;
-#line 314 "ffiarecordholdingalockislentinplace.c"
+#line 336 "ffiarecordholdingalockislentinplace.c"
 }
 #undef h0_c
 #undef h2_m
@@ -319,7 +341,7 @@ __attribute__((__noinline__)) void h_ffiarecordholdingalockislentinplace_main(vo
 #undef t5
 #undef t7
 #undef t12
-HERO_TU_LOCAL bool h_ffiarecordholdingalockislentinplace_0Counter_eq(const struct counter *hero_a, const struct counter *hero_b) {
+HERO_TU_LOCAL _Bool h_ffiarecordholdingalockislentinplace_0Counter_eq(const struct counter *hero_a, const struct counter *hero_b) {
     hero_panic("h_ffiarecordholdingalockislentinplace_0Counter_eq: a partial record has no structural equality");
 }
 
@@ -327,7 +349,7 @@ HERO_TU_LOCAL uint64_t h_ffiarecordholdingalockislentinplace_0Counter_hash(const
     (void)hero_elem; hero_panic("h_ffiarecordholdingalockislentinplace_0Counter_hash: a partial record has no structural hash");
 }
 
-HERO_TU_LOCAL bool h_ffiarecordholdingalockislentinplace_0Holder_eq(const h_ffiarecordholdingalockislentinplace_Holder *hero_a, const h_ffiarecordholdingalockislentinplace_Holder *hero_b) {
+HERO_TU_LOCAL _Bool h_ffiarecordholdingalockislentinplace_0Holder_eq(const h_ffiarecordholdingalockislentinplace_Holder *hero_a, const h_ffiarecordholdingalockislentinplace_Holder *hero_b) {
     if (!(h_ffiarecordholdingalockislentinplace_0Counter_eq(&hero_a->f_c, &hero_b->f_c))) return false;
     if (!(hero_a->f_k == hero_b->f_k)) return false;
     return true;
@@ -335,14 +357,14 @@ HERO_TU_LOCAL bool h_ffiarecordholdingalockislentinplace_0Holder_eq(const h_ffia
 
 HERO_TU_LOCAL uint64_t h_ffiarecordholdingalockislentinplace_0Holder_hash(const void *hero_elem) {
     const h_ffiarecordholdingalockislentinplace_Holder *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_ffiarecordholdingalockislentinplace_0Counter_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_k)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_ffiarecordholdingalockislentinplace_0Counter_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_k)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -350,31 +372,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -382,31 +404,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -414,31 +436,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("627cb5e137055e02", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("160e107c2ce37a82", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiarecordholdingalockislentinplace\tffi-a-record-holding-a-lock-is-lent-in-place\n");

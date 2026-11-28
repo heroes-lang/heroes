@@ -113,19 +113,19 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int64_t h_achildisfoundthroughtheparentspath_HERO_OS_OK(void);
-bool h_achildisfoundthroughtheparentspath_found(HeroStr h0_program);
+_Bool h_achildisfoundthroughtheparentspath_found(HeroStr h0_program);
 void h_achildisfoundthroughtheparentspath_main(void);
 
 #line 19 "tests/golden/run/a-child-is-found-through-the-parents-path.hero"
@@ -147,18 +147,18 @@ int64_t h_achildisfoundthroughtheparentspath_HERO_OS_OK(void) {
 }
 
 #line 23 "tests/golden/run/a-child-is-found-through-the-parents-path.hero"
-bool h_achildisfoundthroughtheparentspath_found(HeroStr h0_program) {
+_Bool h_achildisfoundthroughtheparentspath_found(HeroStr h0_program) {
 #line 23
 #define h2_status (*hero_lend_h2_status)
 #line 23
-    HeroStr h1_discard = {0}; int64_t *const hero_lend_h2_status = (int64_t *)hero_lend_local(sizeof(int64_t), "achildisfoundthroughtheparentspath.found", "status"); HERO_NODEBUG HeroStr h3_own3 = {0}, t1, t2, t3, t4, t6, t8, t10, t12, t14, t20, t21; HERO_NODEBUG int64_t t5, t7, t17, t18; HERO_NODEBUG const char *t9, *t11, *t13, *t15; HERO_NODEBUG bool t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    HeroStr h1_discard = {0}; int64_t *const hero_lend_h2_status = (int64_t *)hero_lend_local(sizeof(int64_t), "achildisfoundthroughtheparentspath.found", "status"); HERO_NODEBUG HeroStr h3_own3 = {0}, t1, t2, t3, t4, t6, t8, t10, t12, t14, t20, t21; HERO_NODEBUG int64_t t5, t7, t17, t18; HERO_NODEBUG const char *t9, *t11, *t13, *t15; HERO_NODEBUG _Bool t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 24, 5}; (void)hero_run_reset(); }
     t1 = HERO_STR_LIT(hero_str_ac970fd); t2 = HERO_STR_LIT(hero_str_3f1e6ba8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 25, 5}; (void)hero_run_env(t1, t2); }
     t3 = h0_program; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 26, 5}; (void)hero_run_arg(t3); }
     t4 = HERO_STR_LIT(hero_str_383cce72); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 27, 5}; (void)hero_run_arg(t4); }
-    t5 = INT64_C(60); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 28, 5}; (void)hero_run_limit(t5); }
+    t5 = ((__INT64_TYPE__)60); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 28, 5}; (void)hero_run_limit(t5); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 29, 15}; t6 = hero_run_discard_path(); } t20 = h3_own3; h3_own3 = t6; hero_str_decref(t20); t21 = h1_discard; hero_str_incref(t6); h1_discard = t6; hero_str_decref(t21);
-    t7 = INT64_C(0); h2_status = t7;
+    t7 = ((__INT64_TYPE__)0); h2_status = t7;
 #line 32
     t8 = h0_program; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 32, 18}; t9 = hero_str_lend_at(t8, &hero_here); }
     t10 = HERO_STR_LIT(hero_str_0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 33, 18}; t11 = hero_str_lend_at(t10, &hero_here); }
@@ -178,13 +178,13 @@ bool h_achildisfoundthroughtheparentspath_found(HeroStr h0_program) {
 #undef h2_status
 
 #line 41 "tests/golden/run/a-child-is-found-through-the-parents-path.hero"
-void h_achildisfoundthroughtheparentspath_main(void) { HERO_NODEBUG HeroStr t1, t2, t4, t5; HERO_NODEBUG bool t3, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+void h_achildisfoundthroughtheparentspath_main(void) { HERO_NODEBUG HeroStr t1, t2, t4, t5; HERO_NODEBUG _Bool t3, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_1da37a93); t2 = HERO_STR_LIT(hero_str_585fddde); t3 = h_achildisfoundthroughtheparentspath_found(t2); hero_print_str(t1); hero_print_bool(t3); hero_print_end();
     t4 = HERO_STR_LIT(hero_str_7b2e9ab3); t5 = HERO_STR_LIT(hero_str_4a8e4962); t6 = h_achildisfoundthroughtheparentspath_found(t5); hero_print_str(t4); hero_print_bool(t6); hero_print_end(); return;
 #line 185 "achildisfoundthroughtheparentspath.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -192,31 +192,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -224,31 +224,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -256,31 +256,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("23a2ef674b09bbd9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("57344a0140e7d859", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("achildisfoundthroughtheparentspath\ta-child-is-found-through-the-parents-path\n");

@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -108,7 +109,28 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("STOP_INTERRUPT")
+#undef STOP_INTERRUPT
+#pragma push_macro("hero_net_ask_stop")
+#undef hero_net_ask_stop
+#pragma push_macro("hero_net_catch_stop")
+#undef hero_net_catch_stop
+#pragma push_macro("hero_net_stop_asked")
+#undef hero_net_stop_asked
+#pragma push_macro("stop_begin")
+#undef stop_begin
+#pragma push_macro("stop_flush")
+#undef stop_flush
+#pragma push_macro("stop_send_now")
+#undef stop_send_now
 #include "heroes_standard.h"
+#pragma pop_macro("STOP_INTERRUPT")
+#pragma pop_macro("hero_net_ask_stop")
+#pragma pop_macro("hero_net_catch_stop")
+#pragma pop_macro("hero_net_stop_asked")
+#pragma pop_macro("stop_begin")
+#pragma pop_macro("stop_flush")
+#pragma pop_macro("stop_send_now")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -168,7 +190,7 @@ HERO_STR_STATIC(hero_str_19ccb3a1, "a first interrupt comes after the asked stop
 HERO_STR_STATIC(hero_str_1d571a53, "the program went on; a second interrupt comes");
 HERO_STR_STATIC(hero_str_34043d4f, "the second interrupt was survived: ");
 
-#line 172 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
+#line 194 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -221,20 +243,20 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 225 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
+#line 247 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int64_t h_theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop_STOP_INTERRUPT(void);
@@ -242,7 +264,7 @@ void h_theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop_main(vo
 
 #line 18 "tests/golden/run/the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero"
 int64_t h_theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop_STOP_INTERRUPT(void) {
-#line 246 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
+#line 268 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
     _Static_assert(HERO_RET_INT(STOP_INTERRUPT), "heroes-ffi-return STOP_INTERRUPT i64");
     _Static_assert(__builtin_constant_p(STOP_INTERRUPT), "heroes-ffi-const STOP_INTERRUPT");
 #pragma clang diagnostic push
@@ -254,7 +276,7 @@ int64_t h_theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop_STOP
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 18 "tests/golden/run/the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero"
     return STOP_INTERRUPT;
-#line 258 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
+#line 280 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -271,16 +293,16 @@ int64_t h_theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop_STOP
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
 #line 23 "tests/golden/run/the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero"
-void h_theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, t3, t4, t5, t7, t8, t9, t13, t14, t15, t18, t19, t20, t21, t24, t25, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36; HERO_NODEBUG int64_t t1, t2, t6, t10, t11, t16, t17, t22, t23; HERO_NODEBUG bool t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero", "the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.main", 24, 68}; t2 = stop_begin(t1); } t3 = HERO_STR_LIT(hero_str_36efb128); t4 = hero_int_to_str(t2); t27 = h0_own0; h0_own0 = t4; hero_str_decref(t27); t5 = hero_str_concat(t3, t4); t28 = h1_own1; h1_own1 = t5; hero_str_decref(t28); hero_print_str(t5); hero_print_end();
+void h_theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, t3, t4, t5, t7, t8, t9, t13, t14, t15, t18, t19, t20, t21, t24, t25, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36; HERO_NODEBUG int64_t t1, t2, t6, t10, t11, t16, t17, t22, t23; HERO_NODEBUG _Bool t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero", "the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.main", 24, 68}; t2 = stop_begin(t1); } t3 = HERO_STR_LIT(hero_str_36efb128); t4 = hero_int_to_str(t2); t27 = h0_own0; h0_own0 = t4; hero_str_decref(t27); t5 = hero_str_concat(t3, t4); t28 = h1_own1; h1_own1 = t5; hero_str_decref(t28); hero_print_str(t5); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero", "the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.main", 25, 34}; t6 = hero_net_catch_stop(); } t7 = HERO_STR_LIT(hero_str_64d754d7); t8 = hero_int_to_str(t6); t29 = h2_own2; h2_own2 = t8; hero_str_decref(t29); t9 = hero_str_concat(t7, t8); t30 = h3_own3; h3_own3 = t9; hero_str_decref(t30); hero_print_str(t9); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero", "the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.main", 26, 5}; (void)hero_net_ask_stop(); }
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero", "the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.main", 27, 42}; t10 = hero_net_stop_asked(); } t11 = INT64_C(1); t12 = t10 == t11; t13 = HERO_STR_LIT(hero_str_72bf6864); t14 = hero_bool_to_str(t12); t31 = h4_own4; h4_own4 = t14; hero_str_decref(t31); t15 = hero_str_concat(t13, t14); t32 = h5_own5; h5_own5 = t15; hero_str_decref(t32); hero_print_str(t15); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero", "the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.main", 27, 42}; t10 = hero_net_stop_asked(); } t11 = ((__INT64_TYPE__)1); t12 = t10 == t11; t13 = HERO_STR_LIT(hero_str_72bf6864); t14 = hero_bool_to_str(t12); t31 = h4_own4; h4_own4 = t14; hero_str_decref(t31); t15 = hero_str_concat(t13, t14); t32 = h5_own5; h5_own5 = t15; hero_str_decref(t32); hero_print_str(t15); hero_print_end();
     t16 = h_theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop_STOP_INTERRUPT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero", "the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.main", 28, 60}; t17 = stop_send_now(t16); } t18 = HERO_STR_LIT(hero_str_19ccb3a1); t19 = hero_int_to_str(t17); t33 = h6_own6; h6_own6 = t19; hero_str_decref(t33); t20 = hero_str_concat(t18, t19); t34 = h7_own7; h7_own7 = t20; hero_str_decref(t34); hero_print_str(t20); hero_print_end();
     t21 = HERO_STR_LIT(hero_str_1d571a53); hero_print_str(t21); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero", "the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.main", 30, 5}; (void)stop_flush(); }
     t22 = h_theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop_STOP_INTERRUPT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.hero", "the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop.main", 31, 49}; t23 = stop_send_now(t22); } t24 = HERO_STR_LIT(hero_str_34043d4f); t25 = hero_int_to_str(t23); t35 = h8_own8; h8_own8 = t25; hero_str_decref(t35); t26 = hero_str_concat(t24, t25); t36 = h9_own9; h9_own9 = t26; hero_str_decref(t36); hero_print_str(t26); hero_print_end();
-#line 284 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
+#line 306 "theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -294,7 +316,7 @@ void h_theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop_main(vo
     return;
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -302,31 +324,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -334,31 +356,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -366,31 +388,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("20530c8831b0f054", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("108e6f232b2fb81f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayerendsatasecondinterruptaftertheprogramaskeditsstop\tthe-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop\n");

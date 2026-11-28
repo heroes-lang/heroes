@@ -108,19 +108,19 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 #line 109 "fixedbugs394aliteralsargumentsgrowinplace.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs394aliteralsargumentsgrowinplace_0Wide_eq(const h_fixedbugs394aliteralsargumentsgrowinplace_Wide *hero_a, const h_fixedbugs394aliteralsargumentsgrowinplace_Wide *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs394aliteralsargumentsgrowinplace_0Wide_eq(const h_fixedbugs394aliteralsargumentsgrowinplace_Wide *hero_a, const h_fixedbugs394aliteralsargumentsgrowinplace_Wide *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs394aliteralsargumentsgrowinplace_0Wide_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 
 HeroArrayHeader * h_fixedbugs394aliteralsargumentsgrowinplace_PRIMES(void);
@@ -129,7 +129,7 @@ void h_fixedbugs394aliteralsargumentsgrowinplace_main(void);
 
 #if HERO_STATIC_CONSTANTS
 #line 23 "tests/golden/ir/fixedbugs-394-a-literal-s-arguments-grow-in-place.hero"
-HERO_ARRAY_STATIC(hero_constant_h_fixedbugs394aliteralsargumentsgrowinplace_PRIMES_33, int64_t, &hero_desc_int, 32, INT64_C(2), INT64_C(3), INT64_C(5), INT64_C(7), INT64_C(11), INT64_C(13), INT64_C(17), INT64_C(19), INT64_C(23), INT64_C(29), INT64_C(31), INT64_C(37), INT64_C(41), INT64_C(43), INT64_C(47), INT64_C(53), INT64_C(59), INT64_C(61), INT64_C(67), INT64_C(71), INT64_C(73), INT64_C(79), INT64_C(83), INT64_C(89), INT64_C(97), INT64_C(101), INT64_C(103), INT64_C(107), INT64_C(109), INT64_C(113), INT64_C(127), INT64_C(131)); HeroArrayHeader * h_fixedbugs394aliteralsargumentsgrowinplace_PRIMES(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs394aliteralsargumentsgrowinplace_PRIMES_33);
+HERO_ARRAY_STATIC(hero_constant_h_fixedbugs394aliteralsargumentsgrowinplace_PRIMES_33, int64_t, &hero_desc_int, 32, ((__INT64_TYPE__)2), ((__INT64_TYPE__)3), ((__INT64_TYPE__)5), ((__INT64_TYPE__)7), ((__INT64_TYPE__)11), ((__INT64_TYPE__)13), ((__INT64_TYPE__)17), ((__INT64_TYPE__)19), ((__INT64_TYPE__)23), ((__INT64_TYPE__)29), ((__INT64_TYPE__)31), ((__INT64_TYPE__)37), ((__INT64_TYPE__)41), ((__INT64_TYPE__)43), ((__INT64_TYPE__)47), ((__INT64_TYPE__)53), ((__INT64_TYPE__)59), ((__INT64_TYPE__)61), ((__INT64_TYPE__)67), ((__INT64_TYPE__)71), ((__INT64_TYPE__)73), ((__INT64_TYPE__)79), ((__INT64_TYPE__)83), ((__INT64_TYPE__)89), ((__INT64_TYPE__)97), ((__INT64_TYPE__)101), ((__INT64_TYPE__)103), ((__INT64_TYPE__)107), ((__INT64_TYPE__)109), ((__INT64_TYPE__)113), ((__INT64_TYPE__)127), ((__INT64_TYPE__)131)); HeroArrayHeader * h_fixedbugs394aliteralsargumentsgrowinplace_PRIMES(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs394aliteralsargumentsgrowinplace_PRIMES_33);
 #line 134 "fixedbugs394aliteralsargumentsgrowinplace.c"
 }
 #else
@@ -137,38 +137,38 @@ HERO_ARRAY_STATIC(hero_constant_h_fixedbugs394aliteralsargumentsgrowinplace_PRIM
 #line 23 "tests/golden/ir/fixedbugs-394-a-literal-s-arguments-grow-in-place.hero"
 HeroArrayHeader * h_fixedbugs394aliteralsargumentsgrowinplace_PRIMES(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t33, *t34; HERO_NODEBUG int64_t t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26, t27, t28, t29, t30, t31, t32; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
 #line 25
-    t1 = INT64_C(2);
-    t2 = INT64_C(3);
-    t3 = INT64_C(5);
-    t4 = INT64_C(7);
-    t5 = INT64_C(11);
-    t6 = INT64_C(13);
-    t7 = INT64_C(17);
-    t8 = INT64_C(19);
-    t9 = INT64_C(23);
-    t10 = INT64_C(29);
-    t11 = INT64_C(31);
-    t12 = INT64_C(37);
-    t13 = INT64_C(41);
-    t14 = INT64_C(43);
-    t15 = INT64_C(47);
-    t16 = INT64_C(53);
-    t17 = INT64_C(59);
-    t18 = INT64_C(61);
-    t19 = INT64_C(67);
-    t20 = INT64_C(71);
-    t21 = INT64_C(73);
-    t22 = INT64_C(79);
-    t23 = INT64_C(83);
-    t24 = INT64_C(89);
-    t25 = INT64_C(97);
-    t26 = INT64_C(101);
-    t27 = INT64_C(103);
-    t28 = INT64_C(107);
-    t29 = INT64_C(109);
-    t30 = INT64_C(113);
-    t31 = INT64_C(127);
-    t32 = INT64_C(131);
+    t1 = ((__INT64_TYPE__)2);
+    t2 = ((__INT64_TYPE__)3);
+    t3 = ((__INT64_TYPE__)5);
+    t4 = ((__INT64_TYPE__)7);
+    t5 = ((__INT64_TYPE__)11);
+    t6 = ((__INT64_TYPE__)13);
+    t7 = ((__INT64_TYPE__)17);
+    t8 = ((__INT64_TYPE__)19);
+    t9 = ((__INT64_TYPE__)23);
+    t10 = ((__INT64_TYPE__)29);
+    t11 = ((__INT64_TYPE__)31);
+    t12 = ((__INT64_TYPE__)37);
+    t13 = ((__INT64_TYPE__)41);
+    t14 = ((__INT64_TYPE__)43);
+    t15 = ((__INT64_TYPE__)47);
+    t16 = ((__INT64_TYPE__)53);
+    t17 = ((__INT64_TYPE__)59);
+    t18 = ((__INT64_TYPE__)61);
+    t19 = ((__INT64_TYPE__)67);
+    t20 = ((__INT64_TYPE__)71);
+    t21 = ((__INT64_TYPE__)73);
+    t22 = ((__INT64_TYPE__)79);
+    t23 = ((__INT64_TYPE__)83);
+    t24 = ((__INT64_TYPE__)89);
+    t25 = ((__INT64_TYPE__)97);
+    t26 = ((__INT64_TYPE__)101);
+    t27 = ((__INT64_TYPE__)103);
+    t28 = ((__INT64_TYPE__)107);
+    t29 = ((__INT64_TYPE__)109);
+    t30 = ((__INT64_TYPE__)113);
+    t31 = ((__INT64_TYPE__)127);
+    t32 = ((__INT64_TYPE__)131);
 #line 24
     t33 = hero_array_new(&hero_desc_int, 32); hero_array_push_owned(&t33, &t1); hero_array_push_owned(&t33, &t2); hero_array_push_owned(&t33, &t3); hero_array_push_owned(&t33, &t4); hero_array_push_owned(&t33, &t5); hero_array_push_owned(&t33, &t6); hero_array_push_owned(&t33, &t7); hero_array_push_owned(&t33, &t8); hero_array_push_owned(&t33, &t9); hero_array_push_owned(&t33, &t10); hero_array_push_owned(&t33, &t11); hero_array_push_owned(&t33, &t12); hero_array_push_owned(&t33, &t13); hero_array_push_owned(&t33, &t14); hero_array_push_owned(&t33, &t15); hero_array_push_owned(&t33, &t16); hero_array_push_owned(&t33, &t17); hero_array_push_owned(&t33, &t18); hero_array_push_owned(&t33, &t19); hero_array_push_owned(&t33, &t20); hero_array_push_owned(&t33, &t21); hero_array_push_owned(&t33, &t22); hero_array_push_owned(&t33, &t23); hero_array_push_owned(&t33, &t24); hero_array_push_owned(&t33, &t25); hero_array_push_owned(&t33, &t26); hero_array_push_owned(&t33, &t27); hero_array_push_owned(&t33, &t28); hero_array_push_owned(&t33, &t29); hero_array_push_owned(&t33, &t30); hero_array_push_owned(&t33, &t31); hero_array_push_owned(&t33, &t32); t34 = h0_own0; h0_own0 = t33; hero_array_decref(t34);
 #line 175 "fixedbugs394aliteralsargumentsgrowinplace.c"
@@ -180,7 +180,7 @@ HeroArrayHeader * h_fixedbugs394aliteralsargumentsgrowinplace_PRIMES(void) { HER
 
 #line 59 "tests/golden/ir/fixedbugs-394-a-literal-s-arguments-grow-in-place.hero"
 HeroMapHeader * h_fixedbugs394aliteralsargumentsgrowinplace_AGES(void) { HERO_NODEBUG HeroMapHeader *h0_own0 = {0}, *t13, *t14; HERO_NODEBUG HeroStr t1, t3, t5, t7, t9, t11; HERO_NODEBUG int64_t t2, t4, t6, t8, t10, t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_6bb5e50a); t2 = INT64_C(42); t3 = HERO_STR_LIT(hero_str_eb4ac31); t4 = INT64_C(7); t5 = HERO_STR_LIT(hero_str_318606e5); t6 = INT64_C(19); t7 = HERO_STR_LIT(hero_str_76c1f302); t8 = INT64_C(5); t9 = HERO_STR_LIT(hero_str_e4ec6cc); t10 = INT64_C(30); t11 = HERO_STR_LIT(hero_str_1da9fcca); t12 = INT64_C(8); t13 = hero_map_new(&hero_desc_str, &hero_desc_int, 6); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-394-a-literal-s-arguments-grow-in-place.hero", "fixedbugs-394-a-literal-s-arguments-grow-in-place.AGES", 60, 5}; hero_map_put_at(t13, &t1, &t2, &hero_here); hero_map_put_at(t13, &t3, &t4, &hero_here); hero_map_put_at(t13, &t5, &t6, &hero_here); hero_map_put_at(t13, &t7, &t8, &hero_here); hero_map_put_at(t13, &t9, &t10, &hero_here); hero_map_put_at(t13, &t11, &t12, &hero_here); } t14 = h0_own0; h0_own0 = t13; hero_map_decref(t14);
+    t1 = HERO_STR_LIT(hero_str_6bb5e50a); t2 = ((__INT64_TYPE__)42); t3 = HERO_STR_LIT(hero_str_eb4ac31); t4 = ((__INT64_TYPE__)7); t5 = HERO_STR_LIT(hero_str_318606e5); t6 = ((__INT64_TYPE__)19); t7 = HERO_STR_LIT(hero_str_76c1f302); t8 = ((__INT64_TYPE__)5); t9 = HERO_STR_LIT(hero_str_e4ec6cc); t10 = ((__INT64_TYPE__)30); t11 = HERO_STR_LIT(hero_str_1da9fcca); t12 = ((__INT64_TYPE__)8); t13 = hero_map_new(&hero_desc_str, &hero_desc_int, 6); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-394-a-literal-s-arguments-grow-in-place.hero", "fixedbugs-394-a-literal-s-arguments-grow-in-place.AGES", 60, 5}; hero_map_put_at(t13, &t1, &t2, &hero_here); hero_map_put_at(t13, &t3, &t4, &hero_here); hero_map_put_at(t13, &t5, &t6, &hero_here); hero_map_put_at(t13, &t7, &t8, &hero_here); hero_map_put_at(t13, &t9, &t10, &hero_here); hero_map_put_at(t13, &t11, &t12, &hero_here); } t14 = h0_own0; h0_own0 = t13; hero_map_decref(t14);
 #line 185 "fixedbugs394aliteralsargumentsgrowinplace.c"
     hero_map_incref(t13);
     hero_map_release_at(&h0_own0);
@@ -188,9 +188,9 @@ HeroMapHeader * h_fixedbugs394aliteralsargumentsgrowinplace_AGES(void) { HERO_NO
 }
 
 #line 62 "tests/golden/ir/fixedbugs-394-a-literal-s-arguments-grow-in-place.hero"
-void h_fixedbugs394aliteralsargumentsgrowinplace_main(void) { h_fixedbugs394aliteralsargumentsgrowinplace_Wide h0_w; HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h6_own6 = {0}, t17, t18, t22, t32, t33; HERO_NODEBUG int64_t h2_r0, t1, t2, t3, t4, t5, t6, t7, t8, t11, t13, t14, t19, t20, t23, t24, t25, t26, t27, t28; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *h4_own4 = {0}, *t10, *t12, *t29, *t30; HERO_NODEBUG HeroMapHeader *h5_own5 = {0}, *t15, *t31; HERO_NODEBUG h_fixedbugs394aliteralsargumentsgrowinplace_Wide t9; HERO_NODEBUG HeroStr t16; HERO_NODEBUG bool t21; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(1); t2 = INT64_C(2); t3 = INT64_C(3); t4 = INT64_C(4); t5 = INT64_C(5); t6 = INT64_C(6); t7 = INT64_C(7); t8 = INT64_C(8); t9 = (h_fixedbugs394aliteralsargumentsgrowinplace_Wide){.f_a = t1, .f_b = t2, .f_c = t3, .f_d = t4, .f_e = t5, .f_f = t6, .f_g = t7, .f_h = t8}; h0_w = t9;
-    t10 = h_fixedbugs394aliteralsargumentsgrowinplace_PRIMES(); t29 = h3_own3; h3_own3 = t10; hero_array_decref(t29); t11 = ((void)(t10 == NULL ? ((void)hero_array_len(t10), hero_unreachable()) : (void)0), t10->len); t12 = h_fixedbugs394aliteralsargumentsgrowinplace_PRIMES(); t30 = h4_own4; h4_own4 = t12; hero_array_decref(t30); t13 = INT64_C(31); t14 = ((void)((t12 == NULL || t13 < 0 || t13 >= t12->len) ? hero_panic_index_at(t12, t13, "fixedbugs-394-a-literal-s-arguments-grow-in-place.hero", "fixedbugs-394-a-literal-s-arguments-grow-in-place.main", 64, 25) : (void)0), (void)(t12->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t12 + 1))[t13]); t15 = h_fixedbugs394aliteralsargumentsgrowinplace_AGES(); t31 = h5_own5; h5_own5 = t15; hero_map_decref(t31); t16 = HERO_STR_LIT(hero_str_eb4ac31); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-394-a-literal-s-arguments-grow-in-place.hero", "fixedbugs-394-a-literal-s-arguments-grow-in-place.main", 64, 37}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t15, &t16, &hero_here); if (hero_found == NULL) { t17 = (h_0opt_e201354){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t17 = (h_0opt_e201354){.hero_tag = INT64_C(0)}; (&hero_desc_int)->copy(&t17.hero_as.hero_ok, hero_found); } } t32 = h6_own6; h6_own6 = t17; h_0opt_e201354_release(&t32); t33 = h1_f0; h_0opt_e201354_retain(&t17); h1_f0 = t17; h_0opt_e201354_release(&t33); t18 = h1_f0; t19 = t18.hero_tag; t20 = INT64_C(0); t21 = t19 == t20; if (t21) goto hero_bb1; else goto hero_bb2; hero_bb1: t22 = h1_f0; t23 = t22.hero_as.hero_ok; h2_r0 = t23; goto hero_bb3; hero_bb2: t24 = INT64_C(0); h2_r0 = t24; goto hero_bb3; hero_bb3: t25 = h2_r0; t26 = h0_w.f_a; t27 = h0_w.f_h; if (__builtin_add_overflow(t26, t27, &t28)) hero_panic_overflow_at("fixedbugs-394-a-literal-s-arguments-grow-in-place.hero", "fixedbugs-394-a-literal-s-arguments-grow-in-place.main", 64, 62); hero_print_int(t11); hero_print_int(t14); hero_print_int(t25); hero_print_int(t28); hero_print_end();
+void h_fixedbugs394aliteralsargumentsgrowinplace_main(void) { h_fixedbugs394aliteralsargumentsgrowinplace_Wide h0_w; HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h6_own6 = {0}, t17, t18, t22, t32, t33; HERO_NODEBUG int64_t h2_r0, t1, t2, t3, t4, t5, t6, t7, t8, t11, t13, t14, t19, t20, t23, t24, t25, t26, t27, t28; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *h4_own4 = {0}, *t10, *t12, *t29, *t30; HERO_NODEBUG HeroMapHeader *h5_own5 = {0}, *t15, *t31; HERO_NODEBUG h_fixedbugs394aliteralsargumentsgrowinplace_Wide t9; HERO_NODEBUG HeroStr t16; HERO_NODEBUG _Bool t21; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = ((__INT64_TYPE__)3); t4 = ((__INT64_TYPE__)4); t5 = ((__INT64_TYPE__)5); t6 = ((__INT64_TYPE__)6); t7 = ((__INT64_TYPE__)7); t8 = ((__INT64_TYPE__)8); t9 = (h_fixedbugs394aliteralsargumentsgrowinplace_Wide){.f_a = t1, .f_b = t2, .f_c = t3, .f_d = t4, .f_e = t5, .f_f = t6, .f_g = t7, .f_h = t8}; h0_w = t9;
+    t10 = h_fixedbugs394aliteralsargumentsgrowinplace_PRIMES(); t29 = h3_own3; h3_own3 = t10; hero_array_decref(t29); t11 = ((void)(t10 == ((void *)0) ? ((void)hero_array_len(t10), hero_unreachable()) : (void)0), t10->len); t12 = h_fixedbugs394aliteralsargumentsgrowinplace_PRIMES(); t30 = h4_own4; h4_own4 = t12; hero_array_decref(t30); t13 = ((__INT64_TYPE__)31); t14 = ((void)((t12 == ((void *)0) || t13 < 0 || t13 >= t12->len) ? hero_panic_index_at(t12, t13, "fixedbugs-394-a-literal-s-arguments-grow-in-place.hero", "fixedbugs-394-a-literal-s-arguments-grow-in-place.main", 64, 25) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t12) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t12 + 1))[t13]); t15 = h_fixedbugs394aliteralsargumentsgrowinplace_AGES(); t31 = h5_own5; h5_own5 = t15; hero_map_decref(t31); t16 = HERO_STR_LIT(hero_str_eb4ac31); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-394-a-literal-s-arguments-grow-in-place.hero", "fixedbugs-394-a-literal-s-arguments-grow-in-place.main", 64, 37}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t15, &t16, &hero_here); if (hero_found == ((void *)0)) { t17 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t17 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t17.hero_as.hero_ok, hero_found); } } t32 = h6_own6; h6_own6 = t17; h_0opt_e201354_release(&t32); t33 = h1_f0; h_0opt_e201354_retain(&t17); h1_f0 = t17; h_0opt_e201354_release(&t33); t18 = h1_f0; t19 = t18.hero_tag; t20 = ((__INT64_TYPE__)0); t21 = t19 == t20; if (t21) goto hero_bb1; else goto hero_bb2; hero_bb1: t22 = h1_f0; t23 = t22.hero_as.hero_ok; h2_r0 = t23; goto hero_bb3; hero_bb2: t24 = ((__INT64_TYPE__)0); h2_r0 = t24; goto hero_bb3; hero_bb3: t25 = h2_r0; t26 = h0_w.f_a; t27 = h0_w.f_h; if (__builtin_add_overflow(t26, t27, &t28)) hero_panic_overflow_at("fixedbugs-394-a-literal-s-arguments-grow-in-place.hero", "fixedbugs-394-a-literal-s-arguments-grow-in-place.main", 64, 62); hero_print_int(t11); hero_print_int(t14); hero_print_int(t25); hero_print_int(t28); hero_print_end();
 #line 195 "fixedbugs394aliteralsargumentsgrowinplace.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     hero_array_release_at(&h3_own3);
@@ -199,7 +199,7 @@ void h_fixedbugs394aliteralsargumentsgrowinplace_main(void) { h_fixedbugs394alit
     h_0opt_e201354_release(hero_slot_escape(&h6_own6));
     return;
 }
-HERO_TU_LOCAL bool h_fixedbugs394aliteralsargumentsgrowinplace_0Wide_eq(const h_fixedbugs394aliteralsargumentsgrowinplace_Wide *hero_a, const h_fixedbugs394aliteralsargumentsgrowinplace_Wide *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs394aliteralsargumentsgrowinplace_0Wide_eq(const h_fixedbugs394aliteralsargumentsgrowinplace_Wide *hero_a, const h_fixedbugs394aliteralsargumentsgrowinplace_Wide *hero_b) {
     if (!(hero_a->f_a == hero_b->f_a)) return false;
     if (!(hero_a->f_b == hero_b->f_b)) return false;
     if (!(hero_a->f_c == hero_b->f_c)) return false;
@@ -213,20 +213,20 @@ HERO_TU_LOCAL bool h_fixedbugs394aliteralsargumentsgrowinplace_0Wide_eq(const h_
 
 HERO_TU_LOCAL uint64_t h_fixedbugs394aliteralsargumentsgrowinplace_0Wide_hash(const void *hero_elem) {
     const h_fixedbugs394aliteralsargumentsgrowinplace_Wide *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -234,31 +234,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -266,31 +266,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -298,31 +298,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("280d35c372e1eb46", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5b9e905d68c007c6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs394aliteralsargumentsgrowinplace\tfixedbugs-394-a-literal-s-arguments-grow-in-place\n");

@@ -160,31 +160,31 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 #line 161 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E0 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E0 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E0 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E0 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E1 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E1 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E1 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E1 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E2 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E2 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E2 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E2 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E3 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E3 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E3 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E3 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E4 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E4 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E4 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E4 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E5 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E5 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E5 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E5 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E6_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E6_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E6_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int64_t h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_helper(int64_t h0_n);
@@ -259,7 +259,7 @@ __attribute__((__noinline__)) void h_fixedbugs2316aprogramrecordpastamebibyteret
     t21 = h3_e2; t22 = h3_e2; t23 = h3_e2; t24 = h3_e2; t25 = h3_e2; t26 = h3_e2; t27 = h3_e2; t28 = h3_e2; t29 = (h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E3){.f_a = t21, .f_b = t22, .f_c = t23, .f_d = t24, .f_e = t25, .f_f = t26, .f_g = t27, .f_h = t28}; h4_e3 = t29;
     t30 = h4_e3; t31 = h4_e3; t32 = h4_e3; t33 = h4_e3; t34 = h4_e3; t35 = h4_e3; t36 = h4_e3; t37 = h4_e3; t38 = *(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E4 *)__builtin_memset(&t38, 0, sizeof t38); t38.f_a = t30; t38.f_b = t31; t38.f_c = t32; t38.f_d = t33; t38.f_e = t34; t38.f_f = t35; t38.f_g = t36; t38.f_h = t37; h5_e4 = t38;
     t39 = h5_e4; t40 = h5_e4; t41 = h5_e4; t42 = h5_e4; t43 = h5_e4; t44 = h5_e4; t45 = h5_e4; t46 = h5_e4; t47 = *(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E5 *)__builtin_memset(&t47, 0, sizeof t47); t47.f_a = t39; t47.f_b = t40; t47.f_c = t41; t47.f_d = t42; t47.f_e = t43; t47.f_f = t44; t47.f_g = t45; t47.f_h = t46; h6_e5 = t47;
-    t48 = h6_e5; t49 = h6_e5; t50 = h6_e5; t51 = h6_e5; t52 = h6_e5; t53 = h6_e5; t54 = h6_e5; t55 = h6_e5; t56 = *(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *)__builtin_memset(&t56, 0, sizeof t56); t56.f_a = t48; t56.f_b = t49; t56.f_c = t50; t56.f_d = t51; t56.f_e = t52; t56.f_f = t53; t56.f_g = t54; t56.f_h = t55; if (hero_out != NULL) *hero_out = t56; hero_frame_give(hero_big_t56); hero_frame_give(hero_big_t55); hero_frame_give(hero_big_t54); hero_frame_give(hero_big_t53); hero_frame_give(hero_big_t52); hero_frame_give(hero_big_t51); hero_frame_give(hero_big_t50); hero_frame_give(hero_big_t49); hero_frame_give(hero_big_t48); hero_frame_give(hero_big_t47); hero_frame_give(hero_big_t46); hero_frame_give(hero_big_t45); hero_frame_give(hero_big_t44); hero_frame_give(hero_big_t43); hero_frame_give(hero_big_t42); hero_frame_give(hero_big_t41); hero_frame_give(hero_big_t40); hero_frame_give(hero_big_t39); hero_frame_give(hero_big_t38); hero_frame_give(hero_big_h6_e5); hero_frame_give(hero_big_h5_e4); return;
+    t48 = h6_e5; t49 = h6_e5; t50 = h6_e5; t51 = h6_e5; t52 = h6_e5; t53 = h6_e5; t54 = h6_e5; t55 = h6_e5; t56 = *(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *)__builtin_memset(&t56, 0, sizeof t56); t56.f_a = t48; t56.f_b = t49; t56.f_c = t50; t56.f_d = t51; t56.f_e = t52; t56.f_f = t53; t56.f_g = t54; t56.f_h = t55; if (hero_out != ((void *)0)) *hero_out = t56; hero_frame_give(hero_big_t56); hero_frame_give(hero_big_t55); hero_frame_give(hero_big_t54); hero_frame_give(hero_big_t53); hero_frame_give(hero_big_t52); hero_frame_give(hero_big_t51); hero_frame_give(hero_big_t50); hero_frame_give(hero_big_t49); hero_frame_give(hero_big_t48); hero_frame_give(hero_big_t47); hero_frame_give(hero_big_t46); hero_frame_give(hero_big_t45); hero_frame_give(hero_big_t44); hero_frame_give(hero_big_t43); hero_frame_give(hero_big_t42); hero_frame_give(hero_big_t41); hero_frame_give(hero_big_t40); hero_frame_give(hero_big_t39); hero_frame_give(hero_big_t38); hero_frame_give(hero_big_h6_e5); hero_frame_give(hero_big_h5_e4); return;
 #line 264 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
 }
 #undef h5_e4
@@ -295,8 +295,8 @@ __attribute__((__noinline__)) void h_fixedbugs2316aprogramrecordpastamebibyteret
 #line 85
     h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *const hero_big_h1_out = (h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *)hero_frame_take(sizeof(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6)); HERO_NODEBUG int64_t t1, t3, t4, t5, t6; HERO_NODEBUG h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *const hero_big_t2 = (h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *)hero_frame_take(sizeof(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6)); HERO_NODEBUG h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *const hero_big_t7 = (h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *)hero_frame_take(sizeof(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_fill(&t2, t1); h1_out = t2;
-    t3 = h0_n; t4 = INT64_C(1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2316-a-program-record-past-a-mebibyte-returned-after-a-callee-took-one-runs.hero", "fixedbugs-2316-a-program-record-past-a-mebibyte-returned-after-a-callee-took-one-runs.make", 87, 21); t6 = h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_helper(t5); hero_print_int(t6); hero_print_end();
-    t7 = h1_out; if (hero_out != NULL) *hero_out = t7; hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_out); return;
+    t3 = h0_n; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2316-a-program-record-past-a-mebibyte-returned-after-a-callee-took-one-runs.hero", "fixedbugs-2316-a-program-record-past-a-mebibyte-returned-after-a-callee-took-one-runs.make", 87, 21); t6 = h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_helper(t5); hero_print_int(t6); hero_print_end();
+    t7 = h1_out; if (hero_out != ((void *)0)) *hero_out = t7; hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_out); return;
 #line 301 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
 }
 #undef h1_out
@@ -311,25 +311,25 @@ __attribute__((__noinline__)) void h_fixedbugs2316aprogramrecordpastamebibyteret
 #define t2 (*hero_big_t2)
 #line 90
     h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *const hero_big_h0_e = (h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *)hero_frame_take(sizeof(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6)); HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *const hero_big_t2 = (h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *)hero_frame_take(sizeof(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(7); h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_make(&t2, t1); h0_e = t2;
+    t1 = ((__INT64_TYPE__)7); h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_make(&t2, t1); h0_e = t2;
     t3 = h0_e.f_h.f_h.f_h.f_h.f_h.f_h.f_x; hero_print_int(t3); hero_print_end(); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_e); return;
 #line 317 "fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns.c"
 }
 #undef h0_e
 #undef t2
-HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E0 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E0 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E0 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(const void *hero_elem) {
     const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E0 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_x)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_x)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E1 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E1 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E1 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E1 *hero_b) {
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -343,19 +343,19 @@ HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalle
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(const void *hero_elem) {
     const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E1 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E0_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E2 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E2 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E2 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E2 *hero_b) {
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -369,19 +369,19 @@ HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalle
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(const void *hero_elem) {
     const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E2 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E1_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E3 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E3 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E3 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E3 *hero_b) {
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -395,19 +395,19 @@ HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalle
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(const void *hero_elem) {
     const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E3 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E2_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E4 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E4 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E4 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E4 *hero_b) {
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -421,19 +421,19 @@ HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalle
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(const void *hero_elem) {
     const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E4 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E3_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E5 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E5 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E5 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E5 *hero_b) {
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -447,19 +447,19 @@ HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalle
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(const void *hero_elem) {
     const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E5 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E4_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E6_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E6_eq(const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *hero_a, const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *hero_b) {
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -473,20 +473,20 @@ HERO_TU_LOCAL bool h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalle
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E6_hash(const void *hero_elem) {
     const h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_E6 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns_0E5_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -494,31 +494,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -526,31 +526,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -558,31 +558,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7879c4b8311c6021", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2c0b1f5326fa7ca1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2316aprogramrecordpastamebibytereturnedafteracalleetookoneruns\tfixedbugs-2316-a-program-record-past-a-mebibyte-returned-after-a-callee-took-one-runs\n");

@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,10 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("fixedbugs_2337_apply")
+#undef fixedbugs_2337_apply
 #include "heroes_standard.h"
+#pragma pop_macro("fixedbugs_2337_apply")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -155,7 +159,8 @@ _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
 _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
 
-#line 159 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
+#line 163 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
+/* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef struct h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E0 {
     int64_t f_x;
 } h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E0;
@@ -251,30 +256,36 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 255 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
+#line 260 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E0 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E0 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E0 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E0 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E1 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E1 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E1 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E1 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E2 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E2 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E2 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E2 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E3_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E3 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E3 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E3_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E3 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E3 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E3_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E4_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E4_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E4_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E1 h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_e1(int64_t h0_n);
@@ -288,7 +299,23 @@ int64_t h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesidea
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
     if (hero_f == (void (*)(void))h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one) return (void (*)(void))h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one;
-    return hero_f;
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_fixedbugs_2337_apply { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
+static int64_t hero_ccr_h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_fixedbugs_2337_apply(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_fixedbugs_2337_apply *hero_v = (struct hero_ccx_h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_fixedbugs_2337_apply *)hero_p;
+    (void)hero_v;
+    return fixedbugs_2337_apply(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_fixedbugs_2337_apply(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
+    if (hero_cb_current == 0) return fixedbugs_2337_apply(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_fixedbugs_2337_apply hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_fixedbugs_2337_apply, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
@@ -296,34 +323,38 @@ __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void))
 h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E1 h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_e1(int64_t h0_n) { h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E0 h1_z; HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E0 t2, t3, t4, t5, t6, t7, t8, t9, t10; HERO_NODEBUG h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E1 t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = (h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E0){.f_x = t1}; h1_z = t2;
     t3 = h1_z; t4 = h1_z; t5 = h1_z; t6 = h1_z; t7 = h1_z; t8 = h1_z; t9 = h1_z; t10 = h1_z; t11 = (h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E1){.f_a = t3, .f_b = t4, .f_c = t5, .f_d = t6, .f_e = t7, .f_f = t8, .f_g = t9, .f_h = t10}; return t11;
-#line 300 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
+#line 327 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
 }
 
 #line 57 "tests/golden/run/fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.hero"
 h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E2 h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_e2(int64_t h0_n) { h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E1 h1_z; HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E1 t2, t3, t4, t5, t6, t7, t8, t9, t10; HERO_NODEBUG h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E2 t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_e1(t1); h1_z = t2;
     t3 = h1_z; t4 = h1_z; t5 = h1_z; t6 = h1_z; t7 = h1_z; t8 = h1_z; t9 = h1_z; t10 = h1_z; t11 = (h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E2){.f_a = t3, .f_b = t4, .f_c = t5, .f_d = t6, .f_e = t7, .f_f = t8, .f_g = t9, .f_h = t10}; return t11;
-#line 307 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
+#line 334 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
 }
 
 #line 61 "tests/golden/run/fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.hero"
 h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E3 h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_e3(int64_t h0_n) { h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E2 h1_z; HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E2 t2, t3, t4, t5, t6, t7, t8, t9, t10; HERO_NODEBUG h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E3 t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_e2(t1); h1_z = t2;
     t3 = h1_z; t4 = h1_z; t5 = h1_z; t6 = h1_z; t7 = h1_z; t8 = h1_z; t9 = h1_z; t10 = h1_z; t11 = (h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E3){.f_a = t3, .f_b = t4, .f_c = t5, .f_d = t6, .f_e = t7, .f_f = t8, .f_g = t9, .f_h = t10}; return t11;
-#line 314 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
+#line 341 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
 }
 
 #line 65 "tests/golden/run/fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.hero"
 int64_t h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one(int64_t h0_n) { hero_thread_guard("fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.one"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; t2 = INT64_C(1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.hero", "fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.one", 66, 12); return t3;
-#line 320 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
+    t1 = h0_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.hero", "fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.one", 66, 12); return t3;
+#line 347 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
 }
 
-__attribute__((__noinline__)) int64_t h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.one", __builtin_return_address(0), __builtin_frame_address(0));
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one(int64_t h0_n) {
+    hero_callback_entered("fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.one", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one);
     int64_t hero_result = h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one(h0_n);
     hero_callback_left();
     return hero_result;
+}
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one, hero_cbd_h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one, h_0rcb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one, "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.one", 1);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one(int64_t h0_n) {
+    return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one, h_0rcb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one))(h0_n);
 }
 
 #line 68 "tests/golden/run/fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.hero"
@@ -333,7 +364,7 @@ int64_t h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacall
 #line 68
     hero_thread_guard("fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.weigh"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_e.f_a.f_a.f_a.f_a.f_x; t2 = h0_e.f_b.f_h.f_h.f_h.f_x; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.hero", "fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.weigh", 69, 12); return t3;
-#line 337 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
+#line 368 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
 }
 #undef h0_e
 
@@ -350,29 +381,29 @@ __attribute__((__noinline__)) void h_fixedbugs2337afunctiontakingalargerecordwho
 #line 71
     h_0fn_430c9090 h0_f; h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *const hero_big_h1_e = (h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *)hero_frame_take(sizeof(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4)); HERO_NODEBUG h_0fn_430c9090 t1, t9; HERO_NODEBUG int64_t t2, t4, t8, t11, t13, t14; HERO_NODEBUG h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E3 t3, t5; HERO_NODEBUG h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *const hero_big_t6 = (h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *)hero_frame_take(sizeof(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4)); HERO_NODEBUG h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *const hero_big_t7 = (h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *)hero_frame_take(sizeof(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4)); HERO_NODEBUG h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *const hero_big_t10 = (h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *)hero_frame_take(sizeof(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4)); HERO_NODEBUG h_0fn_48ac9712 t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_weigh; h0_f = t1;
-    t2 = INT64_C(2); t3 = h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_e3(t2); t4 = INT64_C(3); t5 = h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_e3(t4); t6 = *(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *)__builtin_memset(&t6, 0, sizeof t6); t6.f_a = t3; t6.f_b = t5; h1_e = t6;
+    t2 = ((__INT64_TYPE__)2); t3 = h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_e3(t2); t4 = ((__INT64_TYPE__)3); t5 = h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_e3(t4); t6 = *(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *)__builtin_memset(&t6, 0, sizeof t6); t6.f_a = t3; t6.f_b = t5; h1_e = t6;
     t7 = h1_e; t8 = h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_weigh(&t7); hero_print_int(t8); hero_print_end();
     t9 = h0_f; t10 = h1_e; t11 = t9(&t10); hero_print_int(t11); hero_print_end();
-    t12 = h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one; t13 = INT64_C(1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.hero", "fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.main", 76, 11}; t14 = fixedbugs_2337_apply((h_0fn_48ac9712)hero_callback_of((void (*)(void))t12), t13); } hero_print_int(t14); hero_print_end(); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_h1_e); return;
-#line 358 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
+    t12 = h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one; t13 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.hero", "fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.main", 76, 11}; t14 = hero_ccd_h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_fixedbugs_2337_apply((h_0fn_48ac9712)hero_callback_of((void (*)(void))t12), t13); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t14); hero_print_end(); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_h1_e); return;
+#line 389 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
 }
 #undef h1_e
 #undef t6
 #undef t7
 #undef t10
-HERO_TU_LOCAL bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E0 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E0 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E0 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(const void *hero_elem) {
     const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E0 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_x)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_x)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E1 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E1 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E1 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E1 *hero_b) {
     if (!(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -386,19 +417,19 @@ HERO_TU_LOCAL bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistaken
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(const void *hero_elem) {
     const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E1 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E0_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E2 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E2 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E2 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E2 *hero_b) {
     if (!(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -412,19 +443,19 @@ HERO_TU_LOCAL bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistaken
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(const void *hero_elem) {
     const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E2 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E1_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E3_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E3 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E3 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E3_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E3 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E3 *hero_b) {
     if (!(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     if (!(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_eq(&hero_a->f_c, &hero_b->f_c))) return false;
@@ -438,19 +469,19 @@ HERO_TU_LOCAL bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistaken
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E3_hash(const void *hero_elem) {
     const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E3 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_c)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_d)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_e)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_g)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_h)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_c)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_d)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_e)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_g)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E2_hash(&hero_v->f_h)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E4_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E4_eq(const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *hero_a, const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *hero_b) {
     if (!(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E3_eq(&hero_a->f_a, &hero_b->f_a))) return false;
     if (!(h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E3_eq(&hero_a->f_b, &hero_b->f_b))) return false;
     return true;
@@ -458,14 +489,14 @@ HERO_TU_LOCAL bool h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistaken
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E4_hash(const void *hero_elem) {
     const h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_E4 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E3_hash(&hero_v->f_a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E3_hash(&hero_v->f_b)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E3_hash(&hero_v->f_a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_0E3_hash(&hero_v->f_b)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -473,31 +504,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -505,31 +536,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -537,31 +568,49 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v) {
+    h_0opt_f87774a_release((h_0opt_f87774a *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_f87774a), h_0opt_f87774a_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v) {
+    h_0opt_a8ea2_release((h_0opt_a8ea2 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v) {
+    h_0opt_e201354_release((h_0opt_e201354 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
+}
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("702cfcef5841cff8", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("23be578a4e1fec78", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback\tfixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback\n");

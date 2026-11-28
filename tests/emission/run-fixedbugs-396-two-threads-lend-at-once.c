@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,10 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("stamp32")
+#undef stamp32
 #include "heroes_standard.h"
+#pragma pop_macro("stamp32")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -159,7 +163,7 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return he
 
 HERO_STR_STATIC(hero_str_20, " ");
 
-#line 163 "fixedbugs396twothreadslendatonce.c"
+#line 167 "fixedbugs396twothreadslendatonce.c"
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_1ec004 {
     int64_t hero_tag;
@@ -231,7 +235,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 235 "fixedbugs396twothreadslendatonce.c"
+#line 239 "fixedbugs396twothreadslendatonce.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_1ec004_retain(const h_0opt_1ec004 *hero_v);
@@ -263,21 +267,66 @@ int64_t h_0cb_fixedbugs396twothreadslendatonce_worker(int64_t h0_seed);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
     if (hero_f == (void (*)(void))h_fixedbugs396twothreadslendatonce_worker) return (void (*)(void))h_0cb_fixedbugs396twothreadslendatonce_worker;
-    return hero_f;
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugs396twothreadslendatonce_stamp32 { void *hero_b; uint8_t * hero_a0; uint64_t hero_a1; };
+static void hero_ccr_h_fixedbugs396twothreadslendatonce_stamp32(void *hero_p) {
+    struct hero_ccx_h_fixedbugs396twothreadslendatonce_stamp32 *hero_v = (struct hero_ccx_h_fixedbugs396twothreadslendatonce_stamp32 *)hero_p;
+    (void)hero_v;
+    (void)stamp32((void *)hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugs396twothreadslendatonce_stamp32(uint8_t * hero_a0, uint64_t hero_a1) {
+    if (hero_cb_current == 0) { (void)stamp32((void *)hero_a0, hero_a1); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs396twothreadslendatonce_stamp32 hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs396twothreadslendatonce_stamp32, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_fixedbugs396twothreadslendatonce_hero_thread_spawn { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
+static int64_t hero_ccr_h_fixedbugs396twothreadslendatonce_hero_thread_spawn(void *hero_p) {
+    struct hero_ccx_h_fixedbugs396twothreadslendatonce_hero_thread_spawn *hero_v = (struct hero_ccx_h_fixedbugs396twothreadslendatonce_hero_thread_spawn *)hero_p;
+    (void)hero_v;
+    return hero_thread_spawn(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs396twothreadslendatonce_hero_thread_spawn(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
+    if (hero_cb_current == 0) return hero_thread_spawn(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs396twothreadslendatonce_hero_thread_spawn hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs396twothreadslendatonce_hero_thread_spawn, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs396twothreadslendatonce_hero_thread_join { void *hero_b; int64_t hero_a0; };
+static int64_t hero_ccr_h_fixedbugs396twothreadslendatonce_hero_thread_join(void *hero_p) {
+    struct hero_ccx_h_fixedbugs396twothreadslendatonce_hero_thread_join *hero_v = (struct hero_ccx_h_fixedbugs396twothreadslendatonce_hero_thread_join *)hero_p;
+    (void)hero_v;
+    return hero_thread_join(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs396twothreadslendatonce_hero_thread_join(int64_t hero_a0) {
+    if (hero_cb_current == 0) return hero_thread_join(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs396twothreadslendatonce_hero_thread_join hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs396twothreadslendatonce_hero_thread_join, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
 #line 14 "tests/golden/run/fixedbugs-396-two-threads-lend-at-once.hero"
 uint8_t h_fixedbugs396twothreadslendatonce_expected(int64_t h0_seed, int64_t h1_at) { HERO_NODEBUG h_0opt_1ec004 h2_f0 = {0}, h3_own3 = {0}, t12, t13, t17, t19, t21, t22; HERO_NODEBUG int64_t t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t14, t15; HERO_NODEBUG _Bool t16; HERO_NODEBUG HeroFailure t18; HERO_NODEBUG uint8_t t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_seed; t2 = ((__INT64_TYPE__)31); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.expected", 15, 14); t4 = h1_at; t5 = ((__INT64_TYPE__)17); if (__builtin_mul_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.expected", 15, 26); if (__builtin_add_overflow(t3, t6, &t7)) hero_panic_overflow_at("fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.expected", 15, 14); t8 = ((__INT64_TYPE__)63); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.expected", 15, 14); t10 = ((__INT64_TYPE__)256); if (t10 == 0) hero_panic_at("division by zero", "fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.expected", 15, 13); if (t9 == (-__INT64_MAX__ - 1) && t10 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.expected", 15, 13); t11 = t9 % t10; if (t11 >= 0LL && t11 <= 255LL) { t12 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t11}; } else { t12 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t21 = h3_own3; h3_own3 = t12; h_0opt_1ec004_release(&t21); t22 = h2_f0; h_0opt_1ec004_retain(&t12); h2_f0 = t12; h_0opt_1ec004_release(&t22); t13 = h2_f0; t14 = t13.hero_tag; t15 = ((__INT64_TYPE__)0); t16 = t14 == t15; if (t16) goto hero_bb1; else goto hero_bb2; hero_bb1: t19 = h2_f0; t20 = t19.hero_as.hero_ok;
-#line 274 "fixedbugs396twothreadslendatonce.c"
+#line 323 "fixedbugs396twothreadslendatonce.c"
     h_0opt_1ec004_release(hero_slot_escape(&h2_f0));
     h_0opt_1ec004_release(hero_slot_escape(&h3_own3));
     return t20;
 hero_bb2:
 #line 15 "tests/golden/run/fixedbugs-396-two-threads-lend-at-once.hero"
     t17 = h2_f0; t18 = t17.hero_as.hero_err;
-#line 281 "fixedbugs396twothreadslendatonce.c"
+#line 330 "fixedbugs396twothreadslendatonce.c"
     hero_panic_must_at(t18, "fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.expected", 15, 12);
     hero_unreachable();
 }
@@ -292,7 +341,7 @@ int64_t h_fixedbugs396twothreadslendatonce_worker(int64_t h0_seed) { hero_thread
     t7 = h0_seed; if (t7 >= 0LL) { t8 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t7}; } else { t8 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t40 = h7_own7; h7_own7 = t8; h_0opt_fbbb698_release(&t40); t41 = h4_f0; h_0opt_fbbb698_retain(&t8); h4_f0 = t8; h_0opt_fbbb698_release(&t41); t9 = h4_f0; t10 = t9.hero_tag; t11 = ((__INT64_TYPE__)0); t12 = t10 == t11; if (t12) goto hero_bb4; else goto hero_bb5; hero_bb3:
 #line 33
     t37 = h1_wrong;
-#line 296 "fixedbugs396twothreadslendatonce.c"
+#line 345 "fixedbugs396twothreadslendatonce.c"
     hero_array_release_at(&h3_md);
     h_0opt_fbbb698_release(hero_slot_escape(&h4_f0));
     hero_array_release_at(&h6_own6);
@@ -300,11 +349,11 @@ int64_t h_fixedbugs396twothreadslendatonce_worker(int64_t h0_seed) { hero_thread
     return t37;
 hero_bb4:
 #line 23 "tests/golden/run/fixedbugs-396-two-threads-lend-at-once.hero"
-    t15 = h4_f0; t16 = t15.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.worker", 23, 9}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer stamp32 md 503 505 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e2_0 = ((__INT64_TYPE__)32); HERO_NODEBUG void *hero_lend_b2_0 = hero_lend_take_at(h3_md, hero_lend_e2_0, "stamp32", "md", &hero_here); (void)stamp32((void *)hero_lend_b2_0, t16); h3_md = hero_lend_give_at(h3_md, hero_lend_b2_0, hero_lend_e2_0, &hero_here); } }
+    t15 = h4_f0; t16 = t15.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.worker", 23, 9}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer stamp32 md 503 505 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e2_0 = ((__INT64_TYPE__)32); HERO_NODEBUG void *hero_lend_b2_0 = hero_lend_take_at(h3_md, hero_lend_e2_0, "stamp32", "md", &hero_here); (void)hero_ccd_h_fixedbugs396twothreadslendatonce_stamp32((void *)hero_lend_b2_0, t16); h3_md = hero_lend_give_at(h3_md, hero_lend_b2_0, hero_lend_e2_0, &hero_here); } }
     t17 = ((__INT64_TYPE__)0); h5_at = t17; goto hero_bb6; hero_bb5:
 #line 23
     t13 = h4_f0; t14 = t13.hero_as.hero_err;
-#line 308 "fixedbugs396twothreadslendatonce.c"
+#line 357 "fixedbugs396twothreadslendatonce.c"
     hero_panic_must_at(t14, "fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.worker", 23, 28);
     hero_unreachable();
 hero_bb6:
@@ -317,23 +366,27 @@ hero_bb6:
     t31 = h5_at; t32 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t31, t32, &t33)) hero_panic_overflow_at("fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.worker", 29, 18); h5_at = t33; goto hero_bb6; hero_bb10:
 #line 28
     t28 = h1_wrong; t29 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.worker", 28, 25); h1_wrong = t30; goto hero_bb9; hero_bb11: goto hero_bb9;
-#line 321 "fixedbugs396twothreadslendatonce.c"
+#line 370 "fixedbugs396twothreadslendatonce.c"
 }
 
-__attribute__((__noinline__)) int64_t h_0cb_fixedbugs396twothreadslendatonce_worker(int64_t h0_seed) {
-    hero_callback_entered("fixedbugs396twothreadslendatonce.worker", __builtin_return_address(0), __builtin_frame_address(0));
+__attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs396twothreadslendatonce_worker(int64_t h0_seed) {
+    hero_callback_entered("fixedbugs396twothreadslendatonce.worker", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
     int64_t hero_result = h_fixedbugs396twothreadslendatonce_worker(h0_seed);
     hero_callback_left();
     return hero_result;
 }
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs396twothreadslendatonce_worker, hero_cbd_h_0cb_fixedbugs396twothreadslendatonce_worker, h_0rcb_fixedbugs396twothreadslendatonce_worker, "fixedbugs396twothreadslendatonce.worker", 1);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs396twothreadslendatonce_worker(int64_t h0_seed) {
+    return ((int64_t (*)(int64_t h0_seed))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs396twothreadslendatonce_worker, h_0rcb_fixedbugs396twothreadslendatonce_worker))(h0_seed);
+}
 
 #line 35 "tests/golden/run/fixedbugs-396-two-threads-lend-at-once.hero"
 void h_fixedbugs396twothreadslendatonce_main(void) { int64_t h0_a; int64_t h1_b; int64_t h2_here; HERO_NODEBUG h_0fn_48ac9712 t1, t4; HERO_NODEBUG int64_t t2, t3, t5, t6, t7, t8, t9, t10, t12, t13, t15; HERO_NODEBUG HeroStr t11, t14; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs396twothreadslendatonce_worker; t2 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.main", 36, 9}; t3 = hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_a = t3;
-    t4 = h_fixedbugs396twothreadslendatonce_worker; t5 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.main", 37, 9}; t6 = hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t4), t5); } h1_b = t6;
+    t1 = h_fixedbugs396twothreadslendatonce_worker; t2 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.main", 36, 9}; t3 = hero_ccd_h_fixedbugs396twothreadslendatonce_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_a = t3;
+    t4 = h_fixedbugs396twothreadslendatonce_worker; t5 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.main", 37, 9}; t6 = hero_ccd_h_fixedbugs396twothreadslendatonce_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t4), t5); } h1_b = t6;
     t7 = ((__INT64_TYPE__)3); t8 = h_fixedbugs396twothreadslendatonce_worker(t7); h2_here = t8;
-    t9 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.main", 39, 11}; t10 = hero_thread_join(t9); } t11 = HERO_STR_LIT(hero_str_20); t12 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.main", 39, 45}; t13 = hero_thread_join(t12); } t14 = HERO_STR_LIT(hero_str_20); t15 = h2_here; hero_print_int(t10); hero_print_str(t11); hero_print_int(t13); hero_print_str(t14); hero_print_int(t15); hero_print_end(); return;
-#line 337 "fixedbugs396twothreadslendatonce.c"
+    t9 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.main", 39, 11}; t10 = hero_ccd_h_fixedbugs396twothreadslendatonce_hero_thread_join(t9); } t11 = HERO_STR_LIT(hero_str_20); t12 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.main", 39, 45}; t13 = hero_ccd_h_fixedbugs396twothreadslendatonce_hero_thread_join(t12); } t14 = HERO_STR_LIT(hero_str_20); t15 = h2_here; hero_print_int(t10); hero_print_str(t11); hero_print_int(t13); hero_print_str(t14); hero_print_int(t15); hero_print_end(); return;
+#line 390 "fixedbugs396twothreadslendatonce.c"
 }
 HERO_TU_LOCAL void h_0opt_1ec004_retain(const h_0opt_1ec004 *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -496,7 +549,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("310d28cd675e51ee", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("122d391731cef2f8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs396twothreadslendatonce\tfixedbugs-396-two-threads-lend-at-once\n");

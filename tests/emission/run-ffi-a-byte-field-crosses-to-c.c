@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,25 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("Slot")
+#undef Slot
+#pragma push_macro("id")
+#undef id
+#pragma push_macro("nsap")
+#undef nsap
+#pragma push_macro("slot_fill")
+#undef slot_fill
+#pragma push_macro("slot_sum")
+#undef slot_sum
+#pragma push_macro("tag")
+#undef tag
 #include "heroes_standard.h"
+#pragma pop_macro("Slot")
+#pragma pop_macro("id")
+#pragma pop_macro("nsap")
+#pragma pop_macro("slot_fill")
+#pragma pop_macro("slot_sum")
+#pragma pop_macro("tag")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -123,11 +142,11 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 _Static_assert(sizeof(Slot) - __builtin_offsetof(Slot, nsap) != 0, "heroes-ffi-flex Slot nsap"); _Static_assert(_Generic(&((Slot *)0)->nsap, _Bool (*)[8]: (sizeof(_Bool) == sizeof(uint8_t) && (((_Bool)-1 < 0) == ((uint8_t)-1 < 0))), char (*)[8]: (sizeof(char) == sizeof(uint8_t) && (((char)-1 < 0) == ((uint8_t)-1 < 0))), signed char (*)[8]: (sizeof(signed char) == sizeof(uint8_t) && (((signed char)-1 < 0) == ((uint8_t)-1 < 0))), short (*)[8]: (sizeof(short) == sizeof(uint8_t) && (((short)-1 < 0) == ((uint8_t)-1 < 0))), int (*)[8]: (sizeof(int) == sizeof(uint8_t) && (((int)-1 < 0) == ((uint8_t)-1 < 0))), long (*)[8]: (sizeof(long) == sizeof(uint8_t) && (((long)-1 < 0) == ((uint8_t)-1 < 0))), long long (*)[8]: (sizeof(long long) == sizeof(uint8_t) && (((long long)-1 < 0) == ((uint8_t)-1 < 0))), unsigned char (*)[8]: (sizeof(unsigned char) == sizeof(uint8_t) && (((unsigned char)-1 < 0) == ((uint8_t)-1 < 0))), unsigned short (*)[8]: (sizeof(unsigned short) == sizeof(uint8_t) && (((unsigned short)-1 < 0) == ((uint8_t)-1 < 0))), unsigned int (*)[8]: (sizeof(unsigned int) == sizeof(uint8_t) && (((unsigned int)-1 < 0) == ((uint8_t)-1 < 0))), unsigned long (*)[8]: (sizeof(unsigned long) == sizeof(uint8_t) && (((unsigned long)-1 < 0) == ((uint8_t)-1 < 0))), unsigned long long (*)[8]: (sizeof(unsigned long long) == sizeof(uint8_t) && (((unsigned long long)-1 < 0) == ((uint8_t)-1 < 0))), default: 0), "heroes-ffi-field Slot nsap");
 _Static_assert(sizeof(Slot) - __builtin_offsetof(Slot, tag) != 0, "heroes-ffi-flex Slot tag"); _Static_assert(_Generic(&((Slot *)0)->tag, _Bool (*)[4]: (sizeof(_Bool) == sizeof(int8_t) && (((_Bool)-1 < 0) == ((int8_t)-1 < 0))), char (*)[4]: (sizeof(char) == sizeof(int8_t) && (((char)-1 < 0) == ((int8_t)-1 < 0))), signed char (*)[4]: (sizeof(signed char) == sizeof(int8_t) && (((signed char)-1 < 0) == ((int8_t)-1 < 0))), short (*)[4]: (sizeof(short) == sizeof(int8_t) && (((short)-1 < 0) == ((int8_t)-1 < 0))), int (*)[4]: (sizeof(int) == sizeof(int8_t) && (((int)-1 < 0) == ((int8_t)-1 < 0))), long (*)[4]: (sizeof(long) == sizeof(int8_t) && (((long)-1 < 0) == ((int8_t)-1 < 0))), long long (*)[4]: (sizeof(long long) == sizeof(int8_t) && (((long long)-1 < 0) == ((int8_t)-1 < 0))), unsigned char (*)[4]: (sizeof(unsigned char) == sizeof(int8_t) && (((unsigned char)-1 < 0) == ((int8_t)-1 < 0))), unsigned short (*)[4]: (sizeof(unsigned short) == sizeof(int8_t) && (((unsigned short)-1 < 0) == ((int8_t)-1 < 0))), unsigned int (*)[4]: (sizeof(unsigned int) == sizeof(int8_t) && (((unsigned int)-1 < 0) == ((int8_t)-1 < 0))), unsigned long (*)[4]: (sizeof(unsigned long) == sizeof(int8_t) && (((unsigned long)-1 < 0) == ((int8_t)-1 < 0))), unsigned long long (*)[4]: (sizeof(unsigned long long) == sizeof(int8_t) && (((unsigned long long)-1 < 0) == ((int8_t)-1 < 0))), default: 0), "heroes-ffi-field Slot tag");
 _Static_assert(__builtin_classify_type(((Slot *)0)->id) == 1 && sizeof(((Slot *)0)->id) == sizeof(int64_t) && (_Generic(((Slot *)0)->id, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Slot id");
-#line 127 "ffiabytefieldcrossestoc.c"
+#line 146 "ffiabytefieldcrossestoc.c"
 
 #line 34 "tests/golden/run/ffi-a-byte-field-crosses-to-c.hero"
 _Static_assert(__builtin_classify_type(*(Slot *)0) != 13, "heroes-ffi-union Slot nsap tag id");
-#line 131 "ffiabytefieldcrossestoc.c"
+#line 150 "ffiabytefieldcrossestoc.c"
 _Static_assert(__builtin_classify_type(*(union { int hero_a; float hero_b; } *)0) == 13, "a union must classify as 13, or every heroes-ffi-union assertion above is vacuous");
 _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)0) == 12, "a struct must classify as 12, or every heroes-ffi-union assertion above refuses every record");
 
@@ -220,22 +239,22 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 224 "ffiabytefieldcrossestoc.c"
+#line 243 "ffiabytefieldcrossestoc.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_ffiabytefieldcrossestoc_0Slot_eq(const Slot *hero_a, const Slot *hero_b);
+HERO_TU_LOCAL _Bool h_ffiabytefieldcrossestoc_0Slot_eq(const Slot *hero_a, const Slot *hero_b);
 HERO_TU_LOCAL uint64_t h_ffiabytefieldcrossestoc_0Slot_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 
 void h_ffiabytefieldcrossestoc_main(void);
@@ -249,28 +268,28 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 
 #line 41 "tests/golden/run/ffi-a-byte-field-crosses-to-c.hero"
-void h_ffiabytefieldcrossestoc_main(void) { Slot h0_s; HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h4_own4 = {0}, t38, t39, t43, t45, t74, t75; Slot h2_t; HERO_NODEBUG h_0opt_f87774a h3_f1 = {0}, h5_own5 = {0}, t65, t66, t70, t72, t76, t77; HERO_NODEBUG uint8_t t1, t2, t3, t4, t5, t6, t7, t8, t37, t47, t48, t49, t50, t51, t52, t53, t54; HERO_NODEBUG int8_t t10, t11, t12, t13, t56, t57, t58, t59; HERO_NODEBUG int64_t t15, t20, t21, t25, t26, t30, t34, t35, t36, t40, t41, t46, t61, t67, t68; HERO_NODEBUG Slot t16, t62, t63; HERO_NODEBUG void *t19, *t24, *t29, *t33; HERO_NODEBUG bool t42, t69; HERO_NODEBUG HeroFailure t44, t71; HERO_NODEBUG HeroStr t73; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = UINT64_C(1); t2 = UINT64_C(0); t3 = UINT64_C(3); t4 = UINT64_C(0); t5 = UINT64_C(5); t6 = UINT64_C(0); t7 = UINT64_C(7); t8 = UINT64_C(0); t10 = INT64_C(9); t11 = INT64_C(8); t12 = INT64_C(7); t13 = INT64_C(6); t15 = INT64_C(0); t16 = (Slot){.nsap = {t1, t2, t3, t4, t5, t6, t7, t8}, .tag = {t10, t11, t12, t13}, .id = t15}; h0_s = t16; hero_pad_fill(&h0_s, sizeof(Slot), 1, hero_pad_g_0, hero_pad_n_0);
+void h_ffiabytefieldcrossestoc_main(void) { Slot h0_s; HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h4_own4 = {0}, t38, t39, t43, t45, t74, t75; Slot h2_t; HERO_NODEBUG h_0opt_f87774a h3_f1 = {0}, h5_own5 = {0}, t65, t66, t70, t72, t76, t77; HERO_NODEBUG uint8_t t1, t2, t3, t4, t5, t6, t7, t8, t37, t47, t48, t49, t50, t51, t52, t53, t54; HERO_NODEBUG int8_t t10, t11, t12, t13, t56, t57, t58, t59; HERO_NODEBUG int64_t t15, t20, t21, t25, t26, t30, t34, t35, t36, t40, t41, t46, t61, t67, t68; HERO_NODEBUG Slot t16, t62, t63; HERO_NODEBUG void *t19, *t24, *t29, *t33; HERO_NODEBUG _Bool t42, t69; HERO_NODEBUG HeroFailure t44, t71; HERO_NODEBUG HeroStr t73; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = ((__UINT64_TYPE__)1); t2 = ((__UINT64_TYPE__)0); t3 = ((__UINT64_TYPE__)3); t4 = ((__UINT64_TYPE__)0); t5 = ((__UINT64_TYPE__)5); t6 = ((__UINT64_TYPE__)0); t7 = ((__UINT64_TYPE__)7); t8 = ((__UINT64_TYPE__)0); t10 = ((__INT64_TYPE__)9); t11 = ((__INT64_TYPE__)8); t12 = ((__INT64_TYPE__)7); t13 = ((__INT64_TYPE__)6); t15 = ((__INT64_TYPE__)0); t16 = (Slot){.nsap = {t1, t2, t3, t4, t5, t6, t7, t8}, .tag = {t10, t11, t12, t13}, .id = t15}; h0_s = t16; hero_pad_fill(&h0_s, sizeof(Slot), 1, hero_pad_g_0, hero_pad_n_0);
 #line 47
-    t19 = (void *)(h0_s.nsap); t20 = INT64_C(8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-byte-field-crosses-to-c.hero", "ffi-a-byte-field-crosses-to-c.main", 47, 11}; _Static_assert(sizeof(*(const void *)0) != 1 || (0 <= (int64_t)(INT64_C(8)) && (int64_t)(INT64_C(8)) <= (int64_t)sizeof(h0_s.nsap)), "heroes-ffi-extent slot_sum p n 2522 2534 2539 2540 8"); _Static_assert(sizeof(*(const void *)0) == 1 || (0 <= (int64_t)(INT64_C(8)) && (int64_t)(INT64_C(8)) <= (int64_t)(sizeof(h0_s.nsap) / sizeof(*(const void *)0))), "heroes-ffi-extent-unit slot_sum p n 2522 2534 2539 2540 8 const void *"); t21 = slot_sum(t19, t20); } hero_print_int(t21); hero_print_end();
+    t19 = (void *)(h0_s.nsap); t20 = ((__INT64_TYPE__)8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-byte-field-crosses-to-c.hero", "ffi-a-byte-field-crosses-to-c.main", 47, 11}; _Static_assert(sizeof(*(const void *)0) != 1 || (0 <= (int64_t)(((__INT64_TYPE__)8)) && (int64_t)(((__INT64_TYPE__)8)) <= (int64_t)sizeof(h0_s.nsap)), "heroes-ffi-extent slot_sum p n 2522 2534 2539 2540 8"); _Static_assert(sizeof(*(const void *)0) == 1 || (0 <= (int64_t)(((__INT64_TYPE__)8)) && (int64_t)(((__INT64_TYPE__)8)) <= (int64_t)(sizeof(h0_s.nsap) / sizeof(*(const void *)0))), "heroes-ffi-extent-unit slot_sum p n 2522 2534 2539 2540 8 const void *"); t21 = slot_sum(t19, t20); } hero_print_int(t21); hero_print_end();
 #line 51
-    t24 = (void *)(h0_s.tag); t25 = INT64_C(4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-byte-field-crosses-to-c.hero", "ffi-a-byte-field-crosses-to-c.main", 51, 11}; _Static_assert(sizeof(*(const void *)0) != 1 || (0 <= (int64_t)(INT64_C(4)) && (int64_t)(INT64_C(4)) <= (int64_t)sizeof(h0_s.tag)), "heroes-ffi-extent slot_sum p n 2711 2722 2727 2728 4"); _Static_assert(sizeof(*(const void *)0) == 1 || (0 <= (int64_t)(INT64_C(4)) && (int64_t)(INT64_C(4)) <= (int64_t)(sizeof(h0_s.tag) / sizeof(*(const void *)0))), "heroes-ffi-extent-unit slot_sum p n 2711 2722 2727 2728 4 const void *"); t26 = slot_sum(t24, t25); } hero_print_int(t26); hero_print_end();
+    t24 = (void *)(h0_s.tag); t25 = ((__INT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-byte-field-crosses-to-c.hero", "ffi-a-byte-field-crosses-to-c.main", 51, 11}; _Static_assert(sizeof(*(const void *)0) != 1 || (0 <= (int64_t)(((__INT64_TYPE__)4)) && (int64_t)(((__INT64_TYPE__)4)) <= (int64_t)sizeof(h0_s.tag)), "heroes-ffi-extent slot_sum p n 2711 2722 2727 2728 4"); _Static_assert(sizeof(*(const void *)0) == 1 || (0 <= (int64_t)(((__INT64_TYPE__)4)) && (int64_t)(((__INT64_TYPE__)4)) <= (int64_t)(sizeof(h0_s.tag) / sizeof(*(const void *)0))), "heroes-ffi-extent-unit slot_sum p n 2711 2722 2727 2728 4 const void *"); t26 = slot_sum(t24, t25); } hero_print_int(t26); hero_print_end();
 #line 54
-    t29 = (void *)(h0_s.nsap); t30 = INT64_C(8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-byte-field-crosses-to-c.hero", "ffi-a-byte-field-crosses-to-c.main", 54, 5}; _Static_assert(sizeof(*(void *)0) != 1 || (0 <= (int64_t)(INT64_C(8)) && (int64_t)(INT64_C(8)) <= (int64_t)sizeof(h0_s.nsap)), "heroes-ffi-extent slot_fill p n 2822 2834 2839 2840 8"); _Static_assert(sizeof(*(void *)0) == 1 || (0 <= (int64_t)(INT64_C(8)) && (int64_t)(INT64_C(8)) <= (int64_t)(sizeof(h0_s.nsap) / sizeof(*(void *)0))), "heroes-ffi-extent-unit slot_fill p n 2822 2834 2839 2840 8 void *"); (void)slot_fill(t29, t30); }
-    t33 = (void *)(h0_s.nsap); t34 = INT64_C(8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-byte-field-crosses-to-c.hero", "ffi-a-byte-field-crosses-to-c.main", 55, 11}; _Static_assert(sizeof(*(const void *)0) != 1 || (0 <= (int64_t)(INT64_C(8)) && (int64_t)(INT64_C(8)) <= (int64_t)sizeof(h0_s.nsap)), "heroes-ffi-extent slot_sum p n 2864 2876 2881 2882 8"); _Static_assert(sizeof(*(const void *)0) == 1 || (0 <= (int64_t)(INT64_C(8)) && (int64_t)(INT64_C(8)) <= (int64_t)(sizeof(h0_s.nsap) / sizeof(*(const void *)0))), "heroes-ffi-extent-unit slot_sum p n 2864 2876 2881 2882 8 const void *"); t35 = slot_sum(t33, t34); } hero_print_int(t35); hero_print_end();
-    t36 = INT64_C(3); t37 = h0_s.nsap[((uint64_t)(t36) >= UINT64_C(8) ? (hero_panic_at("index out of range for a fixed array", "ffi-a-byte-field-crosses-to-c.hero", "ffi-a-byte-field-crosses-to-c.main", 56, 11), (int64_t)0) : (t36))]; t38 = (h_0opt_e201354){.hero_tag = INT64_C(0), .hero_as.hero_ok = (int64_t)t37}; t74 = h4_own4; h4_own4 = t38; h_0opt_e201354_release(&t74); t75 = h1_f0; h_0opt_e201354_retain(&t38); h1_f0 = t38; h_0opt_e201354_release(&t75); t39 = h1_f0; t40 = t39.hero_tag; t41 = INT64_C(0); t42 = t40 == t41; if (t42) goto hero_bb1; else goto hero_bb2; hero_bb1: t45 = h1_f0; t46 = t45.hero_as.hero_ok; hero_print_int(t46); hero_print_end();
+    t29 = (void *)(h0_s.nsap); t30 = ((__INT64_TYPE__)8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-byte-field-crosses-to-c.hero", "ffi-a-byte-field-crosses-to-c.main", 54, 5}; _Static_assert(sizeof(*(void *)0) != 1 || (0 <= (int64_t)(((__INT64_TYPE__)8)) && (int64_t)(((__INT64_TYPE__)8)) <= (int64_t)sizeof(h0_s.nsap)), "heroes-ffi-extent slot_fill p n 2822 2834 2839 2840 8"); _Static_assert(sizeof(*(void *)0) == 1 || (0 <= (int64_t)(((__INT64_TYPE__)8)) && (int64_t)(((__INT64_TYPE__)8)) <= (int64_t)(sizeof(h0_s.nsap) / sizeof(*(void *)0))), "heroes-ffi-extent-unit slot_fill p n 2822 2834 2839 2840 8 void *"); (void)slot_fill(t29, t30); }
+    t33 = (void *)(h0_s.nsap); t34 = ((__INT64_TYPE__)8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-byte-field-crosses-to-c.hero", "ffi-a-byte-field-crosses-to-c.main", 55, 11}; _Static_assert(sizeof(*(const void *)0) != 1 || (0 <= (int64_t)(((__INT64_TYPE__)8)) && (int64_t)(((__INT64_TYPE__)8)) <= (int64_t)sizeof(h0_s.nsap)), "heroes-ffi-extent slot_sum p n 2864 2876 2881 2882 8"); _Static_assert(sizeof(*(const void *)0) == 1 || (0 <= (int64_t)(((__INT64_TYPE__)8)) && (int64_t)(((__INT64_TYPE__)8)) <= (int64_t)(sizeof(h0_s.nsap) / sizeof(*(const void *)0))), "heroes-ffi-extent-unit slot_sum p n 2864 2876 2881 2882 8 const void *"); t35 = slot_sum(t33, t34); } hero_print_int(t35); hero_print_end();
+    t36 = ((__INT64_TYPE__)3); t37 = h0_s.nsap[((uint64_t)(t36) >= ((__UINT64_TYPE__)8) ? (hero_panic_at("index out of range for a fixed array", "ffi-a-byte-field-crosses-to-c.hero", "ffi-a-byte-field-crosses-to-c.main", 56, 11), (int64_t)0) : (t36))]; t38 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t37}; t74 = h4_own4; h4_own4 = t38; h_0opt_e201354_release(&t74); t75 = h1_f0; h_0opt_e201354_retain(&t38); h1_f0 = t38; h_0opt_e201354_release(&t75); t39 = h1_f0; t40 = t39.hero_tag; t41 = ((__INT64_TYPE__)0); t42 = t40 == t41; if (t42) goto hero_bb1; else goto hero_bb2; hero_bb1: t45 = h1_f0; t46 = t45.hero_as.hero_ok; hero_print_int(t46); hero_print_end();
 #line 60
-    t47 = UINT64_C(72); t48 = UINT64_C(105); t49 = UINT64_C(0); t50 = UINT64_C(0); t51 = UINT64_C(0); t52 = UINT64_C(0); t53 = UINT64_C(0); t54 = UINT64_C(0); t56 = INT64_C(0); t57 = INT64_C(0); t58 = INT64_C(0); t59 = INT64_C(0); t61 = INT64_C(1); t62 = (Slot){.nsap = {t47, t48, t49, t50, t51, t52, t53, t54}, .tag = {t56, t57, t58, t59}, .id = t61}; h2_t = t62; hero_pad_fill(&h2_t, sizeof(Slot), 1, hero_pad_g_0, hero_pad_n_0);
-    t63 = h2_t; { HERO_NODEBUG int64_t hero_vb_status = 0; HERO_NODEBUG HeroStr hero_vb_text = hero_str_try_from_bytes((const char *)(t63.nsap), INT64_C(8), &hero_vb_status); if (hero_vb_status == HERO_STR_OK) { t65 = (h_0opt_f87774a){.hero_tag = INT64_C(0), .hero_as.hero_ok = hero_vb_text}; } else { t65 = (h_0opt_f87774a){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_not_text()}; } } t76 = h5_own5; h5_own5 = t65; h_0opt_f87774a_release(&t76); t77 = h3_f1; h_0opt_f87774a_retain(&t65); h3_f1 = t65; h_0opt_f87774a_release(&t77); t66 = h3_f1; t67 = t66.hero_tag; t68 = INT64_C(0); t69 = t67 == t68; if (t69) goto hero_bb3; else goto hero_bb4; hero_bb2:
+    t47 = ((__UINT64_TYPE__)72); t48 = ((__UINT64_TYPE__)105); t49 = ((__UINT64_TYPE__)0); t50 = ((__UINT64_TYPE__)0); t51 = ((__UINT64_TYPE__)0); t52 = ((__UINT64_TYPE__)0); t53 = ((__UINT64_TYPE__)0); t54 = ((__UINT64_TYPE__)0); t56 = ((__INT64_TYPE__)0); t57 = ((__INT64_TYPE__)0); t58 = ((__INT64_TYPE__)0); t59 = ((__INT64_TYPE__)0); t61 = ((__INT64_TYPE__)1); t62 = (Slot){.nsap = {t47, t48, t49, t50, t51, t52, t53, t54}, .tag = {t56, t57, t58, t59}, .id = t61}; h2_t = t62; hero_pad_fill(&h2_t, sizeof(Slot), 1, hero_pad_g_0, hero_pad_n_0);
+    t63 = h2_t; { HERO_NODEBUG int64_t hero_vb_status = 0; HERO_NODEBUG HeroStr hero_vb_text = hero_str_try_from_bytes((const char *)(t63.nsap), ((__INT64_TYPE__)8), &hero_vb_status); if (hero_vb_status == HERO_STR_OK) { t65 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_vb_text}; } else { t65 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_not_text()}; } } t76 = h5_own5; h5_own5 = t65; h_0opt_f87774a_release(&t76); t77 = h3_f1; h_0opt_f87774a_retain(&t65); h3_f1 = t65; h_0opt_f87774a_release(&t77); t66 = h3_f1; t67 = t66.hero_tag; t68 = ((__INT64_TYPE__)0); t69 = t67 == t68; if (t69) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 56
     t43 = h1_f0; t44 = t43.hero_as.hero_err;
-#line 268 "ffiabytefieldcrossestoc.c"
+#line 287 "ffiabytefieldcrossestoc.c"
     hero_panic_must_at(t44, "ffi-a-byte-field-crosses-to-c.hero", "ffi-a-byte-field-crosses-to-c.main", 56, 11);
     hero_unreachable();
 hero_bb3:
 #line 61 "tests/golden/run/ffi-a-byte-field-crosses-to-c.hero"
     t72 = h3_f1; t73 = t72.hero_as.hero_ok; hero_print_str(t73); hero_print_end();
-#line 274 "ffiabytefieldcrossestoc.c"
+#line 293 "ffiabytefieldcrossestoc.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_f87774a_release(hero_slot_escape(&h3_f1));
     h_0opt_e201354_release(hero_slot_escape(&h4_own4));
@@ -279,11 +298,11 @@ hero_bb3:
 hero_bb4:
 #line 61 "tests/golden/run/ffi-a-byte-field-crosses-to-c.hero"
     t70 = h3_f1; t71 = t70.hero_as.hero_err;
-#line 283 "ffiabytefieldcrossestoc.c"
+#line 302 "ffiabytefieldcrossestoc.c"
     hero_panic_must_at(t71, "ffi-a-byte-field-crosses-to-c.hero", "ffi-a-byte-field-crosses-to-c.main", 61, 11);
     hero_unreachable();
 }
-HERO_TU_LOCAL bool h_ffiabytefieldcrossestoc_0Slot_eq(const Slot *hero_a, const Slot *hero_b) {
+HERO_TU_LOCAL _Bool h_ffiabytefieldcrossestoc_0Slot_eq(const Slot *hero_a, const Slot *hero_b) {
     if (!((hero_a->nsap[0] == hero_b->nsap[0] && hero_a->nsap[1] == hero_b->nsap[1] && hero_a->nsap[2] == hero_b->nsap[2] && hero_a->nsap[3] == hero_b->nsap[3] && hero_a->nsap[4] == hero_b->nsap[4] && hero_a->nsap[5] == hero_b->nsap[5] && hero_a->nsap[6] == hero_b->nsap[6] && hero_a->nsap[7] == hero_b->nsap[7]))) return false;
     if (!((hero_a->tag[0] == hero_b->tag[0] && hero_a->tag[1] == hero_b->tag[1] && hero_a->tag[2] == hero_b->tag[2] && hero_a->tag[3] == hero_b->tag[3]))) return false;
     if (!(hero_a->id == hero_b->id)) return false;
@@ -292,25 +311,25 @@ HERO_TU_LOCAL bool h_ffiabytefieldcrossestoc_0Slot_eq(const Slot *hero_a, const 
 
 HERO_TU_LOCAL uint64_t h_ffiabytefieldcrossestoc_0Slot_hash(const void *hero_elem) {
     const Slot *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->nsap[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->nsap[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->nsap[2])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->nsap[3])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->nsap[4])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->nsap[5])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->nsap[6])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->nsap[7])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i8)->hash(&hero_v->tag[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i8)->hash(&hero_v->tag[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i8)->hash(&hero_v->tag[2])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i8)->hash(&hero_v->tag[3])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->id)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->nsap[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->nsap[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->nsap[2])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->nsap[3])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->nsap[4])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->nsap[5])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->nsap[6])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->nsap[7])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i8)(&hero_v->tag[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i8)(&hero_v->tag[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i8)(&hero_v->tag[2])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i8)(&hero_v->tag[3])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->id)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -318,31 +337,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -350,31 +369,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -382,31 +401,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("09819114344840aa", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3d12ebae2a265d2a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiabytefieldcrossestoc\tffi-a-byte-field-crosses-to-c\n");

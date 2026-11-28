@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,19 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("Held")
+#undef Held
+#pragma push_macro("first")
+#undef first
+#pragma push_macro("heroes_held")
+#undef heroes_held
+#pragma push_macro("heroes_held_first")
+#undef heroes_held_first
 #include "heroes_standard.h"
+#pragma pop_macro("Held")
+#pragma pop_macro("first")
+#pragma pop_macro("heroes_held")
+#pragma pop_macro("heroes_held_first")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -121,7 +134,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 
 #line 17 "tests/golden/run/fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.hero"
 _Static_assert(__builtin_classify_type(((struct heroes_held *)0)->first) == 1 && sizeof(((struct heroes_held *)0)->first) == sizeof(int64_t) && (_Generic(((struct heroes_held *)0)->first, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Held first");
-#line 125 "fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.c"
+#line 138 "fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.c"
 
 #define HERO_RET_INT(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 8 : sizeof(c) <= 8))
 #define HERO_C_INTEGER(c) _Generic((c), _Bool:1, char:1, signed char:1, short:1, int:1, long:1, long long:1, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, default:0)
@@ -216,22 +229,22 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 220 "fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.c"
+#line 233 "fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_0Held_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int64_t h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_worker(int64_t h0_n);
@@ -241,7 +254,53 @@ int64_t h_0cb_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_wor
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
     if (hero_f == (void (*)(void))h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_worker) return (void (*)(void))h_0cb_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_worker;
-    return hero_f;
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_heroes_held_first { void *hero_b; struct heroes_held hero_a0; };
+static int64_t hero_ccr_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_heroes_held_first(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_heroes_held_first *hero_v = (struct hero_ccx_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_heroes_held_first *)hero_p;
+    (void)hero_v;
+    return heroes_held_first(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_heroes_held_first(struct heroes_held hero_a0) {
+    if (hero_cb_current == 0) return heroes_held_first(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_heroes_held_first hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_heroes_held_first, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_spawn { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
+static int64_t hero_ccr_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_spawn(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_spawn *hero_v = (struct hero_ccx_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_spawn *)hero_p;
+    (void)hero_v;
+    return hero_thread_spawn(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_spawn(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
+    if (hero_cb_current == 0) return hero_thread_spawn(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_spawn hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_spawn, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_join { void *hero_b; int64_t hero_a0; };
+static int64_t hero_ccr_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_join(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_join *hero_v = (struct hero_ccx_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_join *)hero_p;
+    (void)hero_v;
+    return hero_thread_join(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_join(int64_t hero_a0) {
+    if (hero_cb_current == 0) return hero_thread_join(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_join hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_join, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 void *hero_pad_nowhere(void);
@@ -270,27 +329,31 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2277acallbackwhoseframepassesth
 #line 20
     hero_thread_guard("fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.worker"); struct heroes_held *const hero_big_h1_held = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG struct heroes_held *const hero_big_t2 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG struct heroes_held *const hero_big_t3 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = *(struct heroes_held *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; h1_held = t2; hero_pad_fill(&h1_held, sizeof(struct heroes_held), 1, hero_pad_g_2, hero_pad_n_2);
-    t3 = h1_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.hero", "fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.worker", 22, 12}; t4 = heroes_held_first(t3); } hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_held); return t4;
-#line 275 "fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.c"
+    t3 = h1_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.hero", "fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.worker", 22, 12}; t4 = hero_ccd_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_heroes_held_first(t3); } hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_held); return t4;
+#line 334 "fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.c"
 }
 #undef h1_held
 #undef t2
 #undef t3
 
-__attribute__((__noinline__)) int64_t h_0cb_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_worker(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.worker", __builtin_return_address(0), __builtin_frame_address(0));
+__attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_worker(int64_t h0_n) {
+    hero_callback_entered("fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.worker", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
     int64_t hero_result = h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_worker(h0_n);
     hero_callback_left();
     return hero_result;
 }
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_worker, hero_cbd_h_0cb_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_worker, h_0rcb_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_worker, "fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.worker", 1);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_worker(int64_t h0_n) {
+    return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_worker, h_0rcb_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_worker))(h0_n);
+}
 
 #line 24 "tests/golden/run/fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.hero"
 void h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_main(void) { int64_t h0_t; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_worker; t2 = INT64_C(7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.hero", "fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.main", 25, 9}; t3 = hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_t = t3;
-    t4 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.hero", "fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.main", 26, 11}; t5 = hero_thread_join(t4); } hero_print_int(t5); hero_print_end(); return;
-#line 292 "fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.c"
+    t1 = h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_worker; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.hero", "fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.main", 25, 9}; t3 = hero_ccd_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_t = t3;
+    t4 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.hero", "fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written.main", 26, 11}; t5 = hero_ccd_h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_hero_thread_join(t4); } hero_print_int(t5); hero_print_end(); return;
+#line 355 "fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten.c"
 }
-HERO_TU_LOCAL bool h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b) {
     hero_panic("h_fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten_0Held_eq: a partial record has no structural equality");
 }
 
@@ -299,7 +362,7 @@ HERO_TU_LOCAL uint64_t h_fixedbugs2277acallbackwhoseframepassesthestackisnamedas
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -307,31 +370,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -339,31 +402,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -371,31 +434,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("170b1d0a4e32a683", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4a9c77a44410c303", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2277acallbackwhoseframepassesthestackisnamedaswritten\tfixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written\n");
