@@ -30,6 +30,17 @@
 # header only asks after with `__has_include`, which no listing names; a
 # name only such a file makes clang look for is not seen here, and clang
 # still stops on it at the unit's compile. No program measured reaches it.
+#
+# **A folder of the environment stands in its variable** (defect
+# d-lane-long-folder-1, M-rebel-library step 223a): clang adds `CPATH`'s
+# and `C_INCLUDE_PATH`'s folders itself, so the listing's clang is given
+# the variable with the stand-in in that folder's element
+# (`room_environment.moved`), and every other variable it inherits. And the
+# files listed may be more than the unit's opening: the runtime's own
+# `runtime.c` asks clang after a name of 32 bytes on this Mac where its
+# header alone asks after one of 23 (measured), so the check made before
+# the runtime's object lists that file beside it, and each rule of the
+# listing is read (`reached_each.rules_of`).
 
 use cli/compiling
 use cli/deps
@@ -37,7 +48,9 @@ use cli/files
 use cli/path_room
 use cli/process
 use cli/publish
+use cli/reached_each
 use cli/response_file
+use cli/room_environment
 use cli/strings
 use module/reading as file_reading
 
@@ -82,18 +95,35 @@ function padded(c: compiling.Compiling, pads: {str: str}) -> compiling.Compiling
         source_dir: pads[c.source_dir].default(c.source_dir)
     )
 
+# What a room is asked of beside the build's words: `text`, written as a
+# unit, each file of `inputs` listed beside it, and the variables of the
+# environment that name folders as the build's clang reads them
+# (`room_environment.present`), each given to the listing's clang with a
+# stand-in in a folder's place.
+record Listed
+    text: str
+    inputs: [str]
+    variables: {str: str}
+
+# One listing's question: the words, every file listed and the variables.
+record Question
+    under: compiling.Compiling
+    units: [str]
+    variables: {str: str}
+
 # For each folder of `risky` that leaves no room, the longest folder at its
-# place that would: nothing where each fits, or where `text` is not listed
-# with a short folder at each place, which is no verdict. A folder standing
-# in another's place holds that folder's files clang reads (`held`), so what
-# they include is looked for there too. Every folder made here lies under
-# `base`, which the caller removes.
-function rooms(base: str, under: compiling.Compiling, risky: [str], text: str) -> {str: i64}
+# place that would: nothing where each fits, or where what `listed` names is
+# not listed with a short folder at each place, which is no verdict. A
+# folder standing in another's place holds that folder's files clang reads
+# (`held`), so what they include is looked for there too. Every folder made
+# here lies under `base`, which the caller removes.
+function rooms(base: str, under: compiling.Compiling, risky: [str], listed: Listed) -> {str: i64}
     out: {str: i64} @= {}
     unit = base + "/room.c"
 
-    if process.mkdir_all(base).is_err() || publish.write_whole(path: unit, text: text, keyed: true).is_err()
+    if process.mkdir_all(base).is_err() || publish.write_whole(path: unit, text: listed.text, keyed: true).is_err()
         return out
+    q = Question(under: under, units: strings.with_all(list: [unit], more: listed.inputs), variables: listed.variables)
     short: {str: str} @= {}
 
     for at in range(from: 0, to: risky.len())
@@ -103,7 +133,7 @@ function rooms(base: str, under: compiling.Compiling, risky: [str], text: str) -
             return out
         short[risky[at]] @ low.must()
 
-    names = held(base: base, under: under, short: short, risky: risky, unit: unit)
+    names = held(base: base, q: q, short: short, risky: risky)
 
     if names.is_err()
         return out
@@ -123,19 +153,11 @@ function rooms(base: str, under: compiling.Compiling, risky: [str], text: str) -
         whole[risky[at]] @ high.must()
 
     # Each folder at its own length: listed, every one leaves room.
-    if !refused(listing(base: base, c: padded(under, pads: whole), unit: unit))
+    if !refused(moved_listing(base: base, q: q, pads: whole))
         return out
 
     for at in range(from: 0, to: risky.len())
-        found = longest(
-            base: base,
-            under: under,
-            short: short,
-            folder: risky[at],
-            tag: at.to_str(),
-            unit: unit,
-            names: names.must()
-        )
+        found = longest(base: base, q: q, short: short, folder: risky[at], tag: at.to_str(), names: names.must())
 
         if !found.is_err()
             out[risky[at]] @ found.must()
@@ -143,20 +165,20 @@ function rooms(base: str, under: compiling.Compiling, risky: [str], text: str) -
     return out
 
 # The files of each folder of `risky` that clang reads there, by the names it
-# looks for: `unit` listed with each short folder of `short` at its folder's
-# place, `-MG` writing a header no folder holds as its name, and each such
-# name its folder holds given to the short one too, until a listing names
-# none new; absent where a listing is refused or clang does not start, or
-# where the names go deeper than `ROUNDS` listings.
-function held(base: str, under: compiling.Compiling, short: {str: str}, risky: [str], unit: str) -> {str: [str]}?
+# looks for: `q`'s files listed with each short folder of `short` at its
+# folder's place, `-MG` writing a header no folder holds as its name, and
+# each such name its folder holds given to the short one too, until a
+# listing names none new; absent where a listing is refused or clang does
+# not start, or where the names go deeper than `ROUNDS` listings.
+function held(base: str, q: Question, short: {str: str}, risky: [str]) -> {str: [str]}?
     names: {str: [str]} @= {}
     none: [str] = []
 
     for _ in range(from: 0, to: ROUNDS)
-        got = listing(base: base, c: padded(under, pads: short), unit: unit)?
+        got = moved_listing(base: base, q: q, pads: short)?
         fresh: bool @= false
 
-        for path in deps.paths_of(got)
+        for path in paths_listed(got)
             for folder in risky
                 known = names[folder].default(none)
 
@@ -202,20 +224,20 @@ function linked(from: str, to: str) -> ()?
 # found by halving between the short one, which lists, and `folder`'s own
 # length; absent where `folder`'s own length lists, another folder being the
 # one past it, or where clang did not answer.
-function longest(base: str, under: compiling.Compiling, short: {str: str}, folder: str, tag: str, unit: str, names: {str: [str]}) -> i64?
+function longest(base: str, q: Question, short: {str: str}, folder: str, tag: str, names: {str: [str]}) -> i64?
     low: i64 @= short[folder].must().len()
     high: i64 @= core(folder).len()
     own: {str: str} @= short
     own[folder] @ filled(base: base, tag: tag + "-" + high.to_str(), bytes: high, folder: folder, names: names)?
 
-    if !refused(listing(base: base, c: padded(under, pads: own), unit: unit))
+    if !refused(moved_listing(base: base, q: q, pads: own))
         return fail(code: "fits", msg: "`" + folder + "` leaves room, or clang did not answer")
 
     while high - low > 1
         middle = (low + high) / 2
         pads: {str: str} @= short
         pads[folder] @ filled(base: base, tag: tag + "-" + middle.to_str(), bytes: middle, folder: folder, names: names)?
-        got = listing(base: base, c: padded(under, pads: pads), unit: unit)
+        got = moved_listing(base: base, q: q, pads: pads)
 
         if !got.is_err()
             low @ middle
@@ -261,25 +283,49 @@ function made(base: str, tag: str, bytes: i64) -> str?
     process.mkdir_all(path)?
     return ok(path)
 
-# What clang lists `unit` as reading under `c`'s words, `-MG` writing a header
-# no folder holds as its name; absent where clang refused, `refused`, or did
-# not start.
-function listing(base: str, c: compiling.Compiling, unit: str) -> str?
+# What clang lists `q`'s files as reading with each folder `pads` names moved
+# to its stand-in: in the words (`padded`), and in the variable of the
+# environment that names it (`room_environment.moved`).
+function moved_listing(base: str, q: Question, pads: {str: str}) -> str?
+    return listing(
+        base: base,
+        c: padded(q.under, pads: pads),
+        given: room_environment.moved(values: q.variables, pads: pads),
+        units: q.units
+    )
+
+# What clang lists `units` as reading under `c`'s words, its environment's
+# variables `given` moved, `-MG` writing a header no folder holds as its
+# name: one rule per file, each opening with `dep:`, written on its standard
+# output, since under `-MF` a listing of two files keeps only the second's
+# (`cli/reached_each.hero`); absent where clang refused, `refused`, or did not
+# start.
+function listing(base: str, c: compiling.Compiling, given: [process.Variable], units: [str]) -> str?
     line = response_file.carried(line: strings.with_all(list: ["clang"], more: compiling.probe_words(c)), dir: base)
     depfile = base + "/room.d"
-    ran = process.run(
+    ran = process.run_given(
         program: "clang",
-        words: strings.with_all(list: line, more: ["-M", "-MG", "-MT", "dep", "-MF", depfile, unit]),
-        out: process.discard(),
-        err: process.discard()
+        words: strings.with_all(list: line, more: strings.with_all(list: ["-M", "-MG", "-MT", "dep"], more: units)),
+        out: depfile,
+        err: process.discard(),
+        given: given
     )
 
     if !ran.started
         return fail(code: "unstarted", msg: "clang did not start")
 
     if ran.code != 0
-        return fail(code: "refused", msg: "clang did not list " + unit)
+        return fail(code: "refused", msg: "clang did not list " + units.join(", "))
     return file_reading.text_of(depfile)
+
+# Every path a listing of one or more rules names, the rules in its order.
+function paths_listed(text: str) -> [str]
+    out: [str] @= []
+
+    for rule in reached_each.rules_of(text)
+        out @ strings.with_all(list: out, more: deps.paths_of(rule))
+
+    return out
 
 # Whether `got` is clang's refusal, and not a listing or no answer.
 function refused(got: str?) -> bool
