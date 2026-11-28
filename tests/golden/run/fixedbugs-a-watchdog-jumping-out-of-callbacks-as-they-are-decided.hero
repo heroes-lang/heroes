@@ -1,0 +1,24 @@
+# Fixed 2026-11-28, defect d-lane-sig4-3, lane sig5 (step 229a): a watchdog
+# whose alarm repeats every 100 microseconds `siglongjmp`s out of a loop of C
+# calling a Heroes function back, 20,000 times, its handler installed by
+# `sigaction`. Correct C, by spec section 13: every jump lands back in the
+# loop's function, a call the signal interrupted, which ends the handler, and
+# the function never allocates.
+# Symptom: the program was stopped, *next was called while a signal handler
+# of C's that this runtime saw begin had not been seen to end*, every run of
+# 20 in Linux arm64 at `-O0` and `-O2` and on this Mac at `-O0`.
+# Cause: an alarm landing while the runtime decided where the callback runs
+# ran its handler on the thread's decision stack, which the rule judging a
+# handler left by a jump off its stack did not know, so the jump back to C's
+# loop left the handler's entry standing.
+# Fix: the decision stack is a stack of the runtime's own to that rule, as a
+# callback's runtime stack is.
+# MUST RUN, the count printed.
+extern "fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.h"
+    function wdd_run(cb: (function(i64) -> i64), want: i64) -> i64
+
+function next(n: i64) -> i64
+    return n + 1
+
+function main()
+    print("a watchdog jumped out of callbacks ", wdd_run(cb: next, want: 20000), " times")

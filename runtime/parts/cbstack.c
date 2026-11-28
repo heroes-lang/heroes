@@ -544,6 +544,7 @@ typedef struct HeroCbThread {
     bool in_place;
     int64_t held; /* stacks this thread mapped and holds, spares included */
     uintptr_t decide_top; /* this thread's decision stack's top, 0 where it has none */
+    size_t decide_size;   /* and its usable bytes (`hero_cb_decide_size`) */
 #if defined(_WIN32)
     HeroCbTib seen; /* the block's stack fields as the decision found them: C's stack's */
 #endif
@@ -1114,6 +1115,7 @@ static void hero_cb_claimed(void) {
     }
     hero_cb_dtop = (uintptr_t)top;
     hero_cb_thread.decide_top = (uintptr_t)top;
+    hero_cb_thread.decide_size = HERO_CB_DECIDE_SIZE;
 }
 
 /* The block's stack fields for the decision stack whose frame is `b`. */
@@ -1134,13 +1136,39 @@ static HeroCbTib hero_cb_stack_tib(const HeroCbStack *s) {
     return t;
 }
 #else
+/* THE DECISION STACK HOLDS WHAT A SIGNAL'S HANDLER WOULD HAVE HAD (defect
+ * d-lane-sig4-3). A signal whose handler C installed is delivered wherever
+ * the thread stands, so while the stub decides, its handler runs on the
+ * decision stack, and so does every handler nested in it: a watchdog's next
+ * alarm, taken inside the C library's `siglongjmp` as it gives the mask back
+ * and before it moves the stack pointer, runs its handler below the last one.
+ * The 128 KiB this stack had until then held twenty such handlers under
+ * `--sanitize` (the watchdog of 20,000 jumps, Linux arm64: 5 runs of 20 died
+ * of ASan's stack overflow there), and not one whose frame held 200 KiB,
+ * which C alone ran every time (this Mac 6 runs of 6 died by a Bus error,
+ * Linux arm64 6 of 6 by SIGSEGV, each with nothing said). Without this
+ * runtime those handlers would have run on the thread's own stack, so the
+ * decision stack is as large as that, never below `HERO_CB_DECIDE_SIZE`, and
+ * 8 MiB where the thread's stack was not measured, as a callback's runtime
+ * stack is sized (rule 1); mapped whole and touched only where something
+ * runs. */
+static size_t hero_cb_decide_size(void) {
+    size_t want = HERO_CB_SIZE_UNSEEN;
+    if (hero_signal_stack.hi > hero_signal_stack.lo) want = (size_t)(hero_signal_stack.hi - hero_signal_stack.lo);
+    if (want < HERO_CB_DECIDE_SIZE) want = HERO_CB_DECIDE_SIZE;
+    size_t page = hero_cb_page();
+    return (want + page - 1) & ~(page - 1);
+}
+
 /* A thread's decision stack given back when the thread ends: on Darwin the
- * key's value is its top, in Linux the key holds it for this alone. */
+ * key's value is its top, in Linux the key holds it for this alone; its size
+ * is the ending thread's own record's. */
 static void hero_cb_decide_gone(void *top) {
     if (top == NULL) return;
     size_t page = hero_cb_page();
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
-    munmap((char *)top - HERO_CB_DECIDE_SIZE - guard, HERO_CB_DECIDE_SIZE + guard);
+    size_t size = hero_cb_thread.decide_size != 0 ? hero_cb_thread.decide_size : HERO_CB_DECIDE_SIZE;
+    munmap((char *)top - size - guard, size + guard);
 }
 
 static void hero_cb_dkey_make(void) {
@@ -1161,11 +1189,13 @@ static void hero_cb_claimed(void) {
     if (pthread_getspecific(hero_cb_dkey) != NULL) return;
     size_t page = hero_cb_page();
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
-    char *map = mmap(NULL, guard + HERO_CB_DECIDE_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    size_t size = hero_cb_decide_size();
+    char *map = mmap(NULL, guard + size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (map == MAP_FAILED || mprotect(map, guard, PROT_NONE) != 0) {
         hero_cb_refuse("a thread of this program could not be given the stack its callbacks are decided on");
     }
-    void *top = map + guard + HERO_CB_DECIDE_SIZE;
+    void *top = map + guard + size;
+    hero_cb_thread.decide_size = size;
     if (pthread_setspecific(hero_cb_dkey, top) != 0) {
         hero_cb_refuse("the system refused this runtime a thread key's slot for the stack callbacks are decided on");
     }
@@ -1192,6 +1222,30 @@ __attribute__((unused)) static void hero_cb_decide_restore(HeroCbThread *t) {
 #else
     if (hero_cb_dtop == 0) hero_cb_dtop = t->decide_top;
 #endif
+}
+
+/* THE STACKS OF THE RUNTIME'S OWN A SIGNAL CAN INTERRUPT, for the rule that
+ * judges a handler left by a jump off the stack it ran on (`sigentries.c`'s
+ * and `rebind_entries.c`'s `off_stack`): a runtime stack a callback runs on,
+ * and this thread's decision stack, where the stub runs `hero_cb_decide`
+ * between C's stack and the runtime stack it chooses (defect d-lane-sig4-3).
+ * Until then a handler whose signal landed in a decision, its frames on the
+ * decision stack, was judged on a stack the rules did not know, so its jump
+ * back to C's loop left its entry standing, and the next callback was refused
+ * as called while a handler had not been seen to end: a watchdog jumping out
+ * of callbacks 20,000 times, 20 runs of 20 in Linux arm64 at `-O0` and at
+ * `-O2` and on this Mac at `-O0`. The decision stack is asked first, being one
+ * range against the registry's 8,192 slots. Atomic loads and this thread's
+ * own record alone: inside a signal. */
+__attribute__((unused)) static bool hero_cb_own_stack_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
+    uintptr_t top = hero_cb_thread.decide_top;
+    size_t size = hero_cb_thread.decide_size;
+    if (top != 0 && at < top && at >= top - size) {
+        *lo = top - size;
+        *hi = top;
+        return true;
+    }
+    return hero_cb_bounds_of(at, lo, hi);
 }
 
 /* THE DECISION, on the decision stack: the entry on a runtime stack the
@@ -1410,8 +1464,8 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_left(HeroCbEn
  * place, back to C's before the switch. */
 __attribute__((used, noinline, visibility("hidden"))) void hero_cb_d_landed(HeroCbDecided *b) {
     uintptr_t top = (uintptr_t)b + HERO_CB_DECIDED_BYTES;
-    hero_cb_asan_to(&b->fake_c, (const void *)(top - HERO_CB_DECIDE_SIZE), HERO_CB_DECIDE_SIZE, NULL, &b->c_bottom,
-                    &b->c_size);
+    size_t size = hero_cb_thread.decide_size;
+    hero_cb_asan_to(&b->fake_c, (const void *)(top - size), size, NULL, &b->c_bottom, &b->c_size);
 }
 
 __attribute__((used, noinline, visibility("hidden"))) void hero_cb_d_leaving(HeroCbDecided *b) {
@@ -2432,6 +2486,13 @@ __attribute__((unused)) static bool hero_cb_guard_hit(uintptr_t addr, uintptr_t 
 }
 
 __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
+    (void)at;
+    (void)lo;
+    (void)hi;
+    return false;
+}
+
+__attribute__((unused)) static bool hero_cb_own_stack_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
     (void)at;
     (void)lo;
     (void)hi;
