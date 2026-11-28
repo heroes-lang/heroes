@@ -73,6 +73,14 @@
 # program was compared on Darwin alone (defect 2111), so the CI's Linux and
 # Windows legs compared none of their C, and the eight that came to name the
 # platform's C on 2026-11-25 were compared everywhere against one platform's.
+#
+# **AND A PLATFORM NOBODY BLESSES ON HANDS ITS BYTES BACK** (the author's
+# decision 1a of 2026-11-28): the CI's legs run on platforms no machine of
+# this project's is, so where a comparing run finds nothing blessed for its
+# platform, or other bytes, it writes what it emitted under `HANDED_BACK`, and
+# the leg uploads that folder as an artifact of its run. The leg stays red;
+# the file is read, compared with the other platforms' bytes, and committed as
+# the blessing. Never a blessing inside the run, never a skip.
 
 use absence
 use cases
@@ -87,6 +95,25 @@ use suite_descriptors
 
 constant STORE: str
     "tests/emission"
+
+# **WHERE A PLATFORM'S OWN EMISSION IS HANDED BACK** (the author's decision 1a
+# of 2026-11-28, defect 2925). A program whose emission is each platform's own
+# is blessed on its platform, and the CI's legs run where nobody blesses: the
+# runner's Xcode SDK, Ubuntu's headers, Windows'. So where a comparing run
+# finds nothing blessed for its platform, or other bytes, it writes what it
+# emitted here, under the store's own name for it, `<stem>@<platform>.c`, and
+# each net job of `.github/workflows/ci.yml` uploads this folder as an
+# artifact of its run, which is the one way such bytes reach a blessing. The
+# leg stays red: whoever reads the artifact compares each file with the other
+# platforms' bytes and commits it into the store. Never a blessing inside the
+# run, which would bless bytes nobody read.
+#
+# Under `build/`, which this project treats as disposable, and not inside the
+# run's scratch, which the harness removes as it ends: the folder must outlive
+# the run for the leg's next step to read it. A run that hands nothing back
+# makes no folder.
+constant HANDED_BACK: str
+    "build/emission-handed-back"
 
 # The golden directories whose cases reach the emitter. `check/` and
 # `unsupported/` are deliberately absent and it is not laziness: those
@@ -216,10 +243,12 @@ constant LEAST_REFUSED: i64
 # where the emission is each platform's own, `<stem>@<platform>.c`. `own` is
 # why it is each platform's own, "" for one text; `platform` this machine's
 # platform, "" for one text; `platforms` the platforms whose bytes the store
-# held for it as it was collected. Each is asked once as the program is
-# collected (defect 2530's rule, carried to defect 2925), so the sweep reads
-# the program in hand rather than the machine, and a test hands it a program
-# of either kind on any platform.
+# held for it as it was collected; `handed` where this machine hands back its
+# own bytes when it has none blessed or other ones, under `HANDED_BACK`, ""
+# for one text. Each is asked once as the program is collected (defect 2530's
+# rule, carried to defect 2925), so the sweep reads the program in hand rather
+# than the machine, and a test hands it a program of either kind on any
+# platform.
 record Program
     source: str
     stored: str
@@ -228,11 +257,21 @@ record Program
     own: str
     platform: str
     platforms: [str]
+    handed: str
 
 # A program whose emission is one text on every platform, blessed at `stored`.
 function one_text(source: str, stored: str, label: str) -> Program
     none: [str] = []
-    return Program(source: source, stored: stored, label: label, shared: stored, own: "", platform: "", platforms: none)
+    return Program(
+        source: source,
+        stored: stored,
+        label: label,
+        shared: stored,
+        own: "",
+        platform: "",
+        platforms: none,
+        handed: ""
+    )
 
 # `only` narrows the suite to the programs whose label holds it, `run/loop` or a
 # part of one (defect 2341): the gate of one repair, and the blessing of one new
@@ -344,17 +383,19 @@ function collect(scratch: str) -> [Program]?
 # own** (defect 2925): its stored name is `<stem>@<platform>.c`, `platform`
 # this machine's, and the platforms whose bytes the store holds for it are
 # read from the store's one listing, the part of each `<stem>@<platform>.c`
-# between the `@` and the `.c`.
+# between the `@` and the `.c`; and its bytes are handed back, where they are,
+# under `HANDED_BACK` of the same `root`, by the same name.
 function collected(scratch: str, root: str, platform: str) -> [Program]?
     found: [Program] @= []
     store = root + STORE
+    back = root + HANDED_BACK
     listed = shell.list_entries(scratch: scratch, dir: store)?
 
     for group in GROUPS
         for item in cases.programs(scratch: scratch, dir: root + "tests/golden/" + group)?
             label = group + "/" + item.name
             found @ found.push(
-                placed(source: item.source, stem: store + "/" + group + "-" + item.name, label: label, platform: platform, listed: listed)
+                placed(source: item.source, stem: store + "/" + group + "-" + item.name, label: label, platform: platform, listed: listed, back: back)
             )
 
     for dir in shell.list_directories(scratch: scratch, dir: root + EXAMPLES)?
@@ -366,7 +407,7 @@ function collected(scratch: str, root: str, platform: str) -> [Program]?
             if !read_file(source).is_err()
                 label = "examples/" + base + "/" + entry
                 found @ found.push(
-                    placed(source: source, stem: store + "/examples-" + base + "-" + entry, label: label, platform: platform, listed: listed)
+                    placed(source: source, stem: store + "/examples-" + base + "-" + entry, label: label, platform: platform, listed: listed, back: back)
                 )
 
     return ok(found)
@@ -374,20 +415,23 @@ function collected(scratch: str, root: str, platform: str) -> [Program]?
 # The program at `source`, its blessed files named from `stem`, the store's
 # path and the program's flattened name: one text at `<stem>.c`, or, where
 # `platform_skips.own_reason` names its label, this platform's bytes at
-# `<stem>@<platform>.c`, the platforms `listed` holds for it beside.
-function placed(source: str, stem: str, label: str, platform: str, listed: [str]) -> Program
+# `<stem>@<platform>.c`, the platforms `listed` holds for it beside, and the
+# file of the same name under `back` where this platform hands its bytes back.
+function placed(source: str, stem: str, label: str, platform: str, listed: [str], back: str) -> Program
     own = platform_skips.own_reason(label)
 
     if own.is_err()
         return one_text(source: source, stored: stem + ".c", label: label)
+    stored = stem + "@" + platform + ".c"
     return Program(
         source: source,
-        stored: stem + "@" + platform + ".c",
+        stored: stored,
         label: label,
         shared: stem + ".c",
         own: own.must(),
         platform: platform,
-        platforms: platforms_of(stem: stem, listed: listed)
+        platforms: platforms_of(stem: stem, listed: listed),
+        handed: back + "/" + strings.base_name(path: stored)
     )
 
 # The platforms `listed` holds bytes of `stem` for, each `<stem>@<platform>.c`,
@@ -516,6 +560,20 @@ function sweep(scratch: str, compiler: str, store: str, programs: [Program], upd
 
         if !mine
             continue
+
+        # **An earlier run's hand-back is taken away before this run asks**
+        # (decision 1a): the folder then holds what this run found and nothing
+        # older, so a program that now matches, or is skipped, leaves no file
+        # there, and a leg's artifact never carries bytes it did not emit.
+        if one.handed != ""
+            taken = shell.remove_tree(one.handed)
+
+            if taken.is_err()
+                report.keep_failure(
+                    @r,
+                    label: "emission/" + one.label,
+                    detail: "  cannot take away an earlier run's hand-back, " + one.handed + ", so the folder would hold bytes this run did not emit"
+                )
 
         # **A platform's own emission blessed as one text as well** is told on
         # every platform, whatever this one builds: the one text stands for
@@ -663,17 +721,39 @@ function judge(@r: report.Report, one: Program, emitted: str, update: bool)
     blessed = read_file(one.stored)
 
     if blessed.is_err()
-        report.keep_failure(@r, label: "emission/" + one.label, detail: nothing_blessed(one))
+        back = hand_back(one: one, emitted: emitted)
+        report.keep_failure(@r, label: "emission/" + one.label, detail: nothing_blessed(one) + back)
         return
 
     if blessed.must() != emitted
+        back = hand_back(one: one, emitted: emitted)
         report.keep_failure(
             @r,
             label: "emission/" + one.label,
-            detail: "  " + one.source + " no longer emits what it was blessed to emit" + on_platform(one) + " — " + one.stored + "\n" + differences(blessed: blessed.must(), emitted: emitted)
+            detail: "  " + one.source + " no longer emits what it was blessed to emit" + on_platform(one) + " — " + one.stored + "\n" + differences(blessed: blessed.must(), emitted: emitted) + back
         )
         return
     report.keep_pass(@r)
+
+# **Hands back what this platform emitted** of a platform's own emission it
+# has nothing blessed for, or other bytes (the author's decision 1a of
+# 2026-11-28, defect 2925): writes it whole at `one.handed`, the folder made
+# by this first write, and returns the words the failure carries after its
+# own, the file, the artifact and where a blessing places it. "" for one
+# text, which no platform blesses for another, so a change to it is a defect
+# to read and never bytes to carry home. A capture that is not this program's
+# is handed back no more than it is blessed (`is_a_capture`), since the file
+# is committed as it stands.
+function hand_back(one: Program, emitted: str) -> str
+    if one.handed == ""
+        return ""
+
+    if !is_a_capture(emitted: emitted, of: one.source)
+        return "\n  not handed back: the capture does not open with the emitter's header line for " + one.source + ", and a file handed back is blessed as it stands"
+
+    if shell.mkdir_all(directory_of(one.handed)).is_err() || write_file(path: one.handed, text: emitted).is_err()
+        return "\n  not handed back: cannot write " + one.handed
+    return "\n  handed back at " + one.handed + ", which a CI leg uploads as an artifact of its run, `emission-` and its runner and part (`.github/workflows/ci.yml`; the author's decision 1a of 2026-11-28): read it, compare it with the other platforms' bytes where the two compare, and bless it by placing it at " + one.stored
 
 # What a program with nothing blessed at `stored` is told: the blessing that
 # writes it, and for a platform's own emission, which platform has none, why
@@ -1646,7 +1726,7 @@ test "fixedbugs: the compile of a blessed one file searches each tree a fetch pl
 
 # A program of the tests' own whose emission is each platform's own, in the
 # store at `store`, compared on `platform`, the store holding bytes of it for
-# `platforms`.
+# `platforms`, and handed back into the folder beside the store, `<store>-back`.
 function owned(store: str, platform: str, platforms: [str]) -> Program
     return Program(
         source: store + "/x.hero",
@@ -1655,7 +1735,8 @@ function owned(store: str, platform: str, platforms: [str]) -> Program
         shared: store + "/run-x.c",
         own: "its emission names the platform's own C, a test's words",
         platform: platform,
-        platforms: platforms
+        platforms: platforms,
+        handed: store + "-back/run-x@" + platform + ".c"
     )
 
 # DEFECT 2925, held as a test (2026-11-28): an emission that is each
@@ -1795,6 +1876,157 @@ test "fixedbugs: one text beside a platform's own bytes is told, and a platform'
     assert strings.contains(s: orphaned.failures[0], substr: "`<stem>@<platform>.c`")
     assert !shell.remove_tree(scratch).is_err()
 
+# DECISION 1a OF 2026-11-28, held as a test (defect 2925): a CI leg runs where
+# nobody blesses, so a platform's own emission it has nothing blessed for, or
+# other bytes, is handed back whole beside the store, its failure naming the
+# file, the artifact and where a blessing places it, the store as it was; one
+# that matches writes nothing and takes an earlier run's away, and a run that
+# hands nothing back makes no folder; a capture that is not the program's is
+# handed back no more than it is blessed; and one text hands nothing back.
+test "fixedbugs: a platform's own emission with nothing blessed or other bytes is handed back whole, and a matching one writes nothing (decision 1a, defect 2925)"
+    if !shell.can_run_scripts()
+        return
+    scratch = shell.own_scratch()
+    store = scratch + "/emission-handed"
+    back = store + "-back"
+    assert !shell.remove_tree(store).is_err()
+    assert !shell.mkdir_all(store).is_err()
+    mine = stub_header(of: store + "/x.hero") + "int main(void) { return 0; }\n"
+    theirs = stub_header(of: store + "/x.hero") + "int main(void) { return 1; }\n"
+    stub = emitter(scratch: scratch, name: "stub-emit-handed.sh", says: mine)
+    assert !stub.is_err()
+    stored = store + "/run-x@here-p.c"
+    handed = back + "/run-x@here-p.c"
+    none: [str] = []
+    here: [str] = ["here-p"]
+
+    # Nothing blessed for this platform: red, and its bytes handed back whole.
+    missing = sweep(
+        scratch: scratch,
+        compiler: stub.must(),
+        store: store,
+        programs: [owned(store: store, platform: "here-p", platforms: none)],
+        update: false,
+        least: 0,
+        only: ""
+    ).must()
+    assert missing.failed == 1
+    assert read_file(handed).default("") == mine
+    assert read_file(stored).is_err()
+    assert strings.contains(s: missing.failures[0], substr: "nothing blessed at " + stored)
+    assert strings.contains(
+        s: missing.failures[0],
+        substr: "handed back at " + handed + ", which a CI leg uploads as an artifact of its run, `emission-`"
+    )
+    assert strings.contains(s: missing.failures[0], substr: "bless it by placing it at " + stored)
+
+    # Other bytes blessed for it: red, the store as it was, and this
+    # platform's bytes handed back, never the blessed ones.
+    assert !write_file(path: stored, text: theirs).is_err()
+    differing = sweep(
+        scratch: scratch,
+        compiler: stub.must(),
+        store: store,
+        programs: [owned(store: store, platform: "here-p", platforms: here)],
+        update: false,
+        least: 1,
+        only: ""
+    ).must()
+    assert differing.failed == 1
+    assert strings.contains(s: differing.failures[0], substr: "no longer emits what it was blessed to emit on here-p")
+    assert strings.contains(s: differing.failures[0], substr: "handed back at " + handed)
+    assert read_file(handed).default("") == mine
+    assert read_file(stored).default("") == theirs
+
+    # Its own bytes blessed: green, and the earlier run's file taken away;
+    # and over a tree with none, no folder made.
+    assert !write_file(path: stored, text: mine).is_err()
+    matching = sweep(
+        scratch: scratch,
+        compiler: stub.must(),
+        store: store,
+        programs: [owned(store: store, platform: "here-p", platforms: here)],
+        update: false,
+        least: 1,
+        only: ""
+    ).must()
+    assert matching.failed == 0
+    assert !shell.exists(handed)
+    assert !shell.remove_tree(back).is_err()
+    again = sweep(
+        scratch: scratch,
+        compiler: stub.must(),
+        store: store,
+        programs: [owned(store: store, platform: "here-p", platforms: here)],
+        update: false,
+        least: 1,
+        only: ""
+    ).must()
+    assert again.failed == 0
+    assert !shell.exists(back)
+
+    # A capture that is not the program's: red, and nothing handed back.
+    wrong = emitter(scratch: scratch, name: "stub-emit-handed-wrong.sh", says: "int main(void) { return 0; }\n")
+    assert !wrong.is_err()
+    assert !shell.remove_tree(stored).is_err()
+    refused = sweep(
+        scratch: scratch,
+        compiler: wrong.must(),
+        store: store,
+        programs: [owned(store: store, platform: "here-p", platforms: none)],
+        update: false,
+        least: 0,
+        only: ""
+    ).must()
+    assert refused.failed == 1
+    assert strings.contains(
+        s: refused.failures[0],
+        substr: "not handed back: the capture does not open with the emitter's header line for " + store + "/x.hero"
+    )
+    assert !shell.exists(back)
+
+    # A program of one text whose bytes moved: red, and nothing handed back.
+    text = one_text(source: store + "/x.hero", stored: store + "/run-x.c", label: "run/x")
+    assert !write_file(path: text.stored, text: theirs).is_err()
+    moved = sweep(
+        scratch: scratch,
+        compiler: stub.must(),
+        store: store,
+        programs: [text],
+        update: false,
+        least: 1,
+        only: ""
+    ).must()
+    assert moved.failed == 1
+    assert strings.contains(s: moved.failures[0], substr: "no longer emits what it was blessed to emit — ")
+    assert !strings.contains(s: moved.failures[0], substr: "handed back")
+    assert !shell.exists(back)
+    assert !shell.remove_tree(scratch).is_err()
+
+# The folder each CI leg uploads is the one this suite hands back into
+# (decision 1a): `.github/workflows/ci.yml` names it after every net it runs,
+# and a leg that ran the net and uploaded another folder, or none, would carry
+# nothing home while its emissions stayed red. Comments are not read, since
+# one may quote either line.
+test "every net the CI runs uploads the folder this suite hands its emissions back into (decision 1a)"
+    nets: i64 @= 0
+    uploads: i64 @= 0
+
+    for row in strings.lines(read_file(".github/workflows/ci.yml").must())
+        line = strings.trimmed(row)
+
+        if strings.has_prefix(s: line, prefix: "#")
+            continue
+
+        if strings.contains(s: line, substr: " run tests/harness/main.hero -- ./heroes")
+            nets @ nets + 1
+
+        if line == "path: " + HANDED_BACK
+            uploads @ uploads + 1
+
+    assert nets > 0
+    assert uploads == nets
+
 # A program `platform_skips.platform_emissions` names is collected as each
 # platform's own, its file this platform's, the platforms the store holds read
 # from its listing, and blessed as every machine counts it; every other program
@@ -1819,9 +2051,11 @@ test "fixedbugs: a program the platforms each bless is collected as its platform
     assert own.platform == "p2"
     assert own.platforms.len() == 2
     assert platform_files(own).len() == 2
+    assert own.handed == root + HANDED_BACK + "/" + strings.base_name(path: stem) + "@p2.c"
     assert got[1].own == ""
     assert got[1].stored == got[1].shared
     assert got[1].stored == root + STORE + "/run-flat.c"
+    assert got[1].handed == ""
 
     # Blessed on two platforms is blessed on every machine alike, this one
     # with nothing of its own among them.
@@ -1842,8 +2076,10 @@ test "every program the platforms each bless is collected with this machine's pl
             seen @ seen + 1
             assert one.platform == here
             assert strings.has_suffix(s: one.stored, suffix: "@" + here + ".c")
+            assert one.handed == HANDED_BACK + "/" + strings.base_name(path: one.stored)
         else
             assert one.own == ""
+            assert one.handed == ""
 
     assert seen == platform_skips.platform_emissions().len()
     assert !shell.remove_tree(scratch).is_err()
