@@ -55,12 +55,30 @@
 #     deleted, and the bytes left behind are checked by nobody;
 #   - the SKIP FLOOR: a machine missing every C library says so instead of
 #     reporting green, as every other suite here does.
+#
+# **AN EMISSION THAT IS EACH PLATFORM'S OWN** (defect 2925, 2026-11-28). A
+# program whose C names what the platform's headers declare, a struct's
+# private members, a library's macros, the names the guard saves around the C
+# library, writes other bytes on each platform, every one of them right, so
+# one blessed file cannot stand for all: it is compared on one platform and
+# read red on the others, as this Mac read `examples/sqlite/main` red against
+# Linux's bytes. Such a program is named, with the measurement that found it,
+# in `platform_skips.platform_emissions`, and the store holds its bytes once
+# per platform, `<stem>@<platform>.c`, the platform as `platform_name.here`
+# names it, and never `<stem>.c`. **Each platform compares its own bytes, whole
+# and unchanged, and blesses its own**; a platform with nothing blessed for
+# such a program is told so by name, a failure with the blessing that mends
+# it, never a pass and never a skip; the other platforms' files are claimed, so
+# no orphan, and compared where they were blessed. Until that day such a
+# program was compared on Darwin alone (defect 2111), so the CI's Linux and
+# Windows legs compared none of their C, and the eight that came to name the
+# platform's C on 2026-11-25 were compared everywhere against one platform's.
 
 use absence
 use cases
 use floors
-use freed_bytes
 use placed_trees
+use platform_name
 use platform_skips
 use report
 use shell
@@ -193,16 +211,28 @@ constant LEAST: i64
 constant LEAST_REFUSED: i64
     42
 
-# One program and the bytes it was blessed to emit, and why its emission is
-# compared on another platform alone, "" where this machine compares it:
-# `platform_skips.emission_reason`, asked once of its label as it is collected
-# (defect 2530), so the sweep reads the program in hand rather than the
-# machine, and a test hands it a program of either kind on any platform.
+# One program and the bytes it was blessed to emit. `stored` is the file this
+# machine compares and blesses: `shared`, the one text of every platform, or,
+# where the emission is each platform's own, `<stem>@<platform>.c`. `own` is
+# why it is each platform's own, "" for one text; `platform` this machine's
+# platform, "" for one text; `platforms` the platforms whose bytes the store
+# held for it as it was collected. Each is asked once as the program is
+# collected (defect 2530's rule, carried to defect 2925), so the sweep reads
+# the program in hand rather than the machine, and a test hands it a program
+# of either kind on any platform.
 record Program
     source: str
     stored: str
     label: str
-    elsewhere: str
+    shared: str
+    own: str
+    platform: str
+    platforms: [str]
+
+# A program whose emission is one text on every platform, blessed at `stored`.
+function one_text(source: str, stored: str, label: str) -> Program
+    none: [str] = []
+    return Program(source: source, stored: stored, label: label, shared: stored, own: "", platform: "", platforms: none)
 
 # `only` narrows the suite to the programs whose label holds it, `run/loop` or a
 # part of one (defect 2341): the gate of one repair, and the blessing of one new
@@ -238,48 +268,43 @@ function run_all(scratch: str, compiler: str, only: str) -> report.Report?
 
     # Every blessed emission compiled, after the sweep and apart from it, so
     # the sweep's own tests, which run it over stub trees, judge bytes alone.
-    # An emission that names Darwin's own C is compiled where it was blessed
-    # and skipped elsewhere by name, as its bytes are: the CI's first run
-    # over this pass (40756360364, 2026-10-28) refused six on both Linux legs
-    # (`pthread_mutex_t`'s `__sig`, `re_pattern_buffer`'s `re_magic`,
-    # `passwd`'s `pw_change`, `SDL_MouseWheelEvent`'s `integer_x`) and one on
-    # Windows (`tm`'s `tm_gmtoff`), every one a name of `darwin_emissions`.
+    # An emission that names the platform's own C is compiled where it was
+    # blessed, each platform its own bytes (defect 2925): the CI's first run
+    # over this pass (40756360364, 2026-10-28) refused six of Darwin's on both
+    # Linux legs (`pthread_mutex_t`'s `__sig`, `re_pattern_buffer`'s
+    # `re_magic`, `passwd`'s `pw_change`, `SDL_MouseWheelEvent`'s
+    # `integer_x`) and one on Windows (`tm`'s `tm_gmtoff`), every one a program
+    # `platform_skips.platform_emissions` names.
     for one in narrowed(programs: programs, only: only)
         if shell.exists(one.stored) && !blessing()
-            elsewhere = not_compiled_here(one)
+            unbuilt = platform_skips.build_reason(one.source)
 
-            if elsewhere.is_err()
+            if unbuilt.is_err()
                 compiles(@r, scratch: scratch, one: one)
             else
-                report.keep_skip(@r, label: "emission/" + one.label + "/compiles", detail: "  " + elsewhere.must())
+                report.keep_skip(@r, label: "emission/" + one.label + "/compiles", detail: "  " + unbuilt.must())
 
     return ok(report.tally(one: r, two: swept))
 
-# Why `one`'s blessed emission is not compiled on this machine: its program is
-# one this platform cannot build, whose headers its bytes include as the build
-# does (defect 2523), or its bytes name Darwin's own C (defect 2111).
-function not_compiled_here(one: Program) -> str?
-    unbuilt = platform_skips.build_reason(one.source)
-
-    if !unbuilt.is_err()
-        return unbuilt
-
-    if one.elsewhere.len() > 0
-        return ok(one.elsewhere)
-    return fail(code: "judged", msg: "compiled on this machine")
-
-# How many of `programs` have a blessed emission: the ones this suite compares,
-# or skips by name where the machine lacks a library they bind. A program with
-# nothing blessed passes only as a refusal, so it is no emission compared and
-# is counted apart (defect 341).
+# How many of `programs` have a blessed emission: the one text of every
+# platform, or a platform's own bytes for one platform at least, a count every
+# machine reads the same (defect 2925). A program with nothing blessed passes
+# only as a refusal, so it is no emission compared and is counted apart
+# (defect 341).
 function blessed_among(programs: [Program]) -> i64
     count: i64 @= 0
 
     for one in programs
-        if shell.exists(one.stored)
+        if is_blessed(one)
             count @ count + 1
 
     return count
+
+# Whether `one` has a blessed emission, as `blessed_among` counts it.
+function is_blessed(one: Program) -> bool
+    if one.own == ""
+        return shell.exists(one.shared)
+    return one.platforms.len() > 0
 
 # Whether this run blesses: `UPDATE_EMISSION=1` and nothing else. A value that
 # is not UTF-8 is not `1`, so it blesses nothing and the run compares, which
@@ -291,9 +316,11 @@ function blessing() -> bool
         .err _    => false
 
 # Every program in the repository that reaches the emitter, with the path
-# its blessed emission lives at.
+# its blessed emission lives at on this machine's platform. A platform no
+# clang can name stops the suite, told: every program a platform blesses as its
+# own would be compared against nothing.
 function collect(scratch: str) -> [Program]?
-    return collected(scratch: scratch, root: "")
+    return collected(scratch: scratch, root: "", platform: platform_name.here(scratch)?)
 
 # The programs of the tree at `root`, "" for the repository or a folder of
 # the tests' own ending in `/`.
@@ -312,14 +339,22 @@ function collect(scratch: str) -> [Program]?
 # mirrored tree, because it is one `find` and one listing to check for
 # orphans. Flattening can collide, `run/pkg.hero` beside `run/pkg.case/`, so
 # the sweep asks; it does not assume.
-function collected(scratch: str, root: str) -> [Program]?
+#
+# **A program `platform_skips.platform_emissions` names is each platform's
+# own** (defect 2925): its stored name is `<stem>@<platform>.c`, `platform`
+# this machine's, and the platforms whose bytes the store holds for it are
+# read from the store's one listing, the part of each `<stem>@<platform>.c`
+# between the `@` and the `.c`.
+function collected(scratch: str, root: str, platform: str) -> [Program]?
     found: [Program] @= []
+    store = root + STORE
+    listed = shell.list_entries(scratch: scratch, dir: store)?
 
     for group in GROUPS
         for item in cases.programs(scratch: scratch, dir: root + "tests/golden/" + group)?
             label = group + "/" + item.name
             found @ found.push(
-                Program(source: item.source, stored: root + STORE + "/" + group + "-" + item.name + ".c", label: label, elsewhere: compared_elsewhere(label))
+                placed(source: item.source, stem: store + "/" + group + "-" + item.name, label: label, platform: platform, listed: listed)
             )
 
     for dir in shell.list_directories(scratch: scratch, dir: root + EXAMPLES)?
@@ -331,18 +366,68 @@ function collected(scratch: str, root: str) -> [Program]?
             if !read_file(source).is_err()
                 label = "examples/" + base + "/" + entry
                 found @ found.push(
-                    Program(source: source, stored: root + STORE + "/examples-" + base + "-" + entry + ".c", label: label, elsewhere: compared_elsewhere(label))
+                    placed(source: source, stem: store + "/examples-" + base + "-" + entry, label: label, platform: platform, listed: listed)
                 )
 
     return ok(found)
 
-# Why the emission labelled `label` is compared on another platform alone,
-# `platform_skips.emission_reason`'s answer on this machine; "" where this
-# machine compares it.
-function compared_elsewhere(label: str) -> str
-    return match platform_skips.emission_reason(label)
-        .ok why => why
-        .err _  => ""
+# The program at `source`, its blessed files named from `stem`, the store's
+# path and the program's flattened name: one text at `<stem>.c`, or, where
+# `platform_skips.own_reason` names its label, this platform's bytes at
+# `<stem>@<platform>.c`, the platforms `listed` holds for it beside.
+function placed(source: str, stem: str, label: str, platform: str, listed: [str]) -> Program
+    own = platform_skips.own_reason(label)
+
+    if own.is_err()
+        return one_text(source: source, stored: stem + ".c", label: label)
+    return Program(
+        source: source,
+        stored: stem + "@" + platform + ".c",
+        label: label,
+        shared: stem + ".c",
+        own: own.must(),
+        platform: platform,
+        platforms: platforms_of(stem: stem, listed: listed)
+    )
+
+# The platforms `listed` holds bytes of `stem` for, each `<stem>@<platform>.c`,
+# in the listing's order.
+function platforms_of(stem: str, listed: [str]) -> [str]
+    out: [str] @= []
+
+    for entry in listed
+        if strings.has_prefix(s: entry, prefix: stem + "@") && strings.has_suffix(s: entry, suffix: ".c")
+            out @ out.push(entry.slice(from: stem.len() + 1, to: entry.len() - 2))
+
+    return out
+
+# Each platform's own blessed file of `one`, one path a platform, none for an
+# emission that is one text.
+function platform_files(one: Program) -> [str]
+    out: [str] @= []
+
+    if one.own == ""
+        return out
+    stem = one.shared.slice(from: 0, to: one.shared.len() - 2)
+
+    for platform in one.platforms
+        out @ out.push(stem + "@" + platform + ".c")
+
+    return out
+
+# The files `one` claims beside `stored`: each other platform's bytes of a
+# platform's own emission, and its one text where one stands beside them; none
+# for an emission that is one text.
+function beside(one: Program) -> [str]
+    out: [str] @= []
+
+    for path in platform_files(one)
+        if path != one.stored
+            out @ out.push(path)
+
+    if one.own != "" && shell.exists(one.shared)
+        out @ out.push(one.shared)
+    return out
 
 # The programs whose label holds `only`, every one where it is empty: the
 # third word, as `cases.matching` reads it of a case's name; or, where the word
@@ -411,8 +496,37 @@ function sweep(scratch: str, compiler: str, store: str, programs: [Program], upd
             continue
         seen[one.stored] @ one.label
 
+        # **The other platforms' bytes of a platform's own emission are claimed
+        # beside this platform's**, so no orphan, and compared where they were
+        # blessed; and one text left beside them is claimed too and told below
+        # for what it is, never as a renamed program's orphan (defect 2925).
+        # Each is asked as `stored` is: a file two programs claim is told once.
+        for path in beside(one)
+            other = seen[path]
+
+            if !other.is_err()
+                if mine
+                    report.keep_failure(
+                        @r,
+                        label: "emission/" + one.label,
+                        detail: "  " + path + " is claimed by " + other.must() + " as well — two programs, one blessed file, and one of the two would stop being compared"
+                    )
+            else
+                seen[path] @ one.label
+
         if !mine
             continue
+
+        # **A platform's own emission blessed as one text as well** is told on
+        # every platform, whatever this one builds: the one text stands for
+        # bytes every platform but one reads red, and it is the file a person
+        # retires to make the program each platform's own (defect 2925).
+        if one.own != "" && shell.exists(one.shared)
+            report.keep_failure(
+                @r,
+                label: "emission/" + one.label,
+                detail: "  " + one.shared + " blesses one text for every platform, and the emission of " + one.label + " is each platform's own: " + one.own + "\n  retire " + one.shared + ": each platform's bytes are blessed on that platform, " + one.stored + " on this one"
+            )
 
         # A program this platform cannot build is skipped here by name before
         # its build, its file seen all the same, so no orphan, and apart from
@@ -426,19 +540,12 @@ function sweep(scratch: str, compiler: str, store: str, programs: [Program], upd
             report.keep_skip(@r, label: "emission/" + one.label, detail: "  " + unbuilt.must())
             continue
 
-        # An emission that names this platform's own C is compared where it
-        # was blessed and skipped here by name, its file seen, so no orphan
-        # (`platform_skips.emission_reason`, defect 2111). **It is no program
-        # skipped for a missing library** (defect 2530): until then it was
-        # counted in `skipped`, the share that fails the suite at a third of
-        # the programs walked and says they were skipped for a library this
-        # machine lacks, so on every platform but Darwin a skip by name was
-        # read as the machine's want and the message would have named it so.
-        # `skipped` gains one where `absence` says the machine lacks what the
-        # program binds, below, and nowhere else.
-        if one.elsewhere.len() > 0
-            report.keep_skip(@r, label: "emission/" + one.label, detail: "  " + one.elsewhere)
-            continue
+        # **No program is skipped for its emission being the platform's**
+        # (defect 2925): until then one that named Darwin's own C was skipped
+        # by name on every other platform (defect 2111), apart from `skipped`
+        # since defect 2530, which counts the programs skipped for a library
+        # this machine lacks, below, and nothing else. Now each platform
+        # compares its own bytes of it, below, as every other program's.
         said = shell.run_guarded(
             scratch: scratch,
             words: [compiler, "build", one.source, "--emit-c"]
@@ -556,21 +663,39 @@ function judge(@r: report.Report, one: Program, emitted: str, update: bool)
     blessed = read_file(one.stored)
 
     if blessed.is_err()
-        report.keep_failure(
-            @r,
-            label: "emission/" + one.label,
-            detail: "  nothing blessed at " + one.stored + " — a new program's emission is blessed on purpose:\n    UPDATE_EMISSION=1 heroes run tests/harness/main.hero -- <compiler> emission " + one.label
-        )
+        report.keep_failure(@r, label: "emission/" + one.label, detail: nothing_blessed(one))
         return
 
     if blessed.must() != emitted
         report.keep_failure(
             @r,
             label: "emission/" + one.label,
-            detail: "  " + one.source + " no longer emits what it was blessed to emit — " + one.stored + "\n" + differences(blessed: blessed.must(), emitted: emitted)
+            detail: "  " + one.source + " no longer emits what it was blessed to emit" + on_platform(one) + " — " + one.stored + "\n" + differences(blessed: blessed.must(), emitted: emitted)
         )
         return
     report.keep_pass(@r)
+
+# What a program with nothing blessed at `stored` is told: the blessing that
+# writes it, and for a platform's own emission, which platform has none, why
+# its emission is the platform's, and which platforms hold theirs, so the CI's
+# leg of a platform nobody blessed on says so in the suite's words (defect
+# 2925).
+function nothing_blessed(one: Program) -> str
+    bless = "UPDATE_EMISSION=1 heroes run tests/harness/main.hero -- <compiler> emission " + one.label
+
+    if one.own == ""
+        return "  nothing blessed at " + one.stored + " — a new program's emission is blessed on purpose:\n    " + bless
+    held: str @= "no platform"
+
+    if one.platforms.len() > 0
+        held @ one.platforms.join(", ")
+    return "  nothing blessed at " + one.stored + " for this platform, " + one.platform + " — the emission is each platform's own, and the store holds it for " + held + ": " + one.own + "\n  a platform's bytes are blessed on that platform, on purpose:\n    " + bless
+
+# ` on <platform>` for a platform's own emission, "" for one text.
+function on_platform(one: Program) -> str
+    if one.own == ""
+        return ""
+    return " on " + one.platform
 
 # **The blessed bytes must also COMPILE** (task 1234's first half, panel 231's
 # R8). A byte comparison cannot see that the bytes do not compile: of 240
@@ -732,7 +857,10 @@ function package_flags(scratch: str, source: str) -> [str]
 # This is the guard against the quietest failure of all: a case renamed,
 # and its old emission still sitting there being compared to nothing. The
 # harness reports it and does not delete it — removing bytes from the
-# repository is the author's act, not an instrument's.
+# repository is the author's act, not an instrument's. A platform's bytes of
+# an emission that is each platform's own are claimed by their program on
+# every platform (`beside`), so one of them is an orphan only where its program
+# is gone or its emission is one text again (defect 2925).
 function orphans(@r: report.Report, scratch: str, store: str, seen: {str: str})
     listing = shell.list_entries(scratch: scratch, dir: store)
 
@@ -749,7 +877,7 @@ function orphans(@r: report.Report, scratch: str, store: str, seen: {str: str})
         report.keep_failure(
             @r,
             label: "emission/store",
-            detail: "  a blessed emission no program claims — a renamed or deleted program leaves one behind, and it is then bytes nobody compares:\n" + stray.join("\n") + "\n  delete it in the same commit as the program, or bless the program that should own it"
+            detail: "  a blessed emission no program claims — a renamed or deleted program leaves one behind, and so does one whose emission `platform_skips.platform_emissions` stopped naming as each platform's own, its `<stem>@<platform>.c` files, and it is then bytes nobody compares:\n" + stray.join("\n") + "\n  delete it in the same commit as the program, or bless the program that should own it"
         )
     else
         report.keep_pass(@r)
@@ -806,7 +934,7 @@ function one_program_tree(scratch: str, name: str) -> Program?
     shell.remove_tree(tree)?
     shell.mkdir_all(tree)?
     write_file(path: tree + "/x.hero", text: "function main()\n    print(1)\n")?
-    return ok(Program(source: tree + "/x.hero", stored: tree + "/x.c", label: "one/x", elsewhere: ""))
+    return ok(one_text(source: tree + "/x.hero", stored: tree + "/x.c", label: "one/x"))
 
 # A tree of the repository's shape under `root`, which ends in `/`, for
 # `collected`: the four groups, `examples/` and the store, made empty, then
@@ -994,7 +1122,7 @@ test "a blessed file no program claims is reported, and so is a collision and a 
     # than compared, and the floor must fire on a list below its count.
     twice: [Program] = [
         one.must()
-        Program(source: one.must().source, stored: one.must().stored, label: "one/twin", elsewhere: "")
+        one_text(source: one.must().source, stored: one.must().stored, label: "one/twin")
     ]
     clash = sweep(
         scratch: scratch,
@@ -1027,7 +1155,7 @@ test "fixedbugs: the floor counts the emissions blessed, and a refusal is read a
     assert !write_file(path: one.must().stored, text: emitted_fixture()).is_err()
     tree = scratch + "/emission-341"
     assert !write_file(path: tree + "/refused.hero", text: "function main()\n    print(1)\n").is_err()
-    refused = Program(source: tree + "/refused.hero", stored: tree + "/refused.c", label: "one/refused", elsewhere: "")
+    refused = one_text(source: tree + "/refused.hero", stored: tree + "/refused.c", label: "one/refused")
     path = scratch + "/stub-emit-341.sh"
     script = "#!/bin/sh\ncase \"$2\" in\n    *refused.hero) printf 'error[ffi_return_type]: refused\\n' 1>&2; exit 1 ;;\nesac\nprintf '%s' " + inside_a_script(emitted_fixture()) + "\nexit 0\n"
     assert !write_file(path: path, text: script).is_err()
@@ -1152,7 +1280,7 @@ test "fixedbugs: a program that cannot emit is skipped only where the machine la
         scratch: scratch,
         compiler: compiler.must(),
         store: tree + "/store-has",
-        programs: [Program(source: has.must(), stored: blessed, label: "has", elsewhere: "")],
+        programs: [one_text(source: has.must(), stored: blessed, label: "has")],
         update: false,
         least: 1,
         only: ""
@@ -1171,7 +1299,7 @@ test "fixedbugs: a program that cannot emit is skipped only where the machine la
         scratch: scratch,
         compiler: compiler.must(),
         store: tree + "/store-lacks",
-        programs: [Program(source: lacks.must(), stored: tree + "/store-lacks/lacks.c", label: "lacks", elsewhere: "")],
+        programs: [one_text(source: lacks.must(), stored: tree + "/store-lacks/lacks.c", label: "lacks")],
         update: false,
         least: 1,
         only: ""
@@ -1196,12 +1324,7 @@ test "fixedbugs: a program Windows cannot build is skipped there before its buil
     assert !shell.mkdir_all(store).is_err()
     stored = store + "/run-unbuilt.c"
     assert !write_file(path: stored, text: "int main(void) { return 0; }\n").is_err()
-    one = Program(
-        source: platform_skips.unbuildable_on_windows()[0].name,
-        stored: stored,
-        label: "run/unbuilt",
-        elsewhere: ""
-    )
+    one = one_text(source: platform_skips.unbuildable_on_windows()[0].name, stored: stored, label: "run/unbuilt")
     swept = sweep(
         scratch: scratch,
         compiler: scratch + "/no-compiler-here",
@@ -1216,7 +1339,7 @@ test "fixedbugs: a program Windows cannot build is skipped there before its buil
     # The one pass is the orphans' question: the blessed file is claimed.
     assert swept.must().passed == 1
     on_windows = shell.exe_suffix() == ".exe"
-    assert not_compiled_here(one).is_err() == !on_windows
+    assert platform_skips.build_reason(one.source).is_err() == !on_windows
 
     if on_windows
         assert swept.must().failed == 0
@@ -1251,7 +1374,7 @@ test "fixedbugs: a .case folder of every group is one program, its main.hero, an
             files @ files.push("tests/golden/" + group + path)
 
     assert !planted(root: root, files: files).is_err()
-    got = collected(scratch: scratch, root: root)
+    got = collected(scratch: scratch, root: root, platform: "here")
     assert !got.is_err()
     want: [str] = [
         "emit/flat"
@@ -1287,7 +1410,7 @@ test "fixedbugs: a .case folder holding no main.hero stops the walk by name, nev
     ]
     assert !planted(root: root, files: files).is_err()
 
-    said = match collected(scratch: scratch, root: root)
+    said = match collected(scratch: scratch, root: root, platform: "here")
         .ok _  => "collected"
         .err e => e.msg
 
@@ -1311,7 +1434,7 @@ test "fixedbugs: a folder program is compared, counted, claimed and collides as 
 
     stub = emitter(scratch: scratch, name: "stub-emit-guards.sh", says: emitted_fixture())
     assert !stub.is_err()
-    two = collected(scratch: scratch, root: root)
+    two = collected(scratch: scratch, root: root, platform: "here")
     assert !two.is_err()
     assert blessed_among(two.must()) == 2
     green = sweep(
@@ -1329,7 +1452,7 @@ test "fixedbugs: a folder program is compared, counted, claimed and collides as 
     assert green.must().passed == 5
     assert green.must().failed == 0
     assert !shell.remove_tree(root + "tests/golden/run/pkg.case").is_err()
-    one = collected(scratch: scratch, root: root)
+    one = collected(scratch: scratch, root: root, platform: "here")
     assert !one.is_err()
     gone = sweep(
         scratch: scratch,
@@ -1348,7 +1471,7 @@ test "fixedbugs: a folder program is compared, counted, claimed and collides as 
     for path in ["tests/golden/run/pkg.case/main.hero", "tests/golden/run/pkg.hero"]
         assert !write_file(path: root + path, text: "").is_err()
 
-    three = collected(scratch: scratch, root: root)
+    three = collected(scratch: scratch, root: root, platform: "here")
     assert !three.is_err()
     assert labels_of(three.must()) == ["run/flat", "run/pkg", "run/pkg"]
     clash = sweep(
@@ -1378,7 +1501,7 @@ test "a narrowed sweep compares and blesses only the programs whose label holds 
     root = scratch + "/emission-narrowed/"
     assert !planted(root: root, files: ["tests/golden/run/flat.hero", "tests/golden/run/pkg.case/main.hero"]).is_err()
     store = root + STORE
-    two = collected(scratch: scratch, root: root)
+    two = collected(scratch: scratch, root: root, platform: "here")
     assert !two.is_err()
     pkg = two.must()[1]
     assert pkg.label == "run/pkg"
@@ -1442,7 +1565,7 @@ test "the shards of a sweep compare every program once, tell a doubly claimed fi
     root = scratch + "/emission-sharded/"
     assert !planted(root: root, files: ["tests/golden/run/a.hero", "tests/golden/run/b.hero", "tests/golden/run/c.hero"]).is_err()
     store = root + STORE
-    three = collected(scratch: scratch, root: root)
+    three = collected(scratch: scratch, root: root, platform: "here")
     assert !three.is_err()
     assert three.must().len() == 3
     proper = "int main(void) { return 0; }\n"
@@ -1455,7 +1578,7 @@ test "the shards of a sweep compare every program once, tell a doubly claimed fi
     assert !write_file(path: store + "/run-gone.c", text: proper).is_err()
     first = three.must()[0]
     programs = three.must().push(
-        Program(source: first.source, stored: first.stored, label: "run/a-twin", elsewhere: "")
+        one_text(source: first.source, stored: first.stored, label: "run/a-twin")
     )
     whole = sweep(
         scratch: scratch,
@@ -1521,57 +1644,206 @@ test "fixedbugs: the compile of a blessed one file searches each tree a fetch pl
     assert placed_roots(scratch: scratch, source: root + "lone/main.hero").len() == 0
     assert !shell.remove_tree(scratch).is_err()
 
-# DEFECT 2530, held as a test (2026-11-14): a program whose emission is
-# compared on another platform alone is skipped here by name, its blessed file
-# claimed, and counted apart from the programs skipped for a missing library,
-# whose share fails the suite at a third of the programs walked. Three such
-# programs and nothing else walked read no failure, where until then they read
-# `3 of 3 programs were skipped for a missing library`. The reason is the
-# program's own, so this runs on every platform, Darwin among them, where no
-# emission is compared elsewhere; the compiler named is a file nobody wrote, so
-# a build asked would be a failure naming it.
-test "fixedbugs: an emission compared on another platform alone is skipped apart from the missing libraries' share (defect 2530)"
+# A program of the tests' own whose emission is each platform's own, in the
+# store at `store`, compared on `platform`, the store holding bytes of it for
+# `platforms`.
+function owned(store: str, platform: str, platforms: [str]) -> Program
+    return Program(
+        source: store + "/x.hero",
+        stored: store + "/run-x@" + platform + ".c",
+        label: "run/x",
+        shared: store + "/run-x.c",
+        own: "its emission names the platform's own C, a test's words",
+        platform: platform,
+        platforms: platforms
+    )
+
+# DEFECT 2925, held as a test (2026-11-28): an emission that is each
+# platform's own was compared on Darwin alone and skipped elsewhere by name
+# (defect 2111), or, never named, compared everywhere against one platform's
+# bytes. Each platform now compares its own bytes, whole: the other
+# platforms' are claimed, never orphans and never compared here, and a
+# platform with none blessed is told so by name, never passed and never
+# skipped, and blesses its own and never one text. The compiler is a stub, so
+# this runs on every platform that runs a script, its platforms the test's
+# own words.
+test "fixedbugs: a platform's own emission is compared against this platform's bytes, and a platform with none is told (defect 2925)"
+    if !shell.can_run_scripts()
+        return
     scratch = shell.own_scratch()
-    store = scratch + "/emission-elsewhere"
+    store = scratch + "/emission-own"
     assert !shell.remove_tree(store).is_err()
     assert !shell.mkdir_all(store).is_err()
-    why = platform_skips.darwin_emissions()[0].why
-    programs: [Program] @= []
-
-    for name in ["a", "b", "c"]
-        stored = store + "/run-" + name + ".c"
-        assert !write_file(path: stored, text: "int main(void) { return 0; }\n").is_err()
-        programs @ programs.push(
-            Program(source: store + "/" + name + ".hero", stored: stored, label: "run/" + name, elsewhere: why)
-        )
-
-    swept = sweep(
+    mine = stub_header(of: store + "/x.hero") + "int main(void) { return 0; }\n"
+    theirs = stub_header(of: store + "/x.hero") + "int main(void) { return 1; }\n"
+    assert !write_file(path: store + "/run-x@here-p.c", text: mine).is_err()
+    assert !write_file(path: store + "/run-x@there-p.c", text: theirs).is_err()
+    stub = emitter(scratch: scratch, name: "stub-emit-own.sh", says: mine)
+    assert !stub.is_err()
+    both: [str] = ["here-p", "there-p"]
+    green = sweep(
         scratch: scratch,
-        compiler: scratch + "/no-compiler-here",
+        compiler: stub.must(),
         store: store,
-        programs: programs,
+        programs: [owned(store: store, platform: "here-p", platforms: both)],
         update: false,
-        least: 3,
+        least: 1,
         only: ""
     ).must()
-    assert swept.failed == 0
-    assert swept.skips.len() == 3
-    assert swept.skips[0] == "SKIP emission/run/a\n  " + why
 
-    # The one pass is the orphans' question: every blessed file is claimed.
-    assert swept.passed == 1
-    assert not_compiled_here(programs[0]).must() == why
+    # Its bytes, its descriptors and the store: three. The other platform's
+    # file is claimed, so no orphan, and its other bytes are not read here.
+    assert green.passed == 3
+    assert green.failed == 0
+    assert green.skips.len() == 0
+    third = owned(store: store, platform: "third-p", platforms: both)
+    red = sweep(
+        scratch: scratch,
+        compiler: stub.must(),
+        store: store,
+        programs: [third],
+        update: false,
+        least: 1,
+        only: ""
+    ).must()
+    assert red.failed == 1
+    assert red.skips.len() == 0
+    assert strings.contains(
+        s: red.failures[0],
+        substr: "nothing blessed at " + store + "/run-x@third-p.c for this platform, third-p"
+    )
+    assert strings.contains(s: red.failures[0], substr: "the store holds it for here-p, there-p")
+    assert strings.contains(s: red.failures[0], substr: "-- <compiler> emission run/x")
 
-    # And the program is told so by its label as it is collected: Darwin
-    # compares the emission, every other platform skips it by name.
-    on_darwin = shell.exists(freed_bytes.DARWIN)
+    # The blessing writes this platform's bytes, and never one text.
+    blessed = sweep(
+        scratch: scratch,
+        compiler: stub.must(),
+        store: store,
+        programs: [third],
+        update: true,
+        least: 1,
+        only: ""
+    ).must()
+    assert blessed.failed == 0
+    assert read_file(store + "/run-x@third-p.c").default("") == mine
+    assert read_file(store + "/run-x.c").is_err()
+
+    # A platform's own bytes that changed are told on that platform, by name;
+    # the three platforms' files claimed, so the store's question passes.
+    three: [str] = ["here-p", "there-p", "third-p"]
+    changed = owned(store: store, platform: "there-p", platforms: three)
+    moved = sweep(
+        scratch: scratch,
+        compiler: stub.must(),
+        store: store,
+        programs: [changed],
+        update: false,
+        least: 1,
+        only: ""
+    ).must()
+    assert moved.failed == 1
+    assert strings.contains(
+        s: moved.failures[0],
+        substr: "no longer emits what it was blessed to emit on there-p — " + store + "/run-x@there-p.c"
+    )
+    assert !shell.remove_tree(scratch).is_err()
+
+# One text beside a platform's own bytes is told on every platform, and a
+# platform's bytes of a program whose emission is one text are claimed by
+# nobody, an orphan (defect 2925).
+test "fixedbugs: one text beside a platform's own bytes is told, and a platform's bytes of one text are an orphan (defect 2925)"
+    if !shell.can_run_scripts()
+        return
+    scratch = shell.own_scratch()
+    store = scratch + "/emission-beside"
+    assert !shell.remove_tree(store).is_err()
+    assert !shell.mkdir_all(store).is_err()
+    mine = stub_header(of: store + "/x.hero") + "int main(void) { return 0; }\n"
+    assert !write_file(path: store + "/run-x@here-p.c", text: mine).is_err()
+    assert !write_file(path: store + "/run-x.c", text: mine).is_err()
+    stub = emitter(scratch: scratch, name: "stub-emit-beside.sh", says: mine)
+    assert !stub.is_err()
+    here: [str] = ["here-p"]
+    told = sweep(
+        scratch: scratch,
+        compiler: stub.must(),
+        store: store,
+        programs: [owned(store: store, platform: "here-p", platforms: here)],
+        update: false,
+        least: 1,
+        only: ""
+    ).must()
+
+    # Its own bytes compared all the same: bytes, descriptors and the store.
+    assert told.passed == 3
+    assert told.failed == 1
+    assert strings.contains(s: told.failures[0], substr: store + "/run-x.c blesses one text for every platform")
+    assert strings.contains(s: told.failures[0], substr: "retire " + store + "/run-x.c")
+    text = one_text(source: store + "/x.hero", stored: store + "/run-x.c", label: "run/x")
+    orphaned = sweep(
+        scratch: scratch,
+        compiler: stub.must(),
+        store: store,
+        programs: [text],
+        update: false,
+        least: 1,
+        only: ""
+    ).must()
+    assert orphaned.failed == 1
+    assert strings.contains(s: orphaned.failures[0], substr: "    " + store + "/run-x@here-p.c")
+    assert strings.contains(s: orphaned.failures[0], substr: "`<stem>@<platform>.c`")
+    assert !shell.remove_tree(scratch).is_err()
+
+# A program `platform_skips.platform_emissions` names is collected as each
+# platform's own, its file this platform's, the platforms the store holds read
+# from its listing, and blessed as every machine counts it; every other program
+# is one text (defect 2925).
+test "fixedbugs: a program the platforms each bless is collected as its platform's, and the rest as one text (defect 2925)"
+    scratch = shell.own_scratch()
+    root = scratch + "/emission-placed-own/"
+    name = platform_skips.platform_emissions()[0].name
+    stem = root + STORE + "/" + strings.split_text(text: name, separator: "/").join("-")
+    assert strings.has_prefix(s: name, prefix: "run/")
+    assert !planted(root: root, files: ["tests/golden/" + name + ".hero", "tests/golden/run/flat.hero", "tests/emission/run-flat.c"]).is_err()
+
+    for platform in ["p1", "p2"]
+        assert !write_file(path: stem + "@" + platform + ".c", text: "").is_err()
+
+    got = collected(scratch: scratch, root: root, platform: "p2").must()
+    assert labels_of(got) == [name, "run/flat"]
+    own = got[0]
+    assert own.own == platform_skips.own_reason(name).must()
+    assert own.stored == stem + "@p2.c"
+    assert own.shared == stem + ".c"
+    assert own.platform == "p2"
+    assert own.platforms.len() == 2
+    assert platform_files(own).len() == 2
+    assert got[1].own == ""
+    assert got[1].stored == got[1].shared
+    assert got[1].stored == root + STORE + "/run-flat.c"
+
+    # Blessed on two platforms is blessed on every machine alike, this one
+    # with nothing of its own among them.
+    elsewhere = collected(scratch: scratch, root: root, platform: "p3").must()
+    assert elsewhere[0].stored == stem + "@p3.c"
+    assert blessed_among(elsewhere) == 2
+    assert !shell.remove_tree(scratch).is_err()
+
+# And over the repository: each program the list names is collected as its
+# platform's, its file this machine's platform, named by clang.
+test "every program the platforms each bless is collected with this machine's platform's file"
+    scratch = shell.own_scratch()
+    here = platform_name.here(scratch).must()
     seen: i64 @= 0
 
     for one in collect(scratch).must()
-        if one.label == platform_skips.darwin_emissions()[0].name
+        if !platform_skips.own_reason(one.label).is_err()
             seen @ seen + 1
-            assert one.elsewhere == "" == on_darwin
+            assert one.platform == here
+            assert strings.has_suffix(s: one.stored, suffix: "@" + here + ".c")
+        else
+            assert one.own == ""
 
-    assert seen == 1
-    assert compared_elsewhere("run/another-case") == ""
+    assert seen == platform_skips.platform_emissions().len()
     assert !shell.remove_tree(scratch).is_err()

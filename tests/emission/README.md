@@ -32,3 +32,19 @@ The name of each file is its program's path, flattened — `run-loop.c` is
 `run-package-one-index-written-two-ways.c` is
 `tests/golden/run/package-one-index-written-two-ways.case/main.hero`. A file no
 program claims is a failure, not a leftover.
+
+**A program whose emission is each platform's own has one file per platform**
+and none for every platform (defect 2925, 2026-11-28): its C names what the
+platform's headers declare, so each platform writes other bytes, every one of
+them right. The program is named, with the measurement that found it, in
+`tests/harness/platform_skips.hero`'s `platform_emissions`, and its file is
+its flattened path, an `@`, and the platform as
+`tests/harness/platform_name.hero` names it from clang:
+`examples-sqlite-main@darwin-arm64-macosx27.2.c` is this Mac's, under its
+macOS 27.2 SDK, and `examples-sqlite-main@linux-aarch64-debian13.c` the Linux
+arm64 image's. Each platform compares its own and blesses its own, by the
+commands above run on that platform; a platform with nothing blessed is told
+so, a failure that names the platform, never a pass. When a platform moves, a
+new SDK or a new release of its distribution, its new name is told as a
+platform with nothing blessed, and the files of the name it left are retired
+in the commit that blesses the new.
