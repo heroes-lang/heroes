@@ -1301,18 +1301,43 @@ static void hero_fs_sync_directory_of(const char *path) {
  * no longer exists* when no backup was named, and with one both keep their
  * names. ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 leaves the old file under the
  * backup name, which is put back here. The backup is the staged name with
- * `.bak` after it, taken only where nothing is there, and removed once the
- * replace is done. The file is replaced by then, so the answer is OK whether
+ * its `.tmp` read as `.bak` (`hero_fs_backup_name`), taken only where
+ * nothing is there, and removed once the replace is done. The file is replaced by then, so the answer is OK whether
  * or not the removal is granted: a `DeleteFileW` of a file another process
  * holds open with delete shared, which the replace itself needed, marks it
  * for removal at the last close and answers yes, so a backup left beside the
  * file is one nothing on the box was found to leave (NOT REACHED by a case).
  * No write-through: the stage flushed the bytes before this, and
  * `REPLACEFILE_WRITE_THROUGH` is documented as unsupported. */
+/* THE BACKUP TAKES NO MORE OF THE LIMIT THAN THE STAGE (M-rebel-library step
+ * 223d): `staged` with its `.tmp` read as `.bak`, one name as long as the
+ * stage, which its maker kept within MAX_PATH (`publish.private_name`,
+ * `hero_write_private_name`); `.bak` after a staged name that ends otherwise,
+ * which no caller writes. Until then it was the staged name with `.bak` after
+ * it: from a folder of 19 characters, the CI runner's and the box's alike, a
+ * file whose whole path took 257 units was staged at 259 and its backup named
+ * at 263, `ReplaceFileW` refused it with 3, *the path is not found*, and the
+ * file the system takes was told as one whose new text could not be put in
+ * its place (measured on the box, 2026-11-28, the compiler's own test of step
+ * 218e). */
+static wchar_t *hero_fs_backup_name(const char *staged) {
+    wchar_t *named = hero_win_wide(staged, NULL);
+    if (named == NULL) return NULL;
+    size_t units = wcslen(named);
+    if (units > 4 && wcscmp(named + units - 4, L".tmp") == 0) {
+        named[units - 3] = L'b';
+        named[units - 2] = L'a';
+        named[units - 1] = L'k';
+        return named;
+    }
+    hero_release(named);
+    return hero_win_wide(staged, L".bak");
+}
+
 static int64_t hero_fs_replace_windows(const char *staged, const char *path) {
     wchar_t *from = hero_win_wide(staged, NULL);
     wchar_t *to = hero_win_wide(path, NULL);
-    wchar_t *backup = hero_win_wide(staged, L".bak");
+    wchar_t *backup = hero_fs_backup_name(staged);
     int64_t answer = HERO_OS_FAILED;
     if (from == NULL || to == NULL || backup == NULL) {
         hero_fs_why_code = (int64_t)GetLastError();

@@ -85,11 +85,12 @@ use module/reading as file_reading
 use source
 
 # The build stopped, its refusals told, where the environment hands a clang
-# job a file or a kept name, or some jobs a folder others do not search,
-# before any clang compiles: `cli/produce.hero` asks it before the runtime's
-# object. The words of every job are asked of clang (`cli/clang_jobs.hero`,
-# defect 2355), beside the `-###` every build asks.
-function environment_stopped(t: toolchain.Toolchain, options: compile.Options, s: source.Source) -> ()?
+# job a file or a kept name, or some jobs a folder others do not search, or
+# a folder leaving no room for the names clang looks for there (defect
+# d-lane-long-folder-1, `search_room.environment_left`), before any clang
+# compiles: `cli/produce.hero` asks it first. The words of every job are
+# asked of clang (`cli/clang_jobs.hero`, defect 2355), beside the `-###`.
+function environment_stopped(t: toolchain.Toolchain, options: compile.Options, art: compile.Artifact, s: source.Source) -> ()?
     none = clang_added.Edits(folders: [], forced: [], macros: [], platform: [])
     asked = clang_added.edits(t.asked_answer)
     level = flags.level_words(level: options.level, sanitize: options.sanitize)
@@ -100,10 +101,9 @@ function environment_stopped(t: toolchain.Toolchain, options: compile.Options, s
     )
     stop = compile.stage(refused, s, permissive: options.permissive)
 
-    if stop.is_err()
-        return ok()
-    _ = compile.leave(stop.must(), stage_name: "the environment's words")?
-    return ok()
+    if !stop.is_err()
+        _ = compile.leave(stop.must(), stage_name: "the environment's words")?
+    return search_room.environment_left(t, asked: asked, options: options, art: art, s)
 
 # The words a build's units compile under, once each folder they search leaves
 # room for the names clang looks for in it (`cli/search_room.hero`, step 212i)

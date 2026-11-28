@@ -1,0 +1,162 @@
+# The SDK clang reads the platform's own headers under, the C library's
+# among them: asked for room as the folders a build or the environment
+# names are, and told as the environment's where clang finds no C library
+# under it (design.md §1.12, §4.17, §4.19; defect 2920, M-rebel-library
+# step 223b).
+#
+# **What it closes, measured on this Mac** (Apple clang 21, its SDK's place
+# 94 bytes). Every clang job reads the platform's folders under the SDK
+# its `-isysroot` names, `<sdk>/usr/include` and the SDK's frameworks, and
+# `SDKROOT` moves them all; clang stops at a name there past PATH_MAX as at
+# a file it cannot read. The SDK written through `/./` to 975 bytes made a
+# build of `print(1)` say *internal error: the runtime did not compile*,
+# exit 2, at `<sdk>/usr/include/sys/_pthread/_pthread_rwlockattr_t.h`, the
+# longest name the runtime's `runtime.c` opens there, 48 bytes; at 974 it
+# built. The platform layer's members open names there up to 117 bytes,
+# CoreServices' `DictionaryServices.h`, so a program linking the layer
+# stopped at 906, *the platform layer did not compile*, and built at 905,
+# its Swift member and its link included. An `-isysroot` that
+# `CCC_OVERRIDE_OPTIONS` adds, apart or joined, moves the same folders and
+# wins over `SDKROOT`; a `--sysroot` moves none of them here. Step 223a's
+# stand-in, an empty folder, cannot take the SDK's place, which holds the C
+# library.
+#
+# **So the SDK stands in its own place, spelled to the length asked**
+# (`spelling`): the place it resolves to, written through `/./`, which names
+# the same folder by a path of any length, so the files clang opens and the
+# names it looks for there are the SDK's own at every length; a copy or a
+# link of an SDK is not asked, since the system counts a link's target as
+# it follows it. `cli/room_measure.hero` asks clang itself at each length,
+# the stand-in given in the variable that moved the SDK
+# (`room_environment.moved`), and halves to the longest that leaves room.
+#
+# **The variable named is the one whose taking out moves the job's SDK**,
+# asked of clang since step 223f (`cli/root_named.hero`, defect 2922),
+# where this module read it from the edits' words until then and missed an
+# `s/` edit's. An SDK of the environment's where clang finds no C library is
+# `cli/sysroot_refused.hero`'s since defect 2921, told after clang refused
+# the runtime or the link, and the room a link's SDK leaves is
+# `cli/room_link.hero`'s.
+#
+# **What is not seen, said**: a developer folder `xcode-select` or
+# `DEVELOPER_DIR` chooses deep enough to move clang's own folders with the
+# SDK's is unrun; and clang on Linux reads no `SDKROOT` (lane room,
+# measured), so there an SDK moves only by a `--sysroot`, which the job
+# writes as its `-isysroot`, asked the same way, unrun.
+
+use bytes
+use cli/files
+use cli/layer_swift
+use cli/path_room
+use cli/process
+use cli/strings
+
+# The variable whose value is the SDK's folder whole.
+constant SDKROOT: str
+    "SDKROOT"
+
+# The variable whose words can add an `-isysroot` or a `--sysroot` of their
+# own.
+constant EDITS: str
+    "CCC_OVERRIDE_OPTIONS"
+
+# The two flags that name the folder clang reads the platform's own files
+# under: the job's SDK, and the link's where the driver writes one.
+constant FLAGS: [str]
+    ["-isysroot", "--sysroot"]
+
+# **The SDK the job reads the platform's folders under**, as the job spells
+# it: the last `-isysroot` of `answer`, clang's answer to the `-###` every
+# build asks (`clang_floor.identity`), the one clang reads where a line holds
+# two; "" where it names none.
+function of_answer(answer: str) -> str
+    needle = "\"-isysroot\" \""
+    last: i64 @= -1
+    found: i64? @= bytes.locate(text: answer, needle: needle, from: 0)
+
+    while !found.is_err()
+        last @ found.must()
+        found @ bytes.locate(text: answer, needle: needle, from: last + 1)
+
+    if last < 0
+        return ""
+    return layer_swift.sysroot(answer.slice(from: last, to: answer.len()))
+
+# **`resolved`, a place no link and no `.` lies on, written to take `length`
+# bytes**: its own spelling where `length` is no more, else `/.` after it until
+# it does, and where the bytes left are odd its last `/` written twice, each
+# naming the same folder. A `/` at its end is never added, since clang writes
+# none between such a folder and a name.
+function spelling(resolved: str, length: i64) -> str
+    rest = length - resolved.len()
+
+    if rest <= 0
+        return resolved
+    cut: i64 @= resolved.len() - 1
+
+    while cut > 0 && resolved[cut] != '/'
+        cut @ cut - 1
+
+    if cut <= 0
+        return resolved
+
+    head = if rest % 2 == 1
+        resolved.slice(from: 0, to: cut) + "/" + resolved.slice(from: cut, to: resolved.len())
+    else
+        resolved
+    return head + "/.".repeat(to_u64(rest / 2).must())
+
+# **The longest the SDK at `place` may take for the names `paths` lists
+# under it**, which `room_measure.longest` asks first: the limit less the
+# longest such name and the `/` before it; -1 where it lists none there.
+function guessed(paths: [str], place: str) -> i64
+    most: i64 @= -1
+    prefix = place + "/"
+
+    for path in paths
+        if strings.starts_with(text: path, prefix: prefix) && path.len() - prefix.len() > most
+            most @ path.len() - prefix.len()
+
+    if most < 0
+        return -1
+    return path_room.limit(folder: false) - 1 - most
+
+## Tests
+
+# **The SDK is the job's last `-isysroot`**, as clang quotes it, and none
+# where the job names none.
+test "the SDK is the job's last -isysroot, as clang quotes it (defect 2920)"
+    answer = "clang version 21\n \"/x/clang\" \"-cc1\" \"-isysroot\" \"/a/MacOSX.sdk\" \"-I\" \"q\" \"-isysroot\" \"/b/./c\\\"d.sdk\" \"-v\"\n"
+    assert of_answer(answer) == "/b/./c\"d.sdk"
+    assert of_answer(" \"/x/clang\" \"-cc1\" \"-isysroot\" \"/a/MacOSX.sdk\"\n") == "/a/MacOSX.sdk"
+    assert of_answer(" \"/x/clang\" \"-cc1\" \"-v\"\n") == ""
+
+# **A spelling takes the bytes asked and names the same folder**: `/.` after
+# the place, its last `/` written twice for an odd byte, never a `/` at its
+# end, and the place itself where it already takes as many. Each spelling of
+# a real folder is that folder.
+test "a folder spelled through /./ takes the bytes asked and is the same folder (defect 2920)"
+    assert spelling(resolved: "/a/b.sdk", length: 8) == "/a/b.sdk"
+    assert spelling(resolved: "/a/b.sdk", length: 3) == "/a/b.sdk"
+    assert spelling(resolved: "/a/b.sdk", length: 9) == "/a//b.sdk"
+    assert spelling(resolved: "/a/b.sdk", length: 12) == "/a/b.sdk/./."
+    assert spelling(resolved: "/a/b.sdk", length: 13) == "/a//b.sdk/./."
+    assert spelling(resolved: "/top", length: 7) == "/top"
+
+    # The folder half is a POSIX system's: on Windows a resolved place is
+    # written with `\`, which `spelling` does not part (the box, 2026-11-28),
+    # and `cli/search_room.hero` asks no room there, so nothing spells one.
+    if process.exe_suffix() == ".exe"
+        return
+    base = "build/selftest-room-sysroot"
+    assert !process.remove_tree(base).is_err()
+    assert !process.mkdir_all(base + "/there").is_err()
+    assert !write_file(path: base + "/there/mark.h", text: "#define MARK 1\n").is_err()
+    place = files.resolved(base + "/there").must()
+
+    for length in [place.len(), place.len() + 1, place.len() + 2, place.len() + 301]
+        written = spelling(resolved: place, length: length)
+        assert written.len() == length && written[written.len() - 1] != '/'
+        assert process.is_directory(written) && process.path_exists(written + "/mark.h")
+
+    assert !process.remove_tree(base).is_err()

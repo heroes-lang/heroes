@@ -66,6 +66,7 @@ use placed_trees
 use report
 use shell
 use spec_refusals
+use spec_switch_stop
 use spec_text
 use strings
 use suite_grammar
@@ -98,7 +99,7 @@ constant LEDGER: str
 # DATED, and prose beside the constant is neither, however dated it looks. The
 # constant is the count; `ledger` below is what holds it to the file.
 constant LEDGER_ROWS: i64
-    147
+    148
 
 # design.md §1.6's figure, pinned — the number `heroes measure` computes from the
 # spec, restated here because something re-derives and compares it on every run.
@@ -112,7 +113,7 @@ constant LEDGER_ROWS: i64
 # check does not enforce that rule: it makes its question unavoidable, and
 # the answer lands in the commit body where a reader can audit it.
 constant SPEC_TOKENS: i64
-    10563
+    10615
 
 # The registry's own size, gated separately — it is NOT part of §1.6's budget
 # (panel 035 D: the spec is *the prompt*, and compiler output can never be in
@@ -173,13 +174,13 @@ constant CEILING: i64
 # passes no secret to a fork's pull request, so such a check is structurally
 # red on every fork PR forever.
 constant REAL_TOKENS: i64
-    13849
+    13924
 
 constant REAL_MODEL: str
     "claude-opus-5"
 
 constant REAL_TAKEN: str
-    "2026-11-26"
+    "2026-11-28"
 
 # The contract's own record, pinned here the way the spec's is, and cross-checked
 # against `selfhost/measure/pinned.hero` by `recorded` below. **It carries a
@@ -224,7 +225,7 @@ constant DELTA_GATE: i64
 # **Until 2026-10-29 no check read this copy** (defect 2252): it stood at a
 # digest of 2026-10-26 through two changes of the spec, every suite green.
 constant SPEC_DIGEST: str
-    "25b307910fc3ea19"
+    "5d1b3ec846bee12e"
 
 # The compiler's record of the judged documents, which `measure` is compiled
 # from and holds the spec to: the four constants of the spec's `real` row live
@@ -415,6 +416,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     fences(@r, scratch: scratch, compiler: compiler, spec: text.must())
     design_copy(@r, spec: text.must())
     refusal_words(@r, spec: text.must())
+    switch_stop_words(@r, spec: text.must())
     registered(@r, scratch: scratch, compiler: compiler)
     inventory(@r, spec: text.must())
     shape(@r, spec: text.must())
@@ -1646,6 +1648,23 @@ function refusal_words(@r: report.Report, spec: str)
 
     if said.len() > 0
         report.keep_failure(@r, label: "spec/refusal-words", detail: said)
+        return
+    report.keep_pass(@r)
+
+# Panel 263's R3: spec § 13's sentence on a signal handler's switch inside the
+# switch it interrupted says when the program stops and that it says so, and
+# step 199j's stop and the four goldens of defect 2871 that print it are held
+# to it (`spec_switch_stop.hero` says what is read).
+function switch_stop_words(@r: report.Report, spec: str)
+    c = read_file(REFUSAL_SOURCE)
+
+    if c.is_err()
+        report.keep_failure(@r, label: "spec/switch-stop", detail: "  cannot read " + REFUSAL_SOURCE)
+        return
+    said = spec_switch_stop.verdict(spec: spec, c: c.must(), cases: spec_switch_stop.cases_in_tree())
+
+    if said.len() > 0
+        report.keep_failure(@r, label: "spec/switch-stop", detail: said)
         return
     report.keep_pass(@r)
 

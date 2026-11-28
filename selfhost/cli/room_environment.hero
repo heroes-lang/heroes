@@ -1,0 +1,189 @@
+# The folders the environment has clang search, asked for room as the
+# build's own are, and the environment a stand-in for one of them is given
+# in (design.md §1.12, §4.17, §4.19; defect d-lane-long-folder-1,
+# M-rebel-library step 223a).
+#
+# **What it closes, measured on this Mac.** Clang adds `CPATH`'s folders to
+# every compile as `-I` and `C_INCLUDE_PATH`'s as `-c-isystem`, both
+# searched before the platform's, and `CCC_OVERRIDE_OPTIONS` can add any
+# (`cli/clang_added.hero` reads each from clang's own answer). Step 212i
+# asked the build's own folders for room and none of these, so `CPATH`
+# naming a folder of 999 bytes made a build of `print(1)` say *internal
+# error: the runtime did not compile*, exit 2: clang looked for
+# `<folder>/AvailabilityInternalLegacy.h`, 1,028 bytes, past PATH_MAX's 1,023,
+# and stopped, *cannot open file*, the compiler blamed for a folder the
+# environment named. `C_INCLUDE_PATH` and an `-I` added by
+# `CCC_OVERRIDE_OPTIONS` did the same. `OBJC_INCLUDE_PATH` and the C++ pair
+# clang reads for no C compile (the same folder in each, `clang
+# -fsyntax-only` of a C file at exit 0).
+#
+# **A folder clang does not find is asked nothing**: clang drops a folder
+# that is not there, or whose own path the system will not take, and the
+# build goes on at exit 0 (a `CPATH` of 1,077 bytes naming nothing, and one
+# of 1,079 naming a real folder through `/./`, both measured), so only a
+# folder that is there as a folder is asked. **Its stand-in is placed where
+# the variable puts it**: the clang that lists the opening is given the
+# variable with the stand-in in that folder's element (`moved`), every
+# other variable inherited. **What is not seen, said**: a folder clang's own
+# configuration file adds, which no variable moves, and a word of
+# `CCC_OVERRIDE_OPTIONS` that writes the folder otherwise than at its end
+# (`s/.../-I<folder>/`); such a folder is asked of clang and no stand-in
+# moves it, so the listing is no verdict and clang says what it says.
+
+use cli/clang_added
+use cli/environment
+use cli/process
+use cli/strings
+
+# The variables whose folders a stand-in can take the place of: and
+# `SDKROOT`, whose whole value is the SDK's folder, which stands in its own
+# place spelled to a length (`cli/room_sysroot.hero`, defect 2920).
+constant MOVED: [str]
+    ["CPATH", "C_INCLUDE_PATH", "CCC_OVERRIDE_OPTIONS", "SDKROOT"]
+
+# **The folders the environment has every job search before the
+# platform's**, in the job's order and once each, as the job spells them:
+# each one a variable of `MOVED` named that clang finds there as a folder.
+function folders(asked: clang_added.Edits) -> [clang_added.Added]
+    out: [clang_added.Added] @= []
+    seen: {str: bool} @= {}
+
+    for one in asked.folders
+        if strings.holds(text: "|" + MOVED.join("|") + "|", needle: "|" + one.variable + "|") && seen[one.value].is_err() && process.is_directory(one.value)
+            seen[one.value] @ true
+            out @ out.push(one)
+
+    return out
+
+# The variables of `MOVED` this process's environment sets, each by its
+# value; one whose value is not UTF-8 is left out, so it is inherited and
+# moves nothing.
+function present() -> {str: str}
+    out: {str: str} @= {}
+
+    for name in MOVED
+        value = environment.env(name)
+
+        if environment.is_set(name) && !value.is_err()
+            out[name] @ value.must()
+
+    return out
+
+# **`values`, variables of `MOVED` by their values, with each folder of `pads`
+# moved to the folder standing in its place** (`cli/room_measure.hero`): an
+# element of `CPATH` or `C_INCLUDE_PATH` that spells a folder of `pads` as
+# clang writes it in the job, which is the element as written (measured:
+# `d1/`, `./d1//d2` and `d1/./` each written so), and a word of
+# `CCC_OVERRIDE_OPTIONS` that ends with one, and an `SDKROOT` that is one
+# whole, each given that folder's stand-in. Every variable of `values` is
+# given, so a clang given these reads them as `values` holds them, the
+# environment's (`present`) or a test's.
+function moved(values: {str: str}, pads: {str: str}) -> [process.Variable]
+    out: [process.Variable] @= []
+    separator = path_separator()
+
+    # ORDER: by the variable's name, as `sort` orders a `str`; the list given
+    # observes it, and the program given the variables reads none by place.
+    for name in sort(keys(values))
+        value = values[name].must()
+
+        now = if name == "CCC_OVERRIDE_OPTIONS"
+            ends_moved(text: value, pads: pads)
+        else if name == "SDKROOT"
+            pads[value].default(value)
+        else
+            elements_moved(text: value, separator: separator, pads: pads)
+        out @ out.push(process.Variable(name: name, value: now))
+
+    return out
+
+# `text`'s elements between `separator`, each that `pads` names given its
+# stand-in, joined again by `separator`, an empty one kept.
+function elements_moved(text: str, separator: u8, pads: {str: str}) -> str
+    out: [str] @= []
+
+    for one in clang_added.parts(text: text, separator: separator)
+        out @ out.push(pads[one].default(one))
+
+    joint = if separator == ';'
+        ";"
+    else
+        ":"
+    return out.join(joint)
+
+# `text`'s words, parted at each space as `CCC_OVERRIDE_OPTIONS` parts its
+# edits, each that ends with a folder of `pads` ending with its stand-in
+# instead (`+-I<folder>`, `^-I<folder>`, or `+<folder>` after `+-isystem`);
+# the longest such folder, so one folder ending another moves whole.
+function ends_moved(text: str, pads: {str: str}) -> str
+    out: [str] @= []
+
+    for word in clang_added.parts(text: text, separator: ' ')
+        longest: str @= ""
+
+        # ORDER: none — the longest folder ending the word is kept, and two
+        # of one length that both end it are one folder.
+        for folder in sort(keys(pads))
+            if folder.len() > longest.len() && strings.ends_with(text: word, suffix: folder)
+                longest @ folder
+
+        if longest.len() > 0
+            out @ out.push(word.slice(from: 0, to: word.len() - longest.len()) + pads[longest].must())
+        else
+            out @ out.push(word)
+
+    return out.join(" ")
+
+# The separator clang parts a list of folders at: `;` on Windows and `:`
+# elsewhere (clang's `llvm::sys::EnvPathSeparator`; unrun on Windows).
+function path_separator() -> u8
+    if process.exe_suffix() == ".exe"
+        return ';'
+    return ':'
+
+## Tests
+
+# **An element moves only where it spells the folder as the job does**: each
+# element given its stand-in, an empty one and an unmoved one kept, the list
+# joined by the separator it was parted at; and a word of the edits moves
+# only at its end, the longer of two folders that end alike first.
+test "an element moves where it spells the folder, and an edit's word where it ends with it (d-lane-long-folder-1)"
+    pads = {"/long/a": "s0", "d1/": "s1"}
+    assert elements_moved(text: "/long/a::d1/:d1", separator: ':', pads: pads) == "s0::s1:d1"
+    assert elements_moved(text: "/long/a;C:\\x", separator: ';', pads: pads) == "s0;C:\\x"
+    assert elements_moved(text: "", separator: ':', pads: pads) == ""
+    edits = "# +-I/long/a ^-I/long/ab +-isystem +/long/a s/-O2/-I\\/long\\/a/"
+    assert ends_moved(text: edits, pads: pads) == "# +-Is0 ^-I/long/ab +-isystem +s0 s/-O2/-I\\/long\\/a/"
+    nested = {"/x/a": "short", "a": "one"}
+    assert ends_moved(text: "+-I/x/a +-Ia", pads: nested) == "+-Ishort +-Ione"
+    given = moved(
+        values: {"CPATH": "/long/a:b", "CCC_OVERRIDE_OPTIONS": "+-I/long/a", "SDKROOT": "/long/a"},
+        pads: pads
+    )
+    assert given.len() == 3 && given[0].name == "CCC_OVERRIDE_OPTIONS" && given[0].value == "+-Is0"
+    assert given[1].name == "CPATH" && given[1].value == elements_moved(text: "/long/a:b", separator: path_separator(), pads: pads)
+
+    # An `SDKROOT` moves whole, never by its parts (defect 2920).
+    assert given[2].name == "SDKROOT" && given[2].value == "s0"
+    kept = moved(values: {"SDKROOT": "/long/a:d1/"}, pads: pads)
+    assert kept[0].value == "/long/a:d1/"
+
+# **The environment's folders are the ones a moved variable names that clang
+# finds as folders**, once each: a folder that is not there, a file, and one
+# clang's own configuration names are left out.
+test "the environment's folders are a moved variable's that clang finds as folders, once each (d-lane-long-folder-1)"
+    base = "build/selftest-room-environment"
+    assert !process.remove_tree(base).is_err()
+    assert !process.mkdir_all(base + "/there").is_err()
+    assert !write_file(path: base + "/file", text: "x\n").is_err()
+    asked = clang_added.Edits(
+        folders: [clang_added.Added(flag: "-I", value: base + "/there", variable: "CPATH"), clang_added.Added(flag: "-c-isystem", value: base + "/there", variable: "C_INCLUDE_PATH"), clang_added.Added(flag: "-I", value: base + "/gone", variable: "CPATH"), clang_added.Added(flag: "-I", value: base + "/file", variable: "CPATH"), clang_added.Added(flag: "-I", value: base, variable: clang_added.OWN), clang_added.Added(flag: "-I", value: base, variable: "CCC_OVERRIDE_OPTIONS")],
+        forced: [],
+        macros: [],
+        platform: []
+    )
+    got = folders(asked)
+    assert got.len() == 2
+    assert got[0].value == base + "/there" && got[0].variable == "CPATH"
+    assert got[1].value == base && got[1].variable == "CCC_OVERRIDE_OPTIONS"
+    assert !process.remove_tree(base).is_err()

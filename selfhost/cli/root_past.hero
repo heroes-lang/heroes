@@ -1,0 +1,206 @@
+# A folder the environment names as the root a clang job reads the
+# platform's own files under, whose own length leaves no room for even the
+# shortest name under it: told by arithmetic, the variable, the flag, the
+# folder's length and the limit, never as the compiler's internal error
+# (design.md §1.12, §4.17, §4.19; defect 2923, M-rebel-library step 223g).
+#
+# **What it closes, measured on this Mac** (Apple clang 21; PATH_MAX 1,024
+# in `<limits.h>`, and `pathconf`'s `_PC_PATH_MAX` 1,024 at `/`, at the SDK
+# and at this repository). An edit of `CCC_OVERRIDE_OPTIONS` naming the real
+# SDK written through `/./` to 1,030 bytes made a build of `print(1)` say
+# *internal error*: added as `--sysroot=` or written so by an `s/` edit,
+# *linking failed*, `ld: library 'System' not found`; added as `-isysroot`
+# or written so, *the runtime did not compile*; exit 2 each. This Mac stats
+# no path of 1,024 bytes or more, and `realpath` resolves none from 1,025
+# (measured), and steps 223b and 223f, which ask a folder near the limit
+# its room by the place it resolves to spelled to each length, had no place
+# to spell (`files.resolved` refused it).
+#
+# **So its length alone is the answer** (`past`): a folder whose own
+# length, a `/` and a name of one byte, the least a name takes, pass the
+# most a path may take (`path_room.limit`, PATH_MAX less its NUL, which the
+# runtime reads from the system's own header) leaves no room for any name,
+# whatever the job looks for there. It is told in place of the room that
+# would have been measured, and no stand-in is asked: the compile's before
+# the runtime compiles, where clang refuses the runtime's files listed with
+# it as given (`refuses`, from `search_room.refusals_of`); the link's where
+# the linker refused the objects, and the compile's where clang refused the
+# runtime, where clang accepts them with the variable that named it taken
+# out (`cli/sysroot_refused.hero`). So a folder another root or search
+# stands in for is never told.
+#
+# **And `SDKROOT` is told before any clang is started** (`located`). Read,
+# never run: `/usr/bin/clang` is `xcrun`'s shim, whose `libxcrun` looks up
+# the tool it starts by the SDK `SDKROOT` names (its manual page; the
+# variable's name is among the library's strings), and whose `libxcselect`
+# asks this machine to install the command line tools where a tool cannot
+# be located (*Failed to locate '%s', requesting installation of command
+# line developer tools*, among its strings): lane sdkroom's `SDKROOT`
+# naming no folder opened that dialog. `CCC_OVERRIDE_OPTIONS` is among the
+# strings of the real clang, which applies its edits, and of neither
+# `libxcrun`, nor the shim, nor any file of the system's shared cache, which
+# holds `libxcselect`; so an edit's folder past the limit reaches no
+# dialog, and is told where clang refuses what it lists or links with it,
+# as above. An `SDKROOT` that starts
+# at the root and is past the room is told before the toolchain is
+# located, the one place a build starts its first clang, on a system
+# `uname -s` names Darwin, asked only then; clang on Linux reads no
+# `SDKROOT` (lane room, measured), so there it is never told.
+#
+# **What is not told, measured**: a `-syslibroot` an edit hands the linker
+# through `-Wl,` or `-Xlinker`, at the end or at the beginning, naming an
+# empty folder or the SDK at 1,030 bytes, built `print(1)` at exit 0, the
+# linker's line holding clang's own `-syslibroot` beside it (`-###` of the
+# first); no refusal is that folder's, and `root_named.UNROOTED` takes no
+# `-syslibroot` off a line, so no variable is named for it. Unrun: clang on
+# Linux, where a `--sysroot` moves the compile's folder too, so it would be
+# told before the runtime compiles rather than at the link.
+
+use cli/compiling
+use cli/doctor_asks
+use cli/environment
+use cli/files
+use cli/path_room
+use cli/process
+use cli/publish
+use cli/room_listing
+use cli/room_measure
+use cli/room_sysroot
+use cli/root_named
+use cli/strings
+use cli/toolchain
+
+# **Whether `folder` leaves no room for even the shortest name under it**:
+# its own length, a `/` and a name of one byte past the most a path handed
+# to this system may take.
+function past(folder: str) -> bool
+    return room_measure.core(folder).len() + 2 > path_room.limit(folder: false)
+
+# The clause that says so of `folder`: its length, the path a name of one
+# byte under it makes, and the limit.
+function said(folder: str) -> str
+    limit = path_room.limit(folder: false)
+    bytes = room_measure.core(folder).len()
+    return "a folder of " + bytes.to_str() + " bytes, which with a `/` and a name of one byte, the least a name takes, makes a path of " + (bytes + 2).to_str() + ", past the " + limit.to_str() + " a path handed to this system may take (PATH_MAX, " + (limit + 1).to_str() + " with its closing NUL), so no name under it can be opened"
+
+# **Whether clang refuses what `listed` names under `under`'s words, the
+# environment as `listed` holds it**: its text and files listed strictly, in
+# a folder of `t.build` removed after. A folder past the room is told before
+# the runtime compiles only where it does (`search_room.refusals_of`), so a
+# folder another search stands in for is never told; false where nothing
+# could be written or asked, the runtime's refusal then asking again.
+function refuses(t: toolchain.Toolchain, under: compiling.Compiling, listed: room_measure.Listed) -> bool
+    base = t.build + "/room-past-" + process.pid().to_str()
+    unit = base + "/room.c"
+
+    if process.mkdir_all(base).is_err() || publish.write_whole(path: unit, text: listed.text, keyed: true).is_err()
+        _ = process.remove_tree(base).is_err()
+        return false
+    got = room_listing.listing(
+        base: base,
+        c: under,
+        given: root_named.given(listed.variables, appended: "", sdk: false),
+        units: strings.with_all(list: [unit], more: listed.inputs),
+        strict: true
+    )
+    _ = process.remove_tree(base).is_err()
+    return room_listing.refused(got)
+
+# **The toolchain located, once the environment's `SDKROOT` names no folder
+# past the room for any name**: refused before any clang is started where it
+# does, on a system `uname -s` names Darwin, its sentence the failure's
+# message; `name` the program's the build compiles.
+function located(name: str, hint: str, fingerprint: str) -> toolchain.Toolchain?
+    value = environment.env(room_sysroot.SDKROOT).default("")
+
+    if at_risk(value: value, windows: process.exe_suffix() == ".exe") && darwin()
+        return fail(code: "sdkroot_past", msg: sdkroot_told(name: name, value: value))
+    return toolchain.locate_toolchain(hint: hint, fingerprint: fingerprint)
+
+# Whether an `SDKROOT` of `value` names a folder from the root past the room
+# for any name, on a system other than Windows, whose clang reads none.
+function at_risk(value: str, windows: bool) -> bool
+    return !windows && strings.starts_with(text: value, prefix: "/") && past(value)
+
+# Whether `uname -s` names this system Darwin, where the `xcrun` clang reads
+# `SDKROOT`; false where it could not be asked.
+function darwin() -> bool
+    return doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: ok("build")).default("") == "Darwin"
+
+# What a build is told of an `SDKROOT` of `value` past the room, `name` the
+# program's it compiles.
+function sdkroot_told(name: str, value: str) -> str
+    return "cannot compile `" + name + "` on this system: the environment's `" + room_sysroot.SDKROOT + "` names the SDK `" + value + "`, " + said(value) + ". No clang is started under it, since the `xcrun` clang looks up the tool it runs by the SDK `" + room_sysroot.SDKROOT + "` names. Name an SDK's folder there, as `xcrun --show-sdk-path` prints one, or leave `" + room_sysroot.SDKROOT + "` unset."
+
+## Tests
+
+# **A folder leaves no room for any name from the length where a `/` and one
+# byte pass the limit**, a `/` at its end not counted, and the clause names
+# its length, the path one byte under it makes and the limit; asked of words
+# alone, with no folder made and no clang started (defect 2923).
+test "a folder past the room for any name is told by its length and the limit, with no folder asked (defect 2923)"
+    limit = path_room.limit(folder: false)
+    fits = "/" + "x".repeat(to_u64(limit - 3).must())
+    assert fits.len() == limit - 2 && !past(fits)
+    assert past(fits + "y") && past(fits + "yz") && !past(fits + "/")
+    assert past(fits + "y/") && past(fits + "y" + "/.".repeat(to_u64(5).must()))
+    over = fits + "y" + "/.".repeat(to_u64(4).must())
+    assert said(over) == "a folder of " + over.len().to_str() + " bytes, which with a `/` and a name of one byte, the least a name takes, makes a path of " + (over.len() + 2).to_str() + ", past the " + limit.to_str() + " a path handed to this system may take (PATH_MAX, " + (limit + 1).to_str() + " with its closing NUL), so no name under it can be opened"
+
+# **An `SDKROOT` past the room is told before any clang, and only one from
+# the root, past the room, off Windows** (defect 2923): its sentence names
+# the variable, the folder, its length and the limit, and what to do; a
+# value that does not start at the root is an SDK's name to the `xcrun`
+# clang, which `cli/sysroot_refused.hero` tells after clang refused.
+test "an SDKROOT past the room for any name is told before any clang, from the root and off Windows alone (defect 2923)"
+    limit = path_room.limit(folder: false)
+    long = "/s" + "/.".repeat(to_u64(limit / 2).must())
+    assert past(long) && at_risk(value: long, windows: false)
+    assert !at_risk(value: long, windows: true)
+    assert !at_risk(value: long.slice(from: 1, to: long.len()), windows: false)
+    assert !at_risk(value: "/s", windows: false) && !at_risk(value: "", windows: false)
+    told = sdkroot_told(name: "main.hero", value: long)
+    assert strings.starts_with(
+        text: told,
+        prefix: "cannot compile `main.hero` on this system: the environment's `SDKROOT` names the SDK `" + long + "`, a folder of " + long.len().to_str() + " bytes"
+    )
+    assert strings.ends_with(
+        text: told,
+        suffix: "so no name under it can be opened. No clang is started under it, since the `xcrun` clang looks up the tool it runs by the SDK `SDKROOT` names. Name an SDK's folder there, as `xcrun --show-sdk-path` prints one, or leave `SDKROOT` unset."
+    )
+
+# **Clang is asked whether it refuses the runtime's files listed with the
+# environment as given**, the question that keeps a folder another search
+# stands in for from being told: listed with nothing set, refused with an
+# `-isysroot` an edit adds naming an empty folder, which is there and short,
+# so no folder past the limit is handed to any clang here (defect 2923).
+# Where no job names an SDK, as in the Linux arm64 image, or where an edit
+# of this process's environment moves it, there is nothing to ask.
+test "clang is asked whether it refuses the runtime's files with the environment as given (defect 2923)"
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-root-past").must()
+
+    if process.exe_suffix() == ".exe" || room_sysroot.of_answer(t.asked_answer).len() == 0 || environment.is_set(room_sysroot.EDITS)
+        return
+    base = "build/selftest-root-past"
+    assert !process.remove_tree(base).is_err()
+    assert !process.mkdir_all(base + "/empty").is_err()
+    empty = files.resolved(base + "/empty").must()
+    none: [str] = []
+    alone = compiling.Compiling(
+        level: "-O0",
+        sanitize: false,
+        search_include: none,
+        pkgconfig_flags: none,
+        runtime: t.runtime,
+        source_dir: ""
+    )
+    text = "#include <stdio.h>\n"
+    asked = room_measure.Listed(text: text, inputs: [t.runtime + "/runtime.c"], variables: {})
+    assert !refuses(t, under: alone, listed: asked)
+    edited = room_measure.Listed(
+        text: text,
+        inputs: [t.runtime + "/runtime.c"],
+        variables: {"CCC_OVERRIDE_OPTIONS": "+-isysroot" + empty}
+    )
+    assert refuses(t, under: alone, listed: edited)
+    assert !process.remove_tree(base).is_err()

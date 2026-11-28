@@ -34,13 +34,47 @@
 # itself, and the program's own folder fits the 247 a folder may take there
 # or the root is not read (`path_room`); unrun on the box, a question rather
 # than a premise.
+#
+# **And the environment's folders are asked as the build's are** (defect
+# d-lane-long-folder-1, M-rebel-library step 223a; `cli/room_environment.hero`
+# says which and what they cost): each is told as the folder its variable
+# names. They are asked twice, since two clangs search them first: before the
+# runtime's object, whose compile and the platform layer's are the first to
+# search them, with the runtime's `runtime.c` and the layer's members listed
+# under the runtime's search alone (`environment_left`, which
+# `shadowed.environment_stopped` asks); and here, beside the build's, of the
+# units' opening and groups under the units' whole search.
+#
+# **And the SDK the job reads the platform's folders under is asked with
+# them** (defect 2920, M-rebel-library step 223b; `cli/room_sysroot.hero`
+# says what it closes and what it costs): `SDKROOT`, or an `-isysroot` of
+# `CCC_OVERRIDE_OPTIONS`, moves every folder of the platform's, the C
+# library's among them, and an SDK past the room its names leave made a
+# build say *internal error: the runtime did not compile*. It is risky as a
+# folder is, within one name of the limit, and stands in its own place,
+# spelled to each length, where the place it resolves to is shorter; told
+# as the SDK the variable that moved it names, in both checks, which clang
+# says since step 223f (`cli/root_named.hero`, defect 2922): an edit that
+# wrote it otherwise than by adding a flag, an `s/` edit's, was asked of no
+# stand-in, none taking its place in a variable the edit did not spell.
 
+use check/layer_header
+use cli/clang_added
+use cli/compile
 use cli/compiling
+use cli/environment as process_environment
+use cli/files
 use cli/input
 use cli/package_units
 use cli/path_room
 use cli/process
+use cli/room_environment
+use cli/room_listing
 use cli/room_measure
+use cli/room_sysroot
+use cli/root_named
+use cli/root_past
+use cli/runtime_key
 use cli/shadowed_tree
 use cli/strings
 use cli/toolchain
@@ -60,37 +94,148 @@ function left(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str],
         return ok(under)
     return fail(code: "search_room", msg: refusals.join("\nerror: "))
 
-# One sentence for each folder that leaves no room, in the search's order;
-# none on Windows, where every folder does, or where clang cannot say.
+# One sentence for each folder that leaves no room, in the search's order,
+# the environment's after the build's; none on Windows, where every folder
+# does, or where clang cannot say.
 function told(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str], s: source.Source) -> [str]
-    out: [str] @= []
+    none: [str] = []
 
     if process.exe_suffix() == ".exe"
-        return out
+        return none
     searched = package_units.with_roots(under, s)
-    risky: [str] @= []
+    return refusals_of(
+        t,
+        under: searched,
+        named: folders(searched),
+        environment: room_environment.folders(clang_added.edits(t.asked_answer)),
+        listed: room_measure.Listed(text: shadowed_tree.text(groups), inputs: none, variables: room_environment.present()),
+        s
+    )
 
-    for folder in folders(searched)
+# **The environment's folders asked before the runtime's object** (defect
+# d-lane-long-folder-1): `asked` is clang's answer to the `-###` every build
+# asks, and the files compiled before the units (`compiled_first`), the
+# platform layer's where `art` links it, are listed with the opening under
+# the runtime's search alone, since the program's folders are not settled
+# yet; the build stopped, each folder told, at exit 2, as `left` stops it,
+# otherwise.
+function environment_left(t: toolchain.Toolchain, asked: clang_added.Edits, options: compile.Options, art: compile.Artifact, s: source.Source) -> ()?
+    none: [str] = []
+
+    if process.exe_suffix() == ".exe"
+        return ok()
+    environment = room_environment.folders(asked)
+    sdk = room_sysroot.of_answer(t.asked_answer)
+
+    if environment.len() == 0 && (sdk.len() == 0 || !at_risk(sdk))
+        return ok()
+    alone = compiling.Compiling(
+        level: options.level,
+        sanitize: options.sanitize,
+        search_include: none,
+        pkgconfig_flags: none,
+        runtime: t.runtime,
+        source_dir: ""
+    )
+    inputs = compiled_first(t, layer: !art.emit_c && layer_header.declared(art.decls))
+    listed = room_measure.Listed(text: shadowed_tree.text(none), inputs: inputs, variables: room_environment.present())
+    refusals = refusals_of(t, under: alone, named: none, environment: environment, listed: listed, s)
+
+    if refusals.len() == 0
+        return ok()
+    return fail(code: "search_room", msg: refusals.join("\nerror: "))
+
+# The files a build compiles before its units, under the runtime's search
+# alone: the runtime's `runtime.c`, and each C member of the platform layer
+# where `layer`, the build linking it (`layer_reach.for_build`).
+function compiled_first(t: toolchain.Toolchain, layer: bool) -> [str]
+    out: [str] @= [t.runtime + "/runtime.c"]
+    none: [str] = []
+
+    if layer
+        out @ strings.with_all(list: out, more: runtime_key.layer_members(t.runtime).default(none))
+
+    return out
+
+# One sentence for each folder of `named`, the build's, of `environment`, the
+# environment's, and of the SDK the job reads the platform's folders under
+# (defect 2920, `cli/room_sysroot.hero`), that leaves no room for the names
+# clang looks for there as it lists what `listed` names under `under`'s
+# words, in that order; a folder both name is the build's. The SDK is asked
+# where the place it resolves to is shorter than it, since that place
+# spelled to each length is its stand-in, given in the variable that named
+# it (`root_named.of_sdk`); past the room for any name, by its length.
+function refusals_of(t: toolchain.Toolchain, under: compiling.Compiling, named: [str], environment: [clang_added.Added], listed: room_measure.Listed, s: source.Source) -> [str]
+    out: [str] @= []
+    risky: [str] @= []
+    variables: {str: str} @= {}
+    spelled: {str: str} @= {}
+    given: {str: str} @= listed.variables
+
+    for folder in named
         part = path_room.part_past(folder)
 
         if part.len() > 0
-            out @ out.push(head(s, folder: folder, under: under) + ", and " + part + ": a shorter name would fit")
+            out @ out.push(
+                head(s, folder: folder, whose: origin(s, folder: folder, under: under)) + ", and " + part + ": a shorter name would fit"
+            )
         else if at_risk(folder)
             risky @ risky.push(folder)
 
+    for one in environment
+        if !room_measure.among(named, one: one.value) && variables[one.value].is_err() && at_risk(one.value)
+            variables[one.value] @ one.variable
+            risky @ risky.push(one.value)
+
+    sdk = room_sysroot.of_answer(t.asked_answer)
+    namer: root_named.Naming @= root_named.Naming(variable: "", flag: "", folder: sdk, read: sdk)
+    past: [str] @= []
+
+    # Past the room for any name, the SDK has no length to halve to, and from
+    # 1,025 bytes here no place to spell: its length alone is told, where
+    # clang refuses `listed` with it (defect 2923, `cli/root_past.hero`).
+    if sdk.len() > 0 && root_past.past(sdk) && !room_measure.among(risky, one: sdk)
+        if root_past.refuses(t, under: under, listed: listed)
+            past @ [
+                sdk_head(s, folder: sdk, by: root_named.of_sdk(t, under: under, values: given, sdk: sdk)) + ", " + root_past.said(sdk)
+            ]
+    else if sdk.len() > 0 && at_risk(sdk) && !room_measure.among(risky, one: sdk)
+        place = files.resolved(room_measure.core(sdk))
+
+        if !place.is_err() && place.must().len() < room_measure.core(sdk).len()
+            namer @ root_named.of_sdk(t, under: under, values: given, sdk: sdk)
+
+            # The edits' words are parted at each space, so a place holding
+            # one cannot stand in their stead.
+            if namer.variable != room_sysroot.EDITS || !strings.holds(text: place.must(), needle: " ")
+                spelled[sdk] @ place.must()
+                given @ root_named.placed(given, by: namer, folder: sdk)
+                risky @ risky.push(sdk)
+
     if risky.len() == 0
-        return out
+        return strings.with_all(list: out, more: past)
     base = t.build + "/room-" + process.pid().to_str()
-    room = room_measure.rooms(base: base, under: searched, risky: risky, text: shadowed_tree.text(groups))
+    asked = room_measure.Listed(text: listed.text, inputs: listed.inputs, variables: given)
+    room = room_measure.rooms(base: base, under: under, risky: risky, listed: asked, spelled: spelled)
     _ = process.remove_tree(base).is_err()
 
     for folder in risky
         most = room[folder]
 
-        if !most.is_err()
-            out @ out.push(head(s, folder: folder, under: under) + ", " + said(folder: folder, most: most.must()))
+        whose = if variables[folder].is_err()
+            origin(s, folder: folder, under: under)
+        else
+            "a folder the environment's `" + variables[folder].must() + "` names"
 
-    return out
+        opening = if spelled[folder].is_err()
+            head(s, folder: folder, whose: whose)
+        else
+            sdk_head(s, folder: folder, by: namer)
+
+        if !most.is_err()
+            out @ out.push(opening + ", " + said(folder: folder, most: most.must()))
+
+    return strings.with_all(list: out, more: past)
 
 # Whether `folder` and a name of the most one name may take would pass the
 # limit: the one folder clang is asked about.
@@ -118,9 +263,14 @@ function once(list: [str], one: str) -> [str]
         return list
     return list.push(one)
 
-# What the sentence opens with: the root, the folder and who named it.
-function head(s: source.Source, folder: str, under: compiling.Compiling) -> str
-    return "cannot compile `" + s.name + "` on this system: clang searches `" + room_measure.core(folder) + "`, " + origin(s, folder: folder, under: under) + ", for every header the C includes, by name"
+# What the sentence opens with: the root, the folder and `whose` it is.
+function head(s: source.Source, folder: str, whose: str) -> str
+    return "cannot compile `" + s.name + "` on this system: clang searches `" + room_measure.core(folder) + "`, " + whose + ", for every header the C includes, by name"
+
+# What the sentence opens with for the SDK `folder` (defect 2920): the root,
+# the SDK and `by`, who named it.
+function sdk_head(s: source.Source, folder: str, by: root_named.Naming) -> str
+    return "cannot compile `" + s.name + "` on this system: clang reads the platform's own headers, the C library's among them, under `" + room_measure.core(folder) + "`, " + root_named.whose(by)
 
 # Who named `folder`: the program, `--include`, a package by its alias, or a
 # `pkg-config` answer, the first that names it in the search's order.
@@ -146,6 +296,37 @@ function said(folder: str, most: i64) -> str
     name = limit - 1 - most
     bytes = room_measure.core(folder).len()
     return "and the longest name it looks for there takes " + name.to_str() + " bytes, a path of " + (bytes + 1 + name).to_str() + ", past the " + limit.to_str() + " a path handed to this system may take (PATH_MAX, " + (limit + 1).to_str() + " with its closing NUL): that folder takes " + bytes.to_str() + " bytes, and one of at most " + most.to_str() + " would fit"
+
+# `t` with `answer` as the answer to the `-###` every build asks.
+function with_answer(t: toolchain.Toolchain, answer: str) -> toolchain.Toolchain
+    return toolchain.Toolchain(
+        runtime: t.runtime,
+        build: t.build,
+        fingerprint: t.fingerprint,
+        runtime_key: t.runtime_key,
+        compiler_key: t.compiler_key,
+        compiler_banner: t.compiler_banner,
+        target: t.target,
+        asked_answer: answer,
+        layered: t.layered
+    )
+
+# Whether clang preprocesses each of `units` under `c`'s words with
+# `SDKROOT` naming `sdk`.
+function read_under(c: compiling.Compiling, units: [str], sdk: str) -> bool
+    read: bool @= true
+
+    for unit in units
+        ran = process.run_given(
+            program: "clang",
+            words: strings.with_all(list: strings.with_all(list: ["clang"], more: compiling.probe_words(c)), more: ["-E", unit]),
+            out: process.discard(),
+            err: process.discard(),
+            given: [process.Variable(name: room_sysroot.SDKROOT, value: sdk)]
+        )
+        read @ read && ran.started && ran.code == 0
+
+    return read
 
 ## Tests
 
@@ -207,10 +388,12 @@ test "a root whose folder leaves clang no room is told with the longest folder t
         base: base + "/asked",
         under: under,
         risky: [under.source_dir],
-        text: shadowed_tree.text(["mine.h"])
+        listed: room_measure.Listed(text: shadowed_tree.text(["mine.h"]), inputs: none, variables: room_environment.present()),
+        spelled: {}
     )
     most = room[under.source_dir].must()
-    assert told_now[0] == head(s, folder: under.source_dir, under: under) + ", " + said(folder: under.source_dir, most: most)
+    whose = origin(s, folder: under.source_dir, under: under)
+    assert told_now[0] == head(s, folder: under.source_dir, whose: whose) + ", " + said(folder: under.source_dir, most: most)
     assert strings.holds(text: told_now[0], needle: "`" + folder + "`, the folder of the file you compile")
     assert limit - 1 - most <= path_room.part_limit()
     assert left(t, under: under, groups: ["mine.h"], s).is_err()
@@ -263,5 +446,276 @@ test "an --include folder holding a name past what one name may take is told wit
         source_dir: "build/"
     )
     said_now = told(t, under: under, groups: none, s)
-    assert said_now == [head(s, folder: long, under: under) + ", and " + path_room.part_past(long) + ": a shorter name would fit"]
+    assert said_now == [head(s, folder: long, whose: origin(s, folder: long, under: under)) + ", and " + path_room.part_past(long) + ": a shorter name would fit"]
     assert strings.holds(text: said_now[0], needle: "a folder `--include` names")
+
+# **A folder of `CPATH` that leaves clang no room is told before the runtime
+# compiles, as the variable's, and the room is clang's own answer**: `CPATH`
+# names a short folder and then one of the most a file's path less ten
+# bytes, so it leaves room for no name of ten, and the runtime's own
+# `runtime.c` asks after longer ones; the long folder is told, its variable
+# named, its length, the limit and the longest that would fit, and the short
+# one is not. Clang itself preprocesses `runtime.c` under the runtime's
+# search with `CPATH` naming a real folder of that longest length, and
+# refuses it one byte longer.
+test "a folder of a CPATH list that leaves clang no room is told before the runtime compiles, as clang itself reads it (d-lane-long-folder-1)"
+    if process.exe_suffix() == ".exe"
+        return
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-search-room-environment").must()
+    base = "build/selftest-search-room-environment"
+    assert !process.remove_tree(base).is_err()
+    limit = path_room.limit(folder: false)
+    folder = room_measure.made(base: base, tag: "env", bytes: limit - 10).must()
+    short = room_measure.made(base: base, tag: "short", bytes: 0).must()
+    root = base + "/main.hero"
+    assert !write_file(path: root, text: "function main()\n    print(1)\n").is_err()
+    s = input.read_compilation(path: root, library: library_source.text()).must()
+    none: [str] = []
+    alone = compiling.Compiling(
+        level: "-O0",
+        sanitize: false,
+        search_include: none,
+        pkgconfig_flags: none,
+        runtime: t.runtime,
+        source_dir: ""
+    )
+    list = short + ":" + folder
+    environment = [
+        clang_added.Added(flag: "-I", value: short, variable: "CPATH")
+        clang_added.Added(flag: "-I", value: folder, variable: "CPATH")
+    ]
+    listed = room_measure.Listed(
+        text: shadowed_tree.text(none),
+        inputs: compiled_first(t, layer: false),
+        variables: {"CPATH": list}
+    )
+    said_now = refusals_of(t, under: alone, named: none, environment: environment, listed: listed, s)
+    assert said_now.len() == 1
+    whose = "a folder the environment's `CPATH` names"
+    assert strings.starts_with(
+        text: said_now[0],
+        prefix: head(s, folder: folder, whose: whose) + ", and the longest name"
+    )
+    assert strings.holds(
+        text: said_now[0],
+        needle: "past the " + limit.to_str() + " a path handed to this system may take"
+    )
+    assert strings.holds(
+        text: said_now[0],
+        needle: "that folder takes " + (limit - 10).to_str() + " bytes, and one of at most "
+    )
+    room = room_measure.rooms(base: base + "/asked", under: alone, risky: [folder], listed: listed, spelled: {})
+    most = room[folder].must()
+    assert said_now[0] == head(s, folder: folder, whose: whose) + ", " + said(folder: folder, most: most)
+
+    # The real folder at the longest that fits, and one byte longer: the
+    # runtime's file and the opening, each preprocessed by clang.
+    opening = base + "/opening.c"
+    assert !write_file(path: opening, text: shadowed_tree.text(none)).is_err()
+
+    for pair in [[most, 0], [most + 1, 1]]
+        real = room_measure.made(base: base, tag: "real" + pair[1].to_str(), bytes: pair[0]).must()
+        read: bool @= true
+
+        for unit in [t.runtime + "/runtime.c", opening]
+            ran = process.run_given(
+                program: "clang",
+                words: strings.with_all(list: strings.with_all(list: ["clang"], more: compiling.probe_words(alone)), more: ["-E", unit]),
+                out: process.discard(),
+                err: process.discard(),
+                given: [process.Variable(name: "CPATH", value: short + ":" + real)]
+            )
+            assert ran.started
+            read @ read && ran.code == 0
+
+        assert read == (pair[1] == 0)
+
+    assert !process.remove_tree(base).is_err()
+
+# **A folder of `C_INCLUDE_PATH` and one `CCC_OVERRIDE_OPTIONS` adds are told
+# as each variable's**, measured together, each stand-in placed in its own
+# variable; and a variable naming no folder at risk moves nothing.
+test "a folder of C_INCLUDE_PATH and one CCC_OVERRIDE_OPTIONS adds that leave clang no room are each told as their variable's (d-lane-long-folder-1)"
+    if process.exe_suffix() == ".exe"
+        return
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-search-room-variables").must()
+    base = "build/selftest-search-room-variables"
+    assert !process.remove_tree(base).is_err()
+    limit = path_room.limit(folder: false)
+    system = room_measure.made(base: base, tag: "system", bytes: limit - 10).must()
+    edited = room_measure.made(base: base, tag: "edited", bytes: limit - 10).must()
+    root = base + "/main.hero"
+    assert !write_file(path: root, text: "function main()\n    print(1)\n").is_err()
+    s = input.read_compilation(path: root, library: library_source.text()).must()
+    none: [str] = []
+    alone = compiling.Compiling(
+        level: "-O0",
+        sanitize: false,
+        search_include: none,
+        pkgconfig_flags: none,
+        runtime: t.runtime,
+        source_dir: ""
+    )
+    environment = [
+        clang_added.Added(flag: "-c-isystem", value: system, variable: "C_INCLUDE_PATH")
+        clang_added.Added(flag: "-I", value: edited, variable: "CCC_OVERRIDE_OPTIONS")
+    ]
+    listed = room_measure.Listed(
+        text: shadowed_tree.text(none),
+        inputs: compiled_first(t, layer: false),
+        variables: {"C_INCLUDE_PATH": system, "CCC_OVERRIDE_OPTIONS": "# +-I" + edited}
+    )
+    said_now = refusals_of(t, under: alone, named: none, environment: environment, listed: listed, s)
+    assert said_now.len() == 2
+    assert strings.starts_with(
+        text: said_now[0],
+        prefix: head(s, folder: system, whose: "a folder the environment's `C_INCLUDE_PATH` names") + ", and the longest name"
+    )
+    assert strings.starts_with(
+        text: said_now[1],
+        prefix: head(s, folder: edited, whose: "a folder the environment's `CCC_OVERRIDE_OPTIONS` names") + ", and the longest name"
+    )
+    assert !process.remove_tree(base).is_err()
+
+# **The files compiled before the units are the runtime's own, and each C
+# member of the platform layer where the build links it**, each a file
+# clang is handed whole, so the check before the runtime's object lists
+# what those compiles read.
+test "the files compiled before the units are the runtime's, and the layer's members where the build links it (d-lane-long-folder-1)"
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-search-room-first").must()
+    assert compiled_first(t, layer: false) == [t.runtime + "/runtime.c"]
+    members = runtime_key.layer_members(t.runtime).must()
+    linked = compiled_first(t, layer: true)
+    assert members.len() > 0 && linked.len() == 1 + members.len() && linked[0] == t.runtime + "/runtime.c"
+
+    for one in members
+        assert room_measure.among(linked, one: one) && process.path_exists(one)
+
+# **An SDK spelled past the room the runtime's names leave is told before
+# the runtime compiles, and the room is clang's own answer** (defect 2920):
+# the job's SDK written through `/./` to the most a file's path may take
+# less ten bytes is told, as the SDK the variable that moved it names, with
+# the longest that would fit, measured by the SDK itself spelled to each
+# length; clang preprocesses the runtime's `runtime.c` and the opening with
+# `SDKROOT` naming the SDK at that length, and refuses them one byte
+# longer. And the premise `at_risk` rests on holds of the SDK: no name the
+# runtime and the platform layer's members open under it takes more than
+# one name may. Where no job names an SDK, as in the Linux arm64 image, or
+# where an edit moves it, there is nothing to ask here.
+test "an SDK whose folder leaves clang no room for the runtime's names is told before the runtime compiles, as clang itself reads it (defect 2920)"
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-search-room-sdk").must()
+    sdk = room_sysroot.of_answer(t.asked_answer)
+
+    if process.exe_suffix() == ".exe" || sdk.len() == 0 || process_environment.is_set(room_sysroot.EDITS)
+        return
+    base = "build/selftest-search-room-sdk"
+    assert !process.remove_tree(base).is_err()
+    assert !process.mkdir_all(base).is_err()
+    place = files.resolved(room_measure.core(sdk)).must()
+    limit = path_room.limit(folder: false)
+    long = room_sysroot.spelling(resolved: place, length: limit - 10)
+    moved = with_answer(t, answer: " \"clang\" \"-cc1\" \"-isysroot\" \"" + long + "\"\n")
+    root = base + "/main.hero"
+    assert !write_file(path: root, text: "function main()\n    print(1)\n").is_err()
+    s = input.read_compilation(path: root, library: library_source.text()).must()
+    none: [str] = []
+    alone = compiling.Compiling(
+        level: "-O0",
+        sanitize: false,
+        search_include: none,
+        pkgconfig_flags: none,
+        runtime: t.runtime,
+        source_dir: ""
+    )
+    listed = room_measure.Listed(
+        text: shadowed_tree.text(none),
+        inputs: compiled_first(t, layer: false),
+        variables: room_environment.present()
+    )
+    said_now = refusals_of(moved, under: alone, named: none, environment: [], listed: listed, s)
+    assert said_now.len() == 1
+    nobody = root_named.Naming(variable: "", flag: "", folder: long, read: long)
+    assert strings.starts_with(
+        text: said_now[0],
+        prefix: sdk_head(s, folder: long, by: nobody) + ", and the longest name"
+    )
+    given = room_measure.Listed(
+        text: listed.text,
+        inputs: listed.inputs,
+        variables: root_named.placed(listed.variables, by: nobody, folder: long)
+    )
+    most = room_measure.rooms(base: base + "/asked", under: alone, risky: [long], listed: given, spelled: {long: place})[long].must()
+    assert said_now[0] == sdk_head(s, folder: long, by: nobody) + ", " + said(folder: long, most: most)
+    opening = base + "/opening.c"
+    assert !write_file(path: opening, text: shadowed_tree.text(none)).is_err()
+    assert read_under(
+        alone,
+        units: [t.runtime + "/runtime.c", opening],
+        sdk: room_sysroot.spelling(resolved: place, length: most)
+    )
+    assert !read_under(alone, units: [t.runtime + "/runtime.c", opening], sdk: room_sysroot.spelling(resolved: place, length: most + 1))
+
+    # The names the runtime and the layer's members open under the SDK, each
+    # within one name's most.
+    opened = room_listing.listing(
+        base: base,
+        c: alone,
+        given: [process.Variable(name: room_sysroot.SDKROOT, value: place)],
+        units: compiled_first(t, layer: true),
+        strict: true
+    )
+    room = room_sysroot.guessed(paths: room_listing.paths_listed(opened.must()), place: place)
+    assert room > 0 && limit - 1 - room <= path_room.part_limit()
+    assert !process.remove_tree(base).is_err()
+
+# **A framework's header past the room is seen, though clang tells it as
+# not found** (defect 2920): a group binding `<CoreFoundation/CoreFoundation.h>`,
+# whose names under the SDK are longer than the runtime's, is told with the
+# longest SDK its names leave room for, which clang preprocesses and refuses
+# one byte longer; and one byte longer, `-MG` writes the header it could not
+# open as its name and lists at exit 0, which is why the listing past the
+# filling is strict (`cli/room_listing.hero`).
+test "a framework's header the SDK leaves no room for is told though clang says not found, and -MG would have listed it (defect 2920)"
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-search-room-framework").must()
+    sdk = room_sysroot.of_answer(t.asked_answer)
+
+    if process.exe_suffix() == ".exe" || sdk.len() == 0 || process_environment.is_set(room_sysroot.EDITS)
+        return
+    base = "build/selftest-search-room-framework"
+    assert !process.remove_tree(base).is_err()
+    assert !process.mkdir_all(base).is_err()
+    place = files.resolved(room_measure.core(sdk)).must()
+    long = room_sysroot.spelling(resolved: place, length: path_room.limit(folder: false) - 10)
+    root = base + "/main.hero"
+    assert !write_file(path: root, text: "function main()\n    print(1)\n").is_err()
+    s = input.read_compilation(path: root, library: library_source.text()).must()
+    none: [str] = []
+    alone = compiling.Compiling(
+        level: "-O0",
+        sanitize: false,
+        search_include: none,
+        pkgconfig_flags: none,
+        runtime: t.runtime,
+        source_dir: ""
+    )
+    groups = ["CoreFoundation/CoreFoundation.h"]
+    nobody = root_named.Naming(variable: "", flag: "", folder: long, read: long)
+    variables = root_named.placed(room_environment.present(), by: nobody, folder: long)
+    listed = room_measure.Listed(text: shadowed_tree.text(groups), inputs: none, variables: variables)
+    most = room_measure.rooms(base: base + "/asked", under: alone, risky: [long], listed: listed, spelled: {long: place})[long].must()
+    moved = with_answer(t, answer: " \"clang\" \"-cc1\" \"-isysroot\" \"" + long + "\"\n")
+    assert told(moved, under: alone, groups: groups, s) == [sdk_head(s, folder: long, by: nobody) + ", " + said(folder: long, most: most)]
+    opening = base + "/opening.c"
+    assert !write_file(path: opening, text: shadowed_tree.text(groups)).is_err()
+    assert read_under(alone, units: [opening], sdk: room_sysroot.spelling(resolved: place, length: most))
+    past = room_sysroot.spelling(resolved: place, length: most + 1)
+    assert !read_under(alone, units: [opening], sdk: past)
+    loose = room_listing.listing(
+        base: base,
+        c: alone,
+        given: [process.Variable(name: room_sysroot.SDKROOT, value: past)],
+        units: [opening],
+        strict: false
+    )
+    assert !loose.is_err()
+    assert !process.remove_tree(base).is_err()
