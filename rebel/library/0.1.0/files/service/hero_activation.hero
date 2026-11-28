@@ -275,20 +275,27 @@ function notice(text: str) -> [u8]
 function text_of(b: [u8]) -> str
     return bytes.to_text(b).must()
 
+# How long `round_trip` waits for its thread's socket to stand before it
+# calls it absent, in nanoseconds: a minute, longer than a loaded machine
+# holds the thread back, and finite. A count of asks stood for it until
+# defect 2926.
+constant TEST_PATIENCE_NS: i64
+    60_000_000_000
+
 # One datagram sent to `path` once a thread has made its socket there, and
-# what the thread received: the sender waits for the file a few seconds at
-# most, so a thread that never binds is a failure, never a hang.
+# what the thread received: the sender waits for the file until a deadline on
+# the monotonic clock, so a thread that never binds is a failure, never a
+# hang.
 #
 # - `path`: where the receiving thread makes its socket.
 # - `data`: the datagram sent.
 # - `room_bytes`: the room the thread receives into.
 function round_trip(path: str, data: [u8], room_bytes: i64) -> Got
     t = spawn(listen_once, Wait(path: path, within_ms: 10000, room: room_bytes)).must()
-    waited @= 0
+    deadline = time.mark().must().nanoseconds + TEST_PATIENCE_NS
 
-    while !stands(path) && waited < 500
+    while !stands(path) && time.mark().must().nanoseconds < deadline
         time.sleep(time.milliseconds(10))
-        waited @ waited + 1
 
     sending @= data
     assert notify(path, @sending) == 0

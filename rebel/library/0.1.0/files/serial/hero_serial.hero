@@ -268,6 +268,42 @@ function last_os_error() -> i64
 
 ## Tests
 
+# For the tests alone: the layer's clock that never goes back and its sleep,
+# which the floor `time/hero_time` binds and `serial` may not use, `time`
+# standing beside it at layer 3 (`rebel/examples/README.md` § A1). A test
+# that waits for what the system hands from one side of a pseudo-terminal to
+# the other waits by them, until a deadline, never by a count of asks (defect
+# 2926).
+extern "hero_time.h" layer
+    function hero_time_monotonic_ns() -> i64
+    function hero_time_sleep_ns(ns: i64) -> i64
+
+# How long a test waits for what the system hands from one side of a
+# pseudo-terminal to the other before it calls it absent, in nanoseconds: a
+# minute, longer than a loaded machine holds it back, and finite. Two hundred
+# asks with nothing between them read no byte on a busy machine (defect
+# 2926).
+constant TEST_PATIENCE_NS: i64
+    60_000_000_000
+
+# The pause between two asks of such a wait, in nanoseconds: a millisecond.
+constant TEST_PAUSE_NS: i64
+    1_000_000
+
+# The deadline of a test's wait begun now, on the clock that never goes back:
+# `TEST_PATIENCE_NS` from now.
+function test_deadline() -> i64
+    return hero_time_monotonic_ns() + TEST_PATIENCE_NS
+
+# Whether a test's wait may ask again: after a pause of `TEST_PAUSE_NS`, true
+# while the clock that never goes back stands before `deadline`, false once
+# it has reached it.
+#
+# - `deadline`: what `test_deadline` answered when the wait began.
+function test_patient(deadline: i64) -> bool
+    assert hero_time_sleep_ns(TEST_PAUSE_NS) == 0
+    return hero_time_monotonic_ns() < deadline
+
 # The port side's path of the controlling side `c`, as text.
 #
 # - `c`: a controlling side `pseudo` made, whose port side's path is at most
@@ -277,6 +313,10 @@ function test_path_of(c: hero_stream.Stream) -> str
     n = pseudo_path(c, @room, count: 256)
     assert n > 0 && n <= 256
     return room.slice(from: 0, to: n).validated_bytes().must()
+
+test "test_patient: a wait begun now asks again after its pause, one whose deadline has passed does not"
+    assert test_patient(test_deadline())
+    assert !test_patient(hero_time_monotonic_ns())
 
 test "nullptr is no stream: every call on a port answers -1 with HERO_SERIAL_NOT_OPEN"
     none: hero_stream.Stream = nullptr
@@ -446,12 +486,14 @@ test "breaks, buffers and the lines of a port side: a break of 0 ms and of 5 ms,
         three: [u8] @= [1, 2, 3]
         assert hero_stream.write(c, @three, n: 3) == 3
         assert set_timeouts(p, read_ms: 2000, write_ms: 2000, gap_ms: 0) == 0
-        seen: i64 @= 0
-        tries: i64 @= 0
+        seen: i64 @= waiting(p, which: HERO_SERIAL_INPUT)
+        deadline = test_deadline()
 
-        while seen < 3 && tries < 200
+        # The system hands the bytes to the port side when it runs the work
+        # that does it, so they are asked for until they stand or the deadline
+        # passes (defect 2926).
+        while seen < 3 && test_patient(deadline)
             seen @ waiting(p, which: HERO_SERIAL_INPUT)
-            tries @ tries + 1
 
         assert seen == 3
         assert discard(p, which: HERO_SERIAL_INPUT + HERO_SERIAL_OUTPUT) == 0

@@ -1526,11 +1526,13 @@ test "subscribe live: a consumer of a group joined, its partitions assigned, rea
             assert assignment_of(k) == [TopicPartition(topic: topic, partition: 0), TopicPartition(topic: topic, partition: 1)]
             assert member_of(k).leader && member_of(k).generation_id >= 1 && member_of(k).group_id == group
             read: i64 @= 0
-            rounds: i64 @= 0
+            read_deadline = live.wait_deadline()
 
-            while read < 100 && rounds < 50
+            # The broker hands the records on when it does: polled until all
+            # hundred stand or the deadline passes, never a count of polls
+            # (defect 2926).
+            while read < 100 && live.patient(read_deadline)
                 read @ read + poll(@k, wait: time.milliseconds(500)).must().len()
-                rounds @ rounds + 1
 
             assert read == 100
             commit(@k).must()
@@ -1564,11 +1566,13 @@ test "subscribe live: a consumer of a group joined, its partitions assigned, rea
             _ = send(@c, messages: later).must()
             j @= subscribe(o, group: g).must()
             fresh: i64 @= 0
-            tries: i64 @= 0
+            fresh_deadline = live.wait_deadline()
 
-            while fresh < 10 && tries < 30
+            # The broker hands the records on when it does: polled until all ten
+            # stand or the deadline passes, never a count of polls (defect
+            # 2926).
+            while fresh < 10 && live.patient(fresh_deadline)
                 fresh @ fresh + poll(@j, wait: time.milliseconds(500)).must().len()
-                tries @ tries + 1
 
             assert fresh == 10
             commit(@j).must()

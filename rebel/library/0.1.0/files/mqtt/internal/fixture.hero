@@ -8,6 +8,7 @@ use io
 use mqtt/internal/link
 use mqtt/internal/state
 use net
+use time
 
 # A session and the end that plays its server.
 record Rig
@@ -63,3 +64,27 @@ function close(@s: io.Stream)
 function close_rig(@r: Rig)
     link.close(@r.session.link)
     close(@r.peer.stream)
+
+# How long a test waits for what a server or the system does before it calls it
+# absent, in nanoseconds: a minute, longer than a loaded machine holds it back,
+# and finite. A count of asks stood for it until defect 2926.
+constant PATIENCE_NS: i64
+    60_000_000_000
+
+# The deadline of a test's wait begun now, on the monotonic clock:
+# `PATIENCE_NS` from now.
+function wait_deadline() -> time.Mark
+    return time.Mark(nanoseconds: time.mark().must().nanoseconds + PATIENCE_NS)
+
+# Whether a test's wait may ask again: after a pause of a millisecond, true
+# while the monotonic clock stands before `deadline`, false once it has
+# reached it.
+#
+# - `deadline`: what `wait_deadline` answered when the wait began.
+function patient(deadline: time.Mark) -> bool
+    time.sleep(time.milliseconds(1))
+    return time.mark().must().nanoseconds < deadline.nanoseconds
+
+test "patient: a wait begun now asks again, one whose deadline has passed does not"
+    assert patient(wait_deadline())
+    assert !patient(time.mark().must())

@@ -1830,11 +1830,13 @@ test "wait_or_stop and state_of: a child stopped, seen stopped, sent on, seen ru
         assert state_of(@child).must() == .stopped(signal: stop)
         assert !has_ended(@child).must()
         send_group_signal(child, signal: .resume).must()
-        tries @= 0
+        deadline = fixture.wait_deadline()
+        running @= state_of(@child).must() == .running
 
-        while state_of(@child).must() != .running && tries < 5000
-            clock.rest(clock.SHORTEST)
-            tries @ tries + 1
+        # The system runs the child again when it delivers the signal, so its
+        # state is asked until it does or the deadline passes (defect 2926).
+        while !running && fixture.patient(deadline)
+            running @ state_of(@child).must() == .running
 
         assert child.state == .running
         send_signal(child, signal: .terminal_stop).must()
