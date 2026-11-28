@@ -15,6 +15,9 @@
 # record's page, their guards not (R11, stated in `runtime/parts/cbstack.c`): here the one stack the callbacks stand on, sized as the thread's own.
 # So fewer callbacks fit before the room is full, from 2047 to 2031, and the abort's words name the stacks
 # (`runtime/parts/frame.c`), the callbacks' count first, the stacks' bytes, which a page's size moves, after it.
+# Its count is POSIX's, a thread's own stack 8 MiB there: on Windows, where the compiler links 64 MiB for a
+# thread's own stack, the count is 1919, judged by its twin `fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned-on-windows` there alone
+# (lane bpp-win, 2026-11-28, d-lane-bpp-x64-2; `tests/harness/platform_skips.hero`).
 extern "fixedbugs-2704-longjmp.h"
     function ab_try(cb: (function(i64) -> i64)) -> i64
     function ab_throw()

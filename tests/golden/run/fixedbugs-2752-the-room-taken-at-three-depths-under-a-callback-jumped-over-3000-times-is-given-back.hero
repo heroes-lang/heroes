@@ -13,6 +13,9 @@
 # record's page, their guards not (R11, stated in `runtime/parts/cbstack.c`): here the one stack the callbacks stand on, sized as the thread's own (8,388,608 bytes here, 8,392,704 in Linux arm64).
 # So fewer callbacks fit before the room is full, from 963 to 956, and the abort's words name the stacks
 # (`runtime/parts/frame.c`), the callbacks' count first, the stacks' bytes, which a page's size moves, after it.
+# Its count is POSIX's, a thread's own stack 8 MiB there: on Windows, where the compiler links 64 MiB for a
+# thread's own stack, the count is 903, judged by its twin `fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back-on-windows` there alone
+# (lane bpp-win, 2026-11-28, d-lane-bpp-x64-2; `tests/harness/platform_skips.hero`).
 extern "fixedbugs-2752-levels.h"
     function lv_try(cb: (function(i64) -> i64), n: i64) -> i64
     function lv_throw(up: i64)
