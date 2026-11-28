@@ -10,6 +10,7 @@
 
 use cli/deps
 use cli/package_reads
+use cli/process
 use cli/strings
 use emit/clang_place
 use module/reading as file_reading
@@ -41,7 +42,7 @@ function found_from(spellings: [str], folder: str, path: str) -> bool
 # `folder` climbs where the two part, which no spelling written from it can
 # name without knowing the folder it climbs from.
 function spelled_from(folder: str, path: str) -> str
-    if (folder.len() > 0 && folder[0] == '/') != (path.len() > 0 && path[0] == '/')
+    if package_reads.head(folder) != package_reads.head(path)
         return ""
     from = parts_of(folder)
     to = parts_of(path)
@@ -100,22 +101,24 @@ function quoted_spellings(header: str) -> [str]
 
 # A quoted spelling read from the folder `folder`: itself where it is rooted.
 function from_folder(folder: str, spelled: str) -> str
-    if strings.starts_with(text: clang_place.slashed(spelled), prefix: "/")
+    if package_reads.head(clang_place.slashed(spelled)) != ""
         return spelled
     return folder + "/" + spelled
 
-# The folder a lexical path stands in: `.` for a bare name.
+# The folder a lexical path stands in: `.` for a bare name, its root for a
+# name under one, `/` or on Windows `C:/` or `C:` (`package_reads.head`).
 function folder_of(path: str) -> str
+    root = package_reads.head(path)
     at: i64 @= path.len() - 1
 
     while at >= 0 && path[at] != '/'
         at @ at - 1
 
+    if root.len() > 0 && at < root.len()
+        return root
+
     if at < 0
         return "."
-
-    if at == 0
-        return "/"
     return path.slice(from: 0, to: at)
 
 ## Tests
@@ -133,3 +136,12 @@ test "a header's quoted spellings are read from its text, and each names a file 
 
     for row in [["lib", "sys/t.h", "../sys/t.h"], [".", "sys/t.h", "sys/t.h"], ["sys", "sys/t.h", "t.h"], ["a/b", "a/c/x.h", "../c/x.h"], ["/x/y", "/x/z.h", "../z.h"], ["../a", "../b.h", "../b.h"], ["a", "../x.h", "../../x.h"], ["../a", "x.h", ""], ["a", "/x.h", ""]]
         assert spelled_from(folder: row[0], path: row[1]) == row[2]
+
+    # A drive is a root on Windows, so no spelling climbs from one drive to
+    # another or from a relative folder to a drive; elsewhere `C:` is a
+    # folder's name (the draft d-lane-ci-windows-1).
+    windows = process.exe_suffix() == ".exe"
+    assert spelled_from(folder: "C:/a", path: "D:/b.h") == "" == windows && spelled_from(folder: "a", path: "C:/b.h") == "" == windows
+    assert spelled_from(folder: "C:/a", path: "C:/b.h") == "../b.h"
+    assert from_folder(folder: "inc", spelled: "C:\\x.h") == "C:\\x.h" == windows && folder_of("C:/x.h") == "C:/" == windows
+    assert folder_of("C:x.h") == "C:" == windows && folder_of("C:x.h") == "." == !windows

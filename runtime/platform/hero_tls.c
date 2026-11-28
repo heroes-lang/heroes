@@ -1460,7 +1460,28 @@ static void hero_tls_engine_free(hero_tls_engine *e);
  * revocation is asked, as OpenSSL's arm asks none: a revocation check
  * reaches the network, which a check with roots of its own must not need.
  * The handshake has ended when the check runs, so a refused peer sees its
- * connection closed rather than an alert. */
+ * connection closed rather than an alert.
+ *
+ * A SERVER SENDS ITS WHOLE CHAIN FROM ITS OWN MEMORY STORE
+ * (`SCH_CRED_MEMORY_STORE_CERT`). SChannel builds the chain a server sends
+ * in the system's security process, which reads no store of this program's
+ * unless the credentials carry this flag. MEASURED on the box (Windows
+ * 10.0.26100, 2026-11-28, the draft d-coord-tlslend-1; `openssl s_client`
+ * trusting the root alone counting the certificates sent): a leaf in a
+ * memory store beside its authorities went out alone with `SCH_CREDENTIALS`
+ * or `SCHANNEL_CRED` as they stood, with the intermediate in `hRootStore`
+ * too, with `SCH_SEND_ROOT_CERT`, with `SCH_SEND_AUX_RECORD`, with the
+ * leaf's chain built first in this process and with the leaf taken from a
+ * collection holding that store; with this flag it went out with them and
+ * the client verified it, one intermediate or two, over TLS 1.2 and TLS 1.3,
+ * for an ECDSA leaf and an RSA one, through either form of credentials, the
+ * root left out where the store held it too. So no store of the system's is
+ * written for a server's chain. The flag is named in the SDK's `schannel.h`
+ * and described there by no comment. Until step 227a this arm lent the
+ * authorities to the current user's `CA` store instead, which two configs or
+ * two programs lending one authority took out from under each other, and a
+ * program killed while serving left there. A key the flag does not reach:
+ * one not persisted is refused with it as without it (`hero_tls_win_key`). */
 
 /* The most bytes the peer may send before a record or a handshake message
  * ends: past it the peer is refused `HERO_TLS_LIMIT`. */
@@ -1482,8 +1503,9 @@ struct hero_tls_config {
      * `alpn_count` 0 for none. Words, for the structure's alignment. */
     unsigned long alpn[(HERO_TLS_PROTOCOLS_MOST + 64) / sizeof(unsigned long) + 1];
     unsigned long alpn_count;
-    /* A server's identity: its certificate, in a store holding the chain,
-     * and its key. */
+    /* A server's identity: its certificate, in a memory store holding the
+     * chain, which SChannel sends the chain from (A SERVER SENDS ITS WHOLE
+     * CHAIN above), and its key. */
     PCCERT_CONTEXT leaf;
     HCERTSTORE chain;
     NCRYPT_PROV_HANDLE provider;
@@ -1646,7 +1668,7 @@ static bool hero_tls_win_credentials(hero_tls_config *c) {
     TLS_PARAMETERS parameters;
     SCHANNEL_CRED legacy;
     TimeStamp expiry;
-    DWORD flags = c->server ? SCH_USE_STRONG_CRYPTO : SCH_CRED_MANUAL_CRED_VALIDATION | SCH_CRED_NO_DEFAULT_CREDS | SCH_USE_STRONG_CRYPTO;
+    DWORD flags = c->server ? SCH_USE_STRONG_CRYPTO | SCH_CRED_MEMORY_STORE_CERT : SCH_CRED_MANUAL_CRED_VALIDATION | SCH_CRED_NO_DEFAULT_CREDS | SCH_USE_STRONG_CRYPTO;
     DWORD allowed = c->server ? SP_PROT_TLS1_2_SERVER | SP_PROT_TLS1_3_SERVER : SP_PROT_TLS1_2_CLIENT | SP_PROT_TLS1_3_CLIENT;
     SECURITY_STATUS status;
 
@@ -1790,11 +1812,13 @@ static hero_tls_config *hero_tls_config_client(const hero_tls_certs *roots, cons
  * on the box (Windows 10.0.26100, 2026-11-16), an ephemeral key tied by
  * `CERT_NCRYPT_KEY_HANDLE_PROP_ID` is refused by `AcquireCredentialsHandleW`,
  * `SEC_E_NO_CREDENTIALS` (0x8009030E), with `SCH_CREDENTIALS` and with
- * `SCHANNEL_CRED` alike. So the key is persisted, as a file of the user's
- * key store, under a name no other process or config takes (the process,
- * the config's address, the performance counter), for as long as the
- * config lives: `hero_tls_config_drop` deletes it. A process killed before
- * leaves the file behind, named `heroes-tls-...`. */
+ * `SCHANNEL_CRED` alike, and so, measured there 2026-11-28, are one tied by
+ * `CERT_KEY_CONTEXT_PROP_ID` and both under `SCH_CRED_MEMORY_STORE_CERT`,
+ * the flag that sends the chain from memory. So the key is persisted, as a
+ * file of the user's key store, under a name no other process or config
+ * takes (the process, the config's address, the performance counter), for
+ * as long as the config lives: `hero_tls_config_drop` deletes it. A process
+ * killed before leaves the file behind, named `heroes-tls-...`. */
 static bool hero_tls_win_key(hero_tls_config *c, const hero_tls_key *key) {
     LARGE_INTEGER now;
     NCryptBuffer name;
@@ -1877,8 +1901,9 @@ static hero_tls_config *hero_tls_config_server(const hero_tls_certs *chain, cons
     if (c == NULL) {
         return NULL;
     }
-    /* The chain in one store, which the leaf's context belongs to, so the
-     * chain SChannel builds to send finds the authorities given there. */
+    /* The chain in one memory store, which the leaf's context belongs to and
+     * SChannel sends the chain from (`SCH_CRED_MEMORY_STORE_CERT`); it lives
+     * as long as the credentials, closed after them at the drop. */
     c->chain = CertOpenStore(CERT_STORE_PROV_MEMORY, 0, 0, CERT_STORE_CREATE_NEW_FLAG, NULL);
     if (c->chain == NULL) {
         hero_tls_win_said(HERO_TLS_LIMIT, GetLastError(), "Windows made no store for the chain");

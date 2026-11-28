@@ -126,7 +126,8 @@ record Client
 # Python write it.
 record Server
     # The PEM of the server's certificate first, then of the authorities
-    # that signed it, which the server sends to its clients.
+    # that signed it, which the server sends to its clients from its own
+    # memory, on Windows too: no store of the system's is written for them.
     chain: str
     # The PEM of the certificate's private key, not encrypted: PKCS #8
     # (`PRIVATE KEY`), or RSA's or EC's own form; RSA, or ECDSA on P-256,

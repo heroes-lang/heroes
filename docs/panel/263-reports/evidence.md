@@ -20,3 +20,14 @@ tracked because a program a seat wrote to fail is no program the tree's checks s
 | `docs/panel/263-reports/programs/compiler-engineer/proto-stop` | 2 |
 | `docs/panel/263-reports/programs/critic` | 40 |
 | `docs/panel/263-reports/programs/ffi-pragmatist` | 23 |
+
+## The completeness critic's fourth reading, 2026-11-28 (added by the coordinator at 17:20)
+
+The fourth reading (`critic-land.md` beside this file) wrote its programs in a folder `p/` of its scratch; that folder
+is kept whole in `evidence-fourth.tar.xz` beside this file, its path inside the archive
+`docs/panel/263-reports/programs/critic/fourth/p/`, so `bin/`, `spec/`, `out/`, `o/` and `ox/`, tracked as text in
+`programs/critic/fourth/`, and the programs read side by side once it is unpacked:
+`tar -xJf docs/panel/263-reports/evidence-fourth.tar.xz` from the repository's root.
+
+- archive: 13472 bytes, sha256 `89ddfc9503463f75e040ddd66deeab5c4f40c6ea49a20c1981fd9cc5f420c711`, 58 files
+- no build output was in the folder (every file read as text by `file -b`)

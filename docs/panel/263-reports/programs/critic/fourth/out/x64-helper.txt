@@ -1,0 +1,19 @@
+helper-lane-O2 CO_N=1000 | exit 0 | returned 0 (lowest 0); | depth reached: 253577  | 
+helper-lane-O2 CO_N=1000 | exit 0 | returned 0 (lowest 0); | depth reached: 253577  | 
+helper-lane-O2 CO_N=5000 | exit 0 | returned 0 (lowest 0); | depth reached: 658308  | 
+helper-lane-O2 CO_N=5000 | exit 0 | returned 0 (lowest 0); | depth reached: 658308  | 
+helper-lane-O2 CO_N=8000 | exit 0 | returned 0 (lowest 0); | depth reached: 923393  | 
+helper-lane-O2 CO_N=8000 | exit 0 | returned 0 (lowest 0); | depth reached: 923393  | 
+helper-lane-O2 CO_N=9000 | exit 139 |  |  | 
+helper-lane-O2 CO_N=9000 | exit 139 |  |  | 
+helper-lane-O2 CO_N=10000 | exit 139 |  |  | 
+helper-lane-O2 CO_N=10000 | exit 139 |  |  | 
+helper-lane-O2 CO_N=30000 | exit 139 |  |  | 
+helper-lane-O2 CO_N=30000 | exit 139 |  |  | 
+helper-lane-O2 CO_N=100000 | exit 139 |  |  | 
+helper-lane-O2 CO_N=100000 | exit 139 |  |  | 
+helper-base-O2 CO_N=8000 | exit 0 | returned 0 (lowest 0); | depth reached: 923393  | 
+helper-base-O2 CO_N=10000 | exit 0 | returned 57953 (lowest 57968); | depth reached: 742238  | 
+co: kind 4 stack [0x7fffff3d7010, 0x7fffff417010)
+bash: line 1:   407 Segmentation fault      CO_SAY=1 CO_N=10000 timeout -k 5 60 /s/x64/helper-lane-O2
+exit 139

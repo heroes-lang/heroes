@@ -35,9 +35,11 @@ use cli/environment
 use cli/process
 use cli/strings
 
-# The variables whose folders a stand-in can take the place of.
+# The variables whose folders a stand-in can take the place of: and
+# `SDKROOT`, whose whole value is the SDK's folder, which stands in its own
+# place spelled to a length (`cli/room_sysroot.hero`, defect 2920).
 constant MOVED: [str]
-    ["CPATH", "C_INCLUDE_PATH", "CCC_OVERRIDE_OPTIONS"]
+    ["CPATH", "C_INCLUDE_PATH", "CCC_OVERRIDE_OPTIONS", "SDKROOT"]
 
 # **The folders the environment has every job search before the
 # platform's**, in the job's order and once each, as the job spells them:
@@ -72,10 +74,10 @@ function present() -> {str: str}
 # element of `CPATH` or `C_INCLUDE_PATH` that spells a folder of `pads` as
 # clang writes it in the job, which is the element as written (measured:
 # `d1/`, `./d1//d2` and `d1/./` each written so), and a word of
-# `CCC_OVERRIDE_OPTIONS` that ends with one, each given that folder's
-# stand-in. Every variable of `values` is given, so a clang given these
-# reads them as `values` holds them, the environment's (`present`) or a
-# test's.
+# `CCC_OVERRIDE_OPTIONS` that ends with one, and an `SDKROOT` that is one
+# whole, each given that folder's stand-in. Every variable of `values` is
+# given, so a clang given these reads them as `values` holds them, the
+# environment's (`present`) or a test's.
 function moved(values: {str: str}, pads: {str: str}) -> [process.Variable]
     out: [process.Variable] @= []
     separator = path_separator()
@@ -87,6 +89,8 @@ function moved(values: {str: str}, pads: {str: str}) -> [process.Variable]
 
         now = if name == "CCC_OVERRIDE_OPTIONS"
             ends_moved(text: value, pads: pads)
+        else if name == "SDKROOT"
+            pads[value].default(value)
         else
             elements_moved(text: value, separator: separator, pads: pads)
         out @ out.push(process.Variable(name: name, value: now))
@@ -152,9 +156,17 @@ test "an element moves where it spells the folder, and an edit's word where it e
     assert ends_moved(text: edits, pads: pads) == "# +-Is0 ^-I/long/ab +-isystem +s0 s/-O2/-I\\/long\\/a/"
     nested = {"/x/a": "short", "a": "one"}
     assert ends_moved(text: "+-I/x/a +-Ia", pads: nested) == "+-Ishort +-Ione"
-    given = moved(values: {"CPATH": "/long/a:b", "CCC_OVERRIDE_OPTIONS": "+-I/long/a"}, pads: pads)
-    assert given.len() == 2 && given[0].name == "CCC_OVERRIDE_OPTIONS" && given[0].value == "+-Is0"
+    given = moved(
+        values: {"CPATH": "/long/a:b", "CCC_OVERRIDE_OPTIONS": "+-I/long/a", "SDKROOT": "/long/a"},
+        pads: pads
+    )
+    assert given.len() == 3 && given[0].name == "CCC_OVERRIDE_OPTIONS" && given[0].value == "+-Is0"
     assert given[1].name == "CPATH" && given[1].value == elements_moved(text: "/long/a:b", separator: path_separator(), pads: pads)
+
+    # An `SDKROOT` moves whole, never by its parts (defect 2920).
+    assert given[2].name == "SDKROOT" && given[2].value == "s0"
+    kept = moved(values: {"SDKROOT": "/long/a:d1/"}, pads: pads)
+    assert kept[0].value == "/long/a:d1/"
 
 # **The environment's folders are the ones a moved variable names that clang
 # finds as folders**, once each: a folder that is not there, a file, and one

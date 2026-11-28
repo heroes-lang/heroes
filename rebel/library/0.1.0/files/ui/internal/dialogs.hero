@@ -861,10 +861,19 @@ function dialogs_wait(app: ui.App) -> str
         return failure.words()
     return ""
 
+# How long `next_answer` waits for a dialog's answer, in nanoseconds: five
+# seconds on the monotonic clock, which a test that asks that no answer comes
+# waits out too. Fifty waits of 100 ms stood for it until defect 2926, and
+# each event passed over spent one.
+constant ANSWER_NS: i64
+    5_000_000_000
+
 # The next dialog's answer a native app's wait gives, its other events
-# passed over, within about five seconds; a failure where none comes.
+# passed over, within five seconds; a failure where none comes.
 function next_answer(@app: ui.App) -> ui.Event?
-    for _ in range(from: 0, to: 50)
+    deadline = time.Mark(nanoseconds: time.mark().must().nanoseconds + ANSWER_NS)
+
+    while fixture.patient(deadline)
         match ui.wait(@app, within: time.milliseconds(100))
             .ok event =>
                 match event

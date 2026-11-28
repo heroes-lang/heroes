@@ -1,0 +1,46 @@
+build csh base O0 failed
+<inline asm>:5:20: error: expected ']' in brackets expression
+<inline asm>:6:3: error: unknown use of instruction mnemonic without a size suffix
+<inline asm>:7:15: error: unknown token in expression
+build csh base O2 failed
+<inline asm>:5:20: error: expected ']' in brackets expression
+<inline asm>:6:3: error: unknown use of instruction mnemonic without a size suffix
+<inline asm>:7:15: error: unknown token in expression
+build cshv base O0 failed
+<inline asm>:5:20: error: expected ']' in brackets expression
+<inline asm>:6:3: error: unknown use of instruction mnemonic without a size suffix
+<inline asm>:7:15: error: unknown token in expression
+build cshv base O2 failed
+<inline asm>:5:20: error: expected ']' in brackets expression
+<inline asm>:6:3: error: unknown use of instruction mnemonic without a size suffix
+<inline asm>:7:15: error: unknown token in expression
+build td base O0 failed
+ld.lld: error: undefined symbol: sp
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+build td base O2 failed
+ld.lld: error: undefined symbol: sp
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+build csh lane O0 failed
+<inline asm>:5:20: error: expected ']' in brackets expression
+<inline asm>:6:3: error: unknown use of instruction mnemonic without a size suffix
+<inline asm>:7:15: error: unknown token in expression
+build csh lane O2 failed
+<inline asm>:5:20: error: expected ']' in brackets expression
+<inline asm>:6:3: error: unknown use of instruction mnemonic without a size suffix
+<inline asm>:7:15: error: unknown token in expression
+build cshv lane O0 failed
+<inline asm>:5:20: error: expected ']' in brackets expression
+<inline asm>:6:3: error: unknown use of instruction mnemonic without a size suffix
+<inline asm>:7:15: error: unknown token in expression
+build cshv lane O2 failed
+<inline asm>:5:20: error: expected ']' in brackets expression
+<inline asm>:6:3: error: unknown use of instruction mnemonic without a size suffix
+<inline asm>:7:15: error: unknown token in expression
+build td lane O0 failed
+ld.lld: error: undefined symbol: sp
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+build td lane O2 failed
+ld.lld: error: undefined symbol: sp
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+/s/x64/alt-lane-O2: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=b42a3fd46c702ee9c646f8c9416eb6efd950e4c1, with debug_info, not stripped
+X64-BUILT 14:48:27

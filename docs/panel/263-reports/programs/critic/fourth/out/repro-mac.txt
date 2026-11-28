@@ -1,0 +1,20 @@
+repro-malloc-base-O0  | exit 134 |  |  | panic: stack exhausted in malloc.deep
+repro-malloc-base-O2  | exit 124 |  |  | 
+repro-malloc-lane-O0  | exit 134 |  |  | panic: stack exhausted in malloc.deep
+repro-malloc-lane-O2  | exit 134 |  |  | panic: stack exhausted in malloc.deep
+repro-static-base-O0  | exit 124 |  |  | 
+repro-static-base-O2  | exit 124 |  |  | 
+repro-static-lane-O0  | exit 134 |  |  | panic: stack exhausted in static.deep
+repro-static-lane-O2  | exit 134 |  |  | panic: stack exhausted in static.deep
+repro-guarded-base-O0  | exit 134 |  |  | panic: stack exhausted in guarded.deep
+repro-guarded-base-O2  | exit 134 |  |  | panic: stack exhausted in guarded.deep
+repro-guarded-lane-O0  | exit 134 |  |  | panic: stack exhausted in guarded.deep
+repro-guarded-lane-O2  | exit 134 |  |  | panic: stack exhausted in guarded.deep
+repro-bare-base-O0  | exit 134 |  |  | panic: stack exhausted in bare.deep
+repro-bare-base-O2  | exit 134 |  |  | panic: stack exhausted in bare.deep
+repro-bare-lane-O0  | exit 134 |  |  | panic: stack exhausted in bare.deep
+repro-bare-lane-O2  | exit 134 |  |  | panic: stack exhausted in bare.deep
+repro-thread-base-O0  | exit 134 |  |  | panic: stack exhausted in thread.deep
+repro-thread-base-O2  | exit 134 |  |  | panic: stack exhausted in thread.deep
+repro-thread-lane-O0  | exit 134 |  |  | panic: stack exhausted in thread.deep
+repro-thread-lane-O2  | exit 134 |  |  | panic: stack exhausted in thread.deep

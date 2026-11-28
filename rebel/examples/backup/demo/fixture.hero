@@ -1,16 +1,17 @@
 # The folder the demo backs up, written under `build/backup-demo/source`
-# with contents a generator draws from fixed seeds, and permission bits
-# and times set to fixed instants, so every run of the demo backs up the
+# with contents a generator draws from fixed seeds, permission bits every
+# system reads back the same (`FILE_BITS`, `FOLDER_BITS`) and times set to
+# fixed instants, so every run of the demo, on every system, backs up the
 # same bytes and prints the same account. It holds what a backup meets:
 # text in Markdown and plain, a copy of a file, a name of more than one
-# byte per character, binary records, a log compressed already by gzip,
-# an executable script, an empty file, a link, and two paths its
-# `.backupignore` leaves out.
+# byte per character, binary records, a log compressed already by gzip, a
+# script, an empty file, a link, and two paths its `.backupignore` leaves
+# out.
 #
 # Two rounds of edits come between the runs, as a day's work would: a
 # paragraph inserted into the middle of a document, a few records of the
 # binary rewritten in place, a draft added; then the draft removed, notes
-# appended, and the script's permission narrowed.
+# appended, and the script's time moved on, its bytes the same.
 
 use <rebel>/bytes
 use <rebel>/compress
@@ -28,6 +29,18 @@ constant WORDS: str
 # The records of the binary file.
 constant RECORDS: i64
     1536
+
+# The bits of every file: Windows keeps only whether a file is read-only and
+# reads one that is not as 0o666, so a file of other bits, 0o644 or 0o755,
+# would be recorded otherwise there, and every tree's name and snapshot's id
+# with it (the draft d-lane-ci-windows-5).
+constant FILE_BITS: i64
+    0o666
+
+# The bits of every folder, which Windows reads as 0o777, a folder being
+# always searched there.
+constant FOLDER_BITS: i64
+    0o777
 
 ## Drawing
 
@@ -118,21 +131,20 @@ function records(first: i64, count: i64, seed: i64) -> [u8]
 function at_minute(minutes: i64) -> time.Instant
     return time.add(time.parse("2026-02-20T10:00:00Z", layout: .rfc3339).must(), d: time.minutes(minutes)).must()
 
-# Writes `data` at `rel` below `root`, with `mode` and the time `minutes`
-# past the demo's first instant.
+# Writes `data` at `rel` below `root`, with `FILE_BITS` and the time
+# `minutes` past the demo's first instant.
 #
 # - `root`: the folder.
 # - `rel`: the path below it, parts joined by `/`.
 # - `data`: the bytes.
-# - `mode`: the permission bits.
 # - `minutes`: its time, in minutes past 2026-02-20 10:00 UTC.
 #
 # Fails as `fs` fails.
-function put(root: str, rel: str, data: [u8], mode: i64, minutes: i64) -> ()?
+function put(root: str, rel: str, data: [u8], minutes: i64) -> ()?
     file = path.join_all([root, path.from_slash(rel)])
     fs.make_dir_all(path.parent(file))?
     fs.write_bytes(file, data: data)?
-    fs.set_permission(file, permission: mode)?
+    fs.set_permission(file, permission: FILE_BITS)?
     when = at_minute(minutes)
     return fs.set_times(file, written: when, read: when)
 
@@ -150,7 +162,7 @@ function date_folders(root: str, minutes: i64) -> ()?
         else
             path.join_all([root, rel])
 
-        fs.set_permission(dir, permission: 0o755)?
+        fs.set_permission(dir, permission: FOLDER_BITS)?
         when = at_minute(minutes)
         fs.set_times(dir, written: when, read: when)?
 
@@ -170,20 +182,20 @@ function write_first(root: str) -> ()?
     if fs.exists(root)?
         fs.remove_all(root)?
     fs.make_dir_all(root)?
-    put(root: root, rel: ".backupignore", data: bytes.from_text("cache/\n*.tmp\n"), mode: 0o644, minutes: 1)?
-    put(root: root, rel: "README.md", data: bytes.from_text("# Field notes\n\n" + text(seed: 1, paragraphs: 3)), mode: 0o644, minutes: 2)?
+    put(root: root, rel: ".backupignore", data: bytes.from_text("cache/\n*.tmp\n"), minutes: 1)?
+    put(root: root, rel: "README.md", data: bytes.from_text("# Field notes\n\n" + text(seed: 1, paragraphs: 3)), minutes: 2)?
     guide = bytes.from_text(guide_first())
-    put(root: root, rel: "docs/guide.md", data: guide, mode: 0o644, minutes: 3)?
-    put(root: root, rel: "docs/guide-copy.md", data: guide, mode: 0o644, minutes: 4)?
-    put(root: root, rel: "docs/notes.txt", data: bytes.from_text(text(seed: 3, paragraphs: 12)), mode: 0o644, minutes: 5)?
-    put(root: root, rel: "docs/résumé.txt", data: bytes.from_text(text(seed: 4, paragraphs: 2)), mode: 0o600, minutes: 6)?
-    put(root: root, rel: "data/telemetry.bin", data: records(first: 0, count: RECORDS, seed: 9), mode: 0o644, minutes: 7)?
+    put(root: root, rel: "docs/guide.md", data: guide, minutes: 3)?
+    put(root: root, rel: "docs/guide-copy.md", data: guide, minutes: 4)?
+    put(root: root, rel: "docs/notes.txt", data: bytes.from_text(text(seed: 3, paragraphs: 12)), minutes: 5)?
+    put(root: root, rel: "docs/résumé.txt", data: bytes.from_text(text(seed: 4, paragraphs: 2)), minutes: 6)?
+    put(root: root, rel: "data/telemetry.bin", data: records(first: 0, count: RECORDS, seed: 9), minutes: 7)?
     logs = compress.compress(bytes.from_text(text(seed: 5, paragraphs: 40)), compress.default_options(.gzip))?
-    put(root: root, rel: "data/old-logs.gz", data: logs, mode: 0o644, minutes: 8)?
-    put(root: root, rel: "bin/sync.sh", data: bytes.from_text("#!/bin/sh\n# Pushes the night's backup offsite.\nset -eu\nbackup copy --repo \"$BACKUP_REPOSITORY\" --to \"$OFFSITE\"\n"), mode: 0o755, minutes: 9)?
-    put(root: root, rel: "empty.txt", data: [], mode: 0o644, minutes: 10)?
-    put(root: root, rel: "cache/thumbs.db", data: records(first: 0, count: 64, seed: 3), mode: 0o644, minutes: 11)?
-    put(root: root, rel: "scratch.tmp", data: bytes.from_text("scratch\n"), mode: 0o644, minutes: 12)?
+    put(root: root, rel: "data/old-logs.gz", data: logs, minutes: 8)?
+    put(root: root, rel: "bin/sync.sh", data: bytes.from_text("#!/bin/sh\n# Pushes the night's backup offsite.\nset -eu\nbackup copy --repo \"$BACKUP_REPOSITORY\" --to \"$OFFSITE\"\n"), minutes: 9)?
+    put(root: root, rel: "empty.txt", data: [], minutes: 10)?
+    put(root: root, rel: "cache/thumbs.db", data: records(first: 0, count: 64, seed: 3), minutes: 11)?
+    put(root: root, rel: "scratch.tmp", data: bytes.from_text("scratch\n"), minutes: 12)?
     link = path.join_all([root, "latest"])
     fs.symlink(target: "docs/guide.md", name: link)?
     fs.set_link_times(link, written: at_minute(13), read: at_minute(13))?
@@ -204,19 +216,19 @@ function edit_second(root: str) -> ()?
         cut @ cut + 1
 
     inserted = old.slice(from: 0, to: cut + 1) + "\n" + text(seed: 6, paragraphs: 1) + old.slice(from: cut + 1, to: old.len())
-    put(root: root, rel: "docs/guide.md", data: bytes.from_text(inserted), mode: 0o644, minutes: 1500)?
+    put(root: root, rel: "docs/guide.md", data: bytes.from_text(inserted), minutes: 1500)?
     telemetry @= records(first: 0, count: RECORDS, seed: 9)
     changed = records(first: 700, count: 10, seed: 77)
 
     for i in range(from: 0, to: changed.len())
         telemetry[700 * 32 + i] @ changed[i]
 
-    put(root: root, rel: "data/telemetry.bin", data: telemetry, mode: 0o644, minutes: 1501)?
-    put(root: root, rel: "docs/draft.txt", data: bytes.from_text(text(seed: 7, paragraphs: 10)), mode: 0o644, minutes: 1502)?
+    put(root: root, rel: "data/telemetry.bin", data: telemetry, minutes: 1501)?
+    put(root: root, rel: "docs/draft.txt", data: bytes.from_text(text(seed: 7, paragraphs: 10)), minutes: 1502)?
     return date_folders(root, minutes: 1510)
 
 # The second round: the draft removed, a paragraph appended to the notes,
-# the script made readable by its owner alone.
+# the script's time moved on, its bytes the same.
 #
 # - `root`: the folder.
 #
@@ -224,8 +236,9 @@ function edit_second(root: str) -> ()?
 function edit_third(root: str) -> ()?
     fs.remove(path.join_all([root, "docs", "draft.txt"]))?
     notes = text(seed: 3, paragraphs: 12) + "\n" + text(seed: 8, paragraphs: 1)
-    put(root: root, rel: "docs/notes.txt", data: bytes.from_text(notes), mode: 0o644, minutes: 2000)?
-    fs.set_permission(path.join_all([root, "bin", "sync.sh"]), permission: 0o700)?
+    put(root: root, rel: "docs/notes.txt", data: bytes.from_text(notes), minutes: 2000)?
+    script = path.join_all([root, "bin", "sync.sh"])
+    fs.set_times(script, written: at_minute(2005), read: at_minute(2005))?
     return date_folders(root, minutes: 2010)
 
 # The SHA-256 of the file at `file`, its first sixteen digits.

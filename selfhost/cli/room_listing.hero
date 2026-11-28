@@ -1,0 +1,172 @@
+# What clang lists a room's files as reading, with each folder asked about
+# moved to the folder standing in its place, and whether clang refused
+# (design.md §1.12, §4.19; defects d-lane-win-paths-1, d-lane-long-folder-1
+# and 2920, M-rebel-library steps 212i, 223a and 223b). Out of
+# `cli/room_measure.hero` at step 223b, which had passed §11's ceiling:
+# that module stands folders in their places and halves, and this one asks
+# clang, the one answer each step of it reads.
+#
+# **A listing is clang's own preprocessing**, `-M`, one rule per file listed:
+# the words the build's units compile under (`compiling.probe_words`), each
+# folder of `pads` in its place there (`padded`) and in the variable of the
+# environment that names it (`room_environment.moved`). Refused, clang could
+# not open a file it looked for; listed, every name it looked for was opened
+# or found nowhere.
+#
+# **`-MG` while the stand-ins are filled, then a strict listing** (defect
+# 2920): a stand-in made empty holds none of its folder's files at first, so
+# `held` lists under `-MG`, which writes a header no folder holds as its name,
+# until the stand-ins hold every file clang reads there. But `-MG` writes a
+# header clang could not open past the limit as its name too where clang
+# tells it *file not found*, as it tells a framework's header (measured on
+# this Mac: the SDK at 906 bytes, CoreServices' `DictionaryServices.h`, 117
+# bytes under it, listed at exit 0 under `-MG` and refused without it, where
+# the platform layer's compile stopped). So once the short stand-ins list
+# without `-MG`, every later listing of the question goes without it
+# (`Question.strict`), and a header not opened at any length refuses it.
+# Where the short ones do not, a header no folder holds being included, the
+# listing keeps `-MG`, and a framework's name past the limit is not seen
+# there: clang says what it says at the compile.
+
+use cli/compiling
+use cli/deps
+use cli/process
+use cli/reached_each
+use cli/response_file
+use cli/room_environment
+use cli/strings
+use module/reading as file_reading
+
+# One listing's question: the words, every file listed and the variables;
+# each folder that stands in its own place, by the place it resolves to
+# (`room_sysroot.spelling`), with the longest the strict listing's names
+# leave room for there (`guesses`); and whether it lists without `-MG`.
+record Question
+    under: compiling.Compiling
+    units: [str]
+    variables: {str: str}
+    spelled: {str: str}
+    guesses: {str: i64}
+    strict: bool
+
+# `c` with each folder `pads` names searched at the place it stood, as the
+# words spell it (`search_room.folders`).
+function padded(c: compiling.Compiling, pads: {str: str}) -> compiling.Compiling
+    named: [str] @= []
+
+    for one in c.search_include
+        named @ named.push(pads[one].default(one))
+
+    words: [str] @= []
+
+    for word in c.pkgconfig_flags
+        if word.len() > 2 && (strings.starts_with(text: word, prefix: "-I") || strings.starts_with(text: word, prefix: "-F"))
+            dir = word.slice(from: 2, to: word.len())
+            words @ words.push(word.slice(from: 0, to: 2) + pads[dir].default(dir))
+        else
+            words @ words.push(word)
+
+    return compiling.Compiling(
+        level: c.level,
+        sanitize: c.sanitize,
+        search_include: named,
+        pkgconfig_flags: words,
+        runtime: c.runtime,
+        source_dir: pads[c.source_dir].default(c.source_dir)
+    )
+
+# What clang lists `q`'s files as reading with each folder `pads` names moved
+# to its stand-in: in the words (`padded`), and in the variable of the
+# environment that names it (`room_environment.moved`).
+function moved_listing(base: str, q: Question, pads: {str: str}) -> str?
+    return listing(
+        base: base,
+        c: padded(q.under, pads: pads),
+        given: room_environment.moved(values: q.variables, pads: pads),
+        units: q.units,
+        strict: q.strict
+    )
+
+# What clang lists `units` as reading under `c`'s words, its environment's
+# variables `given` moved, `-MG` writing a header no folder holds as its
+# name unless `strict`: one rule per file, each opening with `dep:`, written
+# on its standard output, since under `-MF` a listing of two files keeps
+# only the second's (`cli/reached_each.hero`); absent where clang refused,
+# `refused`, or did not start.
+function listing(base: str, c: compiling.Compiling, given: [process.Variable], units: [str], strict: bool) -> str?
+    line = response_file.carried(line: strings.with_all(list: ["clang"], more: compiling.probe_words(c)), dir: base)
+    depfile = base + "/room.d"
+
+    asked: [str] = if strict
+        ["-M", "-MT", "dep"]
+    else
+        ["-M", "-MG", "-MT", "dep"]
+    ran = process.run_given(
+        program: "clang",
+        words: strings.with_all(list: line, more: strings.with_all(list: asked, more: units)),
+        out: depfile,
+        err: process.discard(),
+        given: given
+    )
+
+    if !ran.started
+        return fail(code: "unstarted", msg: "clang did not start")
+
+    if ran.code != 0
+        return fail(code: "refused", msg: "clang did not list " + units.join(", "))
+    return file_reading.text_of(depfile)
+
+# Every path a listing of one or more rules names, the rules in its order.
+function paths_listed(text: str) -> [str]
+    out: [str] @= []
+
+    for rule in reached_each.rules_of(text)
+        out @ strings.with_all(list: out, more: deps.paths_of(rule))
+
+    return out
+
+# Whether `got` is clang's refusal, and not a listing or no answer.
+function refused(got: str?) -> bool
+    match got
+        .ok _  => return false
+        .err e => return e.code == "refused"
+
+## Tests
+
+# **Each folder the words name stands where it stood with another put in its
+# place**, as the words spell it.
+test "another folder stands in a folder's place as the words spell it (d-lane-win-paths-1)"
+    c = compiling.Compiling(
+        level: "-O0",
+        sanitize: false,
+        search_include: ["inc", "two/"],
+        pkgconfig_flags: ["-DX", "-Ipkg", "-Fframes", "-Iinc", "-Isrc/"],
+        runtime: "rt",
+        source_dir: "src/"
+    )
+    moved = padded(c, pads: {"two/": "p2", "frames": "pf", "src/": "ps"})
+    assert moved.search_include == ["inc", "p2"]
+    assert moved.pkgconfig_flags == ["-DX", "-Ipkg", "-Fpf", "-Iinc", "-Ips"]
+    assert moved.source_dir == "ps" && moved.runtime == "rt"
+
+# **A header clang finds nowhere is listed as its name under `-MG` and
+# refuses a strict listing** (defect 2920).
+test "a header found nowhere is written as its name under -MG, and refuses a strict listing (defect 2920)"
+    base = "build/selftest-room-listing"
+    assert !process.remove_tree(base).is_err()
+    assert !process.mkdir_all(base).is_err()
+    unit = base + "/unit.c"
+    assert !write_file(path: unit, text: "#include <nowhere_at_all_2920.h>\n").is_err()
+    none: [str] = []
+    c = compiling.Compiling(
+        level: "-O0",
+        sanitize: false,
+        search_include: none,
+        pkgconfig_flags: none,
+        runtime: "rt",
+        source_dir: ""
+    )
+    loose = listing(base: base, c: c, given: [], units: [unit], strict: false)
+    assert strings.holds(text: loose.must(), needle: "nowhere_at_all_2920.h")
+    assert refused(listing(base: base, c: c, given: [], units: [unit], strict: true))
+    assert !process.remove_tree(base).is_err()

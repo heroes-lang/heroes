@@ -1191,7 +1191,11 @@ jobs:
           # the net the table does not name, a suite added later among them;
           # parts left empty are dropped and the rest numbered as they run.
           # Written to the step's output under the leg's name, the matrix of
-          # that leg's net job.
+          # that leg's net job: each part's `part`, `<j> of <n>`, its name in
+          # the job's title; its `number`, `<j>` alone, which the name of the
+          # artifact its emissions are handed back in takes, a word with no
+          # space for a shell to read (decision 1a, defect 2925); its `label`
+          # and its `suites`.
           plan() {
             leg=$1
             shift
@@ -1278,7 +1282,7 @@ jobs:
                 label=${label//:/ }
               fi
               echo "$leg, part $j of $n, $label: $words"
-              json="$json${json:+,}{\"part\":\"$j of $n\",\"label\":\"$label\",\"suites\":\"$words\"}"
+              json="$json${json:+,}{\"part\":\"$j of $n\",\"number\":\"$j\",\"label\":\"$label\",\"suites\":\"$words\"}"
             done
             echo "$leg: ${#net[@]} suites of the net in $n parts"
             echo "$leg=[$json]" >> "$GITHUB_OUTPUT"
@@ -1514,6 +1518,35 @@ jobs:
           if [ -n "$red" ]; then echo "::error::the suites of this part that did not end green:$red"; fi
           exit "$worst"
 
+      # THE EMISSIONS THIS LEG HAS NOTHING BLESSED FOR, HANDED BACK (the
+      # author's decision 1a of 2026-11-28, defect 2925). A program whose C
+      # names what the platform's headers declare is blessed once per
+      # platform, `tests/emission/<stem>@<platform>.c`, and compared on each
+      # platform against its own (`platform_skips.platform_emissions`); this
+      # runner's SDK or distribution is a platform no machine of the project
+      # blesses on, so where the `emission` suite finds nothing blessed for it,
+      # or other bytes, it writes what it emitted to
+      # `suite_emission.HANDED_BACK`, under the same name, and this step
+      # uploads that folder. The part stays red: the files are read, compared
+      # with the other platforms' bytes, and committed into `tests/emission/`
+      # as the blessing, so the next push is green; never a blessing inside the
+      # run, never a skip. `always()` because the red net is the case the step
+      # is for; `ignore` because a part whose suites handed nothing back has no
+      # folder, the suite making none; the name the runner's and the part's
+      # number, so no two parts of one run collide; `overwrite` so a re-run of
+      # a part replaces what its first attempt handed back (unrun until a
+      # re-run); seven days, since each push hands them back again while the
+      # leg is red. The net's own tests hold this path to the suite's constant.
+      - name: Hand back the emissions this platform has nothing blessed for
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: emission-windows-latest-part-${{ matrix.number }}
+          path: build/emission-handed-back
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
+
   # THE DARWIN NET'S PARTS, as `net-plan` gives them (task 2400, 2026-11-13):
   # the matrix's Darwin leg's own ground for the net, step for step, as the
   # Windows parts are Windows': the Homebrew step that makes pkg-config,
@@ -1589,6 +1622,18 @@ jobs:
           done
           if [ -n "$red" ]; then echo "::error::the suites of this part that did not end green:$red"; fi
           exit "$worst"
+
+      # The Windows parts' step of this name, why each line is there that
+      # step's comment (decision 1a, defect 2925), the name this runner's.
+      - name: Hand back the emissions this platform has nothing blessed for
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: emission-macos-26-part-${{ matrix.number }}
+          path: build/emission-handed-back
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
 
   # THE LINUX NETS' PARTS, as `net-plan` gives them (2026-11-25), for both
   # Linux legs: one table, its parts crossed with the two legs, so a part
@@ -1694,6 +1739,19 @@ jobs:
           done
           if [ -n "$red" ]; then echo "::error::the suites of this part that did not end green:$red"; fi
           exit "$worst"
+
+      # The Windows parts' step of this name, why each line is there that
+      # step's comment (decision 1a, defect 2925), the name this leg's runner
+      # and the part's number, so the two legs' parts never collide.
+      - name: Hand back the emissions this platform has nothing blessed for
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: emission-${{ matrix.leg.os }}-part-${{ matrix.part.number }}
+          path: build/emission-handed-back
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
 
   # A REFRESH OF THE SEED IS REBUILT BY THE SEED BEFORE IT (the author's
   # instruction of 2026-10-18; its home is `seed/README.md` § When this file

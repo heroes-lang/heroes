@@ -12,6 +12,7 @@ use ui/internal/canvas as canvas_of
 use ui/internal/desk
 use ui/internal/drops
 use ui/internal/failure
+use ui/internal/fixture
 use ui/internal/model
 use ui/internal/parts as area_parts
 use ui/internal/session
@@ -628,15 +629,17 @@ function floor_act(handle: hero_ui.App, kind: i64, id: i64, value: i64, second: 
         count: to_u64(typed.len()).must()
     )
 
-# The next event of `handle` as `[kind, id, value, second]`, waiting up to two
-# seconds for the system to give it; `[]` where none came.
+# The next event of `handle` as `[kind, id, value, second]`, waiting for the
+# system to give it until a deadline on the monotonic clock, never a count of
+# asks (defect 2926); `[]` where none came.
 function floor_event(handle: hero_ui.App) -> [i64]
     kind @= 0
     id @= 0
     value @= 0
     second @= 0
+    deadline = fixture.wait_deadline()
 
-    for _ in range(from: 0, to: 20)
+    while fixture.patient(deadline)
         if hero_ui.next(handle, kind: @kind, id: @id, value: @value, second: @second) == 1
             return [kind, id, value, second]
         _ = hero_ui.wait(handle, ms: 100)

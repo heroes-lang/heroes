@@ -1,0 +1,14 @@
+  emission (only ledger): 2 passed, 1 failed
+FAIL emission/examples/ledger/main
+  examples/ledger/main.hero no longer emits what it was blessed to emit — tests/emission/examples-ledger-main.c
+  line 171:
+    blessed: #include "heroes_standard.h"
+    now:     #ifdef MAC_OS_VERSION_11_0
+  line 172:
+    blessed: #pragma pop_macro("CDb")
+    now:     #pragma push_macro("MAC_OS_VERSION_11_0")
+  line 173:
+    blessed: #pragma pop_macro("CStmt")
+    now:     #undef MAC_OS_VERSION_11_0
+  (3352 lines blessed, 4081 now)
+harness: 2 passed, 1 failed

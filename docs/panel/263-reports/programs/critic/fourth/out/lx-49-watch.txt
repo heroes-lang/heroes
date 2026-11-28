@@ -1,0 +1,138 @@
+=== K 8
+    frame #0: 0x0000aaaab0c559c4 alt-lane-sO0`co_entry at co.h:35:9
+Watchpoint 1 hit:
+new value: 0xa5a5a5a5a5a5a5a5
+panic: stack exhausted: C called back alt.step below the lowest byte of the stack C was running on (a coroutine's stack, `makecontext`'s): C's own frames had already run past it
+    frame #0: 0x0000ffffb55f7d80 libc.so.6`___lldb_unnamed_symbol_87c40 + 320
+=== K 16
+    frame #0: 0x0000aaaab32859c4 alt-lane-sO0`co_entry at co.h:35:9
+Watchpoint 1 hit:
+new value: 0xa5a5a5a5a5a5a5a5
+panic: stack exhausted: C called back alt.step below the lowest byte of the stack C was running on (a coroutine's stack, `makecontext`'s): C's own frames had already run past it
+    frame #0: 0x0000ffff89c97d80 libc.so.6`___lldb_unnamed_symbol_87c40 + 320
+=== K 24
+    frame #0: 0x0000aaaae33e59c4 alt-lane-sO0`co_entry at co.h:35:9
+Watchpoint 1 hit:
+new value: 0xa5a5a5a5a5a5a5a5
+panic: stack exhausted: C called back alt.step below the lowest byte of the stack C was running on (a coroutine's stack, `makecontext`'s): C's own frames had already run past it
+    frame #0: 0x0000ffffa2ab7d80 libc.so.6`___lldb_unnamed_symbol_87c40 + 320
+=== K 32
+    frame #0: 0x0000aaaad1c559c4 alt-lane-sO0`co_entry at co.h:35:9
+Watchpoint 1 hit:
+new value: 0xa5a5a5a5a5a5a5a5
+panic: stack exhausted: C called back alt.step below the lowest byte of the stack C was running on (a coroutine's stack, `makecontext`'s): C's own frames had already run past it
+    frame #0: 0x0000ffff8edc7d80 libc.so.6`___lldb_unnamed_symbol_87c40 + 320
+=== K 40
+    frame #0: 0x0000aaaabbe059c4 alt-lane-sO0`co_entry at co.h:35:9
+Watchpoint 1 hit:
+new value: 0xa5a5a5a5a5a5a5a5
+Watchpoint 1 hit:
+old value: 0xa5a5a5a5a5a5a5a5
+new value: 0xa5a5a5a5a5a5a501
+    frame #0: 0x0000aaaabbe058bc alt-lane-sO0`c_again_(n=139) at co.h:82:106
+  * frame #0: 0x0000aaaabbe058bc alt-lane-sO0`c_again_(n=139) at co.h:82:106
+    frame #1: 0x0000aaaabbe0475c alt-lane-sO0`c_again(n=139) at co.h:83:51
+    frame #2: 0x0000aaaabbe05cb0 alt-lane-sO0`hero_ccr_h_alt_c_again(hero_p=0x0000fbff1d3d0090) at alt.c:198:12
+    frame #3: 0x0000aaaabbd0d764 alt-lane-sO0`hero_cb_door_switch + 32
+    frame #4: 0x0000aaaabbe05114 alt-lane-sO0`hero_ccd_h_alt_c_again(hero_a0=139) at alt.c:205:22
+=== K 48
+    frame #0: 0x0000aaaae89e59c4 alt-lane-sO0`co_entry at co.h:35:9
+Watchpoint 1 hit:
+new value: 0xa5a5a5a5a5a5a5a5
+Watchpoint 1 hit:
+old value: 0xa5a5a5a5a5a5a5a5
+new value: 0x000000000000008a
+    frame #0: 0x0000aaaae89e58d8 alt-lane-sO0`c_again_(n=139) at co.h:82:114
+  * frame #0: 0x0000aaaae89e58d8 alt-lane-sO0`c_again_(n=139) at co.h:82:114
+    frame #1: 0x0000aaaae89e475c alt-lane-sO0`c_again(n=139) at co.h:83:51
+    frame #2: 0x0000aaaae89e5cb0 alt-lane-sO0`hero_ccr_h_alt_c_again(hero_p=0x0000fbff21710090) at alt.c:198:12
+    frame #3: 0x0000aaaae88ed764 alt-lane-sO0`hero_cb_door_switch + 32
+    frame #4: 0x0000aaaae89e5114 alt-lane-sO0`hero_ccd_h_alt_c_again(hero_a0=139) at alt.c:205:22
+=== K 56
+    frame #0: 0x0000aaaac64759c4 alt-lane-sO0`co_entry at co.h:35:9
+Watchpoint 1 hit:
+new value: 0xa5a5a5a5a5a5a5a5
+Watchpoint 1 hit:
+old value: 0xa5a5a5a5a5a5a5a5
+new value: 0x000000000000008b
+    frame #0: 0x0000aaaac64758d0 alt-lane-sO0`c_again_(n=139) at co.h:82:114
+  * frame #0: 0x0000aaaac64758d0 alt-lane-sO0`c_again_(n=139) at co.h:82:114
+    frame #1: 0x0000aaaac647475c alt-lane-sO0`c_again(n=139) at co.h:83:51
+    frame #2: 0x0000aaaac6475cb0 alt-lane-sO0`hero_ccr_h_alt_c_again(hero_p=0x0000fbfef43d0090) at alt.c:198:12
+    frame #3: 0x0000aaaac637d764 alt-lane-sO0`hero_cb_door_switch + 32
+    frame #4: 0x0000aaaac6475114 alt-lane-sO0`hero_ccd_h_alt_c_again(hero_a0=139) at alt.c:205:22
+=== K 64
+    frame #0: 0x0000aaaab10559c4 alt-lane-sO0`co_entry at co.h:35:9
+Watchpoint 1 hit:
+new value: 0xa5a5a5a5a5a5a5a5
+Watchpoint 1 hit:
+old value: 0xa5a5a5a5a5a5a5a5
+new value: 0x0000aaaab1055430
+    frame #0: 0x0000aaaab10558c8 alt-lane-sO0`c_again_(n=139) at co.h:82:112
+  * frame #0: 0x0000aaaab10558c8 alt-lane-sO0`c_again_(n=139) at co.h:82:112
+    frame #1: 0x0000aaaab105475c alt-lane-sO0`c_again(n=139) at co.h:83:51
+    frame #2: 0x0000aaaab1055cb0 alt-lane-sO0`hero_ccr_h_alt_c_again(hero_p=0x0000fbff1b5e0090) at alt.c:198:12
+    frame #3: 0x0000aaaab0f5d764 alt-lane-sO0`hero_cb_door_switch + 32
+    frame #4: 0x0000aaaab1055114 alt-lane-sO0`hero_ccd_h_alt_c_again(hero_a0=139) at alt.c:205:22
+=== K 72
+    frame #0: 0x0000aaaad09f59c4 alt-lane-sO0`co_entry at co.h:35:9
+Watchpoint 1 hit:
+new value: 0xa5a5a5a5a5a5a5a5
+panic: stack exhausted: C called back alt.step below the lowest byte of the stack C was running on (a coroutine's stack, `makecontext`'s): C's own frames had already run past it
+    frame #0: 0x0000ffffb6087d80 libc.so.6`___lldb_unnamed_symbol_87c40 + 320
+=== K 80
+    frame #0: 0x0000aaaac2da59c4 alt-lane-sO0`co_entry at co.h:35:9
+Watchpoint 1 hit:
+new value: 0xa5a5a5a5a5a5a5a5
+panic: stack exhausted: C called back alt.step below the lowest byte of the stack C was running on (a coroutine's stack, `makecontext`'s): C's own frames had already run past it
+    frame #0: 0x0000ffffa66d7d80 libc.so.6`___lldb_unnamed_symbol_87c40 + 320
+=== K 88
+    frame #0: 0x0000aaaaba1859c4 alt-lane-sO0`co_entry at co.h:35:9
+Watchpoint 1 hit:
+new value: 0xa5a5a5a5a5a5a5a5
+panic: stack exhausted: C called back alt.step below the lowest byte of the stack C was running on (a coroutine's stack, `makecontext`'s): C's own frames had already run past it
+    frame #0: 0x0000ffffa11a7d80 libc.so.6`___lldb_unnamed_symbol_87c40 + 320
+=== K 96
+    frame #0: 0x0000aaaac9d759c4 alt-lane-sO0`co_entry at co.h:35:9
+Watchpoint 1 hit:
+new value: 0xa5a5a5a5a5a5a5a5
+panic: stack exhausted: C called back alt.step below the lowest byte of the stack C was running on (a coroutine's stack, `makecontext`'s): C's own frames had already run past it
+    frame #0: 0x0000ffffb0a37d80 libc.so.6`___lldb_unnamed_symbol_87c40 + 320
+=== K 104
+    frame #0: 0x0000aaaac9b759c4 alt-lane-sO0`co_entry at co.h:35:9
+Watchpoint 1 hit:
+new value: 0xa5a5a5a5a5a5a5a5
+    frame #0: 0x0000aaaac9b75434 alt-lane-sO0`h_0cb_alt_step(h0_n=-6510615555426900571) at alt.c:245
+  * frame #0: 0x0000aaaac9b75434 alt-lane-sO0`h_0cb_alt_step(h0_n=-6510615555426900571) at alt.c:245
+    frame #1: 0x0000aaaac9b75908 alt-lane-sO0`c_again_(n=139) at co.h:82:106
+    frame #2: 0x0000aaaac9b7475c alt-lane-sO0`c_again(n=139) at co.h:83:51
+    frame #3: 0x0000aaaac9b75cb0 alt-lane-sO0`hero_ccr_h_alt_c_again(hero_p=0x0000fbfeffd70090) at alt.c:198:12
+    frame #4: 0x0000aaaac9a7d764 alt-lane-sO0`hero_cb_door_switch + 32
+    frame #5: 0x0000aaaac9b75114 alt-lane-sO0`hero_ccd_h_alt_c_again(hero_a0=139) at alt.c:205:22
+=== K 112
+    frame #0: 0x0000aaaae56259c4 alt-lane-sO0`co_entry at co.h:35:9
+Watchpoint 1 hit:
+new value: 0xa5a5a5a5a5a5a5a5
+Watchpoint 1 hit:
+old value: 0xa5a5a5a5a5a5a5a5
+new value: 0x0000ffffb298f820
+    frame #0: 0x0000aaaae5625438 alt-lane-sO0`h_0cb_alt_step(h0_n=-6510615555426900571) at alt.c:245
+  * frame #0: 0x0000aaaae5625438 alt-lane-sO0`h_0cb_alt_step(h0_n=-6510615555426900571) at alt.c:245
+    frame #1: 0x0000aaaae5625908 alt-lane-sO0`c_again_(n=139) at co.h:82:106
+    frame #2: 0x0000aaaae562475c alt-lane-sO0`c_again(n=139) at co.h:83:51
+    frame #3: 0x0000aaaae5625cb0 alt-lane-sO0`hero_ccr_h_alt_c_again(hero_p=0x0000fbff21dd0090) at alt.c:198:12
+    frame #4: 0x0000aaaae552d764 alt-lane-sO0`hero_cb_door_switch + 32
+=== K 120
+    frame #0: 0x0000aaaaad9959c4 alt-lane-sO0`co_entry at co.h:35:9
+Watchpoint 1 hit:
+new value: 0xa5a5a5a5a5a5a5a5
+Watchpoint 1 hit:
+old value: 0xa5a5a5a5a5a5a5a5
+new value: 0x000000000000008a
+    frame #0: 0x0000aaaaad995440 alt-lane-sO0`h_0cb_alt_step(h0_n=138) at alt.c:246:94
+  * frame #0: 0x0000aaaaad995440 alt-lane-sO0`h_0cb_alt_step(h0_n=138) at alt.c:246:94
+    frame #1: 0x0000aaaaad995908 alt-lane-sO0`c_again_(n=139) at co.h:82:106
+    frame #2: 0x0000aaaaad99475c alt-lane-sO0`c_again(n=139) at co.h:83:51
+    frame #3: 0x0000aaaaad995cb0 alt-lane-sO0`hero_ccr_h_alt_c_again(hero_p=0x0000fbff0d050090) at alt.c:198:12
+    frame #4: 0x0000aaaaad89d764 alt-lane-sO0`hero_cb_door_switch + 32
+W49-DONE

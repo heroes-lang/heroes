@@ -38,7 +38,12 @@ record Found
     modified: i64
     # A file's size; 0 for the rest.
     size: i64
-    # A link's target; "" for the rest.
+    # A link's target, `/` between its parts on every system; "" for the
+    # rest. Windows reads a target written with `/` back with `\` (the
+    # demo's link to its guide), and the target is part of the tree's
+    # name, so it is recorded slashed (`path.to_slash`, which changes
+    # nothing on POSIX) and one folder gives one snapshot id everywhere
+    # (the draft d-lane-ci-windows-5).
     target: str
 
 # What a scan found.
@@ -77,7 +82,7 @@ function scan(root: str) -> Scan?
                 Found(rel: rel, kind: .directory, mode: facts.permission, modified: facts.written.unix_nanoseconds, size: 0, target: "")
             )
             .link      => found @ found.push(
-                Found(rel: rel, kind: .symlink, mode: tree.LINK_MODE, modified: facts.written.unix_nanoseconds, size: 0, target: fs.read_link(full)?)
+                Found(rel: rel, kind: .symlink, mode: tree.LINK_MODE, modified: facts.written.unix_nanoseconds, size: 0, target: path.to_slash(fs.read_link(full)?))
             )
             .other     => skipped @ skipped.push(rel)
 
@@ -132,15 +137,15 @@ test "scan: the root first, then depth first, an ignored folder never entered"
     assert s.found[4].size == 2 && s.found[3].kind == .directory
     fs.remove_all(root).must()
 
-test "scan: a link recorded with `tree.LINK_MODE`, whatever bits the system gave it"
+test "scan: a link recorded with `tree.LINK_MODE`, whatever bits the system gave it, its target `/` between its parts"
     root = "build/backup-tests/scan-link"
     errors.ignore(fs.remove_all(root))
-    fs.make_dir_all(root).must()
-    write_file(path: root + "/a.txt", text: "a").must()
-    fs.symlink(target: "a.txt", name: root + "/l").must()
+    fs.make_dir_all(root + "/d").must()
+    write_file(path: root + "/d/a.txt", text: "a").must()
+    fs.symlink(target: "d/a.txt", name: root + "/l").must()
     s = scan(root).must()
-    assert s.found.len() == 3 && s.found[2].rel == "l" && s.found[2].kind == .symlink
-    assert s.found[2].mode == tree.LINK_MODE && s.found[2].target == "a.txt"
+    assert s.found.len() == 4 && s.found[3].rel == "l" && s.found[3].kind == .symlink
+    assert s.found[3].mode == tree.LINK_MODE && s.found[3].target == "d/a.txt"
     fs.remove_all(root).must()
 
 test "parent_of: of a nested path, of a top one; name_of the last part"

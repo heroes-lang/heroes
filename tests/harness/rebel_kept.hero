@@ -23,7 +23,9 @@
 # jobs-twins (2026-11-25) made one copy of what `jobs`'s two stores wrote
 # twice for their tests, a child started, a taker's tally and a change of
 # rate's arithmetic, in `jobs/internal/takers` and `jobs/internal/gcra`, and
-# kept the steps of `changed`, each store's own calls.
+# kept the steps of `changed`, each store's own calls. Lane serial
+# (2026-11-28, defect 2926) kept the clock and the sleep of `hero_time.h`
+# that `serial`'s floor binds for its tests beside `time`'s.
 
 # A finding the review keeps: the instrument's check, the key it is kept
 # under (what the readout prints after `under`), and the reason.
@@ -103,6 +105,10 @@ constant RETRIES_OF_THEIR_OWN: str
 # A test fixture of a package's own tests.
 constant TEST_FIXTURES: str
     "a fixture of each package's own tests (a canned server and the starter that reads its port, a loopback listener, a port where nothing listens) that no program reaches, and that no package below them may hold on its face, which declares only what a program writes (README § A2); one home for test fixtures is the readers' question"
+
+# A clock and a sleep a package's tests bind beside `time`'s own.
+constant TESTS_CLOCK: str
+    "`serial`'s tests wait for what the system hands from one side of a pseudo-terminal to the other until a deadline on the monotonic clock, never a count of asks (defect 2926), and the clock and the sleep are `hero_time.h`'s, which `time` binds beside `serial` at layer 3 and no package below them holds, so the floor binds the two for its tests alone, as `process/hero_proc` binds `hero_net.h`'s for its own"
 
 # `big`'s three exact numbers.
 constant THREE_EXACT_NUMBERS: str
@@ -357,6 +363,7 @@ function kept() -> [Kept]
         Kept(check: "one-layer", key: "s3 & web", why: SPANS_TO_DOORS)
         Kept(check: "one-layer", key: "s3 & websocket", why: SPANS_TO_DOORS)
         Kept(check: "one-layer", key: "search & vectors", why: ONE_LAYER)
+        Kept(check: "one-layer", key: "serial & time", why: TESTS_CLOCK)
         Kept(check: "one-layer", key: "sql/mysql & sql/postgres", why: ONE_LAYER)
         Kept(check: "one-layer", key: "sql/odbc & sql/sqlite", why: ONE_LAYER)
         Kept(check: "one-layer", key: "unicode/names & unicode/normalize", why: ONE_LAYER)

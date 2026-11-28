@@ -69,13 +69,15 @@ function shadows(paths: [str], named: [str], others: [str]) -> [Shadow]
 
     return out
 
-# `path` without the directory `dir` that holds it and its separator.
+# `path` without the directory `dir` that holds it and its separator; a
+# root, `/` or on Windows `C:/` or `C:`, is all of its own separator
+# (`package_reads.head`).
 function relative(path: str, dir: str) -> str
     if dir == "."
         return path
 
-    if dir == "/"
-        return path.slice(from: 1, to: path.len())
+    if dir == package_reads.head(dir)
+        return path.slice(from: dir.len(), to: path.len())
     return path.slice(from: dir.len() + 1, to: path.len())
 
 # An includer as a refusal names it: "" for the runtime's, which the landed
@@ -125,3 +127,9 @@ test "a listed file is the named folder's only where the longest directory holdi
     assert got[1].path == "inc/sys/cdefs.h" && got[1].named == "sys/cdefs.h"
     assert got[2].folder == "/opt/pkg/include" && got[2].named == "stdbool.h"
     assert relative(path: "/x/a.h", dir: "/") == "x/a.h"
+
+    # A drive's root is Windows' own; elsewhere `C:` is a folder of `.`.
+    if process.exe_suffix() == ".exe"
+        assert relative(path: "C:/x/a.h", dir: "C:/") == "x/a.h" && finder(path: "C:/x/a.h", named: ["."], others: []) == ""
+    else
+        assert relative(path: "C:/x/a.h", dir: "C:") == "x/a.h" && finder(path: "C:/x/a.h", named: ["."], others: []) == "."

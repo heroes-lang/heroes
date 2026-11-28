@@ -1,0 +1,14 @@
+  emission (only ffi-out-parameter-guard): 2 passed, 1 failed
+FAIL emission/fixedbugs/ffi-out-parameter-guard
+  tests/golden/fixedbugs/ffi-out-parameter-guard.hero no longer emits what it was blessed to emit — tests/emission/fixedbugs-ffi-out-parameter-guard.c
+  line 117:
+    blessed: #include "heroes_standard.h"
+    now:     #ifdef MAC_OS_VERSION_11_0
+  line 118:
+    blessed: #pragma pop_macro("SQLITE_OK")
+    now:     #pragma push_macro("MAC_OS_VERSION_11_0")
+  line 119:
+    blessed: #pragma pop_macro("sqlite3_open")
+    now:     #undef MAC_OS_VERSION_11_0
+  (404 lines blessed, 1133 now)
+harness: 2 passed, 1 failed

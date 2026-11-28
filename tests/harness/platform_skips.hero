@@ -493,25 +493,46 @@ function darwin_alone() -> [Skip]
         Skip(name: "a pasted header and a library each of a folder the build names build, both halves named (panel 245's R3, lane p261-beside)", why: TEXT_STUB_IS_APPLES)
     ]
 
-# **And an emission that names the platform's own C is compared where it was
-# blessed** (defect 2111, 2026-10-17): since a group record's padding is zeroed
-# before C reads it (panel 215's R1), a padding table and its macro guards name
-# every member of the C struct as the machine's header declares it, private
-# ones included, which no table may leave out, and those members are the
-# platform's. The emission is right on each platform and one blessed file
-# stands for all, so it is compared on Darwin, where this Mac blessed it, and
-# skipped elsewhere by name; its program is built, run and emitted twice on
-# every platform all the same (`run`, `warnings`, `determinism`).
-constant MEMBERS_ARE_DARWINS: str
-    "its emission names every member of a C struct as the machine's header declares it, a padding table and its macro guards (panel 215's R1): Darwin's `pthread_mutex_t` holds `__sig` and `__opaque` where glibc's holds `__align` and `__count`, Darwin's `regex_t` `re_magic`, `re_g` and `re_endp` where glibc's holds `__allocated`, and `struct addrinfo` puts `ai_canonname` before `ai_addr` on Darwin and after it on glibc (Linux arm64, Debian clang 22.1.8, 2026-10-17), and SDL3's `SDL_Event` holds `device_type` on this Mac where the CI's Linux x86-64 SDL3 holds `direction` there (defect 2113), and `struct passwd`'s `pw_change`, `pw_class` and `pw_expire`, Darwin's alone, in the table a record stored whole writes (defect 2112, found by lane `lane-s4` in Debian clang 22.1.8's emission), and `struct tm`'s `tm_gmtoff` and `tm_zone`, Darwin's and glibc's, which the UCRT's `struct tm` lacks (defect 2127, the CI's Windows leg, clang 20.1.8); blessed on Darwin and compared there, its program built, run and emitted twice on every platform (defect 2111)"
+# **An emission that names the platform's own C is that platform's**, blessed
+# and compared on each platform as its own bytes (defect 2925, 2026-11-28,
+# `suite_emission.hero`): a program named in `platform_emissions` holds one
+# blessed file per platform, `<stem>@<platform>.c`, the platform named by
+# `platform_name.here`, and none for every platform; each platform compares its
+# own, and a platform with nothing blessed is told so, a failure, never a pass.
+# **Until defect 2925 such an emission was compared on Darwin alone** (defect
+# 2111, 2026-10-17), one blessed file standing for every platform and skipped by
+# name elsewhere, so no Linux or Windows leg compared those programs' C at all;
+# and the eight programs that came to name the platform's C with the guard's
+# saves of 2026-11-25 (`selfhost/cli/library_saved.hero`) were named nowhere, so
+# this Mac read them red against Linux's bytes, the trunk's.
+#
+# **Each program here was found by its bytes, never by a reading** (defect
+# 2925): every program `suite_emission` collects, 1,363 that day, emitted by
+# one compiler (`sources 36134d8432f88a51`) on this Mac and in the Linux arm64
+# image (Debian 13, clang 22.1.8), and compared: 17 emitted other bytes, and
+# every one is here; 11 exited otherwise, each a library or a header the other
+# machine lacks (raylib, SDL3, libpng and libuv in the image, `sys/prctl.h` on
+# this Mac), so their bytes were compared by neither. Two more are here on the
+# CI's reading: SDL3's event, whose `SDL_Event` the CI's Linux x86-64 SDL3
+# writes otherwise (defect 2113), and `examples/ctime/main`, whose `struct tm`
+# the Windows target's UCRT writes otherwise (defect 2127). What the Linux
+# x86-64 and Windows targets write of the others is unrun until their legs read
+# it.
+#
+# Since panel 215's R1 (2026-10-17) a group record's padding is zeroed before C
+# reads it, so a padding table and its macro guards name every member of the C
+# struct as the machine's header declares it, private ones included, which no
+# table may leave out, and those members are the platform's.
+constant MEMBERS_ARE_THE_PLATFORMS: str
+    "its emission names every member of a C struct as the machine's header declares it, a padding table and its macro guards (panel 215's R1): Darwin's `pthread_mutex_t` holds `__sig` and `__opaque` where glibc's holds `__align` and `__count`, Darwin's `regex_t` `re_magic`, `re_g` and `re_endp` where glibc's holds `__allocated`, and `struct addrinfo` puts `ai_canonname` before `ai_addr` on Darwin and after it on glibc (Linux arm64, Debian clang 22.1.8, 2026-10-17), and SDL3's `SDL_Event` holds `device_type` on this Mac where the CI's Linux x86-64 SDL3 holds `direction` there (defect 2113), and `struct passwd`'s `pw_change`, `pw_class` and `pw_expire`, Darwin's alone, in the table a record stored whole writes (defect 2112, found by lane `lane-s4` in Debian clang 22.1.8's emission), and `struct tm`'s `tm_gmtoff` and `tm_zone`, Darwin's and glibc's, which the UCRT's `struct tm` lacks (defect 2127, the CI's Windows leg, clang 20.1.8); each platform's bytes blessed and compared on that platform (defect 2925)"
 
 # **And an emission that calls a bound function past the platform's own
 # macro** (defect 2511, 2026-11-13): a round that clang refuses learns to call
 # the function as `(name)` only where the platform's header defines a
 # function-like macro of that name, so where the header defines none the C
 # calls it plainly, and both are right.
-constant CALLED_PAST_DARWINS_MACROS: str
-    "its emission calls `sigemptyset`, `sigfillset` and `sigaddset` in parentheses, `(sigemptyset)(...)`, because Darwin's `signal.h` defines each as a function-like macro clang refuses for the program's C, and the rounds call the function past it only where the macro is there (defect 2511); glibc's `signal.h` defines none, and Linux arm64 (Debian clang 22.1.8, 2026-11-13, batch 35's round at cca79685d) emits `sigemptyset(...)`, three lines of 365 apart; blessed on Darwin and compared there, its program built, run and emitted twice on every platform"
+constant CALLED_PAST_THE_PLATFORMS_MACROS: str
+    "its emission calls `sigemptyset`, `sigfillset` and `sigaddset` in parentheses, `(sigemptyset)(...)`, because Darwin's `signal.h` defines each as a function-like macro clang refuses for the program's C, and the rounds call the function past it only where the macro is there (defect 2511); glibc's `signal.h` defines none, and Linux arm64 (Debian clang 22.1.8, 2026-11-13, batch 35's round at cca79685d) emits `sigemptyset(...)`, three lines of 365 apart; each platform's bytes blessed and compared on that platform (defect 2925)"
 
 # **And an emission that saves the words of the platform's own C library**
 # (defect d-lane-macro-members4-1, 2026-11-25): a name a group's header
@@ -519,15 +540,25 @@ constant CALLED_PAST_DARWINS_MACROS: str
 # library reads it, asked of the library itself (`cli/library_saved.hero`),
 # so a header defining the words of every platform's library saves each
 # platform's own, and both are right.
-constant LIBRARY_WORDS_ARE_DARWINS: str
-    "its emission saves around `heroes_standard.h` the words of its header that the C library read after the groups reads, asked of that library: 37 on this Mac, Darwin's `_mbstateL`, the `_opaque_pthread_*` tags, `exception`, `arg1`, `retval`, `availability`, `macos` and `ios` among them, where glibc's, in the Linux arm64 image (Debian clang 22.1.8, glibc 2.41, 2026-11-26), are 44, `dremf`, `isinff`, `j0f`, `significandl` and `sincos` among them and none of Darwin's own; blessed on Darwin and compared there, its program built, run and emitted twice on every platform"
+constant LIBRARY_WORDS_ARE_THE_PLATFORMS: str
+    "its emission saves around `heroes_standard.h` the words of its header that the C library read after the groups reads, asked of that library: 37 on this Mac, Darwin's `_mbstateL`, the `_opaque_pthread_*` tags, `exception`, `arg1`, `retval`, `availability`, `macos` and `ios` among them, where glibc's, in the Linux arm64 image (Debian clang 22.1.8, glibc 2.41, 2026-11-26), are 44, `dremf`, `isinff`, `j0f`, `significandl` and `sincos` among them and none of Darwin's own; each platform's bytes blessed and compared on that platform (defect 2925)"
 
 # **And an emission that hands C a callback in the header's integer words**
 # (lane p261-beside, 2026-11-26): a round that clang refuses learns a
 # callback's integer words where the header writes them otherwise than the
 # platform's `int64_t` and `uint64_t`, so each platform learns its own.
 constant CALLBACK_WORDS_ARE_THE_PLATFORMS: str
-    "its emission hands C each callback through a thunk of the header's own integer words where they are not the platform's `int64_t` and `uint64_t`, and those are the platform's: on this Mac `size_t` is `unsigned long` where `uint64_t` is `unsigned long long`, so its callback crosses through a variant and the others plainly, and in the Linux arm64 image `long long` and `unsigned long long` are not `int64_t` and `uint64_t`, which are `long` and `unsigned long` there, so three callbacks cross through variants and `size_t`'s plainly (lane p261-beside, 2026-11-26); blessed on Darwin and compared there, its program built, run and emitted twice on every platform"
+    "its emission hands C each callback through a thunk of the header's own integer words where they are not the platform's `int64_t` and `uint64_t`, and those are the platform's: on this Mac `size_t` is `unsigned long` where `uint64_t` is `unsigned long long`, so its callback crosses through a variant and the others plainly, and in the Linux arm64 image `long long` and `unsigned long long` are not `int64_t` and `uint64_t`, which are `long` and `unsigned long` there, so three callbacks cross through variants and `size_t`'s plainly (lane p261-beside, 2026-11-26); each platform's bytes blessed and compared on that platform (defect 2925)"
+
+# The same saves, of a header that defines a limit of `<stdint.h>` again.
+constant LIMIT_WORDS_ARE_THE_PLATFORMS: str
+    "its header defines `INT64_MAX` and `INT64_MIN` again, and its emission saves around `heroes_standard.h` the names of its header that the C library read after the groups reads, asked of that library (`cli/library_saved.hero`): Darwin's `stdint.h` reads `INT64_MAX`, so this Mac's emission saves and undefines it, where glibc's reads `__INT64_C` and the Linux arm64 image's emission saves that instead (Debian clang 22.1.8, glibc 2.41, 2026-11-28, defect 2925); each platform's bytes blessed and compared on that platform"
+
+# And the same saves, of the SDK's own `sqlite3.h`: its includes define the
+# availability version macros, which Darwin's library reads, one more with
+# each SDK.
+constant SAVES_THE_SDKS_VERSIONS: str
+    "its group binds the SDK's `sqlite3.h`, whose includes define the availability version macros, `MAC_OS_VERSION_11_0` and on, which Darwin's C library read after the groups reads, so its emission saves each around `heroes_standard.h` (`cli/library_saved.hero`): `examples/sqlite/main.hero`'s holds 329 lines naming them under this Mac's macosx27.2 SDK, 308 under its macosx26.5 SDK, and none in the Linux arm64 image, whose `sqlite3.h` defines none (Debian clang 22.1.8, 2026-11-28); the seven programs binding `sqlite3.h` each move by 33 to 223 lines between the two SDKs, so each platform's bytes, and each SDK release's, are blessed and compared on that platform (defect 2925, `platform_name.hero`)"
 
 # **A padding table names no bit-field's byte since defect 2383**: C finds the
 # bytes each named bit-field reaches before `main`, so a case whose table
@@ -536,35 +567,39 @@ constant CALLBACK_WORDS_ARE_THE_PLATFORMS: str
 # (cec88be5e), its table naming `struct bf`'s bit-fields in bytes 1 and 2
 # where the MSVC target puts them in 4 and 5.
 
-# The emissions compared on Darwin alone, by the label `suite_emission` gives
-# them.
-function darwin_emissions() -> [Skip]
+# The emissions each platform blesses and compares as its own, by the label
+# `suite_emission` gives them.
+function platform_emissions() -> [Skip]
     return [
-        Skip(name: "run/ffi-a-record-holding-a-lock-is-lent-in-place", why: MEMBERS_ARE_DARWINS)
-        Skip(name: "run/lent-a-record-holding-a-lock-is-read-in-place", why: MEMBERS_ARE_DARWINS)
-        Skip(name: "run/fixedbugs-094-the-systems-mutex-initialiser-builds-a-record", why: MEMBERS_ARE_DARWINS)
-        Skip(name: "run/fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote", why: MEMBERS_ARE_DARWINS)
-        Skip(name: "run/fixedbugs-a-tag-names-a-handle-and-a-record", why: MEMBERS_ARE_DARWINS)
-        Skip(name: "run/ffi-a-construction-polls-an-sdl3-event", why: MEMBERS_ARE_DARWINS)
-        Skip(name: "fixedbugs/a-header-field-that-is-not-const", why: MEMBERS_ARE_DARWINS)
-        Skip(name: "examples/ctime/main", why: MEMBERS_ARE_DARWINS)
-        Skip(name: "run/fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros", why: CALLED_PAST_DARWINS_MACROS)
-        Skip(name: "run/fixedbugs-a-header-s-macro-over-a-word-of-c-s-library-builds-where-the-program-binds-none", why: LIBRARY_WORDS_ARE_DARWINS)
+        Skip(name: "run/ffi-a-record-holding-a-lock-is-lent-in-place", why: MEMBERS_ARE_THE_PLATFORMS)
+        Skip(name: "run/lent-a-record-holding-a-lock-is-read-in-place", why: MEMBERS_ARE_THE_PLATFORMS)
+        Skip(name: "run/fixedbugs-094-the-systems-mutex-initialiser-builds-a-record", why: MEMBERS_ARE_THE_PLATFORMS)
+        Skip(name: "run/fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote", why: MEMBERS_ARE_THE_PLATFORMS)
+        Skip(name: "run/fixedbugs-a-tag-names-a-handle-and-a-record", why: MEMBERS_ARE_THE_PLATFORMS)
+        Skip(name: "run/ffi-a-construction-polls-an-sdl3-event", why: MEMBERS_ARE_THE_PLATFORMS)
+        Skip(name: "fixedbugs/a-header-field-that-is-not-const", why: MEMBERS_ARE_THE_PLATFORMS)
+        Skip(name: "examples/ctime/main", why: MEMBERS_ARE_THE_PLATFORMS)
+        Skip(name: "run/fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros", why: CALLED_PAST_THE_PLATFORMS_MACROS)
+        Skip(name: "run/fixedbugs-a-header-s-macro-over-a-word-of-c-s-library-builds-where-the-program-binds-none", why: LIBRARY_WORDS_ARE_THE_PLATFORMS)
         Skip(name: "run/ffi-a-callback-takes-the-headers-own-integer-words", why: CALLBACK_WORDS_ARE_THE_PLATFORMS)
+        Skip(name: "run/fixedbugs-568-a-group-constant-reads-the-library-s-limit-after-the-guard", why: LIMIT_WORDS_ARE_THE_PLATFORMS)
+        Skip(name: "examples/sqlite/main", why: SAVES_THE_SDKS_VERSIONS)
+        Skip(name: "examples/ledger/main", why: SAVES_THE_SDKS_VERSIONS)
+        Skip(name: "fixedbugs/ffi-missing-link", why: SAVES_THE_SDKS_VERSIONS)
+        Skip(name: "fixedbugs/ffi-out-parameter-guard", why: SAVES_THE_SDKS_VERSIONS)
+        Skip(name: "run/fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed", why: SAVES_THE_SDKS_VERSIONS)
+        Skip(name: "run/fixedbugs-2291-a-finalize-that-answers-an-error-still-ends-the-statement", why: SAVES_THE_SDKS_VERSIONS)
+        Skip(name: "run/fixedbugs-2291-a-refused-close-nobody-repeats-is-owed-at-exit", why: SAVES_THE_SDKS_VERSIONS)
     ]
 
-# Why the emission labelled `label` is not compared on this machine: one of
-# `darwin_emissions` anywhere but Darwin, which a file every Darwin has tells
-# (`freed_bytes.DARWIN`).
-function emission_reason(label: str) -> str?
-    if shell.exists(freed_bytes.DARWIN)
-        return fail(code: "judged", msg: "judged on this machine")
-
-    for one in darwin_emissions()
+# Why the emission labelled `label` is each platform's own, on every machine
+# alike; a failure where it is one text on every platform.
+function own_reason(label: str) -> str?
+    for one in platform_emissions()
         if one.name == label
             return ok(one.why)
 
-    return fail(code: "judged", msg: "judged on this machine")
+    return fail(code: "one_text", msg: "one text on every platform")
 
 # Whether the report a case's `!sanitizer:` line names is the runtime's to
 # tell on this machine, the run then judged by the case's own ending, as its
@@ -809,17 +844,30 @@ test "every program Windows cannot build is a file that exists, skipped there al
     assert build_reason("fixedbugs-2503-a-child-deaf-to-the-signal-is-killed-at-the-end-of-its-runners-grace").is_err()
     assert build_reason("tests/golden/run/" + windows()[19].name + ".hero").is_err()
 
-# Each emission compared on Darwin alone is a blessed file and a case that
-# exist, `<group>/<stem>` as `suite_emission` labels it, so a renamed one is
-# compared rather than skipped in silence; on Darwin every one is compared
-# (defect 2111). A program of `examples/` is labelled by its path under the
-# repository's root and a golden case by its path under `tests/golden/`, and
-# the blessed file is the label with each `/` a `-` (defect 2127).
-test "every emission compared on Darwin alone names a blessed file and a case that exist"
-    for one in darwin_emissions()
+# Each emission a platform blesses as its own is a case that exists,
+# `<group>/<stem>` as `suite_emission` labels it, so a renamed one is compared
+# as one text rather than passed over in silence (defect 2111); a program of
+# `examples/` is labelled by its path under the repository's root and a golden
+# case by its path under `tests/golden/` (defect 2127). Its stem is the label
+# with each `/` a `-`, and the store holds no `<stem>.c` for it, one text for
+# every platform, and the bytes of one platform at least, `<stem>@<platform>.c`
+# (defect 2925).
+test "every emission a platform blesses as its own names a case that exists and no one text for every platform"
+    scratch = shell.own_scratch()
+    stored = shell.list_entries(scratch: scratch, dir: "tests/emission").must()
+
+    for one in platform_emissions()
         slash = strings.index_of(text: one.name, needle: "/")
         assert !slash.is_err()
-        assert shell.exists("tests/emission/" + strings.split_text(text: one.name, separator: "/").join("-") + ".c")
+        stem = "tests/emission/" + strings.split_text(text: one.name, separator: "/").join("-")
+        assert !shell.exists(stem + ".c")
+        platforms: i64 @= 0
+
+        for entry in stored
+            if strings.has_prefix(s: entry, prefix: stem + "@") && strings.has_suffix(s: entry, suffix: ".c")
+                platforms @ platforms + 1
+
+        assert platforms > 0
 
         if one.name.slice(from: 0, to: slash.must()) == "examples"
             assert shell.exists(one.name + ".hero")
@@ -827,17 +875,20 @@ test "every emission compared on Darwin alone names a blessed file and a case th
             assert shell.exists("tests/golden/" + one.name + ".hero")
 
     # 10 -> 11 on 2026-11-26, lane p261-beside: a callback handed C in the
-    # header's integer words, which each platform learns as its own.
-    assert darwin_emissions().len() == 11
+    # header's integer words, which each platform learns as its own. 11 -> 19
+    # on 2026-11-28, defect 2925: the eight this Mac and the Linux arm64 image
+    # emitted otherwise that the list did not name.
+    assert platform_emissions().len() == 19
 
-    # No case is compared on Darwin alone for where a bit-field lies (defect
-    # 2383): the emission of panel 223's case names no byte of one.
-    for one in darwin_emissions()
+    # No case is the platform's for where a bit-field lies (defect 2383): the
+    # emission of panel 223's case names no byte of one.
+    for one in platform_emissions()
         assert one.name != "run/ffi-the-bits-beside-a-bit-field-are-zero"
 
-    on_darwin = shell.exists(freed_bytes.DARWIN)
-    assert emission_reason(darwin_emissions()[0].name).is_err() == on_darwin
-    assert emission_reason("run/another-case").is_err()
+    # The reason is the program's on every machine alike.
+    assert own_reason(platform_emissions()[0].name).must() == MEMBERS_ARE_THE_PLATFORMS
+    assert own_reason("run/another-case").is_err()
+    assert !shell.remove_tree(scratch).is_err()
 
 # A stack overflow's report is the runtime's on Windows alone, and no other
 # report is (defect 641).

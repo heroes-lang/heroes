@@ -499,6 +499,17 @@ static bool hero_disk_filetime(int64_t ns, FILETIME *out) {
     return true;
 }
 
+/* The permission bits Windows' attributes `attributes` read as: 0444 or 0666
+ * by the read-only mark, and a folder's search bits, 0111, beside them. */
+static int64_t hero_disk_bits_of(DWORD attributes) {
+    int64_t bits = (attributes & FILE_ATTRIBUTE_READONLY) != 0 ? 0444 : 0666;
+
+    if ((attributes & FILE_ATTRIBUTE_DIRECTORY) != 0) {
+        bits |= 0111;
+    }
+    return bits;
+}
+
 static int64_t hero_disk_facts_of(const char *path, bool follow, int64_t *facts, uint64_t count) {
     wchar_t wide[HERO_DISK_WIDE];
     BY_HANDLE_FILE_INFORMATION info;
@@ -537,7 +548,13 @@ static int64_t hero_disk_facts_of(const char *path, bool follow, int64_t *facts,
     (void)CloseHandle(h);
     size = ((uint64_t)info.nFileSizeHigh << 32) | (uint64_t)info.nFileSizeLow;
     all[HERO_DISK_FACT_SIZE] = size > (uint64_t)INT64_MAX ? INT64_MAX : (int64_t)size;
-    all[HERO_DISK_FACT_PERMISSION] = (info.dwFileAttributes & FILE_ATTRIBUTE_READONLY) != 0 ? 0444 : 0666;
+    /* Windows keeps one bit, read-only, and no search bit: a folder is always
+     * searched there, so it reads 0777, or 0555 marked read-only, the bits a
+     * POSIX folder that may be walked holds, and a file 0666 or 0444. A folder
+     * read 0666 told a program reading POSIX's bits that it could not be
+     * walked, and gave one folder other bits on Windows than any system could
+     * give it elsewhere (the draft d-lane-ci-windows-5). */
+    all[HERO_DISK_FACT_PERMISSION] = hero_disk_bits_of(info.dwFileAttributes);
     all[HERO_DISK_FACT_WRITTEN] = hero_disk_ns_of(info.ftLastWriteTime);
     all[HERO_DISK_FACT_READ] = hero_disk_ns_of(info.ftLastAccessTime);
     all[HERO_DISK_FACT_LINKS] = (int64_t)info.nNumberOfLinks;

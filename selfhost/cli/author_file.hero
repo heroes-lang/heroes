@@ -447,7 +447,11 @@ test "what is not a file is written into, and a directory is refused untouched"
 # asked of it; and a folder that leaves no room even for the suffix is told
 # so, where such a folder can be made. The folder is made deep enough, by
 # parts of 100 under `build/`, to leave fewer than 120 units for a name on
-# any system: 75 bytes on this Mac from the tree's own folder.
+# any system: 75 bytes on this Mac from the tree's own folder. On Windows the
+# second write replaces a file, through a backup name `ReplaceFileW` is
+# handed beside the stage, each at the 259 units the limit leaves (step
+# 223d: the backup took 263 and the second write was refused, from the CI
+# runner's folder of 19 characters and from one as long on the box).
 test "a file the system takes is written though its private name would pass the limit, and one past it is told by its length (d-lane-ci-compiler-3)"
     most = path_room.limit(folder: false)
     top = "build/selftest-rewrite-room"

@@ -26,6 +26,8 @@ use <rebel>/errors
 use <rebel>/fs
 use <rebel>/os
 use <rebel>/sql/odbc
+use <rebel>/strings
+use <rebel>/toml as tomls
 use <rebel>/xlsx
 
 use conf/settings
@@ -176,7 +178,7 @@ function port_said(service: str, from: (mailbox ready.Ready)) -> i64
 function with_stand_ins(folder: str, mysql_port: i64, mongo_port: i64) -> i64
     env = {"INVENTORY_STORE__MYSQL__PASSWORD": MYSQL_PASSWORD}
     mysql_toml = "actor = \"demo\"\n\n[store]\nkind = \"mysql\"\n\n[store.mysql]\n" + f"url = \"mysql://{MYSQL_USER}@127.0.0.1:{mysql_port}/{DATABASE}?ssl-mode=DISABLED\"\n" + "application_name = \"inventory demo\"\n"
-    odbc_toml = "actor = \"demo\"\n\n[store]\nkind = \"odbc\"\n\n[store.odbc]\n" + f"connection = \"Driver=SQLite3;Database={folder}/odbc.db\"\n"
+    odbc_toml = "actor = \"demo\"\n\n[store]\nkind = \"odbc\"\n\n[store.odbc]\n" + "connection = " + quoted(f"Driver=SQLite3;Database={folder}/odbc.db") + "\n"
     mongo_toml = "actor = \"demo\"\n\n[store]\nkind = \"mongodb\"\n\n[store.mongodb]\n" + f"url = \"mongodb://127.0.0.1:{mongo_port}/?directConnection=true\"\n" + f"database = \"{DATABASE}\"\n"
     print("== the day, run against each store")
     runs = [
@@ -211,6 +213,21 @@ function with_stand_ins(folder: str, mysql_port: i64, mongo_port: i64) -> i64
         return 1
     print("every store that ran gave this account, byte for byte")
     return bad_rows_and_export(folder: folder, toml: mysql_toml, env: env)
+
+# `s` as a TOML string, written by `toml`'s own writer, so each `\` and `"`
+# it holds is escaped: on Windows the work folder holds `\`, which a string
+# written by hand reads as an escape, `"\i"` none (the draft
+# d-lane-ci-windows-3).
+#
+# - `s`: the text.
+function quoted(s: str) -> str
+    line = tomls.format(.table(members: {"v": .text(v: s)})).must()
+    return strings.trim_suffix(s: line.slice(from: 4, to: line.len()), suffix: "\n")
+
+test "quoted: the ODBC store's connection on a Windows folder reads back as written"
+    connection = "Driver=SQLite3;Database=build\\inventory-demo-3e3a/odbc.db"
+    read = tomls.parse("[store.odbc]\nconnection = " + quoted(connection) + "\n").must()
+    assert tomls.text_at(tomls.value_at(read, path: ["store", "odbc"]).must(), key: "connection").must() == connection
 
 # One store given the day: its configuration written and read, the store
 # opened and set up, the day run, its account taken.

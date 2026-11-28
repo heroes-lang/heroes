@@ -26,7 +26,7 @@ record Held
 # system's code where the file cannot be opened or locked.
 function take(root: str) -> Held?
     place = paths.disk(root: root, name: paths.LOCK_NAME)
-    s @= fs.open_with(place, access: .append, permission: 0o644)?
+    s @= opened(place)?
 
     held = match fs.try_lock(s, exclusive: true)
         .ok answer => answer
@@ -39,6 +39,34 @@ function take(root: str) -> Held?
         return fail(code: buildfile.FAILED, msg: f"another build of this folder is running: it holds {paths.LOCK_NAME}")
     return ok(Held(stream: s))
 
+# The lock file at `place`, open to read and write, made first where it is
+# not there. Windows locks a stream only where it may read or write the
+# file's data, and one opened to append may do neither (`LockFileEx`'s
+# page), so a stream opened `.append` was refused `permission` there and
+# every build with it (the draft d-lane-ci-windows-6); `.read_write` holds
+# both rights and empties nothing. Two builds that make the file at once
+# both go on: the second is told `exists` and opens the one made.
+#
+# - `place`: the lock file's path.
+#
+# Fails with the system's code where the file cannot be made or opened.
+function opened(place: str) -> io.Stream?
+    match fs.open_with(place, access: .read_write, permission: 0o644)
+        .ok there => return ok(there)
+        .err e =>
+            if e.code != fs.FILE_NOT_FOUND
+                return fail(code: e.code, msg: e.msg)
+
+    match fs.open_with(place, access: .create_new, permission: 0o644)
+        .ok first =>
+            made @= first
+            errors.ignore(io.close(@made))
+        .err e =>
+            if e.code != fs.EXISTS
+                return fail(code: e.code, msg: e.msg)
+
+    return fs.open_with(place, access: .read_write, permission: 0o644)
+
 # Lets the lock go and closes its file.
 #
 # - `held`: the lock, whose stream is closed after.
@@ -48,3 +76,18 @@ function take(root: str) -> Held?
 function release(@held: Held) -> ()?
     errors.ignore(fs.unlock(held.stream))
     return io.close(@held.stream)
+
+test "take: the lock file made where it is not there, then taken through a stream that may read and write it, a second take refused"
+    root = "build/build-lock-test"
+    errors.ignore(fs.remove_all(root))
+    fs.make_dir_all(root).must()
+    held @= take(root).must()
+
+    match take(root)
+        .ok _  => assert false
+        .err e => assert e.code == buildfile.FAILED
+
+    release(@held).must()
+    again @= take(root).must()
+    release(@again).must()
+    fs.remove_all(root).must()

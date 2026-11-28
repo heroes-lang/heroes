@@ -1235,14 +1235,30 @@ test "serve_client: a chunked body passed on as it comes, a chunked answer passe
     assert strings.has_prefix(s: got, prefix: "HTTP/1.1 201 Created\r\n")
     assert strings.contains(s: got, substr: "Transfer-Encoding: chunked") && strings.contains(s: got, substr: "\r\n\r\n2\r\nok\r\n0\r\n\r\n")
 
+# `Retry-After` counts the whole seconds until the first upstream kept out
+# comes back, rounded up, and the 10 s that keep it out begin when a
+# connection to it is refused; on the CI's Windows leg the second upstream's
+# refusal came a second or more after the first's, so the field read less
+# than 10 (the draft d-lane-ci-windows-2). So the test holds the field to the
+# window its own clock allows: that upstream's 10 s began after the first
+# exchange began and the 503 was told before the second ended, two
+# milliseconds kept for the two clocks' rounding.
 test "serve_client: no upstream reached is 502, then every one kept out is 503 with Retry-After"
     px = front(plan_for([dead_port(), dead_port()], read_ms: 2_000), weights: [1, 1], connections: 2)
+    start = time.mark().must()
     first = exchanged(px.port, asked: "GET / HTTP/1.1\r\nHost: h\r\nConnection: close\r\n\r\n", until: "")
     second = exchanged(px.port, asked: "GET / HTTP/1.1\r\nHost: h\r\nConnection: close\r\n\r\n", until: "")
+    spent = since_ms(start)
     _ = px.thread.wait()
     assert strings.has_prefix(s: first, prefix: "HTTP/1.1 502 Bad Gateway\r\n")
     assert strings.has_prefix(s: second, prefix: "HTTP/1.1 503 Service Unavailable\r\n")
-    assert strings.contains(s: second, substr: "Retry-After: 10\r\n")
+    matched: i64 @= 0
+
+    for seconds in range(from: (9_998 - spent + 999) / 1_000, to: 11)
+        if seconds > 0 && strings.contains(s: second, substr: f"\r\nRetry-After: {seconds}\r\n")
+            matched @ matched + 1
+
+    assert matched == 1
 
 test "serve_client: an upstream silent past the read span is 504"
     seen: (mailbox http.Request) = mailbox()

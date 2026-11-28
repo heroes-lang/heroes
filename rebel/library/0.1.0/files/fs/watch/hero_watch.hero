@@ -11,10 +11,10 @@
 # Windows, is the watch's own, borrowed, and closed with it.
 
 use fs
+use fs/watch/internal/fixture
 use io/hero_stream
 use net/hero_net
 use path as paths
-use time
 
 extern "hero_watch.h" layer
     # A watch the layer holds open. It is a handle the layer issues and checks:
@@ -353,13 +353,13 @@ test "hero_watch next: room for 4 and 40 files made, nothing taken: four events 
         fs.touch(f"{root}/f{i}").must()
 
     # The system tells the changes when it tells them: the test waits until
-    # the room and its overflow stand, ten seconds at most, never a guessed
-    # time.
-    looked @= 0
+    # the room and its overflow stand, or a deadline on the monotonic clock
+    # passes, never a guessed time nor a count of asks (defect 2926).
+    standing @= count(w)
+    deadline = fixture.wait_deadline()
 
-    while count(w) < 5 && looked < 200
-        time.sleep(time.nanoseconds(50000000))
-        looked @ looked + 1
+    while standing < 5 && fixture.patient(deadline)
+        standing @ count(w)
 
     assert count(w) == 5
     told = kinds_told(w, ms: 0)

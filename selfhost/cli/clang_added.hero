@@ -30,7 +30,8 @@
 # words of each job they match, so `cli/clang_jobs.hero` asks clang of a line
 # holding every word the compiler's jobs carry, and `minus` keeps what the
 # edits added to it. **What it does not see, said**: a sysroot the
-# environment moves, which moves the platform's folders with it.
+# environment moves, which moves the platform's folders with it, is
+# `cli/room_sysroot.hero`'s since defect 2920.
 
 use cli/deps
 use cli/environment
