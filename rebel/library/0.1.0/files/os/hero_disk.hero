@@ -658,9 +658,10 @@ test "make_folder: one folder with its permission, there already, under a parent
     assert make_folder(dir + "/in", permission: 0o700) == 0
     assert test_fact(dir + "/in", place: HERO_DISK_FACT_KIND) == HERO_DISK_KIND_DIRECTORY
 
-    # The bits asked for, or Windows' one answer for what is not read-only.
+    # The bits asked for, or Windows' one answer for a folder not marked
+    # read-only, 0o777.
     bits = test_fact(dir + "/in", place: HERO_DISK_FACT_PERMISSION)
-    assert bits == 0o700 || bits == 0o666
+    assert bits == 0o700 || bits == 0o777
     assert make_folder(dir + "/in", permission: 0o700) == -1
     assert last_error() == HERO_DISK_EXISTS
     assert make_folder(dir + "/no/deeper", permission: 0o700) == -1

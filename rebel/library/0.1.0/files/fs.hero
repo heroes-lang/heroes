@@ -1445,7 +1445,7 @@ test "make_dir, make_dir_with, make_dir_all and read_dir: made, there already, d
 
     assert !make_dir_with(dir + "/a", permission: 0o700).is_err()
     bits = info(dir + "/a").must().permission
-    assert bits == 0o700 || bits == 0o666
+    assert bits == 0o700 || bits == 0o777
 
     match make_dir_with(dir + "/x", permission: -1)
         .ok _  => assert false

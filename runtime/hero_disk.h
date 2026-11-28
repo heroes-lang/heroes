@@ -120,8 +120,8 @@
  * KIND is one of the kinds above. SIZE is a file's length in bytes, and for
  * anything else what the system says (a link's is its target's length on
  * POSIX, 0 on Windows). PERMISSION is the low twelve bits of a POSIX mode;
- * Windows keeps one of them, read-only: 0444 or 0666 there, as `hero_os.h`'s
- * `hero_fs_mode` answers. WRITTEN and READ are the times of the last write
+ * Windows keeps read-only: 0444 or 0666, a folder 0555 or 0777, as the
+ * runtime's `hero_fs_mode`. WRITTEN and READ are the times of the last write
  * and the last read, in nanoseconds since 1970-01-01 UTC, negative before
  * it, as fine as the volume keeps them (and READ only where the volume
  * keeps it at all); a time 64 bits of nanoseconds cannot hold, before 1678
@@ -331,7 +331,7 @@ int64_t hero_disk_symlink(const char *target, const char *name);
  * `permission`, 0 to 07777, no mask taking any away: 0, or -1. Windows
  * keeps one bit, read-only: set where `permission` grants nobody writing
  * (no bit of 0222), cleared where it grants somebody, so the facts then read
- * 0444 or 0666 back. */
+ * 0444 or 0666 back, a folder 0555 or 0777. */
 int64_t hero_disk_set_permission(const char *path, int64_t permission);
 
 /* The same of the link itself where `path` names one, and of what it names

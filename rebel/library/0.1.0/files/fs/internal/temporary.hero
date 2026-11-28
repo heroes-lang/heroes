@@ -172,7 +172,7 @@ test "made_dir: a name by the pattern, two never the same, 0o700, the system's f
     numbers: [i64] @= []
     assert hero_disk.facts(one, @numbers, n: 6) == hero_disk.HERO_DISK_FACTS
     assert numbers[hero_disk.HERO_DISK_FACT_KIND] == hero_disk.HERO_DISK_KIND_DIRECTORY
-    assert numbers[hero_disk.HERO_DISK_FACT_PERMISSION] == 0o700 || numbers[hero_disk.HERO_DISK_FACT_PERMISSION] == 0o666
+    assert numbers[hero_disk.HERO_DISK_FACT_PERMISSION] == 0o700 || numbers[hero_disk.HERO_DISK_FACT_PERMISSION] == 0o777
     assert folder_for("").must() == os.temp_dir().must()
     assert folder_for(dir).must() == dir
 
