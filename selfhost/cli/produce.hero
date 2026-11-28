@@ -125,10 +125,10 @@ function produce(path: str, s: source.Source, options: compile.Options, t: toolc
         io.eprint(text: "internal error: a group head's name was never judged\n  " + unjudged)
         return fail(code: "failed", msg: "a group head's name reached the tools unjudged")
 
-    # Told before the runtime or a unit compiles: a binding of a name the runtime's own
-    # header declares (defect 2256), a kept name or a file the environment gives clang (defect 2344).
+    # Told before the runtime or a unit compiles: the environment's words and folders first (defects 2344, d-lane-long-folder-1),
+    # since a clang searching those folders asks the runtime's names; then a binding of a name the runtime's header declares (2256).
+    shadowed.environment_stopped(t, options, art.must(), s)?
     runtime_bound.stopped(s, art.must().decls, build: t.build, runtime: t.runtime, permissive: options.permissive)?
-    shadowed.environment_stopped(t, options, s)?
 
     # Where the binary lands is the round's to learn, from the link line it
     # runs (`link.link_objects`), and the C of every unit is written where
