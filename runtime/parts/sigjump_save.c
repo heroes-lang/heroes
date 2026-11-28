@@ -53,6 +53,16 @@ static bool hero_jmp_switch_target(HeroSignalStack *own, const ucontext_t *ucp, 
  * runtime; elsewhere nothing. Until defect d-lane-sig-family-8 every jump
  * asked ASan, and on a coroutine's stack ASan wrote its warning into a correct
  * program's stderr. */
+/* AND THE DEAD BYTES BELOW THE FRAME CLEARED FIRST (lane bpp-land, beside panel 263's R13 item 3; the CI's Linux
+ * x86-64 leg of 5c5afd489): `__asan_handle_no_return` asks `sigaltstack` before it clears anything, from a frame of
+ * its own below this one, and Linux's sanitizer intercepts that call and checks the bytes it writes. A frame a
+ * handler left by `swapcontext` keeps its redzones in the shadow below the frame the program came back to, and
+ * there `fixedbugs-2702-a-handler-swapped-away-from-...-form-2-on-the-own-stack` read `stack-buffer-overflow ...
+ * WRITE of size 24` in `sigaltstack` under `PlatformUnpoisonStacks`, on the shadow of `gr_raise_deep`'s abandoned
+ * 16 KiB pad (x86-64 alone: on arm64 the frames land elsewhere, and Darwin's sanitizer does not intercept
+ * `sigaltstack`). Below the frame nothing of the thread's is alive, so the window under it, as far as the stack's
+ * own lowest byte, is cleared before the sanitizer is asked. */
+#define HERO_LEAVING_BELOW ((uintptr_t)64 << 10)
 __attribute__((noinline)) static void hero_jmp_leaving(void) {
 #if defined(HERO_JMP_ASAN)
     uintptr_t here = (uintptr_t)__builtin_frame_address(0), lo = 0, hi = 0, al = 0, ah = 0;
@@ -61,6 +71,11 @@ __attribute__((noinline)) static void hero_jmp_leaving(void) {
     if (!thread && hero_sig_known_range(here, &lo, &hi)) {
         __asan_unpoison_memory_region((const void *)here, (size_t)(hi - here));
     } else if (own == NULL || thread || (hero_sig_alt_now(&al, &ah) && here >= al && here < ah)) {
+        uintptr_t floor = thread ? own->lo : al;
+        if (floor != 0 && here > floor) {
+            uintptr_t from = here - floor > HERO_LEAVING_BELOW ? here - HERO_LEAVING_BELOW : floor;
+            __asan_unpoison_memory_region((const void *)from, (size_t)(here - from));
+        }
         __asan_handle_no_return();
     }
 #endif
