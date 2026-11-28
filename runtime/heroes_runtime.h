@@ -262,8 +262,16 @@ typedef struct HeroCbDesc {
 #define HERO_CB_FRAME(hero_fp) ((void *)(hero_fp))
 #define HERO_CB_RET(hero_fp) ((void *)(hero_fp))
 #endif
+/* A door's record, in its own frame on the runtime stack: on Windows x64 it
+ * also keeps the registers the runtime's code keeps while the door's C call
+ * runs with C's (`parts/cbstack.c`, `hero_cb_door_switch`), above the place
+ * a callback nested under the door begins. */
 typedef struct HeroCbDoorSpace {
+#if defined(__x86_64__) && defined(_WIN32)
+    void *hero_words[40];
+#else
     void *hero_words[10];
+#endif
 } HeroCbDoorSpace;
 void *hero_cb_door_open(HeroCbDoorSpace *, void *);
 void hero_cb_door_close(HeroCbDoorSpace *);
