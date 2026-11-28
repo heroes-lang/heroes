@@ -134,8 +134,10 @@ function tables(@w: writer.Writer, p: containers.Program, c: state.Checked, name
             if callback_thunk.is_ordinary(f) && callback_thunk.handed_to_c(c, names, s, decls, f) && serves(names, c, f, v: v)
                 real = signature.as_value(f, c, names, s, decls)
                 writer.line(@w, text: head(f, v: v, real: real) + ";")
+                its_thunk = callback_variant.thunk_of(v, thunk: callback_thunk.thunk_name(real))
+                writer.line(@w, text: callback_thunk.trampoline_prototype(its_thunk))
                 served @ served.push(real)
-                thunks @ thunks.push(callback_variant.thunk_of(v, thunk: callback_thunk.thunk_name(real)))
+                thunks @ thunks.push(its_thunk)
 
         writer.line(
             @w,
@@ -146,7 +148,7 @@ function tables(@w: writer.Writer, p: containers.Program, c: state.Checked, name
         for i in range(from: 0, to: served.len())
             writer.line(
                 @w,
-                text: "    if (hero_f == (void (*)(void))" + served[i] + ") return (void (*)(void))" + thunks[i] + ";"
+                text: "    if (hero_f == (void (*)(void))" + served[i] + ") return (void (*)(void))" + callback_thunk.handed(thunks[i]) + ";"
             )
 
         writer.line(@w, text: "    return " + callback_thunk.fallen(names) + ";")

@@ -151,6 +151,22 @@ function called(p: containers.Program, at: [i64]) -> [i64]
 
     return out
 
+# THE DOOR'S C SIDE KEEPS ITS FRAME WHERE C'S WOULD BE, under every
+# sanitizer (lane bpp-win, 2026-11-28). It is entered on the stack C called the
+# callback on, in the place of the frame C's call into the callback would have
+# made (`runtime/parts/cbstack.c`), and C's own code is inlined into it.
+#
+# NO CHECK OF UBSAN'S ON THE RECORD IT READS: the door's own record of the
+# call, on the runtime stack and aligned by its type, is never null and never
+# misaligned, and UBSan's checks of each read of it took two registers more,
+# so the door's C side at `--sanitize -O2` on Windows took 64 bytes of C's
+# stack a level where the base's frame took 48, and a 256 KiB coroutine's
+# alternation was refused at 2,046 levels where the base ran 2,333 (the box,
+# lane bpp-win). The C inlined into it keeps its own checks, emitted with it
+# before it is inlined.
+constant RUN_WORDS: str
+    "__attribute__((__no_sanitize__(\"undefined\"))) "
+
 function one(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl], f: containers.Function, params: [str])
     name = source.span_text(s, decls[f.decl].name)
     callee = call_spelling.callee(names.called, name: name, written: shadowed.written(name, s: s, decls: decls))
@@ -186,7 +202,7 @@ function one(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: source.
     door = "hero_ccd_" + tag
     holder = "struct hero_ccx_" + tag
     writer.line(@w, text: holder + " { " + fields.join(" ") + " };")
-    writer.line(@w, text: "static " + result + " " + run + "(void *hero_p) {")
+    writer.line(@w, text: RUN_WORDS + "static " + result + " " + run + "(void *hero_p) {")
     writer.line(@w, text: "    " + holder + " *hero_v = (" + holder + " *)hero_p;")
     writer.line(@w, text: "    (void)hero_v;")
 
