@@ -27,6 +27,7 @@ use cli/probing
 use cli/reach_ask
 use cli/renamed
 use cli/supplied_words
+use cli/sysroot_refused
 use cli/system_paths
 use cli/toolchain
 use diag
@@ -109,6 +110,20 @@ function reading(failed: ()?, art: compile.Artifact, s: source.Source, t: toolch
 
     if header.len() > 0
         return authors(header, msg: "a header this program binds does not compile")
+
+    # An SDK the environment names where the linker finds no C library
+    # (defect 2921, `cli/sysroot_refused.hero`), the environment's at exit 2:
+    # asked before every other reader of a refused link, since no link
+    # passes it and a library it leaves unfound is no package's.
+    if code == link.REFUSED
+        rootless = sysroot_refused.link(t, s, values: sysroot_refused.present())
+
+        if !rootless.is_err()
+            return Reading(
+                told: none,
+                verdict: fail(code: "failed", msg: rootless.must() + "\n" + supplied_words.unmarked(message)),
+                internal: ""
+            )
 
     # A name the platform layer's headers declare that the link misses (panel
     # 260, `cli/layer_link.hero`): in a program none of whose groups says

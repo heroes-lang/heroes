@@ -8,14 +8,14 @@
 # **Each of the machine's causes is asked only after clang refused**, so a
 # build that compiles its runtime pays nothing for them: a clang without its
 # sanitizer runtime, read from clang's words on the runtime (defect 2108),
-# and an SDK the environment's `SDKROOT` names where clang finds no C
-# library, asked of clang itself (`room_sysroot.unusable`, defect 2920).
+# and an SDK the environment names, by `SDKROOT` or by an edit of
+# `CCC_OVERRIDE_OPTIONS`, where clang finds no C library, asked of clang
+# itself (`sysroot_refused.runtime`, defects 2920 and 2921).
 
 use bytes
 use cli/compile
-use cli/environment
 use cli/io
-use cli/room_sysroot
+use cli/sysroot_refused
 use cli/toolchain
 use source
 
@@ -26,12 +26,12 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
     if options.sanitize && sanitizer_absent(note)
         io.eprint(text: NO_SANITIZER + "\n" + note)
         return "no sanitizer runtime"
-    said = room_sysroot.unusable(
+    said = sysroot_refused.runtime(
         t,
         level: options.level,
         sanitize: options.sanitize,
         s,
-        named: environment.env(room_sysroot.SDKROOT).default("")
+        values: sysroot_refused.present()
     )
     io.eprint(text: said.default("internal error: the runtime did not compile") + "\n" + note)
     return "no runtime object"

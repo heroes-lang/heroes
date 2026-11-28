@@ -30,46 +30,41 @@
 # the stand-in given in the variable that moved the SDK
 # (`room_environment.moved`), and halves to the longest that leaves room.
 #
-# **And an SDK where clang finds no C library is the environment's**
-# (`unusable`): an `SDKROOT` naming a folder that is not there, where the
-# `xcrun` clang stops before it compiles (*Failed to determine realpath*,
-# exit 72), and one naming a folder that holds no SDK, where clang finds no
-# `math.h`, each said *internal error: the runtime did not compile*, exit 2.
-# It is asked only after clang refused the runtime, so a build pays nothing
-# for it: the runtime's file preprocessed with `SDKROOT` as the environment
-# gives it and refused, then with `SDKROOT` empty, where the `xcrun` clang
-# reads the SDK it chooses itself (measured), and listed.
+# **The variable named is the one whose words name the job's SDK**
+# (`variable_of`): `CCC_OVERRIDE_OPTIONS` where an edit of it adds an
+# `-isysroot` or a `--sysroot` naming that folder, joined to the flag or
+# beside it (`flag_of`), else `SDKROOT`. An SDK of the environment's where
+# clang finds no C library is `cli/sysroot_refused.hero`'s since defect
+# 2921, told after clang refused the runtime or the link.
 #
-# **What is not seen, said**: an `-isysroot` of `CCC_OVERRIDE_OPTIONS`
-# naming no SDK, which an empty `SDKROOT` does not move, stays clang's words
-# under the internal error; a developer folder `xcode-select` or
+# **What is not seen, said**: a developer folder `xcode-select` or
 # `DEVELOPER_DIR` chooses deep enough to move clang's own folders with the
 # SDK's is unrun; and clang on Linux reads no `SDKROOT` (lane room,
-# measured), so there an SDK moves only by a `--sysroot`, asked the same
-# way, unrun.
+# measured), so there an SDK moves only by a `--sysroot`, which the job
+# writes as its `-isysroot`, asked the same way, unrun.
 
 use bytes
-use cli/compiling
+use cli/clang_added
 use cli/environment
 use cli/files
-use cli/input
 use cli/layer_swift
 use cli/path_room
 use cli/process
-use cli/response_file
-use cli/room_environment
 use cli/strings
-use cli/toolchain
-use library_source
-use source
 
 # The variable whose value is the SDK's folder whole.
 constant SDKROOT: str
     "SDKROOT"
 
-# The variable whose words can add an `-isysroot` of their own.
+# The variable whose words can add an `-isysroot` or a `--sysroot` of their
+# own.
 constant EDITS: str
     "CCC_OVERRIDE_OPTIONS"
+
+# The two flags that name the folder clang reads the platform's own files
+# under: the job's SDK, and the link's where the driver writes one.
+constant FLAGS: [str]
+    ["-isysroot", "--sysroot"]
 
 # **The SDK the job reads the platform's folders under**, as the job spells
 # it: the last `-isysroot` of `answer`, clang's answer to the `-###` every
@@ -89,24 +84,105 @@ function of_answer(answer: str) -> str
     return layer_swift.sysroot(answer.slice(from: last, to: answer.len()))
 
 # **Which variable moved `folder`, the job's SDK**: `CCC_OVERRIDE_OPTIONS`
-# where a word of it ends with that folder, its `-isysroot` winning over
-# `SDKROOT` (measured); `SDKROOT` otherwise, set or not, since the `xcrun`
-# clang reads the SDK it names and chooses one itself where none is named.
+# where an edit of it names that folder after a flag of `FLAGS`
+# (`flag_of`), its `-isysroot` winning over `SDKROOT` (measured);
+# `SDKROOT` otherwise, set or not, since the `xcrun` clang reads the SDK it
+# names and chooses one itself where none is named.
 function variable_of(folder: str) -> str
-    edits = environment.env(EDITS)
-
-    if environment.is_set(EDITS) && !edits.is_err() && room_environment.ends_moved(text: edits.must(), pads: {folder: ""}) != edits.must()
+    if flag_of(edits: environment.env(EDITS).default(""), folder: folder).len() > 0
         return EDITS
     return SDKROOT
 
 # What a sentence calls `folder`, the job's SDK, by who named it.
 function whose(folder: str) -> str
-    if variable_of(folder) == EDITS
-        return "the SDK an `-isysroot` the environment's `" + EDITS + "` adds names"
+    flag = flag_of(edits: environment.env(EDITS).default(""), folder: folder)
+
+    if flag.len() > 0
+        return added(flag)
 
     if environment.env(SDKROOT).default("").len() > 0
         return "the SDK the environment's `" + SDKROOT + "` names"
     return "the SDK clang chooses where the environment names none"
+
+# What a sentence calls an SDK an edit of `CCC_OVERRIDE_OPTIONS` names after
+# `flag`.
+function added(flag: str) -> str
+    article = if flag == "-isysroot"
+        "an"
+    else
+        "a"
+    return "the SDK " + article + " `" + flag + "` the environment's `" + EDITS + "` adds names"
+
+# **The flag of `FLAGS` an edit of `edits`, `CCC_OVERRIDE_OPTIONS`'s words,
+# adds naming `folder`**, "" where none does: a word adding the flag and the
+# folder joined (`+-isysroot<folder>`, `^--sysroot=<folder>`), or one adding
+# the folder alone beside one adding the flag, after it where both add at
+# the end (`+`) and before it where both add at the beginning (`^`), since
+# clang puts each `^` word first (its `applyOneOverrideOption`, measured:
+# `^<folder> ^-isysroot` is the job's SDK). The last such edit is the one
+# read, as clang reads a flag's last value. An edit that writes the folder
+# otherwise (`s/.../-isysroot<folder>/`) names nothing here.
+function flag_of(edits: str, folder: str) -> str
+    words: [str] @= []
+    found: str @= ""
+
+    # A `#` before the first edit only silences clang, which drops it.
+    text = if edits.len() > 0 && edits[0] == '#'
+        edits.slice(from: 1, to: edits.len())
+    else
+        edits
+
+    # An empty word is no edit: clang skips it between two spaces.
+    for word in clang_added.parts(text: text, separator: ' ')
+        if word.len() > 0
+            words @ words.push(word)
+
+    if folder.len() == 0
+        return ""
+
+    for at in range(from: 0, to: words.len())
+        word = words[at]
+        side = adding(word)
+
+        if side.len() > 0
+            argument = word.slice(from: 1, to: word.len())
+
+            for flag in FLAGS
+                joint = if flag == "--sysroot"
+                    flag + "="
+                else
+                    flag
+
+                if argument == joint + folder
+                    found @ flag
+
+            beside = if side == "+"
+                at - 1
+            else
+                at + 1
+
+            if argument == folder && beside >= 0 && beside < words.len() && in_flags(word: words[beside], side: side)
+                found @ words[beside].slice(from: 1, to: words[beside].len())
+
+    return found
+
+# The side an edit adds its word on, read from its first byte: `+` at the
+# end, `^` at the beginning, "" for an edit that adds none.
+function adding(word: str) -> str
+    if word.len() > 0 && word[0] == '+'
+        return "+"
+
+    if word.len() > 0 && word[0] == '^'
+        return "^"
+    return ""
+
+# Whether `word` is an edit adding a flag of `FLAGS` alone on `side`.
+function in_flags(word: str, side: str) -> bool
+    for flag in FLAGS
+        if word == side + flag
+            return true
+
+    return false
 
 # `variables`, those of the environment a listing's clang is given
 # (`room_environment.present`), with `SDKROOT` naming `folder`, the job's
@@ -160,55 +236,6 @@ function guessed(paths: [str], place: str) -> i64
         return -1
     return path_room.limit(folder: false) - 1 - most
 
-# **The sentence for an SDK of the environment's where clang finds no C
-# library**, `named` the `SDKROOT` the environment gives, asked after clang
-# refused the runtime (`cli/runtime_refused.hero`): `runtime.c` listed under
-# the runtime's search alone, `-MG` left out so a header clang finds nowhere
-# refuses it, with `SDKROOT` naming `named` and refused, then with it empty
-# and listed. Absent where `named` is empty, or where clang answers
-# otherwise, the refusal being another's.
-function unusable(t: toolchain.Toolchain, level: str, sanitize: bool, s: source.Source, named: str) -> str?
-    if named.len() == 0
-        return fail(code: "unnamed", msg: "the environment names no SDK")
-    none: [str] = []
-    alone = compiling.Compiling(
-        level: level,
-        sanitize: sanitize,
-        search_include: none,
-        pkgconfig_flags: none,
-        runtime: t.runtime,
-        source_dir: ""
-    )
-    line = response_file.carried(
-        line: strings.with_all(list: ["clang"], more: compiling.probe_words(alone)),
-        dir: t.build
-    )
-    words = strings.with_all(list: line, more: ["-M", "-MT", "dep", t.runtime + "/runtime.c"])
-    as_given = [process.Variable(name: SDKROOT, value: named)]
-    unset = [process.Variable(name: SDKROOT, value: "")]
-
-    if listed(words, under: as_given) || !listed(words, under: unset)
-        return fail(code: "another", msg: "clang's refusal of the runtime is not the SDK's")
-
-    where = if process.is_directory(named)
-        "a folder where it finds none of them"
-    else
-        "a folder that is not there"
-    return ok(
-        "error: cannot compile `" + s.name + "` on this system: clang reads the platform's own headers, the C library's among them, under `" + named + "`, the SDK the environment's `" + SDKROOT + "` names, " + where + "; with `" + SDKROOT + "` empty it reads the SDK it chooses itself and compiles the runtime. Name an SDK's folder there, as `xcrun --show-sdk-path` prints one, or leave `" + SDKROOT + "` unset. Clang said:"
-    )
-
-# Whether clang lists `words`' file, given the variables `under`.
-function listed(words: [str], under: [process.Variable]) -> bool
-    ran = process.run_given(
-        program: "clang",
-        words: words,
-        out: process.discard(),
-        err: process.discard(),
-        given: under
-    )
-    return ran.started && ran.code == 0
-
 ## Tests
 
 # **The SDK is the job's last `-isysroot`**, as clang quotes it, and none
@@ -260,32 +287,28 @@ test "the SDK no edit moves is SDKROOT's, given to a listing's clang as the job 
     got = given({"CPATH": "/inc"}, folder: "/a/b.sdk")
     assert got["CPATH"].must() == "/inc" && got[SDKROOT].must() == "/a/b.sdk"
 
-# **An `SDKROOT` naming a folder that holds no SDK is told as the
-# environment's, and the SDK clang reads by itself is not** (defect 2920):
-# clang refuses the runtime's file under the first and lists it with
-# `SDKROOT` empty. A folder that is not there is not asked here, since the
-# `xcrun` clang asks this machine to install its tools then (measured);
-# its sentence is the same but for the words after the variable.
-test "an SDKROOT naming a folder that holds no SDK is told as the environment's, and a real SDK is not (defect 2920)"
-    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-room-sysroot").must()
-    sdk = of_answer(t.asked_answer)
-
-    if process.exe_suffix() == ".exe" || sdk.len() == 0
-        return
-    base = "build/selftest-room-sysroot-unusable"
-    assert !process.remove_tree(base).is_err()
-    assert !process.mkdir_all(base + "/empty").is_err()
-    assert !write_file(path: base + "/main.hero", text: "function main()\n    print(1)\n").is_err()
-    s = input.read_compilation(path: base + "/main.hero", library: library_source.text()).must()
-    said = unusable(t, level: "-O0", sanitize: false, s, named: base + "/empty").must()
-    assert strings.starts_with(
-        text: said,
-        prefix: "error: cannot compile `" + s.name + "` on this system: clang reads the platform's own headers"
-    )
-    assert strings.holds(
-        text: said,
-        needle: "`" + base + "/empty`, the SDK the environment's `SDKROOT` names, a folder where it finds none of them"
-    )
-    assert unusable(t, level: "-O0", sanitize: false, s, named: sdk).is_err()
-    assert unusable(t, level: "-O0", sanitize: false, s, named: "").is_err()
-    assert !process.remove_tree(base).is_err()
+# **An edit names the SDK only after a flag that moves it** (defect 2921):
+# joined and apart, at the end and at the beginning, the last edit read, and
+# never a folder an `-I` names, one beside no flag or after a flag on the
+# other side, nor one an `s/` writes; a sentence names the flag it found.
+test "an edit names the SDK after -isysroot or --sysroot, joined or apart, and no other word does (defect 2921)"
+    f = "/a/b.sdk"
+    assert flag_of(edits: "+-isysroot +" + f, folder: f) == "-isysroot"
+    assert flag_of(edits: "#  +-isysroot" + f + " ", folder: f) == "-isysroot"
+    assert flag_of(edits: "#+-isysroot" + f, folder: f) == "-isysroot"
+    assert flag_of(edits: "+-isysroot +" + f + " +é", folder: f) == "-isysroot"
+    assert flag_of(edits: "é ^é", folder: "é") == ""
+    assert flag_of(edits: "^" + f + " ^-isysroot", folder: f) == "-isysroot"
+    assert flag_of(edits: "^-isysroot" + f, folder: f) == "-isysroot"
+    assert flag_of(edits: "+--sysroot=" + f, folder: f) == "--sysroot"
+    assert flag_of(edits: "+--sysroot  +" + f, folder: f) == "--sysroot"
+    assert flag_of(edits: "+-isysroot +" + f + " +--sysroot=" + f, folder: f) == "--sysroot"
+    assert flag_of(edits: "+-I" + f, folder: f) == ""
+    assert flag_of(edits: "+" + f + " +-isysroot", folder: f) == ""
+    assert flag_of(edits: "^-isysroot ^" + f, folder: f) == ""
+    assert flag_of(edits: "+-isysroot ^" + f, folder: f) == ""
+    assert flag_of(edits: "s/-O2/-isysroot" + f + "/", folder: f) == ""
+    assert flag_of(edits: "+-isysroot +/a/b.sdkx", folder: f) == ""
+    assert flag_of(edits: "+-isysroot +", folder: "") == ""
+    assert added("-isysroot") == "the SDK an `-isysroot` the environment's `CCC_OVERRIDE_OPTIONS` adds names"
+    assert added("--sysroot") == "the SDK a `--sysroot` the environment's `CCC_OVERRIDE_OPTIONS` adds names"
