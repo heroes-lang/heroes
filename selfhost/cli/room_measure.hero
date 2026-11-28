@@ -346,15 +346,40 @@ test "a folder is counted as clang joins a name to it (d-lane-win-paths-1)"
     assert core("src/") == "src" && core("/") == "/" && core("src") == "src"
 
 # **A folder made to stand in another's place takes the length asked**, in
-# parts no name past the limit holds, or the fewest it can.
+# parts no name past the limit holds, or the fewest it can. Each length is
+# counted from the start `made` writes, the bounds of its parts among them,
+# and asked where the system takes a folder of it from the folder this test
+# runs in (M-rebel-library step 223c): Windows counts that folder in a
+# relative path, and the CI's runner, in `D:\a\heroes\heroes`, could not
+# make the folder of 241 bytes (the Windows leg of `5c5afd489`), a whole of
+# 260 with the 19 its folder adds, past the 247 a folder may take there.
 test "a folder made to stand in another's place takes the bytes asked (d-lane-win-paths-1)"
     base = "build/selftest-search-room-made"
     assert !process.remove_tree(base).is_err()
+    assert !process.mkdir_all(base).is_err()
 
-    for bytes in [0, 40, 241, 242, 243, 600]
-        got = made(base: base, tag: "t" + bytes.to_str(), bytes: bytes).must()
-        assert got.len() == bytes || bytes < 40 && got == base + "/t" + bytes.to_str()
-        assert process.is_directory(got)
-        assert path_room.part_past(got) == ""
+    # What the system counts of a relative path past its own bytes, measured:
+    # the folder this process runs in and a separator on Windows, none
+    # elsewhere.
+    whole = path_room.judged(base).units
+    assert whole >= base.len()
+    around = whole - base.len()
+    asked: i64 @= 0
 
+    for rest in [0, 1, 2, 4, 200, 201, 202, 203, 205, 564]
+        tag = "r" + rest.to_str()
+        bytes = (base + "/" + tag).len() + rest
+
+        if around + bytes <= path_room.limit(folder: true)
+            got = made(base: base, tag: tag, bytes: bytes).must()
+            assert got.len() == bytes && process.is_directory(got)
+            assert path_room.part_past(got) == ""
+            asked @ asked + 1
+
+    # Fewer bytes than its start takes: the start, the fewest it can.
+    assert made(base: base, tag: "few", bytes: 3).must() == base + "/few"
+
+    # The first four fit wherever the system reads this tree's own folders,
+    # 247 on Windows and more elsewhere; past them, what the system takes.
+    assert asked >= 4
     assert !process.remove_tree(base).is_err()
