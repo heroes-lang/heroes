@@ -84,6 +84,34 @@
  * (`heroes_runtime.h`). */
 _Thread_local void *hero_cb_current = NULL;
 
+/* THE VALUES C IS HANDED FOR BOUND FUNCTIONS TAKEN AS VALUES
+ * (`heroes_runtime.h`'s `HeroCbValues`, every target): each unit's list of its
+ * adapters, added before `main` by the unit's constructor, read by every
+ * crossing's table, since a value made in one unit is handed to C in another.
+ * A list is never changed once added and the head is atomic, so a crossing on
+ * any thread, or in a signal's handler, reads whole lists. */
+static _Atomic(HeroCbValues *) hero_cb_values = NULL;
+
+void hero_cb_values_add(HeroCbValues *v, void (**pairs)(void), int64_t count) {
+    v->hero_pairs = pairs;
+    v->hero_count = count;
+    HeroCbValues *head = atomic_load_explicit(&hero_cb_values, memory_order_relaxed);
+    do {
+        v->hero_next = head;
+    } while (!atomic_compare_exchange_weak_explicit(&hero_cb_values, &head, v, memory_order_release,
+                                                    memory_order_relaxed));
+}
+
+void (*hero_cb_value_given(void (*f)(void)))(void) {
+    for (const HeroCbValues *v = atomic_load_explicit(&hero_cb_values, memory_order_acquire); v != NULL;
+         v = v->hero_next) {
+        for (int64_t i = 0; i < v->hero_count; i += 1) {
+            if (v->hero_pairs[2 * i] == f) return v->hero_pairs[2 * i + 1];
+        }
+    }
+    return f;
+}
+
 #if defined(HERO_CB_SWITCHED)
 
 #if defined(__has_feature)
@@ -726,10 +754,12 @@ static void hero_cb_decide_restore(HeroCbThread *t) {
 __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decide(HeroCbDecided *b) {
     void *frame = (void *)b->fp;
     void *ret = ((void *const *)frame)[1];
-    /* The stub copies the thunk's outgoing arguments, the bytes between its
-     * stack pointer and its frame record: a thunk's frame is a few words, and
-     * anything else is no thunk's. */
-    if (b->fp < b->c_sp || b->fp - b->c_sp > ((uintptr_t)64 << 10) || (b->c_sp & 15) != 0) __builtin_trap();
+    /* The thunk's frame record stands above its stack pointer, both aligned
+     * as C's convention keeps them: anything else is no thunk's. Its frame may
+     * be large (a record of 256 KiB C hands by value is copied there for the
+     * runner's call, defect 2286's case), and the stub copies of it only the
+     * outgoing arguments the descriptor bounds (`HERO_CB_ARGS`). */
+    if (b->fp < b->c_sp || (b->c_sp & 15) != 0 || (b->fp & 15) != 0) __builtin_trap();
     /* The thread is one this program claimed: only a claim maps a decision
      * stack (`hero_cb_claimed`, after `hero_signal_measure` keyed the thread),
      * and the stub reaches here only from one, so the question's first check
@@ -885,6 +915,15 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_r_to(HeroCbEn
     ".cfi_escape 0x10, 0x1d, 0x02, 0x8d, 0x00\n"                                                      \
     ".cfi_escape 0x10, 0x1e, 0x02, 0x8d, 0x08\n"
 
+/* The bytes of the thunk's frame the stub copies, `x14`, held to the
+ * descriptor's bound on its outgoing arguments (`x16` the descriptor): the
+ * frame may also hold the copy of a record C passes by its address, which the
+ * runner reads where it stands. */
+#define HERO_CB_BOUNDED                                                                               \
+    "ldr x16, [x16, #16]\n"                                                                           \
+    "cmp x14, x16\n"                                                                                  \
+    "csel x14, x16, x14, hi\n"
+
 /* The thunk's outgoing arguments, `[x13, x13 + x14)`, copied to `[x15, ...)`. */
 #define HERO_CB_COPY                                                                                  \
     "mov x16, #0\n"                                                                                   \
@@ -973,6 +1012,8 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "stp x13, x9, [x10, #16]\n"
         "str x29, [x10, #32]\n"
         "sub x14, x11, x13\n"
+        "ldr x16, [x29, #24]\n"
+        HERO_CB_BOUNDED
         "sub x15, x10, x14\n"
         HERO_CB_COPY
         "mov x29, x10\n"
@@ -1007,6 +1048,8 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "stp x13, xzr, [x10, #16]\n"
         "str x29, [x10, #32]\n"
         "sub x14, x11, x13\n"
+        "ldr x16, [x29, #24]\n"
+        HERO_CB_BOUNDED
         "sub x15, x10, x14\n"
         HERO_CB_COPY
         "mov x29, x10\n"
@@ -1035,6 +1078,8 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "mov x29, sp\n"
         ".cfi_def_cfa w29, 48\n"
         "sub x14, x11, x13\n"
+        "mov x16, x9\n"
+        HERO_CB_BOUNDED
         "sub sp, sp, x14\n"
         "mov x15, sp\n"
         HERO_CB_COPY
@@ -1180,6 +1225,48 @@ __attribute__((unused)) static bool hero_cb_crosses(uintptr_t target, uintptr_t 
     return false;
 }
 
+/* THE CALLS OF AN ABORT ACROSS THE STACKS (`parts/calls.c`): the walk of
+ * frame records crosses from one stack to another at the two records the
+ * unwind crosses at, asked of the thread's live entries and open doors rather
+ * than of a jump's: an entry's record, whose next record is the thunk's on the
+ * stack C entered the callback on, and a door's, which C's first frame under
+ * the door links to. An entry that knew no range of C's stands on the
+ * thread's own stack, `[tlo, thi)`, or on a range a walk is told of. Read at
+ * an abort, on the thread's own entries: nothing here is written. */
+static bool hero_cb_entry_crossing(const HeroCbEntry *e, uintptr_t fp, uintptr_t next, uintptr_t tlo, uintptr_t thi,
+                                   uintptr_t *lo, uintptr_t *hi) {
+    if (fp != (uintptr_t)e - HERO_CB_RECORD_BYTES || next != (uintptr_t)e->frame) return false;
+    if (e->c_hi > e->c_lo && next >= e->c_lo && next < e->c_hi) {
+        *lo = e->c_lo;
+        *hi = e->c_hi;
+        return true;
+    }
+    if (thi > tlo && next >= tlo && next < thi) {
+        *lo = tlo;
+        *hi = thi;
+        return true;
+    }
+    return hero_cb_c_range(next, lo, hi);
+}
+
+__attribute__((unused)) static bool hero_cb_walk_crosses(uintptr_t fp, uintptr_t next, uintptr_t tlo, uintptr_t thi,
+                                                         uintptr_t *lo, uintptr_t *hi) {
+    for (const HeroCbEntry *e = (const HeroCbEntry *)hero_cb_current; e != NULL;
+         e = (const HeroCbEntry *)e->prev_current) {
+        if (hero_cb_entry_crossing(e, fp, next, tlo, thi, lo, hi)) return true;
+    }
+    for (const HeroCbDoor *d = hero_cb_thread.newest; d != NULL; d = d->older) {
+        const HeroCbEntry *o = d->owner;
+        if (next == *d->rec_at && next >= o->stack->lo && next < o->stack->hi) {
+            *lo = o->stack->lo;
+            *hi = o->stack->hi;
+            return true;
+        }
+        if (hero_cb_entry_crossing(o, fp, next, tlo, thi, lo, hi)) return true;
+    }
+    return false;
+}
+
 /* A JUMP OF THE SETJMP FAMILY to `target` (the stack pointer it installs),
  * made from the frame at `here`, from the jump's own hook (Darwin's
  * `parts/rebind_jump.c`, Linux's `parts/sigjump_save.c`). Where the frame
@@ -1277,6 +1364,17 @@ __attribute__((unused)) static bool hero_cb_crosses(uintptr_t target, uintptr_t 
     (void)target;
     (void)fp;
     (void)next;
+    (void)lo;
+    (void)hi;
+    return false;
+}
+
+__attribute__((unused)) static bool hero_cb_walk_crosses(uintptr_t fp, uintptr_t next, uintptr_t tlo, uintptr_t thi,
+                                                         uintptr_t *lo, uintptr_t *hi) {
+    (void)fp;
+    (void)next;
+    (void)tlo;
+    (void)thi;
     (void)lo;
     (void)hi;
     return false;

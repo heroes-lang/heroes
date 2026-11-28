@@ -119,6 +119,45 @@ function lines_of(text: str) -> [str]
 
     return out
 
+# Every string literal of `code` outside its comments that may be C, one per
+# line, as `quoted_words` reads them, for the accessors' test
+# (`emit/shadowed.hero`, whence it moved on 2026-11-28, the route's gate
+# taking that file to §11's 300 lines). A literal holding a backtick is a
+# message's words and never C, which has no backtick, while every message the
+# emitter writes quotes its code between two: defect 2421's notes, *at its
+# widths; a function* and *holds it to them; past*, read as declaring `widths`
+# and `them` until 2026-11-10, batch 30's gate.
+function literals(code: str) -> str
+    out: [str] @= []
+
+    for line in lines_of(code)
+        at: i64 @= 0
+
+        while at < line.len() && line[at] == ' '
+            at @ at + 1
+
+        if at < line.len() && line[at] == '#'
+            continue
+        i: i64 @= at
+
+        while i < line.len()
+            if line[i] == '"'
+                i @ i + 1
+                begin = i
+
+                while i < line.len() && line[i] != '"'
+                    if line[i] == '\\'
+                        i @ i + 1
+                    i @ i + 1
+
+                literal = line.slice(from: begin, to: i)
+
+                if !found(text: literal, word: "`")
+                    out @ out.push(literal)
+            i @ i + 1
+
+    return out.join("\n")
+
 # The targets of a header's `#include` lines, as written, in order.
 function includes_of(text: str) -> [str]
     out: [str] @= []

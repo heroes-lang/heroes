@@ -464,8 +464,16 @@ static uintptr_t hero_calls_plain(uintptr_t ret) {
 #endif
 }
 
-/* The frame records from `fp` up, within [lo, hi). */
-static void hero_calls_walk(uintptr_t fp, uintptr_t lo, uintptr_t hi, HeroCalls *out) {
+/* `parts/cbstack.c`, included later: where a callback runs on a stack of the
+ * runtime's own (panel 263's route (b'')), the record whose next leaves the
+ * stack it stands on for another is one of the route's, and the range of the
+ * stack it leads to. */
+static bool hero_cb_walk_crosses(uintptr_t fp, uintptr_t next, uintptr_t tlo, uintptr_t thi, uintptr_t *lo,
+                                 uintptr_t *hi);
+
+/* The frame records from `fp` up, within [lo, hi), crossing to another stack
+ * only at the route's records, the thread's own stack `[tlo, thi)`. */
+static void hero_calls_walk(uintptr_t fp, uintptr_t lo, uintptr_t hi, uintptr_t tlo, uintptr_t thi, HeroCalls *out) {
     out->count = 0;
     out->beyond = 0;
     out->cut = 0;
@@ -482,7 +490,7 @@ static void hero_calls_walk(uintptr_t fp, uintptr_t lo, uintptr_t hi, HeroCalls 
         uintptr_t file = 0;
         const char *sym = hero_calls_symbol(ret - 1, &file);
         if (sym != NULL && hero_stack_is_heroes(sym)) hero_calls_keep(out, &last, ret, file, sym);
-        if (next <= fp) return;
+        if ((next <= fp || next >= hi) && !hero_cb_walk_crosses(fp, next, tlo, thi, &lo, &hi)) return;
         fp = next;
     }
 }
@@ -724,10 +732,12 @@ __attribute__((noinline)) static void hero_calls_tell(void) {
     uintptr_t lo = hero_stack_lo, hi = hero_stack_hi;
 #endif
     uintptr_t fp = (uintptr_t)__builtin_frame_address(0);
+    uintptr_t tlo = lo, thi = hi;
     /* On a stack of this runtime's own a callback runs on (panel 263's route
-     * (b''), `parts/cbstack.c`), the walk is bounded by that stack. */
+     * (b''), `parts/cbstack.c`), the walk starts bounded by that stack and
+     * crosses to the stack C entered the callback on at the entry's record. */
     if ((hi == 0 || fp < lo || fp >= hi) && !hero_cb_bounds_of(fp, &lo, &hi)) return;
-    hero_calls_walk(fp, lo, hi, &c);
+    hero_calls_walk(fp, lo, hi, tlo, thi, &c);
 #else
     if (atomic_load(&hero_stack_handler_stop)) return;
     hero_calls_walk(&c);

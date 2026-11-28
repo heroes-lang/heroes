@@ -149,6 +149,6 @@ function tables(@w: writer.Writer, p: containers.Program, c: state.Checked, name
                 text: "    if (hero_f == (void (*)(void))" + served[i] + ") return (void (*)(void))" + thunks[i] + ";"
             )
 
-        writer.line(@w, text: "    return hero_f;")
+        writer.line(@w, text: "    return " + callback_thunk.fallen(names) + ";")
         writer.line(@w, text: "}")
         writer.blank(@w)

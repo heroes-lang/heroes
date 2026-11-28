@@ -1,0 +1,32 @@
+# fixedbugs, defect 2913, panel 263's R13 item 12, the route's gate of
+# 2026-11-28.
+#
+# SYMPTOM: where a program hands C a function, a bound C function taken as a
+# value is its adapter, whose call goes through the binding's door, so a call
+# through the value from a callback on a stack of the runtime's runs C on the
+# stack C entered the callback on. As first built, C was handed that adapter
+# too, and a C function comparing the value with its own function read it as
+# another (`run/fixedbugs-2519-...`'s `is_add_one2519` printed 0 at `-O0`).
+#
+# CAUSE AND REPAIR: each unit lists, before `main`, what C is handed for each
+# of its adapters, the function itself where their C types agree
+# (`emit/bound_value.hero`'s `given_list`), and every crossing's table asks
+# every unit's list (`hero_cb_value_given`). Here the value is made in one
+# module, `vals`, and handed to C from another, whose unit holds no adapter
+# of it: C reads the function it compares with, and the call through the
+# value, made inside a callback C calls, still answers.
+use vals
+
+extern "fixedbugs-2913-abs.h"
+    function is_abs2913(f: (function(i32) -> i32)) -> i32
+    function call_back2913(cb: (function(i32) -> i32), n: i32) -> i32
+
+function plus_one(n: i32) -> i32
+    f = vals.absolute()
+    return f(n) + 1
+
+function main()
+    print(is_abs2913(f: vals.absolute()))
+    f = vals.absolute()
+    print(f(-7))
+    print(call_back2913(cb: plus_one, n: -7))

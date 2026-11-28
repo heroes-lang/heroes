@@ -76,12 +76,24 @@ constant BARE_FRAME: str
 # beside the frames it tells, which no C library copies out and in, and adds
 # nothing to what the thunk leaves on C's stack. The runner's definition opens
 # with the mark's words (no redzones), and its own C name places it.
+#
+# THE RUNNER'S NAME IS A THUNK'S (the route's gate, 2026-11-28): `h_0r` and
+# the thunk's own after its marker, `h_0rcb_m_name` for `h_0cb_m_name`, a
+# Heroes symbol whose component starts with a digit, which an abort's calls
+# (`runtime/parts/calls.c`) tell by the function it enters and only where that
+# function was inlined into it, as a thunk's. Named `hero_cbr_` until then, it
+# was no Heroes symbol, and at `-O2`, where the function C called back is
+# inlined into it, the calls lost that function (`run/abort-calls-on-a-thread`).
+# And the trampoline's descriptor carries the parameters' count, which bounds
+# the bytes of the thunk's frame the stub copies (`HERO_CB_ARGS`): a record of
+# 256 KiB C passes by value is copied into that frame for the runner's call,
+# and the runner reads it there (`run/fixedbugs-2286-...`).
 function written(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl], f: containers.Function, head: str, casts: [str], back: str)
     real = signature.as_value(f, c, names, s, decls)
     result = ctype.c_result(names, c: c, ty: f.result)
     who = source.component_at(s, f.span.start) + "." + f.name
     tag = head_name(head)
-    runner = "hero_cbr_" + tag
+    runner = "h_0r" + tag.slice(from: 3, to: tag.len())
     opening = bytes.locate(text: head, needle: "(", from: 0).must()
     typed = head.slice(from: 0, to: name_start(head))
     listed = head.slice(from: opening, to: head.len())
@@ -141,7 +153,7 @@ function written(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: sou
     writer.line(@w, text: "}")
     writer.line(
         @w,
-        text: "HERO_CB_DOOR_IN(hero_cbt_" + tag + ", hero_cbd_" + tag + ", " + runner + ", \"" + who + "\");"
+        text: "HERO_CB_DOOR_IN(hero_cbt_" + tag + ", hero_cbd_" + tag + ", " + runner + ", \"" + who + "\", " + f.params.len().to_str() + ");"
     )
     writer.line(@w, text: OWN_FRAME + BARE_FRAME + head + " {")
     through = "((" + typed + "(*)" + listed + ")HERO_CB_IN(hero_cbt_" + tag + ", " + runner + "))(" + handed.join(", ") + ")"

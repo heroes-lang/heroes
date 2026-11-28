@@ -226,6 +226,21 @@ function emit_told(target: emit_decls.BuildTarget, p: containers.Program, c: sta
     # that can mention one" and obeys the line above (panel 111 R4).
     extern_probe.extern_probes(@w, p, c, names, s, decls)
 
+    # Which functions C may call back, computed ONCE for the whole unit
+    # (panel 111 R9), the table and every body reading the one answer
+    # (defect 497). Empty for every program that hands C no function.
+    callbacks = callback_guard.callbacks_of(p, c, decls)
+    guarded_decls = callbacks.decls
+    callees = instances.hold(p)
+
+    # Panel 263's route (b''), lane bpp's prototype: every extern call of a
+    # program that hands C a function goes through its door. Set before the
+    # adapters, which call through the doors and list what C is handed for
+    # them, as a unit of a build sets it (`emit/unit.hero`): set after them
+    # until the route's gate (2026-11-28), the one file `--emit-c` writes held
+    # adapters calling C directly and no list, where the build's units did not.
+    names.doors @ callbacks.opened
+
     # Bound C functions a body would hide, by accessors, and those taken as
     # values, by adapters, before any body (defects 2389, 2519).
     bound_value.before_bodies(@w, p, c, names, s, decls)
@@ -249,17 +264,6 @@ function emit_told(target: emit_decls.BuildTarget, p: containers.Program, c: sta
         kinds: kinds,
         crossed: crossed.described
     )
-
-    # Which functions C may call back, computed ONCE for the whole unit
-    # (panel 111 R9), the table and every body reading the one answer
-    # (defect 497). Empty for every program that hands C no function.
-    callbacks = callback_guard.callbacks_of(p, c, decls)
-    guarded_decls = callbacks.decls
-    callees = instances.hold(p)
-
-    # Panel 263's route (b''), lane bpp's prototype: every extern call of a
-    # program that hands C a function goes through its door.
-    names.doors @ callbacks.opened
 
     for at in shown
         if emit_decls.emitted(p.functions[at], target: target)

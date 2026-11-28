@@ -538,6 +538,9 @@ static void hero_rebind_saved_at(HeroSignalStack *own, uintptr_t frame) {
     }
 }
 
+/* `parts/cbstack.c`, included later: the runtime stack holding `at`. */
+static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
+
 /* Whether a jump from `here` to `t` leaves the handler of `e` by leaving the
  * stack its frames lie on: 1 where the jump is made inside the handler's
  * frames and lands on another stack, no save point having been made inside
@@ -555,6 +558,12 @@ static int hero_rebind_off_stack(const HeroSignalStack *own, const HeroRebindEnt
     } else if (e->at >= own->lo && e->at < own->hi && hero_rebind_live_range(t, &clo, &chi)) {
         lo = own->lo;
         hi = own->hi;
+    } else if (hero_cb_bounds_of(e->at, &lo, &hi)) {
+        /* A handler on a stack of the runtime's own, interrupting a callback
+         * running there (panel 263's route (b''), `parts/cbstack.c`), left by a
+         * jump landing off it: the watchdog of panel 262's R5 case, whose
+         * handler jumps from that stack to C's (the route's gate, 2026-11-28). */
+        if (t - 1 >= lo && t - 1 < hi) return 0;
     } else {
         return 0;
     }

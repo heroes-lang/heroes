@@ -129,7 +129,49 @@ function adapters(@w: writer.Writer, p: containers.Program, c: state.Checked, na
                 writer.line(@w, text: door.must())
             writer.line(@w, text: definition(bound.must(), c, names, s, decls, name: name))
 
+    if names.doors
+        given_list(@w, p, c, s, decls, ordered: ordered)
     writer.blank(@w)
+
+# WHAT C IS HANDED FOR AN ADAPTER (panel 263's R13 item 12, the route's gate of
+# 2026-11-28). Where the program hands C a function, a bound function's value
+# is its adapter (`emit/func_ref.hero`), whose call goes through the binding's
+# door; C is handed what it was handed before the route, the function itself
+# where its C type is the adapter's and the adapter where it is not, so a
+# function C compares with its own is still the same function (defect 2519's
+# `is_add_one2519`, which read 0 at `-O0` with the adapter handed). The unit
+# lists the pairs before `main` (`hero_cb_values_add`), and every crossing's
+# table asks every unit's list (`callback_thunk.fallen`), since a value made
+# in one unit is handed to C in another. A function that takes a callback is
+# its adapter for C as well, as before (panel 261's R4 (f)), and has no pair.
+function given_list(@w: writer.Writer, p: containers.Program, c: state.Checked, s: source.Source, decls: [ast.Decl], ordered: [str])
+    rows: [str] @= []
+
+    for name in ordered
+        bound = declared(p, s, decls, name: name)
+
+        if !bound.is_err() && !takes_a_callback(c, decls, decl: bound.must().decl)
+            rows @ rows.push(name)
+
+    if rows.len() == 0
+        return
+    writer.line(@w, text: "static void (*hero_cbv_pairs[" + (2 * rows.len()).to_str() + "])(void);")
+    writer.line(@w, text: "static HeroCbValues hero_cbv_list;")
+    writer.line(@w, text: "__attribute__((__constructor__)) static void hero_cbv_add(void) {")
+    at: i64 @= 0
+
+    for name in rows
+        value = adapter(name, s: s, decls: decls)
+        written = shadowed.written(name, s: s, decls: decls)
+        writer.line(@w, text: "    hero_cbv_pairs[" + (2 * at).to_str() + "] = (void (*)(void))" + value + ";")
+        writer.line(
+            @w,
+            text: "    hero_cbv_pairs[" + (2 * at + 1).to_str() + "] = (void (*)(void))__builtin_choose_expr(__builtin_types_compatible_p(__typeof__(&" + value + "), __typeof__(&" + written + ")), " + written + ", " + value + ");"
+        )
+        at @ at + 1
+
+    writer.line(@w, text: "    hero_cb_values_add(&hero_cbv_list, hero_cbv_pairs, " + rows.len().to_str() + ");")
+    writer.line(@w, text: "}")
 
 # The extern function the program binds under `name`.
 function declared(p: containers.Program, s: source.Source, decls: [ast.Decl], name: str) -> containers.Function?

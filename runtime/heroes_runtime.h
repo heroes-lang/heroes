@@ -147,7 +147,14 @@ void hero_callback_left(void);
 typedef struct HeroCbDesc {
     void (*hero_run)(void);
     const char *hero_who;
+    uintptr_t hero_args;
 } HeroCbDesc;
+/* The bytes of outgoing stack arguments a callback of `n` parameters can be
+ * handed, at most, which is what the stub copies of the thunk's frame: under
+ * AAPCS64 a parameter takes at most 64 bytes of the argument area (a vector
+ * aggregate of four 16-byte members; a larger aggregate is passed by its
+ * address), and at most 16 of alignment before it. */
+#define HERO_CB_ARGS(n) ((__UINTPTR_TYPE__)(n) * 80)
 #if defined(__aarch64__) && !defined(_WIN32)
 #define HERO_CB_SWITCHED 1
 #if defined(__APPLE__)
@@ -166,16 +173,16 @@ typedef struct HeroCbDesc {
 #if defined(HERO_CB_SWITCHED)
 #define HERO_CB_UP 2
 #define HERO_CB_IN(trampoline, runner) trampoline
-#define HERO_CB_DOOR_IN(trampoline, desc, runner, who) \
-    HERO_CB_TRAMPOLINE(trampoline, desc);              \
-    void trampoline(void);                             \
-    __attribute__((__used__)) static const HeroCbDesc desc = {(void (*)(void))runner, who}
+#define HERO_CB_DOOR_IN(trampoline, desc, runner, who, n) \
+    HERO_CB_TRAMPOLINE(trampoline, desc);                 \
+    void trampoline(void);                                \
+    __attribute__((__used__)) static const HeroCbDesc desc = {(void (*)(void))runner, who, HERO_CB_ARGS(n)}
 #endif
 #if !defined(HERO_CB_SWITCHED)
 #define HERO_CB_UP 1
 #define HERO_CB_IN(trampoline, runner) runner
-#define HERO_CB_DOOR_IN(trampoline, desc, runner, who) \
-    __attribute__((__unused__)) static const HeroCbDesc desc = {(void (*)(void))runner, who}
+#define HERO_CB_DOOR_IN(trampoline, desc, runner, who, n) \
+    __attribute__((__unused__)) static const HeroCbDesc desc = {(void (*)(void))runner, who, HERO_CB_ARGS(n)}
 #endif
 /* The thunk's frame record and its return address into C, read by the runner
  * from `HERO_CB_UP` frame records above its own: AArch64's and x86-64's records
@@ -196,6 +203,22 @@ void hero_cb_door_close(HeroCbDoorSpace *);
 void hero_cb_door_switch(void *, void *, void *);
 int64_t hero_cb_stacks_count(void);
 extern _Thread_local void *hero_cb_current;
+/* THE VALUE C IS HANDED FOR A BOUND FUNCTION TAKEN AS A VALUE where the
+ * program hands C a function (panel 263's R13 item 12): the program's value is
+ * the function's adapter, whose call goes through the binding's door, and C is
+ * handed what it was handed before the route, the function itself where its C
+ * type is the program's type and the adapter where it is not, so a function C
+ * compares with its own is the same function (defect 2519's case). Each unit
+ * lists its adapters once, before `main`; a crossing's table asks the list of
+ * every unit, since a value made in one unit is handed to C in another: pairs
+ * of the adapter and what C is handed, filled by the unit's constructor. */
+typedef struct HeroCbValues {
+    void (**hero_pairs)(void);
+    int64_t hero_count;
+    struct HeroCbValues *hero_next;
+} HeroCbValues;
+void hero_cb_values_add(HeroCbValues *, void (**)(void), int64_t);
+void (*hero_cb_value_given(void (*)(void)))(void);
 void hero_signal_learn(void);
 
 /* THE VALUES A C JUMP ABANDONS ARE RELEASED WHEN THE CALL HOLDING ITS CATCH

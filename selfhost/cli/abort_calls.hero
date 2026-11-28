@@ -179,18 +179,32 @@ function times(n: i64) -> str
 # The resolved lines: each told frame's inlined calls, innermost first, the
 # Heroes ones alone (`told`), and where the frame holds the place, its calls
 # up to the place and the place's own left out.
+#
+# **A frame the symbolizer names only as glue is told as the runtime tells
+# it** (the route's gate, 2026-11-28): the runtime tells a thunk's frame only
+# where the function it enters was inlined into it (`hero_calls_choose`), and
+# a symbolizer may not say so: in `run/abort-calls-on-a-thread` at `-O2`,
+# panel 263's runner holding `worker`'s code in two ranges (a DWARF 5 range
+# list), `lldb` and `dwarfdump` read `worker` inlined there and `atos -i`
+# named the runner alone, so the frame said nothing. Its address and the
+# function the runtime names, as a binary alone says them, are then the line.
 function told_with(t: Told, levels: [[symbolized.Level]], at: Naming) -> [str]
     out: [str] @= []
     asked: i64 @= 0
 
     for one in t.calls
         if one.mark > 0
+            said: i64 @= 0
+
             for level in after_place(levels[asked], trimmed: one.mark == 2)
                 if told(level.callee)
                     out @ out.push(
                         "  called from " + file_named(level.place, at: at) + ", in " + spelled(level.callee, spellings: t.spellings) + times(one.times)
                     )
+                    said @ said + 1
 
+            if said == 0 && glue_only(levels[asked])
+                out @ out.push("  called from " + one.address + ", in " + one.name + times(one.times))
             asked @ asked + 1
 
     return strings.with_all(list: out, more: tail(t))
@@ -261,6 +275,18 @@ function of_program(level: symbolized.Level) -> bool
 # than it does at `-O0`, where its frame is C's.
 function told(callee: str) -> bool
     return strings.starts_with(text: callee, prefix: "h_") && !is_glue(callee)
+
+# Whether a frame's levels are a thunk's alone: none the symbolizer read
+# inlined into it.
+function glue_only(levels: [symbolized.Level]) -> bool
+    if levels.len() == 0
+        return false
+
+    for level in levels
+        if !is_glue(level.callee)
+            return false
+
+    return true
 
 # A C name whose component is the compiler's marker, a digit: a thunk.
 function is_glue(callee: str) -> bool
@@ -333,6 +359,21 @@ test "a frame holding the place leaves out its calls up to the place, and a thun
         [symbolized.Level(callee: "h_0cb_deep_main", place: "deep.c:90"), symbolized.Level(callee: "h_deep_main", place: "deep.hero:14")]
     ]
     assert told_with(t, levels: levels, at: Naming(folder: "", here: "")) == ["  called from deep.hero:6, in deep.middle", "  called from deep.hero:10, in deep.outer", "  called from deep.hero:14, in deep.main"]
+
+test "a thunk's frame the symbolizer names alone is told as the runtime tells it"
+    t = Told(
+        spellings: {},
+        calls: [Call(mark: 0, times: 1, address: "0x8", name: "t.digit"), Call(mark: 1, times: 1, address: "0x24e5b", name: "t.worker")],
+        beyond: 0,
+        cut: false
+    )
+    alone: [[symbolized.Level]] = [[symbolized.Level(callee: "h_0rcb_t_worker", place: "t.hero:15")]]
+    assert told_with(t, levels: alone, at: Naming(folder: "", here: "")) == ["  called from 0x24e5b, in t.worker"]
+    read: [[symbolized.Level]] = [
+        [symbolized.Level(callee: "h_t_worker", place: "t.hero:15"), symbolized.Level(callee: "h_0rcb_t_worker", place: "t.c:113")]
+    ]
+    assert told_with(t, levels: read, at: Naming(folder: "", here: "")) == ["  called from t.hero:15, in t.worker"]
+    assert !glue_only([])
 
 test "a frame under the library's own stop leaves out the library's levels and the place"
     levels = [

@@ -180,9 +180,19 @@ function lookup_table(@w: writer.Writer, p: containers.Program, c: state.Checked
             text: "    if (hero_f == (void (*)(void))" + real + ") return (void (*)(void))" + thunk_name(real) + ";"
         )
 
-    writer.line(@w, text: "    return hero_f;")
+    writer.line(@w, text: "    return " + fallen(names) + ";")
     writer.line(@w, text: "}")
     writer.blank(@w)
+
+# What a table hands C for a value that is no thunk's function: the value
+# itself, or, where the program hands C a function, what C is handed for a
+# bound function's adapter (`emit/bound_value.hero`'s list, panel 263's R13
+# item 12: the program's value of a bound function is then its adapter, and C
+# is handed the function itself where their types agree, defect 2519's case).
+function fallen(names: ctype.Names) -> str
+    if names.doors
+        return "hero_cb_value_given(hero_f)"
+    return "hero_f"
 
 # A function C can call back is an ordinary function: an instance cannot be
 # a value (the checker refuses it), and a test block or a constant has no
@@ -302,7 +312,7 @@ test "a thunk's first line asks whether a signal called it, and the table learns
     )
     assert strings.holds(
         text: got,
-        needle: "hero_cbr_h_0cb_t_on_signal(int32_t h0_sig) {\n    hero_callback_entered(\"t.on_signal\", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));\n"
+        needle: "h_0rcb_t_on_signal(int32_t h0_sig) {\n    hero_callback_entered(\"t.on_signal\", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));\n"
     )
 
 # Defect 2704: the count the thunk's first line begins is ended on the line
@@ -336,9 +346,9 @@ test "a thunk's call is followed by the line that ends the count its first line 
     )
     assert strings.holds(
         text: got,
-        needle: "HERO_CB_DOOR_IN(hero_cbt_h_0cb_t_on_signal, hero_cbd_h_0cb_t_on_signal, hero_cbr_h_0cb_t_on_signal, \"t.on_signal\");\n"
+        needle: "HERO_CB_DOOR_IN(hero_cbt_h_0cb_t_on_signal, hero_cbd_h_0cb_t_on_signal, h_0rcb_t_on_signal, \"t.on_signal\", 1);\n"
     )
-    assert strings.holds(text: got, needle: "HERO_CB_IN(hero_cbt_h_0cb_t_on_signal, hero_cbr_h_0cb_t_on_signal))(")
+    assert strings.holds(text: got, needle: "HERO_CB_IN(hero_cbt_h_0cb_t_on_signal, h_0rcb_t_on_signal))(")
 
 test "a thunk's head names its record and runner"
     assert thunk_text.head_name("int64_t h_0cb_alt_step(int64_t h0_n)") == "h_0cb_alt_step"
