@@ -42,7 +42,10 @@
  * process for), the thread's fake frames kept as they were; a stack told last
  * is not told again. At the program's end the thread's own stack is told again
  * (`hero_fiber_at_exit`), so LeakSanitizer, which scans the stack it was told
- * last, scans the one holding the program's frames.
+ * last (by the sanitizer's design, as this lane read it, unrun apart), scans
+ * the one holding the program's frames: a coroutine ending the program by
+ * `exit` on its own heap stack read no leak in Linux arm64
+ * (`run/fixedbugs-2896-a-coroutine-...-ends-the-program-there-...`).
  *
  * THE PROGRAM'S OWN SWITCHES. A coroutine library tells the sanitizer of its
  * own fibres, as the sanitizer asks of any C program, by the same two calls,
@@ -67,14 +70,14 @@
  * a shared library's own call of the two, which binds the sanitizer's
  * definition in the executable directly, a call through a pointer `dlsym`
  * gave (`parts/siglookup.c` answers the C library's names alone), and a link
- * without the two words
- * (the runtime then calls the sanitizer's own and sees no switch of the
- * program's: a pair of the program's around a switch the runtime tells is a
- * start inside a start, as before this file); a stack nobody told the
- * runtime of, which is told as the thread's own. A thread that ends while
- * the sanitizer holds a coroutine's stack for it has that stack's shadow
- * cleared by the sanitizer rather than its own; the sanitizer clears a new
- * thread's whole stack as the thread begins, so nothing stale is read. */
+ * without the two words (the runtime then calls the sanitizer's own and sees
+ * no switch of the program's: a pair of the program's around a switch the
+ * runtime tells is a start inside a start, as before this file); a stack
+ * nobody told the runtime of, which is told as the thread's own; and a thread
+ * that ends while the sanitizer holds a coroutine's stack for it, whose own
+ * stack's shadow the sanitizer then leaves as it was (that it clears a new
+ * thread's whole stack as the thread begins, so nothing stale is read there,
+ * is the sanitizer's design as this lane read it: unrun). */
 
 #if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
 
