@@ -1,0 +1,260 @@
+# The name of the platform a platform's own emission is blessed and compared
+# as (defect 2925, 2026-11-28; `suite_emission.hero`, `platform_skips`'s
+# `platform_emissions`): the system and the architecture clang compiles for,
+# and the release of the C headers it reads where the machine names one, so a
+# machine whose headers write another C for such a program holds bytes of its
+# own, and a machine with none blessed is told so by this name.
+#
+# **Why a release and not the system alone**, measured on this Mac the day it
+# was written: `examples/sqlite/main.hero`'s emission saves around the C
+# library the availability version macros the SDK's `sqlite3.h` defines
+# (`selfhost/cli/library_saved.hero`), 308 lines naming them under the
+# macosx26.5 SDK and 329 under macosx27.2, and seven of the nineteen programs
+# whose emission is the platform's own read otherwise under the two, every one
+# binding `sqlite3.h`; the CI's Darwin leg reads Xcode 26.6 (run 46093483186).
+# A name of the system alone would hold this Mac and that leg to one file
+# neither can bless for the other, each red for ever on the other's bytes.
+#
+# - **The system and the architecture are clang's own words**, `clang
+#   -dumpmachine`: the architecture its first word, the system the first
+#   word after it that opens with a system's name, its version left off
+#   (`arm64-apple-darwin27.2.0`, `darwin` and `arm64`).
+# - **The release is the SDK clang names on a compile job**, `-isysroot <dir>`,
+#   by the `CanonicalName` its `SDKSettings.json` gives (`macosx27.2`); where
+#   clang names none, the distribution's own name for itself, `ID` and
+#   `VERSION_ID` of `/etc/os-release` (`debian13`, `ubuntu26.04`); where neither
+#   is there, none (`windows-x86_64`).
+#
+# **Unrun, and said so**: the Windows target's words (clang's
+# `x86_64-pc-windows-msvc` reads as `windows-x86_64` by the rule, held by a
+# test of the words alone); and whether Debian 13's emissions and Ubuntu
+# 26.04's are the same bytes, the container this Mac blesses Linux arm64 in
+# being Debian's and the CI's Linux arm64 leg Ubuntu's, so the two are two
+# platforms until a run says otherwise. A release finer than its headers is a
+# blessing too many, told by name; one coarser is two machines holding one file
+# that only one of them can make, which no blessing mends.
+
+use json_fields
+use json_read
+use shell
+use strings
+
+# Where a distribution names itself, the first the specification of the file
+# reads and the one it falls back to (os-release(5)).
+constant OS_RELEASE: [str]
+    [
+        "/etc/os-release"
+        "/usr/lib/os-release"
+    ]
+
+# This machine's platform, asked of clang and of the files above.
+function here(scratch: str) -> str?
+    machine = shell.attempted(scratch: scratch, program: "clang", words: ["clang", "-dumpmachine"])
+
+    if machine.is_err() || machine.must().code != 0
+        return fail(
+            code: "cannot_run",
+            msg: "clang could not be asked which target it compiles for, `clang -dumpmachine`: " + shell.ending(machine)
+        )
+    probe = scratch + "/platform-name-probe.c"
+    write_file(path: probe, text: "int hero_platform_name_probe;\n")?
+    job = shell.attempted(
+        scratch: scratch,
+        program: "clang",
+        words: ["clang", "-###", "-c", probe, "-o", scratch + "/platform-name-probe.o"]
+    )
+
+    if job.is_err() || job.must().code != 0
+        return fail(
+            code: "cannot_run",
+            msg: "clang could not be asked which SDK it reads, `clang -###`: " + shell.ending(job)
+        )
+    root = sysroot(job.must().err)
+    release: str @= distribution()
+
+    if root != ""
+        release @ sdk_name(root)?
+    return named(machine: strings.trimmed(machine.must().out), release: release)
+
+# The folder a compile job's `-###` line names after `-isysroot`, "" where it
+# names none.
+function sysroot(said: str) -> str
+    mark = "\"-isysroot\" \""
+    at = strings.index_of(text: said, needle: mark)
+
+    if at.is_err()
+        return ""
+    rest = said.slice(from: at.must() + mark.len(), to: said.len())
+    return strings.split_text(text: rest, separator: "\"")[0]
+
+# The name the SDK at `root` gives itself.
+function sdk_name(root: str) -> str?
+    path = root + "/SDKSettings.json"
+    text = read_file(path)
+
+    if text.is_err()
+        return fail(code: "unread", msg: "clang reads the SDK at " + root + ", and " + path + " cannot be read")
+    name = json_fields.text_at(of: json_read.read_json(text.must())?, name: "CanonicalName")?
+
+    if name == ""
+        return fail(code: "unread", msg: path + " names no `CanonicalName`")
+    return ok(name)
+
+# The distribution's name for itself, its `ID` and `VERSION_ID`, from the
+# first of `OS_RELEASE` that reads; "" where none does.
+function distribution() -> str
+    for path in OS_RELEASE
+        text = read_file(path)
+
+        if !text.is_err()
+            return released(text.must())
+
+    return ""
+
+# `ID` and then `VERSION_ID` of an os-release text, each unquoted; "" where it
+# holds no `ID`, the one field that names the distribution.
+function released(text: str) -> str
+    id: str @= ""
+    version: str @= ""
+
+    for row in strings.lines(text)
+        line = strings.trimmed(row)
+
+        if strings.has_prefix(s: line, prefix: "ID=")
+            id @ unquoted(strings.without_prefix(text: line, prefix: "ID="))
+        else if strings.has_prefix(s: line, prefix: "VERSION_ID=")
+            version @ unquoted(strings.without_prefix(text: line, prefix: "VERSION_ID="))
+
+    if id == ""
+        return ""
+    return id + version
+
+# `value` without the one pair of quotes, double or single, around it.
+function unquoted(value: str) -> str
+    if value.len() >= 2
+        first = value[0]
+        last = value[value.len() - 1]
+
+        if first == last && (first == '"' || first == '\'')
+            return value.slice(from: 1, to: value.len() - 1)
+    return value
+
+# The systems a target names that this suite knows, as clang spells them:
+# this Mac's, and the CI's legs'. A target naming none of them is refused,
+# named, never read as a system of another name.
+constant SYSTEMS: [str]
+    [
+        "darwin"
+        "linux"
+        "windows"
+    ]
+
+# The platform's name from clang's target and the release, "" for none:
+# `<system>-<architecture>`, then `-<release>`. The architecture is the
+# target's first word, and the system the first word after it that opens with
+# a name of `SYSTEMS`, so a target written with a vendor or without one,
+# `aarch64-unknown-linux-gnu` or `aarch64-linux-gnu`, names one platform.
+# Each word may hold letters, digits, `.` and `_` alone, since the name is a
+# part of a file's name in every checkout; a word with any other byte is
+# refused, named.
+function named(machine: str, release: str) -> str?
+    parts = strings.split_text(text: machine, separator: "-")
+    system: str @= ""
+
+    for at in range(from: 1, to: parts.len())
+        if system == ""
+            for known in SYSTEMS
+                if letters_of(parts[at]) == known
+                    system @ known
+
+    if system == ""
+        return fail(
+            code: "unread",
+            msg: "clang names its target `" + machine + "`, in which no system this suite knows stands (" + SYSTEMS.join(", ") + "): name it in `platform_name.SYSTEMS` to bless and compare its own emissions"
+        )
+    words: [str] @= [system, parts[0]]
+
+    if release != ""
+        words @ words.push(release)
+
+    for word in words
+        if !is_plain(word)
+            return fail(
+                code: "unread",
+                msg: "the platform's word `" + word + "` holds a byte a file's name may not, read of clang's target `" + machine + "` and the release `" + release + "`"
+            )
+
+    return ok(words.join("-"))
+
+# The letters `word` opens with: `darwin27.2.0` is `darwin`.
+function letters_of(word: str) -> str
+    end: i64 @= 0
+
+    while end < word.len() && (word[end] >= 'a' && word[end] <= 'z' || word[end] >= 'A' && word[end] <= 'Z')
+        end @ end + 1
+
+    return word.slice(from: 0, to: end)
+
+# Whether `word` is one or more letters, digits, `.` and `_`.
+function is_plain(word: str) -> bool
+    if word.len() == 0
+        return false
+
+    for at in range(from: 0, to: word.len())
+        byte = word[at]
+        letter = byte >= 'a' && byte <= 'z' || byte >= 'A' && byte <= 'Z'
+        digit = byte >= '0' && byte <= '9'
+
+        if !letter && !digit && byte != '.' && byte != '_'
+            return false
+
+    return true
+
+test "a platform is clang's system and architecture, then the release its headers are"
+    assert named(machine: "arm64-apple-darwin27.2.0", release: "macosx27.2").must() == "darwin-arm64-macosx27.2"
+    assert named(machine: "aarch64-unknown-linux-gnu", release: "debian13").must() == "linux-aarch64-debian13"
+    assert named(machine: "x86_64-pc-linux-gnu", release: "ubuntu26.04").must() == "linux-x86_64-ubuntu26.04"
+    assert named(machine: "x86_64-pc-windows-msvc", release: "").must() == "windows-x86_64"
+
+    assert named(machine: "x86_64-w64-windows-gnu", release: "").must() == "windows-x86_64"
+
+    # A target written without its vendor names the same platform.
+    assert named(machine: "aarch64-linux-gnu", release: "debian13").must() == "linux-aarch64-debian13"
+
+    # A target naming no system the suite knows, and a release holding a byte
+    # a file's name may not, are refused, named: never a name read short.
+    said = match named(machine: "riscv64-unknown-freebsd14.1", release: "")
+        .ok _  => ""
+        .err e => e.msg
+
+    assert strings.contains(s: said, substr: "no system this suite knows stands (darwin, linux, windows)")
+    assert named(machine: "aarch64-unknown-9linux", release: "").is_err()
+    assert named(machine: "aarch64-unknown-linux-gnu", release: "debian/13").is_err()
+
+test "the release is the SDK clang names, or the distribution's own name for itself"
+    line = " \"-cc1\" \"-triple\" \"arm64-apple-macosx27.2.0\" \"-isysroot\" \"/Applications/Xcode.app/SDKs/MacOSX.sdk\" \"-iframework\""
+    assert sysroot(line) == "/Applications/Xcode.app/SDKs/MacOSX.sdk"
+    assert sysroot(" \"-cc1\" \"-triple\" \"aarch64-unknown-linux-gnu\"") == ""
+    assert released("PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\nVERSION_ID=\"13\"\nID=debian\n") == "debian13"
+    assert released("ID=ubuntu\nVERSION_ID='26.04'\n") == "ubuntu26.04"
+    assert released("ID=arch\n") == "arch"
+    assert released("NAME=nothing\n") == ""
+
+    # An SDK whose settings name no `CanonicalName` is refused, never read as
+    # no release, which would hold two SDKs to one file.
+    scratch = shell.own_scratch()
+    assert !write_file(path: scratch + "/SDKSettings.json", text: "{\"CanonicalName\": \"macosx26.5\", \"Version\": \"26.5\"}").is_err()
+    assert sdk_name(scratch).must() == "macosx26.5"
+    assert !write_file(path: scratch + "/SDKSettings.json", text: "{\"Version\": \"26.5\"}").is_err()
+    assert sdk_name(scratch).is_err()
+    assert sdk_name(scratch + "/no-sdk-here").is_err()
+    assert !shell.remove_tree(scratch).is_err()
+
+test "this machine's platform is asked of clang, a system's name first"
+    scratch = shell.own_scratch()
+    name = here(scratch)
+    assert !name.is_err()
+    system = strings.split_text(text: name.must(), separator: "-")[0]
+    assert system == "darwin" || system == "linux" || system == "windows"
+    assert system == "windows" == (shell.exe_suffix() == ".exe")
+    assert !shell.remove_tree(scratch).is_err()
