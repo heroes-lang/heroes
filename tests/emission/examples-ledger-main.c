@@ -168,411 +168,6 @@
 #undef sqlite3_step
 #pragma push_macro("sqlite3_stmt")
 #undef sqlite3_stmt
-#ifdef MAC_OS_VERSION_11_0
-#pragma push_macro("MAC_OS_VERSION_11_0")
-#undef MAC_OS_VERSION_11_0
-#define HERO_SAVED_MAC_OS_VERSION_11_0
-#endif
-#ifdef MAC_OS_VERSION_11_1
-#pragma push_macro("MAC_OS_VERSION_11_1")
-#undef MAC_OS_VERSION_11_1
-#define HERO_SAVED_MAC_OS_VERSION_11_1
-#endif
-#ifdef MAC_OS_VERSION_11_3
-#pragma push_macro("MAC_OS_VERSION_11_3")
-#undef MAC_OS_VERSION_11_3
-#define HERO_SAVED_MAC_OS_VERSION_11_3
-#endif
-#ifdef MAC_OS_VERSION_11_4
-#pragma push_macro("MAC_OS_VERSION_11_4")
-#undef MAC_OS_VERSION_11_4
-#define HERO_SAVED_MAC_OS_VERSION_11_4
-#endif
-#ifdef MAC_OS_VERSION_11_5
-#pragma push_macro("MAC_OS_VERSION_11_5")
-#undef MAC_OS_VERSION_11_5
-#define HERO_SAVED_MAC_OS_VERSION_11_5
-#endif
-#ifdef MAC_OS_VERSION_11_6
-#pragma push_macro("MAC_OS_VERSION_11_6")
-#undef MAC_OS_VERSION_11_6
-#define HERO_SAVED_MAC_OS_VERSION_11_6
-#endif
-#ifdef MAC_OS_VERSION_12_0
-#pragma push_macro("MAC_OS_VERSION_12_0")
-#undef MAC_OS_VERSION_12_0
-#define HERO_SAVED_MAC_OS_VERSION_12_0
-#endif
-#ifdef MAC_OS_VERSION_12_1
-#pragma push_macro("MAC_OS_VERSION_12_1")
-#undef MAC_OS_VERSION_12_1
-#define HERO_SAVED_MAC_OS_VERSION_12_1
-#endif
-#ifdef MAC_OS_VERSION_12_2
-#pragma push_macro("MAC_OS_VERSION_12_2")
-#undef MAC_OS_VERSION_12_2
-#define HERO_SAVED_MAC_OS_VERSION_12_2
-#endif
-#ifdef MAC_OS_VERSION_12_3
-#pragma push_macro("MAC_OS_VERSION_12_3")
-#undef MAC_OS_VERSION_12_3
-#define HERO_SAVED_MAC_OS_VERSION_12_3
-#endif
-#ifdef MAC_OS_VERSION_12_4
-#pragma push_macro("MAC_OS_VERSION_12_4")
-#undef MAC_OS_VERSION_12_4
-#define HERO_SAVED_MAC_OS_VERSION_12_4
-#endif
-#ifdef MAC_OS_VERSION_12_5
-#pragma push_macro("MAC_OS_VERSION_12_5")
-#undef MAC_OS_VERSION_12_5
-#define HERO_SAVED_MAC_OS_VERSION_12_5
-#endif
-#ifdef MAC_OS_VERSION_12_6
-#pragma push_macro("MAC_OS_VERSION_12_6")
-#undef MAC_OS_VERSION_12_6
-#define HERO_SAVED_MAC_OS_VERSION_12_6
-#endif
-#ifdef MAC_OS_VERSION_12_7
-#pragma push_macro("MAC_OS_VERSION_12_7")
-#undef MAC_OS_VERSION_12_7
-#define HERO_SAVED_MAC_OS_VERSION_12_7
-#endif
-#ifdef MAC_OS_VERSION_13_0
-#pragma push_macro("MAC_OS_VERSION_13_0")
-#undef MAC_OS_VERSION_13_0
-#define HERO_SAVED_MAC_OS_VERSION_13_0
-#endif
-#ifdef MAC_OS_VERSION_13_1
-#pragma push_macro("MAC_OS_VERSION_13_1")
-#undef MAC_OS_VERSION_13_1
-#define HERO_SAVED_MAC_OS_VERSION_13_1
-#endif
-#ifdef MAC_OS_VERSION_13_2
-#pragma push_macro("MAC_OS_VERSION_13_2")
-#undef MAC_OS_VERSION_13_2
-#define HERO_SAVED_MAC_OS_VERSION_13_2
-#endif
-#ifdef MAC_OS_VERSION_13_3
-#pragma push_macro("MAC_OS_VERSION_13_3")
-#undef MAC_OS_VERSION_13_3
-#define HERO_SAVED_MAC_OS_VERSION_13_3
-#endif
-#ifdef MAC_OS_VERSION_13_4
-#pragma push_macro("MAC_OS_VERSION_13_4")
-#undef MAC_OS_VERSION_13_4
-#define HERO_SAVED_MAC_OS_VERSION_13_4
-#endif
-#ifdef MAC_OS_VERSION_13_5
-#pragma push_macro("MAC_OS_VERSION_13_5")
-#undef MAC_OS_VERSION_13_5
-#define HERO_SAVED_MAC_OS_VERSION_13_5
-#endif
-#ifdef MAC_OS_VERSION_13_6
-#pragma push_macro("MAC_OS_VERSION_13_6")
-#undef MAC_OS_VERSION_13_6
-#define HERO_SAVED_MAC_OS_VERSION_13_6
-#endif
-#ifdef MAC_OS_VERSION_13_7
-#pragma push_macro("MAC_OS_VERSION_13_7")
-#undef MAC_OS_VERSION_13_7
-#define HERO_SAVED_MAC_OS_VERSION_13_7
-#endif
-#ifdef MAC_OS_VERSION_14_0
-#pragma push_macro("MAC_OS_VERSION_14_0")
-#undef MAC_OS_VERSION_14_0
-#define HERO_SAVED_MAC_OS_VERSION_14_0
-#endif
-#ifdef MAC_OS_VERSION_14_1
-#pragma push_macro("MAC_OS_VERSION_14_1")
-#undef MAC_OS_VERSION_14_1
-#define HERO_SAVED_MAC_OS_VERSION_14_1
-#endif
-#ifdef MAC_OS_VERSION_14_2
-#pragma push_macro("MAC_OS_VERSION_14_2")
-#undef MAC_OS_VERSION_14_2
-#define HERO_SAVED_MAC_OS_VERSION_14_2
-#endif
-#ifdef MAC_OS_VERSION_14_3
-#pragma push_macro("MAC_OS_VERSION_14_3")
-#undef MAC_OS_VERSION_14_3
-#define HERO_SAVED_MAC_OS_VERSION_14_3
-#endif
-#ifdef MAC_OS_VERSION_14_4
-#pragma push_macro("MAC_OS_VERSION_14_4")
-#undef MAC_OS_VERSION_14_4
-#define HERO_SAVED_MAC_OS_VERSION_14_4
-#endif
-#ifdef MAC_OS_VERSION_14_5
-#pragma push_macro("MAC_OS_VERSION_14_5")
-#undef MAC_OS_VERSION_14_5
-#define HERO_SAVED_MAC_OS_VERSION_14_5
-#endif
-#ifdef MAC_OS_VERSION_14_6
-#pragma push_macro("MAC_OS_VERSION_14_6")
-#undef MAC_OS_VERSION_14_6
-#define HERO_SAVED_MAC_OS_VERSION_14_6
-#endif
-#ifdef MAC_OS_VERSION_14_7
-#pragma push_macro("MAC_OS_VERSION_14_7")
-#undef MAC_OS_VERSION_14_7
-#define HERO_SAVED_MAC_OS_VERSION_14_7
-#endif
-#ifdef MAC_OS_VERSION_15_0
-#pragma push_macro("MAC_OS_VERSION_15_0")
-#undef MAC_OS_VERSION_15_0
-#define HERO_SAVED_MAC_OS_VERSION_15_0
-#endif
-#ifdef MAC_OS_VERSION_15_1
-#pragma push_macro("MAC_OS_VERSION_15_1")
-#undef MAC_OS_VERSION_15_1
-#define HERO_SAVED_MAC_OS_VERSION_15_1
-#endif
-#ifdef MAC_OS_VERSION_15_2
-#pragma push_macro("MAC_OS_VERSION_15_2")
-#undef MAC_OS_VERSION_15_2
-#define HERO_SAVED_MAC_OS_VERSION_15_2
-#endif
-#ifdef MAC_OS_VERSION_15_3
-#pragma push_macro("MAC_OS_VERSION_15_3")
-#undef MAC_OS_VERSION_15_3
-#define HERO_SAVED_MAC_OS_VERSION_15_3
-#endif
-#ifdef MAC_OS_VERSION_15_4
-#pragma push_macro("MAC_OS_VERSION_15_4")
-#undef MAC_OS_VERSION_15_4
-#define HERO_SAVED_MAC_OS_VERSION_15_4
-#endif
-#ifdef MAC_OS_VERSION_15_5
-#pragma push_macro("MAC_OS_VERSION_15_5")
-#undef MAC_OS_VERSION_15_5
-#define HERO_SAVED_MAC_OS_VERSION_15_5
-#endif
-#ifdef MAC_OS_VERSION_15_6
-#pragma push_macro("MAC_OS_VERSION_15_6")
-#undef MAC_OS_VERSION_15_6
-#define HERO_SAVED_MAC_OS_VERSION_15_6
-#endif
-#ifdef MAC_OS_VERSION_16_0
-#pragma push_macro("MAC_OS_VERSION_16_0")
-#undef MAC_OS_VERSION_16_0
-#define HERO_SAVED_MAC_OS_VERSION_16_0
-#endif
-#ifdef MAC_OS_VERSION_26_0
-#pragma push_macro("MAC_OS_VERSION_26_0")
-#undef MAC_OS_VERSION_26_0
-#define HERO_SAVED_MAC_OS_VERSION_26_0
-#endif
-#ifdef MAC_OS_VERSION_26_1
-#pragma push_macro("MAC_OS_VERSION_26_1")
-#undef MAC_OS_VERSION_26_1
-#define HERO_SAVED_MAC_OS_VERSION_26_1
-#endif
-#ifdef MAC_OS_VERSION_26_2
-#pragma push_macro("MAC_OS_VERSION_26_2")
-#undef MAC_OS_VERSION_26_2
-#define HERO_SAVED_MAC_OS_VERSION_26_2
-#endif
-#ifdef MAC_OS_VERSION_26_3
-#pragma push_macro("MAC_OS_VERSION_26_3")
-#undef MAC_OS_VERSION_26_3
-#define HERO_SAVED_MAC_OS_VERSION_26_3
-#endif
-#ifdef MAC_OS_VERSION_26_4
-#pragma push_macro("MAC_OS_VERSION_26_4")
-#undef MAC_OS_VERSION_26_4
-#define HERO_SAVED_MAC_OS_VERSION_26_4
-#endif
-#ifdef MAC_OS_VERSION_26_5
-#pragma push_macro("MAC_OS_VERSION_26_5")
-#undef MAC_OS_VERSION_26_5
-#define HERO_SAVED_MAC_OS_VERSION_26_5
-#endif
-#ifdef MAC_OS_VERSION_26_6
-#pragma push_macro("MAC_OS_VERSION_26_6")
-#undef MAC_OS_VERSION_26_6
-#define HERO_SAVED_MAC_OS_VERSION_26_6
-#endif
-#ifdef MAC_OS_VERSION_27_0
-#pragma push_macro("MAC_OS_VERSION_27_0")
-#undef MAC_OS_VERSION_27_0
-#define HERO_SAVED_MAC_OS_VERSION_27_0
-#endif
-#ifdef MAC_OS_VERSION_27_2
-#pragma push_macro("MAC_OS_VERSION_27_2")
-#undef MAC_OS_VERSION_27_2
-#define HERO_SAVED_MAC_OS_VERSION_27_2
-#endif
-#ifdef MAC_OS_X_VERSION_10_0
-#pragma push_macro("MAC_OS_X_VERSION_10_0")
-#undef MAC_OS_X_VERSION_10_0
-#define HERO_SAVED_MAC_OS_X_VERSION_10_0
-#endif
-#ifdef MAC_OS_X_VERSION_10_1
-#pragma push_macro("MAC_OS_X_VERSION_10_1")
-#undef MAC_OS_X_VERSION_10_1
-#define HERO_SAVED_MAC_OS_X_VERSION_10_1
-#endif
-#ifdef MAC_OS_X_VERSION_10_10
-#pragma push_macro("MAC_OS_X_VERSION_10_10")
-#undef MAC_OS_X_VERSION_10_10
-#define HERO_SAVED_MAC_OS_X_VERSION_10_10
-#endif
-#ifdef MAC_OS_X_VERSION_10_10_2
-#pragma push_macro("MAC_OS_X_VERSION_10_10_2")
-#undef MAC_OS_X_VERSION_10_10_2
-#define HERO_SAVED_MAC_OS_X_VERSION_10_10_2
-#endif
-#ifdef MAC_OS_X_VERSION_10_10_3
-#pragma push_macro("MAC_OS_X_VERSION_10_10_3")
-#undef MAC_OS_X_VERSION_10_10_3
-#define HERO_SAVED_MAC_OS_X_VERSION_10_10_3
-#endif
-#ifdef MAC_OS_X_VERSION_10_11
-#pragma push_macro("MAC_OS_X_VERSION_10_11")
-#undef MAC_OS_X_VERSION_10_11
-#define HERO_SAVED_MAC_OS_X_VERSION_10_11
-#endif
-#ifdef MAC_OS_X_VERSION_10_11_2
-#pragma push_macro("MAC_OS_X_VERSION_10_11_2")
-#undef MAC_OS_X_VERSION_10_11_2
-#define HERO_SAVED_MAC_OS_X_VERSION_10_11_2
-#endif
-#ifdef MAC_OS_X_VERSION_10_11_3
-#pragma push_macro("MAC_OS_X_VERSION_10_11_3")
-#undef MAC_OS_X_VERSION_10_11_3
-#define HERO_SAVED_MAC_OS_X_VERSION_10_11_3
-#endif
-#ifdef MAC_OS_X_VERSION_10_11_4
-#pragma push_macro("MAC_OS_X_VERSION_10_11_4")
-#undef MAC_OS_X_VERSION_10_11_4
-#define HERO_SAVED_MAC_OS_X_VERSION_10_11_4
-#endif
-#ifdef MAC_OS_X_VERSION_10_12
-#pragma push_macro("MAC_OS_X_VERSION_10_12")
-#undef MAC_OS_X_VERSION_10_12
-#define HERO_SAVED_MAC_OS_X_VERSION_10_12
-#endif
-#ifdef MAC_OS_X_VERSION_10_12_1
-#pragma push_macro("MAC_OS_X_VERSION_10_12_1")
-#undef MAC_OS_X_VERSION_10_12_1
-#define HERO_SAVED_MAC_OS_X_VERSION_10_12_1
-#endif
-#ifdef MAC_OS_X_VERSION_10_12_2
-#pragma push_macro("MAC_OS_X_VERSION_10_12_2")
-#undef MAC_OS_X_VERSION_10_12_2
-#define HERO_SAVED_MAC_OS_X_VERSION_10_12_2
-#endif
-#ifdef MAC_OS_X_VERSION_10_12_4
-#pragma push_macro("MAC_OS_X_VERSION_10_12_4")
-#undef MAC_OS_X_VERSION_10_12_4
-#define HERO_SAVED_MAC_OS_X_VERSION_10_12_4
-#endif
-#ifdef MAC_OS_X_VERSION_10_13
-#pragma push_macro("MAC_OS_X_VERSION_10_13")
-#undef MAC_OS_X_VERSION_10_13
-#define HERO_SAVED_MAC_OS_X_VERSION_10_13
-#endif
-#ifdef MAC_OS_X_VERSION_10_13_1
-#pragma push_macro("MAC_OS_X_VERSION_10_13_1")
-#undef MAC_OS_X_VERSION_10_13_1
-#define HERO_SAVED_MAC_OS_X_VERSION_10_13_1
-#endif
-#ifdef MAC_OS_X_VERSION_10_13_2
-#pragma push_macro("MAC_OS_X_VERSION_10_13_2")
-#undef MAC_OS_X_VERSION_10_13_2
-#define HERO_SAVED_MAC_OS_X_VERSION_10_13_2
-#endif
-#ifdef MAC_OS_X_VERSION_10_13_4
-#pragma push_macro("MAC_OS_X_VERSION_10_13_4")
-#undef MAC_OS_X_VERSION_10_13_4
-#define HERO_SAVED_MAC_OS_X_VERSION_10_13_4
-#endif
-#ifdef MAC_OS_X_VERSION_10_14
-#pragma push_macro("MAC_OS_X_VERSION_10_14")
-#undef MAC_OS_X_VERSION_10_14
-#define HERO_SAVED_MAC_OS_X_VERSION_10_14
-#endif
-#ifdef MAC_OS_X_VERSION_10_14_1
-#pragma push_macro("MAC_OS_X_VERSION_10_14_1")
-#undef MAC_OS_X_VERSION_10_14_1
-#define HERO_SAVED_MAC_OS_X_VERSION_10_14_1
-#endif
-#ifdef MAC_OS_X_VERSION_10_14_4
-#pragma push_macro("MAC_OS_X_VERSION_10_14_4")
-#undef MAC_OS_X_VERSION_10_14_4
-#define HERO_SAVED_MAC_OS_X_VERSION_10_14_4
-#endif
-#ifdef MAC_OS_X_VERSION_10_14_5
-#pragma push_macro("MAC_OS_X_VERSION_10_14_5")
-#undef MAC_OS_X_VERSION_10_14_5
-#define HERO_SAVED_MAC_OS_X_VERSION_10_14_5
-#endif
-#ifdef MAC_OS_X_VERSION_10_14_6
-#pragma push_macro("MAC_OS_X_VERSION_10_14_6")
-#undef MAC_OS_X_VERSION_10_14_6
-#define HERO_SAVED_MAC_OS_X_VERSION_10_14_6
-#endif
-#ifdef MAC_OS_X_VERSION_10_15
-#pragma push_macro("MAC_OS_X_VERSION_10_15")
-#undef MAC_OS_X_VERSION_10_15
-#define HERO_SAVED_MAC_OS_X_VERSION_10_15
-#endif
-#ifdef MAC_OS_X_VERSION_10_15_1
-#pragma push_macro("MAC_OS_X_VERSION_10_15_1")
-#undef MAC_OS_X_VERSION_10_15_1
-#define HERO_SAVED_MAC_OS_X_VERSION_10_15_1
-#endif
-#ifdef MAC_OS_X_VERSION_10_15_4
-#pragma push_macro("MAC_OS_X_VERSION_10_15_4")
-#undef MAC_OS_X_VERSION_10_15_4
-#define HERO_SAVED_MAC_OS_X_VERSION_10_15_4
-#endif
-#ifdef MAC_OS_X_VERSION_10_16
-#pragma push_macro("MAC_OS_X_VERSION_10_16")
-#undef MAC_OS_X_VERSION_10_16
-#define HERO_SAVED_MAC_OS_X_VERSION_10_16
-#endif
-#ifdef MAC_OS_X_VERSION_10_2
-#pragma push_macro("MAC_OS_X_VERSION_10_2")
-#undef MAC_OS_X_VERSION_10_2
-#define HERO_SAVED_MAC_OS_X_VERSION_10_2
-#endif
-#ifdef MAC_OS_X_VERSION_10_3
-#pragma push_macro("MAC_OS_X_VERSION_10_3")
-#undef MAC_OS_X_VERSION_10_3
-#define HERO_SAVED_MAC_OS_X_VERSION_10_3
-#endif
-#ifdef MAC_OS_X_VERSION_10_4
-#pragma push_macro("MAC_OS_X_VERSION_10_4")
-#undef MAC_OS_X_VERSION_10_4
-#define HERO_SAVED_MAC_OS_X_VERSION_10_4
-#endif
-#ifdef MAC_OS_X_VERSION_10_5
-#pragma push_macro("MAC_OS_X_VERSION_10_5")
-#undef MAC_OS_X_VERSION_10_5
-#define HERO_SAVED_MAC_OS_X_VERSION_10_5
-#endif
-#ifdef MAC_OS_X_VERSION_10_6
-#pragma push_macro("MAC_OS_X_VERSION_10_6")
-#undef MAC_OS_X_VERSION_10_6
-#define HERO_SAVED_MAC_OS_X_VERSION_10_6
-#endif
-#ifdef MAC_OS_X_VERSION_10_7
-#pragma push_macro("MAC_OS_X_VERSION_10_7")
-#undef MAC_OS_X_VERSION_10_7
-#define HERO_SAVED_MAC_OS_X_VERSION_10_7
-#endif
-#ifdef MAC_OS_X_VERSION_10_8
-#pragma push_macro("MAC_OS_X_VERSION_10_8")
-#undef MAC_OS_X_VERSION_10_8
-#define HERO_SAVED_MAC_OS_X_VERSION_10_8
-#endif
-#ifdef MAC_OS_X_VERSION_10_9
-#pragma push_macro("MAC_OS_X_VERSION_10_9")
-#undef MAC_OS_X_VERSION_10_9
-#define HERO_SAVED_MAC_OS_X_VERSION_10_9
-#endif
 #include "heroes_standard.h"
 #pragma pop_macro("CDb")
 #pragma pop_macro("CStmt")
@@ -604,330 +199,6 @@
 #pragma pop_macro("sqlite3_reset")
 #pragma pop_macro("sqlite3_step")
 #pragma pop_macro("sqlite3_stmt")
-#ifdef HERO_SAVED_MAC_OS_VERSION_11_0
-#undef HERO_SAVED_MAC_OS_VERSION_11_0
-#pragma pop_macro("MAC_OS_VERSION_11_0")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_11_1
-#undef HERO_SAVED_MAC_OS_VERSION_11_1
-#pragma pop_macro("MAC_OS_VERSION_11_1")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_11_3
-#undef HERO_SAVED_MAC_OS_VERSION_11_3
-#pragma pop_macro("MAC_OS_VERSION_11_3")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_11_4
-#undef HERO_SAVED_MAC_OS_VERSION_11_4
-#pragma pop_macro("MAC_OS_VERSION_11_4")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_11_5
-#undef HERO_SAVED_MAC_OS_VERSION_11_5
-#pragma pop_macro("MAC_OS_VERSION_11_5")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_11_6
-#undef HERO_SAVED_MAC_OS_VERSION_11_6
-#pragma pop_macro("MAC_OS_VERSION_11_6")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_12_0
-#undef HERO_SAVED_MAC_OS_VERSION_12_0
-#pragma pop_macro("MAC_OS_VERSION_12_0")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_12_1
-#undef HERO_SAVED_MAC_OS_VERSION_12_1
-#pragma pop_macro("MAC_OS_VERSION_12_1")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_12_2
-#undef HERO_SAVED_MAC_OS_VERSION_12_2
-#pragma pop_macro("MAC_OS_VERSION_12_2")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_12_3
-#undef HERO_SAVED_MAC_OS_VERSION_12_3
-#pragma pop_macro("MAC_OS_VERSION_12_3")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_12_4
-#undef HERO_SAVED_MAC_OS_VERSION_12_4
-#pragma pop_macro("MAC_OS_VERSION_12_4")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_12_5
-#undef HERO_SAVED_MAC_OS_VERSION_12_5
-#pragma pop_macro("MAC_OS_VERSION_12_5")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_12_6
-#undef HERO_SAVED_MAC_OS_VERSION_12_6
-#pragma pop_macro("MAC_OS_VERSION_12_6")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_12_7
-#undef HERO_SAVED_MAC_OS_VERSION_12_7
-#pragma pop_macro("MAC_OS_VERSION_12_7")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_13_0
-#undef HERO_SAVED_MAC_OS_VERSION_13_0
-#pragma pop_macro("MAC_OS_VERSION_13_0")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_13_1
-#undef HERO_SAVED_MAC_OS_VERSION_13_1
-#pragma pop_macro("MAC_OS_VERSION_13_1")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_13_2
-#undef HERO_SAVED_MAC_OS_VERSION_13_2
-#pragma pop_macro("MAC_OS_VERSION_13_2")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_13_3
-#undef HERO_SAVED_MAC_OS_VERSION_13_3
-#pragma pop_macro("MAC_OS_VERSION_13_3")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_13_4
-#undef HERO_SAVED_MAC_OS_VERSION_13_4
-#pragma pop_macro("MAC_OS_VERSION_13_4")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_13_5
-#undef HERO_SAVED_MAC_OS_VERSION_13_5
-#pragma pop_macro("MAC_OS_VERSION_13_5")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_13_6
-#undef HERO_SAVED_MAC_OS_VERSION_13_6
-#pragma pop_macro("MAC_OS_VERSION_13_6")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_13_7
-#undef HERO_SAVED_MAC_OS_VERSION_13_7
-#pragma pop_macro("MAC_OS_VERSION_13_7")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_14_0
-#undef HERO_SAVED_MAC_OS_VERSION_14_0
-#pragma pop_macro("MAC_OS_VERSION_14_0")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_14_1
-#undef HERO_SAVED_MAC_OS_VERSION_14_1
-#pragma pop_macro("MAC_OS_VERSION_14_1")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_14_2
-#undef HERO_SAVED_MAC_OS_VERSION_14_2
-#pragma pop_macro("MAC_OS_VERSION_14_2")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_14_3
-#undef HERO_SAVED_MAC_OS_VERSION_14_3
-#pragma pop_macro("MAC_OS_VERSION_14_3")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_14_4
-#undef HERO_SAVED_MAC_OS_VERSION_14_4
-#pragma pop_macro("MAC_OS_VERSION_14_4")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_14_5
-#undef HERO_SAVED_MAC_OS_VERSION_14_5
-#pragma pop_macro("MAC_OS_VERSION_14_5")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_14_6
-#undef HERO_SAVED_MAC_OS_VERSION_14_6
-#pragma pop_macro("MAC_OS_VERSION_14_6")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_14_7
-#undef HERO_SAVED_MAC_OS_VERSION_14_7
-#pragma pop_macro("MAC_OS_VERSION_14_7")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_15_0
-#undef HERO_SAVED_MAC_OS_VERSION_15_0
-#pragma pop_macro("MAC_OS_VERSION_15_0")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_15_1
-#undef HERO_SAVED_MAC_OS_VERSION_15_1
-#pragma pop_macro("MAC_OS_VERSION_15_1")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_15_2
-#undef HERO_SAVED_MAC_OS_VERSION_15_2
-#pragma pop_macro("MAC_OS_VERSION_15_2")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_15_3
-#undef HERO_SAVED_MAC_OS_VERSION_15_3
-#pragma pop_macro("MAC_OS_VERSION_15_3")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_15_4
-#undef HERO_SAVED_MAC_OS_VERSION_15_4
-#pragma pop_macro("MAC_OS_VERSION_15_4")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_15_5
-#undef HERO_SAVED_MAC_OS_VERSION_15_5
-#pragma pop_macro("MAC_OS_VERSION_15_5")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_15_6
-#undef HERO_SAVED_MAC_OS_VERSION_15_6
-#pragma pop_macro("MAC_OS_VERSION_15_6")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_16_0
-#undef HERO_SAVED_MAC_OS_VERSION_16_0
-#pragma pop_macro("MAC_OS_VERSION_16_0")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_26_0
-#undef HERO_SAVED_MAC_OS_VERSION_26_0
-#pragma pop_macro("MAC_OS_VERSION_26_0")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_26_1
-#undef HERO_SAVED_MAC_OS_VERSION_26_1
-#pragma pop_macro("MAC_OS_VERSION_26_1")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_26_2
-#undef HERO_SAVED_MAC_OS_VERSION_26_2
-#pragma pop_macro("MAC_OS_VERSION_26_2")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_26_3
-#undef HERO_SAVED_MAC_OS_VERSION_26_3
-#pragma pop_macro("MAC_OS_VERSION_26_3")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_26_4
-#undef HERO_SAVED_MAC_OS_VERSION_26_4
-#pragma pop_macro("MAC_OS_VERSION_26_4")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_26_5
-#undef HERO_SAVED_MAC_OS_VERSION_26_5
-#pragma pop_macro("MAC_OS_VERSION_26_5")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_26_6
-#undef HERO_SAVED_MAC_OS_VERSION_26_6
-#pragma pop_macro("MAC_OS_VERSION_26_6")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_27_0
-#undef HERO_SAVED_MAC_OS_VERSION_27_0
-#pragma pop_macro("MAC_OS_VERSION_27_0")
-#endif
-#ifdef HERO_SAVED_MAC_OS_VERSION_27_2
-#undef HERO_SAVED_MAC_OS_VERSION_27_2
-#pragma pop_macro("MAC_OS_VERSION_27_2")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_0
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_0
-#pragma pop_macro("MAC_OS_X_VERSION_10_0")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_1
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_1
-#pragma pop_macro("MAC_OS_X_VERSION_10_1")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_10
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_10
-#pragma pop_macro("MAC_OS_X_VERSION_10_10")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_10_2
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_10_2
-#pragma pop_macro("MAC_OS_X_VERSION_10_10_2")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_10_3
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_10_3
-#pragma pop_macro("MAC_OS_X_VERSION_10_10_3")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_11
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_11
-#pragma pop_macro("MAC_OS_X_VERSION_10_11")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_11_2
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_11_2
-#pragma pop_macro("MAC_OS_X_VERSION_10_11_2")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_11_3
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_11_3
-#pragma pop_macro("MAC_OS_X_VERSION_10_11_3")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_11_4
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_11_4
-#pragma pop_macro("MAC_OS_X_VERSION_10_11_4")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_12
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_12
-#pragma pop_macro("MAC_OS_X_VERSION_10_12")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_12_1
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_12_1
-#pragma pop_macro("MAC_OS_X_VERSION_10_12_1")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_12_2
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_12_2
-#pragma pop_macro("MAC_OS_X_VERSION_10_12_2")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_12_4
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_12_4
-#pragma pop_macro("MAC_OS_X_VERSION_10_12_4")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_13
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_13
-#pragma pop_macro("MAC_OS_X_VERSION_10_13")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_13_1
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_13_1
-#pragma pop_macro("MAC_OS_X_VERSION_10_13_1")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_13_2
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_13_2
-#pragma pop_macro("MAC_OS_X_VERSION_10_13_2")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_13_4
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_13_4
-#pragma pop_macro("MAC_OS_X_VERSION_10_13_4")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_14
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_14
-#pragma pop_macro("MAC_OS_X_VERSION_10_14")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_14_1
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_14_1
-#pragma pop_macro("MAC_OS_X_VERSION_10_14_1")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_14_4
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_14_4
-#pragma pop_macro("MAC_OS_X_VERSION_10_14_4")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_14_5
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_14_5
-#pragma pop_macro("MAC_OS_X_VERSION_10_14_5")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_14_6
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_14_6
-#pragma pop_macro("MAC_OS_X_VERSION_10_14_6")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_15
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_15
-#pragma pop_macro("MAC_OS_X_VERSION_10_15")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_15_1
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_15_1
-#pragma pop_macro("MAC_OS_X_VERSION_10_15_1")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_15_4
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_15_4
-#pragma pop_macro("MAC_OS_X_VERSION_10_15_4")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_16
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_16
-#pragma pop_macro("MAC_OS_X_VERSION_10_16")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_2
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_2
-#pragma pop_macro("MAC_OS_X_VERSION_10_2")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_3
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_3
-#pragma pop_macro("MAC_OS_X_VERSION_10_3")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_4
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_4
-#pragma pop_macro("MAC_OS_X_VERSION_10_4")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_5
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_5
-#pragma pop_macro("MAC_OS_X_VERSION_10_5")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_6
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_6
-#pragma pop_macro("MAC_OS_X_VERSION_10_6")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_7
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_7
-#pragma pop_macro("MAC_OS_X_VERSION_10_7")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_8
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_8
-#pragma pop_macro("MAC_OS_X_VERSION_10_8")
-#endif
-#ifdef HERO_SAVED_MAC_OS_X_VERSION_10_9
-#undef HERO_SAVED_MAC_OS_X_VERSION_10_9
-#pragma pop_macro("MAC_OS_X_VERSION_10_9")
-#endif
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -1086,7 +357,7 @@ HERO_STR_STATIC(hero_str_4bb64adb, "the bytes behind this `cstr` are not UTF-8")
 HERO_STR_STATIC(hero_str_2633b9f3, "does_not_fit");
 HERO_STR_STATIC(hero_str_1744a71f, "`exit(code:)` takes 0 to 255, the statuses a shell reads, and was given ");
 
-#line 1090 "main.c"
+#line 361 "main.c"
 typedef struct h_bookentry_Amount {
     int64_t f_cents;
 } h_bookentry_Amount;
@@ -1297,7 +568,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 1301 "main.c"
+#line 572 "main.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_bookentry_0Amount_eq(const h_bookentry_Amount *hero_a, const h_bookentry_Amount *hero_b);
@@ -1606,7 +877,7 @@ void h_main_main(void) { h_0opt_24dfc0bb h0_opened = {0}; HERO_NODEBUG h_0opt_24
     t22 = h4_built; t49 = h5_f2; h_0opt_a8ea2_retain(&t22); h5_f2 = t22; h_0opt_a8ea2_release(&t49); t23 = h5_f2; t24 = t23.hero_tag; t25 = ((__INT64_TYPE__)1); t26 = t24 == t25; if (t26) goto hero_bb7; else goto hero_bb8; hero_bb5:
 #line 40
     t16 = h2_f1; t17 = t16.hero_as.hero_err;
-#line 1610 "main.c"
+#line 881 "main.c"
     hero_panic_must_at(t17, "main.hero", "main.main", 40, 22);
     hero_unreachable();
 hero_bb6:
@@ -1620,7 +891,7 @@ hero_bb6:
     t30 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 46, 9}; h_library_exit(t30, &hero_here); } hero_unreachable(); goto hero_bb6; hero_bb8: goto hero_bb6; hero_bb9:
 #line 53
     h_main_given_back(&h3_db);
-#line 1624 "main.c"
+#line 895 "main.c"
     h_0opt_24dfc0bb_release(hero_slot_escape(&h0_opened));
     h_0opt_24dfc0bb_release(hero_slot_escape(&h1_f0));
     h_0opt_24dfc0bb_release(hero_slot_escape(&h2_f1));
@@ -1640,7 +911,7 @@ hero_bb10:
     t38 = HERO_STR_LIT(hero_str_1fe97c41); t39 = h6_shown; t40 = h_main_err_text_of(t39); t54 = h13_own13; h13_own13 = t40; hero_str_decref(t54); hero_print_str(t38); hero_print_str(t40); hero_print_end();
     h_main_given_back(&h3_db);
     t41 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 52, 9}; h_library_exit(t41, &hero_here); } hero_unreachable(); goto hero_bb9; hero_bb11: goto hero_bb9;
-#line 1644 "main.c"
+#line 915 "main.c"
 }
 
 #line 60 "examples/ledger/main.hero"
@@ -1648,7 +919,7 @@ void h_main_given_back(h_dbsqlite_Db *ph0_db) { h_0opt_a8ea2 h1_closing = {0}; H
     t1 = h_dbsqlite_closed(&(*ph0_db)); t11 = h3_own3; h3_own3 = t1; h_0opt_a8ea2_release(&t11); t12 = h1_closing; h_0opt_a8ea2_retain(&t1); h1_closing = t1; h_0opt_a8ea2_release(&t12);
 #line 63
     t2 = h1_closing; t13 = h2_f0; h_0opt_a8ea2_retain(&t2); h2_f0 = t2; h_0opt_a8ea2_release(&t13); t3 = h2_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)1); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 1652 "main.c"
+#line 923 "main.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h1_closing));
     h_0opt_a8ea2_release(hero_slot_escape(&h2_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h3_own3));
@@ -1658,7 +929,7 @@ hero_bb2:
 #line 64 "examples/ledger/main.hero"
     t7 = HERO_STR_LIT(hero_str_6829bb9d); t8 = h1_closing; t9 = h_main_err_text_of(t8); t14 = h4_own4; h4_own4 = t9; hero_str_decref(t14); hero_print_str(t7); hero_print_str(t9); hero_print_end();
     t10 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.given_back", 65, 9}; h_library_exit(t10, &hero_here); } hero_unreachable(); goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 1662 "main.c"
+#line 933 "main.c"
 }
 
 #line 78 "examples/ledger/main.hero"
@@ -1699,7 +970,7 @@ h_0opt_a8ea2 h_main_build(h_dbsqlite_Db h0_db) { HERO_NODEBUG h_0opt_a8ea2 h1_f0
     t99 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t126 = h29_own29; h29_own29 = t99; h_0opt_a8ea2_release(&t126); h13_ret0 = t99; goto hero_bb17; hero_bb16:
 #line 93
     t94 = h12_f7; t95 = t94.hero_as.hero_err; hero_failure_retain(&t95); t96 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t95}; t127 = h30_own30; h30_own30 = t96; h_0opt_a8ea2_release(&t127); h13_ret0 = t96; goto hero_bb17; hero_bb17:
-#line 1703 "main.c"
+#line 974 "main.c"
     t100 = h13_ret0;
     h_0opt_a8ea2_retain(&t100);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
@@ -1753,7 +1024,7 @@ h_0opt_a8ea2 h_main_inserted_accounts(h_dbsqlite_Statement h0_accounts) { HERO_N
 #line 101
     t42 = h6_f2; t43 = t42.hero_as.hero_err; hero_failure_retain(&t43); t44 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t43}; t77 = h17_own17; h17_own17 = t44; h_0opt_a8ea2_release(&t77); h8_ret0 = t44; goto hero_bb13; hero_bb11:
     goto hero_bb3; hero_bb12: t53 = h7_f3; t54 = t53.hero_as.hero_err; hero_failure_retain(&t54); t55 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t54}; t78 = h18_own18; h18_own18 = t55; h_0opt_a8ea2_release(&t78); h8_ret0 = t55; goto hero_bb13; hero_bb13:
-#line 1757 "main.c"
+#line 1028 "main.c"
     t62 = h8_ret0;
     h_0opt_a8ea2_retain(&t62);
     hero_array_release_at(&h1_xs0);
@@ -1804,7 +1075,7 @@ h_0opt_a8ea2 h_main_inserted_entries(h_dbsqlite_Statement h0_rows) { HERO_NODEBU
 #line 113
     t68 = h8_f4; t69 = t68.hero_as.hero_err; hero_failure_retain(&t69); t70 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t69}; t109 = h23_own23; h23_own23 = t70; h_0opt_a8ea2_release(&t109); h10_ret0 = t70; goto hero_bb17; hero_bb15:
     goto hero_bb3; hero_bb16: t79 = h9_f5; t80 = t79.hero_as.hero_err; hero_failure_retain(&t80); t81 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t80}; t110 = h24_own24; h24_own24 = t81; h_0opt_a8ea2_release(&t110); h10_ret0 = t81; goto hero_bb17; hero_bb17:
-#line 1808 "main.c"
+#line 1079 "main.c"
     t88 = h10_ret0;
     h_0opt_a8ea2_retain(&t88);
     hero_array_release_at(&h1_xs0);
@@ -1895,7 +1166,7 @@ h_0opt_a8ea2 h_main_show(h_dbsqlite_Db h0_db) { HERO_NODEBUG HeroArrayHeader *h1
     t148 = h0_db; t149 = HERO_STR_LIT(hero_str_2d6b0d91); t150 = h_main_queried_int(t148, t149); t243 = h57_own57; h57_own57 = t150; h_0opt_e201354_release(&t243); t244 = h20_f6; h_0opt_e201354_retain(&t150); h20_f6 = t150; h_0opt_e201354_release(&t244); t151 = h20_f6; t152 = t151.hero_tag; t153 = ((__INT64_TYPE__)0); t154 = t152 == t153; if (t154) goto hero_bb21; else goto hero_bb22; hero_bb20:
 #line 157
     t140 = h19_f5; t141 = t140.hero_as.hero_err;
-#line 1899 "main.c"
+#line 1170 "main.c"
     hero_panic_must_at(t141, "main.hero", "main.show", 157, 66);
     hero_unreachable();
 hero_bb21:
@@ -1917,7 +1188,7 @@ hero_bb21:
 #line 167
     t180 = h26_f7; t181 = t180.hero_as.hero_ok; t182 = HERO_STR_LIT(hero_str_5edb2033); t183 = hero_str_eq(t181, t182); if (t183) goto hero_bb30; else goto hero_bb31; hero_bb29: t177 = h26_f7; t178 = t177.hero_as.hero_err; hero_failure_retain(&t178); t179 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t178}; t255 = h65_own65; h65_own65 = t179; h_0opt_a8ea2_release(&t255); h27_ret0 = t179; goto hero_bb32; hero_bb30:
     t184 = h22_mine_living; t185 = h25_e.f_amount.f_cents; if (__builtin_add_overflow(t184, t185, &t186)) hero_panic_overflow_at("main.hero", "main.show", 168, 27); h22_mine_living = t186; goto hero_bb27; hero_bb31: goto hero_bb27; hero_bb32:
-#line 1921 "main.c"
+#line 1192 "main.c"
     t200 = h27_ret0;
     h_0opt_a8ea2_retain(&t200);
     hero_array_release_at(&h1_xs0);
@@ -1986,7 +1257,7 @@ h_0opt_5036d564 h_main_queried_balances(h_dbsqlite_Db h0_db) { HERO_NODEBUG h_0o
     t16 = h3_read; h4_ret0 = t16; goto hero_bb3; hero_bb2:
 #line 177
     t8 = h1_f0; t9 = t8.hero_as.hero_err; hero_failure_retain(&t9); t10 = (h_0opt_5036d564){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t9}; t22 = h7_own7; h7_own7 = t10; h_0opt_5036d564_release(&t22); h4_ret0 = t10; goto hero_bb3; hero_bb3:
-#line 1990 "main.c"
+#line 1261 "main.c"
     t17 = h4_ret0;
     h_0opt_5036d564_retain(&t17);
     h_0opt_791f9719_release(hero_slot_escape(&h1_f0));
@@ -2025,7 +1296,7 @@ h_0opt_5036d564 h_main_balances_of(h_dbsqlite_Statement h0_statement) { HeroArra
     t84 = h7_name; t85 = h10_count; t86 = h13_cents; t87 = (h_bookentry_Amount){.f_cents = t86}; hero_str_incref(t84); t88 = (h_bookentry_Balance){.f_account = t84, .f_entries = t85, .f_total = t87}; t118 = h30_own30; h30_own30 = t88; h_bookentry_0Balance_release(&t118); hero_array_push_owned(&h1_out, &t88); goto hero_bb6; hero_bb20:
 #line 192
     t78 = h12_f6; t79 = t78.hero_as.hero_err; hero_failure_retain(&t79); t80 = (h_0opt_5036d564){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t79}; t119 = h31_own31; h31_own31 = t80; h_0opt_5036d564_release(&t119); h14_ret0 = t80; goto hero_bb21; hero_bb21:
-#line 2029 "main.c"
+#line 1300 "main.c"
     t93 = h14_ret0;
     h_0opt_5036d564_retain(&t93);
     hero_array_release_at(&h1_out);
@@ -2065,7 +1336,7 @@ h_0opt_e201354 h_main_queried_int(h_dbsqlite_Db h0_db, HeroStr h1_sql) { HERO_NO
     t17 = h4_read; h5_ret0 = t17; goto hero_bb3; hero_bb2:
 #line 201
     t8 = h2_f0; t9 = t8.hero_as.hero_err; hero_failure_retain(&t9); t10 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t9}; t23 = h8_own8; h8_own8 = t10; h_0opt_e201354_release(&t23); h5_ret0 = t10; goto hero_bb3; hero_bb3:
-#line 2069 "main.c"
+#line 1340 "main.c"
     t18 = h5_ret0;
     h_0opt_e201354_retain(&t18);
     h_0opt_791f9719_release(hero_slot_escape(&h2_f0));
@@ -2083,7 +1354,7 @@ h_0opt_e201354 h_main_first_int(h_dbsqlite_Statement h0_statement, HeroStr h1_sq
     t27 = HERO_STR_LIT(hero_str_3c23601b); t28 = h1_sql; t29 = HERO_STR_LIT(hero_str_4c56b600); t30 = hero_str_concat(t28, t29); t38 = h9_own9; h9_own9 = t30; hero_str_decref(t38); hero_str_incref(t27); hero_str_incref(t30); t31 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t27, .hero_msg = t30}}; t39 = h10_own10; h10_own10 = t31; h_0opt_e201354_release(&t39); h5_ret0 = t31; goto hero_bb8; hero_bb6:
 #line 209
     t24 = h4_f1; t25 = t24.hero_as.hero_ok; t26 = h_dbsqlite_integer_of(t25); t40 = h11_own11; h11_own11 = t26; h_0opt_e201354_release(&t40); h5_ret0 = t26; goto hero_bb8; hero_bb7: t21 = h4_f1; t22 = t21.hero_as.hero_err; hero_failure_retain(&t22); t23 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t22}; t41 = h12_own12; h12_own12 = t23; h_0opt_e201354_release(&t41); h5_ret0 = t23; goto hero_bb8; hero_bb8:
-#line 2087 "main.c"
+#line 1358 "main.c"
     t32 = h5_ret0;
     h_0opt_e201354_retain(&t32);
     h_0opt_70720e79_release(hero_slot_escape(&h2_f0));
@@ -2106,7 +1377,7 @@ h_0opt_db92a83 h_main_queried_float(h_dbsqlite_Db h0_db, HeroStr h1_sql) { HERO_
     t17 = h4_read; h5_ret0 = t17; goto hero_bb3; hero_bb2:
 #line 213
     t8 = h2_f0; t9 = t8.hero_as.hero_err; hero_failure_retain(&t9); t10 = (h_0opt_db92a83){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t9}; t23 = h8_own8; h8_own8 = t10; h_0opt_db92a83_release(&t23); h5_ret0 = t10; goto hero_bb3; hero_bb3:
-#line 2110 "main.c"
+#line 1381 "main.c"
     t18 = h5_ret0;
     h_0opt_db92a83_retain(&t18);
     h_0opt_791f9719_release(hero_slot_escape(&h2_f0));
@@ -2146,7 +1417,7 @@ h_0opt_db92a83 h_main_first_float(h_dbsqlite_Statement h0_statement, HeroStr h1_
     t47 = 0x0p+0; t48 = (h_0opt_db92a83){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t47}; t68 = h20_own20; h20_own20 = t48; h_0opt_db92a83_release(&t68);
 #line 225
     t69 = h6_r0; h_0opt_db92a83_retain(&t48); h6_r0 = t48; h_0opt_db92a83_release(&t69); goto hero_bb8; hero_bb14:
-#line 2150 "main.c"
+#line 1421 "main.c"
     t50 = h9_ret0;
     h_0opt_db92a83_retain(&t50);
     h_0opt_70720e79_release(hero_slot_escape(&h2_f0));
@@ -2191,7 +1462,7 @@ _Bool h_main_same_balances(HeroArrayHeader * h0_from_db, HeroArrayHeader * h1_mi
     t44 = h2_at; t45 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t44, t45, &t46)) hero_panic_overflow_at("main.hero", "main.same_balances", 249, 14); h2_at = t46; goto hero_bb4; hero_bb14:
 #line 248
     t43 = false; h3_ret0 = t43; goto hero_bb16; hero_bb15: goto hero_bb13; hero_bb16:
-#line 2195 "main.c"
+#line 1466 "main.c"
     t48 = h3_ret0;
     return t48;
 }
@@ -2205,7 +1476,7 @@ _Bool h_main_near(double h0_a, double h1_b) { double h2_d; HERO_NODEBUG _Bool h3
     t12 = h2_d; t13 = 0x1.47ae147ae147bp-7; if (t12 != t12 || t13 != t13) hero_panic_at("a nan in `<`: it is neither less nor greater, so both arms would be false", "main.hero", "main.near", 262, 12); t14 = t12 < t13; h3_ret0 = t14; goto hero_bb4; hero_bb2:
 #line 261
     t7 = 0x0p+0; t8 = h2_d; t9 = t7 - t8; t10 = 0x1.47ae147ae147bp-7; if (t9 != t9 || t10 != t10) hero_panic_at("a nan in `<`: it is neither less nor greater, so both arms would be false", "main.hero", "main.near", 261, 16); t11 = t9 < t10; h3_ret0 = t11; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 2209 "main.c"
+#line 1480 "main.c"
     t15 = h3_ret0;
     return t15;
 }
@@ -2217,7 +1488,7 @@ HeroStr h_main_verdict(_Bool h0_holds) { HERO_NODEBUG HeroStr h1_ret0 = {0}, t2,
     t3 = HERO_STR_LIT(hero_str_38b9); h1_ret0 = t3; goto hero_bb4; hero_bb2:
 #line 266
     t2 = HERO_STR_LIT(hero_str_1fe363); h1_ret0 = t2; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 2221 "main.c"
+#line 1492 "main.c"
     t4 = h1_ret0;
     hero_str_incref(t4);
     return t4;
@@ -2226,7 +1497,7 @@ HeroStr h_main_verdict(_Bool h0_holds) { HERO_NODEBUG HeroStr h1_ret0 = {0}, t2,
 #line 359 "examples/ledger/main.hero"
 HeroStr h_main_err_text_of(h_0opt_a8ea2 h0_got) { HERO_NODEBUG h_0opt_a8ea2 h1_s0 = {0}, t1, t2, t5, t9; HERO_NODEBUG HeroStr h2_r0 = {0}, t4, t7, t8, t10, t12; HeroFailure h3_e = {0}; HERO_NODEBUG int64_t t3; HERO_NODEBUG HeroFailure t6, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_got; t9 = h1_s0; h_0opt_a8ea2_retain(&t1); h1_s0 = t1; h_0opt_a8ea2_release(&t9); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t8 = h2_r0;
-#line 2230 "main.c"
+#line 1501 "main.c"
     hero_str_incref(t8);
     h_0opt_a8ea2_release(hero_slot_escape(&h1_s0));
     hero_str_release_at(&h2_r0);
@@ -2241,13 +1512,13 @@ hero_bb2:
     t5 = h1_s0; t6 = t5.hero_as.hero_err; t11 = h3_e; hero_failure_retain(&t6); h3_e = t6; hero_failure_release(&t11); t7 = h3_e.hero_msg;
 #line 360
     t12 = h2_r0; hero_str_incref(t7); h2_r0 = t7; hero_str_decref(t12); goto hero_bb1;
-#line 2245 "main.c"
+#line 1516 "main.c"
 }
 
 #line 364 "examples/ledger/main.hero"
 HeroStr h_main_why_open(h_0opt_24dfc0bb h0_got) { HERO_NODEBUG h_0opt_24dfc0bb h1_s0 = {0}, t1, t2, t5, t9; HERO_NODEBUG HeroStr h2_r0 = {0}, t4, t7, t8, t10, t12; HeroFailure h3_e = {0}; HERO_NODEBUG int64_t t3; HERO_NODEBUG HeroFailure t6, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_got; t9 = h1_s0; h_0opt_24dfc0bb_retain(&t1); h1_s0 = t1; h_0opt_24dfc0bb_release(&t9); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t8 = h2_r0;
-#line 2251 "main.c"
+#line 1522 "main.c"
     hero_str_incref(t8);
     h_0opt_24dfc0bb_release(hero_slot_escape(&h1_s0));
     hero_str_release_at(&h2_r0);
@@ -2262,7 +1533,7 @@ hero_bb2:
     t5 = h1_s0; t6 = t5.hero_as.hero_err; t11 = h3_e; hero_failure_retain(&t6); h3_e = t6; hero_failure_release(&t11); t7 = h3_e.hero_msg;
 #line 365
     t12 = h2_r0; hero_str_incref(t7); h2_r0 = t7; hero_str_decref(t12); goto hero_bb1;
-#line 2266 "main.c"
+#line 1537 "main.c"
 }
 
 #line 26 "examples/ledger/book/entry.hero"
@@ -2277,7 +1548,7 @@ h_0opt_2e78f68e h_bookentry_amount(int64_t h0_units, int64_t h1_cents) { HERO_NO
     t20 = h0_units; t21 = ((__INT64_TYPE__)100); if (__builtin_mul_overflow(t20, t21, &t22)) hero_panic_overflow_at("book/entry.hero", "entry.amount", 32, 29); t23 = h1_cents; if (__builtin_add_overflow(t22, t23, &t24)) hero_panic_overflow_at("book/entry.hero", "entry.amount", 32, 29); t25 = (h_bookentry_Amount){.f_cents = t24}; t26 = (h_0opt_2e78f68e){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t25}; t31 = h7_own7; h7_own7 = t26; h_0opt_2e78f68e_release(&t31); h3_ret0 = t26; goto hero_bb9; hero_bb7:
 #line 31
     t17 = HERO_STR_LIT(hero_str_8d6579f); t18 = HERO_STR_LIT(hero_str_4a8d7403); hero_str_incref(t17); hero_str_incref(t18); t19 = (h_0opt_2e78f68e){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t17, .hero_msg = t18}}; t32 = h8_own8; h8_own8 = t19; h_0opt_2e78f68e_release(&t32); h3_ret0 = t19; goto hero_bb9; hero_bb8: goto hero_bb6; hero_bb9:
-#line 2281 "main.c"
+#line 1552 "main.c"
     t27 = h3_ret0;
     h_0opt_2e78f68e_retain(&t27);
     hero_str_release_at(&h4_own4);
@@ -2291,13 +1562,13 @@ h_0opt_2e78f68e h_bookentry_amount(int64_t h0_units, int64_t h1_cents) { HERO_NO
 #line 34 "examples/ledger/book/entry.hero"
 h_bookentry_Amount h_bookentry_negated(h_bookentry_Amount h0_a) { HERO_NODEBUG int64_t t1, t2, t3; HERO_NODEBUG h_bookentry_Amount t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); t2 = h0_a.f_cents; if (__builtin_sub_overflow(t1, t2, &t3)) hero_panic_overflow_at("book/entry.hero", "entry.negated", 35, 26); t4 = (h_bookentry_Amount){.f_cents = t3}; return t4;
-#line 2295 "main.c"
+#line 1566 "main.c"
 }
 
 #line 37 "examples/ledger/book/entry.hero"
 h_bookentry_Amount h_bookentry_added(h_bookentry_Amount h0_a, h_bookentry_Amount h1_b) { HERO_NODEBUG int64_t t1, t2, t3; HERO_NODEBUG h_bookentry_Amount t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a.f_cents; t2 = h1_b.f_cents; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("book/entry.hero", "entry.added", 38, 26); t4 = (h_bookentry_Amount){.f_cents = t3}; return t4;
-#line 2301 "main.c"
+#line 1572 "main.c"
 }
 
 #line 44 "examples/ledger/book/entry.hero"
@@ -2323,7 +1594,7 @@ HeroStr h_bookentry_shown(h_bookentry_Amount h0_a) { int64_t h1_size; int64_t h2
     t34 = h5_text; h6_ret0 = t34; goto hero_bb10; hero_bb8:
 #line 58
     t31 = HERO_STR_LIT(hero_str_2d); t32 = h5_text; t33 = hero_str_concat(t31, t32); t44 = h12_own12; h12_own12 = t33; hero_str_decref(t44); h6_ret0 = t33; goto hero_bb10; hero_bb9: goto hero_bb7; hero_bb10:
-#line 2327 "main.c"
+#line 1598 "main.c"
     t35 = h6_ret0;
     hero_str_incref(t35);
     hero_str_release_at(&h4_tail);
@@ -2352,7 +1623,7 @@ HeroArrayHeader * h_bookentry_book(void) { HERO_NODEBUG h_bookentry_Entry h0_own
     t67 = ((__INT64_TYPE__)10); t68 = HERO_STR_LIT(hero_str_dc835da); t69 = HERO_STR_LIT(hero_str_4d690447); t70 = ((__INT64_TYPE__)0); t71 = ((__INT64_TYPE__)2940); if (__builtin_sub_overflow(t70, t71, &t72)) hero_panic_overflow_at("book/entry.hero", "entry.book", 89, 78); t73 = (h_bookentry_Amount){.f_cents = t72}; hero_str_incref(t68); hero_str_incref(t69); t74 = (h_bookentry_Entry){.f_id = t67, .f_account = t68, .f_memo = t69, .f_amount = t73}; t85 = h9_own9; h9_own9 = t74; h_bookentry_0Entry_release(&t85);
 #line 79
     t75 = hero_array_new(&h_bookentry_0Entry_desc, 10); hero_array_push_owned(&t75, &t8); hero_array_push_owned(&t75, &t14); hero_array_push_owned(&t75, &t22); hero_array_push_owned(&t75, &t30); hero_array_push_owned(&t75, &t38); hero_array_push_owned(&t75, &t44); hero_array_push_owned(&t75, &t52); hero_array_push_owned(&t75, &t58); hero_array_push_owned(&t75, &t66); hero_array_push_owned(&t75, &t74); t86 = h10_own10; h10_own10 = t75; hero_array_decref(t86);
-#line 2356 "main.c"
+#line 1627 "main.c"
     hero_array_incref(t75);
     h_bookentry_0Entry_release(hero_slot_escape(&h0_own0));
     h_bookentry_0Entry_release(hero_slot_escape(&h1_own1));
@@ -2377,7 +1648,7 @@ HeroArrayHeader * h_bookentry_accounts(void) { HERO_NODEBUG h_bookentry_Account 
     t10 = HERO_STR_LIT(hero_str_473cb95f); t11 = HERO_STR_LIT(hero_str_5edb2033); hero_str_incref(t10); hero_str_incref(t11); t12 = (h_bookentry_Account){.f_name = t10, .f_kind = t11}; t17 = h3_own3; h3_own3 = t12; h_bookentry_0Account_release(&t17);
 #line 99
     t13 = hero_array_new(&h_bookentry_0Account_desc, 4); hero_array_push_owned(&t13, &t3); hero_array_push_owned(&t13, &t6); hero_array_push_owned(&t13, &t9); hero_array_push_owned(&t13, &t12); t18 = h4_own4; h4_own4 = t13; hero_array_decref(t18);
-#line 2381 "main.c"
+#line 1652 "main.c"
     hero_array_incref(t13);
     h_bookentry_0Account_release(hero_slot_escape(&h0_own0));
     h_bookentry_0Account_release(hero_slot_escape(&h1_own1));
@@ -2412,13 +1683,13 @@ HeroArrayHeader * h_bookentry_balances(HeroArrayHeader * h0_entries) { HeroArray
     t40 = h6_e.f_account; t41 = h3_counts; t42 = h6_e.f_account; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"book/entry.hero", "entry.balances", 126, 33}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t41, &t42, &hero_here); if (hero_found == ((void *)0)) { t43 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t43 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t43.hero_as.hero_ok, hero_found); } } t115 = h23_own23; h23_own23 = t43; h_0opt_e201354_release(&t115); t116 = h10_f2; h_0opt_e201354_retain(&t43); h10_f2 = t43; h_0opt_e201354_release(&t116); t44 = h10_f2; t45 = t44.hero_tag; t46 = ((__INT64_TYPE__)0); t47 = t45 == t46; if (t47) goto hero_bb10; else goto hero_bb11; hero_bb9:
 #line 125
     t34 = h9_f1; t35 = t34.hero_as.hero_err;
-#line 2416 "main.c"
+#line 1687 "main.c"
     hero_panic_must_at(t35, "book/entry.hero", "entry.balances", 125, 33);
     hero_unreachable();
 hero_bb10:
 #line 126 "examples/ledger/book/entry.hero"
     t50 = h10_f2; t51 = t50.hero_as.hero_ok; t52 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t51, t52, &t53)) hero_panic_overflow_at("book/entry.hero", "entry.balances", 126, 33); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"book/entry.hero", "entry.balances", 126, 13}; hero_map_set_at(&(h3_counts), &t40, &t53, &hero_here); } goto hero_bb5; hero_bb11: t48 = h10_f2; t49 = t48.hero_as.hero_err;
-#line 2422 "main.c"
+#line 1693 "main.c"
     hero_panic_must_at(t49, "book/entry.hero", "entry.balances", 126, 33);
     hero_unreachable();
 hero_bb12:
@@ -2430,7 +1701,7 @@ hero_bb12:
     t95 = h13_i1; t96 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t95, t96, &t97)) hero_panic_overflow_at("book/entry.hero", "entry.balances", 133, 9); h13_i1 = t97; goto hero_bb12; hero_bb15:
 #line 138
     t98 = h11_out;
-#line 2434 "main.c"
+#line 1705 "main.c"
     hero_array_incref(t98);
     hero_array_release_at(&h1_names);
     hero_map_release_at(&h2_totals);
@@ -2460,7 +1731,7 @@ hero_bb12:
 hero_bb16:
 #line 135 "examples/ledger/book/entry.hero"
     t79 = h15_f3; t80 = t79.hero_as.hero_ok; t81 = h2_totals; t82 = h14_name; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"book/entry.hero", "entry.balances", 135, 87}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t81, &t82, &hero_here); if (hero_found == ((void *)0)) { t83 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t83 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t83.hero_as.hero_ok, hero_found); } } t120 = h25_own25; h25_own25 = t83; h_0opt_e201354_release(&t120); t121 = h16_f4; h_0opt_e201354_retain(&t83); h16_f4 = t83; h_0opt_e201354_release(&t121); t84 = h16_f4; t85 = t84.hero_tag; t86 = ((__INT64_TYPE__)0); t87 = t85 == t86; if (t87) goto hero_bb18; else goto hero_bb19; hero_bb17: t77 = h15_f3; t78 = t77.hero_as.hero_err;
-#line 2464 "main.c"
+#line 1735 "main.c"
     hero_panic_must_at(t78, "book/entry.hero", "entry.balances", 135, 45);
     hero_unreachable();
 hero_bb18:
@@ -2469,7 +1740,7 @@ hero_bb18:
 #line 134
     hero_array_push_owned(&h11_out, &t93); goto hero_bb14; hero_bb19:
     t88 = h16_f4; t89 = t88.hero_as.hero_err;
-#line 2473 "main.c"
+#line 1744 "main.c"
     hero_panic_must_at(t89, "book/entry.hero", "entry.balances", 135, 87);
     hero_unreachable();
 }
@@ -2484,7 +1755,7 @@ h_bookentry_Amount h_bookentry_total(HeroArrayHeader * h0_entries) { h_bookentry
     t15 = h3_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("book/entry.hero", "entry.total", 144, 9); h3_i0 = t17; goto hero_bb1; hero_bb4:
 #line 147
     t18 = h1_sum;
-#line 2488 "main.c"
+#line 1759 "main.c"
     hero_array_release_at(&h2_xs0);
     h_bookentry_0Entry_release(hero_slot_escape(&h4_e));
     return t18;
@@ -2500,7 +1771,7 @@ h_0opt_f87774a h_bookentry_kind_of(HeroStr h0_name, HeroArrayHeader * h1_all_acc
     t18 = HERO_STR_LIT(hero_str_6514e045); t19 = HERO_STR_LIT(hero_str_4a47a638); t20 = h0_name; t21 = hero_str_concat(t19, t20); t26 = h6_own6; h6_own6 = t21; hero_str_decref(t26); hero_str_incref(t18); hero_str_incref(t21); t22 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t18, .hero_msg = t21}}; t27 = h7_own7; h7_own7 = t22; h_0opt_f87774a_release(&t27); h5_ret0 = t22; goto hero_bb8; hero_bb5: goto hero_bb3; hero_bb6:
 #line 153
     t13 = h4_a.f_kind; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t28 = h8_own8; h8_own8 = t14; h_0opt_f87774a_release(&t28); h5_ret0 = t14; goto hero_bb8; hero_bb7: goto hero_bb5; hero_bb8:
-#line 2504 "main.c"
+#line 1775 "main.c"
     t23 = h5_ret0;
     h_0opt_f87774a_retain(&t23);
     hero_array_release_at(&h2_xs0);
@@ -2513,7 +1784,7 @@ h_0opt_f87774a h_bookentry_kind_of(HeroStr h0_name, HeroArrayHeader * h1_all_acc
 
 #line 45 "examples/ledger/db/sqlite.hero"
 int64_t h_dbsqlite_SQLITE_OK(void) {
-#line 2517 "main.c"
+#line 1788 "main.c"
     _Static_assert(HERO_RET_INT(SQLITE_OK), "heroes-ffi-return SQLITE_OK i64");
     _Static_assert(__builtin_constant_p(SQLITE_OK), "heroes-ffi-const SQLITE_OK");
 #pragma clang diagnostic push
@@ -2525,7 +1796,7 @@ int64_t h_dbsqlite_SQLITE_OK(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 45 "examples/ledger/db/sqlite.hero"
     return SQLITE_OK;
-#line 2529 "main.c"
+#line 1800 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -2543,7 +1814,7 @@ int64_t h_dbsqlite_SQLITE_OK(void) {
 
 #line 46 "examples/ledger/db/sqlite.hero"
 int64_t h_dbsqlite_SQLITE_ROW(void) {
-#line 2547 "main.c"
+#line 1818 "main.c"
     _Static_assert(HERO_RET_INT(SQLITE_ROW), "heroes-ffi-return SQLITE_ROW i64");
     _Static_assert(__builtin_constant_p(SQLITE_ROW), "heroes-ffi-const SQLITE_ROW");
 #pragma clang diagnostic push
@@ -2555,7 +1826,7 @@ int64_t h_dbsqlite_SQLITE_ROW(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 46 "examples/ledger/db/sqlite.hero"
     return SQLITE_ROW;
-#line 2559 "main.c"
+#line 1830 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -2573,7 +1844,7 @@ int64_t h_dbsqlite_SQLITE_ROW(void) {
 
 #line 47 "examples/ledger/db/sqlite.hero"
 int64_t h_dbsqlite_SQLITE_DONE(void) {
-#line 2577 "main.c"
+#line 1848 "main.c"
     _Static_assert(HERO_RET_INT(SQLITE_DONE), "heroes-ffi-return SQLITE_DONE i64");
     _Static_assert(__builtin_constant_p(SQLITE_DONE), "heroes-ffi-const SQLITE_DONE");
 #pragma clang diagnostic push
@@ -2585,7 +1856,7 @@ int64_t h_dbsqlite_SQLITE_DONE(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 47 "examples/ledger/db/sqlite.hero"
     return SQLITE_DONE;
-#line 2589 "main.c"
+#line 1860 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -2603,7 +1874,7 @@ int64_t h_dbsqlite_SQLITE_DONE(void) {
 
 #line 48 "examples/ledger/db/sqlite.hero"
 int64_t h_dbsqlite_SQLITE_INTEGER(void) {
-#line 2607 "main.c"
+#line 1878 "main.c"
     _Static_assert(HERO_RET_INT(SQLITE_INTEGER), "heroes-ffi-return SQLITE_INTEGER i64");
     _Static_assert(__builtin_constant_p(SQLITE_INTEGER), "heroes-ffi-const SQLITE_INTEGER");
 #pragma clang diagnostic push
@@ -2615,7 +1886,7 @@ int64_t h_dbsqlite_SQLITE_INTEGER(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 48 "examples/ledger/db/sqlite.hero"
     return SQLITE_INTEGER;
-#line 2619 "main.c"
+#line 1890 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -2633,7 +1904,7 @@ int64_t h_dbsqlite_SQLITE_INTEGER(void) {
 
 #line 49 "examples/ledger/db/sqlite.hero"
 int64_t h_dbsqlite_SQLITE_FLOAT(void) {
-#line 2637 "main.c"
+#line 1908 "main.c"
     _Static_assert(HERO_RET_INT(SQLITE_FLOAT), "heroes-ffi-return SQLITE_FLOAT i64");
     _Static_assert(__builtin_constant_p(SQLITE_FLOAT), "heroes-ffi-const SQLITE_FLOAT");
 #pragma clang diagnostic push
@@ -2645,7 +1916,7 @@ int64_t h_dbsqlite_SQLITE_FLOAT(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 49 "examples/ledger/db/sqlite.hero"
     return SQLITE_FLOAT;
-#line 2649 "main.c"
+#line 1920 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -2663,7 +1934,7 @@ int64_t h_dbsqlite_SQLITE_FLOAT(void) {
 
 #line 50 "examples/ledger/db/sqlite.hero"
 int64_t h_dbsqlite_SQLITE_TEXT(void) {
-#line 2667 "main.c"
+#line 1938 "main.c"
     _Static_assert(HERO_RET_INT(SQLITE_TEXT), "heroes-ffi-return SQLITE_TEXT i64");
     _Static_assert(__builtin_constant_p(SQLITE_TEXT), "heroes-ffi-const SQLITE_TEXT");
 #pragma clang diagnostic push
@@ -2675,7 +1946,7 @@ int64_t h_dbsqlite_SQLITE_TEXT(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 50 "examples/ledger/db/sqlite.hero"
     return SQLITE_TEXT;
-#line 2679 "main.c"
+#line 1950 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -2693,7 +1964,7 @@ int64_t h_dbsqlite_SQLITE_TEXT(void) {
 
 #line 51 "examples/ledger/db/sqlite.hero"
 int64_t h_dbsqlite_SQLITE_NULL(void) {
-#line 2697 "main.c"
+#line 1968 "main.c"
     _Static_assert(HERO_RET_INT(SQLITE_NULL), "heroes-ffi-return SQLITE_NULL i64");
     _Static_assert(__builtin_constant_p(SQLITE_NULL), "heroes-ffi-const SQLITE_NULL");
 #pragma clang diagnostic push
@@ -2705,7 +1976,7 @@ int64_t h_dbsqlite_SQLITE_NULL(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 51 "examples/ledger/db/sqlite.hero"
     return SQLITE_NULL;
-#line 2709 "main.c"
+#line 1980 "main.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -2723,12 +1994,12 @@ int64_t h_dbsqlite_SQLITE_NULL(void) {
 
 #line 56 "examples/ledger/db/sqlite.hero"
 void * h_dbsqlite_SQLITE_TRANSIENT(void) {
-#line 2727 "main.c"
+#line 1998 "main.c"
     _Static_assert(HERO_RET_PTR(SQLITE_TRANSIENT), "heroes-ffi-return SQLITE_TRANSIENT ptr");
     _Static_assert(__builtin_constant_p(SQLITE_TRANSIENT), "heroes-ffi-const SQLITE_TRANSIENT");
 #line 56 "examples/ledger/db/sqlite.hero"
     return SQLITE_TRANSIENT;
-#line 2732 "main.c"
+#line 2003 "main.c"
 }
 #pragma clang diagnostic error "-Wreturn-type"
 #pragma clang diagnostic error "-Wuninitialized"
@@ -2752,7 +2023,7 @@ h_0opt_e405689 h_dbsqlite_cell_at(sqlite3_stmt * h0_statement, int32_t h1_column
     t21 = h2_kind; t22 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t21}; t106 = h13_own13; h13_own13 = t22; h_0opt_e201354_release(&t106); t107 = h4_f1; h_0opt_e201354_retain(&t22); h4_f1 = t22; h_0opt_e201354_release(&t107); t23 = h4_f1; t24 = t23.hero_tag; t25 = ((__INT64_TYPE__)0); t26 = t24 == t25; if (t26) goto hero_bb7; else goto hero_bb8; hero_bb2:
 #line 174
     t12 = h3_f0; t13 = t12.hero_as.hero_ok; t14 = h_dbsqlite_SQLITE_INTEGER(); t15 = t13 == t14; if (t15) goto hero_bb4; else goto hero_bb5; hero_bb3: t10 = h3_f0; t11 = t10.hero_as.hero_err;
-#line 2756 "main.c"
+#line 2027 "main.c"
     hero_panic_must_at(t11, "db/sqlite.hero", "sqlite.cell_at", 174, 8);
     hero_unreachable();
 hero_bb4:
@@ -2762,7 +2033,7 @@ hero_bb4:
     t38 = h2_kind; t39 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t38}; t110 = h16_own16; h16_own16 = t39; h_0opt_e201354_release(&t110); t111 = h5_f2; h_0opt_e201354_retain(&t39); h5_f2 = t39; h_0opt_e201354_release(&t111); t40 = h5_f2; t41 = t40.hero_tag; t42 = ((__INT64_TYPE__)0); t43 = t41 == t42; if (t43) goto hero_bb12; else goto hero_bb13; hero_bb7:
 #line 177
     t29 = h4_f1; t30 = t29.hero_as.hero_ok; t31 = h_dbsqlite_SQLITE_FLOAT(); t32 = t30 == t31; if (t32) goto hero_bb9; else goto hero_bb10; hero_bb8: t27 = h4_f1; t28 = t27.hero_as.hero_err;
-#line 2766 "main.c"
+#line 2037 "main.c"
     hero_panic_must_at(t28, "db/sqlite.hero", "sqlite.cell_at", 177, 8);
     hero_unreachable();
 hero_bb9:
@@ -2772,7 +2043,7 @@ hero_bb9:
     t87 = h2_kind; t88 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t87}; t114 = h19_own19; h19_own19 = t88; h_0opt_e201354_release(&t114); t115 = h10_f6; h_0opt_e201354_retain(&t88); h10_f6 = t88; h_0opt_e201354_release(&t115); t89 = h10_f6; t90 = t89.hero_tag; t91 = ((__INT64_TYPE__)0); t92 = t90 == t91; if (t92) goto hero_bb24; else goto hero_bb25; hero_bb12:
 #line 180
     t46 = h5_f2; t47 = t46.hero_as.hero_ok; t48 = h_dbsqlite_SQLITE_TEXT(); t49 = t47 == t48; if (t49) goto hero_bb14; else goto hero_bb15; hero_bb13: t44 = h5_f2; t45 = t44.hero_as.hero_err;
-#line 2776 "main.c"
+#line 2047 "main.c"
     hero_panic_must_at(t45, "db/sqlite.hero", "sqlite.cell_at", 180, 8);
     hero_unreachable();
 hero_bb14:
@@ -2789,13 +2060,13 @@ hero_bb14:
     hero_str_incref(t59); hero_str_incref(t74); t75 = (h_0opt_e405689){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t59, .hero_msg = t74}}; t125 = h25_own25; h25_own25 = t75; h_0opt_e405689_release(&t125); h11_ret0 = t75; goto hero_bb28; hero_bb20:
 #line 189
     t67 = h8_f4; t68 = t67.hero_as.hero_err;
-#line 2793 "main.c"
+#line 2064 "main.c"
     hero_panic_must_at(t68, "db/sqlite.hero", "sqlite.cell_at", 189, 34);
     hero_unreachable();
 hero_bb21:
 #line 191 "examples/ledger/db/sqlite.hero"
     t83 = h9_f5; t84 = t83.hero_as.hero_ok; hero_str_incref(t84); t85 = (h_dbsqlite_Cell){.hero_tag = h_dbsqlite_0Cell_tag_text_cell, .hero_as.hero_c_text_cell = {.f_value = t84}}; t126 = h26_own26; h26_own26 = t85; h_dbsqlite_0Cell_release(&t126); h_dbsqlite_0Cell_retain(&t85); t86 = (h_0opt_e405689){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t85}; t127 = h27_own27; h27_own27 = t86; h_0opt_e405689_release(&t127); h11_ret0 = t86; goto hero_bb28; hero_bb22: t81 = h9_f5; t82 = t81.hero_as.hero_err;
-#line 2799 "main.c"
+#line 2070 "main.c"
     hero_panic_must_at(t82, "db/sqlite.hero", "sqlite.cell_at", 191, 37);
     hero_unreachable();
 hero_bb23:
@@ -2803,13 +2074,13 @@ hero_bb23:
     t101 = (h_dbsqlite_Cell){.hero_tag = h_dbsqlite_0Cell_tag_blob_cell}; t128 = h28_own28; h28_own28 = t101; h_dbsqlite_0Cell_release(&t128); h_dbsqlite_0Cell_retain(&t101); t102 = (h_0opt_e405689){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t101}; t129 = h29_own29; h29_own29 = t102; h_0opt_e405689_release(&t129); h11_ret0 = t102; goto hero_bb28; hero_bb24:
 #line 193
     t95 = h10_f6; t96 = t95.hero_as.hero_ok; t97 = h_dbsqlite_SQLITE_NULL(); t98 = t96 == t97; if (t98) goto hero_bb26; else goto hero_bb27; hero_bb25: t93 = h10_f6; t94 = t93.hero_as.hero_err;
-#line 2807 "main.c"
+#line 2078 "main.c"
     hero_panic_must_at(t94, "db/sqlite.hero", "sqlite.cell_at", 193, 8);
     hero_unreachable();
 hero_bb26:
 #line 194 "examples/ledger/db/sqlite.hero"
     t99 = (h_dbsqlite_Cell){.hero_tag = h_dbsqlite_0Cell_tag_null_cell}; t130 = h30_own30; h30_own30 = t99; h_dbsqlite_0Cell_release(&t130); h_dbsqlite_0Cell_retain(&t99); t100 = (h_0opt_e405689){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t99}; t131 = h31_own31; h31_own31 = t100; h_0opt_e405689_release(&t131); h11_ret0 = t100; goto hero_bb28; hero_bb27: goto hero_bb23; hero_bb28:
-#line 2813 "main.c"
+#line 2084 "main.c"
     t103 = h11_ret0;
     h_0opt_e405689_retain(&t103);
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
@@ -2861,7 +2132,7 @@ h_0opt_24dfc0bb h_dbsqlite_opened(void) {
     t21 = HERO_STR_LIT(hero_str_2cb37c54); t22 = h2_reason; hero_str_incref(t21); hero_str_incref(t22); t23 = (h_0opt_24dfc0bb){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t21, .hero_msg = t22}}; t33 = h8_own8; h8_own8 = t23; h_0opt_24dfc0bb_release(&t33); h4_ret0 = t23; goto hero_bb6; hero_bb5:
 #line 263
     t16 = h3_f0; t17 = t16.hero_as.hero_err; hero_failure_retain(&t17); t18 = (h_0opt_24dfc0bb){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t17}; t34 = h9_own9; h9_own9 = t18; h_0opt_24dfc0bb_release(&t34); h4_ret0 = t18; goto hero_bb6; hero_bb6:
-#line 2865 "main.c"
+#line 2136 "main.c"
     t27 = h4_ret0;
     h_0opt_24dfc0bb_retain(&t27);
     hero_str_release_at(&h2_reason);
@@ -2883,7 +2154,7 @@ h_0opt_a8ea2 h_dbsqlite_closed(h_dbsqlite_Db *ph0_db) { HERO_NODEBUG h_0opt_a8ea
     t11 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t13 = h2_own2; h2_own2 = t11; h_0opt_a8ea2_release(&t13); h1_ret0 = t11; goto hero_bb4; hero_bb2:
 #line 277
     t5 = HERO_STR_LIT(hero_str_2a12ae19); t6 = HERO_STR_LIT(hero_str_4e70f6e6); t7 = (*ph0_db); t8 = h_dbsqlite_why(t7); t14 = h3_own3; h3_own3 = t8; hero_str_decref(t14); t9 = hero_str_concat(t6, t8); t15 = h4_own4; h4_own4 = t9; hero_str_decref(t15); hero_str_incref(t5); hero_str_incref(t9); t10 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t5, .hero_msg = t9}}; t16 = h5_own5; h5_own5 = t10; h_0opt_a8ea2_release(&t16); h1_ret0 = t10; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 2887 "main.c"
+#line 2158 "main.c"
     t12 = h1_ret0;
     h_0opt_a8ea2_retain(&t12);
     h_0opt_a8ea2_release(hero_slot_escape(&h2_own2));
@@ -2907,7 +2178,7 @@ h_0opt_a8ea2 h_dbsqlite_run(h_dbsqlite_Db h0_db, HeroStr h1_sql) {
 #line 303
     t17 = h4_owned0; t18 = (void *)(char *)t17; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.run", 303, 8}; (void)sqlite3_free(t18); } goto hero_bb3; hero_bb3: t19 = h5_owned1; t45 = h2_problem; h_0opt_f87774a_retain(&t19); h2_problem = t19; h_0opt_f87774a_release(&t45); t20 = h_dbsqlite_SQLITE_OK(); t21 = t10 != t20; if (t21) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t22 = HERO_STR_LIT(hero_str_27d8ba8f); t23 = h1_sql; t24 = HERO_STR_LIT(hero_str_1dce); t25 = hero_str_concat(t23, t24); t46 = h12_own12; h12_own12 = t25; hero_str_decref(t46); t26 = h2_problem; t47 = h6_f0; h_0opt_f87774a_retain(&t26); h6_f0 = t26; h_0opt_f87774a_release(&t47); t27 = h6_f0; t28 = t27.hero_tag; t29 = ((__INT64_TYPE__)0); t30 = t28 == t29; if (t30) goto hero_bb6; else goto hero_bb7; hero_bb5: goto hero_bb1; hero_bb6: t31 = h6_f0; t32 = t31.hero_as.hero_ok; t48 = h7_r0; hero_str_incref(t32); h7_r0 = t32; hero_str_decref(t48); goto hero_bb8; hero_bb7: t33 = h0_db; t34 = h_dbsqlite_why(t33); t49 = h13_own13; h13_own13 = t34; hero_str_decref(t49); t50 = h7_r0; hero_str_incref(t34); h7_r0 = t34; hero_str_decref(t50); goto hero_bb8; hero_bb8: t35 = h7_r0; t36 = hero_str_concat(t25, t35); t51 = h14_own14; h14_own14 = t36; hero_str_decref(t51); hero_str_incref(t22); hero_str_incref(t36); t37 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t22, .hero_msg = t36}}; t52 = h15_own15; h15_own15 = t37; h_0opt_a8ea2_release(&t52); h8_ret0 = t37; goto hero_bb9; hero_bb9:
-#line 2911 "main.c"
+#line 2182 "main.c"
     t39 = h8_ret0;
     h_0opt_a8ea2_retain(&t39);
     h_0opt_f87774a_release(hero_slot_escape(&h2_problem));
@@ -2929,14 +2200,14 @@ h_0opt_a8ea2 h_dbsqlite_run(h_dbsqlite_Db h0_db, HeroStr h1_sql) {
 #line 309 "examples/ledger/db/sqlite.hero"
 int64_t h_dbsqlite_changed(h_dbsqlite_Db h0_db) { HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t3, t4, t8, t10, t12, t13; HERO_NODEBUG sqlite3 *t1; HERO_NODEBUG int32_t t2; HERO_NODEBUG int64_t t5, t6, t11; HERO_NODEBUG _Bool t7; HERO_NODEBUG HeroFailure t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_db.f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.changed", 310, 19}; hero_handle_alive_at(t1, "the argument `db` of `sqlite3_changes`", &hero_here); t2 = sqlite3_changes(t1); } t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t2}; t12 = h2_own2; h2_own2 = t3; h_0opt_e201354_release(&t12); t13 = h1_f0; h_0opt_e201354_retain(&t3); h1_f0 = t3; h_0opt_e201354_release(&t13); t4 = h1_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h1_f0; t11 = t10.hero_as.hero_ok;
-#line 2933 "main.c"
+#line 2204 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return t11;
 hero_bb2:
 #line 310 "examples/ledger/db/sqlite.hero"
     t8 = h1_f0; t9 = t8.hero_as.hero_err;
-#line 2940 "main.c"
+#line 2211 "main.c"
     hero_panic_must_at(t9, "db/sqlite.hero", "sqlite.changed", 310, 12);
     hero_unreachable();
 }
@@ -2957,7 +2228,7 @@ h_0opt_791f9719 h_dbsqlite_prepared(h_dbsqlite_Db h0_db, HeroStr h1_sql) {
     t18 = h2_statement; t19 = (h_dbsqlite_Statement){.f_handle = t18}; t20 = (h_0opt_791f9719){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t19}; t22 = h5_own5; h5_own5 = t20; h_0opt_791f9719_release(&t22); h4_ret0 = t20; goto hero_bb4; hero_bb2:
 #line 319
     t10 = HERO_STR_LIT(hero_str_3c5efe11); t11 = h1_sql; t12 = HERO_STR_LIT(hero_str_1dce); t13 = hero_str_concat(t11, t12); t23 = h6_own6; h6_own6 = t13; hero_str_decref(t23); t14 = h0_db; t15 = h_dbsqlite_why(t14); t24 = h7_own7; h7_own7 = t15; hero_str_decref(t24); t16 = hero_str_concat(t13, t15); t25 = h8_own8; h8_own8 = t16; hero_str_decref(t25); hero_str_incref(t10); hero_str_incref(t16); t17 = (h_0opt_791f9719){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t10, .hero_msg = t16}}; t26 = h9_own9; h9_own9 = t17; h_0opt_791f9719_release(&t26); h4_ret0 = t17; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 2961 "main.c"
+#line 2232 "main.c"
     t21 = h4_ret0;
     h_0opt_791f9719_retain(&t21);
     h_0opt_791f9719_release(hero_slot_escape(&h5_own5));
@@ -2975,7 +2246,7 @@ h_0opt_791f9719 h_dbsqlite_prepared(h_dbsqlite_Db h0_db, HeroStr h1_sql) {
 #line 322 "examples/ledger/db/sqlite.hero"
 int64_t h_dbsqlite_finalized(h_dbsqlite_Statement *ph0_statement) { HERO_NODEBUG sqlite3_stmt *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_statement).f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.finalized", 323, 12}; { hero_handle_alive_at(t1, "the argument `statement` of `sqlite3_finalize`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "sqlite3_finalize", ((void *)0), &hero_here); t2 = sqlite3_finalize(t1); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_statement).f_handle == t1) (*ph0_statement).f_handle = hero_handle_dead(); } } return t2;
-#line 2979 "main.c"
+#line 2250 "main.c"
 }
 
 #line 327 "examples/ledger/db/sqlite.hero"
@@ -2985,7 +2256,7 @@ h_0opt_a8ea2 h_dbsqlite_reset(h_dbsqlite_Statement h0_statement) { HERO_NODEBUG 
     t8 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t10 = h2_own2; h2_own2 = t8; h_0opt_a8ea2_release(&t10); h1_ret0 = t8; goto hero_bb4; hero_bb2:
 #line 329
     t5 = HERO_STR_LIT(hero_str_130c12cb); t6 = HERO_STR_LIT(hero_str_50669c1f); hero_str_incref(t5); hero_str_incref(t6); t7 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t5, .hero_msg = t6}}; t11 = h3_own3; h3_own3 = t7; h_0opt_a8ea2_release(&t11); h1_ret0 = t7; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 2989 "main.c"
+#line 2260 "main.c"
     t9 = h1_ret0;
     h_0opt_a8ea2_retain(&t9);
     h_0opt_a8ea2_release(hero_slot_escape(&h2_own2));
@@ -3006,7 +2277,7 @@ h_0opt_70720e79 h_dbsqlite_stepped(h_dbsqlite_Statement h0_statement) { int64_t 
     t13 = HERO_STR_LIT(hero_str_67ab43f7); t14 = HERO_STR_LIT(hero_str_2196020e); t15 = h1_code; t16 = hero_int_to_str(t15); t21 = h4_own4; h4_own4 = t16; hero_str_decref(t21); t17 = hero_str_concat(t14, t16); t22 = h5_own5; h5_own5 = t17; hero_str_decref(t22); hero_str_incref(t13); hero_str_incref(t17); t18 = (h_0opt_70720e79){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t13, .hero_msg = t17}}; t23 = h6_own6; h6_own6 = t18; h_0opt_70720e79_release(&t23); h2_ret0 = t18; goto hero_bb7; hero_bb5:
 #line 355
     t11 = (h_dbsqlite_Step){.hero_tag = h_dbsqlite_0Step_tag_stepped_done}; t12 = (h_0opt_70720e79){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t11}; t24 = h7_own7; h7_own7 = t12; h_0opt_70720e79_release(&t24); h2_ret0 = t12; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 3010 "main.c"
+#line 2281 "main.c"
     t19 = h2_ret0;
     h_0opt_70720e79_retain(&t19);
     h_0opt_70720e79_release(hero_slot_escape(&h3_own3));
@@ -3024,13 +2295,13 @@ h_0opt_a8ea2 h_dbsqlite_bind_int(h_dbsqlite_Statement h0_statement, int64_t h1_a
     t22 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t26 = h6_own6; h6_own6 = t22; h_0opt_a8ea2_release(&t26); h4_ret0 = t22; goto hero_bb6; hero_bb2:
 #line 363
     t10 = h3_f0; t11 = t10.hero_as.hero_ok; t12 = h2_value; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.bind_int", 363, 8}; hero_handle_alive_at(t1, "the argument `statement` of `sqlite3_bind_int64`", &hero_here); t13 = sqlite3_bind_int64(t1, t11, t12); } t14 = h_dbsqlite_SQLITE_OK(); t15 = t13 != t14; if (t15) goto hero_bb4; else goto hero_bb5; hero_bb3: t8 = h3_f0; t9 = t8.hero_as.hero_err;
-#line 3028 "main.c"
+#line 2299 "main.c"
     hero_panic_must_at(t9, "db/sqlite.hero", "sqlite.bind_int", 363, 64);
     hero_unreachable();
 hero_bb4:
 #line 364 "examples/ledger/db/sqlite.hero"
     t16 = HERO_STR_LIT(hero_str_2af3bac7); t17 = HERO_STR_LIT(hero_str_c1fb544); t18 = h1_at; t19 = hero_int_to_str(t18); t27 = h7_own7; h7_own7 = t19; hero_str_decref(t27); t20 = hero_str_concat(t17, t19); t28 = h8_own8; h8_own8 = t20; hero_str_decref(t28); hero_str_incref(t16); hero_str_incref(t20); t21 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t16, .hero_msg = t20}}; t29 = h9_own9; h9_own9 = t21; h_0opt_a8ea2_release(&t29); h4_ret0 = t21; goto hero_bb6; hero_bb5: goto hero_bb1; hero_bb6:
-#line 3034 "main.c"
+#line 2305 "main.c"
     t23 = h4_ret0;
     h_0opt_a8ea2_retain(&t23);
     h_0opt_e1f4933_release(hero_slot_escape(&h3_f0));
@@ -3049,13 +2320,13 @@ h_0opt_a8ea2 h_dbsqlite_bind_float(h_dbsqlite_Statement h0_statement, int64_t h1
     t22 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t26 = h6_own6; h6_own6 = t22; h_0opt_a8ea2_release(&t26); h4_ret0 = t22; goto hero_bb6; hero_bb2:
 #line 368
     t10 = h3_f0; t11 = t10.hero_as.hero_ok; t12 = h2_value; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.bind_float", 368, 8}; hero_handle_alive_at(t1, "the argument `statement` of `sqlite3_bind_double`", &hero_here); t13 = sqlite3_bind_double(t1, t11, t12); } t14 = h_dbsqlite_SQLITE_OK(); t15 = t13 != t14; if (t15) goto hero_bb4; else goto hero_bb5; hero_bb3: t8 = h3_f0; t9 = t8.hero_as.hero_err;
-#line 3053 "main.c"
+#line 2324 "main.c"
     hero_panic_must_at(t9, "db/sqlite.hero", "sqlite.bind_float", 368, 65);
     hero_unreachable();
 hero_bb4:
 #line 369 "examples/ledger/db/sqlite.hero"
     t16 = HERO_STR_LIT(hero_str_2af3bac7); t17 = HERO_STR_LIT(hero_str_48bfcb92); t18 = h1_at; t19 = hero_int_to_str(t18); t27 = h7_own7; h7_own7 = t19; hero_str_decref(t27); t20 = hero_str_concat(t17, t19); t28 = h8_own8; h8_own8 = t20; hero_str_decref(t28); hero_str_incref(t16); hero_str_incref(t20); t21 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t16, .hero_msg = t20}}; t29 = h9_own9; h9_own9 = t21; h_0opt_a8ea2_release(&t29); h4_ret0 = t21; goto hero_bb6; hero_bb5: goto hero_bb1; hero_bb6:
-#line 3059 "main.c"
+#line 2330 "main.c"
     t23 = h4_ret0;
     h_0opt_a8ea2_retain(&t23);
     h_0opt_e1f4933_release(hero_slot_escape(&h3_f0));
@@ -3084,7 +2355,7 @@ h_0opt_a8ea2 h_dbsqlite_bind_text(h_dbsqlite_Statement h0_statement, int64_t h1_
     t18 = h5_rc; t19 = h_dbsqlite_SQLITE_OK(); t20 = t18 != t19; if (t20) goto hero_bb4; else goto hero_bb5; hero_bb2:
 #line 384
     t10 = h4_f0; t11 = t10.hero_as.hero_err;
-#line 3088 "main.c"
+#line 2359 "main.c"
     hero_panic_must_at(t11, "db/sqlite.hero", "sqlite.bind_text", 384, 17);
     hero_unreachable();
 hero_bb3:
@@ -3092,7 +2363,7 @@ hero_bb3:
     t27 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)}; t31 = h8_own8; h8_own8 = t27; h_0opt_a8ea2_release(&t31); h6_ret0 = t27; goto hero_bb6; hero_bb4:
 #line 392
     t21 = HERO_STR_LIT(hero_str_2af3bac7); t22 = HERO_STR_LIT(hero_str_b9d2e31); t23 = h1_at; t24 = hero_int_to_str(t23); t32 = h9_own9; h9_own9 = t24; hero_str_decref(t32); t25 = hero_str_concat(t22, t24); t33 = h10_own10; h10_own10 = t25; hero_str_decref(t33); hero_str_incref(t21); hero_str_incref(t25); t26 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t21, .hero_msg = t25}}; t34 = h11_own11; h11_own11 = t26; h_0opt_a8ea2_release(&t34); h6_ret0 = t26; goto hero_bb6; hero_bb5: goto hero_bb3; hero_bb6:
-#line 3096 "main.c"
+#line 2367 "main.c"
     t28 = h6_ret0;
     h_0opt_a8ea2_retain(&t28);
     h_0opt_e1f4933_release(hero_slot_escape(&h4_f0));
@@ -3107,14 +2378,14 @@ hero_bb3:
 #line 397 "examples/ledger/db/sqlite.hero"
 int64_t h_dbsqlite_columns(h_dbsqlite_Statement h0_statement) { HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t3, t4, t8, t10, t12, t13; HERO_NODEBUG sqlite3_stmt *t1; HERO_NODEBUG int32_t t2; HERO_NODEBUG int64_t t5, t6, t11; HERO_NODEBUG _Bool t7; HERO_NODEBUG HeroFailure t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_statement.f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.columns", 398, 19}; hero_handle_alive_at(t1, "the argument `statement` of `sqlite3_column_count`", &hero_here); t2 = sqlite3_column_count(t1); } t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t2}; t12 = h2_own2; h2_own2 = t3; h_0opt_e201354_release(&t12); t13 = h1_f0; h_0opt_e201354_retain(&t3); h1_f0 = t3; h_0opt_e201354_release(&t13); t4 = h1_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h1_f0; t11 = t10.hero_as.hero_ok;
-#line 3111 "main.c"
+#line 2382 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return t11;
 hero_bb2:
 #line 398 "examples/ledger/db/sqlite.hero"
     t8 = h1_f0; t9 = t8.hero_as.hero_err;
-#line 3118 "main.c"
+#line 2389 "main.c"
     hero_panic_must_at(t9, "db/sqlite.hero", "sqlite.columns", 398, 12);
     hero_unreachable();
 }
@@ -3122,7 +2393,7 @@ hero_bb2:
 #line 405 "examples/ledger/db/sqlite.hero"
 h_0opt_e405689 h_dbsqlite_cell(h_dbsqlite_Statement h0_statement, int64_t h1_column) { HERO_NODEBUG h_0opt_e1f4933 h2_f0 = {0}, h3_own3 = {0}, t3, t4, t8, t10, t13, t14; HERO_NODEBUG h_0opt_e405689 h4_own4 = {0}, t12, t15; HERO_NODEBUG sqlite3_stmt *t1; HERO_NODEBUG int64_t t2, t5, t6; HERO_NODEBUG _Bool t7; HERO_NODEBUG HeroFailure t9; HERO_NODEBUG int32_t t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_statement.f_handle; t2 = h1_column; if (t2 >= -2147483648LL && t2 <= 2147483647LL) { t3 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int32_t)t2}; } else { t3 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t13 = h3_own3; h3_own3 = t3; h_0opt_e1f4933_release(&t13); t14 = h2_f0; h_0opt_e1f4933_retain(&t3); h2_f0 = t3; h_0opt_e1f4933_release(&t14); t4 = h2_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h2_f0; t11 = t10.hero_as.hero_ok; t12 = h_dbsqlite_cell_at(t1, t11); t15 = h4_own4; h4_own4 = t12; h_0opt_e405689_release(&t15);
-#line 3126 "main.c"
+#line 2397 "main.c"
     h_0opt_e405689_retain(&t12);
     h_0opt_e1f4933_release(hero_slot_escape(&h2_f0));
     h_0opt_e1f4933_release(hero_slot_escape(&h3_own3));
@@ -3131,7 +2402,7 @@ h_0opt_e405689 h_dbsqlite_cell(h_dbsqlite_Statement h0_statement, int64_t h1_col
 hero_bb2:
 #line 406 "examples/ledger/db/sqlite.hero"
     t8 = h2_f0; t9 = t8.hero_as.hero_err;
-#line 3135 "main.c"
+#line 2406 "main.c"
     hero_panic_must_at(t9, "db/sqlite.hero", "sqlite.cell", 406, 57);
     hero_unreachable();
 }
@@ -3139,7 +2410,7 @@ hero_bb2:
 #line 410 "examples/ledger/db/sqlite.hero"
 h_0opt_e201354 h_dbsqlite_integer_of(h_dbsqlite_Cell h0_c) { HERO_NODEBUG h_dbsqlite_Cell h1_s0 = {0}, t1, t2, t4, t21; HERO_NODEBUG h_0opt_e201354 h2_r0 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, t7, t10, t13, t16, t19, t20, t22, t23, t24, t25, t26, t27, t28, t29, t30, t31; h_dbsqlite_0Cell_c_integer_cell h3_i; HERO_NODEBUG int64_t t3, t6; HERO_NODEBUG h_dbsqlite_0Cell_c_integer_cell t5; HERO_NODEBUG HeroStr t8, t9, t11, t12, t14, t15, t17, t18; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_c; t21 = h1_s0; h_dbsqlite_0Cell_retain(&t1); h1_s0 = t1; h_dbsqlite_0Cell_release(&t21); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb4; case 3: goto hero_bb5; case 4: goto hero_bb6; default: hero_unreachable(); } hero_bb1: t20 = h2_r0;
-#line 3143 "main.c"
+#line 2414 "main.c"
     h_0opt_e201354_retain(&t20);
     h_dbsqlite_0Cell_release(hero_slot_escape(&h1_s0));
     h_0opt_e201354_release(hero_slot_escape(&h2_r0));
@@ -3170,13 +2441,13 @@ hero_bb2:
     t17 = HERO_STR_LIT(hero_str_7cdc496a); t18 = HERO_STR_LIT(hero_str_2d082dd); hero_str_incref(t17); hero_str_incref(t18); t19 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t17, .hero_msg = t18}}; t30 = h8_own8; h8_own8 = t19; h_0opt_e201354_release(&t30);
 #line 411
     t31 = h2_r0; h_0opt_e201354_retain(&t19); h2_r0 = t19; h_0opt_e201354_release(&t31); goto hero_bb1;
-#line 3174 "main.c"
+#line 2445 "main.c"
 }
 
 #line 418 "examples/ledger/db/sqlite.hero"
 h_0opt_f87774a h_dbsqlite_text_of(h_dbsqlite_Cell h0_c) { HERO_NODEBUG h_dbsqlite_Cell h1_s0 = {0}, t1, t2, t4, t8, t13, t25; HERO_NODEBUG h_0opt_f87774a h2_r0 = {0}, h6_own6 = {0}, h8_own8 = {0}, h10_own10 = {0}, h11_own11 = {0}, h12_own12 = {0}, t7, t12, t17, t20, t23, t24, t27, t28, t30, t31, t33, t34, t35, t36, t37, t38; h_dbsqlite_0Cell_c_text_cell h3_t = {0}; h_dbsqlite_0Cell_c_integer_cell h4_i; h_dbsqlite_0Cell_c_float_cell h5_f; HERO_NODEBUG HeroStr h7_own7 = {0}, h9_own9 = {0}, t6, t11, t16, t18, t19, t21, t22, t29, t32; HERO_NODEBUG int64_t t3, t10; HERO_NODEBUG h_dbsqlite_0Cell_c_text_cell t5, t26; HERO_NODEBUG h_dbsqlite_0Cell_c_integer_cell t9; HERO_NODEBUG h_dbsqlite_0Cell_c_float_cell t14; HERO_NODEBUG double t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_c; t25 = h1_s0; h_dbsqlite_0Cell_retain(&t1); h1_s0 = t1; h_dbsqlite_0Cell_release(&t25); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb3; case 1: goto hero_bb4; case 2: goto hero_bb2; case 3: goto hero_bb5; case 4: goto hero_bb6; default: hero_unreachable(); } hero_bb1: t24 = h2_r0;
-#line 3180 "main.c"
+#line 2451 "main.c"
     h_0opt_f87774a_retain(&t24);
     h_dbsqlite_0Cell_release(hero_slot_escape(&h1_s0));
     h_0opt_f87774a_release(hero_slot_escape(&h2_r0));
@@ -3210,13 +2481,13 @@ hero_bb2:
     t21 = HERO_STR_LIT(hero_str_7cdc496a); t22 = HERO_STR_LIT(hero_str_2d082dd); hero_str_incref(t21); hero_str_incref(t22); t23 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t21, .hero_msg = t22}}; t37 = h12_own12; h12_own12 = t23; h_0opt_f87774a_release(&t37);
 #line 419
     t38 = h2_r0; h_0opt_f87774a_retain(&t23); h2_r0 = t23; h_0opt_f87774a_release(&t38); goto hero_bb1;
-#line 3214 "main.c"
+#line 2485 "main.c"
 }
 
 #line 429 "examples/ledger/db/sqlite.hero"
 HeroStr h_dbsqlite_why(h_dbsqlite_Db h0_db) { HERO_NODEBUG h_0opt_f87774a h1_f0 = {0}, h3_own3 = {0}, t3, t4, t8, t12, t13; HERO_NODEBUG HeroStr h2_r0 = {0}, t9, t10, t11, t14, t15; HERO_NODEBUG sqlite3 *t1; HERO_NODEBUG const char *t2; HERO_NODEBUG int64_t t5, t6; HERO_NODEBUG _Bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_db.f_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.why", 430, 12}; hero_handle_alive_at(t1, "the argument `db` of `sqlite3_errmsg`", &hero_here); t2 = (const char *)sqlite3_errmsg(t1); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"db/sqlite.hero", "sqlite.why", 430, 12}; t3 = h_library_validated(t2, &hero_here); } t12 = h3_own3; h3_own3 = t3; h_0opt_f87774a_release(&t12); t13 = h1_f0; h_0opt_f87774a_retain(&t3); h1_f0 = t3; h_0opt_f87774a_release(&t13); t4 = h1_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t8 = h1_f0; t9 = t8.hero_as.hero_ok; t14 = h2_r0; hero_str_incref(t9); h2_r0 = t9; hero_str_decref(t14); goto hero_bb3; hero_bb2: t10 = HERO_STR_LIT(hero_str_62a614f6); t15 = h2_r0; hero_str_incref(t10); h2_r0 = t10; hero_str_decref(t15); goto hero_bb3; hero_bb3: t11 = h2_r0;
-#line 3220 "main.c"
+#line 2491 "main.c"
     hero_str_incref(t11);
     h_0opt_f87774a_release(hero_slot_escape(&h1_f0));
     hero_str_release_at(&h2_r0);
@@ -3227,7 +2498,7 @@ HeroStr h_dbsqlite_why(h_dbsqlite_Db h0_db) { HERO_NODEBUG h_0opt_f87774a h1_f0 
 #line 12 "examples/ledger/report/lines.hero"
 HeroStr h_reportlines_BALANCE_HEADING(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_3a42ef76);
-#line 3231 "main.c"
+#line 2502 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -3242,7 +2513,7 @@ HeroArrayHeader * h_reportlines_book_lines(HeroArrayHeader * h0_entries, HeroArr
     t47 = h4_i0; t48 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t47, t48, &t49)) hero_panic_overflow_at("report/lines.hero", "lines.book_lines", 20, 9); h4_i0 = t49; goto hero_bb1; hero_bb4:
 #line 26
     t50 = h2_out;
-#line 3246 "main.c"
+#line 2517 "main.c"
     hero_array_incref(t50);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h3_xs0);
@@ -3272,13 +2543,13 @@ hero_bb5:
     t23 = HERO_STR_LIT(hero_str_1080); t24 = h5_e.f_id; t25 = hero_int_to_str(t24); t60 = h11_own11; h11_own11 = t25; hero_str_decref(t60); t26 = ((__INT64_TYPE__)3); t27 = h_reportlines_wide(t25, t26); t61 = h12_own12; h12_own12 = t27; hero_str_decref(t61); t28 = hero_str_concat(t23, t27); t62 = h13_own13; h13_own13 = t28; hero_str_decref(t62); t29 = h5_e.f_account; t30 = ((__INT64_TYPE__)9); t31 = h_reportlines_wide(t29, t30); t63 = h14_own14; h14_own14 = t31; hero_str_decref(t63); t32 = hero_str_concat(t28, t31); t64 = h15_own15; h15_own15 = t32; hero_str_decref(t64); t33 = h8_kind; t34 = ((__INT64_TYPE__)9); t35 = h_reportlines_wide(t33, t34); t65 = h16_own16; h16_own16 = t35; hero_str_decref(t65); t36 = hero_str_concat(t32, t35); t66 = h17_own17; h17_own17 = t36; hero_str_decref(t66); t37 = h5_e.f_memo; t38 = ((__INT64_TYPE__)17); t39 = h_reportlines_wide(t37, t38); t67 = h18_own18; h18_own18 = t39; hero_str_decref(t67); t40 = hero_str_concat(t36, t39); t68 = h19_own19; h19_own19 = t40; hero_str_decref(t68); t41 = h5_e.f_amount; t42 = h_bookentry_shown(t41); t69 = h20_own20; h20_own20 = t42; hero_str_decref(t69); t43 = ((__INT64_TYPE__)10); t44 = h_reportlines_right(t42, t43); t70 = h21_own21; h21_own21 = t44; hero_str_decref(t70); t45 = hero_str_concat(t40, t44); t71 = h22_own22; h22_own22 = t45; hero_str_decref(t71);
 #line 22
     hero_array_push_owned(&h2_out, &t45); goto hero_bb3;
-#line 3276 "main.c"
+#line 2547 "main.c"
 }
 
 #line 28 "examples/ledger/report/lines.hero"
 HeroStr h_reportlines_balance_line(h_bookentry_Balance h0_b, HeroStr h1_kind) { HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, h10_own10 = {0}, t1, t3, t4, t6, t7, t9, t11, t12, t14, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26; HERO_NODEBUG int64_t t2, t5, t8, t10, t15; HERO_NODEBUG h_bookentry_Amount t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_b.f_account; t2 = ((__INT64_TYPE__)9); t3 = h_reportlines_wide(t1, t2); t18 = h2_own2; h2_own2 = t3; hero_str_decref(t18); t4 = h1_kind; t5 = ((__INT64_TYPE__)9); t6 = h_reportlines_wide(t4, t5); t19 = h3_own3; h3_own3 = t6; hero_str_decref(t19); t7 = hero_str_concat(t3, t6); t20 = h4_own4; h4_own4 = t7; hero_str_decref(t20); t8 = h0_b.f_entries; t9 = hero_int_to_str(t8); t21 = h5_own5; h5_own5 = t9; hero_str_decref(t21); t10 = ((__INT64_TYPE__)7); t11 = h_reportlines_right(t9, t10); t22 = h6_own6; h6_own6 = t11; hero_str_decref(t22); t12 = hero_str_concat(t7, t11); t23 = h7_own7; h7_own7 = t12; hero_str_decref(t23); t13 = h0_b.f_total; t14 = h_bookentry_shown(t13); t24 = h8_own8; h8_own8 = t14; hero_str_decref(t24); t15 = ((__INT64_TYPE__)11); t16 = h_reportlines_right(t14, t15); t25 = h9_own9; h9_own9 = t16; hero_str_decref(t25); t17 = hero_str_concat(t12, t16); t26 = h10_own10; h10_own10 = t17; hero_str_decref(t26);
-#line 3282 "main.c"
+#line 2553 "main.c"
     hero_str_incref(t17);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -3300,7 +2571,7 @@ HeroStr h_reportlines_wide(HeroStr h0_text, int64_t h1_to) { HERO_NODEBUG h_0opt
 #line 35
     t5 = h0_text; t6 = HERO_STR_LIT(hero_str_20); t7 = hero_str_concat(t5, t6); t28 = h5_own5; h5_own5 = t7; hero_str_decref(t28); h3_ret0 = t7; goto hero_bb6; hero_bb3: goto hero_bb1; hero_bb4:
     t21 = h2_f0; t22 = t21.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"report/lines.hero", "lines.wide", 36, 19}; t23 = hero_str_repeat_at(t9, t22, &hero_here); } t29 = h6_own6; h6_own6 = t23; hero_str_decref(t29); t24 = hero_str_concat(t8, t23); t30 = h7_own7; h7_own7 = t24; hero_str_decref(t30); h3_ret0 = t24; goto hero_bb6; hero_bb5: t19 = h2_f0; t20 = t19.hero_as.hero_err;
-#line 3304 "main.c"
+#line 2575 "main.c"
     hero_panic_must_at(t20, "report/lines.hero", "lines.wide", 36, 31);
     hero_unreachable();
 hero_bb6:
@@ -3322,7 +2593,7 @@ HeroStr h_reportlines_right(HeroStr h0_text, int64_t h1_to) { HERO_NODEBUG h_0op
 #line 43
     t5 = HERO_STR_LIT(hero_str_20); t6 = h0_text; t7 = hero_str_concat(t5, t6); t28 = h5_own5; h5_own5 = t7; hero_str_decref(t28); h3_ret0 = t7; goto hero_bb6; hero_bb3: goto hero_bb1; hero_bb4:
     t20 = h2_f0; t21 = t20.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"report/lines.hero", "lines.right", 44, 12}; t22 = hero_str_repeat_at(t8, t21, &hero_here); } t29 = h6_own6; h6_own6 = t22; hero_str_decref(t29); t23 = h0_text; t24 = hero_str_concat(t22, t23); t30 = h7_own7; h7_own7 = t24; hero_str_decref(t30); h3_ret0 = t24; goto hero_bb6; hero_bb5: t18 = h2_f0; t19 = t18.hero_as.hero_err;
-#line 3326 "main.c"
+#line 2597 "main.c"
     hero_panic_must_at(t19, "report/lines.hero", "lines.right", 44, 24);
     hero_unreachable();
 hero_bb6:
@@ -3339,7 +2610,7 @@ hero_bb6:
 #line 12 "examples/ledger/strings.hero"
 _Bool h_strings_contains(HeroStr h0_s, HeroStr h1_substr) { HERO_NODEBUG h_0opt_e201354 h2_f0 = {0}, h3_own3 = {0}, t3, t4, t9, t10; HERO_NODEBUG HeroStr t1, t2; HERO_NODEBUG int64_t t5, t6; HERO_NODEBUG _Bool t7, t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; t2 = h1_substr; t3 = h_strings_first_at(t1, t2); t9 = h3_own3; h3_own3 = t3; h_0opt_e201354_release(&t9); t10 = h2_f0; h_0opt_e201354_retain(&t3); h2_f0 = t3; h_0opt_e201354_release(&t10); t4 = h2_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)1); t7 = t5 == t6; t8 = !t7;
-#line 3343 "main.c"
+#line 2614 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
     h_0opt_e201354_release(hero_slot_escape(&h3_own3));
     return t8;
@@ -3357,7 +2628,7 @@ h_0opt_e201354 h_strings_first_at(HeroStr h0_s, HeroStr h1_part) { int64_t h2_at
     t15 = h2_at; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("strings.hero", "strings.first_at", 24, 14); h2_at = t17; goto hero_bb1; hero_bb5:
 #line 23
     t13 = h2_at; t14 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t29 = h7_own7; h7_own7 = t14; h_0opt_e201354_release(&t29); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 3361 "main.c"
+#line 2632 "main.c"
     t25 = h3_ret0;
     h_0opt_e201354_retain(&t25);
     hero_str_release_at(&h4_own4);
@@ -3379,14 +2650,14 @@ _Bool h_strings_holds_at(HeroStr h0_s, HeroStr h1_part, int64_t h2_at) { int64_t
     t16 = h3_i; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("strings.hero", "strings.holds_at", 36, 13); h3_i = t18; goto hero_bb1; hero_bb5:
 #line 35
     t15 = false; h4_ret0 = t15; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 3383 "main.c"
+#line 2654 "main.c"
     t20 = h4_ret0;
     return t20;
 }
 
 #line 122 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 3390 "main.c"
+#line 2661 "main.c"
 }
 
 #line 152 "<heroes library>"
@@ -3406,7 +2677,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 158
     t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 3410 "main.c"
+#line 2681 "main.c"
     t18 = h3_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h2_text);
@@ -3428,7 +2699,7 @@ void h_library_exit(int64_t h0_code, const HeroPlace *hero_caller) { HERO_NODEBU
     t1 = h0_code; t2 = ((__INT64_TYPE__)0); t3 = t1 < t2; h1_b0 = t3; if (t3) goto hero_bb3; else goto hero_bb2; hero_bb1:
 #line 235
     t23 = h0_code; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_exit(t23); }
-#line 3432 "main.c"
+#line 2703 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_status));
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
     hero_str_release_at(&h4_own4);
@@ -3440,7 +2711,7 @@ hero_bb2:
     t4 = h0_code; t5 = ((__INT64_TYPE__)255); t6 = t4 > t5; h1_b0 = t6; goto hero_bb3; hero_bb3: t7 = h1_b0; if (t7) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t8 = HERO_STR_LIT(hero_str_2633b9f3); t9 = HERO_STR_LIT(hero_str_1744a71f); t10 = h0_code; t11 = hero_int_to_str(t10); t24 = h4_own4; h4_own4 = t11; hero_str_decref(t24); t12 = hero_str_concat(t9, t11); t25 = h5_own5; h5_own5 = t12; hero_str_decref(t25); hero_str_incref(t8); hero_str_incref(t12); t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t8, .hero_msg = t12}}; t26 = h6_own6; h6_own6 = t13; h_0opt_e201354_release(&t26); t27 = h2_status; h_0opt_e201354_retain(&t13); h2_status = t13; h_0opt_e201354_release(&t27);
     t14 = h2_status; t28 = h3_f0; h_0opt_e201354_retain(&t14); h3_f0 = t14; h_0opt_e201354_release(&t28); t15 = h3_f0; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb6; else goto hero_bb7; hero_bb5: goto hero_bb1; hero_bb6: goto hero_bb1; hero_bb7: t19 = h3_f0; t20 = t19.hero_as.hero_err;
-#line 3444 "main.c"
+#line 2715 "main.c"
     hero_panic_library_at(t20, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }

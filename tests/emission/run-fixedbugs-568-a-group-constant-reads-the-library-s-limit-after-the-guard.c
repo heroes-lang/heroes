@@ -115,16 +115,15 @@
 #undef CASE_LIMIT
 #pragma push_macro("CASE_LOW")
 #undef CASE_LOW
-#pragma push_macro("INT64_MAX")
-#undef INT64_MAX
 #pragma push_macro("INT64_MIN")
 #undef INT64_MIN
+#pragma push_macro("__INT64_C")
 #include "heroes_standard.h"
 #pragma pop_macro("CASE_HUGE")
 #pragma pop_macro("CASE_LIMIT")
 #pragma pop_macro("CASE_LOW")
-#pragma pop_macro("INT64_MAX")
 #pragma pop_macro("INT64_MIN")
+#pragma pop_macro("__INT64_C")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -171,7 +170,7 @@ _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
 _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
 
-#line 175 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
+#line 174 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -221,7 +220,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 225 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
+#line 224 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -244,7 +243,7 @@ void h_fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard_main(void);
 
 #line 11 "tests/golden/run/fixedbugs-568-a-group-constant-reads-the-library-s-limit-after-the-guard.hero"
 int32_t h_fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard_CASE_LIMIT(void) {
-#line 248 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
+#line 247 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
     _Static_assert(HERO_RET_I32(CASE_LIMIT), "heroes-ffi-return CASE_LIMIT i32");
     _Static_assert(__builtin_constant_p(CASE_LIMIT), "heroes-ffi-const CASE_LIMIT");
 #pragma clang diagnostic push
@@ -256,7 +255,7 @@ int32_t h_fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard_CASE_LIMI
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 11 "tests/golden/run/fixedbugs-568-a-group-constant-reads-the-library-s-limit-after-the-guard.hero"
     return CASE_LIMIT;
-#line 260 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
+#line 259 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -274,12 +273,12 @@ int32_t h_fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard_CASE_LIMI
 
 #line 12 "tests/golden/run/fixedbugs-568-a-group-constant-reads-the-library-s-limit-after-the-guard.hero"
 double h_fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard_CASE_HUGE(void) {
-#line 278 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
+#line 277 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
     _Static_assert(HERO_RET_F64(CASE_HUGE), "heroes-ffi-return CASE_HUGE f64");
     _Static_assert(__builtin_constant_p(CASE_HUGE), "heroes-ffi-const CASE_HUGE");
 #line 12 "tests/golden/run/fixedbugs-568-a-group-constant-reads-the-library-s-limit-after-the-guard.hero"
     return CASE_HUGE;
-#line 283 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
+#line 282 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
 }
 #pragma clang diagnostic error "-Wreturn-type"
 #pragma clang diagnostic error "-Wuninitialized"
@@ -296,7 +295,7 @@ double h_fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard_CASE_HUGE(
 
 #line 13 "tests/golden/run/fixedbugs-568-a-group-constant-reads-the-library-s-limit-after-the-guard.hero"
 int64_t h_fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard_CASE_LOW(void) {
-#line 300 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
+#line 299 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
     _Static_assert(HERO_RET_INT(CASE_LOW), "heroes-ffi-return CASE_LOW i64");
     _Static_assert(__builtin_constant_p(CASE_LOW), "heroes-ffi-const CASE_LOW");
 #pragma clang diagnostic push
@@ -308,7 +307,7 @@ int64_t h_fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard_CASE_LOW(
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 13 "tests/golden/run/fixedbugs-568-a-group-constant-reads-the-library-s-limit-after-the-guard.hero"
     return CASE_LOW;
-#line 312 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
+#line 311 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -329,7 +328,7 @@ void h_fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard_main(void) {
     t1 = h_fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard_CASE_LIMIT(); hero_print_int(t1); hero_print_end();
     t2 = h_fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard_CASE_HUGE(); t3 = 0x1.e848p+19; if (t2 != t2 || t3 != t3) hero_panic_at("a nan in `>`: it is neither less nor greater, so both arms would be false", "fixedbugs-568-a-group-constant-reads-the-library-s-limit-after-the-guard.hero", "fixedbugs-568-a-group-constant-reads-the-library-s-limit-after-the-guard.main", 17, 11); t4 = t2 > t3; hero_print_bool(t4); hero_print_end();
     t5 = h_fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard_CASE_LOW(); t6 = ((__INT64_TYPE__)0); t7 = t5 < t6; hero_print_bool(t7); hero_print_end(); return;
-#line 333 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
+#line 332 "fixedbugs568agroupconstantreadsthelibraryslimitaftertheguard.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
