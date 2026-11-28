@@ -156,7 +156,120 @@ static void hero_cb_asan_to(void **keep, const void *bottom, size_t size, void *
     __sanitizer_start_switch_fiber(keep, bottom, size);
     __sanitizer_finish_switch_fiber(take, left_at, left_size);
 }
+#if !defined(_WIN32)
+#include <signal.h>
+#include <sys/syscall.h>
+/* EVERY SIGNAL HELD FROM THE TELLING TO THE STACK IT TELLS (defect d-lane-sig4-2; lane sigdoor, step 228a). A
+ * switch is told before it is made or after, never at the instruction that moves the stack pointer, so for a
+ * few instructions the sanitizer and the stack pointer name two stacks; and its two calls are two, so between
+ * them a switch stands begun. A signal taken there whose handler jumps out of what it interrupted left the
+ * switch begun for good, and the next door's start ended the process (*starting fiber switch while in fiber
+ * switch*, defect 2873's case 66 of 400 runs at `--sanitize -O0` in Linux arm64); a handler run in the gap
+ * reads the stack it stands on against the other one (*ASan is ignoring requested __asan_handle_no_return*).
+ * Held only between the two calls (lane sig4's trial), a signal came at their end, in the gap. So each
+ * switch holds every signal from before its telling, or before its stack pointer moves where the telling
+ * follows, until the stack pointer stands on the stack told and the telling is done, a callback's entry
+ * through its decision to the stack its runner runs on (held only to the decision stack, its handlers ran
+ * there, on a stack none of the handlers' rules knows, and a `sigaction` watchdog was refused as a handler
+ * not seen to end in 39 and 41 of 200 runs on this Mac where it had been in 12 and 2): on C's stack by the
+ * system's own call in the stub's words, which takes no frame there, and the mask it replaced kept in the
+ * stub's frame on the decision stack, its record on the runtime stack, or the door's record (never a frame
+ * the sanitizer's switch may free). A signal sent meanwhile is held and taken at that point, where the two
+ * agree; a fault's own signal is never held (`hero_cb_every_learned`), and what it reaches is the stack guard's
+ * or a runtime defect's, told as before. Without the sanitizer nothing is told and nothing is held: none of
+ * this is built. */
+#define HERO_CB_STR_(x) #x
+#define HERO_CB_STR(x) HERO_CB_STR_(x)
+/* The mask every signal the C library lets a program hold is held by, but a fault's five: asked of the C library
+ * before `main` (`hero_cb_every_learned`); until then every bit but those five, signal n being bit n - 1 in both
+ * systems' sets (glibc's `__sigmask`, Darwin's `__sigbits`), the system dropping those no mask holds. */
+#define HERO_CB_SIG_BIT(n) ((uint64_t)1 << ((n) - 1))
+__attribute__((used)) static uint64_t hero_cb_every_signal =
+    ~(HERO_CB_SIG_BIT(SIGSEGV) | HERO_CB_SIG_BIT(SIGBUS) | HERO_CB_SIG_BIT(SIGILL) | HERO_CB_SIG_BIT(SIGFPE) |
+      HERO_CB_SIG_BIT(SIGTRAP));
+/* The system's own call, the C library's `pthread_sigmask` with no frame of its own: the thread's mask set to
+ * `*set` where `set` is not NULL, the mask it replaced written at `old` where that is not NULL. The stubs'
+ * words below make the same call (`HERO_CB_HOLD`, `HERO_CB_LET`). */
+__attribute__((always_inline)) static inline void hero_cb_sigs(const uint64_t *set, uint64_t *old) {
+#if defined(__aarch64__) && defined(__APPLE__)
+    register uintptr_t x0 __asm__("x0") = SIG_SETMASK;
+    register const uint64_t *x1 __asm__("x1") = set;
+    register uint64_t *x2 __asm__("x2") = old;
+    register uintptr_t x16 __asm__("x16") = SYS___pthread_sigmask;
+    __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x2), "r"(x16) : "memory", "cc");
+#elif defined(__aarch64__)
+    register uintptr_t x0 __asm__("x0") = SIG_SETMASK;
+    register const uint64_t *x1 __asm__("x1") = set;
+    register uint64_t *x2 __asm__("x2") = old;
+    register uintptr_t x3 __asm__("x3") = 8;
+    register uintptr_t x8 __asm__("x8") = SYS_rt_sigprocmask;
+    __asm__ volatile("svc #0" : "+r"(x0) : "r"(x1), "r"(x2), "r"(x3), "r"(x8) : "memory");
+#elif defined(__x86_64__) && defined(__APPLE__)
+    uintptr_t ax = 0x2000000 + SYS___pthread_sigmask;
+    uintptr_t dx = (uintptr_t)old;
+    __asm__ volatile("syscall" : "+a"(ax), "+d"(dx) : "D"((uintptr_t)SIG_SETMASK), "S"(set) : "rcx", "r11", "memory", "cc");
+#elif defined(__x86_64__)
+    uintptr_t ax = SYS_rt_sigprocmask;
+    register uintptr_t r10 __asm__("r10") = 8;
+    __asm__ volatile("syscall" : "+a"(ax) : "D"((uintptr_t)SIG_SETMASK), "S"(set), "d"(old), "r"(r10)
+                     : "rcx", "r11", "memory", "cc");
+#else
+#error "the door's switch is told on AArch64 and x86-64 alone"
 #endif
+}
+/* The C library's own answer, read back from the system: what `pthread_sigmask` holds when a program holds
+ * every signal `sigfillset` names but the five a fault raises where it happens, so a signal the C library keeps
+ * for itself (glibc's SIGCANCEL and SIGSETXID) is held by no door either. A fault is never held: a fault's
+ * signal held is raised all the same, its handler put back to the default (Linux's `force_sig_info_to_task`,
+ * as read, unrun here), so a copy of the thunk's arguments run into a runtime stack's guard would end the
+ * program unsaid where the stack guard tells it, and a debugger's step would undo the program's own SIGTRAP
+ * handler. */
+__attribute__((constructor)) static void hero_cb_every_learned(void) {
+    sigset_t every, was;
+    sigfillset(&every);
+    sigdelset(&every, SIGSEGV);
+    sigdelset(&every, SIGBUS);
+    sigdelset(&every, SIGILL);
+    sigdelset(&every, SIGFPE);
+    sigdelset(&every, SIGTRAP);
+    if (pthread_sigmask(SIG_SETMASK, &every, &was) != 0) return;
+    uint64_t held = 0;
+    hero_cb_sigs(NULL, &held);
+    pthread_sigmask(SIG_SETMASK, &was, NULL);
+    if (held != 0) hero_cb_every_signal = held;
+}
+#if defined(__aarch64__)
+#if defined(__APPLE__)
+#define HERO_CB_SIGS_CALL "mov x16, #" HERO_CB_STR(SYS___pthread_sigmask) "\nsvc #0x80\n"
+#define HERO_CB_EVERY "adrp x1, _hero_cb_every_signal@PAGE\nadd x1, x1, _hero_cb_every_signal@PAGEOFF\n"
+#else
+#define HERO_CB_SIGS_CALL "mov x3, #8\nmov x8, #" HERO_CB_STR(SYS_rt_sigprocmask) "\nsvc #0\n"
+#define HERO_CB_EVERY "adrp x1, hero_cb_every_signal\nadd x1, x1, :lo12:hero_cb_every_signal\n"
+#endif
+/* Every signal held, the mask it replaced written at the address in register `at` (not x0 or x1); and that
+ * mask given back. Each takes x0 to x3 and x8 (Linux) or x16 (Darwin), and writes nothing on the stack. */
+#define HERO_CB_HOLD(at) "mov x0, #" HERO_CB_STR(SIG_SETMASK) "\n" HERO_CB_EVERY "mov x2, " at "\n" HERO_CB_SIGS_CALL
+#define HERO_CB_LET(at) "mov x0, #" HERO_CB_STR(SIG_SETMASK) "\nmov x1, " at "\nmov x2, #0\n" HERO_CB_SIGS_CALL
+#else
+#if defined(__APPLE__)
+#define HERO_CB_SIGS_CALL "movl $(0x2000000 + " HERO_CB_STR(SYS___pthread_sigmask) "), %eax\nsyscall\n"
+#define HERO_CB_EVERY "leaq _hero_cb_every_signal(%rip), %rsi\n"
+#else
+#define HERO_CB_SIGS_CALL "movl $8, %r10d\nmovl $" HERO_CB_STR(SYS_rt_sigprocmask) ", %eax\nsyscall\n"
+#define HERO_CB_EVERY "leaq hero_cb_every_signal(%rip), %rsi\n"
+#endif
+/* The same, `at` a memory operand: each takes rax, rcx, rdx, rsi, rdi, r10 and r11. */
+#define HERO_CB_HOLD(at) "movl $" HERO_CB_STR(SIG_SETMASK) ", %edi\n" HERO_CB_EVERY "leaq " at ", %rdx\n" HERO_CB_SIGS_CALL
+#define HERO_CB_LET(at) "movl $" HERO_CB_STR(SIG_SETMASK) ", %edi\nleaq " at ", %rsi\nxorl %edx, %edx\n" HERO_CB_SIGS_CALL
+#endif
+#define HERO_CB_HELD(words) words
+/* Where a door's record keeps that mask (`HeroCbDoor.mask`), which its switch reads by this offset. */
+#define HERO_CB_DOOR_MASK 64
+#endif
+#endif
+#endif
+#if !defined(HERO_CB_HELD)
+#define HERO_CB_HELD(words) ""
 #endif
 
 #if defined(__APPLE__)
@@ -185,7 +298,13 @@ static void hero_cb_asan_to(void **keep, const void *bottom, size_t size, void *
  * stays on the runtime's, x29 names it while `fn` runs, so C's first frame
  * links to it, and its address, stored in the first word of `arg`, is the
  * door's identity (`HeroCbDoor.rec`). The stack pointer it left it keeps in
- * x19, so its CFI is a plain one: the frame's address is x19 + 32. */
+ * x19, so its CFI is a plain one: the frame's address is x19 + 32. Under the
+ * sanitizer the door's switches are told from the runtime's stack with every
+ * signal held (`hero_cb_door_open`, `_close`): the first word of `arg` names
+ * the door until the switch writes its frame there, the door is kept in the
+ * frame's fourth word, and the mask is given back once the stack pointer
+ * stands on C's stack, and held again before it leaves it, by the system's
+ * own call, which writes nothing there (x0, x1 and x8 kept across it). */
 __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_CB_TYPE(hero_cb_door_switch)
         HERO_CB_SYM(hero_cb_door_switch) ":\n"
         ".cfi_startproc\n"
@@ -194,10 +313,15 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
         "mov x29, sp\n"
         "mov x19, sp\n"
         ".cfi_def_cfa w19, 32\n"
+        HERO_CB_HELD("ldr x9, [x0]\nstr x9, [x19, #24]\n")
         "str x29, [x0]\n"
         "and x2, x2, #-16\n"
         "mov sp, x2\n"
+        HERO_CB_HELD("mov x10, x0\nmov x11, x1\nmov x12, x8\nadd x9, x9, #" HERO_CB_STR(HERO_CB_DOOR_MASK) "\n"
+                     HERO_CB_LET("x9") "mov x0, x10\nmov x1, x11\nmov x8, x12\n")
         "blr x1\n"
+        HERO_CB_HELD("mov x10, x0\nmov x11, x1\nldr x9, [x19, #24]\nadd x9, x9, #" HERO_CB_STR(HERO_CB_DOOR_MASK) "\n"
+                     HERO_CB_HOLD("x9") "mov x0, x10\nmov x1, x11\n")
         "mov sp, x19\n"
         ".cfi_def_cfa wsp, 32\n"
         "ldr x19, [sp, #16]\n.cfi_restore w19\n"
@@ -224,7 +348,11 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
  * argument register, or the second where the result's address took the first.
  * Neither is a stop (`ud2`), never a guess. Found on the box: the library's
  * `validated` reaches C through a door returning a `str`, and the switch took
- * `fn` for `top` (exit 0xC0000005 at the switch's first store). */
+ * `fn` for `top` (exit 0xC0000005 at the switch's first store). Under the
+ * sanitizer, AArch64's mask above: the door, named by `arg`'s first word
+ * until the switch writes its frame there, kept at rbx - 8 and `fn` at
+ * rbx - 24 on the runtime stack, rdi and rsi (`fn`'s arguments) and rax and
+ * rdx (its result) kept across the system's call in r8 and r9. */
 __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_CB_TYPE(hero_cb_door_switch)
         HERO_CB_SYM(hero_cb_door_switch) ":\n"
         ".cfi_startproc\n"
@@ -252,10 +380,16 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
         "movq %rsi, %r11\n"
         "movq 16(%rsp), %r10\n"
         "3:\n"
+        HERO_CB_HELD("movq (%rax), %rcx\nmovq %rcx, -8(%rbx)\nmovq %r11, -24(%rbx)\n")
         "movq %rbp, (%rax)\n"
         "andq $-16, %r10\n"
         "movq %r10, %rsp\n"
+        HERO_CB_HELD("movq %rdi, %r8\nmovq %rsi, %r9\nmovq -8(%rbx), %rcx\n"
+                     HERO_CB_LET(HERO_CB_STR(HERO_CB_DOOR_MASK) "(%rcx)")
+                     "movq %r8, %rdi\nmovq %r9, %rsi\nmovq -24(%rbx), %r11\n")
         "callq *%r11\n"
+        HERO_CB_HELD("movq %rax, %r8\nmovq %rdx, %r9\nmovq -8(%rbx), %rcx\n"
+                     HERO_CB_HOLD(HERO_CB_STR(HERO_CB_DOOR_MASK) "(%rcx)") "movq %r8, %rax\nmovq %r9, %rdx\n")
         "movq %rbx, %rsp\n"
         ".cfi_def_cfa %rsp, 24\n"
         "popq %rbx\n.cfi_def_cfa_offset 16\n.cfi_restore %rbx\n"
@@ -655,8 +789,14 @@ typedef struct HeroCbDoor {
 #if defined(HERO_CB_ASAN)
     void *fake_r;
 #endif
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+    uint64_t mask; /* the signals the thread held before its switches were told (`hero_cb_sigs`) */
+#endif
 } HeroCbDoor;
 _Static_assert(sizeof(HeroCbDoor) <= sizeof(HeroCbDoorSpace), "a door's record fits the space its door gives it");
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+_Static_assert(__builtin_offsetof(HeroCbDoor, mask) == HERO_CB_DOOR_MASK, "the door's switch reads its mask here");
+#endif
 _Static_assert(__builtin_offsetof(HeroCbDoor, owner) == 0, "the door's switch reads its entry here");
 #if defined(_WIN32)
 _Static_assert(__builtin_offsetof(HeroCbDoor, rec_at) == 32, "the door's switch reads its record here");
@@ -1175,8 +1315,9 @@ typedef struct {
     const void *c_bottom;
     size_t c_size;
     void *fake_c;
-    uintptr_t pad;
+    uint64_t mask; /* under the sanitizer, the signals held before the stub's switches were told (`HERO_CB_HOLD`) */
 } HeroCbDecided;
+_Static_assert(__builtin_offsetof(HeroCbDecided, mask) == 280, "the stub holds the mask here");
 #else
 /* x86-64: the thunk's rbp and its return address, the entry, a word the
  * Windows record keeps C's stack's bounds by, C's stack pointer where the
@@ -1197,7 +1338,7 @@ typedef struct {
     const void *c_bottom;
     size_t c_size;
     void *fake_c;
-    uintptr_t pad;
+    uint64_t mask; /* under the sanitizer, the signals held before the stub's switches were told (System V) */
 #if defined(_WIN32)
     unsigned char xmm[10][16]; /* xmm6 to xmm15 as C held them, which the convention keeps */
     HeroCbTib c_tib;           /* the block's stack fields as C left them, the stub naming its own stack */
@@ -1211,6 +1352,7 @@ _Static_assert(__builtin_offsetof(HeroCbDecided, c_tib) == 432, "the stub's offs
 _Static_assert(HERO_CB_DECIDE_SIZE == 131072 && HERO_CB_WIN_LOW == 262144, "the stub names the decision stack by these");
 #endif
 _Static_assert(__builtin_offsetof(HeroCbDecided, q) == 112, "the stub's offsets");
+_Static_assert(__builtin_offsetof(HeroCbDecided, mask) == 264, "the stub holds the mask here");
 #endif
 _Static_assert(sizeof(HeroCbDecided) == HERO_CB_DECIDED_BYTES, "the stub's frame on the decision stack");
 
@@ -1694,6 +1836,12 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "stp q6, q7, [x12, #224]\n"
         "mov x29, x12\n"
         HERO_CB_RECORD_CFI
+        /* under the sanitizer, every signal but a fault's held from here,
+         * through the decision, until the stack pointer stands on the stack
+         * the runner runs on, the runtime's or C's (`HERO_CB_HOLD`), the mask
+         * kept in the frame's last word: a handler run on the decision stack,
+         * which no rule of the handlers' knows, was held not to have ended */
+        HERO_CB_HELD("add x14, x29, #280\n" HERO_CB_HOLD("x14"))
         "mov sp, x12\n"
         HERO_CB_ASAN_AT("mov x0, x29\nbl " HERO_CB_SYM(hero_cb_d_landed) "\n")
         "mov x0, x29\n"
@@ -1716,12 +1864,18 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         HERO_CB_COPY
         "mov x29, x10\n"
         "mov sp, x15\n"
+        HERO_CB_HELD("ldr x14, [x29, #32]\nadd x14, x14, #280\n" HERO_CB_LET("x14"))
         "ldr x16, [x29, #32]\n"
         HERO_CB_RESTORE
         "blr x17\n"
         "stp x0, x1, [sp, #-96]!\n"
         "stp q0, q1, [sp, #16]\n"
         "stp q2, q3, [sp, #48]\n"
+        /* under the sanitizer, every signal held from the way back's telling
+         * until the stack pointer stands on C's stack, the mask kept in the
+         * record's last word and given back there by the system's own call,
+         * x0 and x1 kept across it */
+        HERO_CB_HELD("add x14, x29, #40\n" HERO_CB_HOLD("x14"))
         "ldr x0, [x29, #24]\n"
         "bl " HERO_CB_SYM(hero_cb_left) "\n"
         "ldp q2, q3, [sp, #48]\n"
@@ -1729,10 +1883,12 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "ldp x0, x1, [sp], #96\n"
         ".cfi_remember_state\n"
         "ldr x9, [x29, #16]\n"
+        HERO_CB_HELD("add x14, x29, #40\n")
         "ldp x29, x30, [x29]\n"
         ".cfi_def_cfa w9, 0\n.cfi_restore w29\n.cfi_restore w30\n"
         "mov sp, x9\n"
         ".cfi_def_cfa wsp, 0\n"
+        HERO_CB_HELD("mov x10, x0\nmov x11, x1\n" HERO_CB_LET("x14") "mov x0, x10\nmov x1, x11\n")
         "ret\n"
         ".cfi_restore_state\n"
         /* in place, decided: the sanitizer told first (its call keeps no
@@ -1752,6 +1908,7 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         HERO_CB_COPY
         "mov x29, x10\n"
         "mov sp, x15\n"
+        HERO_CB_HELD("ldr x14, [x29, #32]\nadd x14, x14, #280\n" HERO_CB_LET("x14"))
         "ldr x16, [x29, #32]\n"
         HERO_CB_RESTORE
         "blr x17\n"
@@ -1899,8 +2056,10 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
     "movaps 224(%r10), %xmm7\n" HERO_CB_GIVE
 
 /* Back to the thunk from the record at rbp, the result in rax, rdx, xmm0 and
- * xmm1 untouched: its rbp and return address written just below `c_sp`. */
-#define HERO_CB_BACK                                                                                  \
+ * xmm1 untouched: its rbp and return address written just below `c_sp`;
+ * `there` is what runs once the stack pointer stands on C's stack (the mask
+ * given back, under the sanitizer, on the way back from a runtime stack). */
+#define HERO_CB_BACK(there)                                                                           \
     "movq 32(%rbp), %r10\n"                                                                           \
     "movq 8(%rbp), %r11\n"                                                                            \
     "movq %r11, -8(%r10)\n"                                                                           \
@@ -1909,6 +2068,7 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
     ".cfi_remember_state\n"                                                                           \
     "leaq -16(%r10), %rsp\n"                                                                          \
     ".cfi_def_cfa %rsp, 16\n.cfi_offset %rbp, -16\n.cfi_offset 16, -8\n"                              \
+    there                                                                                             \
     "popq %rbp\n"                                                                                     \
     ".cfi_def_cfa_offset 8\n.cfi_restore %rbp\n"                                                      \
     "retq\n"                                                                                          \
@@ -1943,6 +2103,10 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "movaps %xmm7, 224(%r10)\n"
         "movq %r10, %rbp\n"
         HERO_CB_RECORD_CFI
+        /* under the sanitizer, AArch64's mask: held from here, through the
+         * decision, until the stack pointer stands on the runner's stack, kept
+         * in the frame's last word */
+        HERO_CB_HELD(HERO_CB_HOLD("264(%rbp)") "movq %rbp, %r10\n")
         "movq %r10, %rsp\n"
         HERO_CB_ASAN_AT("movq %rbp, %rdi\ncallq " HERO_CB_SYM(hero_cb_d_landed) "\n")
         "movq %rbp, %rdi\n"
@@ -1954,6 +2118,7 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         /* switched: the record below the entry, the arguments below it */
         "leaq -48(%rax), %r10\n"
         HERO_CB_RECORD("%rax")
+        HERO_CB_HELD("movq 24(%rbp), %r11\n" HERO_CB_LET("264(%r11)"))
         HERO_CB_RESTORE
         "callq *%r11\n"
         "subq $48, %rsp\n"
@@ -1961,13 +2126,17 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "movq %rdx, 8(%rsp)\n"
         "movaps %xmm0, 16(%rsp)\n"
         "movaps %xmm1, 32(%rsp)\n"
+        /* the way back's mask, kept in the record's last word and given back
+         * on C's stack, rax and rdx kept across the system's call */
+        HERO_CB_HELD(HERO_CB_HOLD("40(%rbp)"))
         "movq 16(%rbp), %rdi\n"
         "callq " HERO_CB_SYM(hero_cb_left) "\n"
         "movq 0(%rsp), %rax\n"
         "movq 8(%rsp), %rdx\n"
         "movaps 16(%rsp), %xmm0\n"
         "movaps 32(%rsp), %xmm1\n"
-        HERO_CB_BACK
+        HERO_CB_BACK(HERO_CB_HELD("movq %rax, %r8\nmovq %rdx, %r9\n" HERO_CB_LET("40(%rbp)")
+                                  "movq %r8, %rax\nmovq %r9, %rdx\n"))
         /* in place, decided: the sanitizer told first, then the record and
          * the arguments on C's stack, below the two words the way back
          * writes */
@@ -1977,9 +2146,10 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "subq $64, %r10\n"
         "andq $-16, %r10\n"
         HERO_CB_RECORD("$0")
+        HERO_CB_HELD("movq 24(%rbp), %r11\n" HERO_CB_LET("264(%r11)"))
         HERO_CB_RESTORE
         "callq *%r11\n"
-        HERO_CB_BACK
+        HERO_CB_BACK("")
         ".cfi_restore_state\n"
         /* bare: no decision stack; the registers are still the arguments */
         "7:\n"
@@ -2232,6 +2402,11 @@ void *hero_cb_door_open(HeroCbDoorSpace *space, void *x) {
     HeroCbEntry *e = (HeroCbEntry *)hero_cb_current;
     HeroCbThread *t = &hero_cb_thread;
     HeroCbDoor *d = (HeroCbDoor *)space;
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+    /* Every signal held from here until the switch's stack pointer stands
+     * on C's stack (`HERO_CB_HOLD`'s comment), the door half open meanwhile. */
+    hero_cb_sigs(&hero_cb_every_signal, &d->mask);
+#endif
     uintptr_t c_top = e->c_sp & ~(uintptr_t)15;
     uintptr_t room = HERO_CB_DOOR_ROOM;
     if (e->c_lo != 0 && (c_top < e->c_lo || c_top - e->c_lo < room)) {
@@ -2246,7 +2421,12 @@ void *hero_cb_door_open(HeroCbDoorSpace *space, void *x) {
     t->newest = d;
     d->c_top = c_top;
     d->rec_at = (const uintptr_t *)x;
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+    /* The door, which its switch reads here before writing its frame. */
+    *(uintptr_t *)x = (uintptr_t)d;
+#else
     *(uintptr_t *)x = 0;
+#endif
 #if defined(_WIN32)
     hero_cb_pend = d;
 #elif !defined(__aarch64__)
@@ -2287,6 +2467,11 @@ void hero_cb_door_close(HeroCbDoorSpace *space) {
     hero_cb_current = d->owner;
     if (d->occupant != NULL) hero_cb_abandon_under(d);
     hero_cb_unlink(d);
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+    /* The signals held since the switch's stack pointer left C's stack given
+     * back, the switch told and the door closed. */
+    hero_cb_sigs(&d->mask, NULL);
+#endif
 }
 
 #if defined(_WIN32)
