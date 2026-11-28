@@ -57,8 +57,8 @@
  *
  * WHAT IS HELD, AND ITS BOUND. A runtime stack is held while a callback
  * entered on it from C stands (suspended in a coroutine, or abandoned by a
- * jump this runtime did not see). Each one held is counted, at its whole
- * mapped size, against the room `parts/frame.c` bounds at 1 GiB for the whole
+ * jump this runtime did not see). Each one held is counted, at its usable
+ * size and its record's page (R11), against the room `parts/frame.c` bounds at 1 GiB for the whole
  * program, and the abort past it names the stacks. A jump of the setjmp family
  * out of a callback (libpng's `png_error`) gives back what it abandoned
  * (`hero_cb_jumped`, from the jump's own hook), found by the frame's identity.
@@ -189,6 +189,7 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
 typedef struct HeroCbStack {
     char *map;
     size_t map_size;
+    size_t counted; /* what it holds of the room: its usable bytes and its record's page (R11) */
     uintptr_t lo; /* the lowest usable byte; the guard lies below */
     uintptr_t hi;
     int registry_at;
@@ -257,18 +258,32 @@ static _Noreturn void hero_cb_refuse(const char *why) {
     hero_signal_stop(said, sizeof said / sizeof said[0]);
 }
 
-/* THE BOUND, TOLD. A stack held is counted at its mapped size against the
- * room's gibibyte (`parts/frame.c`), and the abort names the stacks with the
- * callbacks that hold them (the spec-warden's w1: *"a stack this runtime gave
- * them stay held until the program ends, counted ... against 1 GiB"*). */
+/* THE BOUND, AND WHAT IS COUNTED (panel 263's R11, the spec-warden's w1:
+ * *"a stack this runtime gave them stay held until the program ends, counted
+ * ... against 1 GiB"*). A runtime stack, held by a callback suspended or
+ * abandoned or live under one running, is counted against the room
+ * `parts/frame.c` bounds at 1 GiB for the whole program at its usable size and
+ * its record's page; its two guards are not, being address space with no
+ * memory behind them: counted, 144 KiB of each 400 KiB stack of a 256 KiB
+ * coroutine's, they refused the 7,282nd callback left suspended where the base
+ * ran 9,000 (lane bpp's `held.hero`). The decision stacks, one per thread, are
+ * the threads' own and not the room's. `hero_cb_room_bytes` is what the
+ * stacks hold of the room now, which the room's abort names wherever it is
+ * not 0 (`parts/frame.c`, `hero_frame_exhausted`). */
+static _Atomic size_t hero_cb_room_bytes = 0;
+
+static size_t hero_cb_room_held(void) { return atomic_load_explicit(&hero_cb_room_bytes, memory_order_relaxed); }
+static int64_t hero_cb_room_stacks(void) { return atomic_load_explicit(&hero_cb_stacks_mapped, memory_order_relaxed); }
+
 static _Noreturn void hero_cb_room_full(void) {
     int64_t left = hero_callbacks_unfinished();
-    char tail[320];
+    char tail[400];
     snprintf(tail, sizeof tail,
              "panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives "
              "callbacks C calls take is full, 1 GiB for the whole program, while %lld callback%s C called %s not "
-             "returned",
-             (long long)left, left == 1 ? "" : "s", left == 1 ? "has" : "have");
+             "returned, %lld stack%s this runtime gave callbacks holding %llu bytes of it",
+             (long long)left, left == 1 ? "" : "s", left == 1 ? "has" : "have", (long long)hero_cb_room_stacks(),
+             hero_cb_room_stacks() == 1 ? "" : "s", (unsigned long long)hero_cb_room_held());
     const char *const said[] = {tail};
     hero_signal_stop(said, 1);
 }
@@ -326,20 +341,23 @@ __attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_
      * the stack's record stops such a write at its first byte, and the guard
      * tells it as the coroutine's stack running out, as the base did. */
     size_t whole = guard + size + page + guard; /* the page above holds the stack's own record */
-    if (!hero_cb_room_try(whole)) hero_cb_room_full();
+    size_t counted = size + page;
+    if (!hero_cb_room_try(counted)) hero_cb_room_full();
     char *map = mmap(NULL, whole, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (map == MAP_FAILED) {
-        hero_frame_room_free(whole);
+        hero_frame_room_free(counted);
         hero_cb_refuse("a callback C called could not be given a stack: the system mapped no memory for it");
     }
     if (mprotect(map, guard, PROT_NONE) != 0 || mprotect(map + whole - guard, guard, PROT_NONE) != 0) {
         munmap(map, whole);
-        hero_frame_room_free(whole);
+        hero_frame_room_free(counted);
         hero_cb_refuse("a callback C called could not be given a stack: the system placed no guard around it");
     }
     HeroCbStack *s = (HeroCbStack *)(map + whole - guard - page);
     s->map = map;
     s->map_size = whole;
+    s->counted = counted;
+    atomic_fetch_add_explicit(&hero_cb_room_bytes, counted, memory_order_relaxed);
     s->lo = (uintptr_t)(map + guard);
     s->hi = (uintptr_t)(map + whole - guard - page);
     s->next_spare = NULL;
@@ -384,9 +402,11 @@ __attribute__((noinline)) static void hero_cb_unmap_retired(HeroCbThread *t) {
         HeroCbStack *s = t->retired;
         t->retired = s->next_spare;
         size_t whole = s->map_size;
+        size_t counted = s->counted; /* the record lies inside the mapping */
         hero_cb_unregister(s);
         munmap(s->map, whole);
-        hero_frame_room_free(whole);
+        hero_frame_room_free(counted);
+        atomic_fetch_sub_explicit(&hero_cb_room_bytes, counted, memory_order_relaxed);
         t->held -= 1;
         atomic_fetch_sub(&hero_cb_stacks_mapped, 1);
     }
@@ -1198,6 +1218,9 @@ __attribute__((unused)) static bool hero_cb_crosses(uintptr_t target, uintptr_t 
 static void hero_cb_in_place_next(void) {}
 
 int64_t hero_cb_stacks_count(void) { return 0; }
+
+static size_t hero_cb_room_held(void) { return 0; }
+static int64_t hero_cb_room_stacks(void) { return 0; }
 
 
 #endif

@@ -109,8 +109,31 @@ static _Atomic size_t hero_frame_held = 0;
  * whose frames this runtime's unwind left is one of them (panel 258's R2,
  * `parts/unwind.c`): its room stays held, as spec § 13 says, and it never
  * returned. Where none is unreturned, the room's words alone. */
+/* `parts/cbstack.c`, included later: what route (b'')'s stacks hold of the
+ * room, and how many there are. */
+static size_t hero_cb_room_held(void);
+static int64_t hero_cb_room_stacks(void);
+
+/* THE ROOM'S WORDS NAME WHAT HOLDS IT (panel 263's R13 item 5, the spec-warden's
+ * third finding): wherever a stack this runtime gives callbacks holds bytes of
+ * the room, the abort says so and says how many, since those stacks held up to
+ * 43.8% of the room in one of the signal guard's cases while the words named
+ * large values alone, a cause the program did not have (design.md §4.17). */
 static _Noreturn void hero_frame_exhausted(void *caller) {
     int64_t left = hero_callbacks_unreturned();
+    size_t stacks_held = hero_cb_room_held();
+    int64_t stacks = hero_cb_room_stacks();
+    /* The callbacks first, then the stacks' bytes, which a page's size moves
+     * from one platform to another. */
+    const char *what = stacks_held > 0 ? "the room large values, buffers lent to C and the stacks this runtime gives "
+                                         "callbacks C calls take is full, 1 GiB for the whole program"
+                                       : "the room large values take off the stack is full, 1 GiB for the whole program";
+    char held[120];
+    held[0] = '\0';
+    if (stacks_held > 0) {
+        snprintf(held, sizeof held, ", %lld stack%s this runtime gave callbacks holding %llu bytes of it",
+                 (long long)stacks, stacks == 1 ? "" : "s", (unsigned long long)stacks_held);
+    }
     char tail[128];
     if (left > 0) {
         snprintf(tail, sizeof tail, ", while %lld callback%s C called %s not returned", (long long)left,
@@ -127,15 +150,16 @@ static _Noreturn void hero_frame_exhausted(void *caller) {
         hero_stack_say(" in ");
         hero_stack_say_heroes_name(who);
     }
-    hero_stack_say(": the room large values take off the stack is full, 1 GiB for the whole program");
+    hero_stack_say(": ");
+    hero_stack_say(what);
     hero_stack_say(tail);
+    hero_stack_say(held);
     hero_stack_say("\n");
     hero_abort();
 #else
     (void)caller;
-    char msg[256];
-    snprintf(msg, sizeof msg,
-             "stack exhausted: the room large values take off the stack is full, 1 GiB for the whole program%s", tail);
+    char msg[400];
+    snprintf(msg, sizeof msg, "stack exhausted: %s%s%s", what, tail, held);
     hero_panic(msg);
 #endif
 }

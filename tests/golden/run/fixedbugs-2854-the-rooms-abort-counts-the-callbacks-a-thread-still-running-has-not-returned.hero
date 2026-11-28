@@ -13,6 +13,11 @@
 # thread still waiting and `main`'s 1,047; exact on every platform, since the
 # mailbox orders the other thread's last callback before `main`'s first, and
 # the room's sizes are the program's records, the same everywhere.
+# Re-pinned 2026-11-28, panel 263's R13 items 5 and 6 (route (b''), lane bpp-land): every callback now runs on a
+# stack this runtime gives it, and those stacks are counted against the room at their usable size and their
+# record's page, their guards not (R11, stated in `runtime/parts/cbstack.c`): here the two stacks the two threads' callbacks stand on, each sized as its thread's own.
+# So fewer callbacks fit before the room is full, from 2047 to 2015, and the abort's words name the stacks
+# (`runtime/parts/frame.c`), the callbacks' count first, the stacks' bytes, which a page's size moves, after it.
 extern "fixedbugs-2752-levels.h"
     function lv_try(cb: (function(i64) -> i64), n: i64) -> i64
     function lv_throw(up: i64)
