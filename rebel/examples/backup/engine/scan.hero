@@ -39,11 +39,11 @@ record Found
     # A file's size; 0 for the rest.
     size: i64
     # A link's target, `/` between its parts on every system; "" for the
-    # rest. Windows reads a target written `docs/guide.md` back as
-    # `docs\guide.md`, and the target is part of the tree's name, so it is
-    # recorded slashed (`path.to_slash`, which changes nothing on POSIX) and
-    # one folder gives one snapshot id everywhere (the draft
-    # d-lane-ci-windows-5).
+    # rest. Windows reads a target written with `/` back with `\` (the
+    # demo's link to its guide), and the target is part of the tree's
+    # name, so it is recorded slashed (`path.to_slash`, which changes
+    # nothing on POSIX) and one folder gives one snapshot id everywhere
+    # (the draft d-lane-ci-windows-5).
     target: str
 
 # What a scan found.
