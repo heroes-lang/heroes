@@ -37,7 +37,9 @@
 # **What is not seen, said**: clang on Linux, which moves every folder of
 # the platform's by a `--sysroot` and writes it as the compile's
 # `-isysroot` too, is asked the same way, unrun; a folder past the 1,023
-# bytes a path may take resolves to no place, so no stand-in takes it.
+# bytes a path may take resolves to no place from 1,025 here, so no
+# stand-in takes it, and its length alone is told (`cli/root_past.hero`,
+# defect 2923).
 
 use cli/clang_added
 use cli/compiling

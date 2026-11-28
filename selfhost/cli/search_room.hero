@@ -73,6 +73,7 @@ use cli/room_listing
 use cli/room_measure
 use cli/room_sysroot
 use cli/root_named
+use cli/root_past
 use cli/runtime_key
 use cli/shadowed_tree
 use cli/strings
@@ -163,7 +164,7 @@ function compiled_first(t: toolchain.Toolchain, layer: bool) -> [str]
 # words, in that order; a folder both name is the build's. The SDK is asked
 # where the place it resolves to is shorter than it, since that place
 # spelled to each length is its stand-in, given in the variable that named
-# it (`root_named.of_sdk`).
+# it (`root_named.of_sdk`); past the room for any name, by its length.
 function refusals_of(t: toolchain.Toolchain, under: compiling.Compiling, named: [str], environment: [clang_added.Added], listed: room_measure.Listed, s: source.Source) -> [str]
     out: [str] @= []
     risky: [str] @= []
@@ -188,8 +189,17 @@ function refusals_of(t: toolchain.Toolchain, under: compiling.Compiling, named: 
 
     sdk = room_sysroot.of_answer(t.asked_answer)
     namer: root_named.Naming @= root_named.Naming(variable: "", flag: "", folder: sdk, read: sdk)
+    past: [str] @= []
 
-    if sdk.len() > 0 && at_risk(sdk) && !room_measure.among(risky, one: sdk)
+    # Past the room for any name, the SDK has no length to halve to, and from
+    # 1,025 bytes here no place to spell: its length alone is told, where
+    # clang refuses `listed` with it (defect 2923, `cli/root_past.hero`).
+    if sdk.len() > 0 && root_past.past(sdk) && !room_measure.among(risky, one: sdk)
+        if root_past.refuses(t, under: under, listed: listed)
+            past @ [
+                sdk_head(s, folder: sdk, by: root_named.of_sdk(t, under: under, values: given, sdk: sdk)) + ", " + root_past.said(sdk)
+            ]
+    else if sdk.len() > 0 && at_risk(sdk) && !room_measure.among(risky, one: sdk)
         place = files.resolved(room_measure.core(sdk))
 
         if !place.is_err() && place.must().len() < room_measure.core(sdk).len()
@@ -203,7 +213,7 @@ function refusals_of(t: toolchain.Toolchain, under: compiling.Compiling, named: 
                 risky @ risky.push(sdk)
 
     if risky.len() == 0
-        return out
+        return strings.with_all(list: out, more: past)
     base = t.build + "/room-" + process.pid().to_str()
     asked = room_measure.Listed(text: listed.text, inputs: listed.inputs, variables: given)
     room = room_measure.rooms(base: base, under: under, risky: risky, listed: asked, spelled: spelled)
@@ -225,7 +235,7 @@ function refusals_of(t: toolchain.Toolchain, under: compiling.Compiling, named: 
         if !most.is_err()
             out @ out.push(opening + ", " + said(folder: folder, most: most.must()))
 
-    return out
+    return strings.with_all(list: out, more: past)
 
 # Whether `folder` and a name of the most one name may take would pass the
 # limit: the one folder clang is asked about.

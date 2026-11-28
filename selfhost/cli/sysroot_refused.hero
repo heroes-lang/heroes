@@ -2,8 +2,8 @@
 # no C library or the linker no room for its names: told as the
 # environment's, the variable and what it added named, after clang refused
 # the runtime or the linker refused the objects, never as the compiler's
-# internal error (design.md §1.12, §4.17, §4.19; defects 2920, 2921 and
-# 2922, M-rebel-library steps 223b, 223e and 223f).
+# internal error (design.md §1.12, §4.17, §4.19; defects 2920, 2921, 2922
+# and 2923, M-rebel-library steps 223b, 223e, 223f and 223g).
 #
 # **What it closes, measured on this Mac** (Apple clang 21). Every compile
 # reads the platform's headers under the folder its job's `-isysroot`
@@ -46,7 +46,11 @@
 # clang finds no C library without both, both are taken out, and said. A
 # folder within one name of the limit whose place, resolved and given in
 # its stead, holds what the job reads is never told as holding none of it:
-# its length, or another cause, is the refusal's.
+# its length, or another cause, is the refusal's. **A folder whose own
+# length leaves no room for any name** (defect 2923, `cli/root_past.hero`),
+# which this Mac stats from 1,024 bytes and resolves from 1,025 no more, is
+# asked no room: its length and the limit are told, the variable that named
+# it taken out as for any other (`reading`), where it was the internal error.
 #
 # **What is not seen, said**: a folder that is not there is unrun for an
 # edit, never made on this Mac, whose `xcrun` clang asks to install its
@@ -71,6 +75,7 @@ use cli/room_link
 use cli/room_measure
 use cli/room_sysroot
 use cli/root_named
+use cli/root_past
 use cli/search_room
 use cli/shadowed_tree
 use cli/strings
@@ -104,8 +109,9 @@ function runtime(t: toolchain.Toolchain, level: str, sanitize: bool, s: source.S
     by = root_named.naming(values, line: words, link: false, path: path)?
 
     # Within one name of the limit, its room first, as step 223b asks it
-    # before the runtime compiles, of the SDK this job reads.
-    if search_room.at_risk(by.read)
+    # before the runtime compiles, of the SDK this job reads; past the room
+    # for any name, its length alone (`reading`, defect 2923).
+    if search_room.at_risk(by.read) && !root_past.past(by.read)
         answer = root_named.asked(words, under: root_named.given(values, appended: "", sdk: false), path: path)
         nobody: [clang_added.Added] = []
         listed = room_measure.Listed(
@@ -179,7 +185,7 @@ function link_in(t: toolchain.Toolchain, s: source.Source, values: {str: str}, w
     by = root_named.naming(values, line: line, link: true, path: dir + "/jobs.txt")?
     opening = "cannot link `" + s.name + "` on this system: the linker reads the platform's own libraries, the C library's among them, "
 
-    if search_room.at_risk(by.read)
+    if search_room.at_risk(by.read) && !root_past.past(by.read)
         most = room_link.longest(values, by: by, line: line)
 
         if !most.is_err()
@@ -246,14 +252,19 @@ function accepted(words: [str], under: [process.Variable]) -> bool
     return ran.started && ran.code == 0
 
 # **Where clang reads the platform's files, as a sentence says it**: under
-# the folder `by` names, who named it and what it holds there; or under an
-# SDK it finds none of by an `SDKROOT` that took its own away. Measured: a
-# value that does not start at the root is an SDK's name to the `xcrun`
-# clang, which finds none by `../empty` or by the SDK's folder named
-# relatively, and clang does not start (*xcodebuild: error: SDK "../empty"
-# cannot be located*, exit 72, its answer to `-###` naming no job); clang's
-# own driver passes such a value over, naming no `-isysroot` of it.
+# the folder `by` names, who named it and what it holds there, or its length
+# where that leaves no room for any name, which the system then neither
+# stats nor opens (defect 2923, `cli/root_past.hero`); or under an SDK it
+# finds none of by an `SDKROOT` that took its own away. Measured: a value
+# that does not start at the root is an SDK's name to the `xcrun` clang,
+# which finds none by `../empty` or by the SDK's folder named relatively,
+# and clang does not start (*xcodebuild: error: SDK "../empty" cannot be
+# located*, exit 72, its answer to `-###` naming no job); clang's own
+# driver passes such a value over, naming no `-isysroot` of it.
 function reading(by: root_named.Naming) -> str
+    if root_past.past(by.read)
+        return "under `" + by.folder + "`, " + root_named.whose(by) + ", " + root_past.said(by.read)
+
     if by.read.len() > 0
         return "under `" + by.folder + "`, " + root_named.whose(by) + ", " + where(by.folder)
 
@@ -450,3 +461,20 @@ test "a --sysroot the environment writes where the linker finds no C library or 
     ).is_err()
     assert link(t, s, values: {}, under: under, library: none, names: none).is_err()
     assert !process.remove_tree(base).is_err()
+
+# **A folder past the room for any name is told by its length and the limit,
+# with the variable and the flag that named it** (defect 2923): asked of
+# words alone, with no folder made and no clang started, since the system
+# neither stats nor resolves such a folder.
+test "a folder past the room for any name is told by its length, with the variable and the flag that named it (defect 2923)"
+    long = "/s" + "/.".repeat(to_u64(path_room.limit(folder: false) / 2).must())
+    assert root_past.past(long)
+    edit = root_named.Naming(variable: "CCC_OVERRIDE_OPTIONS", flag: "--sysroot", folder: long, read: long)
+    assert reading(edit) == "under `" + long + "`, the SDK a `--sysroot` the environment's `CCC_OVERRIDE_OPTIONS` adds names, " + root_past.said(long)
+    joined = root_named.Naming(variable: "CCC_OVERRIDE_OPTIONS", flag: "-isysroot", folder: long, read: long)
+    assert strings.starts_with(
+        text: reading(joined),
+        prefix: "under `" + long + "`, the SDK an `-isysroot` the environment's `CCC_OVERRIDE_OPTIONS` adds names, a folder of " + long.len().to_str() + " bytes, which with a `/` and a name of one byte"
+    )
+    named = root_named.Naming(variable: "SDKROOT", flag: "", folder: long, read: long)
+    assert reading(named) == "under `" + long + "`, the SDK the environment's `SDKROOT` names, " + root_past.said(long)

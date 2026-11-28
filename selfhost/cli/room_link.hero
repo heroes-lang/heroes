@@ -24,7 +24,10 @@
 # at each length, halving to the longest the linker takes. Where the place
 # itself is refused the folder holds none of the libraries, which is
 # `cli/sysroot_refused.hero`'s question; where the folder's own length
-# links, the room is not the cause.
+# links, the room is not the cause. A folder whose own length leaves no
+# room for any name is never asked here: from 1,025 bytes it resolves to no
+# place on this Mac, and its length alone is told (`cli/root_past.hero`,
+# defect 2923).
 
 use cli/files
 use cli/path_room
