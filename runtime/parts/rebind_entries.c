@@ -470,6 +470,7 @@ static bool hero_rebind_push(HeroSignalStack *own, uintptr_t at, uintptr_t alt_l
     e->dead = 0;
     e->cut_from = 0;
     e->cut_to = 0;
+    e->int_sp = 0;
     atomic_signal_fence(memory_order_seq_cst);
     own->depth = i + 1;
     atomic_signal_fence(memory_order_seq_cst);
@@ -496,7 +497,12 @@ static void hero_rebind_landing(HeroSignalStack *own, uintptr_t t) {
     if (own->depth == 0 || !hero_rebind_target_range(own, t, &lo, &hi)) return;
     for (int i = 0; i < own->depth; i += 1) {
         HeroRebindEntry *e = &own->entries[i];
-        if (!e->dead && e->at >= lo && e->at < hi && e->at >= t) hero_rebind_resumed(e);
+        if (e->dead || e->at < lo || e->at >= hi || e->at < t) continue;
+        hero_rebind_resumed(e);
+        /* As on Linux (`parts/sigentries.c`): a handler on the alternate
+         * stack a jump off it left unsure whether it left, landed back into,
+         * is told as re-entered. */
+        if (e->alt_hi > e->alt_lo && e->unsure >= 3) e->unsure = 2;
     }
 }
 
@@ -562,6 +568,25 @@ static int hero_rebind_off_stack(const HeroSignalStack *own, const HeroRebindEnt
     return e->saved ? 2 : 1;
 }
 
+/* Whether a jump to `t` lands back in the call the signal of `e` interrupted,
+ * as on Linux (`parts/sigentries.c`, `hero_sig_back_into`). */
+static bool hero_rebind_back_into(const HeroSignalStack *own, const HeroRebindEntry *e, uintptr_t t) {
+    uintptr_t lo = 0, hi = 0;
+    if (e->int_sp == 0 || t < e->int_sp) return false;
+    if (!hero_rebind_target_range(own, e->int_sp, &lo, &hi) && !hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) {
+        return false;
+    }
+    return t - 1 >= lo && t - 1 < hi;
+}
+
+/* A handler on the alternate stack left by a jump off it (rule 6, defect
+ * 2918), as on Linux (`parts/sigentries.c`, `hero_sig_parked_off_alt`). */
+static bool hero_rebind_parked_off_alt(const HeroSignalStack *own, const HeroRebindEntry *e, uintptr_t here,
+                                       uintptr_t t) {
+    if (!e->saved || here < e->alt_lo || here >= e->at) return false;
+    return !hero_rebind_back_into(own, e, t);
+}
+
 static void hero_rebind_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump) {
     uintptr_t here = (uintptr_t)__builtin_frame_address(0);
     uintptr_t lo = 0, hi = 0;
@@ -577,6 +602,10 @@ static void hero_rebind_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump
         bool above = ranged && e->at >= lo && e->at < hi && e->at <= t;
         bool left_alt = by_jump && e->alt_hi > e->alt_lo && !(t >= e->alt_lo && t < e->alt_hi);
         int off = by_jump ? hero_rebind_off_stack(own, e, here, t) : 0;
+        if (left_alt && hero_rebind_parked_off_alt(own, e, here, t)) {
+            left_alt = false;
+            off = 2;
+        }
         if (above || left_alt || off == 1) {
             hero_rebind_left_by_jump(own, e, here);
             hero_rebind_drop(own, i);
@@ -677,6 +706,7 @@ __attribute__((no_sanitize("function", "address"))) static void hero_rebind_tram
             lost = true;
         }
         hero_signal_mark_cut(own, mine, cut);
+        hero_signal_mark_from(own, mine, context);
     }
     catcher(sig, info, context);
     if (own != NULL) {

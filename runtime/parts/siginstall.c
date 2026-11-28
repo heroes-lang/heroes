@@ -174,6 +174,7 @@ __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, s
             lost = true;
         }
         hero_signal_mark_cut(own, mine, cut);
+        hero_signal_mark_from(own, mine, context);
     }
     if ((flags & SA_SIGINFO) != 0) {
         ((hero_sig_info_fn)h)(sig, info, context);

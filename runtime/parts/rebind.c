@@ -90,7 +90,10 @@
  *    standing entry until its handler ends (the coroutine may resume the
  *    handler through `uc_link`); any other `setcontext` is a jump. A jump that
  *    leaves the alternate stack an entry was pushed on, for any other stack,
- *    leaves that entry; so does a jump made inside a handler's frames that
+ *    leaves that entry, but where it is made inside the handler's own frames
+ *    after a save point was made inside them and lands anywhere but back in
+ *    the call the signal interrupted, which parks the handler (defect 2918);
+ *    so does a jump made inside a handler's frames that
  *    lands off their stack, a coroutine's, or from the thread's own onto a
  *    coroutine's, where no save point was made inside them since the handler
  *    began (defect 2872 and its mirror), and with one, it parks the handler,

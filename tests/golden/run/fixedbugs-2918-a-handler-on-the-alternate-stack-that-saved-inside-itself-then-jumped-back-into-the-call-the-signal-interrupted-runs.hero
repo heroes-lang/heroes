@@ -1,0 +1,17 @@
+# Fixed 2026-11-28, defect 2918, lane sig4: the shape beside it.
+# A handler on an alternate stack saves a point by `sigsetjmp` inside its
+# own frames, then leaves them by `siglongjmp` back to the runner's save
+# made before it raised the signal, the call the signal interrupted; the
+# runner then calls the program's function.
+# The handler ended at that jump (panel 262's R1), whatever it saved inside
+# itself, and the function must run: the repair of defect 2918 parks such a
+# handler only where its jump lands elsewhere.
+extern "fixedbugs-2918-a-handler-on-the-alternate-stack-that-saved-inside-itself.h"
+    function al_run(back: i32, cb: (function(i64) -> i64)) -> i64
+
+function answer(n: i64) -> i64
+    print("answer ran for ", n)
+    return n * 10
+
+function main()
+    print("al_1 (50 is right): ", al_run(back: 1, cb: answer))

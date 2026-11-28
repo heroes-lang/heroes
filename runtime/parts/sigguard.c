@@ -425,6 +425,10 @@ typedef struct {
      * `cut_to` 0 elsewhere. */
     uintptr_t cut_from;
     uintptr_t cut_to;
+    /* The stack pointer the signal interrupted, read from the context the
+     * kernel hands the handler (defect 2918); 0 where none was read (an entry
+     * a landing pushed). */
+    uintptr_t int_sp;
 } HeroSigEntry;
 
 /* A switch of contexts a wrapper of `swapcontext` or `setcontext` has begun
@@ -776,6 +780,23 @@ __attribute__((no_sanitize("address"))) static bool hero_signal_in_switch(const 
     return false;
 }
 
+/* A delivery's entry, `mine` its serial, given the stack pointer the signal
+ * interrupted, read from the kernel's context (defect 2918): a jump out of
+ * the handler that lands at or above it, on the stack it lies on, lands back
+ * in the call the signal interrupted. */
+__attribute__((no_sanitize("address"))) static void hero_signal_mark_from(HeroSignalStack *own, uint64_t mine,
+                                                                         void *context) {
+    if (mine == 0 || context == NULL) return;
+    uintptr_t pc = 0, fp = 0, sp = 0, lr = 0;
+    hero_stack_regs(context, &pc, &fp, &sp, &lr);
+    for (int i = own->depth - 1; i >= 0; i -= 1) {
+        if (own->entries[i].serial == mine) {
+            own->entries[i].int_sp = sp;
+            return;
+        }
+    }
+}
+
 /* A delivery's entry, `mine` its serial, given the contexts of the switch
  * noted where the signal interrupted it (`cut`). */
 static void hero_signal_mark_cut(HeroSignalStack *own, uint64_t mine, bool cut) {
@@ -920,7 +941,11 @@ static void hero_signal_measure(void) {
  * a save point (`setjmp`, `getcontext`, `swapcontext` and their kin) was made
  * inside those frames: the frames stay on the coroutine's stack and that save
  * can switch back into them, so whether the jump left the handler is not
- * known (defect 2872). With no such save the jump leaves the handler, its
+ * known (defect 2872). The same of a handler on an alternate stack whose jump
+ * lands anywhere but back in the call the signal interrupted (defect 2918:
+ * until then any jump off the alternate stack left its handler, and the
+ * function ran while the handler was still to run again, `mx_3` in Linux
+ * arm64); the words name either stack since. With no such save the jump leaves the handler, its
  * frames kept as a span a landing back into reads as a re-entry (rule 6), and
  * the function runs: panel 262's critic's `ck`, a handler on a coroutine's
  * heap stack leaving by `siglongjmp` or `setcontext` to the runner's save,
@@ -981,8 +1006,9 @@ static _Noreturn void hero_signal_refuse(const char *what, int how) {
               "whether the jump left the handler is not known: a handler not seen to end is held to be "
               "running, where neither this runtime's memory nor the C library's is safe to use. "
         : how == HERO_SIGNAL_PARKED
-            ? " was called after C, inside a signal handler running on a coroutine's stack (`makecontext`'s), "
-              "jumped off that stack, leaving the handler's frames on it with a save point made inside them "
+            ? " was called after C, inside a signal handler, jumped off the stack the handler ran on (a "
+              "coroutine's, `makecontext`'s, or an alternate stack) to anywhere but back into the call the "
+              "signal interrupted, leaving the handler's frames there with a save point made inside them "
               "(`setjmp`, `getcontext`, `swapcontext`) that can switch back into them, so the handler was not "
               "seen to end: a handler not seen to end is held to be running, where neither this runtime's "
               "memory nor the C library's is safe to use. "
