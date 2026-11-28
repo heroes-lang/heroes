@@ -850,7 +850,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("59ed1eb33c14604e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("11521ce108dd62b7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2531apathentrynamestheparentsfolderneverthechilds\tfixedbugs-2531-a-path-entry-names-the-parents-folder-never-the-childs\n");

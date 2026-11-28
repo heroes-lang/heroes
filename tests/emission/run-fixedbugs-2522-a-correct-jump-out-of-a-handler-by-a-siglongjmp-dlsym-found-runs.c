@@ -251,16 +251,18 @@ int64_t h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_answ
 void h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_main(void);
 int64_t h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_answer(int64_t h0_n);
 int64_t h_0cb_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_answer(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_answer(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_answer) return (void (*)(void))h_0cb_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_answer;
+    if (hero_f == (void (*)(void))h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_answer) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_answer, h_0cb_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_answer);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_jump_install { void *hero_b; };
-static int32_t hero_ccr_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_jump_install(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_jump_install(void *hero_p) {
     struct hero_ccx_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_jump_install *hero_v = (struct hero_ccx_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_jump_install *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return past_jump_install();
 }
 __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_jump_install(void) {
@@ -273,9 +275,10 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522acorrectjumpo
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_escape { void *hero_b; };
-static int32_t hero_ccr_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_escape(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_escape(void *hero_p) {
     struct hero_ccx_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_escape *hero_v = (struct hero_ccx_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_escape *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return past_escape();
 }
 __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_escape(void) {
@@ -288,9 +291,10 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522acorrectjumpo
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_call { void *hero_b; h_0fn_48ac9712 hero_a0; };
-static int64_t hero_ccr_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_call(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_call(void *hero_p) {
     struct hero_ccx_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_call *hero_v = (struct hero_ccx_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_call *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return past_call(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_call(h_0fn_48ac9712 hero_a0) {
@@ -307,7 +311,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2522acorrectjumpo
 #line 17 "tests/golden/run/fixedbugs-2522-a-correct-jump-out-of-a-handler-by-a-siglongjmp-dlsym-found-runs.hero"
 int64_t h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_answer(int64_t h0_n) { hero_thread_guard("fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns.answer"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2522-a-correct-jump-out-of-a-handler-by-a-siglongjmp-dlsym-found-runs.hero", "fixedbugs-2522-a-correct-jump-out-of-a-handler-by-a-siglongjmp-dlsym-found-runs.answer", 18, 12); return t3;
-#line 311 "fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns.c"
+#line 315 "fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_answer(int64_t h0_n) {
@@ -326,7 +330,7 @@ void h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_main(vo
     t1 = HERO_STR_LIT(hero_str_522fdfd0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-correct-jump-out-of-a-handler-by-a-siglongjmp-dlsym-found-runs.hero", "fixedbugs-2522-a-correct-jump-out-of-a-handler-by-a-siglongjmp-dlsym-found-runs.main", 21, 25}; t2 = hero_ccd_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_jump_install(); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = HERO_STR_LIT(hero_str_4337eb9d); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-correct-jump-out-of-a-handler-by-a-siglongjmp-dlsym-found-runs.hero", "fixedbugs-2522-a-correct-jump-out-of-a-handler-by-a-siglongjmp-dlsym-found-runs.main", 22, 23}; t4 = hero_ccd_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_escape(); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t3); hero_print_int(t4); hero_print_end();
     t5 = HERO_STR_LIT(hero_str_2492bde0); t6 = h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-correct-jump-out-of-a-handler-by-a-siglongjmp-dlsym-found-runs.hero", "fixedbugs-2522-a-correct-jump-out-of-a-handler-by-a-siglongjmp-dlsym-found-runs.main", 23, 22}; t7 = hero_ccd_h_fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns_past_call((h_0fn_48ac9712)hero_callback_of((void (*)(void))t6)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t5); hero_print_int(t7); hero_print_end(); return;
-#line 330 "fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns.c"
+#line 334 "fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -443,7 +447,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("17d9c0840b3197da", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4f3ebeb157fa9a42", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2522acorrectjumpoutofahandlerbyasiglongjmpdlsymfoundruns\tfixedbugs-2522-a-correct-jump-out-of-a-handler-by-a-siglongjmp-dlsym-found-runs\n");

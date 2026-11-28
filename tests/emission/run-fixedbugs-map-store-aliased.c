@@ -222,7 +222,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("647b470f42ae6d5c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1be0453d0f776fc5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsmapstorealiased\tfixedbugs-map-store-aliased\n");

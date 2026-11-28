@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4f83c2e57c6a3072", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("06e8c113493332db", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2679ajumpwithnohandlerafterapagewasunmappedruns\tfixedbugs-2679-a-jump-with-no-handler-after-a-page-was-unmapped-runs\n");

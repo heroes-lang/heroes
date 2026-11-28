@@ -1142,7 +1142,7 @@ HERO_TU_LOCAL void h_0run_4e3267e2(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("38c2be9302fd8d07", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7027bcc04fc68f6f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsanownerthreadholdsthestateeveryconnectionasks\tthreads-an-owner-thread-holds-the-state-every-connection-asks\n");

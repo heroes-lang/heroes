@@ -418,7 +418,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("119bd8de74bc5d69", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4900d70b41855fd2", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiaconstructionnamesonearmofeachunion\tffi-a-construction-names-one-arm-of-each-union\n");

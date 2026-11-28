@@ -267,19 +267,22 @@ int64_t h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksare
 void h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_main(void);
 int64_t h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_run(int64_t h0_k);
 int64_t h_0cb_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_run(int64_t h0_k);
+void hero_cbt_h_0cb_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_run(void);
 int64_t h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_body(int64_t h0_n0);
 int64_t h_0cb_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_body(int64_t h0_n0);
+void hero_cbt_h_0cb_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_body(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_run) return (void (*)(void))h_0cb_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_run;
-    if (hero_f == (void (*)(void))h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_body) return (void (*)(void))h_0cb_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_body;
+    if (hero_f == (void (*)(void))h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_run) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_run, h_0cb_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_run);
+    if (hero_f == (void (*)(void))h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_body, h_0cb_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_body);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_bump { void *hero_b; int64_t * hero_a0; };
-static void hero_ccr_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_bump(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_bump(void *hero_p) {
     struct hero_ccx_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_bump *hero_v = (struct hero_ccx_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_bump *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)ow_bump((void *)hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_bump(int64_t * hero_a0) {
@@ -291,9 +294,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugsalocalandabufferlent
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_yield_lent { void *hero_b; int64_t hero_a0; uint8_t * hero_a1; };
-static void hero_ccr_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_yield_lent(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_yield_lent(void *hero_p) {
     struct hero_ccx_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_yield_lent *hero_v = (struct hero_ccx_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_yield_lent *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)ow_yield_lent(hero_v->hero_a0, (void *)hero_v->hero_a1);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_yield_lent(int64_t hero_a0, uint8_t * hero_a1) {
@@ -305,9 +309,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugsalocalandabufferlent
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_start_lent { void *hero_b; int64_t hero_a0; h_0fn_48ac9712 hero_a1; uint8_t * hero_a2; };
-static void hero_ccr_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_start_lent(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_start_lent(void *hero_p) {
     struct hero_ccx_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_start_lent *hero_v = (struct hero_ccx_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_start_lent *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)ow_start_lent(hero_v->hero_a0, hero_v->hero_a1, (void *)hero_v->hero_a2);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_start_lent(int64_t hero_a0, h_0fn_48ac9712 hero_a1, uint8_t * hero_a2) {
@@ -319,9 +324,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugsalocalandabufferlent
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_resume { void *hero_b; int64_t hero_a0; };
-static int64_t hero_ccr_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_resume(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_resume(void *hero_p) {
     struct hero_ccx_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_resume *hero_v = (struct hero_ccx_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_resume *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return ow_resume(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_resume(int64_t hero_a0) {
@@ -334,9 +340,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsalocalandabufferl
     return hero_r;
 }
 struct hero_ccx_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_host { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_host(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_host(void *hero_p) {
     struct hero_ccx_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_host *hero_v = (struct hero_ccx_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_host *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return ow_host(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_host(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
@@ -363,7 +370,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugsalocalandabufferl
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-local-and-a-buffer-lent-across-a-librarys-own-switch-on-carved-stacks-are-each-given-back.hero", "fixedbugs-a-local-and-a-buffer-lent-across-a-librarys-own-switch-on-carved-stacks-are-each-given-back.run", 30, 5}; hero_lend_local_name(hero_lend_h1_n, "ow_bump", "n"); (void)hero_ccd_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_bump((void *)&h1_n); hero_unwind_returned(__builtin_frame_address(0)); }
     t6 = HERO_STR_LIT(hero_str_46006e6c); t7 = h0_k; t8 = HERO_STR_LIT(hero_str_65f8025a); t9 = h2_buf; t10 = ((__INT64_TYPE__)0); t11 = ((void)((t9 == ((void *)0) || t10 < 0 || t10 >= t9->len) ? hero_panic_index_at(t9, t10, "fixedbugs-a-local-and-a-buffer-lent-across-a-librarys-own-switch-on-carved-stacks-are-each-given-back.hero", "fixedbugs-a-local-and-a-buffer-lent-across-a-librarys-own-switch-on-carved-stacks-are-each-given-back.run", 31, 38) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t9) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t9 + 1))[t10]); t12 = HERO_STR_LIT(hero_str_20); t13 = h2_buf; t14 = ((__INT64_TYPE__)1); t15 = ((void)((t13 == ((void *)0) || t14 < 0 || t14 >= t13->len) ? hero_panic_index_at(t13, t14, "fixedbugs-a-local-and-a-buffer-lent-across-a-librarys-own-switch-on-carved-stacks-are-each-given-back.hero", "fixedbugs-a-local-and-a-buffer-lent-across-a-librarys-own-switch-on-carved-stacks-are-each-given-back.run", 31, 51) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t13) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t13 + 1))[t14]); hero_print_str(t6); hero_print_int(t7); hero_print_str(t8); hero_print_int(t11); hero_print_str(t12); hero_print_int(t15); hero_print_end();
     t16 = h1_n;
-#line 367 "fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback.c"
+#line 374 "fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback.c"
     hero_array_release_at(&h2_buf);
     hero_array_release_at(&h3_own3);
     hero_lend_local_give(hero_lend_h1_n);
@@ -400,7 +407,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugsalocalandabufferl
     t30 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-local-and-a-buffer-lent-across-a-librarys-own-switch-on-carved-stacks-are-each-given-back.hero", "fixedbugs-a-local-and-a-buffer-lent-across-a-librarys-own-switch-on-carved-stacks-are-each-given-back.body", 44, 9}; t31 = hero_ccd_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_resume(t30); hero_unwind_returned(__builtin_frame_address(0)); } h5_a = t31;
     t32 = HERO_STR_LIT(hero_str_55ad8127); t33 = h1_mine; t34 = HERO_STR_LIT(hero_str_615dce4b); t35 = h5_a; t36 = HERO_STR_LIT(hero_str_20); t37 = h4_b; hero_print_str(t32); hero_print_int(t33); hero_print_str(t34); hero_print_int(t35); hero_print_str(t36); hero_print_int(t37); hero_print_end();
     t38 = h1_mine;
-#line 404 "fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback.c"
+#line 411 "fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback.c"
     hero_array_release_at(&h2_b0);
     hero_array_release_at(&h3_b1);
     hero_array_release_at(&h6_own6);
@@ -424,7 +431,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 48 "tests/golden/run/fixedbugs-a-local-and-a-buffer-lent-across-a-librarys-own-switch-on-carved-stacks-are-each-given-back.hero"
 void h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_578e230f); t2 = h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_body; t3 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-local-and-a-buffer-lent-across-a-librarys-own-switch-on-carved-stacks-are-each-given-back.hero", "fixedbugs-a-local-and-a-buffer-lent-across-a-librarys-own-switch-on-carved-stacks-are-each-given-back.main", 49, 28}; t4 = hero_ccd_h_fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback_ow_host((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 428 "fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback.c"
+#line 435 "fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -541,7 +548,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("08ff017e390d00e5", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4063ffab05d6034e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsalocalandabufferlentacrossalibrarysownswitchoncarvedstacksareeachgivenback\tfixedbugs-a-local-and-a-buffer-lent-across-a-librarys-own-switch-on-carved-stacks-are-each-given-back\n");

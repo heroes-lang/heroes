@@ -242,16 +242,18 @@ int64_t h_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinem
 void h_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_main(void);
 int64_t h_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_answer(int64_t h0_n);
 int64_t h_0cb_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_answer(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_answer(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_answer) return (void (*)(void))h_0cb_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_answer;
+    if (hero_f == (void (*)(void))h_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_answer) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_answer, h_0cb_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_answer);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_cs2_run { void *hero_b; int64_t hero_a0; int64_t hero_a1; h_0fn_48ac9712 hero_a2; };
-static int64_t hero_ccr_h_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_cs2_run(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_cs2_run(void *hero_p) {
     struct hero_ccx_h_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_cs2_run *hero_v = (struct hero_ccx_h_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_cs2_run *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return cs2_run(hero_v->hero_a0, hero_v->hero_a1, hero_v->hero_a2);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_cs2_run(int64_t hero_a0, int64_t hero_a1, h_0fn_48ac9712 hero_a2) {
@@ -269,7 +271,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2707asetcontextou
 int64_t h_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_answer(int64_t h0_n) { hero_thread_guard("fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused.answer"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_68c6c2a6); t2 = h0_n; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_n; t4 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2707-a-setcontext-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-after-it-is-refused.hero", "fixedbugs-2707-a-setcontext-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-after-it-is-refused.answer", 15, 12); return t5;
-#line 273 "fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused.c"
+#line 275 "fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_answer(int64_t h0_n) {
@@ -286,7 +288,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 17 "tests/golden/run/fixedbugs-2707-a-setcontext-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-after-it-is-refused.hero"
 void h_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t5; HERO_NODEBUG h_0fn_48ac9712 t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_59439391); t2 = ((__INT64_TYPE__)1); t3 = ((__INT64_TYPE__)1); t4 = h_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2707-a-setcontext-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-after-it-is-refused.hero", "fixedbugs-2707-a-setcontext-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-after-it-is-refused.main", 18, 20}; t5 = hero_ccd_h_fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused_cs2_run(t2, t3, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t4)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t5); hero_print_end(); return;
-#line 290 "fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused.c"
+#line 292 "fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -403,7 +405,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("39e67790767ed27a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("714b75bd4347d4e3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2707asetcontextoutofahandleronanalternatestackintoacoroutinemappedafteritisrefused\tfixedbugs-2707-a-setcontext-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-after-it-is-refused\n");

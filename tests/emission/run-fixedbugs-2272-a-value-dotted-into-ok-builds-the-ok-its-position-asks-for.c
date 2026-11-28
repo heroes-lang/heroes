@@ -426,7 +426,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("626eebd36e7fd17b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("19d3ea013b48d3e4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2272avaluedottedintookbuildstheokitspositionasksfor\tfixedbugs-2272-a-value-dotted-into-ok-builds-the-ok-its-position-asks-for\n");

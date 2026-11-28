@@ -252,9 +252,10 @@ __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void))
 }
 
 struct hero_ccx_h_cfreesaleasethroughacallback_eat { void *hero_b; const char * hero_a0; };
-static void hero_ccr_h_cfreesaleasethroughacallback_eat(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_cfreesaleasethroughacallback_eat(void *hero_p) {
     struct hero_ccx_h_cfreesaleasethroughacallback_eat *hero_v = (struct hero_ccx_h_cfreesaleasethroughacallback_eat *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)eat(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_cfreesaleasethroughacallback_eat(const char * hero_a0) {
@@ -266,9 +267,10 @@ __attribute__((__unused__)) static void hero_ccd_h_cfreesaleasethroughacallback_
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_cfreesaleasethroughacallback_take_cb { void *hero_b; const char * hero_a0; h_0fn_2b4640ec hero_a1; };
-static void hero_ccr_h_cfreesaleasethroughacallback_take_cb(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_cfreesaleasethroughacallback_take_cb(void *hero_p) {
     struct hero_ccx_h_cfreesaleasethroughacallback_take_cb *hero_v = (struct hero_ccx_h_cfreesaleasethroughacallback_take_cb *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)take_cb(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static void hero_ccd_h_cfreesaleasethroughacallback_take_cb(const char * hero_a0, h_0fn_2b4640ec hero_a1) {
@@ -288,7 +290,7 @@ void h_cfreesaleasethroughacallback_main(void) { HeroStr h0_x = {0}; const char 
     t4 = ((__INT64_TYPE__)2); hero_print_int(t4); hero_print_end();
     t5 = h1_c; t6 = hero_value_eat; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-through-a-callback.hero", "c-frees-a-lease-through-a-callback.main", 16, 5}; (void)hero_ccd_h_cfreesaleasethroughacallback_take_cb(hero_cstr_nonnull_at(t5, &hero_here), (h_0fn_2b4640ec)hero_callback_of((void (*)(void))t6)); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-through-a-callback.hero", "c-frees-a-lease-through-a-callback.main", 17, 5}; hero_held_release_at(&h1_c, &hero_here); }
-#line 292 "cfreesaleasethroughacallback.c"
+#line 294 "cfreesaleasethroughacallback.c"
     hero_str_release_at(&h0_x);
     return;
 }
@@ -389,7 +391,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7b7c943055d35ec4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("32e1925e229c612d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("cfreesaleasethroughacallback\tc-frees-a-lease-through-a-callback\n");

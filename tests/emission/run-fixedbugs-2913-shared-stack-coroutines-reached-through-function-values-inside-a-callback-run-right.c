@@ -269,16 +269,18 @@ int64_t h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideac
 void h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_main(void);
 int64_t h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_body(int64_t h0_k);
 int64_t h_0cb_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_body(int64_t h0_k);
+void hero_cbt_h_0cb_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_body(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_body) return (void (*)(void))h_0cb_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_body;
+    if (hero_f == (void (*)(void))h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_body, h_0cb_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_body);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_yield { void *hero_b; };
-static void hero_ccr_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_yield(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_yield(void *hero_p) {
     struct hero_ccx_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_yield *hero_v = (struct hero_ccx_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_yield *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)csh_yield();
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_yield(void) {
@@ -290,9 +292,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2913sharedstackcorou
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_needstack { void *hero_b; int64_t hero_a0; };
-static int64_t hero_ccr_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_needstack(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_needstack(void *hero_p) {
     struct hero_ccx_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_needstack *hero_v = (struct hero_ccx_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_needstack *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return csh_needstack(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_needstack(int64_t hero_a0) {
@@ -305,9 +308,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2913sharedstackco
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_run { void *hero_b; h_0fn_48ac9712 hero_a0; };
-static int64_t hero_ccr_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_run(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_run(void *hero_p) {
     struct hero_ccx_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_run *hero_v = (struct hero_ccx_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_run *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return csh_run(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_run(h_0fn_48ac9712 hero_a0) {
@@ -324,13 +328,13 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2913sharedstackco
 #line 16 "tests/golden/run/fixedbugs-2913-shared-stack-coroutines-reached-through-function-values-inside-a-callback-run-right.hero"
 h_0fn_294870dd h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_yielder(void) { HERO_NODEBUG h_0fn_294870dd t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_value_csh_yield; return t1;
-#line 328 "fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright.c"
+#line 332 "fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright.c"
 }
 
 #line 19 "tests/golden/run/fixedbugs-2913-shared-stack-coroutines-reached-through-function-values-inside-a-callback-run-right.hero"
 h_0fn_7e55721 h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_measurer(void) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_value_csh_needstack; return t1;
-#line 334 "fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright.c"
+#line 338 "fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright.c"
 }
 
 #line 22 "tests/golden/run/fixedbugs-2913-shared-stack-coroutines-reached-through-function-values-inside-a-callback-run-right.hero"
@@ -348,7 +352,7 @@ int64_t h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideac
     t20 = h5_later; t21 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("fixedbugs-2913-shared-stack-coroutines-reached-through-function-values-inside-a-callback-run-right.hero", "fixedbugs-2913-shared-stack-coroutines-reached-through-function-values-inside-a-callback-run-right.body", 33, 12); h6_ret0 = t22; goto hero_bb4; hero_bb2:
 #line 32
     t19 = ((__INT64_TYPE__)0); h6_ret0 = t19; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 352 "fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright.c"
+#line 356 "fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright.c"
     t23 = h6_ret0;
     return t23;
 }
@@ -367,7 +371,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 35 "tests/golden/run/fixedbugs-2913-shared-stack-coroutines-reached-through-function-values-inside-a-callback-run-right.hero"
 void h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_74bd79c6); t2 = h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-shared-stack-coroutines-reached-through-function-values-inside-a-callback-run-right.hero", "fixedbugs-2913-shared-stack-coroutines-reached-through-function-values-inside-a-callback-run-right.main", 36, 21}; t3 = hero_ccd_h_fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright_csh_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
-#line 371 "fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright.c"
+#line 375 "fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -484,7 +488,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2afe7df73bc7fbba", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("62637c240890fe23", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2913sharedstackcoroutinesreachedthroughfunctionvaluesinsideacallbackrunright\tfixedbugs-2913-shared-stack-coroutines-reached-through-function-values-inside-a-callback-run-right\n");

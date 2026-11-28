@@ -251,16 +251,18 @@ void h_library_exit(int64_t h0_code, const HeroPlace *hero_caller);
 __attribute__((__unused__)) void hero_value_h_library_exit(int64_t h0_code);
 int64_t h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_talk(int64_t h0_n);
 int64_t h_0cb_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_talk(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_talk(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_talk) return (void (*)(void))h_0cb_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_talk;
+    if (hero_f == (void (*)(void))h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_talk) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_talk, h_0cb_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_talk);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_unread_stdout { void *hero_b; };
-static int64_t hero_ccr_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_unread_stdout(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_unread_stdout(void *hero_p) {
     struct hero_ccx_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_unread_stdout *hero_v = (struct hero_ccx_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_unread_stdout *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return unread_stdout();
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_unread_stdout(void) {
@@ -273,9 +275,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2600afunctionthep
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_register_at_exit { void *hero_b; };
-static int64_t hero_ccr_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_register_at_exit(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_register_at_exit(void *hero_p) {
     struct hero_ccx_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_register_at_exit *hero_v = (struct hero_ccx_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_register_at_exit *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return register_at_exit();
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_register_at_exit(void) {
@@ -288,9 +291,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2600afunctionthep
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_hero_thread_spawn { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_hero_thread_spawn(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_hero_thread_spawn(void *hero_p) {
     struct hero_ccx_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_hero_thread_spawn *hero_v = (struct hero_ccx_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_hero_thread_spawn *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_thread_spawn(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_hero_thread_spawn(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
@@ -303,9 +307,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2600afunctionthep
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_usleep { void *hero_b; uint32_t hero_a0; };
-static int32_t hero_ccr_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_usleep(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_usleep(void *hero_p) {
     struct hero_ccx_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_usleep *hero_v = (struct hero_ccx_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_usleep *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return usleep(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_usleep(uint32_t hero_a0) {
@@ -318,9 +323,10 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2600afunctionthep
     return hero_r;
 }
 struct hero_ccx_h_library_hero_exit { void *hero_b; int64_t hero_a0; };
-static void hero_ccr_h_library_hero_exit(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_library_hero_exit(void *hero_p) {
     struct hero_ccx_h_library_hero_exit *hero_v = (struct hero_ccx_h_library_hero_exit *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)hero_exit(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_library_hero_exit(int64_t hero_a0) {
@@ -342,7 +348,7 @@ int64_t h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblock
     t7 = h1_i; t8 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2600-a-function-the-program-registers-at-exit-runs-while-a-thread-is-blocked-printing.hero", "fixedbugs-2600-a-function-the-program-registers-at-exit-runs-while-a-thread-is-blocked-printing.talk", 26, 13); h1_i = t9; goto hero_bb1; hero_bb3:
 #line 28
     t10 = h0_n; return t10;
-#line 346 "fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting.c"
+#line 352 "fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting.c"
 }
 
 __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_talk(int64_t h0_n) {
@@ -362,7 +368,7 @@ void h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedp
     t8 = h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_talk; t9 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2600-a-function-the-program-registers-at-exit-runs-while-a-thread-is-blocked-printing.hero", "fixedbugs-2600-a-function-the-program-registers-at-exit-runs-while-a-thread-is-blocked-printing.main", 32, 13}; (void)hero_ccd_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t8), t9); }
     t11 = ((__UINT64_TYPE__)300000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2600-a-function-the-program-registers-at-exit-runs-while-a-thread-is-blocked-printing.hero", "fixedbugs-2600-a-function-the-program-registers-at-exit-runs-while-a-thread-is-blocked-printing.main", 33, 13}; (void)hero_ccd_h_fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting_usleep(t11); }
     t13 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2600-a-function-the-program-registers-at-exit-runs-while-a-thread-is-blocked-printing.hero", "fixedbugs-2600-a-function-the-program-registers-at-exit-runs-while-a-thread-is-blocked-printing.main", 34, 9}; h_library_exit(t13, &hero_here); } hero_unreachable(); goto hero_bb1; hero_bb5: goto hero_bb1;
-#line 366 "fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting.c"
+#line 372 "fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting.c"
 }
 
 #line 231 "<heroes library>"
@@ -370,7 +376,7 @@ void h_library_exit(int64_t h0_code, const HeroPlace *hero_caller) { HERO_NODEBU
     t1 = h0_code; t2 = ((__INT64_TYPE__)0); t3 = t1 < t2; h1_b0 = t3; if (t3) goto hero_bb3; else goto hero_bb2; hero_bb1:
 #line 235
     t23 = h0_code; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_ccd_h_library_hero_exit(t23); }
-#line 374 "fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting.c"
+#line 380 "fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_status));
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
     hero_str_release_at(&h4_own4);
@@ -382,7 +388,7 @@ hero_bb2:
     t4 = h0_code; t5 = ((__INT64_TYPE__)255); t6 = t4 > t5; h1_b0 = t6; goto hero_bb3; hero_bb3: t7 = h1_b0; if (t7) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t8 = HERO_STR_LIT(hero_str_2633b9f3); t9 = HERO_STR_LIT(hero_str_1744a71f); t10 = h0_code; t11 = hero_int_to_str(t10); t24 = h4_own4; h4_own4 = t11; hero_str_decref(t24); t12 = hero_str_concat(t9, t11); t25 = h5_own5; h5_own5 = t12; hero_str_decref(t25); hero_str_incref(t8); hero_str_incref(t12); t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t8, .hero_msg = t12}}; t26 = h6_own6; h6_own6 = t13; h_0opt_e201354_release(&t26); t27 = h2_status; h_0opt_e201354_retain(&t13); h2_status = t13; h_0opt_e201354_release(&t27);
     t14 = h2_status; t28 = h3_f0; h_0opt_e201354_retain(&t14); h3_f0 = t14; h_0opt_e201354_release(&t28); t15 = h3_f0; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb6; else goto hero_bb7; hero_bb5: goto hero_bb1; hero_bb6: goto hero_bb1; hero_bb7: t19 = h3_f0; t20 = t19.hero_as.hero_err;
-#line 386 "fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting.c"
+#line 392 "fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting.c"
     hero_panic_library_at(t20, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }
@@ -487,7 +493,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4ddb2dec27f34268", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("05402c1a74bc44d0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2600afunctiontheprogramregistersatexitrunswhileathreadisblockedprinting\tfixedbugs-2600-a-function-the-program-registers-at-exit-runs-while-a-thread-is-blocked-printing\n");

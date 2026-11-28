@@ -248,16 +248,18 @@ int64_t h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_qui
 void h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_main(void);
 int64_t h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet(int64_t h0_);
 int64_t h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet(int64_t h0_);
+void hero_cbt_h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet) return (void (*)(void))h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet;
+    if (hero_f == (void (*)(void))h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet, h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_write_out { void *hero_b; HeroStr hero_a0; };
-static void hero_ccr_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_write_out(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_write_out(void *hero_p) {
     struct hero_ccx_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_write_out *hero_v = (struct hero_ccx_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_write_out *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)hero_write_out(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_write_out(HeroStr hero_a0) {
@@ -269,9 +271,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2607athreadthatwrite
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_raise { void *hero_b; int64_t hero_a0; };
-static void hero_ccr_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_raise(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_raise(void *hero_p) {
     struct hero_ccx_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_raise *hero_v = (struct hero_ccx_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_raise *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)flag_raise(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_raise(int64_t hero_a0) {
@@ -283,9 +286,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2607athreadthatwrite
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_waited { void *hero_b; int64_t hero_a0; };
-static int64_t hero_ccr_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_waited(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_waited(void *hero_p) {
     struct hero_ccx_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_waited *hero_v = (struct hero_ccx_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_waited *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return flag_waited(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_waited(int64_t hero_a0) {
@@ -298,9 +302,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2607athreadthatwr
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_thread_spawn { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_thread_spawn(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_thread_spawn(void *hero_p) {
     struct hero_ccx_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_thread_spawn *hero_v = (struct hero_ccx_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_thread_spawn *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_thread_spawn(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_thread_spawn(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
@@ -313,9 +318,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2607athreadthatwr
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_thread_join { void *hero_b; int64_t hero_a0; };
-static int64_t hero_ccr_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_thread_join(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_thread_join(void *hero_p) {
     struct hero_ccx_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_thread_join *hero_v = (struct hero_ccx_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_thread_join *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_thread_join(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_thread_join(int64_t hero_a0) {
@@ -334,7 +340,7 @@ int64_t h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_qui
     t1 = HERO_STR_LIT(hero_str_30a4bb9f); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.hero", "fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.quiet", 23, 5}; (void)hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_write_out(t1); }
     t2 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.hero", "fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.quiet", 24, 5}; (void)hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_raise(t2); }
     t3 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.hero", "fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.quiet", 25, 12}; t4 = hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_waited(t3); } return t4;
-#line 338 "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.c"
+#line 344 "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.c"
 }
 
 __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet(int64_t h0_) {
@@ -354,7 +360,7 @@ void h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_main(v
     t4 = HERO_STR_LIT(hero_str_523f9d0d); t5 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.hero", "fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.main", 29, 33}; t6 = hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_waited(t5); } hero_print_str(t4); hero_print_int(t6); hero_print_end();
     t7 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.hero", "fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.main", 30, 5}; (void)hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_raise(t7); }
     t8 = HERO_STR_LIT(hero_str_54fb77d8); t9 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.hero", "fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.main", 31, 43}; t10 = hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_thread_join(t9); } hero_print_str(t8); hero_print_int(t10); hero_print_end(); return;
-#line 358 "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.c"
+#line 364 "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -453,7 +459,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("26be55e71fdc1ae7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5e2354146ca51d4f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback\tfixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back\n");

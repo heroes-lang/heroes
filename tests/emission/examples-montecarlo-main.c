@@ -122,16 +122,18 @@ double h_main_estimate(void);
 void h_main_main(void);
 int64_t h_main_inside_for(int64_t h0_seed);
 int64_t h_0cb_main_inside_for(int64_t h0_seed);
+void hero_cbt_h_0cb_main_inside_for(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_main_inside_for) return (void (*)(void))h_0cb_main_inside_for;
+    if (hero_f == (void (*)(void))h_main_inside_for) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_main_inside_for, h_0cb_main_inside_for);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_main_hero_thread_spawn { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_main_hero_thread_spawn(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_main_hero_thread_spawn(void *hero_p) {
     struct hero_ccx_h_main_hero_thread_spawn *hero_v = (struct hero_ccx_h_main_hero_thread_spawn *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_thread_spawn(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_main_hero_thread_spawn(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
@@ -144,9 +146,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_main_hero_thread_spawn(h_0
     return hero_r;
 }
 struct hero_ccx_h_main_hero_thread_join { void *hero_b; int64_t hero_a0; };
-static int64_t hero_ccr_h_main_hero_thread_join(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_main_hero_thread_join(void *hero_p) {
     struct hero_ccx_h_main_hero_thread_join *hero_v = (struct hero_ccx_h_main_hero_thread_join *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_thread_join(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_main_hero_thread_join(int64_t hero_a0) {
@@ -163,25 +166,25 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_main_hero_thread_join(int6
 #line 26 "examples/montecarlo/main.hero"
 int64_t h_main_THREADS(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)8); return t1;
-#line 167 "main.c"
+#line 170 "main.c"
 }
 
 #line 29 "examples/montecarlo/main.hero"
 int64_t h_main_DARTS(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)20000); return t1;
-#line 173 "main.c"
+#line 176 "main.c"
 }
 
 #line 33 "examples/montecarlo/main.hero"
 int64_t h_main_SIDE(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)46340); return t1;
-#line 179 "main.c"
+#line 182 "main.c"
 }
 
 #line 36 "examples/montecarlo/main.hero"
 int64_t h_main_next_of(int64_t h0_x) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)16807); t2 = h0_x; if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("main.hero", "main.next_of", 37, 12); t4 = ((__INT64_TYPE__)2147483647); if (t4 == 0) hero_panic_at("division by zero", "main.hero", "main.next_of", 37, 12); if (t3 == (-__INT64_MAX__ - 1) && t4 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "main.hero", "main.next_of", 37, 12); t5 = t3 % t4; return t5;
-#line 185 "main.c"
+#line 188 "main.c"
 }
 
 #line 41 "examples/montecarlo/main.hero"
@@ -203,7 +206,7 @@ int64_t h_main_inside_for(int64_t h0_seed) { hero_thread_guard("main.inside_for"
     t35 = h3_n; t36 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t35, t36, &t37)) hero_panic_overflow_at("main.hero", "main.inside_for", 54, 13); h3_n = t37; goto hero_bb1; hero_bb5:
 #line 53
     t32 = h1_hits; t33 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t32, t33, &t34)) hero_panic_overflow_at("main.hero", "main.inside_for", 53, 20); h1_hits = t34; goto hero_bb4; hero_bb6: goto hero_bb4;
-#line 207 "main.c"
+#line 210 "main.c"
 }
 
 __attribute__((__noinline__)) static int64_t h_0rcb_main_inside_for(int64_t h0_seed) {
@@ -234,7 +237,7 @@ double h_main_estimate(void) { HeroArrayHeader * h0_handles = {0}; int64_t h1_i;
     t28 = h4_i0; t29 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("main.hero", "main.estimate", 68, 9); h4_i0 = t30; goto hero_bb4; hero_bb7:
 #line 71
     t31 = h2_hits; t32 = ((__INT64_TYPE__)4); if (__builtin_mul_overflow(t31, t32, &t33)) hero_panic_overflow_at("main.hero", "main.estimate", 71, 19); t34 = hero_int_to_f64(t33); t35 = h_main_THREADS(); t36 = h_main_DARTS(); if (__builtin_mul_overflow(t35, t36, &t37)) hero_panic_overflow_at("main.hero", "main.estimate", 71, 38); t38 = hero_int_to_f64(t37); t39 = t34 / t38;
-#line 238 "main.c"
+#line 241 "main.c"
     hero_array_release_at(&h0_handles);
     hero_array_release_at(&h3_xs0);
     hero_array_release_at(&h6_own6);
@@ -244,7 +247,7 @@ double h_main_estimate(void) { HeroArrayHeader * h0_handles = {0}; int64_t h1_i;
 #line 73 "examples/montecarlo/main.hero"
 void h_main_main(void) { HERO_NODEBUG HeroStr t1, t5, t7; HERO_NODEBUG int64_t t2, t3, t4, t6; HERO_NODEBUG double t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_5a3c82c4); t2 = h_main_THREADS(); t3 = h_main_DARTS(); if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("main.hero", "main.main", 74, 23); t5 = HERO_STR_LIT(hero_str_37603379); t6 = h_main_THREADS(); t7 = HERO_STR_LIT(hero_str_4348212d); t8 = h_main_estimate(); hero_print_str(t1); hero_print_int(t4); hero_print_str(t5); hero_print_int(t6); hero_print_str(t7); hero_print_f64(t8); hero_print_end(); return;
-#line 248 "main.c"
+#line 251 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -343,7 +346,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("10b6b91948d65457", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("481bb746159f56c0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

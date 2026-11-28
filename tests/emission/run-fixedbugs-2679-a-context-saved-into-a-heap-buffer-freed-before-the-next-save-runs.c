@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("098d7fdc0c483de3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("40f27e095911404b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2679acontextsavedintoaheapbufferfreedbeforethenextsaveruns\tfixedbugs-2679-a-context-saved-into-a-heap-buffer-freed-before-the-next-save-runs\n");

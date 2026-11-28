@@ -246,16 +246,18 @@ int64_t h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_answ
 void h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_main(void);
 int64_t h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_answer(int64_t h0_n);
 int64_t h_0cb_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_answer(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_answer(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_answer) return (void (*)(void))h_0cb_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_answer;
+    if (hero_f == (void (*)(void))h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_answer) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_answer, h_0cb_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_answer);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_past_install { void *hero_b; int32_t hero_a0; h_0fn_48ac9712 hero_a1; };
-static int32_t hero_ccr_h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_past_install(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_past_install(void *hero_p) {
     struct hero_ccx_h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_past_install *hero_v = (struct hero_ccx_h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_past_install *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return past_install(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_past_install(int32_t hero_a0, h_0fn_48ac9712 hero_a1) {
@@ -268,9 +270,10 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522ahandlerthene
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_past_raise { void *hero_b; };
-static int32_t hero_ccr_h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_past_raise(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_past_raise(void *hero_p) {
     struct hero_ccx_h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_past_raise *hero_v = (struct hero_ccx_h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_past_raise *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return past_raise();
 }
 __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_past_raise(void) {
@@ -287,7 +290,7 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522ahandlerthene
 #line 15 "tests/golden/run/fixedbugs-2522-a-handler-the-next-sigaction-dlsym-found-installed-is-refused.hero"
 int64_t h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_answer(int64_t h0_n) { hero_thread_guard("fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused.answer"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2522-a-handler-the-next-sigaction-dlsym-found-installed-is-refused.hero", "fixedbugs-2522-a-handler-the-next-sigaction-dlsym-found-installed-is-refused.answer", 16, 12); return t3;
-#line 291 "fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused.c"
+#line 294 "fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_answer(int64_t h0_n) {
@@ -305,7 +308,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_main(void) { HERO_NODEBUG HeroStr t1, t5; HERO_NODEBUG int32_t t2, t4, t6; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_522fdfd0); t2 = ((__INT64_TYPE__)2); t3 = h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-handler-the-next-sigaction-dlsym-found-installed-is-refused.hero", "fixedbugs-2522-a-handler-the-next-sigaction-dlsym-found-installed-is-refused.main", 19, 25}; t4 = hero_ccd_h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_past_install(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
     t5 = HERO_STR_LIT(hero_str_75165c6); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-handler-the-next-sigaction-dlsym-found-installed-is-refused.hero", "fixedbugs-2522-a-handler-the-next-sigaction-dlsym-found-installed-is-refused.main", 20, 22}; t6 = hero_ccd_h_fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused_past_raise(); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t5); hero_print_int(t6); hero_print_end(); return;
-#line 309 "fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused.c"
+#line 312 "fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -422,7 +425,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("444203f2171905e9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7ba7021f63e20851", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2522ahandlerthenextsigactiondlsymfoundinstalledisrefused\tfixedbugs-2522-a-handler-the-next-sigaction-dlsym-found-installed-is-refused\n");

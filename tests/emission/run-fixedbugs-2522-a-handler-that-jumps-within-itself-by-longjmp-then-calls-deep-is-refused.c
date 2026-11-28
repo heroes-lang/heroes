@@ -258,16 +258,18 @@ int64_t h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefu
 void h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_main(void);
 int64_t h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_answer(int64_t h0_sig);
 int64_t h_0cb_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_answer(int64_t h0_sig);
+void hero_cbt_h_0cb_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_answer(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_answer) return (void (*)(void))h_0cb_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_answer;
+    if (hero_f == (void (*)(void))h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_answer) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_answer, h_0cb_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_answer);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_install { void *hero_b; int32_t hero_a0; int32_t hero_a1; h_0fn_48ac9712 hero_a2; };
-static int32_t hero_ccr_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_install(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_install(void *hero_p) {
     struct hero_ccx_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_install *hero_v = (struct hero_ccx_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_install *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return jumps_install(hero_v->hero_a0, hero_v->hero_a1, hero_v->hero_a2);
 }
 __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_install(int32_t hero_a0, int32_t hero_a1, h_0fn_48ac9712 hero_a2) {
@@ -280,9 +282,10 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522ahandlerthatj
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_raise { void *hero_b; int32_t hero_a0; };
-static int32_t hero_ccr_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_raise(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_raise(void *hero_p) {
     struct hero_ccx_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_raise *hero_v = (struct hero_ccx_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_raise *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return jumps_raise(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_raise(int32_t hero_a0) {
@@ -295,9 +298,10 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522ahandlerthatj
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_seen { void *hero_b; };
-static int64_t hero_ccr_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_seen(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_seen(void *hero_p) {
     struct hero_ccx_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_seen *hero_v = (struct hero_ccx_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_seen *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return jumps_seen();
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_seen(void) {
@@ -313,7 +317,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2522ahandlerthatj
 
 #line 20 "tests/golden/run/fixedbugs-2522-a-handler-that-jumps-within-itself-by-longjmp-then-calls-deep-is-refused.hero"
 int32_t h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_SIGUSR1(void) {
-#line 317 "fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused.c"
+#line 321 "fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused.c"
     _Static_assert(HERO_RET_I32(SIGUSR1), "heroes-ffi-return SIGUSR1 i32");
     _Static_assert(__builtin_constant_p(SIGUSR1), "heroes-ffi-const SIGUSR1");
 #pragma clang diagnostic push
@@ -325,7 +329,7 @@ int32_t h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefu
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 20 "tests/golden/run/fixedbugs-2522-a-handler-that-jumps-within-itself-by-longjmp-then-calls-deep-is-refused.hero"
     return SIGUSR1;
-#line 329 "fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused.c"
+#line 333 "fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -345,7 +349,7 @@ int32_t h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefu
 int64_t h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_answer(int64_t h0_sig) { hero_thread_guard("fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused.answer"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_68c6c2a6); t2 = h0_sig; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_sig; t4 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2522-a-handler-that-jumps-within-itself-by-longjmp-then-calls-deep-is-refused.hero", "fixedbugs-2522-a-handler-that-jumps-within-itself-by-longjmp-then-calls-deep-is-refused.answer", 24, 12); return t5;
-#line 349 "fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused.c"
+#line 353 "fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_answer(int64_t h0_sig) {
@@ -364,7 +368,7 @@ void h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused
     t1 = HERO_STR_LIT(hero_str_522fdfd0); t2 = h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_SIGUSR1(); t3 = ((__INT64_TYPE__)1); t4 = h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-handler-that-jumps-within-itself-by-longjmp-then-calls-deep-is-refused.hero", "fixedbugs-2522-a-handler-that-jumps-within-itself-by-longjmp-then-calls-deep-is-refused.main", 27, 25}; t5 = hero_ccd_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_install(t2, t3, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t4)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t5); hero_print_end();
     t6 = HERO_STR_LIT(hero_str_75165c6); t7 = h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-handler-that-jumps-within-itself-by-longjmp-then-calls-deep-is-refused.hero", "fixedbugs-2522-a-handler-that-jumps-within-itself-by-longjmp-then-calls-deep-is-refused.main", 28, 22}; t8 = hero_ccd_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_raise(t7); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t6); hero_print_int(t8); hero_print_end();
     t9 = HERO_STR_LIT(hero_str_704c2f90); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-handler-that-jumps-within-itself-by-longjmp-then-calls-deep-is-refused.hero", "fixedbugs-2522-a-handler-that-jumps-within-itself-by-longjmp-then-calls-deep-is-refused.main", 29, 20}; t10 = hero_ccd_h_fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused_jumps_seen(); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t9); hero_print_int(t10); hero_print_end(); return;
-#line 368 "fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused.c"
+#line 372 "fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -481,7 +485,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6b324deb5dc63547", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("22974c192a8f37b0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2522ahandlerthatjumpswithinitselfbylongjmpthencallsdeepisrefused\tfixedbugs-2522-a-handler-that-jumps-within-itself-by-longjmp-then-calls-deep-is-refused\n");

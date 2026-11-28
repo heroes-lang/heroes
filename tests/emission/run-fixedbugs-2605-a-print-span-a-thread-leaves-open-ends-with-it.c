@@ -119,16 +119,18 @@ void h_fixedbugs2605aprintspanathreadleavesopenendswithit_main(void);
 int64_t h_fixedbugs2605aprintspanathreadleavesopenendswithit_command(int64_t h0_);
 int64_t h_fixedbugs2605aprintspanathreadleavesopenendswithit_command(int64_t h0_);
 int64_t h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command(int64_t h0_);
+void hero_cbt_h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2605aprintspanathreadleavesopenendswithit_command) return (void (*)(void))h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command;
+    if (hero_f == (void (*)(void))h_fixedbugs2605aprintspanathreadleavesopenendswithit_command) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command, h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_spawn_sized { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; int64_t hero_a2; int64_t * hero_a3; };
-static int64_t hero_ccr_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_spawn_sized(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_spawn_sized(void *hero_p) {
     struct hero_ccx_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_spawn_sized *hero_v = (struct hero_ccx_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_spawn_sized *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_thread_spawn_sized(hero_v->hero_a0, hero_v->hero_a1, hero_v->hero_a2, (void *)hero_v->hero_a3);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_spawn_sized(h_0fn_48ac9712 hero_a0, int64_t hero_a1, int64_t hero_a2, int64_t * hero_a3) {
@@ -141,9 +143,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2605aprintspanath
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_join { void *hero_b; int64_t hero_a0; };
-static int64_t hero_ccr_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_join(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_join(void *hero_p) {
     struct hero_ccx_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_join *hero_v = (struct hero_ccx_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_join *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_thread_join(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_join(int64_t hero_a0) {
@@ -156,9 +159,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2605aprintspanath
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_exit { void *hero_b; int64_t hero_a0; };
-static void hero_ccr_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_exit(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_exit(void *hero_p) {
     struct hero_ccx_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_exit *hero_v = (struct hero_ccx_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_exit *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)hero_exit(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_exit(int64_t hero_a0) {
@@ -170,9 +174,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2605aprintspanathrea
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_write_out { void *hero_b; HeroStr hero_a0; };
-static void hero_ccr_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_write_out(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_write_out(void *hero_p) {
     struct hero_ccx_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_write_out *hero_v = (struct hero_ccx_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_write_out *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)hero_write_out(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_write_out(HeroStr hero_a0) {
@@ -194,7 +199,7 @@ void h_fixedbugs2605aprintspanathreadleavesopenendswithit_main(void) {
     t1 = ((__INT64_TYPE__)0); h0_why = t1;
     t2 = h_fixedbugs2605aprintspanathreadleavesopenendswithit_command; t3 = ((__INT64_TYPE__)0); t4 = ((__INT64_TYPE__)1048576); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.hero", "fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.main", 21, 14}; hero_lend_local_name(hero_lend_h0_why, "hero_thread_spawn_sized", "why"); t5 = hero_ccd_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_spawn_sized((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3, t4, (void *)&h0_why); } h1_handle = t5;
     t6 = h1_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.hero", "fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.main", 22, 21}; t7 = hero_ccd_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_thread_join(t6); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.hero", "fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.main", 22, 5}; (void)hero_ccd_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_exit(t7); } hero_lend_local_give(hero_lend_h0_why); return;
-#line 198 "fixedbugs2605aprintspanathreadleavesopenendswithit.c"
+#line 203 "fixedbugs2605aprintspanathreadleavesopenendswithit.c"
 }
 #undef h0_why
 
@@ -202,7 +207,7 @@ void h_fixedbugs2605aprintspanathreadleavesopenendswithit_main(void) {
 int64_t h_fixedbugs2605aprintspanathreadleavesopenendswithit_command(int64_t h0_) { hero_thread_guard("fixedbugs2605aprintspanathreadleavesopenendswithit.command"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_23b7cf2b); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.hero", "fixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it.command", 26, 5}; (void)hero_ccd_h_fixedbugs2605aprintspanathreadleavesopenendswithit_hero_write_out(t1); }
     t2 = ((__INT64_TYPE__)0); return t2;
-#line 206 "fixedbugs2605aprintspanathreadleavesopenendswithit.c"
+#line 211 "fixedbugs2605aprintspanathreadleavesopenendswithit.c"
 }
 
 __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2605aprintspanathreadleavesopenendswithit_command(int64_t h0_) {
@@ -312,7 +317,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("477a3e554de72d71", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7edf3c821ab02fda", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2605aprintspanathreadleavesopenendswithit\tfixedbugs-2605-a-print-span-a-thread-leaves-open-ends-with-it\n");

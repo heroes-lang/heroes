@@ -387,7 +387,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1c23ad0c5d0b00fe", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5388ab3929d40367", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2286apartialrecordtakenbyvalueishandedasapointer\tfixedbugs-2286-a-partial-record-taken-by-value-is-handed-as-a-pointer\n");

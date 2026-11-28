@@ -264,16 +264,18 @@ int64_t h_deadaddresscallbackhandbackclearsthemark_seen(node * h0_n);
 void h_deadaddresscallbackhandbackclearsthemark_main(void);
 int64_t h_deadaddresscallbackhandbackclearsthemark_seen(node * h0_n);
 int64_t h_0cb_deadaddresscallbackhandbackclearsthemark_seen(node * h0_n);
+void hero_cbt_h_0cb_deadaddresscallbackhandbackclearsthemark_seen(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_deadaddresscallbackhandbackclearsthemark_seen) return (void (*)(void))h_0cb_deadaddresscallbackhandbackclearsthemark_seen;
+    if (hero_f == (void (*)(void))h_deadaddresscallbackhandbackclearsthemark_seen) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_deadaddresscallbackhandbackclearsthemark_seen, h_0cb_deadaddresscallbackhandbackclearsthemark_seen);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_deadaddresscallbackhandbackclearsthemark_node_value { void *hero_b; node * hero_a0; };
-static int64_t hero_ccr_h_deadaddresscallbackhandbackclearsthemark_node_value(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_deadaddresscallbackhandbackclearsthemark_node_value(void *hero_p) {
     struct hero_ccx_h_deadaddresscallbackhandbackclearsthemark_node_value *hero_v = (struct hero_ccx_h_deadaddresscallbackhandbackclearsthemark_node_value *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return node_value(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_deadaddresscallbackhandbackclearsthemark_node_value(node * hero_a0) {
@@ -286,9 +288,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_deadaddresscallbackhandbac
     return hero_r;
 }
 struct hero_ccx_h_deadaddresscallbackhandbackclearsthemark_node_new { void *hero_b; };
-static node * hero_ccr_h_deadaddresscallbackhandbackclearsthemark_node_new(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static node * hero_ccr_h_deadaddresscallbackhandbackclearsthemark_node_new(void *hero_p) {
     struct hero_ccx_h_deadaddresscallbackhandbackclearsthemark_node_new *hero_v = (struct hero_ccx_h_deadaddresscallbackhandbackclearsthemark_node_new *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return node_new();
 }
 __attribute__((__unused__)) static node * hero_ccd_h_deadaddresscallbackhandbackclearsthemark_node_new(void) {
@@ -301,9 +304,10 @@ __attribute__((__unused__)) static node * hero_ccd_h_deadaddresscallbackhandback
     return hero_r;
 }
 struct hero_ccx_h_deadaddresscallbackhandbackclearsthemark_node_free { void *hero_b; node * hero_a0; };
-static void hero_ccr_h_deadaddresscallbackhandbackclearsthemark_node_free(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_deadaddresscallbackhandbackclearsthemark_node_free(void *hero_p) {
     struct hero_ccx_h_deadaddresscallbackhandbackclearsthemark_node_free *hero_v = (struct hero_ccx_h_deadaddresscallbackhandbackclearsthemark_node_free *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)node_free(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_deadaddresscallbackhandbackclearsthemark_node_free(node * hero_a0) {
@@ -315,9 +319,10 @@ __attribute__((__unused__)) static void hero_ccd_h_deadaddresscallbackhandbackcl
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_deadaddresscallbackhandbackclearsthemark_visit { void *hero_b; h_0fn_41481456 hero_a0; };
-static int64_t hero_ccr_h_deadaddresscallbackhandbackclearsthemark_visit(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_deadaddresscallbackhandbackclearsthemark_visit(void *hero_p) {
     struct hero_ccx_h_deadaddresscallbackhandbackclearsthemark_visit *hero_v = (struct hero_ccx_h_deadaddresscallbackhandbackclearsthemark_visit *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return visit(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_deadaddresscallbackhandbackclearsthemark_visit(h_0fn_41481456 hero_a0) {
@@ -334,7 +339,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_deadaddresscallbackhandbac
 #line 17 "tests/golden/run/dead-address-callback-hand-back-clears-the-mark.hero"
 int64_t h_deadaddresscallbackhandbackclearsthemark_seen(node * h0_n) { hero_thread_guard("deadaddresscallbackhandbackclearsthemark.seen"); HERO_NODEBUG node *t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-callback-hand-back-clears-the-mark.hero", "dead-address-callback-hand-back-clears-the-mark.seen", 18, 12}; hero_handle_alive_at(t1, "the argument `n` of `node_value`", &hero_here); t2 = hero_ccd_h_deadaddresscallbackhandbackclearsthemark_node_value(t1); hero_unwind_returned(__builtin_frame_address(0)); } return t2;
-#line 338 "deadaddresscallbackhandbackclearsthemark.c"
+#line 343 "deadaddresscallbackhandbackclearsthemark.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_deadaddresscallbackhandbackclearsthemark_seen(node * h0_n) {
@@ -354,7 +359,7 @@ void h_deadaddresscallbackhandbackclearsthemark_main(void) { node * h0_mine; HER
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-callback-hand-back-clears-the-mark.hero", "dead-address-callback-hand-back-clears-the-mark.main", 21, 12}; t1 = hero_ccd_h_deadaddresscallbackhandbackclearsthemark_node_new(); hero_unwind_returned(__builtin_frame_address(0)); hero_handle_acquired_at(t1, "node_free", &hero_here); } h0_mine = t1;
     t2 = h0_mine; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-callback-hand-back-clears-the-mark.hero", "dead-address-callback-hand-back-clears-the-mark.main", 22, 5}; { hero_handle_alive_at(t2, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t2, "node_free", ((void *)0), &hero_here); (void)hero_ccd_h_deadaddresscallbackhandbackclearsthemark_node_free(t2); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t2, hero_life_0_0) && h0_mine == t2) h0_mine = hero_handle_dead(); } }
     t3 = HERO_STR_LIT(hero_str_678ad40c); t4 = h_deadaddresscallbackhandbackclearsthemark_seen; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-callback-hand-back-clears-the-mark.hero", "dead-address-callback-hand-back-clears-the-mark.main", 23, 23}; t5 = hero_ccd_h_deadaddresscallbackhandbackclearsthemark_visit((h_0fn_41481456)hero_callback_of((void (*)(void))t4)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t3); hero_print_int(t5); hero_print_end(); return;
-#line 358 "deadaddresscallbackhandbackclearsthemark.c"
+#line 363 "deadaddresscallbackhandbackclearsthemark.c"
 }
 HERO_TU_LOCAL _Bool h_deadaddresscallbackhandbackclearsthemark_0Node_eq(node * const *hero_a, node * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
@@ -482,7 +487,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("00f72a5e70f2b07c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("385c288b3dbbb2e5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("deadaddresscallbackhandbackclearsthemark\tdead-address-callback-hand-back-clears-the-mark\n");

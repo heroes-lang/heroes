@@ -246,16 +246,18 @@ int64_t h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwriti
 void h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_main(void);
 int64_t h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk(int64_t h0_n);
 int64_t h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk) return (void (*)(void))h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk;
+    if (hero_f == (void (*)(void))h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk, h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_hero_write_err { void *hero_b; HeroStr hero_a0; };
-static void hero_ccr_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_hero_write_err(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_hero_write_err(void *hero_p) {
     struct hero_ccx_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_hero_write_err *hero_v = (struct hero_ccx_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_hero_write_err *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)hero_write_err(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_hero_write_err(HeroStr hero_a0) {
@@ -267,9 +269,10 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2606mainreturningwit
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_unread_stderr { void *hero_b; };
-static int64_t hero_ccr_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_unread_stderr(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_unread_stderr(void *hero_p) {
     struct hero_ccx_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_unread_stderr *hero_v = (struct hero_ccx_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_unread_stderr *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return unread_stderr();
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_unread_stderr(void) {
@@ -282,9 +285,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2606mainreturning
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_hero_thread_spawn { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_hero_thread_spawn(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_hero_thread_spawn(void *hero_p) {
     struct hero_ccx_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_hero_thread_spawn *hero_v = (struct hero_ccx_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_hero_thread_spawn *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_thread_spawn(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_hero_thread_spawn(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
@@ -297,9 +301,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2606mainreturning
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_usleep { void *hero_b; uint32_t hero_a0; };
-static int32_t hero_ccr_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_usleep(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_usleep(void *hero_p) {
     struct hero_ccx_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_usleep *hero_v = (struct hero_ccx_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_usleep *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return usleep(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_usleep(uint32_t hero_a0) {
@@ -322,7 +327,7 @@ int64_t h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwriti
     t11 = h1_i; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("fixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr.hero", "fixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr.talk", 28, 13); h1_i = t13; goto hero_bb1; hero_bb3:
 #line 30
     t14 = h0_n;
-#line 326 "fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr.c"
+#line 331 "fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr.c"
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
@@ -348,7 +353,7 @@ void h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritings
     t5 = h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk; t6 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr.hero", "fixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr.main", 36, 13}; t7 = hero_ccd_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t5), t6); } h0_t = t7;
     t8 = ((__UINT64_TYPE__)300000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr.hero", "fixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr.main", 37, 13}; (void)hero_ccd_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_usleep(t8); }
     goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 352 "fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr.c"
+#line 357 "fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -447,7 +452,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("14edc49a658bb1ab", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4c52c2c73254b414", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr\tfixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr\n");

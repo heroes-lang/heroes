@@ -242,16 +242,18 @@ int64_t h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_busy(int
 void h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_main(void);
 int64_t h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_busy(int64_t h0_n);
 int64_t h_0cb_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_busy(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_busy(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_busy) return (void (*)(void))h_0cb_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_busy;
+    if (hero_f == (void (*)(void))h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_busy) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_busy, h_0cb_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_busy);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_usleep { void *hero_b; uint32_t hero_a0; };
-static int32_t hero_ccr_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_usleep(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_usleep(void *hero_p) {
     struct hero_ccx_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_usleep *hero_v = (struct hero_ccx_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_usleep *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return usleep(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_usleep(uint32_t hero_a0) {
@@ -264,9 +266,10 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2552athreadthatwo
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_hero_thread_spawn { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_hero_thread_spawn(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_hero_thread_spawn(void *hero_p) {
     struct hero_ccx_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_hero_thread_spawn *hero_v = (struct hero_ccx_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_hero_thread_spawn *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return hero_thread_spawn(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_hero_thread_spawn(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
@@ -287,7 +290,7 @@ int64_t h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_busy(int
     t7 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero", "fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.busy", 17, 9}; (void)hero_ccd_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_usleep(t7); }
     t9 = HERO_STR_LIT(hero_str_12b2261c); t10 = h1_word; hero_print_str(t9); hero_print_str(t10); hero_print_end();
     t11 = h1_word; t12 = hero_str_len(t11);
-#line 291 "fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints.c"
+#line 294 "fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints.c"
     hero_str_release_at(&h1_word);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -310,7 +313,7 @@ void h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_main(void) 
     t1 = h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_busy; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero", "fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.main", 22, 14}; t3 = hero_ccd_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_handle = t3;
     t4 = ((__UINT64_TYPE__)200000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero", "fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.main", 23, 9}; (void)hero_ccd_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_usleep(t4); }
     t6 = HERO_STR_LIT(hero_str_53a97d9); t7 = h0_handle; t8 = HERO_STR_LIT(hero_str_253df7af); hero_print_str(t6); hero_print_int(t7); hero_print_str(t8); hero_print_end(); return;
-#line 314 "fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints.c"
+#line 317 "fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -409,7 +412,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("18fe806c63da57d8", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("50637e9930a35a41", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints\tfixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints\n");

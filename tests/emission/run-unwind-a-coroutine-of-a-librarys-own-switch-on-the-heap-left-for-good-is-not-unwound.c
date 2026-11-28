@@ -265,19 +265,22 @@ int64_t h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_b
 void h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_main(void);
 int64_t h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_run(int64_t h0_k);
 int64_t h_0cb_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_run(int64_t h0_k);
+void hero_cbt_h_0cb_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_run(void);
 int64_t h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_twice(int64_t h0_n);
 int64_t h_0cb_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_twice(int64_t h0_n);
+void hero_cbt_h_0cb_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_twice(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_run) return (void (*)(void))h_0cb_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_run;
-    if (hero_f == (void (*)(void))h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_twice) return (void (*)(void))h_0cb_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_twice;
+    if (hero_f == (void (*)(void))h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_run) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_run, h_0cb_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_run);
+    if (hero_f == (void (*)(void))h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_twice) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_twice, h_0cb_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_twice);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_ow_yield { void *hero_b; };
-static void hero_ccr_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_ow_yield(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_ow_yield(void *hero_p) {
     struct hero_ccx_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_ow_yield *hero_v = (struct hero_ccx_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_ow_yield *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)ow_yield();
 }
 __attribute__((__unused__)) static void hero_ccd_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_ow_yield(void) {
@@ -289,9 +292,10 @@ __attribute__((__unused__)) static void hero_ccd_h_unwindacoroutineofalibrarysow
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_escape { void *hero_b; };
-static void hero_ccr_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_escape(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_escape(void *hero_p) {
     struct hero_ccx_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_escape *hero_v = (struct hero_ccx_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_escape *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)es_escape();
 }
 __attribute__((__unused__)) static void hero_ccd_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_escape(void) {
@@ -303,9 +307,10 @@ __attribute__((__unused__)) static void hero_ccd_h_unwindacoroutineofalibrarysow
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_ow_start { void *hero_b; int64_t hero_a0; h_0fn_48ac9712 hero_a1; };
-static void hero_ccr_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_ow_start(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_ow_start(void *hero_p) {
     struct hero_ccx_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_ow_start *hero_v = (struct hero_ccx_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_ow_start *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)ow_start(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static void hero_ccd_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_ow_start(int64_t hero_a0, h_0fn_48ac9712 hero_a1) {
@@ -317,9 +322,10 @@ __attribute__((__unused__)) static void hero_ccd_h_unwindacoroutineofalibrarysow
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_resume { void *hero_b; int64_t hero_a0; };
-static int64_t hero_ccr_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_resume(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_resume(void *hero_p) {
     struct hero_ccx_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_resume *hero_v = (struct hero_ccx_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_resume *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return es_resume(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_resume(int64_t hero_a0) {
@@ -332,9 +338,10 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_unwindacoroutineofalibrary
     return hero_r;
 }
 struct hero_ccx_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_call { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
-static int64_t hero_ccr_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_call(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_call(void *hero_p) {
     struct hero_ccx_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_call *hero_v = (struct hero_ccx_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_call *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return es_call(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_call(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
@@ -353,7 +360,7 @@ int64_t h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_r
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-coroutine-of-a-librarys-own-switch-on-the-heap-left-for-good-is-not-unwound.hero", "unwind-a-coroutine-of-a-librarys-own-switch-on-the-heap-left-for-good-is-not-unwound.run", 17, 5}; (void)hero_ccd_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_ow_yield(); hero_unwind_returned(__builtin_frame_address(0)); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-coroutine-of-a-librarys-own-switch-on-the-heap-left-for-good-is-not-unwound.hero", "unwind-a-coroutine-of-a-librarys-own-switch-on-the-heap-left-for-good-is-not-unwound.run", 18, 5}; (void)hero_ccd_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_escape(); hero_unwind_returned(__builtin_frame_address(0)); }
     t1 = h0_k; return t1;
-#line 357 "unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound.c"
+#line 364 "unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_run(int64_t h0_k) {
@@ -370,7 +377,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 21 "tests/golden/run/unwind-a-coroutine-of-a-librarys-own-switch-on-the-heap-left-for-good-is-not-unwound.hero"
 int64_t h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_twice(int64_t h0_n) { hero_thread_guard("unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound.twice"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("unwind-a-coroutine-of-a-librarys-own-switch-on-the-heap-left-for-good-is-not-unwound.hero", "unwind-a-coroutine-of-a-librarys-own-switch-on-the-heap-left-for-good-is-not-unwound.twice", 22, 12); return t3;
-#line 374 "unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound.c"
+#line 381 "unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_twice(int64_t h0_n) {
@@ -391,13 +398,13 @@ int64_t h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_b
     t5 = h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_twice; t6 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-coroutine-of-a-librarys-own-switch-on-the-heap-left-for-good-is-not-unwound.hero", "unwind-a-coroutine-of-a-librarys-own-switch-on-the-heap-left-for-good-is-not-unwound.body", 27, 9}; t7 = hero_ccd_h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_es_call((h_0fn_48ac9712)hero_callback_of((void (*)(void))t5), t6); hero_unwind_returned(__builtin_frame_address(0)); } h2_b = t7;
     t8 = HERO_STR_LIT(hero_str_659d9f09); t9 = h1_a; t10 = HERO_STR_LIT(hero_str_72ca3f51); t11 = h2_b; hero_print_str(t8); hero_print_int(t9); hero_print_str(t10); hero_print_int(t11); hero_print_end();
     t12 = h2_b; return t12;
-#line 395 "unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound.c"
+#line 402 "unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound.c"
 }
 
 #line 31 "tests/golden/run/unwind-a-coroutine-of-a-librarys-own-switch-on-the-heap-left-for-good-is-not-unwound.hero"
 void h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_233c6642); t2 = ((__INT64_TYPE__)21); t3 = h_unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound_body(t2); hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
-#line 401 "unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound.c"
+#line 408 "unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -514,7 +521,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5a3aacb51a77421e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("119faae367404486", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("unwindacoroutineofalibrarysownswitchontheheapleftforgoodisnotunwound\tunwind-a-coroutine-of-a-librarys-own-switch-on-the-heap-left-for-good-is-not-unwound\n");

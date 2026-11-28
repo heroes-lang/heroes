@@ -279,7 +279,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("407861692cf63fa9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("77dd5f9679bf4211", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2682arecordsunitoptionfieldpassesthrough\tfixedbugs-2682-a-records-unit-option-field-passes-through\n");

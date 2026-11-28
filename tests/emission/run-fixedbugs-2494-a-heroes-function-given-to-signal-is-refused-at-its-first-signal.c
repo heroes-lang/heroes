@@ -257,16 +257,18 @@ void h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_on_sig
 void h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_main(void);
 void h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_on_signal(int32_t h0_sig);
 void h_0cb_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_on_signal(int32_t h0_sig);
+void hero_cbt_h_0cb_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_on_signal(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_on_signal) return (void (*)(void))h_0cb_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_on_signal;
+    if (hero_f == (void (*)(void))h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_on_signal) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_on_signal, h_0cb_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_on_signal);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_signal { void *hero_b; int32_t hero_a0; h_0fn_634dc79f hero_a1; };
-static void * hero_ccr_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_signal(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void * hero_ccr_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_signal(void *hero_p) {
     struct hero_ccx_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_signal *hero_v = (struct hero_ccx_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_signal *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return (void *)signal(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static void * hero_ccd_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_signal(int32_t hero_a0, h_0fn_634dc79f hero_a1) {
@@ -279,9 +281,10 @@ __attribute__((__unused__)) static void * hero_ccd_h_fixedbugs2494aheroesfunctio
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_getpid { void *hero_b; };
-static int32_t hero_ccr_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_getpid(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_getpid(void *hero_p) {
     struct hero_ccx_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_getpid *hero_v = (struct hero_ccx_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_getpid *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return getpid();
 }
 __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_getpid(void) {
@@ -294,9 +297,10 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2494aheroesfuncti
     return hero_r;
 }
 struct hero_ccx_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_kill { void *hero_b; int32_t hero_a0; int32_t hero_a1; };
-static int32_t hero_ccr_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_kill(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_kill(void *hero_p) {
     struct hero_ccx_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_kill *hero_v = (struct hero_ccx_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_kill *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return kill(hero_v->hero_a0, hero_v->hero_a1);
 }
 __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_kill(int32_t hero_a0, int32_t hero_a1) {
@@ -312,7 +316,7 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2494aheroesfuncti
 
 #line 20 "tests/golden/run/fixedbugs-2494-a-heroes-function-given-to-signal-is-refused-at-its-first-signal.hero"
 int32_t h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_SIGUSR1(void) {
-#line 316 "fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal.c"
+#line 320 "fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal.c"
     _Static_assert(HERO_RET_I32(SIGUSR1), "heroes-ffi-return SIGUSR1 i32");
     _Static_assert(__builtin_constant_p(SIGUSR1), "heroes-ffi-const SIGUSR1");
 #pragma clang diagnostic push
@@ -324,7 +328,7 @@ int32_t h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_SIG
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 20 "tests/golden/run/fixedbugs-2494-a-heroes-function-given-to-signal-is-refused-at-its-first-signal.hero"
     return SIGUSR1;
-#line 328 "fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal.c"
+#line 332 "fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -343,7 +347,7 @@ int32_t h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_SIG
 #line 24 "tests/golden/run/fixedbugs-2494-a-heroes-function-given-to-signal-is-refused-at-its-first-signal.hero"
 void h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_on_signal(int32_t h0_sig) { hero_thread_guard("fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal.on_signal"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_1dc7567f); t2 = h0_sig; hero_print_str(t1); hero_print_int(t2); hero_print_end(); return;
-#line 347 "fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal.c"
+#line 351 "fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static void h_0rcb_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_on_signal(int32_t h0_sig) {
@@ -362,7 +366,7 @@ void h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_main(v
     t4 = HERO_STR_LIT(hero_str_606b6f40); hero_print_str(t4); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-function-given-to-signal-is-refused-at-its-first-signal.hero", "fixedbugs-2494-a-heroes-function-given-to-signal-is-refused-at-its-first-signal.main", 30, 19}; t5 = hero_ccd_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_getpid(); hero_unwind_returned(__builtin_frame_address(0)); } t6 = h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-function-given-to-signal-is-refused-at-its-first-signal.hero", "fixedbugs-2494-a-heroes-function-given-to-signal-is-refused-at-its-first-signal.main", 30, 9}; (void)hero_ccd_h_fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal_kill(t5, t6); hero_unwind_returned(__builtin_frame_address(0)); }
     t8 = HERO_STR_LIT(hero_str_19cafbb3); hero_print_str(t8); hero_print_end(); return;
-#line 366 "fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal.c"
+#line 370 "fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -479,7 +483,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0e8cffa05de9fd35", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("45f1fdcd2ab2ff9e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2494aheroesfunctiongiventosignalisrefusedatitsfirstsignal\tfixedbugs-2494-a-heroes-function-given-to-signal-is-refused-at-its-first-signal\n");

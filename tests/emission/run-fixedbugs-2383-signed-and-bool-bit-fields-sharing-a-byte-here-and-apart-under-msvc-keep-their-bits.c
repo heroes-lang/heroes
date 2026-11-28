@@ -423,7 +423,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("38bf351314c8e6ff", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("702433406191e967", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2383signedandboolbitfieldssharingabytehereandapartundermsvckeeptheirbits\tfixedbugs-2383-signed-and-bool-bit-fields-sharing-a-byte-here-and-apart-under-msvc-keep-their-bits\n");

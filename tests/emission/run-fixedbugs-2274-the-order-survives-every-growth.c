@@ -244,7 +244,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6f3dffa7182f4706", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("26a2fdd564f8496e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2274theordersurviveseverygrowth\tfixedbugs-2274-the-order-survives-every-growth\n");

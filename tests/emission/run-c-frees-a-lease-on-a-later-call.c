@@ -344,7 +344,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("721a87ed2f7087d2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("297f861b7c398a3a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("cfreesaleaseonalatercall\tc-frees-a-lease-on-a-later-call\n");

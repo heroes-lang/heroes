@@ -242,16 +242,18 @@ int64_t h_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_answer(in
 void h_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_main(void);
 int64_t h_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_answer(int64_t h0_n);
 int64_t h_0cb_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_answer(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_answer(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_answer) return (void (*)(void))h_0cb_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_answer;
+    if (hero_f == (void (*)(void))h_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_answer) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_answer, h_0cb_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_answer);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_cv_run { void *hero_b; int32_t hero_a0; int32_t hero_a1; int32_t hero_a2; int32_t hero_a3; h_0fn_48ac9712 hero_a4; };
-static int64_t hero_ccr_h_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_cv_run(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_cv_run(void *hero_p) {
     struct hero_ccx_h_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_cv_run *hero_v = (struct hero_ccx_h_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_cv_run *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return cv_run(hero_v->hero_a0, hero_v->hero_a1, hero_v->hero_a2, hero_v->hero_a3, hero_v->hero_a4);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_cv_run(int32_t hero_a0, int32_t hero_a1, int32_t hero_a2, int32_t hero_a3, h_0fn_48ac9712 hero_a4) {
@@ -269,7 +271,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2702asavetherunti
 int64_t h_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_answer(int64_t h0_n) { hero_thread_guard("fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused.answer"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_68c6c2a6); t2 = h0_n; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_n; t4 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-1-1-is-refused.hero", "fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-1-1-is-refused.answer", 23, 12); return t5;
-#line 273 "fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused.c"
+#line 275 "fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_answer(int64_t h0_n) {
@@ -286,7 +288,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 25 "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-1-1-is-refused.hero"
 void h_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int32_t t2, t3, t4, t5; HERO_NODEBUG h_0fn_48ac9712 t6; HERO_NODEBUG int64_t t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_8355e99); t2 = ((__INT64_TYPE__)2); t3 = ((__INT64_TYPE__)0); t4 = ((__INT64_TYPE__)1); t5 = ((__INT64_TYPE__)1); t6 = h_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-1-1-is-refused.hero", "fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-1-1-is-refused.main", 26, 27}; t7 = hero_ccd_h_fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused_cv_run(t2, t3, t4, t5, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t6)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t7); hero_print_end(); return;
-#line 290 "fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused.c"
+#line 292 "fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -403,7 +405,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5536dd9f5ef89593", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0c9bdbcd2bc197fc", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2702asavetheruntimeneversawthenaswitch2011isrefused\tfixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-1-1-is-refused\n");

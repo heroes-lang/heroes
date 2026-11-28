@@ -259,16 +259,18 @@ node * h_deadhandlereturnedbyacallbackischecked_give(int32_t h0_k);
 void h_deadhandlereturnedbyacallbackischecked_main(void);
 node * h_deadhandlereturnedbyacallbackischecked_give(int32_t h0_k);
 node * h_0cb_deadhandlereturnedbyacallbackischecked_give(int32_t h0_k);
+void hero_cbt_h_0cb_deadhandlereturnedbyacallbackischecked_give(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_deadhandlereturnedbyacallbackischecked_give) return (void (*)(void))h_0cb_deadhandlereturnedbyacallbackischecked_give;
+    if (hero_f == (void (*)(void))h_deadhandlereturnedbyacallbackischecked_give) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_deadhandlereturnedbyacallbackischecked_give, h_0cb_deadhandlereturnedbyacallbackischecked_give);
     return hero_cb_value_given(hero_f);
 }
 
 struct hero_ccx_h_deadhandlereturnedbyacallbackischecked_node_new { void *hero_b; };
-static node * hero_ccr_h_deadhandlereturnedbyacallbackischecked_node_new(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static node * hero_ccr_h_deadhandlereturnedbyacallbackischecked_node_new(void *hero_p) {
     struct hero_ccx_h_deadhandlereturnedbyacallbackischecked_node_new *hero_v = (struct hero_ccx_h_deadhandlereturnedbyacallbackischecked_node_new *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return node_new();
 }
 __attribute__((__unused__)) static node * hero_ccd_h_deadhandlereturnedbyacallbackischecked_node_new(void) {
@@ -281,9 +283,10 @@ __attribute__((__unused__)) static node * hero_ccd_h_deadhandlereturnedbyacallba
     return hero_r;
 }
 struct hero_ccx_h_deadhandlereturnedbyacallbackischecked_node_free { void *hero_b; node * hero_a0; };
-static void hero_ccr_h_deadhandlereturnedbyacallbackischecked_node_free(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_deadhandlereturnedbyacallbackischecked_node_free(void *hero_p) {
     struct hero_ccx_h_deadhandlereturnedbyacallbackischecked_node_free *hero_v = (struct hero_ccx_h_deadhandlereturnedbyacallbackischecked_node_free *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     (void)node_free(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static void hero_ccd_h_deadhandlereturnedbyacallbackischecked_node_free(node * hero_a0) {
@@ -295,9 +298,10 @@ __attribute__((__unused__)) static void hero_ccd_h_deadhandlereturnedbyacallback
     hero_cb_door_close(&hero_h);
 }
 struct hero_ccx_h_deadhandlereturnedbyacallbackischecked_ask { void *hero_b; h_0fn_4dd6fcee hero_a0; };
-static int64_t hero_ccr_h_deadhandlereturnedbyacallbackischecked_ask(void *hero_p) {
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_deadhandlereturnedbyacallbackischecked_ask(void *hero_p) {
     struct hero_ccx_h_deadhandlereturnedbyacallbackischecked_ask *hero_v = (struct hero_ccx_h_deadhandlereturnedbyacallbackischecked_ask *)hero_p;
     (void)hero_v;
+    __asm__ volatile("");
     return ask(hero_v->hero_a0);
 }
 __attribute__((__unused__)) static int64_t hero_ccd_h_deadhandlereturnedbyacallbackischecked_ask(h_0fn_4dd6fcee hero_a0) {
@@ -320,7 +324,7 @@ node * h_deadhandlereturnedbyacallbackischecked_give(int32_t h0_k) { hero_thread
     t6 = h1_m; return t6; hero_bb2:
 #line 22
     t5 = h1_m; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-returned-by-a-callback-is-checked.hero", "dead-handle-returned-by-a-callback-is-checked.give", 22, 9}; { hero_handle_alive_at(t5, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t5, "node_free", ((void *)0), &hero_here); (void)hero_ccd_h_deadhandlereturnedbyacallbackischecked_node_free(t5); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t5, hero_life_0_0) && h1_m == t5) h1_m = hero_handle_dead(); } } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 324 "deadhandlereturnedbyacallbackischecked.c"
+#line 328 "deadhandlereturnedbyacallbackischecked.c"
 }
 
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static node * h_0rcb_deadhandlereturnedbyacallbackischecked_give(int32_t h0_k) {
@@ -338,7 +342,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) node *
 #line 25 "tests/golden/run/dead-handle-returned-by-a-callback-is-checked.hero"
 void h_deadhandlereturnedbyacallbackischecked_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_4dd6fcee t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_21c9984d); t2 = h_deadhandlereturnedbyacallbackischecked_give; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-returned-by-a-callback-is-checked.hero", "dead-handle-returned-by-a-callback-is-checked.main", 26, 23}; t3 = hero_ccd_h_deadhandlereturnedbyacallbackischecked_ask((h_0fn_4dd6fcee)hero_callback_of((void (*)(void))t2)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
-#line 342 "deadhandlereturnedbyacallbackischecked.c"
+#line 346 "deadhandlereturnedbyacallbackischecked.c"
 }
 HERO_TU_LOCAL _Bool h_deadhandlereturnedbyacallbackischecked_0Node_eq(node * const *hero_a, node * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
@@ -466,7 +470,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("18eac23a0de828d6", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("504fc0675ab12b3e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("deadhandlereturnedbyacallbackischecked\tdead-handle-returned-by-a-callback-is-checked\n");
