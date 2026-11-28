@@ -394,7 +394,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("094589d43d93795a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3bd6772923760e61", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2101aconstantspeltasastatementexpressionbuilds\tfixedbugs-2101-a-constant-spelt-as-a-statement-expression-builds\n");

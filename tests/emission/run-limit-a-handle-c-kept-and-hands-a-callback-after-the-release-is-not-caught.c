@@ -528,7 +528,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3b23e36f2edec3b4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6db4d0c414c158bb", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("limitahandleckeptandhandsacallbackafterthereleaseisnotcaught\tlimit-a-handle-c-kept-and-hands-a-callback-after-the-release-is-not-caught\n");

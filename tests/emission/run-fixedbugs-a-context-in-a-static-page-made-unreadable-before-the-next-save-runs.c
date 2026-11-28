@@ -333,7 +333,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6c30ecfe62761ecb", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1ec1da544858b3d2", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsacontextinastaticpagemadeunreadablebeforethenextsaveruns\tfixedbugs-a-context-in-a-static-page-made-unreadable-before-the-next-save-runs\n");

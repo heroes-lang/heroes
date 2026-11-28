@@ -654,7 +654,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("79f0547361cc3504", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2c8141c947aeca0b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2346thebitsbesideabitfieldinachainofnamedhalvesarezerowherecreadsthem\tfixedbugs-2346-the-bits-beside-a-bit-field-in-a-chain-of-named-halves-are-zero-where-c-reads-them\n");

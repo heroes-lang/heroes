@@ -240,7 +240,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("045e7aeb27fd0503", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("36ef68400ddf9a0a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("exitthelaststatusashellreadsreachesitwhole\texit-the-last-status-a-shell-reads-reaches-it-whole\n");

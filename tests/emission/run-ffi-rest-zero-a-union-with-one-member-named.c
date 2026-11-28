@@ -463,7 +463,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("35873023153bc563", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("68181d787b1e5a69", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffirestzeroaunionwithonemembernamed\tffi-rest-zero-a-union-with-one-member-named\n");

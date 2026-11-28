@@ -410,7 +410,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3fb72dfc1e2d97ee", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("72481b5104102cf5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2850ahandlerjumpsintoacoroutineauclinkstartedontherunnersframeruns\tfixedbugs-2850-a-handler-jumps-into-a-coroutine-a-uc-link-started-on-the-runners-frame-runs\n");

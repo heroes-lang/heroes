@@ -482,7 +482,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("09687f343dc9e6d8", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3bf96c8923ac7bdf", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts\tfixedbugs-2870-a-callback-whose-frames-are-larger-than-a-page-recursing-past-a-coroutines-stack-aborts\n");

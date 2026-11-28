@@ -619,7 +619,7 @@ HERO_TU_LOCAL void h_0run_5b78d939(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("589ca9091826daf7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0b2d965f7e096ffd", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsahandleaworkerreceivedisnotthesenders\tthreads-a-handle-a-worker-received-is-not-the-senders\n");

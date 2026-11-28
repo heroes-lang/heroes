@@ -377,7 +377,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("090655602c0f8527", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3b9742b511f21a2e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs150aunionreadthroughtwomembersbuildssilently\tfixedbugs-150-a-union-read-through-two-members-builds-silently\n");

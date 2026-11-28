@@ -452,7 +452,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4c52c2c73254b414", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7ee3b01c1837491b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr\tfixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr\n");

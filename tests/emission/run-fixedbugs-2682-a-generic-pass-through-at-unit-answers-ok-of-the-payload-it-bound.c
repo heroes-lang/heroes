@@ -246,7 +246,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("51a1bb557ca8c992", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0432a8ab628b5e99", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2682agenericpassthroughatunitanswersokofthepayloaditbound\tfixedbugs-2682-a-generic-pass-through-at-unit-answers-ok-of-the-payload-it-bound\n");

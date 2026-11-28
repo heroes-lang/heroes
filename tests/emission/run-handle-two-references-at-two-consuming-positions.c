@@ -381,7 +381,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("476d44da41b3506e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("79fe322f2795e575", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("handletworeferencesattwoconsumingpositions\thandle-two-references-at-two-consuming-positions\n");

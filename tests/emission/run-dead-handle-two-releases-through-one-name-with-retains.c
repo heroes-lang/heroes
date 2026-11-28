@@ -377,7 +377,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5625195f7fe82f48", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("08b606b565cac44f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("deadhandletworeleasesthroughonenamewithretains\tdead-handle-two-releases-through-one-name-with-retains\n");

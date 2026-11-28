@@ -604,7 +604,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0e778d4f569bb677", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("41087aa43c7e4b7e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs381abranchingpushinanarmalooporagenerickeepsitsvalues\tfixedbugs-381-a-branching-push-in-an-arm-a-loop-or-a-generic-keeps-its-values\n");

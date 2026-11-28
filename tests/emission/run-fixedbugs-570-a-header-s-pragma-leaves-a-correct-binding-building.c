@@ -357,7 +357,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1477734f5f04d1be", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("470860a444e766c5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs570aheaderspragmaleavesacorrectbindingbuilding\tfixedbugs-570-a-header-s-pragma-leaves-a-correct-binding-building\n");

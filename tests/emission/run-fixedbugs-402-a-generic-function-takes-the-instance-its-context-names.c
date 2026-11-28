@@ -541,7 +541,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1edda6e45ae6b86f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("516e943940c94d76", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs402agenericfunctiontakestheinstanceitscontextnames\tfixedbugs-402-a-generic-function-takes-the-instance-its-context-names\n");

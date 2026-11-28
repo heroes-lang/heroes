@@ -396,7 +396,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("77d19e440b97c99e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2a628b9a717a5ea4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs381awriteinsideabranchingpushedvaluekeepsthereceiverfirst\tfixedbugs-381-a-write-inside-a-branching-pushed-value-keeps-the-receiver-first\n");

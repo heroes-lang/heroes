@@ -375,7 +375,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7669076c0fba0030", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("28f9f4c2759c9536", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("deadhandleaplacethesamecallwritesisnotpoisoned\tdead-handle-a-place-the-same-call-writes-is-not-poisoned\n");

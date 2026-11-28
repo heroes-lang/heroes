@@ -423,7 +423,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("175f058d3b6fb4e0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("49eff2e2215249e7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscallbackscleavesbysetcontextonthethreadsownstackgivetheirstacksback\tfixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back\n");

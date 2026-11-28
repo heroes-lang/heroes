@@ -456,7 +456,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3839fdbf6e344538", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6acaeb145416da3f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing\tfixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing\n");

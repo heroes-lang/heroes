@@ -8458,7 +8458,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3c8f3c4a498d3bd3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6f20299f2f6fd0da", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2288arecordoftwothousandfieldsoftwospellingskeepseachfield\tfixedbugs-2288-a-record-of-two-thousand-fields-of-two-spellings-keeps-each-field\n");

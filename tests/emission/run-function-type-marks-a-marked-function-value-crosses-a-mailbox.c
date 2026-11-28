@@ -398,7 +398,7 @@ HERO_TU_LOCAL void h_0run_73aa1d5f(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("31a5cc2b2766fe0d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6436b9800d499314", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("functiontypemarksamarkedfunctionvaluecrossesamailbox\tfunction-type-marks-a-marked-function-value-crosses-a-mailbox\n");

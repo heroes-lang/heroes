@@ -364,7 +364,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("69d37ca322fdb11a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1c6469f908e04621", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsagenericcallingageneric\tfixedbugs-a-generic-calling-a-generic\n");

@@ -333,7 +333,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0758f5b620a27d20", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("39e9e30b06851227", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsacoroutinethatmakesthecontextitwasswitchedtounreadableandyieldsbysavingintoanotherruns\tfixedbugs-a-coroutine-that-makes-the-context-it-was-switched-to-unreadable-and-yields-by-saving-into-another-runs\n");

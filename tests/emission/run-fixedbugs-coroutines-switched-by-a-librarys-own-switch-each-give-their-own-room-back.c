@@ -743,7 +743,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3a64fb67672968e9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6cf5e8bc4d0bfdf0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscoroutinesswitchedbyalibrarysownswitcheachgivetheirownroomback\tfixedbugs-coroutines-switched-by-a-librarys-own-switch-each-give-their-own-room-back\n");

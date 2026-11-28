@@ -357,7 +357,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6203a559280dc83b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("149492af0df05d42", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscasepayloadleaked\tfixedbugs-case-payload-leaked\n");

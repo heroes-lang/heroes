@@ -367,7 +367,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("34d49a9a3000dd00", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("676587ef15e37207", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("placeafixedarrayelementpastitslengthnamesitsplace\tplace-a-fixed-array-element-past-its-length-names-its-place\n");

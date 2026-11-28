@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2360db2f5e881119", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("55f1c884446aa620", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs171afunctionpointertheheaderholdscalledwhilenull\tfixedbugs-171-a-function-pointer-the-header-holds-called-while-null\n");

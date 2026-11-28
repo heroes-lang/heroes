@@ -836,7 +836,7 @@ HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4c5359911c631fdf", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7ee446e60245b4e6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs396alocallentinplaceisguarded\tfixedbugs-396-a-local-lent-in-place-is-guarded\n");

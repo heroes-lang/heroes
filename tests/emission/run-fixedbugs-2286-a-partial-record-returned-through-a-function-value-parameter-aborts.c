@@ -384,7 +384,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("030945543d256541", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("359a32a92307fa48", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2286apartialrecordreturnedthroughafunctionvalueparameteraborts\tfixedbugs-2286-a-partial-record-returned-through-a-function-value-parameter-aborts\n");

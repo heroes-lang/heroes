@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("59fcf07a3ccd422a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0c8dddd022afd731", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs314anarrayreleasedtwiceisnamed\tfixedbugs-314-an-array-released-twice-is-named\n");

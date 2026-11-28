@@ -605,7 +605,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("47c6bc196231abcd", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7a57a96e481440d4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2337afunctionreturningalargerecordwhoseaddressistakenbesideacallback\tfixedbugs-2337-a-function-returning-a-large-record-whose-address-is-taken-beside-a-callback\n");

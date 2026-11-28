@@ -338,7 +338,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("784d993048bb5100", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2ade86862e9de607", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2059achainoftwomacrostoamathnameiskept\tfixedbugs-2059-a-chain-of-two-macros-to-a-math-name-is-kept\n");

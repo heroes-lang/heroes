@@ -248,7 +248,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("120f9bbb3f168c59", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("44a0891024f92160", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsafloatremainderlinkswithnomathslibraryateverylevel\tfixedbugs-a-float-remainder-links-with-no-maths-library-at-every-level\n");

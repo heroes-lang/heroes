@@ -401,7 +401,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5db3c21c0218b0e1", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1044af7267fb45e7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsahandleinarecordfield\tfixedbugs-a-handle-in-a-record-field\n");

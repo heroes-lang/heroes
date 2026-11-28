@@ -258,7 +258,7 @@ HERO_TU_LOCAL void h_0show_706673d(HeroShow *hero_o, const void *hero_p) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2eda59f34b5e3eba", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("616b47483140d3c1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs016anassertonnarrownumberswritesthemasprintdoes\tfixedbugs-016-an-assert-on-narrow-numbers-writes-them-as-print-does\n");

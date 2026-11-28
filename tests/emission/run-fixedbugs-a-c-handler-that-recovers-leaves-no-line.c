@@ -342,7 +342,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1670d3d51e645fec", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4901c12a0446f4f3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsachandlerthatrecoversleavesnoline\tfixedbugs-a-c-handler-that-recovers-leaves-no-line\n");

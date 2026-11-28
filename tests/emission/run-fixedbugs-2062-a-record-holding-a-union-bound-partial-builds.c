@@ -382,7 +382,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("754d6e3501a6a6f0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("27de5b8b67893bf6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2062arecordholdingaunionboundpartialbuilds\tfixedbugs-2062-a-record-holding-a-union-bound-partial-builds\n");

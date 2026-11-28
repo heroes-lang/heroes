@@ -375,7 +375,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2e0710ba1f6d369c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6097fe0f054fcba3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("deadhandlereadafterconsumethroughonename\tdead-handle-read-after-consume-through-one-name\n");

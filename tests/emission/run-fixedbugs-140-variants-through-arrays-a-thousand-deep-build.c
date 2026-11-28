@@ -78208,7 +78208,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2cd5d54053075fca", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5f66c29538e9f4d1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs140variantsthrougharraysathousanddeepbuild\tfixedbugs-140-variants-through-arrays-a-thousand-deep-build\n");

@@ -341,7 +341,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("39f1db6f2b9a62d8", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6c82c8c4117cf7df", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2571atrapalibrarydeclineswithaleaseliveistold\tfixedbugs-2571-a-trap-a-library-declines-with-a-lease-live-is-told\n");

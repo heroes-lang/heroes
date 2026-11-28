@@ -218,7 +218,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("598d4dfc46831294", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0c1e3b522c65a79b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("placeanelementwrittenpasttheendnamesitsplace\tplace-an-element-written-past-the-end-names-its-place\n");

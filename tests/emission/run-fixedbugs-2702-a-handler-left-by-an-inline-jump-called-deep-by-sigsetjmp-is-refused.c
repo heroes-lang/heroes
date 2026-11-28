@@ -405,7 +405,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("02610bae1c252b12", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("34f1f9030207c019", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2702ahandlerleftbyaninlinejumpcalleddeepbysigsetjmpisrefused\tfixedbugs-2702-a-handler-left-by-an-inline-jump-called-deep-by-sigsetjmp-is-refused\n");

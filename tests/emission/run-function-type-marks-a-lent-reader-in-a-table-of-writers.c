@@ -261,7 +261,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5fd9fe2e4d4f0124", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("126aeb843331962b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("functiontypemarksalentreaderinatableofwriters\tfunction-type-marks-a-lent-reader-in-a-table-of-writers\n");

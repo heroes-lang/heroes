@@ -381,7 +381,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("52dc8b8845f0ad5e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("056d78de2bd34265", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs152anobjectthroughafunctionoftheprogramsown\tfixedbugs-152-an-object-through-a-function-of-the-programs-own\n");

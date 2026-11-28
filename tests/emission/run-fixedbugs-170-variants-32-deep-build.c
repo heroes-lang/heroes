@@ -1893,7 +1893,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5c12224143ea5e1a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0ea30f9729ccf321", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs170variants32deepbuild\tfixedbugs-170-variants-32-deep-build\n");

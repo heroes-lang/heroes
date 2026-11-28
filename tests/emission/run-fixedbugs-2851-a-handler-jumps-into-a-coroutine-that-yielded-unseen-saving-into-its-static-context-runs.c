@@ -410,7 +410,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("059440c705d479f7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("38252e1c6bb70efd", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2851ahandlerjumpsintoacoroutinethatyieldedunseensavingintoitsstaticcontextruns\tfixedbugs-2851-a-handler-jumps-into-a-coroutine-that-yielded-unseen-saving-into-its-static-context-runs\n");

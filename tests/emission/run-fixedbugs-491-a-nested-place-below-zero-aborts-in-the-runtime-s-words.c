@@ -265,7 +265,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("697eb5f724d2794b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1c0fa34d0ab50e52", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs491anestedplacebelowzeroabortsintheruntimeswords\tfixedbugs-491-a-nested-place-below-zero-aborts-in-the-runtime-s-words\n");

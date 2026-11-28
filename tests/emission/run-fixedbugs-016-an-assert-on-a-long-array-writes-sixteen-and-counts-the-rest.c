@@ -247,7 +247,7 @@ HERO_TU_LOCAL void h_0show_4b7fe249(HeroShow *hero_o, const void *hero_p) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3a5a5aa863c2b87d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6ceb47fd49a54d84", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs016anassertonalongarraywritessixteenandcountstherest\tfixedbugs-016-an-assert-on-a-long-array-writes-sixteen-and-counts-the-rest\n");
