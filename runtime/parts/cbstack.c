@@ -251,6 +251,7 @@ typedef struct HeroCbThread {
     HeroCbStack *retired; /* free past the spares, unmapped once the thread stands on none of them */
     bool in_place;
     int64_t held; /* stacks this thread mapped and holds, spares included */
+    uintptr_t decide_top; /* this thread's decision stack's top, 0 where it has none */
 } HeroCbThread;
 
 static _Thread_local HeroCbThread hero_cb_thread;
@@ -695,6 +696,25 @@ static void hero_cb_claimed(void) {
     }
 #if !defined(__APPLE__)
     hero_cb_dtop = (uintptr_t)top;
+#endif
+    hero_cb_thread.decide_top = (uintptr_t)top;
+}
+
+/* A DECISION A JUMP ABANDONED GIVES ITS STACK BACK. The stub takes the
+ * thread's decision stack by writing 0 into its slot and gives it back once it
+ * has left it; a signal's handler that interrupts a decision and jumps out of
+ * it (a `siglongjmp` past the stub) would leave the slot 0 for good, and every
+ * later callback on the thread would run in place, on the stack C called it
+ * on. A jump this runtime sees is never made from inside a decision, which
+ * makes no call that jumps, so where the slot reads 0 at a jump the decision
+ * it was taken for is abandoned, and the slot is given its stack back
+ * (`hero_cb_jumped`). */
+static void hero_cb_decide_restore(HeroCbThread *t) {
+    if (t->decide_top == 0) return;
+#if defined(__APPLE__)
+    if (pthread_getspecific(hero_cb_dkey) == NULL) (void)pthread_setspecific(hero_cb_dkey, (void *)t->decide_top);
+#else
+    if (hero_cb_dtop == 0) hero_cb_dtop = t->decide_top;
 #endif
 }
 
@@ -1172,6 +1192,7 @@ __attribute__((unused)) static bool hero_cb_crosses(uintptr_t target, uintptr_t 
  * counted, as the end of the program reads it. */
 __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t here) {
     HeroCbThread *t = &hero_cb_thread;
+    hero_cb_decide_restore(t);
     hero_cb_keep_crossings(t, target);
     if (t->newest == NULL || target == 0) return;
     uintptr_t lo = 0, hi = 0;
