@@ -414,12 +414,14 @@ test "discard, drain and waiting: bytes counted, thrown away, and a drain once t
             p @= pair
             discard(p.controller, which: hero_serial.HERO_SERIAL_INPUT, what: "input").must()
             io.write(p.controller, data: [7, 8, 9]).must()
-            seen: i64 @= 0
-            tries: i64 @= 0
+            seen: i64 @= waiting(p.port, which: hero_serial.HERO_SERIAL_INPUT, what: "input").must()
+            deadline = hero_serial.test_deadline()
 
-            while seen < 3 && tries < 1000
+            # The bytes stand on the port side once the system has run the
+            # work that hands them over: asked until then or the deadline,
+            # never a count of asks (defect 2926).
+            while seen < 3 && hero_serial.test_patient(deadline)
                 seen @ waiting(p.port, which: hero_serial.HERO_SERIAL_INPUT, what: "input").must()
-                tries @ tries + 1
 
             assert seen == 3
             assert discard(p.port, which: hero_serial.HERO_SERIAL_INPUT, what: "input") == ok()
