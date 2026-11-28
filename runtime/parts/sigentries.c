@@ -600,8 +600,11 @@ static void hero_sig_saved_at(HeroSignalStack *own, uintptr_t frame) {
     }
 }
 
-/* `parts/cbstack.c`, included later: the runtime stack holding `at`. */
+/* `parts/cbstack.c`, included later: the runtime stack holding `at`; and the
+ * stack of the runtime's own holding it, a callback's or this thread's
+ * decision stack. */
 static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
+static bool hero_cb_own_stack_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
 
 /* Whether a jump from `here` to `t` leaves the handler of `e` by leaving the
  * stack its frames lie on: 1 where the jump is made inside the handler's
@@ -619,14 +622,22 @@ static int hero_sig_off_stack(const HeroSignalStack *own, const HeroSigEntry *e,
     if (e->alt_hi > e->alt_lo) return 0;
     if (hero_sig_live_range(e->at, &lo, &hi)) {
         if (t - 1 >= lo && t - 1 < hi) return 0;
-    } else if (hero_sig_holds(own->lo, own->hi, e->at) && hero_sig_live_range(t, &clo, &chi)) {
+    } else if (hero_sig_holds(own->lo, own->hi, e->at)) {
+        /* No stack of the runtime's own lies inside the thread's, so an entry
+         * on the thread's stack is asked nothing of them (defect
+         * d-lane-sig4-3): until then every jump out of such a handler read
+         * the 8,192 slots of their registry, the cost that let a watchdog's
+         * handlers nest past the thread's stack where C alone did not. */
+        if (!hero_sig_live_range(t, &clo, &chi)) return 0;
         lo = own->lo;
         hi = own->hi;
-    } else if (hero_cb_bounds_of(e->at, &lo, &hi)) {
+    } else if (hero_cb_own_stack_of(e->at, &lo, &hi)) {
         /* A handler on a stack of the runtime's own, interrupting a callback
          * running there (panel 263's route (b''), `parts/cbstack.c`), left by a
          * jump landing off it: the watchdog of panel 262's R5 case, whose
-         * handler jumps from that stack to C's (the route's gate, 2026-11-28). */
+         * handler jumps from that stack to C's (the route's gate, 2026-11-28);
+         * or interrupting the decision the stub makes on the thread's decision
+         * stack before the callback runs (defect d-lane-sig4-3). */
         if (t - 1 >= lo && t - 1 < hi) return 0;
     } else {
         return 0;
