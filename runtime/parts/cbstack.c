@@ -206,6 +206,7 @@ typedef struct HeroCbEntry {
     void *frame; /* the thunk's frame record on C's stack */
     struct HeroCbDoor *under; /* the door it is nested under; NULL where it took a stack */
     HeroCbStack *stack;
+    struct HeroCbThread *thread; /* the thread that entered it, carried so its end reads no thread-local for it */
     void *prev_current;
     uintptr_t c_sp; /* the lowest byte of C's stack in use: every C call it makes runs below */
     uintptr_t c_lo; /* C's stack's known range, zero where none is known */
@@ -315,6 +316,22 @@ static void hero_cb_unregister(HeroCbStack *s) {
     atomic_store(&hero_cb_registry_lo[s->registry_at], 0);
 }
 
+/* THE PAGE'S SIZE, ASKED ONCE (panel 263's R13 item 7): asked of `sysconf` at
+ * every entry it cost 46 and 22 instructions of the 310 a callback took over
+ * the base (the critic's count by function, `sysconf` and `getpagesize`). The
+ * process's for its whole life, so one word every thread may race to fill
+ * with the same answer. */
+static _Atomic size_t hero_cb_page_size = 0;
+
+static size_t hero_cb_page(void) {
+    size_t page = atomic_load_explicit(&hero_cb_page_size, memory_order_relaxed);
+    if (__builtin_expect(page == 0, 0)) {
+        page = (size_t)sysconf(_SC_PAGESIZE);
+        atomic_store_explicit(&hero_cb_page_size, page, memory_order_relaxed);
+    }
+    return page;
+}
+
 /* The size a callback entered on C's range `[lo, hi)` takes (`known` false
  * where no range is known), rounded up to a page. */
 static size_t hero_cb_size_wanted(bool known, uintptr_t lo, uintptr_t hi) {
@@ -323,12 +340,12 @@ static size_t hero_cb_size_wanted(bool known, uintptr_t lo, uintptr_t hi) {
         want = hi - lo;
         if (want < HERO_CB_SIZE_FLOOR) want = HERO_CB_SIZE_FLOOR;
     }
-    size_t page = (size_t)sysconf(_SC_PAGESIZE);
+    size_t page = hero_cb_page();
     return (want + page - 1) & ~(page - 1);
 }
 
 __attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_t size) {
-    size_t page = (size_t)sysconf(_SC_PAGESIZE);
+    size_t page = hero_cb_page();
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
     /* AND A GUARD ABOVE IT TOO. The system maps a runtime stack where it
      * likes, and in Linux arm64 that was directly below the 512 KiB block C
@@ -637,7 +654,7 @@ _Static_assert(sizeof(HeroCbDecided) == HERO_CB_DECIDED_BYTES, "the stub's frame
  * key's value is its top, in Linux the key holds it for this alone. */
 static void hero_cb_decide_gone(void *top) {
     if (top == NULL) return;
-    size_t page = (size_t)sysconf(_SC_PAGESIZE);
+    size_t page = hero_cb_page();
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
     munmap((char *)top - HERO_CB_DECIDE_SIZE - guard, HERO_CB_DECIDE_SIZE + guard);
 }
@@ -658,7 +675,7 @@ static void hero_cb_dkey_make(void) {
 static void hero_cb_claimed(void) {
     pthread_once(&hero_cb_dkey_once, hero_cb_dkey_make);
     if (pthread_getspecific(hero_cb_dkey) != NULL) return;
-    size_t page = (size_t)sysconf(_SC_PAGESIZE);
+    size_t page = hero_cb_page();
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
     char *map = mmap(NULL, guard + HERO_CB_DECIDE_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (map == MAP_FAILED || mprotect(map, guard, PROT_NONE) != 0) {
@@ -685,10 +702,10 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
      * stack pointer and its frame record: a thunk's frame is a few words, and
      * anything else is no thunk's. */
     if (b->fp < b->c_sp || b->fp - b->c_sp > ((uintptr_t)64 << 10) || (b->c_sp & 15) != 0) __builtin_trap();
-    if (atomic_load_explicit(&hero_signal_keyed, memory_order_acquire) != 2 ||
-        pthread_getspecific(atomic_load_explicit(&hero_signal_key, memory_order_relaxed)) == NULL) {
-        return NULL;
-    }
+    /* The thread is one this program claimed: only a claim maps a decision
+     * stack (`hero_cb_claimed`, after `hero_signal_measure` keyed the thread),
+     * and the stub reaches here only from one, so the question's first check
+     * is not asked twice (item 7: the key's read was 18 of the 310). */
     /* A call the signal's delivery made: refused in place, as before. */
     uintptr_t back = (uintptr_t)ret ^ HERO_SIGNAL_MASK;
     uintptr_t plain = atomic_load_explicit(&hero_signal_returns[0], memory_order_acquire);
@@ -750,6 +767,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     e->frame = frame;
     e->under = under;
     e->stack = s;
+    e->thread = t;
     e->c_sp = here;
     e->c_lo = known ? lo : 0;
     e->c_hi = known ? hi : 0;
@@ -773,7 +791,7 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_left(HeroCbEn
     if (e->under != NULL) {
         if (e->under->occupant == e) e->under->occupant = NULL;
     } else {
-        hero_cb_give(&hero_cb_thread, e->stack);
+        hero_cb_give(e->thread, e->stack);
     }
 #if defined(HERO_CB_ASAN)
     hero_cb_asan_to(NULL, e->c_bottom, e->c_size, e->fake_c, NULL, NULL);
