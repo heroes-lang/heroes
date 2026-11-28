@@ -453,7 +453,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5a019ffd0b70225c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("26be55e71fdc1ae7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback\tfixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back\n");

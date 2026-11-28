@@ -73,10 +73,23 @@
  * WHAT IT DOES NOT REACH, SAID. C's own frames on C's own stack (shape D: a C
  * recursion under a callback) are C's, as any C overrun is; a callback
  * suspended on one thread and resumed on another is refused in words
- * (`hero_cb_moved`); AArch64 outside Windows alone switches: on x86-64 and on
- * Windows the thunk calls its runner itself and the callback runs where C
- * called it, as before this route (their switches unwritten, the amendment's
- * items 14 and 15). */
+ * (`hero_cb_moved`). Until step 221p AArch64 outside Windows alone switched;
+ * since then x86-64 does too, System V (Linux, Darwin) and Windows, each with
+ * its own stub and door switch below (the amendment's items 14 and 15), every
+ * other target running the thunk's runner where C called it, as before this
+ * route.
+ *
+ * WINDOWS, BESIDE THE FOUR RULES. Its stacks are the system's shape and the
+ * thread information block names the stack the frames stand on at every
+ * switch (`HERO_CB_WIN_LOW`); its unwind data describes the stub as returning
+ * into the thunk from wherever it stands, and a door's switch as returning into
+ * the thunk of the callback that opened it, so the system's unwinder walks C's
+ * frames under a door straight to the thunk, every frame on C's stack, and a C
+ * `longjmp` over a callback, which unwinds by `RtlUnwindEx`, crosses it, the
+ * door's handler giving back what the callback held of this runtime's
+ * (`hero_cb_door_unwound`); and the nesting question asks the system's
+ * unwinder for the frames above the thunk, C keeping no frame records there
+ * (`hero_cb_reached_win`). */
 
 /* The entry the thread's Heroes code runs under, on a runtime stack; NULL
  * where Heroes code runs on the stack C gave it (the thread's own, before
@@ -141,12 +154,21 @@ static void hero_cb_asan_to(void **keep, const void *bottom, size_t size, void *
 #define HERO_CB_SYM(x) "_" #x
 #define HERO_CB_TYPE(x) ""
 #define HERO_CB_SIZE(x) ""
+#elif defined(_WIN32)
+#define HERO_CB_SYM(x) #x
+#define HERO_CB_TYPE(x) ".def " #x "\n.scl 2\n.type 32\n.endef\n"
+#define HERO_CB_SIZE(x) ""
+#elif defined(__x86_64__)
+#define HERO_CB_SYM(x) #x
+#define HERO_CB_TYPE(x) ".type " #x ", @function\n"
+#define HERO_CB_SIZE(x) ".size " #x ", .-" #x "\n"
 #else
 #define HERO_CB_SYM(x) #x
 #define HERO_CB_TYPE(x) ".type " #x ", %function\n"
 #define HERO_CB_SIZE(x) ".size " #x ", .-" #x "\n"
 #endif
 
+#if defined(__aarch64__)
 /* THE DOOR'S SWITCH, from a runtime stack to C's: `fn(arg)` at `top`, and
  * its result handed back as `fn` left it (x0 and x1, v0 to v3, or the memory
  * x8 names, none of which it touches), so the door calls it under the
@@ -173,6 +195,164 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
         "ldp x29, x30, [sp], #32\n.cfi_def_cfa_offset 0\n.cfi_restore w29\n.cfi_restore w30\n"
         "ret\n"
         ".cfi_endproc\n" HERO_CB_SIZE(hero_cb_door_switch));
+#elif defined(__x86_64__) && !defined(_WIN32)
+/* THE DOOR'S SWITCH ON x86-64 (System V; panel 263's R13 item 14): AArch64's
+ * above, `fn` in rsi, `arg` in rdi, `top` in rdx. Its frame record, the saved
+ * rbp with the return address above it, stays on the runtime's stack, rbp
+ * names it while `fn` runs, so C's first frame links to it, and its address,
+ * stored in the first word of `arg`, is the door's identity. The stack
+ * pointer it left it keeps in rbx, saved below the record, so its CFI is a
+ * plain one: the frame's address is rbx + 24. The result, rax and rdx, xmm0
+ * and xmm1, or the memory rdi named, it never touches. */
+/* WHERE ITS ARGUMENTS ARE. The door calls the switch under its result's own
+ * type, and a result C returns in memory (System V: an aggregate past 16
+ * bytes; Windows: one not of 1, 2, 4 or 8 bytes, the program's `str` among
+ * them) takes the first argument register for its address, so `arg`, `fn` and
+ * `top` stand one register later; and `fn` must be called with exactly the
+ * registers the door's call set, that address included. So the switch asks
+ * which register holds `arg`, the door's record `hero_cb_door_open` named last
+ * on this thread (`hero_cb_door_pending`), by its identity: the first
+ * argument register, or the second where the result's address took the first.
+ * Neither is a stop (`ud2`), never a guess. Found on the box: the library's
+ * `validated` reaches C through a door returning a `str`, and the switch took
+ * `fn` for `top` (exit 0xC0000005 at the switch's first store). */
+__asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_CB_TYPE(hero_cb_door_switch)
+        HERO_CB_SYM(hero_cb_door_switch) ":\n"
+        ".cfi_startproc\n"
+        "pushq %rbp\n.cfi_def_cfa_offset 16\n.cfi_offset %rbp, -16\n"
+        "movq %rsp, %rbp\n"
+        "pushq %rbx\n.cfi_offset %rbx, -24\n"
+        "movq %rsp, %rbx\n"
+        ".cfi_def_cfa %rbx, 24\n"
+        "subq $40, %rsp\n"
+        "movq %rdi, 0(%rsp)\n"
+        "movq %rsi, 8(%rsp)\n"
+        "movq %rdx, 16(%rsp)\n"
+        "movq %rcx, 24(%rsp)\n"
+        "callq " HERO_CB_SYM(hero_cb_door_pending) "\n"
+        "movq 0(%rsp), %rdi\n"
+        "movq 8(%rsp), %rsi\n"
+        "cmpq %rdi, %rax\n"
+        "je 1f\n"
+        "cmpq %rsi, %rax\n"
+        "jne 2f\n"
+        "movq 16(%rsp), %r11\n"
+        "movq 24(%rsp), %r10\n"
+        "jmp 3f\n"
+        "1:\n"
+        "movq %rsi, %r11\n"
+        "movq 16(%rsp), %r10\n"
+        "3:\n"
+        "movq %rbp, (%rax)\n"
+        "andq $-16, %r10\n"
+        "movq %r10, %rsp\n"
+        "callq *%r11\n"
+        "movq %rbx, %rsp\n"
+        ".cfi_def_cfa %rsp, 24\n"
+        "popq %rbx\n.cfi_def_cfa_offset 16\n.cfi_restore %rbx\n"
+        "popq %rbp\n.cfi_def_cfa_offset 8\n.cfi_restore %rbp\n"
+        "retq\n"
+        "2:\n"
+        "ud2\n"
+        ".cfi_endproc\n" HERO_CB_SIZE(hero_cb_door_switch));
+#elif defined(__x86_64__) && defined(_WIN32)
+/* THE DOOR'S SWITCH ON WINDOWS x64 (panel 263's R13 item 15): `fn` in rdx,
+ * `arg` in rcx, and in r8 the frame `F` the door wrote on C's stack below its
+ * C call's top (`hero_cb_door_open`). The switch keeps the stack pointer it
+ * left in that frame's sixteenth word, writes `F` into the first word of
+ * `arg`, its identity, and calls `fn` from `F`. Its unwind data
+ * (`hero_cb_door_c`) describes `F` as the door's switch returning INTO THE
+ * THUNK of the callback that opened the door: a machine frame (the return
+ * address into the thunk and the thunk's stack pointer) under the eight
+ * registers the thunk's callers keep, as the thunk held them, so the system's
+ * unwinder walks from C's frames under the door straight to the thunk and on
+ * to C's frames above it, every frame on C's stack, within the bounds the
+ * thread information block names and in the order of their addresses, which
+ * `RtlUnwindEx` asks before it unwinds a frame. The Heroes frames on the
+ * runtime stack between are not walked: an unwind passing the door (a C
+ * `longjmp` over the callback, which the C library makes by `RtlUnwindEx`)
+ * runs its handler, `hero_cb_door_unwound`, which closes the door and gives
+ * back what the callback held of this runtime's, as POSIX's jump hooks do. */
+/* It runs on the runtime stack with no frame and no call, the door's record
+ * read from the thread-local `hero_cb_pend` by the sequence the stub reads its
+ * slot by; the block's stack fields move to C's (the entry's `c_tib`), the
+ * runtime's kept (`r_tib`), as the stack pointer moves, and back as it moves
+ * back, C's own as the C call left them kept for the next door. Found on the
+ * box: a door whose switch called on the runtime stack with the block naming
+ * C's touched the runtime stack's PAGE_GUARD page, which the system then took
+ * for no stack's (STATUS_GUARD_PAGE_VIOLATION, the alternation past 335
+ * levels at `-O2`). */
+__asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_CB_TYPE(hero_cb_door_switch)
+        HERO_CB_SYM(hero_cb_door_switch) ":\n"
+        "movl _tls_index(%rip), %eax\n"
+        "movq %gs:0x58, %r10\n"
+        "movq (%r10,%rax,8), %r10\n"
+        "movq hero_cb_pend@SECREL32(%r10), %rax\n"
+        "cmpq %rcx, %rax\n"
+        "je 1f\n"
+        "cmpq %rdx, %rax\n"
+        "jne 2f\n"
+        "movq %r8, %r11\n"
+        "movq %r9, %r10\n"
+        "jmp 3f\n"
+        "1:\n"
+        "movq %rdx, %r11\n"
+        "movq %r8, %r10\n"
+        "3:\n"
+        "movq %r10, (%rax)\n"
+        "movq %rsp, 120(%r10)\n"
+        "movq 112(%r10), %rax\n"
+        "movq 0(%rax), %rax\n"
+        "movq %gs:0x8, %r9\n"
+        "movq %r9, 104(%rax)\n"
+        "movq %gs:0x10, %r9\n"
+        "movq %r9, 112(%rax)\n"
+        "movq %gs:0x1478, %r9\n"
+        "movq %r9, 120(%rax)\n"
+        "movq 88(%rax), %r9\n"
+        "movq %r9, %gs:0x10\n"
+        "movq 96(%rax), %r9\n"
+        "movq %r9, %gs:0x1478\n"
+        "movq 80(%rax), %r9\n"
+        "movq %r9, %gs:0x8\n"
+        "movq %r10, %rsp\n"
+        "jmp " HERO_CB_SYM(hero_cb_door_c) "\n"
+        "2:\n"
+        "ud2\n"
+        ".p2align 4\n.globl " HERO_CB_SYM(hero_cb_door_c) "\n" HERO_CB_TYPE(hero_cb_door_c)
+        HERO_CB_SYM(hero_cb_door_c) ":\n"
+        ".seh_proc " HERO_CB_SYM(hero_cb_door_c) "\n"
+        ".seh_handler " HERO_CB_SYM(hero_cb_door_unwound) ", @unwind\n"
+        ".seh_pushframe\n"
+        ".seh_pushreg %rbp\n"
+        ".seh_pushreg %rbx\n"
+        ".seh_pushreg %rsi\n"
+        ".seh_pushreg %rdi\n"
+        ".seh_pushreg %r12\n"
+        ".seh_pushreg %r13\n"
+        ".seh_pushreg %r14\n"
+        ".seh_pushreg %r15\n"
+        ".seh_stackalloc 40\n"
+        ".seh_endprologue\n"
+        "callq *%r11\n"
+        "movq 112(%rsp), %r10\n"
+        "movq 0(%r10), %r10\n"
+        "movq %gs:0x8, %r11\n"
+        "movq %r11, 80(%r10)\n"
+        "movq %gs:0x10, %r11\n"
+        "movq %r11, 88(%r10)\n"
+        "movq %gs:0x1478, %r11\n"
+        "movq %r11, 96(%r10)\n"
+        "movq 112(%r10), %r11\n"
+        "movq %r11, %gs:0x10\n"
+        "movq 120(%r10), %r11\n"
+        "movq %r11, %gs:0x1478\n"
+        "movq 104(%r10), %r11\n"
+        "movq %r11, %gs:0x8\n"
+        "movq 120(%rsp), %rsp\n"
+        "retq\n"
+        ".seh_endproc\n");
+#endif
 
 /* The guard below every runtime stack: at least 64 KiB of no access, so a
  * frame of C's library compiled without probes still lands in it. */
@@ -217,6 +397,78 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
 #else
 #define HERO_CB_DOOR_ROOM ((uintptr_t)HERO_CB_DOOR_ROOM_O0)
 #endif
+/* What the door's switch keeps below the record its identity names: nothing
+ * on AArch64, whose record is its frame's lowest word; on x86-64 the stack
+ * pointer it left, rbx, saved below the record, and 8 bytes of alignment. A
+ * callback nested under the door begins below them: begun at the record, its
+ * entry's last word overwrote the saved rbx, which the door then gave its
+ * caller back (this lane's first emulated x86-64 run of the alternation, `-O0`:
+ * *a null function pointer was called*). */
+#if defined(__aarch64__)
+#define HERO_CB_DOOR_BELOW ((uintptr_t)0)
+#else
+#define HERO_CB_DOOR_BELOW ((uintptr_t)16)
+#endif
+#if defined(_WIN32)
+/* WINDOWS' STACKS ARE THE SYSTEM'S SHAPE (panel 263's R13 item 15). A runtime
+ * stack, and a thread's decision stack, is a reservation whose top part is
+ * committed with a PAGE_GUARD page below it and the rest reserved, as a
+ * thread's own stack is; while frames run on it the thread information
+ * block's StackBase, StackLimit and DeallocationStack name it, so the system
+ * commits it a page at a time as it grows and raises EXCEPTION_STACK_OVERFLOW
+ * with the thread's guarantee left below, which `parts/stack.c`'s vectored
+ * handler tells, and `__chkstk` probes from the StackLimit it names. Measured on
+ * the box (2026-11-28, this lane's `grow.c`): a reservation so made, the block
+ * naming it, run out by small frames and by 64 KiB frames, raised
+ * c00000fd at 72 KiB above its base with a guarantee of 64 KiB, the handler
+ * running; a PAGE_NOACCESS guard instead, run out by small frames, ended the
+ * process with nothing said (exit 139 in Git Bash's words), the system unable
+ * to push the exception's record. `HERO_CB_WIN_LOW` is reserved below a
+ * stack's usable size for that growth and the guarantee, address space
+ * committed only as frames reach it; `HERO_CB_WIN_COMMIT` is committed at
+ * once. The block's fields (`NT_TIB`'s StackBase at 0x8 and StackLimit at
+ * 0x10, the TEB's DeallocationStack at 0x1478) were read on the box against
+ * `GetCurrentThreadStackLimits` and `VirtualQuery`'s AllocationBase, equal. */
+#define HERO_CB_WIN_LOW ((size_t)256 << 10)
+/* `parts/stack.c`'s window below a stack within which a fault or a frame
+ * counts as that stack's, defined there on POSIX alone. */
+#if !defined(HERO_STACK_WINDOW)
+#define HERO_STACK_WINDOW ((uintptr_t)1 << 20)
+#endif
+#define HERO_CB_WIN_COMMIT ((size_t)64 << 10)
+#define HERO_CB_TEB_BASE 0x8
+#define HERO_CB_TEB_LIMIT 0x10
+#define HERO_CB_TEB_DEALLOC 0x1478
+typedef struct {
+    uintptr_t base;
+    uintptr_t limit;
+    uintptr_t dealloc;
+} HeroCbTib;
+static HeroCbTib hero_cb_tib_now(void) {
+    const volatile char *teb = (const volatile char *)NtCurrentTeb();
+    HeroCbTib t;
+    t.base = *(const volatile uintptr_t *)(teb + HERO_CB_TEB_BASE);
+    t.limit = *(const volatile uintptr_t *)(teb + HERO_CB_TEB_LIMIT);
+    t.dealloc = *(const volatile uintptr_t *)(teb + HERO_CB_TEB_DEALLOC);
+    return t;
+}
+static void hero_cb_tib_set(HeroCbTib t) {
+    volatile char *teb = (volatile char *)NtCurrentTeb();
+    *(volatile uintptr_t *)(teb + HERO_CB_TEB_LIMIT) = t.limit;
+    *(volatile uintptr_t *)(teb + HERO_CB_TEB_DEALLOC) = t.dealloc;
+    *(volatile uintptr_t *)(teb + HERO_CB_TEB_BASE) = t.base;
+}
+/* The frame a door writes on C's stack below its C call's top, which the
+ * system's unwinder reads as the door's switch returning into the thunk (a
+ * machine frame and the eight registers the thunk's callers keep): `F` is
+ * its lowest byte, the stack pointer of the door's C call. */
+#define HERO_CB_WIN_DOOR_FRAME 144
+#define HERO_CB_WIN_NV 40
+#define HERO_CB_WIN_RIP 104
+#define HERO_CB_WIN_DOOR 112
+#define HERO_CB_WIN_BACK 120
+#define HERO_CB_WIN_RSP 128
+#endif
 /* How many free stacks a thread keeps; one more is unmapped. */
 #define HERO_CB_SPARES 4
 /* The registry the stack guard reads, lock-free. */
@@ -247,6 +499,12 @@ typedef struct HeroCbEntry {
     uintptr_t c_sp; /* the lowest byte of C's stack in use: every C call it makes runs below */
     uintptr_t c_lo; /* C's stack's known range, zero where none is known */
     uintptr_t c_hi;
+#if defined(_WIN32)
+    HeroCbTib c_tib; /* the block's stack fields for C's stack, put back at each door and at the end */
+    HeroCbTib r_tib; /* and for the runtime stack, put back where a door's C call returns */
+    uintptr_t c_ra;  /* the thunk's call's return address, and the registers its callers keep (rbp, rbx, */
+    uintptr_t c_nv[8]; /* rsi, rdi, r12 to r15), which a door's frame on C's stack hands the unwinder */
+#endif
 #if defined(HERO_CB_ASAN)
     const void *c_bottom;
     size_t c_size;
@@ -255,6 +513,11 @@ typedef struct HeroCbEntry {
     size_t r_size;
 #endif
 } HeroCbEntry;
+#if defined(_WIN32)
+/* The door's switch reads and writes the two by these offsets. */
+_Static_assert(__builtin_offsetof(HeroCbEntry, c_tib) == 80, "the door's switch reads C's stack fields here");
+_Static_assert(__builtin_offsetof(HeroCbEntry, r_tib) == 104, "the door's switch keeps the runtime stack's here");
+#endif
 
 /* One C call made from a runtime stack, in its door's frame there
  * (`HeroCbDoorSpace`, `heroes_runtime.h`). */
@@ -271,6 +534,7 @@ typedef struct HeroCbDoor {
 #endif
 } HeroCbDoor;
 _Static_assert(sizeof(HeroCbDoor) <= sizeof(HeroCbDoorSpace), "a door's record fits the space its door gives it");
+_Static_assert(__builtin_offsetof(HeroCbDoor, owner) == 0, "the door's switch reads its entry here");
 
 typedef struct HeroCbThread {
     HeroCbDoor *newest;
@@ -280,9 +544,30 @@ typedef struct HeroCbThread {
     bool in_place;
     int64_t held; /* stacks this thread mapped and holds, spares included */
     uintptr_t decide_top; /* this thread's decision stack's top, 0 where it has none */
+#if defined(_WIN32)
+    HeroCbTib seen; /* the block's stack fields as the decision found them: C's stack's */
+#endif
+#if !defined(__aarch64__)
+    void *pending; /* the record of the door opened last, which its switch finds its arguments by (x86-64) */
+#endif
 } HeroCbThread;
 
 static _Thread_local HeroCbThread hero_cb_thread;
+
+#if defined(_WIN32)
+/* Windows: the record of the door this thread opened last, read by its
+ * switch with no call and no stack (the sequence the stub reads its slot
+ * by): while the switch runs on the runtime stack the block names C's, so a
+ * frame of a call there could touch the runtime stack's PAGE_GUARD page
+ * where the system takes it for no stack's (the switch below). */
+__attribute__((used)) static _Thread_local void *hero_cb_pend = NULL;
+#elif !defined(__aarch64__)
+/* The record of the door this thread opened last: its switch's `arg`, by
+ * which the switch tells the registers holding its arguments from those a
+ * result's address moved (the door's switch, above). Called on the runtime
+ * stack, before the switch moves. */
+__attribute__((used, noinline, visibility("hidden"))) void *hero_cb_door_pending(void) { return hero_cb_thread.pending; }
+#endif
 
 /* Every runtime stack mapped, for the guard's handler: `[lo, hi)`, zero where
  * free. Written by the thread that maps or unmaps, read inside a signal. */
@@ -363,7 +648,13 @@ static _Atomic size_t hero_cb_page_size = 0;
 static size_t hero_cb_page(void) {
     size_t page = atomic_load_explicit(&hero_cb_page_size, memory_order_relaxed);
     if (__builtin_expect(page == 0, 0)) {
+#if defined(_WIN32)
+        SYSTEM_INFO si;
+        GetSystemInfo(&si);
+        page = (size_t)si.dwPageSize;
+#else
         page = (size_t)sysconf(_SC_PAGESIZE);
+#endif
         atomic_store_explicit(&hero_cb_page_size, page, memory_order_relaxed);
     }
     return page;
@@ -394,8 +685,35 @@ __attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_
      * `stack exhausted in c_deep` (lane bpp, 217f). A page of no access above
      * the stack's record stops such a write at its first byte, and the guard
      * tells it as the coroutine's stack running out, as the base did. */
-    size_t whole = guard + size + page + guard; /* the page above holds the stack's own record */
     size_t counted = size + page;
+#if defined(_WIN32)
+    /* Reserved whole: the growth below, the usable size, the record's page
+     * and the guard above; committed: the stack's top part, a PAGE_GUARD page
+     * below it, and the record's page. */
+    size_t whole = HERO_CB_WIN_LOW + size + page + guard;
+    if (!hero_cb_room_try(counted)) hero_cb_room_full();
+    char *map = VirtualAlloc(NULL, whole, MEM_RESERVE, PAGE_READWRITE);
+    if (map == NULL) {
+        hero_frame_room_free(counted);
+        hero_cb_refuse("a callback C called could not be given a stack: the system reserved no memory for it");
+    }
+    char *top = map + HERO_CB_WIN_LOW + size;
+    size_t first = HERO_CB_WIN_COMMIT < size ? HERO_CB_WIN_COMMIT : size;
+    if (VirtualAlloc(top - first, first + page, MEM_COMMIT, PAGE_READWRITE) == NULL ||
+        VirtualAlloc(top - first - page, page, MEM_COMMIT, PAGE_READWRITE | PAGE_GUARD) == NULL) {
+        VirtualFree(map, 0, MEM_RELEASE);
+        hero_frame_room_free(counted);
+        hero_cb_refuse("a callback C called could not be given a stack: the system committed no memory for it");
+    }
+    HeroCbStack *s = (HeroCbStack *)top;
+    s->map = map;
+    s->map_size = whole;
+    s->counted = counted;
+    atomic_fetch_add_explicit(&hero_cb_room_bytes, counted, memory_order_relaxed);
+    s->lo = (uintptr_t)(map + HERO_CB_WIN_LOW);
+    s->hi = (uintptr_t)top;
+#else
+    size_t whole = guard + size + page + guard; /* the page above holds the stack's own record */
     if (!hero_cb_room_try(counted)) hero_cb_room_full();
     char *map = mmap(NULL, whole, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (map == MAP_FAILED) {
@@ -414,6 +732,7 @@ __attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_
     atomic_fetch_add_explicit(&hero_cb_room_bytes, counted, memory_order_relaxed);
     s->lo = (uintptr_t)(map + guard);
     s->hi = (uintptr_t)(map + whole - guard - page);
+#endif
     s->next_spare = NULL;
     hero_cb_register(s);
     t->held += 1;
@@ -458,7 +777,12 @@ __attribute__((noinline)) static void hero_cb_unmap_retired(HeroCbThread *t) {
         size_t whole = s->map_size;
         size_t counted = s->counted; /* the record lies inside the mapping */
         hero_cb_unregister(s);
+#if defined(_WIN32)
+        (void)whole;
+        VirtualFree(s->map, 0, MEM_RELEASE);
+#else
         munmap(s->map, whole);
+#endif
         hero_frame_room_free(counted);
         atomic_fetch_sub_explicit(&hero_cb_room_bytes, counted, memory_order_relaxed);
         t->held -= 1;
@@ -505,17 +829,32 @@ __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *l
  * stack where it holds `at`, else none. Every word a walk reads lies between
  * a live frame and the top of the stack it stands on, so it is mapped. */
 static bool hero_cb_c_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
+#if defined(_WIN32)
+    /* WINDOWS: the stack the thread information block named when the
+     * decision began (`HeroCbThread.seen`): the thread's own, or a fibre's,
+     * whose bounds `SwitchToFiber` puts there. A block C switched to by hand
+     * with the block left naming another is no range known. */
+    const HeroCbTib *c = &hero_cb_thread.seen;
+    if (c->base > c->dealloc && at >= c->dealloc && at < c->base) {
+        *lo = c->dealloc;
+        *hi = c->base;
+        return true;
+    }
+    return false;
+#endif
 #if defined(HERO_SIG_WRAPS)
     if (hero_sig_known_range(at, lo, hi)) return true;
 #elif defined(HERO_SIG_REBIND)
     if (hero_rebind_known_range(at, lo, hi)) return true;
 #endif
+#if !defined(_WIN32)
     if (hero_signal_stack.hi > hero_signal_stack.lo && at >= hero_signal_stack.lo && at < hero_signal_stack.hi) {
         *lo = hero_signal_stack.lo;
         *hi = hero_signal_stack.hi;
         return true;
     }
     return false;
+#endif
 }
 
 /* THE NESTING QUESTION, BY THE FRAME'S IDENTITY. The frame records above `fp`
@@ -526,7 +865,7 @@ static bool hero_cb_c_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
  * frame records, since the switch hands C x29 naming it. A walk that leaves
  * the range or goes down answers none, the safe direction: the callback takes
  * a runtime stack of its own. */
-static HeroCbDoor *hero_cb_reached_in(HeroCbThread *t, uintptr_t fp, uintptr_t lo, uintptr_t hi) {
+__attribute__((unused)) static HeroCbDoor *hero_cb_reached_in(HeroCbThread *t, uintptr_t fp, uintptr_t lo, uintptr_t hi) {
     HeroCbDoor *asked[HERO_CB_DOORS_ASKED];
     int n = 0;
     for (HeroCbDoor *d = t->newest; d != NULL && n < HERO_CB_DOORS_ASKED; d = d->older) asked[n++] = d;
@@ -542,7 +881,8 @@ static HeroCbDoor *hero_cb_reached_in(HeroCbThread *t, uintptr_t fp, uintptr_t l
     return NULL;
 }
 
-static HeroCbDoor *hero_cb_reached(HeroCbThread *t, uintptr_t fp, uintptr_t *lo_out, uintptr_t *hi_out) {
+__attribute__((unused)) static HeroCbDoor *hero_cb_reached(HeroCbThread *t, uintptr_t fp, uintptr_t *lo_out,
+                                                         uintptr_t *hi_out) {
     if (t->newest == NULL) return NULL;
     uintptr_t lo = 0, hi = 0;
     if (!hero_cb_c_range(fp, &lo, &hi)) return NULL;
@@ -624,7 +964,11 @@ static void hero_cb_abandon_under(HeroCbDoor *d) {
     HeroCbEntry *gone = d->occupant;
     d->occupant = NULL;
     if (gone == NULL) return;
+#if defined(_WIN32)
+    hero_cb_unpoison(d->owner->stack->lo, *(const uintptr_t *)(*d->rec_at + HERO_CB_WIN_BACK));
+#else
     hero_cb_unpoison(d->owner->stack->lo, *d->rec_at);
+#endif
     HeroCbThread *t = d->thread;
     HeroCbDoor *at = t->newest;
     while (at != NULL && at != d) {
@@ -656,13 +1000,30 @@ static void hero_cb_abandon_under(HeroCbDoor *d) {
  * by its delivery (a nested decision made in place). */
 #define HERO_CB_DECIDE_SIZE ((size_t)128 << 10)
 /* The stub's frame there, `HeroCbDecided`, and on a runtime stack (or, in
- * place, on C's stack), `HeroCbRecord`: both open with the same three words,
- * the thunk's frame record and C's stack pointer, so one CFI holds for both. */
+ * place, on C's stack), the record: both hold the thunk's frame record and
+ * C's stack pointer at the same places, so one CFI holds for both (AArch64:
+ * the first three words; x86-64: the first two and the fifth, where the
+ * Windows unwinder reads a machine frame's stack pointer). */
+#if defined(__aarch64__)
 #define HERO_CB_DECIDED_BYTES 288
+#else
+#define HERO_CB_DECIDED_BYTES 272
+#endif
 #define HERO_CB_RECORD_BYTES 48
+#if defined(_WIN32)
+/* WINDOWS: the slot is a thread-local of this image, which the stub reads
+ * with no call by the sequence clang itself writes for one (`_tls_index`, the
+ * block's ThreadLocalStoragePointer at gs:0x58, the variable's offset in the
+ * image's thread-local section); a fibre-local index, `FlsAlloc`'s, made
+ * once, gives the stack back when the thread ends, its value the stack's
+ * top. */
+__attribute__((used)) static _Thread_local uintptr_t hero_cb_dtop = 0;
+static _Atomic DWORD hero_cb_fls = 0; /* `FlsAlloc`'s index plus one, 0 until made */
+#else
 static pthread_key_t hero_cb_dkey = 0; /* read by the stub on Darwin, by name */
 static pthread_once_t hero_cb_dkey_once = PTHREAD_ONCE_INIT;
-#if !defined(__APPLE__)
+#endif
+#if !defined(__APPLE__) && !defined(_WIN32)
 __attribute__((used, tls_model("local-exec"))) static _Thread_local uintptr_t hero_cb_dtop = 0;
 #endif
 
@@ -671,6 +1032,7 @@ __attribute__((used, tls_model("local-exec"))) static _Thread_local uintptr_t he
  * outgoing arguments, which the stub copies to where the runner runs), the
  * descriptor, the slot the decision stack came from, the argument registers,
  * and the sanitizer's record of C's stack. */
+#if defined(__aarch64__)
 typedef struct {
     uintptr_t fp;
     uintptr_t lr;
@@ -685,8 +1047,93 @@ typedef struct {
     void *fake_c;
     uintptr_t pad;
 } HeroCbDecided;
+#else
+/* x86-64: the thunk's rbp and its return address, the entry, a word the
+ * Windows record keeps C's stack's bounds by, C's stack pointer where the
+ * thunk's call left it, the slot (Darwin: the key), the descriptor, then the
+ * argument registers (System V: rdi, rsi, rdx, rcx, r8, r9; Windows: rcx,
+ * rdx, r8, r9) and xmm0 to xmm7 (Windows: to xmm3). */
+typedef struct {
+    uintptr_t fp;
+    uintptr_t lr;
+    uintptr_t entry;
+    uintptr_t tib;
+    uintptr_t c_sp;
+    uintptr_t slot;
+    const HeroCbDesc *desc;
+    uintptr_t self;
+    uintptr_t x[6];
+    unsigned char q[8][16];
+    const void *c_bottom;
+    size_t c_size;
+    void *fake_c;
+    uintptr_t pad;
+} HeroCbDecided;
+_Static_assert(__builtin_offsetof(HeroCbDecided, c_sp) == 32, "the record's stack pointer, read by the CFI");
+_Static_assert(__builtin_offsetof(HeroCbDecided, q) == 112, "the stub's offsets");
+#endif
 _Static_assert(sizeof(HeroCbDecided) == HERO_CB_DECIDED_BYTES, "the stub's frame on the decision stack");
 
+#if defined(_WIN32)
+/* Given back when the thread ends, but never from under the frames standing
+ * on it: the system calls a fibre-local index's callback when the process
+ * ends too, and a refusal told on the decision stack ends the process from
+ * there, so freed then, the stack the exit ran on was gone (this lane's first
+ * told refusal on the box: its words, then exit 0xC0000005). */
+static void WINAPI hero_cb_decide_gone(void *top) {
+    if (top == NULL) return;
+    uintptr_t base = (uintptr_t)top - HERO_CB_DECIDE_SIZE - HERO_CB_WIN_LOW;
+    uintptr_t here = (uintptr_t)__builtin_frame_address(0);
+    if (here >= base && here < (uintptr_t)top) return;
+    VirtualFree((void *)base, 0, MEM_RELEASE);
+}
+
+/* `parts/thread.c`'s claim: this thread's decision stack, in the system's
+ * shape (`HERO_CB_WIN_LOW`), committed whole. */
+static void hero_cb_claimed(void) {
+    DWORD at = atomic_load(&hero_cb_fls);
+    if (at == 0) {
+        DWORD made = FlsAlloc(hero_cb_decide_gone);
+        if (made == FLS_OUT_OF_INDEXES) {
+            hero_cb_refuse("the system refused this runtime a fibre-local index for the stacks callbacks are decided on");
+        }
+        DWORD none = 0;
+        if (!atomic_compare_exchange_strong(&hero_cb_fls, &none, made + 1)) FlsFree(made);
+        at = atomic_load(&hero_cb_fls);
+    }
+    if (hero_cb_thread.decide_top != 0) return;
+    size_t page = hero_cb_page();
+    char *map = VirtualAlloc(NULL, HERO_CB_WIN_LOW + HERO_CB_DECIDE_SIZE, MEM_RESERVE, PAGE_READWRITE);
+    char *top = map != NULL ? map + HERO_CB_WIN_LOW + HERO_CB_DECIDE_SIZE : NULL;
+    if (map == NULL || VirtualAlloc(top - HERO_CB_DECIDE_SIZE, HERO_CB_DECIDE_SIZE, MEM_COMMIT, PAGE_READWRITE) == NULL ||
+        VirtualAlloc(top - HERO_CB_DECIDE_SIZE - page, page, MEM_COMMIT, PAGE_READWRITE | PAGE_GUARD) == NULL) {
+        hero_cb_refuse("a thread of this program could not be given the stack its callbacks are decided on");
+    }
+    if (!FlsSetValue(at - 1, top)) {
+        hero_cb_refuse("the system refused this runtime a fibre-local slot for the stack callbacks are decided on");
+    }
+    hero_cb_dtop = (uintptr_t)top;
+    hero_cb_thread.decide_top = (uintptr_t)top;
+}
+
+/* The block's stack fields for the decision stack whose frame is `b`. */
+static HeroCbTib hero_cb_decide_tib(const void *b) {
+    HeroCbTib t;
+    t.base = (uintptr_t)b + HERO_CB_DECIDED_BYTES;
+    t.limit = t.base - HERO_CB_DECIDE_SIZE;
+    t.dealloc = t.limit - HERO_CB_WIN_LOW;
+    return t;
+}
+
+/* And a runtime stack's, where an entry takes it fresh. */
+static HeroCbTib hero_cb_stack_tib(const HeroCbStack *s) {
+    HeroCbTib t;
+    t.base = s->hi;
+    t.limit = s->hi - (HERO_CB_WIN_COMMIT < s->hi - s->lo ? HERO_CB_WIN_COMMIT : s->hi - s->lo);
+    t.dealloc = (uintptr_t)s->map;
+    return t;
+}
+#else
 /* A thread's decision stack given back when the thread ends: on Darwin the
  * key's value is its top, in Linux the key holds it for this alone. */
 static void hero_cb_decide_gone(void *top) {
@@ -727,6 +1174,7 @@ static void hero_cb_claimed(void) {
 #endif
     hero_cb_thread.decide_top = (uintptr_t)top;
 }
+#endif
 
 /* A DECISION A JUMP ABANDONED GIVES ITS STACK BACK. The stub takes the
  * thread's decision stack by writing 0 into its slot and gives it back once it
@@ -737,7 +1185,7 @@ static void hero_cb_claimed(void) {
  * makes no call that jumps, so where the slot reads 0 at a jump the decision
  * it was taken for is abandoned, and the slot is given its stack back
  * (`hero_cb_jumped`). */
-static void hero_cb_decide_restore(HeroCbThread *t) {
+__attribute__((unused)) static void hero_cb_decide_restore(HeroCbThread *t) {
     if (t->decide_top == 0) return;
 #if defined(__APPLE__)
     if (pthread_getspecific(hero_cb_dkey) == NULL) (void)pthread_setspecific(hero_cb_dkey, (void *)t->decide_top);
@@ -751,7 +1199,29 @@ static void hero_cb_decide_restore(HeroCbThread *t) {
  * from. The thunk's return address and frame, which the question asks, are
  * read from the thunk's own frame record. A refusal is told here and never
  * returns. */
+#if defined(_WIN32)
+static HeroCbDoor *hero_cb_reached_win(HeroCbThread *t, const HeroCbDecided *b, uintptr_t hi);
+#endif
+
 __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decide(HeroCbDecided *b) {
+#if defined(_WIN32)
+    /* WINDOWS: the block names the decision stack while the decision runs, so
+     * `__chkstk` and the system judge the frames made here by it, and it names
+     * C's again before an entry runs in place (`hero_cb_back_in_place`) or the
+     * runtime stack's before the runner runs there. A thunk built without
+     * frame records keeps C's own value in rbp, so neither its return address
+     * nor its frame is read from it, and no signal's delivery calls one. */
+    HeroCbThread *t = &hero_cb_thread;
+    t->seen = hero_cb_tib_now();
+    hero_cb_tib_set(hero_cb_decide_tib(b));
+    void *frame = (void *)b->c_sp;
+    void *ret = (void *)b->lr;
+    if (t->in_place || hero_cb_current != NULL) {
+        t->in_place = false;
+        hero_cb_tib_set(t->seen);
+        return NULL;
+    }
+#else
     void *frame = (void *)b->fp;
     void *ret = ((void *const *)frame)[1];
     /* The thunk's frame record stands above its stack pointer, both aligned
@@ -759,7 +1229,17 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
      * be large (a record of 256 KiB C hands by value is copied there for the
      * runner's call, defect 2286's case), and the stub copies of it only the
      * outgoing arguments the descriptor bounds (`HERO_CB_ARGS`). */
+#if defined(__aarch64__)
     if (b->fp < b->c_sp || (b->c_sp & 15) != 0 || (b->fp & 15) != 0) __builtin_trap();
+#else
+    /* On x86-64 a C caller may call with its stack misaligned, which the
+     * convention forbids and the base ran (a handler's own assembly calling
+     * the function with rsp 8 bytes off, `fixedbugs-2522-a-frameless-...`):
+     * the stub rounds the copy to 16 bytes and runs the runner aligned, and
+     * the way back restores C's stack pointer exactly, so only a frame record
+     * below the stack pointer is no thunk's. */
+    if (b->fp < b->c_sp) __builtin_trap();
+#endif
     /* The thread is one this program claimed: only a claim maps a decision
      * stack (`hero_cb_claimed`, after `hero_signal_measure` keyed the thread),
      * and the stub reaches here only from one, so the question's first check
@@ -777,6 +1257,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
         t->in_place = false;
         return NULL;
     }
+#endif
     if (t->retired != NULL) hero_cb_unmap_retired(t);
     const char *who = b->desc->hero_who;
     /* C's stack: its known range, and the reserve kept on it below the
@@ -789,7 +1270,11 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
      * whose record stood at the range's lowest byte was in none, and the next
      * entry, knowing no range, checked nothing (this lane's first run of the
      * alternation one level past its deepest, 49 bytes below at exit 0). */
+#if defined(_WIN32)
+    bool known = hero_cb_c_range(here, &lo, &hi);
+#else
     bool known = hero_cb_c_range((uintptr_t)frame + 2 * sizeof(uintptr_t), &lo, &hi);
+#endif
     /* Nested under a door whose entry knew C's range, a thunk standing in that
      * range, or just below it, is on it: C's call under the door runs there. */
     if (!known && t->newest != NULL) {
@@ -802,24 +1287,63 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     }
     if (known && here < lo) hero_cb_told(who, 0, 0, HERO_CB_BELOW);
     if (known && here - lo < HERO_CB_RESERVE) hero_cb_told(who, here - lo, HERO_CB_RESERVE, HERO_CB_AT_ENTRY);
+#if defined(_WIN32)
+    HeroCbDoor *under = known && t->newest != NULL ? hero_cb_reached_win(t, b, hi) : NULL;
+#else
     HeroCbDoor *under = known && t->newest != NULL ? hero_cb_reached_in(t, (uintptr_t)frame, lo, hi) : NULL;
+#endif
     if (under != NULL && under->occupant != NULL) under = NULL;
     /* Nested, it continues on its caller's runtime stack only where that
      * stack has at least the room left that C's had at the entry, which is
      * what the callback had there before this route; else it takes a stack
      * of its own, sized as a first entry's, so a deep alternation runs on a
      * chain of runtime stacks rather than one per level. */
-    if (under != NULL && *under->rec_at - under->owner->stack->lo < here - lo) under = NULL;
+#if defined(__aarch64__)
+    uintptr_t copied = 0;
+#elif defined(_WIN32)
+    uintptr_t copied = (b->desc->hero_args + 15) & ~(uintptr_t)15;
+#else
+    uintptr_t copied = b->fp - b->c_sp < b->desc->hero_args ? b->fp - b->c_sp : b->desc->hero_args;
+#endif
+    /* Where the door's caller stands on the runtime stack: below it the
+     * stack is free while C runs (on Windows the switch keeps it in the
+     * door's frame on C's stack). On x86-64 the thunk's frame copied below
+     * the entry must fit there too: under System V an aggregate C passes in
+     * memory is copied whole, any size. */
+#if defined(_WIN32)
+    uintptr_t below = under != NULL ? *(const uintptr_t *)(*under->rec_at + HERO_CB_WIN_BACK) : 0;
+#else
+    uintptr_t below = under != NULL ? *under->rec_at - HERO_CB_DOOR_BELOW : 0;
+#endif
+    if (under != NULL && below - under->owner->stack->lo < here - lo) under = NULL;
+#if !defined(__aarch64__)
+    if (under != NULL && below - under->owner->stack->lo < copied + 2 * sizeof(HeroCbEntry) + HERO_CB_RECORD_BYTES) {
+        under = NULL;
+    }
+#else
+    (void)copied;
+#endif
     HeroCbStack *s;
     uintptr_t top;
     if (under != NULL) {
         s = under->owner->stack;
-        top = *under->rec_at; /* below the door's switch frame the runtime stack is free while C runs */
+        top = below; /* below the door's switch frame the runtime stack is free while C runs */
     } else {
         s = hero_cb_take(t, hero_cb_size_wanted(known, lo, hi));
         top = s->hi;
     }
     HeroCbEntry *e = (HeroCbEntry *)((top - sizeof(HeroCbEntry)) & ~(uintptr_t)15);
+#if defined(_WIN32)
+    /* The block names the runtime stack before the entry is written there:
+     * nested deep, the entry lies below the stack's committed part, on its
+     * PAGE_GUARD page, which the system commits as the stack's growth only
+     * where the block names that stack; written while it named the decision
+     * stack, the touch was an unhandled STATUS_GUARD_PAGE_VIOLATION (this
+     * lane's first alternation on the box, `-O2` past 335 levels, exit
+     * 0x80000001 with nothing said). */
+    HeroCbTib r_tib = under != NULL ? under->owner->r_tib : hero_cb_stack_tib(s);
+    hero_cb_tib_set(r_tib);
+#endif
     e->who = who;
     e->ret = ret;
     e->frame = frame;
@@ -836,6 +1360,23 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     e->c_bottom = b->c_bottom;
     e->c_size = b->c_size;
     e->fake_c = b->fake_c;
+#endif
+#if defined(_WIN32)
+    /* The registers the thunk's callers keep, as the stub found them, for
+     * the doors' frames; the block's fields for both stacks, and the runtime
+     * stack's named from here on. */
+    const uintptr_t *w = (const uintptr_t *)b;
+    e->c_ra = b->lr;
+    e->c_nv[0] = b->fp;
+    e->c_nv[1] = w[12];
+    e->c_nv[2] = w[13];
+    e->c_nv[3] = w[22];
+    e->c_nv[4] = w[23];
+    e->c_nv[5] = w[24];
+    e->c_nv[6] = w[25];
+    e->c_nv[7] = w[26];
+    e->c_tib = t->seen;
+    e->r_tib = r_tib;
 #endif
     return e;
 }
@@ -856,6 +1397,9 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_left(HeroCbEn
     }
 #if defined(HERO_CB_ASAN)
     hero_cb_asan_to(NULL, e->c_bottom, e->c_size, e->fake_c, NULL, NULL);
+#endif
+#if defined(_WIN32)
+    hero_cb_tib_set(e->c_tib);
 #endif
 }
 
@@ -889,10 +1433,11 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_r_to(HeroCbEn
 #define HERO_CB_ASAN_AT(call) ""
 #endif
 
+#if defined(__aarch64__)
 /* The slot holding this thread's decision stack's top, into x11, or a branch
  * to the bare path (label 7) where none can be read. */
 #if defined(__APPLE__)
-#define HERO_CB_SLOT                                                                                  \
+#define HERO_CB_SLOT                                                                               \
     "adrp x11, _hero_cb_dkey@PAGE\n"                                                                  \
     "ldr x11, [x11, _hero_cb_dkey@PAGEOFF]\n"                                                         \
     "cbz x11, 7f\n"                                                                                   \
@@ -1092,6 +1637,399 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         ".cfi_def_cfa wsp, 0\n"
         "ret\n"
         ".cfi_endproc\n" HERO_CB_SIZE(hero_cb_enter_s));
+#elif defined(__x86_64__) && !defined(_WIN32)
+/* THE STUB ON x86-64 (System V; panel 263's R13 item 14), AArch64's above
+ * instruction for instruction where the two machines allow. The trampoline
+ * jumps here with the descriptor in r11, the thunk's frame record in rbp and
+ * its call's return address at the stack pointer, the arguments in rdi, rsi,
+ * rdx, rcx, r8, r9 and xmm0 to xmm7, and the thunk's outgoing arguments above
+ * the return address, from C's stack pointer `c_sp` up to the thunk's frame
+ * record. The decision stack's top is read from the thread pointer with no
+ * call: in Linux a word of the executable's own thread-local block
+ * (`%fs`, local-exec), on Darwin the key's slot of the thread's own array
+ * (`%gs`, what `pthread_getspecific` reads). Nothing is written on C's stack
+ * before the decision; the decision stack's frame and the record on the
+ * runtime stack both hold the thunk's rbp at their first word, its return
+ * address at their second and `c_sp` at their fifth, so one CFI, three DWARF
+ * expressions over rbp, describes the stub wherever its rbp names one. The way
+ * back writes the thunk's rbp and return address just below `c_sp`, where the
+ * thunk's call had put the return address, and pops and returns from there,
+ * so the processor's return predictions stay paired. */
+#if defined(__APPLE__)
+#define HERO_CB_TAKE                                                                                  \
+    "movq _hero_cb_dkey(%rip), %rax\n"                                                                \
+    "testq %rax, %rax\n"                                                                              \
+    "jz 7f\n"                                                                                         \
+    "movq %gs:(,%rax,8), %r10\n"                                                                      \
+    "testq %r10, %r10\n"                                                                              \
+    "jz 7f\n"                                                                                         \
+    "movq $0, %gs:(,%rax,8)\n"
+/* The decision stack given back from its frame at r10, the key in its slot
+ * field; rax and r10 are no argument's. */
+#define HERO_CB_GIVE                                                                                  \
+    "movq 40(%r10), %rax\n"                                                                           \
+    "leaq 272(%r10), %r10\n"                                                                          \
+    "movq %r10, %gs:(,%rax,8)\n"
+#else
+#define HERO_CB_TAKE                                                                                  \
+    "movq %fs:hero_cb_dtop@tpoff, %r10\n"                                                             \
+    "testq %r10, %r10\n"                                                                              \
+    "jz 7f\n"                                                                                         \
+    "movq $0, %fs:hero_cb_dtop@tpoff\n"
+#define HERO_CB_GIVE                                                                                  \
+    "leaq 272(%r10), %rax\n"                                                                          \
+    "movq %rax, %fs:hero_cb_dtop@tpoff\n"
+#endif
+
+/* The record's CFI: the caller's stack pointer is the record's fifth word, its
+ * rbp and return address the first two (DW_OP_breg6, rbp, then DW_OP_deref;
+ * register 16 is the return address's column). */
+#define HERO_CB_RECORD_CFI                                                                            \
+    ".cfi_escape 0x0f, 0x03, 0x76, 0x20, 0x06\n"                                                      \
+    ".cfi_escape 0x10, 0x06, 0x02, 0x76, 0x00\n"                                                      \
+    ".cfi_escape 0x10, 0x10, 0x02, 0x76, 0x08\n"
+
+/* The record at r10 from the decision frame at rbp (`entry` its third word),
+ * the thunk's frame below `c_sp` copied below it (all of it: the System V
+ * argument area holds an aggregate C passes in memory whole), from its highest
+ * 16 bytes down, so a copy that would not fit lands in the guard first; then
+ * the stack pointer below the copy and rbp on the record. Every register but
+ * rbp and rsp is free here: the arguments wait in the decision frame. */
+#define HERO_CB_RECORD(entry)                                                                         \
+    "movq 0(%rbp), %r11\n"                                                                            \
+    "movq %r11, 0(%r10)\n"                                                                            \
+    "movq 8(%rbp), %r11\n"                                                                            \
+    "movq %r11, 8(%r10)\n"                                                                            \
+    "movq " entry ", 16(%r10)\n"                                                                      \
+    "movq %rbp, 24(%r10)\n"                                                                           \
+    "movq 32(%rbp), %r11\n"                                                                           \
+    "movq %r11, 32(%r10)\n"                                                                           \
+    "movq 0(%rbp), %rax\n"                                                                            \
+    "subq %r11, %rax\n"                                                                               \
+    "movq 48(%rbp), %rcx\n"                                                                           \
+    "movq 16(%rcx), %rcx\n"                                                                           \
+    "cmpq %rcx, %rax\n"                                                                               \
+    "cmovaq %rcx, %rax\n"                                                                             \
+    "addq $15, %rax\n"                                                                                \
+    "andq $-16, %rax\n"                                                                               \
+    "movq %r10, %rsp\n"                                                                               \
+    "subq %rax, %rsp\n"                                                                               \
+    "3:\n"                                                                                            \
+    "subq $16, %rax\n"                                                                                \
+    "jb 4f\n"                                                                                         \
+    "movups (%r11,%rax), %xmm8\n"                                                                     \
+    "movups %xmm8, (%rsp,%rax)\n"                                                                     \
+    "jmp 3b\n"                                                                                        \
+    "4:\n"                                                                                            \
+    "movq %r10, %rbp\n"
+
+/* The argument registers back from the decision frame (its address the
+ * record's fourth word), the runner into r11, and the decision stack given
+ * back to its slot. */
+#define HERO_CB_RESTORE                                                                               \
+    "movq 24(%rbp), %r10\n"                                                                           \
+    "movq 48(%r10), %r11\n"                                                                           \
+    "movq (%r11), %r11\n"                                                                             \
+    "movq 64(%r10), %rdi\n"                                                                           \
+    "movq 72(%r10), %rsi\n"                                                                           \
+    "movq 80(%r10), %rdx\n"                                                                           \
+    "movq 88(%r10), %rcx\n"                                                                           \
+    "movq 96(%r10), %r8\n"                                                                            \
+    "movq 104(%r10), %r9\n"                                                                           \
+    "movaps 112(%r10), %xmm0\n"                                                                       \
+    "movaps 128(%r10), %xmm1\n"                                                                       \
+    "movaps 144(%r10), %xmm2\n"                                                                       \
+    "movaps 160(%r10), %xmm3\n"                                                                       \
+    "movaps 176(%r10), %xmm4\n"                                                                       \
+    "movaps 192(%r10), %xmm5\n"                                                                       \
+    "movaps 208(%r10), %xmm6\n"                                                                       \
+    "movaps 224(%r10), %xmm7\n" HERO_CB_GIVE
+
+/* Back to the thunk from the record at rbp, the result in rax, rdx, xmm0 and
+ * xmm1 untouched: its rbp and return address written just below `c_sp`. */
+#define HERO_CB_BACK                                                                                  \
+    "movq 32(%rbp), %r10\n"                                                                           \
+    "movq 8(%rbp), %r11\n"                                                                            \
+    "movq %r11, -8(%r10)\n"                                                                           \
+    "movq 0(%rbp), %r11\n"                                                                            \
+    "movq %r11, -16(%r10)\n"                                                                          \
+    ".cfi_remember_state\n"                                                                           \
+    "leaq -16(%r10), %rsp\n"                                                                          \
+    ".cfi_def_cfa %rsp, 16\n.cfi_offset %rbp, -16\n.cfi_offset 16, -8\n"                              \
+    "popq %rbp\n"                                                                                     \
+    ".cfi_def_cfa_offset 8\n.cfi_restore %rbp\n"                                                      \
+    "retq\n"                                                                                          \
+    ".cfi_restore_state\n"
+
+__asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_TYPE(hero_cb_enter_s)
+        HERO_CB_SYM(hero_cb_enter_s) ":\n"
+        ".cfi_startproc\n"
+        ".cfi_remember_state\n"
+        HERO_CB_TAKE
+        "leaq -272(%r10), %r10\n"
+        "movq %rbp, 0(%r10)\n"
+        "movq %r11, 48(%r10)\n"
+        "movq (%rsp), %r11\n"
+        "movq %r11, 8(%r10)\n"
+        "leaq 8(%rsp), %r11\n"
+        "movq %r11, 32(%r10)\n"
+        "movq %rax, 40(%r10)\n"
+        "movq %rdi, 64(%r10)\n"
+        "movq %rsi, 72(%r10)\n"
+        "movq %rdx, 80(%r10)\n"
+        "movq %rcx, 88(%r10)\n"
+        "movq %r8, 96(%r10)\n"
+        "movq %r9, 104(%r10)\n"
+        "movaps %xmm0, 112(%r10)\n"
+        "movaps %xmm1, 128(%r10)\n"
+        "movaps %xmm2, 144(%r10)\n"
+        "movaps %xmm3, 160(%r10)\n"
+        "movaps %xmm4, 176(%r10)\n"
+        "movaps %xmm5, 192(%r10)\n"
+        "movaps %xmm6, 208(%r10)\n"
+        "movaps %xmm7, 224(%r10)\n"
+        "movq %r10, %rbp\n"
+        HERO_CB_RECORD_CFI
+        "movq %r10, %rsp\n"
+        HERO_CB_ASAN_AT("movq %rbp, %rdi\ncallq " HERO_CB_SYM(hero_cb_d_landed) "\n")
+        "movq %rbp, %rdi\n"
+        "callq " HERO_CB_SYM(hero_cb_decide) "\n"
+        "testq %rax, %rax\n"
+        "jz 8f\n"
+        "movq %rax, 16(%rbp)\n"
+        HERO_CB_ASAN_AT("movq %rax, %rdi\ncallq " HERO_CB_SYM(hero_cb_r_to) "\nmovq 16(%rbp), %rax\n")
+        /* switched: the record below the entry, the arguments below it */
+        "leaq -48(%rax), %r10\n"
+        HERO_CB_RECORD("%rax")
+        HERO_CB_RESTORE
+        "callq *%r11\n"
+        "subq $48, %rsp\n"
+        "movq %rax, 0(%rsp)\n"
+        "movq %rdx, 8(%rsp)\n"
+        "movaps %xmm0, 16(%rsp)\n"
+        "movaps %xmm1, 32(%rsp)\n"
+        "movq 16(%rbp), %rdi\n"
+        "callq " HERO_CB_SYM(hero_cb_left) "\n"
+        "movq 0(%rsp), %rax\n"
+        "movq 8(%rsp), %rdx\n"
+        "movaps 16(%rsp), %xmm0\n"
+        "movaps 32(%rsp), %xmm1\n"
+        HERO_CB_BACK
+        /* in place, decided: the sanitizer told first, then the record and
+         * the arguments on C's stack, below the two words the way back
+         * writes */
+        "8:\n"
+        HERO_CB_ASAN_AT("movq %rbp, %rdi\ncallq " HERO_CB_SYM(hero_cb_d_leaving) "\n")
+        "movq 32(%rbp), %r10\n"
+        "subq $64, %r10\n"
+        "andq $-16, %r10\n"
+        HERO_CB_RECORD("$0")
+        HERO_CB_RESTORE
+        "callq *%r11\n"
+        HERO_CB_BACK
+        ".cfi_restore_state\n"
+        /* bare: no decision stack; the registers are still the arguments */
+        "7:\n"
+        "pushq %rbp\n"
+        ".cfi_def_cfa_offset 16\n.cfi_offset %rbp, -16\n"
+        "movq %rsp, %rbp\n"
+        ".cfi_def_cfa_register %rbp\n"
+        "movq 0(%rbp), %rax\n"
+        "leaq 16(%rbp), %r10\n"
+        "subq %r10, %rax\n"
+        "cmpq 16(%r11), %rax\n"
+        "cmovaq 16(%r11), %rax\n"
+        "addq $15, %rax\n"
+        "andq $-16, %rax\n"
+        "subq %rax, %rsp\n"
+        "andq $-16, %rsp\n"
+        "5:\n"
+        "subq $16, %rax\n"
+        "jb 6f\n"
+        "movups (%r10,%rax), %xmm8\n"
+        "movups %xmm8, (%rsp,%rax)\n"
+        "jmp 5b\n"
+        "6:\n"
+        "callq *(%r11)\n"
+        "movq %rbp, %rsp\n"
+        "popq %rbp\n"
+        ".cfi_def_cfa %rsp, 8\n.cfi_restore %rbp\n"
+        "retq\n"
+        ".cfi_endproc\n" HERO_CB_SIZE(hero_cb_enter_s));
+#elif defined(__x86_64__) && defined(_WIN32)
+/* THE STUB ON WINDOWS x64 (panel 263's R13 item 15), the System V stub's
+ * steps in Microsoft's convention: the arguments in rcx, rdx, r8, r9 and xmm0
+ * to xmm3, the fifth on at C's stack pointer plus 32 (above the four words of
+ * home space the callee owns), at most `HERO_CB_ARGS` bytes of them, every
+ * parameter one 8-byte slot. The decision stack's slot is this image's
+ * thread-local `hero_cb_dtop`, read with no call. The registers the thunk's
+ * callers keep, rbx, rsi, rdi and r12 to r15, are saved beside the arguments
+ * for the doors' unwind data (`hero_cb_door_c`), with rbp in the record's
+ * first word.
+ *
+ * Its unwind data: the entry is a leaf until rbp names the decision frame
+ * (nothing of C's stack moved, so the system's rule for a function with no
+ * table entry describes it); from there the body (`hero_cb_enter_body`)
+ * describes every frame it makes the same way, with rbp the frame register: a
+ * push of rbp below a machine frame, whose saved stack pointer is the record's
+ * fifth word, C's stack pointer after the thunk's call, and whose return
+ * address is its second. The decision frame, the record on a runtime stack and
+ * the record made in place on C's stack hold those at the same places, so the
+ * system's unwinder crosses from the runtime stack to the thunk wherever the
+ * body stands. The bare path (no decision stack) is a frame of its own,
+ * pushed rbp and a frame register. */
+#define HERO_CB_W_RECORD(entry)                                                                       \
+    "movq 0(%rbp), %r11\n"                                                                            \
+    "movq %r11, 0(%r10)\n"                                                                            \
+    "movq 8(%rbp), %r11\n"                                                                            \
+    "movq %r11, 8(%r10)\n"                                                                            \
+    "movq " entry ", 16(%r10)\n"                                                                      \
+    "movq %rbp, 24(%r10)\n"                                                                           \
+    "movq 32(%rbp), %r11\n"                                                                           \
+    "movq %r11, 32(%r10)\n"                                                                           \
+    "movq 48(%rbp), %rcx\n"                                                                           \
+    "movq 16(%rcx), %rax\n"                                                                           \
+    "addq $15, %rax\n"                                                                                \
+    "andq $-16, %rax\n"                                                                               \
+    "leaq -32(%r10), %rsp\n"                                                                          \
+    "subq %rax, %rsp\n"                                                                               \
+    "3:\n"                                                                                            \
+    "subq $16, %rax\n"                                                                                \
+    "jb 4f\n"                                                                                         \
+    "movups 32(%r11,%rax), %xmm4\n"                                                                   \
+    "movups %xmm4, 32(%rsp,%rax)\n"                                                                   \
+    "jmp 3b\n"                                                                                        \
+    "4:\n"                                                                                            \
+    "movq %r10, %rbp\n"
+
+#define HERO_CB_W_RESTORE                                                                             \
+    "movq 24(%rbp), %r10\n"                                                                           \
+    "movq 48(%r10), %r11\n"                                                                           \
+    "movq (%r11), %r11\n"                                                                             \
+    "movq 64(%r10), %rcx\n"                                                                           \
+    "movq 72(%r10), %rdx\n"                                                                           \
+    "movq 80(%r10), %r8\n"                                                                            \
+    "movq 88(%r10), %r9\n"                                                                            \
+    "movaps 112(%r10), %xmm0\n"                                                                       \
+    "movaps 128(%r10), %xmm1\n"                                                                       \
+    "movaps 144(%r10), %xmm2\n"                                                                       \
+    "movaps 160(%r10), %xmm3\n"                                                                       \
+    "movq 40(%r10), %rax\n"                                                                           \
+    "leaq 272(%r10), %r10\n"                                                                          \
+    "movq %r10, (%rax)\n"
+
+/* Back to the thunk: its rbp and return address written just below C's
+ * stack pointer, popped and returned from there, an epilogue the unwinder
+ * reads as one. */
+#define HERO_CB_W_BACK                                                                                \
+    "movq 32(%rbp), %r10\n"                                                                           \
+    "movq 8(%rbp), %r11\n"                                                                            \
+    "movq %r11, -8(%r10)\n"                                                                           \
+    "movq 0(%rbp), %r11\n"                                                                            \
+    "movq %r11, -16(%r10)\n"                                                                          \
+    "leaq -16(%r10), %rsp\n"                                                                          \
+    "popq %rbp\n"                                                                                     \
+    "retq\n"
+
+__asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_TYPE(hero_cb_enter_s)
+        HERO_CB_SYM(hero_cb_enter_s) ":\n"
+        "movl _tls_index(%rip), %eax\n"
+        "movq %gs:0x58, %r10\n"
+        "movq (%r10,%rax,8), %r10\n"
+        "leaq hero_cb_dtop@SECREL32(%r10), %r10\n"
+        "movq (%r10), %rax\n"
+        "testq %rax, %rax\n"
+        "jz " HERO_CB_SYM(hero_cb_enter_bare) "\n"
+        "movq $0, (%r10)\n"
+        "leaq -272(%rax), %rax\n"
+        "movq %rbp, 0(%rax)\n"
+        "movq %r11, 48(%rax)\n"
+        "movq %r10, 40(%rax)\n"
+        "movq (%rsp), %r11\n"
+        "movq %r11, 8(%rax)\n"
+        "leaq 8(%rsp), %r11\n"
+        "movq %r11, 32(%rax)\n"
+        "movq %rcx, 64(%rax)\n"
+        "movq %rdx, 72(%rax)\n"
+        "movq %r8, 80(%rax)\n"
+        "movq %r9, 88(%rax)\n"
+        "movq %rbx, 96(%rax)\n"
+        "movq %rsi, 104(%rax)\n"
+        "movaps %xmm0, 112(%rax)\n"
+        "movaps %xmm1, 128(%rax)\n"
+        "movaps %xmm2, 144(%rax)\n"
+        "movaps %xmm3, 160(%rax)\n"
+        "movq %rdi, 176(%rax)\n"
+        "movq %r12, 184(%rax)\n"
+        "movq %r13, 192(%rax)\n"
+        "movq %r14, 200(%rax)\n"
+        "movq %r15, 208(%rax)\n"
+        "movq %rax, %rbp\n"
+        ".p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_body) "\n" HERO_CB_TYPE(hero_cb_enter_body)
+        HERO_CB_SYM(hero_cb_enter_body) ":\n"
+        ".seh_proc " HERO_CB_SYM(hero_cb_enter_body) "\n"
+        ".seh_pushframe\n"
+        ".seh_pushreg %rbp\n"
+        ".seh_setframe %rbp, 0\n"
+        ".seh_endprologue\n"
+        "leaq -32(%rbp), %rsp\n"
+        HERO_CB_ASAN_AT("movq %rbp, %rcx\ncallq " HERO_CB_SYM(hero_cb_d_landed) "\n")
+        "movq %rbp, %rcx\n"
+        "callq " HERO_CB_SYM(hero_cb_decide) "\n"
+        "testq %rax, %rax\n"
+        "jz 8f\n"
+        "movq %rax, 16(%rbp)\n"
+        HERO_CB_ASAN_AT("movq %rax, %rcx\ncallq " HERO_CB_SYM(hero_cb_r_to) "\nmovq 16(%rbp), %rax\n")
+        "leaq -48(%rax), %r10\n"
+        HERO_CB_W_RECORD("%rax")
+        HERO_CB_W_RESTORE
+        "callq *%r11\n"
+        "subq $64, %rsp\n"
+        "movq %rax, 32(%rsp)\n"
+        "movaps %xmm0, 48(%rsp)\n"
+        "movq 16(%rbp), %rcx\n"
+        "callq " HERO_CB_SYM(hero_cb_left) "\n"
+        "movq 32(%rsp), %rax\n"
+        "movaps 48(%rsp), %xmm0\n"
+        HERO_CB_W_BACK
+        "8:\n"
+        HERO_CB_ASAN_AT("movq %rbp, %rcx\ncallq " HERO_CB_SYM(hero_cb_d_leaving) "\n")
+        "movq 32(%rbp), %r10\n"
+        "subq $64, %r10\n"
+        "andq $-16, %r10\n"
+        HERO_CB_W_RECORD("$0")
+        HERO_CB_W_RESTORE
+        "callq *%r11\n"
+        HERO_CB_W_BACK
+        ".seh_endproc\n"
+        ".p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_bare) "\n" HERO_CB_TYPE(hero_cb_enter_bare)
+        HERO_CB_SYM(hero_cb_enter_bare) ":\n"
+        ".seh_proc " HERO_CB_SYM(hero_cb_enter_bare) "\n"
+        "pushq %rbp\n"
+        ".seh_pushreg %rbp\n"
+        "movq %rsp, %rbp\n"
+        ".seh_setframe %rbp, 0\n"
+        ".seh_endprologue\n"
+        "movq 16(%r11), %rax\n"
+        "addq $15, %rax\n"
+        "andq $-16, %rax\n"
+        "subq %rax, %rsp\n"
+        "subq $32, %rsp\n"
+        "andq $-16, %rsp\n"
+        "leaq 48(%rbp), %r10\n"
+        "5:\n"
+        "subq $16, %rax\n"
+        "jb 6f\n"
+        "movups (%r10,%rax), %xmm4\n"
+        "movups %xmm4, 32(%rsp,%rax)\n"
+        "jmp 5b\n"
+        "6:\n"
+        "callq *(%r11)\n"
+        "leaq 0(%rbp), %rsp\n"
+        "popq %rbp\n"
+        "retq\n"
+        ".seh_endproc\n");
+#endif
 
 /* THE DOOR, opened from a runtime stack (`heroes_runtime.h`'s door per
  * extern): the C call is made by `hero_cb_door_switch` at the address this
@@ -1103,8 +2041,13 @@ void *hero_cb_door_open(HeroCbDoorSpace *space, void *x) {
     HeroCbThread *t = &hero_cb_thread;
     HeroCbDoor *d = (HeroCbDoor *)space;
     uintptr_t c_top = e->c_sp & ~(uintptr_t)15;
-    if (e->c_lo != 0 && (c_top < e->c_lo || c_top - e->c_lo < HERO_CB_DOOR_ROOM)) {
-        hero_cb_told(e->who, c_top > e->c_lo ? c_top - e->c_lo : 0, HERO_CB_DOOR_ROOM, HERO_CB_AT_DOOR);
+#if defined(_WIN32)
+    uintptr_t room = HERO_CB_DOOR_ROOM + HERO_CB_WIN_DOOR_FRAME;
+#else
+    uintptr_t room = HERO_CB_DOOR_ROOM;
+#endif
+    if (e->c_lo != 0 && (c_top < e->c_lo || c_top - e->c_lo < room)) {
+        hero_cb_told(e->who, c_top > e->c_lo ? c_top - e->c_lo : 0, room, HERO_CB_AT_DOOR);
     }
     d->owner = e;
     d->occupant = NULL;
@@ -1116,12 +2059,38 @@ void *hero_cb_door_open(HeroCbDoorSpace *space, void *x) {
     d->c_top = c_top;
     d->rec_at = (const uintptr_t *)x;
     *(uintptr_t *)x = 0;
+#if defined(_WIN32)
+    hero_cb_pend = x;
+#elif !defined(__aarch64__)
+    t->pending = x;
+#endif
     hero_cb_current = NULL;
 #if defined(HERO_CB_ASAN)
     d->fake_r = NULL;
     hero_cb_asan_to(&d->fake_r, e->c_bottom, e->c_size, e->fake_c, &e->r_bottom, &e->r_size);
 #endif
+#if defined(_WIN32)
+    /* WINDOWS: the door's frame written below the C call's top, the block
+     * naming C's stack while it is, since the system grows C's stack there
+     * only where the block names it: the registers the thunk's callers keep,
+     * a machine frame returning into the thunk, and the door itself, for
+     * `hero_cb_door_unwound`. The block names the runtime stack again before
+     * this returns; the switch moves it to C's as it moves the stack pointer,
+     * and back when the C call returns (`hero_cb_door_switch`). */
+    HeroCbTib r_now = hero_cb_tib_now();
+    hero_cb_tib_set(e->c_tib);
+    uintptr_t *f = (uintptr_t *)(c_top - HERO_CB_WIN_DOOR_FRAME);
+    for (int i = 0; i < 8; i += 1) f[HERO_CB_WIN_NV / 8 + i] = e->c_nv[7 - i];
+    f[HERO_CB_WIN_RIP / 8] = e->c_ra;
+    f[HERO_CB_WIN_DOOR / 8] = (uintptr_t)d;
+    f[HERO_CB_WIN_BACK / 8] = 0;
+    f[HERO_CB_WIN_RSP / 8] = e->c_sp;
+    f[HERO_CB_WIN_RSP / 8 + 1] = 0;
+    hero_cb_tib_set(r_now);
+    return (void *)f;
+#else
     return (void *)c_top;
+#endif
 }
 
 /* A CALLBACK RESUMED ON ANOTHER THREAD, TOLD (panel 263's R13 item 12). A C
@@ -1143,6 +2112,7 @@ static _Noreturn void hero_cb_moved(const char *who) {
 void hero_cb_door_close(HeroCbDoorSpace *space) {
     HeroCbDoor *d = (HeroCbDoor *)space;
     if (d->thread != &hero_cb_thread) hero_cb_moved(d->owner->who);
+
 #if defined(HERO_CB_ASAN)
     HeroCbEntry *e = d->owner;
     hero_cb_asan_to(&e->fake_c, e->r_bottom, e->r_size, d->fake_r, NULL, NULL);
@@ -1152,6 +2122,91 @@ void hero_cb_door_close(HeroCbDoorSpace *space) {
     hero_cb_unlink(d);
 }
 
+#if defined(_WIN32)
+/* THE NESTING QUESTION ON WINDOWS, BY THE FRAME'S IDENTITY. C's frames there
+ * keep no frame records, so the walk above the thunk is the system's own
+ * unwinder's, from the thunk's return address, C's stack pointer and the
+ * registers the thunk's callers keep, as the stub found them, each frame by
+ * the image's unwind data, until one is a door's switch (`hero_cb_door_c`),
+ * whose frame names its door: nested under that door where the door is one of
+ * this thread's newest open ones and the frame is the one its switch wrote.
+ * Bounded by C's known range, read upward from the thunk, and by a count of
+ * frames; a walk that leaves the range, finds no unwind data where a return
+ * address should be, or runs out answers none, the safe direction. */
+#define HERO_CB_WIN_WALK 32
+void hero_cb_door_c(void);
+static HeroCbDoor *hero_cb_reached_win(HeroCbThread *t, const HeroCbDecided *b, uintptr_t hi) {
+    HeroCbDoor *asked[HERO_CB_DOORS_ASKED];
+    int n = 0;
+    for (HeroCbDoor *d = t->newest; d != NULL && n < HERO_CB_DOORS_ASKED; d = d->older) asked[n++] = d;
+    if (n == 0) return NULL;
+    const uintptr_t *w = (const uintptr_t *)b;
+    CONTEXT ctx;
+    memset(&ctx, 0, sizeof ctx);
+    ctx.ContextFlags = CONTEXT_FULL;
+    ctx.Rip = b->lr;
+    ctx.Rsp = b->c_sp;
+    ctx.Rbp = b->fp;
+    ctx.Rbx = w[12];
+    ctx.Rsi = w[13];
+    ctx.Rdi = w[22];
+    ctx.R12 = w[23];
+    ctx.R13 = w[24];
+    ctx.R14 = w[25];
+    ctx.R15 = w[26];
+    for (int step = 0; step < HERO_CB_WIN_WALK; step += 1) {
+        if (ctx.Rsp < b->c_sp || ctx.Rsp + 8 > hi || ctx.Rip == 0) return NULL;
+        DWORD64 image = 0;
+        PRUNTIME_FUNCTION f = RtlLookupFunctionEntry(ctx.Rip, &image, NULL);
+        if (f == NULL) return NULL;
+        if (image + f->BeginAddress == (DWORD64)(uintptr_t)&hero_cb_door_c) {
+            uintptr_t frame = (uintptr_t)ctx.Rsp;
+            if (frame + HERO_CB_WIN_DOOR_FRAME > hi) return NULL;
+            HeroCbDoor *named = *(HeroCbDoor *const *)(frame + HERO_CB_WIN_DOOR);
+            for (int i = 0; i < n; i += 1) {
+                if (asked[i] == named && *named->rec_at == frame) return named;
+            }
+            return NULL;
+        }
+        PVOID data = NULL;
+        DWORD64 established = 0;
+        RtlVirtualUnwind(UNW_FLAG_NHANDLER, image, ctx.Rip, f, &ctx, &data, &established, NULL);
+    }
+    return NULL;
+}
+
+/* A C JUMP OVER A CALLBACK, SEEN BY ITS DOOR (Windows). The C library's
+ * `longjmp` unwinds by `RtlUnwindEx`, which calls the termination handler of
+ * every frame it passes: passing a door's switch frame, the door's C call and
+ * the callback that made it are abandoned, as POSIX's jump hooks find them
+ * (`hero_cb_jumped`). The door is closed, every callback nested under it
+ * abandoned with it, and the callback's own runtime stack given back where it
+ * took one, or its place under the door it was nested in freed; the thread's
+ * Heroes code is where it was when C called the callback. The jump lands on
+ * C's stack, which the block already names (`hero_cb_door_open`). */
+__attribute__((used)) EXCEPTION_DISPOSITION hero_cb_door_unwound(EXCEPTION_RECORD *rec, void *frame, CONTEXT *ctx,
+                                                                 void *dispatch) {
+    (void)ctx;
+    (void)dispatch;
+    if ((rec->ExceptionFlags & EXCEPTION_UNWIND) == 0) return ExceptionContinueSearch;
+    HeroCbThread *t = &hero_cb_thread;
+    HeroCbDoor *d = *(HeroCbDoor *const *)((uintptr_t)frame + HERO_CB_WIN_DOOR);
+    if (d == NULL || d->thread != t || *d->rec_at != (uintptr_t)frame) return ExceptionContinueSearch;
+    HeroCbEntry *e = d->owner;
+    if (d->occupant != NULL) hero_cb_abandon_under(d);
+    hero_cb_unlink(d);
+    hero_cb_current = e->prev_current;
+    if (e->under != NULL) {
+        if (e->under->occupant == e) e->under->occupant = NULL;
+    } else {
+        hero_cb_unpoison(e->stack->lo, e->stack->hi);
+        hero_cb_give(t, e->stack);
+    }
+    return ExceptionContinueSearch;
+}
+#endif
+
+#if !defined(_WIN32)
 /* PANEL 258'S R2 ACROSS (b'')'S STACKS (panel 263's R13 item 4). A C jump
  * made from inside a door's C call over callbacks is unwound by
  * `parts/unwind.c` over frames on more than one stack: C's frames under the
@@ -1310,6 +2365,35 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
      * bpp's route as built and this lane's). */
     if (d != NULL) hero_cb_unpoison(d->owner->stack->lo, *d->rec_at);
 }
+#else
+/* Windows: no jump hook calls these; a C jump over callbacks is seen by the
+ * doors' handler above. */
+__attribute__((unused)) static bool hero_cb_crosses(uintptr_t target, uintptr_t fp, uintptr_t next, uintptr_t *lo,
+                                                    uintptr_t *hi) {
+    (void)target;
+    (void)fp;
+    (void)next;
+    (void)lo;
+    (void)hi;
+    return false;
+}
+
+__attribute__((unused)) static bool hero_cb_walk_crosses(uintptr_t fp, uintptr_t next, uintptr_t tlo, uintptr_t thi,
+                                                         uintptr_t *lo, uintptr_t *hi) {
+    (void)fp;
+    (void)next;
+    (void)tlo;
+    (void)thi;
+    (void)lo;
+    (void)hi;
+    return false;
+}
+
+__attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t here) {
+    (void)target;
+    (void)here;
+}
+#endif
 
 /* `parts/spawn.c`: the body the runtime's own thread runs is entered where it
  * is. */

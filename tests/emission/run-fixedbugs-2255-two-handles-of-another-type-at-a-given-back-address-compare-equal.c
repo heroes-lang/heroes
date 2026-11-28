@@ -391,7 +391,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7ec9e656762c4723", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4b869c400a983faf", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2255twohandlesofanothertypeatagivenbackaddresscompareequal\tfixedbugs-2255-two-handles-of-another-type-at-a-given-back-address-compare-equal\n");

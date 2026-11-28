@@ -704,7 +704,7 @@ HERO_TU_LOCAL void h_0run_31aecfbb(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("65160cb0412c1e6d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("31d2c29a559816f8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("pollamailboxinasetistoldateachsendfromanythread\tpoll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread\n");

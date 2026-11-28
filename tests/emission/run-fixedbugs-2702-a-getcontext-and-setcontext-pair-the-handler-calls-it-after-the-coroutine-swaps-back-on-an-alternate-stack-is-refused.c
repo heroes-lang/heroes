@@ -403,7 +403,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3b65a77633ef12d0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("08225d60485b0b5b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2702agetcontextandsetcontextpairthehandlercallsitafterthecoroutineswapsbackonanalternatestackisrefused\tfixedbugs-2702-a-getcontext-and-setcontext-pair-the-handler-calls-it-after-the-coroutine-swaps-back-on-an-alternate-stack-is-refused\n");

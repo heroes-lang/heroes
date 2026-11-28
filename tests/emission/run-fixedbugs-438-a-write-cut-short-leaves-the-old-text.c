@@ -911,7 +911,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("042f3b2729c0e2b3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("50ebf1103e2cdb3e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs438awritecutshortleavestheoldtext\tfixedbugs-438-a-write-cut-short-leaves-the-old-text\n");

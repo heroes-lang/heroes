@@ -892,7 +892,7 @@ HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0db2219b662588c4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5a6ed7847a91814f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs437aprogramwhoserunneriskilleddieswithit\tfixedbugs-437-a-program-whose-runner-is-killed-dies-with-it\n");

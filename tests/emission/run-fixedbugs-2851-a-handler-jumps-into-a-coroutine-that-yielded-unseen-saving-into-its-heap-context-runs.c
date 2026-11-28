@@ -408,7 +408,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("43acc3c378a87e3c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("106979ad0d1476c8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2851ahandlerjumpsintoacoroutinethatyieldedunseensavingintoitsheapcontextruns\tfixedbugs-2851-a-handler-jumps-into-a-coroutine-that-yielded-unseen-saving-into-its-heap-context-runs\n");

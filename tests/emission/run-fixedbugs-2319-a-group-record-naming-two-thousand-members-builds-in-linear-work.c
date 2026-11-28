@@ -14695,7 +14695,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("060f2da26f9b44f9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("52cbe38b04073d85", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2319agrouprecordnamingtwothousandmembersbuildsinlinearwork\tfixedbugs-2319-a-group-record-naming-two-thousand-members-builds-in-linear-work\n");

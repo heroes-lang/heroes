@@ -367,7 +367,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1397385f2f673aae", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6053ee4843d33339", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs361aheadersmacrosneverreachtheprogramsownc\tfixedbugs-361-a-header-s-macros-never-reach-the-program-s-own-c\n");

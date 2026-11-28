@@ -403,7 +403,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("54851a3a2661f05e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2141d0243acde8e9", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2706asiglongjmpoutofahandlerontotheframesthatreuseastackgiventomakecontextandneverswitchedtoruns\tfixedbugs-2706-a-siglongjmp-out-of-a-handler-onto-the-frames-that-reuse-a-stack-given-to-makecontext-and-never-switched-to-runs\n");

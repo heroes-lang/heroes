@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2c93a9f64e0bdb38", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("79505fdf6277d3c3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs171apointerbehindadereferencingmacrocalledwhilenull\tfixedbugs-171-a-pointer-behind-a-dereferencing-macro-called-while-null\n");

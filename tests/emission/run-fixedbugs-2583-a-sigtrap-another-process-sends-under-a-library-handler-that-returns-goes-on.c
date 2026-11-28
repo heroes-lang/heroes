@@ -333,7 +333,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4a57651973e44984", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("17141b0308504210", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2583asigtrapanotherprocesssendsunderalibraryhandlerthatreturnsgoeson\tfixedbugs-2583-a-sigtrap-another-process-sends-under-a-library-handler-that-returns-goes-on\n");

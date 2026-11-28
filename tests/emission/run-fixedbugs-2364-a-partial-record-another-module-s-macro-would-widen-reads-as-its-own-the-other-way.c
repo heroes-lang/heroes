@@ -473,7 +473,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("77539b4400dbe039", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4410512e1547d8c4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2364apartialrecordanothermodulesmacrowouldwidenreadsasitsowntheotherway\tfixedbugs-2364-a-partial-record-another-module-s-macro-would-widen-reads-as-its-own-the-other-way\nfixedbugs2364rx\trx\nfixedbugs2364thenwide\tthen_wide\n");

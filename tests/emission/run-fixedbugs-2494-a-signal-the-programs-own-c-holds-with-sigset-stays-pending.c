@@ -368,7 +368,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("66b0e30476052b4d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("336d98ee0a7123d9", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2494asignaltheprogramsowncholdswithsigsetstayspending\tfixedbugs-2494-a-signal-the-programs-own-c-holds-with-sigset-stays-pending\n");

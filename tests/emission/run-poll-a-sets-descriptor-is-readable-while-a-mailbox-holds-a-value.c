@@ -438,7 +438,7 @@ HERO_TU_LOCAL void h_0take_1b9a87(HeroCross *hero_b, void *hero_p) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0bec77d50e5ca765", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("58a92dbe22c89ff0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("pollasetsdescriptorisreadablewhileamailboxholdsavalue\tpoll-a-sets-descriptor-is-readable-while-a-mailbox-holds-a-value\n");

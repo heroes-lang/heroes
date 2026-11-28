@@ -215,7 +215,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("22a2f642681a34f4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6f5fac2b7c862d7f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsafloatwithadigitseparator\tfixedbugs-a-float-with-a-digit-separator\n");

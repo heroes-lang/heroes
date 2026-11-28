@@ -215,7 +215,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6dc081c759c1204e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3a7d37b16e2d18d9", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("placeausedmoduleisnamedasitsuselinenamesit\tplace-a-used-module-is-named-as-its-use-line-names-it\nplacemoduleratio\tratio\n");

@@ -217,7 +217,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("30c67551574bb9ae", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7d832b3a6bb7b239", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("abortrepeatoverflows\tabort-repeat-overflows\n");

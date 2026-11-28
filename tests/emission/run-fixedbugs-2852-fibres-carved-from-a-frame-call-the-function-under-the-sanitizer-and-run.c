@@ -789,7 +789,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("72cfc1be154b360b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3f8c77a829b72e96", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2852fibrescarvedfromaframecallthefunctionunderthesanitizerandrun\tfixedbugs-2852-fibres-carved-from-a-frame-call-the-function-under-the-sanitizer-and-run\n");

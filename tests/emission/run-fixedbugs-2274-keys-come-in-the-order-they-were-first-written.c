@@ -262,7 +262,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("79c283a33aed56db", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("467f398d4f594f66", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2274keyscomeintheordertheywerefirstwritten\tfixedbugs-2274-keys-come-in-the-order-they-were-first-written\n");

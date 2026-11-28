@@ -530,7 +530,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("49094e49110e09e9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("15c60433257a0274", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("functiontypemarkshandlersoftheirownrecordstheshapesbeside\tfunction-type-marks-handlers-of-their-own-records-the-shapes-beside\n");

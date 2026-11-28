@@ -396,7 +396,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0c9930a37d165046", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5955e68c118248d2", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsatransferintoavaluethatendsitwronglyisstoppedbeforec\tfixedbugs-a-transfer-into-a-value-that-ends-it-wrongly-is-stopped-before-c\n");
