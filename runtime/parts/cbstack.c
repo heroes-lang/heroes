@@ -917,8 +917,10 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         ".cfi_def_cfa wsp, 0\n"
         "ret\n"
         ".cfi_restore_state\n"
-        /* in place, decided: the record and the arguments on C's stack */
+        /* in place, decided: the sanitizer told first (its call keeps no
+         * register but x29), then the record and the arguments on C's stack */
         "8:\n"
+        HERO_CB_ASAN_AT("mov x0, x29\nbl " HERO_CB_SYM(hero_cb_d_leaving) "\n")
         "ldp x11, x12, [x29]\n"
         "ldr x13, [x29, #16]\n"
         "sub x10, x13, #48\n"
@@ -928,7 +930,6 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "sub x14, x11, x13\n"
         "sub x15, x10, x14\n"
         HERO_CB_COPY
-        HERO_CB_ASAN_AT("mov x0, x29\nbl " HERO_CB_SYM(hero_cb_d_leaving) "\n")
         "mov x29, x10\n"
         "mov sp, x15\n"
         "ldr x16, [x29, #32]\n"
