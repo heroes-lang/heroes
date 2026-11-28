@@ -1,0 +1,131 @@
+# The room the folder a link reads the platform's libraries under leaves
+# for the names its linker looks up there, asked of the linker itself
+# (design.md §1.12, §4.17, §4.19; defect 2922, M-rebel-library step 223f).
+#
+# **What it closes, measured on this Mac** (Apple clang 21). Apple's linker
+# reads the platform's libraries under its `-syslibroot`, which clang's
+# driver takes from a `--sysroot` and else from the compile's `-isysroot`,
+# so a `--sysroot` that `CCC_OVERRIDE_OPTIONS` adds moves the link's folder
+# alone. The SDK written through `/./` to 1,006 bytes there made a build of
+# `print(1)` compile its runtime and say *internal error: linking failed*,
+# `ld: library 'System' not found`, exit 2: the linker looks for
+# `usr/lib/libSystem.tbd`, 21 bytes, under it, and from 1,002 bytes that
+# path passes the 1,023 a path may take; at 1,001 the program linked, and so
+# did one linking the platform layer. Step 223b asked the room of the
+# compile's `-isysroot` alone, and step 223e told no link's folder within
+# one name of the limit, so a long `--sysroot` was nobody's.
+#
+# **So the link's folder is asked as 223b asks the compile's**, after the
+# linker refused and only of a folder within one name of the limit
+# (`search_room.at_risk`): the place it resolves to stands in its own place,
+# spelled through `/./` to each length (`room_sysroot.spelling`), given in
+# the variable that named the folder (`root_named.placed`), and the line of
+# a program of nothing, linked under the build's own link words, is linked
+# at each length, halving to the longest the linker takes. Where the place
+# itself is refused the folder holds none of the libraries, which is
+# `cli/sysroot_refused.hero`'s question; where the folder's own length
+# links, the room is not the cause.
+
+use cli/files
+use cli/path_room
+use cli/process
+use cli/room_measure
+use cli/room_sysroot
+use cli/root_named
+use cli/strings
+
+# **The longest folder at the place of `by.read`, the link's, that leaves the
+# linker room**: `line` linked with the place it resolves to spelled to each
+# length, given in `values` as `by` names it, halving between the place,
+# which links, and the folder's own length, which does not. A failure
+# `short` where the place itself is refused, `fits` where the folder's own
+# length links, `unspelled` where the place is no shorter or cannot be
+# given in the edits' words.
+function longest(values: {str: str}, by: root_named.Naming, line: [str]) -> i64?
+    folder = room_measure.core(by.read)
+    place = files.resolved(folder)
+
+    if place.is_err() || place.must().len() >= folder.len() || by.variable == room_sysroot.EDITS && strings.holds(text: place.must(), needle: " ")
+        return fail(code: "unspelled", msg: "the link's SDK stands in no shorter place")
+    low: i64 @= place.must().len()
+    high: i64 @= folder.len()
+
+    if !links(values, by: by, line: line, folder: place.must())
+        return fail(
+            code: "short",
+            msg: "the place the link's SDK resolves to holds none of the libraries the link reads"
+        )
+
+    if links(values, by: by, line: line, folder: by.read)
+        return fail(code: "fits", msg: "the link's SDK leaves the linker room")
+
+    while high - low > 1
+        middle = (low + high) / 2
+
+        if links(values, by: by, line: line, folder: room_sysroot.spelling(resolved: place.must(), length: middle))
+            low @ middle
+        else
+            high @ middle
+
+    return ok(low)
+
+# Whether clang links `line` with the folder `by` names moved to `folder`.
+function links(values: {str: str}, by: root_named.Naming, line: [str], folder: str) -> bool
+    ran = process.run_given(
+        program: "clang",
+        words: line,
+        out: process.discard(),
+        err: process.discard(),
+        given: root_named.given(root_named.placed(values, by: by, folder: folder), appended: "", sdk: false)
+    )
+    return ran.started && ran.code == 0
+
+## Tests
+
+# **A `--sysroot` past the room the linker's names leave is measured by the
+# linker itself** (defect 2922): the SDK spelled through `/./` to the most a
+# path may take less ten bytes, added by an edit, apart or written by an
+# `s/` edit, gives the longest that links, which a program of nothing links
+# at and is refused at one byte longer; the SDK's own spelling leaves room,
+# and an empty folder at that length holds none of the libraries. Where no
+# job names an SDK, as in the Linux arm64 image, there is nothing to ask.
+test "a --sysroot past the room the linker's names leave is measured by the linker itself (defect 2922)"
+    base = "build/selftest-room-link"
+    assert !process.remove_tree(base).is_err()
+    assert !process.mkdir_all(base + "/empty").is_err()
+    assert !write_file(path: base + "/nothing.c", text: "int main(void) { return 0; }\n").is_err()
+    line = ["clang", "-std=gnu11", base + "/nothing.c", "-o", base + "/nothing"]
+    sdk = root_named.link_root(root_named.asked(line, under: [], path: base + "/jobs.txt"))
+
+    if process.exe_suffix() == ".exe" || sdk.len() == 0
+        assert !process.remove_tree(base).is_err()
+        return
+    place = files.resolved(sdk).must()
+    long = room_sysroot.spelling(resolved: place, length: path_room.limit(folder: false) - 10)
+    most: i64 @= -1
+
+    for edits in ["+--sysroot=" + long, "+--sysroot +" + long, "s/^-std=gnu11$/--sysroot=" + long + "/"]
+        values = {"CCC_OVERRIDE_OPTIONS": edits}
+        by = root_named.naming(values, line: line, link: true, path: base + "/jobs.txt").must()
+        assert by.read == long && by.flag == "--sysroot"
+        got = longest(values, by: by, line: line).must()
+        assert got > place.len() && got < long.len() && (most == -1 || most == got)
+        most @ got
+
+    by = root_named.Naming(variable: "CCC_OVERRIDE_OPTIONS", flag: "--sysroot", folder: long, read: long)
+    assert links({}, by: by, line: line, folder: room_sysroot.spelling(resolved: place, length: most))
+    assert !links({}, by: by, line: line, folder: room_sysroot.spelling(resolved: place, length: most + 1))
+    own = root_named.Naming(variable: "CCC_OVERRIDE_OPTIONS", flag: "--sysroot", folder: place, read: place)
+    assert longest({"CCC_OVERRIDE_OPTIONS": "+--sysroot=" + place}, by: own, line: line).is_err()
+    empty = files.resolved(base + "/empty").must()
+    far = room_sysroot.spelling(resolved: empty, length: long.len())
+    bare = root_named.Naming(variable: "CCC_OVERRIDE_OPTIONS", flag: "--sysroot", folder: far, read: far)
+    left = longest({"CCC_OVERRIDE_OPTIONS": "+--sysroot=" + far}, by: bare, line: line)
+    assert left.is_err() && code_of(left) == "short"
+    assert !process.remove_tree(base).is_err()
+
+# A failure's code.
+function code_of(got: i64?) -> str
+    match got
+        .ok _  => return ""
+        .err e => return e.code

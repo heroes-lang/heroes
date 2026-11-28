@@ -9,12 +9,14 @@
 # build that compiles its runtime pays nothing for them: a clang without its
 # sanitizer runtime, read from clang's words on the runtime (defect 2108),
 # and an SDK the environment names, by `SDKROOT` or by an edit of
-# `CCC_OVERRIDE_OPTIONS`, where clang finds no C library, asked of clang
-# itself (`sysroot_refused.runtime`, defects 2920 and 2921).
+# `CCC_OVERRIDE_OPTIONS`, where clang finds no C library or no room for its
+# names, asked of clang itself (`sysroot_refused.runtime`, defects 2920,
+# 2921 and 2922).
 
 use bytes
 use cli/compile
 use cli/io
+use cli/root_named
 use cli/sysroot_refused
 use cli/toolchain
 use source
@@ -31,7 +33,7 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
         level: options.level,
         sanitize: options.sanitize,
         s,
-        values: sysroot_refused.present()
+        values: root_named.present()
     )
     io.eprint(text: said.default("internal error: the runtime did not compile") + "\n" + note)
     return "no runtime object"

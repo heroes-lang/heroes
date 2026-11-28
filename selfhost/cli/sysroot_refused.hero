@@ -1,8 +1,9 @@
 # An SDK the environment moves clang's platform files to, where clang finds
-# no C library: told as the environment's, the variable and what it added
-# named, after clang refused the runtime or the linker refused the objects,
-# never as the compiler's internal error (design.md §1.12, §4.17, §4.19;
-# defects 2920 and 2921, M-rebel-library steps 223b and 223e).
+# no C library or the linker no room for its names: told as the
+# environment's, the variable and what it added named, after clang refused
+# the runtime or the linker refused the objects, never as the compiler's
+# internal error (design.md §1.12, §4.17, §4.19; defects 2920, 2921 and
+# 2922, M-rebel-library steps 223b, 223e and 223f).
 #
 # **What it closes, measured on this Mac** (Apple clang 21). Every compile
 # reads the platform's headers under the folder its job's `-isysroot`
@@ -10,104 +11,81 @@
 # `-syslibroot`, which clang's driver takes from a `--sysroot` and else from
 # that `-isysroot`. The environment moves them three ways: `SDKROOT`, which
 # the `xcrun` clang makes the job's `-isysroot` where the line names none;
-# an `-isysroot` an edit of `CCC_OVERRIDE_OPTIONS` adds, apart
-# (`+-isysroot +<folder>`, `^<folder> ^-isysroot`) or joined
-# (`+-isysroot<folder>`), which wins over `SDKROOT`; and a `--sysroot` it
-# adds, apart or joined (`+--sysroot=<folder>`), which moves the link's
-# folder and leaves the compile's. Each naming an empty folder, or one
-# holding a file, made a build of `print(1)` say *internal error: the
-# runtime did not compile*, exit 2, `SDKROOT` told since step 223b, and the
-# `--sysroot` *internal error: linking failed*, `ld: library 'System' not
-# found`, exit 2; so did an `SDKROOT` naming a folder that holds the C
+# an `-isysroot` an edit of `CCC_OVERRIDE_OPTIONS` writes, added apart or
+# joined or written by an `s/` edit, which wins over `SDKROOT`; and a
+# `--sysroot` it writes, which moves the link's folder and leaves the
+# compile's. Each naming an empty folder, or one holding a file, made a
+# build of `print(1)` say *internal error: the runtime did not compile*,
+# exit 2, and the `--sysroot` *internal error: linking failed*, `ld: library
+# 'System' not found`; so did an `SDKROOT` naming a folder that holds the C
 # library's headers and none of its libraries (the SDK's `usr/include`
-# linked into an empty folder), whose runtime compiles.
+# linked into an empty folder), whose runtime compiles, and a `--sysroot`
+# naming the SDK through `/./` past the room the linker's names leave. And
+# an `SDKROOT` naming a folder relatively, which the `xcrun` clang reads as
+# an SDK's name and finds none by, was told by step 223e as a folder clang
+# reads where it finds none of them, the SDK's own folder named so among
+# them; it is told as what it is since step 223f (`reading`).
 #
 # **So a refusal asks clang whether the environment's SDK is its cause**,
 # and only after clang refused, so a build that compiles and links pays
-# nothing here: the runtime's file listed (`runtime`), or a program of
-# nothing linked (`link`), with the environment as given and refused, then
-# with the variable that named the SDK taken out and accepted (`relieved`).
-# `SDKROOT` is taken out by giving it empty, where the `xcrun` clang reads
-# the SDK it chooses itself (measured); an edit by `UNROOTED`, edits after
-# the environment's own that take every `-isysroot` and `--sysroot` off
-# each job's line, apart or joined and whichever edit wrote it, the
-# compiler's own lines naming none (measured on each shape above: the job's
-# SDK is the one clang chooses again, the runtime's file lists and the
-# program of nothing links). Where `SDKROOT` is set beside the edit and
-# clang finds no C library without both, both are taken out, and said.
+# nothing here. Clang says which folder the refused job reads and which
+# variable named it (`cli/root_named.hero`, step 223f, where 223e read the
+# edits' words and missed an `s/` edit's). A folder within one name of the
+# limit is asked its room first: the runtime's as step 223b asks it
+# (`search_room.refusals_of`), the link's as `cli/room_link.hero` does. Then
+# the runtime's file is listed (`runtime`), or a program of nothing linked
+# under the build's own link words (`link`), with the environment as given
+# and refused, then with the variable that named the SDK taken out and
+# accepted (`relieved`). `SDKROOT` is taken out by giving it empty, where
+# the `xcrun` clang reads the SDK it chooses itself (measured); an edit by
+# `root_named.UNROOTED`, edits after the environment's own that take every
+# `-isysroot` and `--sysroot` off each job's line however they were written,
+# the compiler's own lines naming none (measured on each shape above: the
+# job's SDK is the one clang chooses again, the runtime's file lists and
+# the program of nothing links). Where `SDKROOT` is set beside the edit and
+# clang finds no C library without both, both are taken out, and said. A
+# folder within one name of the limit whose place, resolved and given in
+# its stead, holds what the job reads is never told as holding none of it:
+# its length, or another cause, is the refusal's.
 #
-# **The folder told is the one the job reads, and the variable the one
-# whose words name it** (`naming`): the edit that adds a flag with that
-# folder (`room_sysroot.flag_of`), else `SDKROOT` where it is set, told as
-# it spells the folder, which the `xcrun` clang resolves before the job
-# reads it. Nothing is told where neither names it, the SDK then being
-# clang's own; nor of a link's folder within one name of PATH_MAX, where the
-# linker finds nothing for its length as for its emptiness.
-#
-# **What is not seen, said**: an edit that writes an SDK otherwise
-# (`s/.../-isysroot<folder>/`) names no folder here, so it stays the internal
-# error, with `CCC_OVERRIDE_OPTIONS` named beneath it (`cli/verbs.hero`); a
-# folder that is not there is unrun for an edit, never made on this Mac,
-# whose `xcrun` clang asks to install its tools for an `SDKROOT` naming one
-# (measured by lane sdkroom), and its sentence differs only in its last
-# words; and clang on Linux reads no `SDKROOT` and moves every folder of
-# the platform's by a `--sysroot`, which the job writes as its `-isysroot`:
-# both questions are asked the same way there, unrun.
+# **What is not seen, said**: a folder that is not there is unrun for an
+# edit, never made on this Mac, whose `xcrun` clang asks to install its
+# tools for an `SDKROOT` naming one (measured by lane sdkroom), and its
+# sentence differs only in its last words; and clang on Linux reads no
+# `SDKROOT` and moves every folder of the platform's by a `--sysroot`, which
+# the job writes as its `-isysroot`: both questions are asked the same way
+# there, unrun.
 
 use cli/clang_added
 use cli/compiling
-use cli/deps
-use cli/environment
+use cli/files
 use cli/input
+use cli/libraries
+use cli/link as linking
 use cli/link_flags
 use cli/path_room
 use cli/process
-use cli/read_back
+use cli/publish
 use cli/response_file
+use cli/room_link
+use cli/room_measure
 use cli/room_sysroot
+use cli/root_named
+use cli/search_room
+use cli/shadowed_tree
 use cli/strings
 use cli/toolchain
 use library_source
 use source
 
-# **The edits that take every SDK off a job's line**, given after the
-# environment's own: each `-isysroot` and `--sysroot` with the word after
-# it, then each written joined to its folder made `-Qunused-arguments`, a
-# word clang reads as nothing here (clang's `applyOneOverrideOption`: an `X`
-# edit removes a word and the next, an `s/` edit rewrites a word its
-# pattern matches).
-constant UNROOTED: str
-    "X-isysroot X--sysroot s/^-isysroot.+$/-Qunused-arguments/ s/^--sysroot=.*$/-Qunused-arguments/"
-
-# Who named the SDK a job reads: the variable, the flag an edit added it
-# with ("" for `SDKROOT`), and the folder as that variable spells it.
-record Naming
-    variable: str
-    flag: str
-    folder: str
-
-# The variables that move the SDK a job reads, each by its value where
-# this process's environment sets it; one whose value is not UTF-8 is left
-# out, inherited by each clang, which reads it, and named by nothing here.
-function present() -> {str: str}
-    out: {str: str} @= {}
-
-    for name in [room_sysroot.SDKROOT, room_sysroot.EDITS]
-        value = environment.env(name)
-
-        if environment.is_set(name) && !value.is_err()
-            out[name] @ value.must()
-
-    return out
-
 # **The sentence for an SDK of the environment's where clang finds no C
-# library, asked after clang refused the runtime** (`cli/runtime_refused.hero`):
-# `runtime.c` listed under the runtime's search alone, `-MG` left out so a
-# header clang finds nowhere refuses it, `values` the variables `present`
-# reads. Absent where the environment names no SDK, or where clang answers
-# otherwise, the refusal being another's.
+# library, or no room for its names, asked after clang refused the
+# runtime** (`cli/runtime_refused.hero`): `runtime.c` listed under the
+# runtime's search alone, `-MG` left out so a header clang finds nowhere
+# refuses it, `values` the variables `root_named.present` reads. Absent
+# where the environment names no SDK, or where clang answers otherwise, the
+# refusal being another's.
 function runtime(t: toolchain.Toolchain, level: str, sanitize: bool, s: source.Source, values: {str: str}) -> str?
-    by = naming(values, folder: room_sysroot.of_answer(t.asked_answer))?
     none: [str] = []
     alone = compiling.Compiling(
         level: level,
@@ -122,111 +100,139 @@ function runtime(t: toolchain.Toolchain, level: str, sanitize: bool, s: source.S
         dir: t.build
     )
     words = strings.with_all(list: line, more: ["-M", "-MT", "dep", t.runtime + "/runtime.c"])
+    path = publish.private_name(t.build + "/sysroot-jobs.txt")
+    by = root_named.naming(values, line: words, link: false, path: path)?
+
+    # Within one name of the limit, its room first, as step 223b asks it
+    # before the runtime compiles, of the SDK this job reads.
+    if search_room.at_risk(by.read)
+        answer = root_named.asked(words, under: root_named.given(values, appended: "", sdk: false), path: path)
+        nobody: [clang_added.Added] = []
+        listed = room_measure.Listed(
+            text: shadowed_tree.text(none),
+            inputs: [t.runtime + "/runtime.c"],
+            variables: values
+        )
+        roomless = search_room.refusals_of(
+            search_room.with_answer(t, answer: answer),
+            under: alone,
+            named: none,
+            environment: nobody,
+            listed: listed,
+            s
+        )
+
+        if roomless.len() > 0
+            return ok("error: " + roomless.join("\nerror: ") + ". Clang said:")
+        bare(words, values: values, by: by)?
     relief = relieved(words, values: values, by: by, chooser: "it")?
     return ok(
-        "error: cannot compile `" + s.name + "` on this system: clang reads the platform's own headers, the C library's among them, under `" + by.folder + "`, " + whose(by) + ", " + where(by.folder) + "; " + relief + " and compiles the runtime. " + remedy(t, by: by) + " Clang said:"
+        "error: cannot compile `" + s.name + "` on this system: clang reads the platform's own headers, the C library's among them, " + reading(by) + "; " + relief + " and compiles the runtime. " + remedy(t, by: by) + " Clang said:"
     )
 
 # **The sentence for an SDK of the environment's where the linker finds no
-# C library, asked after the linker refused the objects** (`cli/whose.hero`):
-# a program of nothing linked as a build links one, under `values`, the
-# variables `present` reads, the link's SDK read from clang's answer to
-# `-###` (`link_root`). Absent where no variable is set, so a refused link
-# pays for it only then, and as `runtime` is.
-function link(t: toolchain.Toolchain, s: source.Source, values: {str: str}) -> str?
+# C library, or no room for its names, asked after the linker refused the
+# objects** (`cli/whose.hero`): a program of nothing linked under the
+# build's own link words (`linked_words`) and `values`, the variables
+# `root_named.present` reads. Absent where no variable is set, so a refused
+# link pays for it only then, and as `runtime` is.
+function link(t: toolchain.Toolchain, s: source.Source, values: {str: str}, under: compiling.Compiling, library: [str], names: [str]) -> str?
     if values.len() == 0
         return fail(code: "unnamed", msg: "the environment names no SDK")
     dir = t.build + "/sysroot-" + process.pid().to_str() + "-" + process.serial().to_str()
-    told = link_in(t, s, values: values, dir: dir)
+    words = linked_words(t, under: under, library: library, names: names)
+    told = link_in(t, s, values: values, words: words, dir: dir)
     _ = process.remove_tree(dir).is_err()
     return told
 
-# `link`'s question, asked in `dir`, which it makes.
-function link_in(t: toolchain.Toolchain, s: source.Source, values: {str: str}, dir: str) -> str?
+# The words a build links with, but its objects and the platform layer's
+# archive: its level, sanitizers and link flags, the folders `--library`
+# names, a package's link words and the `link` names of its groups, but the
+# C runtime's, as `cli/produce.hero` settles them; and `-g0`, so no debug
+# map is made of a program of nothing.
+function linked_words(t: toolchain.Toolchain, under: compiling.Compiling, library: [str], names: [str]) -> [str]
+    kept: [str] @= []
+    none: [str] = []
+
+    for name in names
+        if !libraries.in_the_c_runtime(library: name)
+            kept @ kept.push(name)
+
+    words = linking.link_line(
+        objects: none,
+        level: under.level,
+        sanitize: under.sanitize,
+        target: t.target,
+        search_library: library,
+        pkgconfig_flags: under.pkgconfig_flags,
+        link_names: kept,
+        layer: none
+    )
+    return words.push("-g0")
+
+# `link`'s question, asked in `dir`, which it makes: `words` and a program of
+# nothing linked.
+function link_in(t: toolchain.Toolchain, s: source.Source, values: {str: str}, words: [str], dir: str) -> str?
     process.mkdir_all(dir)?
     write_file(path: dir + "/nothing.c", text: "int main(void) { return 0; }\n")?
-    words = ["clang", dir + "/nothing.c", "-o", dir + "/nothing" + process.exe_suffix()]
-    _ = process.run_given(
-        program: "clang",
-        words: strings.with_all(list: ["clang", "-###"], more: words.slice(from: 1, to: words.len())),
-        out: process.discard(),
-        err: dir + "/jobs.txt",
-        given: given(values, edits: false, sdk: false)
-    )
-    folder = link_root(read_back.words(dir + "/jobs.txt")?)
+    line = strings.with_all(list: words, more: [dir + "/nothing.c", "-o", dir + "/nothing" + process.exe_suffix()])
+    by = root_named.naming(values, line: line, link: true, path: dir + "/jobs.txt")?
+    opening = "cannot link `" + s.name + "` on this system: the linker reads the platform's own libraries, the C library's among them, "
 
-    if folder.len() + 1 + path_room.part_limit() > path_room.limit(folder: false)
-        return fail(code: "room", msg: "the link's SDK is within one name of the limit")
-    by = naming(values, folder: folder)?
-    relief = relieved(words, values: values, by: by, chooser: "clang")?
+    if search_room.at_risk(by.read)
+        most = room_link.longest(values, by: by, line: line)
+
+        if !most.is_err()
+            return ok(
+                opening + "under `" + room_measure.core(by.read) + "`, " + root_named.whose(by) + ", " + search_room.said(folder: by.read, most: most.must()) + ". The linker said:"
+            )
+
+        if room_link.code_of(most) != "short"
+            return fail(code: "room", msg: "the link's SDK is within one name of the limit and holds its libraries")
+    relief = relieved(line, values: values, by: by, chooser: "clang")?
     return ok(
-        "cannot link `" + s.name + "` on this system: the linker reads the platform's own libraries, the C library's among them, under `" + by.folder + "`, " + whose(by) + ", " + where(by.folder) + "; " + relief + " and links. " + remedy(t, by: by) + " The linker said:"
+        opening + reading(by) + "; " + relief + " and links. " + remedy(t, by: by) + " The linker said:"
     )
 
-# **Who named `folder`, the SDK a job reads**, of `values`: the edit of
-# `CCC_OVERRIDE_OPTIONS` that adds a flag with it, which wins over
-# `SDKROOT`; else `SDKROOT` where it is set, as it spells the folder; absent
-# where neither names it.
-function naming(values: {str: str}, folder: str) -> Naming?
-    flag = room_sysroot.flag_of(edits: values[room_sysroot.EDITS].default(""), folder: folder)
+# **Where the place `by.read` resolves to, given in its stead, still leaves
+# `words` refused**: asked of a folder within one name of the limit, whose
+# length may be the refusal's; a failure where clang accepts them so, or
+# where the folder resolves to no place.
+function bare(words: [str], values: {str: str}, by: root_named.Naming) -> ()?
+    place = files.resolved(room_measure.core(by.read))
 
-    if flag.len() > 0
-        return ok(Naming(variable: room_sysroot.EDITS, flag: flag, folder: folder))
-    named = values[room_sysroot.SDKROOT].default("")
-
-    if named.len() > 0
-        return ok(Naming(variable: room_sysroot.SDKROOT, flag: "", folder: named))
-    return fail(code: "unnamed", msg: "the environment names no SDK clang reads")
+    if place.is_err() || accepted(words, under: root_named.given(root_named.placed(values, by: by, folder: place.must()), appended: "", sdk: false))
+        return fail(code: "room", msg: "the place the SDK resolves to holds what the job reads")
+    return ok()
 
 # **What clang reads with the variable `by` names taken out of `values`,
 # where clang then accepts `words`**: `SDKROOT` given empty; or the edits
-# followed by `UNROOTED`, `SDKROOT` kept, then given empty too where it is
-# set. The clause that says which, `chooser` who chooses the SDK in it;
-# absent where clang accepts `words` with `values` as given, or with none
-# taken out, the refusal being another's.
-function relieved(words: [str], values: {str: str}, by: Naming, chooser: str) -> str?
+# followed by `root_named.UNROOTED`, `SDKROOT` kept, then given empty too
+# where it is set. The clause that says which, `chooser` who chooses the
+# SDK in it; absent where clang accepts `words` with `values` as given, or
+# with none taken out, the refusal being another's.
+function relieved(words: [str], values: {str: str}, by: root_named.Naming, chooser: str) -> str?
     sdk = values[room_sysroot.SDKROOT].default("").len() > 0
 
-    if accepted(words, under: given(values, edits: false, sdk: false))
+    if accepted(words, under: root_named.given(values, appended: "", sdk: false))
         return fail(code: "another", msg: "clang accepts the SDK the environment names")
 
     if by.variable == room_sysroot.SDKROOT
-        if accepted(words, under: given(values, edits: false, sdk: true))
+        if accepted(words, under: root_named.given(values, appended: "", sdk: true))
             return ok("with `" + room_sysroot.SDKROOT + "` empty it reads the SDK " + chooser + " chooses itself")
         return fail(code: "another", msg: "clang refuses the SDK it chooses too")
     without = "without that `" + by.flag + "`"
 
-    if accepted(words, under: given(values, edits: true, sdk: false))
+    if accepted(words, under: root_named.given(values, appended: root_named.UNROOTED, sdk: false))
         if sdk
             return ok(without + " it reads the SDK `" + room_sysroot.SDKROOT + "` names")
         return ok(without + " it reads the SDK " + chooser + " chooses itself")
 
-    if sdk && accepted(words, under: given(values, edits: true, sdk: true))
+    if sdk && accepted(words, under: root_named.given(values, appended: root_named.UNROOTED, sdk: true))
         return ok(
             without + ", and with `" + room_sysroot.SDKROOT + "` empty, it reads the SDK " + chooser + " chooses itself"
         )
     return fail(code: "another", msg: "clang refuses the SDK it chooses too")
-
-# `values` as each clang is given them: each variable as it is, but
-# `SDKROOT` empty where `sdk` and the edits followed by `UNROOTED` where
-# `edits`.
-function given(values: {str: str}, edits: bool, sdk: bool) -> [process.Variable]
-    out: [process.Variable] @= []
-
-    # ORDER: by the variable's name, as `sort` orders a `str`; the list given
-    # observes it, and the program given the variables reads none by place.
-    for name in sort(keys(values))
-        value = values[name].must()
-
-        now = if name == room_sysroot.SDKROOT && sdk
-            ""
-        else if name == room_sysroot.EDITS && edits
-            value + " " + UNROOTED
-        else
-            value
-        out @ out.push(process.Variable(name: name, value: now))
-
-    return out
 
 # Whether clang accepts `words`, given the variables `under`.
 function accepted(words: [str], under: [process.Variable]) -> bool
@@ -239,31 +245,23 @@ function accepted(words: [str], under: [process.Variable]) -> bool
     )
     return ran.started && ran.code == 0
 
-# **The folder a link's job reads the platform's libraries under**, as
-# clang's answer to `-###` quotes it: the word after the last
-# `-syslibroot`, Apple's linker's, or the folder of the last `--sysroot=`,
-# GNU's and lld's; "" where the job names none.
-function link_root(answer: str) -> str
-    found: str @= ""
-    joint = "--sysroot="
+# **Where clang reads the platform's files, as a sentence says it**: under
+# the folder `by` names, who named it and what it holds there; or under an
+# SDK it finds none of by an `SDKROOT` that took its own away. Measured: a
+# value that does not start at the root is an SDK's name to the `xcrun`
+# clang, which finds none by `../empty` or by the SDK's folder named
+# relatively, and clang does not start (*xcodebuild: error: SDK "../empty"
+# cannot be located*, exit 72, its answer to `-###` naming no job); clang's
+# own driver passes such a value over, naming no `-isysroot` of it.
+function reading(by: root_named.Naming) -> str
+    if by.read.len() > 0
+        return "under `" + by.folder + "`, " + root_named.whose(by) + ", " + where(by.folder)
 
-    for line in deps.lines(answer)
-        if clang_added.opens_quoted(line)
-            words = clang_added.words_of(line)
-
-            for at in range(from: 0, to: words.len())
-                if words[at] == "-syslibroot" && at + 1 < words.len()
-                    found @ words[at + 1]
-                else if strings.starts_with(text: words[at], prefix: joint)
-                    found @ words[at].slice(from: joint.len(), to: words[at].len())
-
-    return found
-
-# What a sentence calls the SDK `by` names.
-function whose(by: Naming) -> str
-    if by.variable == room_sysroot.EDITS
-        return room_sysroot.added(by.flag)
-    return "the SDK the environment's `" + room_sysroot.SDKROOT + "` names"
+    rooted = if strings.starts_with(text: by.folder, prefix: "/")
+        ""
+    else
+        ", which does not start at the root"
+    return "under an SDK, and finds none by the environment's `" + room_sysroot.SDKROOT + "`, `" + by.folder + "`" + rooted
 
 # What `folder` holds of the platform's files, as the sentence says it.
 function where(folder: str) -> str
@@ -273,7 +271,7 @@ function where(folder: str) -> str
 
 # What a sentence asks for: an SDK's folder, as `xcrun` prints one on an
 # Apple target, or the variable left as clang reads none of it.
-function remedy(t: toolchain.Toolchain, by: Naming) -> str
+function remedy(t: toolchain.Toolchain, by: root_named.Naming) -> str
     shown = if link_flags.apple(t.target)
         ", as `xcrun --show-sdk-path` prints one"
     else
@@ -283,47 +281,23 @@ function remedy(t: toolchain.Toolchain, by: Naming) -> str
         "take the `" + by.flag + "` out of `" + room_sysroot.EDITS + "`"
     else
         "leave `" + room_sysroot.SDKROOT + "` unset"
-    return "Name an SDK's folder there" + shown + ", or " + instead + "."
+
+    whole = if by.read.len() == 0
+        " by its whole path from the root"
+    else
+        ""
+    return "Name an SDK's folder there" + whole + shown + ", or " + instead + "."
 
 ## Tests
 
-# **What each clang is given, and who named the SDK** (defect 2921): every
-# variable as it is, `SDKROOT` empty and the edits followed by `UNROOTED`
-# only where asked; the edit's flag over `SDKROOT`, `SDKROOT` as it spells
-# its folder, and nobody where neither names the job's.
-test "each clang is given the environment as it is or with the SDK taken out, and the SDK's namer is the edit before SDKROOT (defect 2921)"
-    values = {"SDKROOT": "/s.sdk", "CCC_OVERRIDE_OPTIONS": "# +-isysroot +/e"}
-    plain = given(values, edits: false, sdk: false)
-    assert plain.len() == 2 && plain[0].name == "CCC_OVERRIDE_OPTIONS" && plain[0].value == "# +-isysroot +/e"
-    assert plain[1].name == "SDKROOT" && plain[1].value == "/s.sdk"
-    both = given(values, edits: true, sdk: true)
-    assert both[0].value == "# +-isysroot +/e " + UNROOTED && both[1].value == ""
-    assert given({"SDKROOT": "/s.sdk"}, edits: true, sdk: false)[0].value == "/s.sdk"
-    by = naming(values, folder: "/e").must()
-    assert by.variable == "CCC_OVERRIDE_OPTIONS" && by.flag == "-isysroot" && by.folder == "/e"
-    assert whose(by) == "the SDK an `-isysroot` the environment's `CCC_OVERRIDE_OPTIONS` adds names"
-    rooted = naming(values, folder: "/private/s.sdk").must()
-    assert rooted.variable == "SDKROOT" && rooted.folder == "/s.sdk"
-    assert whose(rooted) == "the SDK the environment's `SDKROOT` names"
-    assert naming({"SDKROOT": "", "CCC_OVERRIDE_OPTIONS": "+-I/e"}, folder: "/e").is_err()
-
-# **The link's SDK is its job's last `-syslibroot` or `--sysroot=`**, as
-# clang quotes them, never the compile job's `-isysroot`.
-test "the link's SDK is its job's last -syslibroot or --sysroot=, as clang quotes it (defect 2921)"
-    apple = " \"/x/clang\" \"-cc1\" \"-isysroot\" \"/a.sdk\"\n \"/x/ld\" \"-demangle\" \"-syslibroot\" \"/b/c\\\"d\" \"-o\" \"n\"\n"
-    assert link_root(apple) == "/b/c\"d"
-    gnu = " \"/usr/bin/ld\" \"--sysroot=/r\" \"--sysroot=/q\" \"-o\" \"n\"\n"
-    assert link_root(gnu) == "/q"
-    assert link_root(" \"/x/clang\" \"-cc1\" \"-isysroot\" \"/a.sdk\"\n") == ""
-
 # **An SDK an edit or `SDKROOT` names that holds no C library is told as the
-# variable's, and a real one is not** (defect 2921): the runtime's file
-# refused under each and listed without it, `-isysroot` apart and joined, a
-# folder empty and one holding a file; `SDKROOT` beside the edit named by
-# what lists. Each job's SDK is the answer the edit would give, which this
-# process's own clang is asked of. A folder that is not there is not asked,
-# since the `xcrun` clang asks this machine to install its tools then.
-test "an SDK the environment names where clang finds no C library is told as its variable's, and a real one is not (defects 2920, 2921)"
+# variable's, and a real one is not** (defects 2921, 2922): the runtime's
+# file refused under each and listed without it, `-isysroot` added apart and
+# joined or written by an `s/` edit, a folder empty and one holding a file;
+# `SDKROOT` beside the edit named by what lists. A folder that is not there
+# is not asked, since the `xcrun` clang asks this machine to install its
+# tools then.
+test "an SDK the environment names where clang finds no C library is told as its variable's, and a real one is not (defects 2920, 2921, 2922)"
     t = toolchain.locate_toolchain(hint: "", fingerprint: "port-sysroot-refused").must()
     sdk = room_sysroot.of_answer(t.asked_answer)
 
@@ -337,32 +311,32 @@ test "an SDK the environment names where clang finds no C library is told as its
     assert !write_file(path: base + "/main.hero", text: "function main()\n    print(1)\n").is_err()
     s = input.read_compilation(path: base + "/main.hero", library: library_source.text()).must()
     empty = base + "/empty"
-    said = runtime(t, level: "-O0", sanitize: false, s, values: {"SDKROOT": empty, "CCC_OVERRIDE_OPTIONS": ""}).must()
+    whole = files.resolved(empty).must()
+    said = runtime(t, level: "-O0", sanitize: false, s, values: {"SDKROOT": whole, "CCC_OVERRIDE_OPTIONS": ""}).must()
     assert strings.starts_with(
         text: said,
         prefix: "error: cannot compile `" + s.name + "` on this system: clang reads the platform's own headers"
     )
     assert strings.holds(
         text: said,
-        needle: "`" + empty + "`, the SDK the environment's `SDKROOT` names, a folder where it finds none of them; with `SDKROOT` empty it reads the SDK it chooses itself and compiles the runtime. Name an SDK's folder there, as `xcrun --show-sdk-path` prints one, or leave `SDKROOT` unset. Clang said:"
+        needle: "`" + whole + "`, the SDK the environment's `SDKROOT` names, a folder where it finds none of them; with `SDKROOT` empty it reads the SDK it chooses itself and compiles the runtime. Name an SDK's folder there, as `xcrun --show-sdk-path` prints one, or leave `SDKROOT` unset. Clang said:"
+    )
+
+    # An `SDKROOT` that does not start at the root is an SDK's name to the
+    # `xcrun` clang, which finds none by it (defect 2922): told by its words,
+    # never run here, since `xcodebuild` writes its result in the system's
+    # temporary folder for each such run (measured).
+    passed = root_named.Naming(variable: "SDKROOT", flag: "", folder: "../empty", read: "")
+    assert reading(passed) == "under an SDK, and finds none by the environment's `SDKROOT`, `../empty`, which does not start at the root"
+    assert strings.starts_with(
+        text: remedy(t, by: passed),
+        prefix: "Name an SDK's folder there by its whole path from the root"
     )
 
     for folder in [empty, base + "/file"]
-        moved = toolchain.Toolchain(
-            runtime: t.runtime,
-            build: t.build,
-            fingerprint: t.fingerprint,
-            runtime_key: t.runtime_key,
-            compiler_key: t.compiler_key,
-            compiler_banner: t.compiler_banner,
-            target: t.target,
-            asked_answer: " \"clang\" \"-cc1\" \"-isysroot\" \"" + folder + "\"\n",
-            layered: t.layered
-        )
-
-        for edits in ["+-isysroot +" + folder, "#^-isysroot" + folder]
+        for edits in ["+-isysroot +" + folder, "#^-isysroot" + folder, "s/^-std=gnu11$/-isysroot" + folder + "/"]
             told = runtime(
-                moved,
+                t,
                 level: "-O0",
                 sanitize: false,
                 s,
@@ -374,7 +348,7 @@ test "an SDK the environment names where clang finds no C library is told as its
             )
 
         kept = runtime(
-            moved,
+            t,
             level: "-O0",
             sanitize: false,
             s,
@@ -385,18 +359,18 @@ test "an SDK the environment names where clang finds no C library is told as its
             needle: "; without that `-isysroot` it reads the SDK `SDKROOT` names and compiles"
         )
         twice = runtime(
-            moved,
+            t,
             level: "-O0",
             sanitize: false,
             s,
-            values: {"SDKROOT": empty, "CCC_OVERRIDE_OPTIONS": "+-isysroot" + folder}
+            values: {"SDKROOT": whole, "CCC_OVERRIDE_OPTIONS": "+-isysroot" + folder}
         ).must()
         assert strings.holds(
             text: twice,
             needle: "; without that `-isysroot`, and with `SDKROOT` empty, it reads the SDK it chooses itself and compiles"
         )
         assert runtime(
-            moved,
+            t,
             level: "-O0",
             sanitize: false,
             s,
@@ -407,11 +381,13 @@ test "an SDK the environment names where clang finds no C library is told as its
     assert runtime(t, level: "-O0", sanitize: false, s, values: {"SDKROOT": "", "CCC_OVERRIDE_OPTIONS": ""}).is_err()
     assert !process.remove_tree(base).is_err()
 
-# **A `--sysroot` an edit adds, naming a folder with no C library, is told
-# as the edit's where the link is refused, and a real SDK is not** (defect
-# 2921): on this Mac it moves the link's folder alone, so the runtime
-# compiles and a program of nothing does not link, apart or joined.
-test "a --sysroot the environment adds where the linker finds no C library is told as the edit's, and a real SDK is not (defect 2921)"
+# **A `--sysroot` an edit writes, naming a folder with no C library or the
+# SDK past the room the linker's names leave, is told as the edit's where
+# the link is refused, and a real SDK is not** (defects 2921, 2922): on this
+# Mac it moves the link's folder alone, so the runtime compiles and a
+# program of nothing does not link, added apart or joined or written by an
+# `s/` edit; past the room, with the longest that would fit.
+test "a --sysroot the environment writes where the linker finds no C library or no room is told as the edit's, and a real SDK is not (defects 2921, 2922)"
     t = toolchain.locate_toolchain(hint: "", fingerprint: "port-sysroot-refused").must()
     sdk = room_sysroot.of_answer(t.asked_answer)
 
@@ -424,15 +400,53 @@ test "a --sysroot the environment adds where the linker finds no C library is to
     assert !write_file(path: base + "/file/note.txt", text: "x\n").is_err()
     assert !write_file(path: base + "/main.hero", text: "function main()\n    print(1)\n").is_err()
     s = input.read_compilation(path: base + "/main.hero", library: library_source.text()).must()
+    none: [str] = []
+    under = compiling.Compiling(
+        level: "-O0",
+        sanitize: false,
+        search_include: none,
+        pkgconfig_flags: none,
+        runtime: t.runtime,
+        source_dir: ""
+    )
 
-    for edits in ["+--sysroot=" + base + "/empty", "# +--sysroot +" + base + "/file"]
+    for edits in ["+--sysroot=" + base + "/empty", "# +--sysroot +" + base + "/file", "s/^-std=gnu11$/--sysroot=" + base + "/empty/"]
         folder = if strings.holds(text: edits, needle: "empty")
             base + "/empty"
         else
             base + "/file"
-        told = link(t, s, values: {"SDKROOT": "", "CCC_OVERRIDE_OPTIONS": edits}).must()
+        told = link(
+            t,
+            s,
+            values: {"SDKROOT": "", "CCC_OVERRIDE_OPTIONS": edits},
+            under: under,
+            library: none,
+            names: none
+        ).must()
         assert told == "cannot link `" + s.name + "` on this system: the linker reads the platform's own libraries, the C library's among them, under `" + folder + "`, the SDK a `--sysroot` the environment's `CCC_OVERRIDE_OPTIONS` adds names, a folder where it finds none of them; without that `--sysroot` it reads the SDK clang chooses itself and links. Name an SDK's folder there, as `xcrun --show-sdk-path` prints one, or take the `--sysroot` out of `CCC_OVERRIDE_OPTIONS`. The linker said:"
 
-    assert link(t, s, values: {"SDKROOT": "", "CCC_OVERRIDE_OPTIONS": "+--sysroot=" + sdk}).is_err()
-    assert link(t, s, values: {}).is_err()
+    place = files.resolved(sdk).must()
+    long = room_sysroot.spelling(resolved: place, length: path_room.limit(folder: false) - 10)
+    roomless = link(
+        t,
+        s,
+        values: {"CCC_OVERRIDE_OPTIONS": "s/^-std=gnu11$/--sysroot=" + long + "/"},
+        under: under,
+        library: none,
+        names: none
+    ).must()
+    assert strings.starts_with(
+        text: roomless,
+        prefix: "cannot link `" + s.name + "` on this system: the linker reads the platform's own libraries, the C library's among them, under `" + long + "`, the SDK a `--sysroot` the environment's `CCC_OVERRIDE_OPTIONS` adds names, and the longest name it looks for there takes "
+    )
+    assert strings.ends_with(text: roomless, suffix: " would fit. The linker said:")
+    assert link(
+        t,
+        s,
+        values: {"SDKROOT": "", "CCC_OVERRIDE_OPTIONS": "+--sysroot=" + sdk},
+        under: under,
+        library: none,
+        names: none
+    ).is_err()
+    assert link(t, s, values: {}, under: under, library: none, names: none).is_err()
     assert !process.remove_tree(base).is_err()

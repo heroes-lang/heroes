@@ -194,7 +194,10 @@ test "every word a module hands clang is on the line the edits are asked of (def
 # which `cli/package_reads.hero` reads since defect 2351 and this test met at
 # batch 25's merge, and `-syslibroot` and `--sysroot=`, the words of a link
 # job's answer to `-###` before the folder it reads the platform's libraries
-# under, which `cli/sysroot_refused.hero` reads since defect 2921), a prefix
+# under, which `cli/root_named.hero` reads since defect 2921), the two flags
+# `cli/root_named.hero` writes into the edits of `CCC_OVERRIDE_OPTIONS` it
+# gives a clang, never on a job's line, to take a job's SDK off it or put a
+# stand-in in its place (`-isysroot` and `--sysroot`, defect 2922), a prefix
 # a module tests a word against, and a word one
 # takes off a line with the word after it (`-framework`, which
 # `cli/supplied_probe.hero` leaves off the platform's probe, panel 239);
@@ -244,6 +247,8 @@ constant NOT_WORDS: [str]
         "-fsanitize-system-ignorelist="
         "-syslibroot"
         "--sysroot="
+        "-isysroot"
+        "--sysroot"
         "-framework"
         "-print-prog-name="
         "-dumpmachine"

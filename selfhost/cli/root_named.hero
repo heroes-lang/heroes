@@ -1,0 +1,368 @@
+# Which folder a clang job reads the platform's own files under, and which
+# variable of the environment named it, asked of clang itself (design.md
+# §1.12, §4.17, §4.19; defect 2922, M-rebel-library step 223f).
+#
+# **What it closes, measured on this Mac** (Apple clang 21). Steps 223b and
+# 223e read who named the SDK from the words of `CCC_OVERRIDE_OPTIONS`, an
+# edit adding `-isysroot` or `--sysroot` apart or joined, at the end or at
+# the beginning, and each lane met the next spelling that reading missed:
+# an `s/` edit writing the SDK (`s/^-std=gnu11$/-isysroot<folder>/`) named
+# an empty folder, and a build of `print(1)` said *internal error: the
+# runtime did not compile*, exit 2; written `--sysroot=<folder>`, *internal
+# error: linking failed*, `ld: library 'System' not found`; and an SDK past
+# the room its names leave, written so, was asked of no stand-in, since none
+# took its place in a variable the edit did not spell.
+#
+# **So clang says which folder each job ends with**, after it has applied
+# every edit and read every variable itself: its answer to `-###` of the
+# job's own line (`asked`), the compile's last `-isysroot`
+# (`room_sysroot.of_answer`) or the link's last `-syslibroot`, Apple's
+# linker's, or `--sysroot=`, GNU's and lld's (`link_root`). **And the
+# variable named is the one whose taking out moves that folder**
+# (`naming`): asked again with every `-isysroot` and `--sysroot` taken off
+# the line after the environment's own edits (`UNROOTED`), however the
+# edits wrote them, or with `SDKROOT` given empty, or both where each alone
+# leaves the folder where it was; the flag named is the one whose taking
+# out alone moves it (`flag_asked`). A folder nothing taken out moves is
+# clang's own, and named by nobody. Each question is asked only after clang
+# refused, or of an SDK already past the room a name leaves, so a build
+# that compiles and links asks none; a naming asks two to six answers,
+# each 0.01 s of `real` here (measured).
+#
+# **A stand-in takes the folder's place by the same variable**
+# (`placed`): `SDKROOT` given it whole, or the edits followed by those that
+# take the flag off and one that adds it, joined to the stand-in, so a
+# folder an `s/` edit wrote moves as one an edit added does.
+#
+# **What is not seen, said**: clang on Linux, which moves every folder of
+# the platform's by a `--sysroot` and writes it as the compile's
+# `-isysroot` too, is asked the same way, unrun; a folder past the 1,023
+# bytes a path may take resolves to no place, so no stand-in takes it.
+
+use cli/clang_added
+use cli/compiling
+use cli/deps
+use cli/environment
+use cli/files
+use cli/flags
+use cli/process
+use cli/publish
+use cli/read_back
+use cli/room_sysroot
+use cli/strings
+use cli/toolchain
+
+# Who named the folder a job reads: the variable, `CCC_OVERRIDE_OPTIONS`,
+# `SDKROOT` or "" for nobody; the flag an edit wrote it with ("" but for the
+# edits); the folder as that variable spells it, which the `xcrun` clang
+# resolves before the job reads `SDKROOT`'s; and the folder as the job
+# reads it, "" where an `SDKROOT` clang passes over took its SDK away.
+record Naming
+    variable: str
+    flag: str
+    folder: str
+    read: str
+
+# **The edits that take every `-isysroot` and `--sysroot` off a job's
+# line**, given after the environment's own (`stripped`).
+constant UNROOTED: str
+    "X-isysroot s/^-isysroot.+$/-Qunused-arguments/ X--sysroot s/^--sysroot=.*$/-Qunused-arguments/"
+
+# The edits that take every `flag` off a job's line: the flag with the word
+# after it, then the flag written joined to its folder made
+# `-Qunused-arguments`, a word clang reads as nothing here (clang's
+# `applyOneOverrideOption`: an `X` edit removes a word and the next, an
+# `s/` edit rewrites a word its pattern matches).
+function stripped(flag: str) -> str
+    pattern = if flag == "--sysroot"
+        "^--sysroot=.*$"
+    else
+        "^" + flag + ".+$"
+    return "X" + flag + " s/" + pattern + "/-Qunused-arguments/"
+
+# `flag` written joined to `folder`, as one word of the edits.
+function joined(flag: str, folder: str) -> str
+    if flag == "--sysroot"
+        return flag + "=" + folder
+    return flag + folder
+
+# The variables that move the folder a job reads, each by its value where
+# this process's environment sets it; one whose value is not UTF-8 is left
+# out, inherited by each clang, which reads it, and named by nothing here.
+function present() -> {str: str}
+    out: {str: str} @= {}
+
+    for name in [room_sysroot.SDKROOT, room_sysroot.EDITS]
+        value = environment.env(name)
+
+        if environment.is_set(name) && !value.is_err()
+            out[name] @ value.must()
+
+    return out
+
+# `values` as a clang is given them: each variable as it is, but the edits
+# followed by `appended` where it is not "", and `SDKROOT` empty where
+# `sdk`.
+function given(values: {str: str}, appended: str, sdk: bool) -> [process.Variable]
+    out: [process.Variable] @= []
+
+    # ORDER: by the variable's name, as `sort` orders a `str`; the list given
+    # observes it, and the program given the variables reads none by place.
+    for name in sort(keys(values))
+        value = values[name].must()
+
+        now = if name == room_sysroot.SDKROOT && sdk
+            ""
+        else if name == room_sysroot.EDITS && appended.len() > 0
+            value + " " + appended
+        else
+            value
+        out @ out.push(process.Variable(name: name, value: now))
+
+    return out
+
+# **`values` with the variable `by` names naming `folder` in its place**: the
+# edits followed by those that take `by.flag` off and one that adds it
+# joined to `folder`; `SDKROOT` given `folder` whole otherwise, the variable
+# the `xcrun` clang reads where no edit names the SDK.
+function placed(values: {str: str}, by: Naming, folder: str) -> {str: str}
+    out: {str: str} @= values
+
+    if by.variable == room_sysroot.EDITS
+        out[room_sysroot.EDITS] @ values[room_sysroot.EDITS].default("") + " " + stripped(by.flag) + " +" + joined(flag: by.flag, folder: folder)
+    else
+        out[room_sysroot.SDKROOT] @ folder
+
+    return out
+
+# What clang answers to `-###` of `line`, a line opening with `clang`, given
+# the variables `under`, written to `path` and read back: "" where it said
+# nothing that reads.
+function asked(line: [str], under: [process.Variable], path: str) -> str
+    _ = process.run_given(
+        program: "clang",
+        words: strings.with_all(list: ["clang", "-###"], more: line.slice(from: 1, to: line.len())),
+        out: process.discard(),
+        err: path,
+        given: under
+    )
+    said = read_back.words(path)
+    publish.discard(path)
+    return said.default("")
+
+# The folder `answer`'s link job, or its compile job where not `link`, reads
+# the platform's files under; "" where it names none.
+function root(answer: str, link: bool) -> str
+    if link
+        return link_root(answer)
+    return room_sysroot.of_answer(answer)
+
+# **The folder a link's job reads the platform's libraries under**, as
+# clang's answer to `-###` quotes it: the word after the last
+# `-syslibroot`, Apple's linker's, or the folder of the last `--sysroot=`,
+# GNU's and lld's; "" where the job names none.
+function link_root(answer: str) -> str
+    found: str @= ""
+    joint = "--sysroot="
+
+    for line in deps.lines(answer)
+        if clang_added.opens_quoted(line)
+            words = clang_added.words_of(line)
+
+            for at in range(from: 0, to: words.len())
+                if words[at] == "-syslibroot" && at + 1 < words.len()
+                    found @ words[at + 1]
+                else if strings.starts_with(text: words[at], prefix: joint)
+                    found @ words[at].slice(from: joint.len(), to: words[at].len())
+
+    return found
+
+# One question of `naming`'s: the folder `line`'s job reads, given `values`
+# with `appended` after the edits and `SDKROOT` empty where `sdk`.
+record Asking
+    line: [str]
+    link: bool
+    path: str
+
+function read_under(a: Asking, values: {str: str}, appended: str, sdk: bool) -> str
+    return root(asked(a.line, under: given(values, appended: appended, sdk: sdk), path: a.path), link: a.link)
+
+# **Who named the folder the job of `line` reads**, its link's where `link`,
+# of `values`, asked of clang, its answers written to `path`: the edits of
+# `CCC_OVERRIDE_OPTIONS` where taking every root off their line moves the
+# folder; else `SDKROOT` where giving it empty does; else the edits where
+# taking both out does, each having named it; absent where the job reads
+# none, or nothing taken out moves it.
+function naming(values: {str: str}, line: [str], link: bool, path: str) -> Naming?
+    a = Asking(line: line, link: link, path: path)
+    folder = read_under(a, values, appended: "", sdk: false)
+    edits = values[room_sysroot.EDITS].default("").len() > 0
+    named = values[room_sysroot.SDKROOT].default("")
+
+    # An `SDKROOT` clang finds no SDK by took the SDK away: a value that does
+    # not start at the root is an SDK's name to the `xcrun` clang, which
+    # finds none by `../empty` nor by the SDK's own folder named relatively,
+    # and names no job (measured); clang's own driver passes it over.
+    if folder.len() == 0
+        if named.len() > 0 && read_under(a, values, appended: "", sdk: true).len() > 0
+            return ok(Naming(variable: room_sysroot.SDKROOT, flag: "", folder: named, read: ""))
+        return fail(code: "unnamed", msg: "the job reads no SDK clang names")
+
+    if edits && read_under(a, values, appended: UNROOTED, sdk: false) != folder
+        return ok(
+            Naming(variable: room_sysroot.EDITS, flag: flag_asked(a, values, folder: folder), folder: folder, read: folder)
+        )
+
+    if named.len() > 0 && read_under(a, values, appended: "", sdk: true) != folder
+        return ok(Naming(variable: room_sysroot.SDKROOT, flag: "", folder: named, read: folder))
+
+    if edits && named.len() > 0 && read_under(a, values, appended: UNROOTED, sdk: true) != folder
+        return ok(
+            Naming(variable: room_sysroot.EDITS, flag: flag_asked(a, values, folder: folder), folder: folder, read: folder)
+        )
+    return fail(code: "unnamed", msg: "the environment names no SDK clang reads")
+
+# **The flag whose taking out alone moves `folder`**, `SDKROOT` given empty
+# so it keeps nothing in place; where neither alone does, each naming the
+# same folder, the one the job's own word is: `--sysroot` for a link and
+# `-isysroot` for a compile.
+function flag_asked(a: Asking, values: {str: str}, folder: str) -> str
+    for flag in room_sysroot.FLAGS
+        if read_under(a, values, appended: stripped(flag), sdk: true) != folder
+            return flag
+
+    if a.link
+        return "--sysroot"
+    return "-isysroot"
+
+# **Who named `sdk`, the SDK the job reads, where it is past the room a
+# name leaves** (`cli/search_room.hero`): asked with the line the `-###`
+# every build asks holds (`clang_floor.identity`) at `under`'s level, under
+# `values`, the environment's variables; nobody where clang names none, or
+# another folder, the `xcrun` clang then reading `SDKROOT` for a stand-in.
+function of_sdk(t: toolchain.Toolchain, under: compiling.Compiling, values: {str: str}, sdk: str) -> Naming
+    nobody = Naming(variable: "", flag: "", folder: sdk, read: sdk)
+    line = strings.with_all(
+        list: strings.with_all(list: ["clang"], more: flags.level_words(level: under.level, sanitize: under.sanitize)),
+        more: ["-c", t.runtime + "/runtime.c", "-o", "identity.o"]
+    )
+    found = naming(values, line: line, link: false, path: publish.private_name(t.build + "/sysroot-jobs.txt"))
+
+    if found.is_err() || found.must().read != sdk
+        return nobody
+    return found.must()
+
+# What a sentence calls the SDK `by` names.
+function whose(by: Naming) -> str
+    if by.variable == room_sysroot.EDITS
+        return added(by.flag)
+
+    if by.variable == room_sysroot.SDKROOT
+        return "the SDK the environment's `" + room_sysroot.SDKROOT + "` names"
+    return "the SDK clang chooses where the environment names none"
+
+# What a sentence calls an SDK an edit of `CCC_OVERRIDE_OPTIONS` names after
+# `flag`.
+function added(flag: str) -> str
+    article = if flag == "-isysroot"
+        "an"
+    else
+        "a"
+    return "the SDK " + article + " `" + flag + "` the environment's `" + room_sysroot.EDITS + "` adds names"
+
+## Tests
+
+# **Each clang is given the environment as it is, or with the roots taken
+# off the edits' line or `SDKROOT` empty**, only where asked; and a
+# stand-in is placed in the variable that named the folder.
+test "each clang is given the environment as it is or with the roots taken out, and a stand-in in the namer's place (defect 2922)"
+    values = {"SDKROOT": "/s.sdk", "CCC_OVERRIDE_OPTIONS": "# +-isysroot +/e"}
+    plain = given(values, appended: "", sdk: false)
+    assert plain.len() == 2 && plain[0].name == "CCC_OVERRIDE_OPTIONS" && plain[0].value == "# +-isysroot +/e"
+    assert plain[1].name == "SDKROOT" && plain[1].value == "/s.sdk"
+    both = given(values, appended: UNROOTED, sdk: true)
+    assert both[0].value == "# +-isysroot +/e " + UNROOTED && both[1].value == ""
+    assert given({"SDKROOT": "/s.sdk"}, appended: UNROOTED, sdk: false)[0].value == "/s.sdk"
+    assert UNROOTED == stripped("-isysroot") + " " + stripped("--sysroot")
+    edit = Naming(variable: "CCC_OVERRIDE_OPTIONS", flag: "--sysroot", folder: "/e", read: "/e")
+    moved = placed(values, by: edit, folder: "/n")
+    assert moved["CCC_OVERRIDE_OPTIONS"].must() == "# +-isysroot +/e " + stripped("--sysroot") + " +--sysroot=/n"
+    assert moved["SDKROOT"].must() == "/s.sdk"
+    rooted = placed(
+        {"CCC_OVERRIDE_OPTIONS": "+-I/x"},
+        by: Naming(variable: "", flag: "", folder: "/a", read: "/a"),
+        folder: "/n"
+    )
+    assert rooted["SDKROOT"].must() == "/n" && rooted["CCC_OVERRIDE_OPTIONS"].must() == "+-I/x"
+    assert whose(edit) == "the SDK a `--sysroot` the environment's `CCC_OVERRIDE_OPTIONS` adds names"
+    assert whose(Naming(variable: "SDKROOT", flag: "", folder: "/a", read: "/a")) == "the SDK the environment's `SDKROOT` names"
+    assert added("-isysroot") == "the SDK an `-isysroot` the environment's `CCC_OVERRIDE_OPTIONS` adds names"
+
+# **The link's folder is its job's last `-syslibroot` or `--sysroot=`**, as
+# clang quotes them, never the compile job's `-isysroot`.
+test "the link's SDK is its job's last -syslibroot or --sysroot=, as clang quotes it (defect 2921)"
+    apple = " \"/x/clang\" \"-cc1\" \"-isysroot\" \"/a.sdk\"\n \"/x/ld\" \"-demangle\" \"-syslibroot\" \"/b/c\\\"d\" \"-o\" \"n\"\n"
+    assert link_root(apple) == "/b/c\"d"
+    gnu = " \"/usr/bin/ld\" \"--sysroot=/r\" \"--sysroot=/q\" \"-o\" \"n\"\n"
+    assert link_root(gnu) == "/q"
+    assert link_root(" \"/x/clang\" \"-cc1\" \"-isysroot\" \"/a.sdk\"\n") == ""
+
+# **Clang names who moved each job's folder, however the edit wrote it**
+# (defect 2922): an `-isysroot` added apart, joined or written by an `s/`
+# edit, a `--sysroot` the link alone reads, `SDKROOT`, and both naming one
+# folder, each named by the variable and the flag whose taking out moves
+# it; nobody where the environment names nothing. Asked of this machine's
+# clang where its jobs name an SDK, with folders that are there: a folder
+# that is not there is never named, since the `xcrun` clang asks this
+# machine to install its tools then.
+test "clang names the variable and the flag that moved a job's SDK, however the edit wrote it (defect 2922)"
+    if process.exe_suffix() == ".exe"
+        return
+    base = "build/selftest-root-named"
+    assert !process.remove_tree(base).is_err()
+    assert !process.mkdir_all(base + "/empty").is_err()
+    empty = base + "/empty"
+    assert !write_file(path: base + "/nothing.c", text: "int main(void) { return 0; }\n").is_err()
+    line = ["clang", "-std=gnu11", base + "/nothing.c", "-o", base + "/nothing"]
+    path = base + "/jobs.txt"
+
+    if link_root(asked(line, under: [], path: path)).len() == 0 || room_sysroot.of_answer(asked(line, under: [], path: path)).len() == 0
+        assert !process.remove_tree(base).is_err()
+        return
+
+    for edits in ["+-isysroot +" + empty, "#^-isysroot" + empty, "s/^-std=gnu11$/-isysroot" + empty + "/"]
+        for link in [false, true]
+            by = naming({"CCC_OVERRIDE_OPTIONS": edits}, line: line, link: link, path: path).must()
+            assert by.variable == "CCC_OVERRIDE_OPTIONS" && by.flag == "-isysroot" && by.read == empty
+
+    for edits in ["+--sysroot=" + empty, "s/^-std=gnu11$/--sysroot=" + empty + "/"]
+        by = naming({"CCC_OVERRIDE_OPTIONS": edits}, line: line, link: true, path: path).must()
+        assert by.variable == "CCC_OVERRIDE_OPTIONS" && by.flag == "--sysroot" && by.read == empty
+        assert naming({"CCC_OVERRIDE_OPTIONS": edits}, line: line, link: false, path: path).is_err()
+
+    # `SDKROOT` names the folder by its whole path from the root; one that
+    # does not start there is never run here, since `xcodebuild` writes its
+    # result in the system's temporary folder for each such run (measured).
+    whole = files.resolved(empty).must()
+    rooted = naming({"SDKROOT": whole, "CCC_OVERRIDE_OPTIONS": "+-DX"}, line: line, link: false, path: path).must()
+    assert rooted.variable == "SDKROOT" && rooted.folder == whole && rooted.read == whole
+    twice = naming(
+        {"SDKROOT": whole, "CCC_OVERRIDE_OPTIONS": "+-isysroot +" + whole},
+        line: line,
+        link: false,
+        path: path
+    ).must()
+    assert twice.variable == "CCC_OVERRIDE_OPTIONS" && twice.flag == "-isysroot"
+    assert naming({"CCC_OVERRIDE_OPTIONS": "+-I" + empty}, line: line, link: false, path: path).is_err()
+    assert naming({}, line: line, link: true, path: path).is_err()
+
+    # A stand-in placed in the edits' stead is the folder each job reads.
+    by = naming(
+        {"CCC_OVERRIDE_OPTIONS": "s/^-std=gnu11$/--sysroot=" + empty + "/"},
+        line: line,
+        link: true,
+        path: path
+    ).must()
+    there = placed({"CCC_OVERRIDE_OPTIONS": "s/^-std=gnu11$/--sysroot=" + empty + "/"}, by: by, folder: base)
+    assert link_root(asked(line, under: given(there, appended: "", sdk: false), path: path)) == base
+    assert !process.remove_tree(base).is_err()
