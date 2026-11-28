@@ -166,6 +166,14 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
             return 0;
         }
     }
+    /* Rule 6's jump gives back what it abandons of route (b'') as a jump of the
+     * setjmp family does (`hero_cb_jumped`): callbacks C left by `setcontext` to a
+     * context it saved above them on the thread's own stack were held for good,
+     * each with its stack, and the 128th was refused where `main` ran 20,000
+     * (panel 263's critic, fourth reading, `hm.hero`; lane bpp-win). A target on
+     * a coroutine's stack leaves its callbacks suspended, to be resumed. */
+    uintptr_t cb_lo = 0, cb_hi = 0;
+    if (!hero_sig_known_range(t, &cb_lo, &cb_hi)) hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
     if (standing) {
         hero_sig_landing(own, t);
         uintptr_t lo = 0, hi = 0;

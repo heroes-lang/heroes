@@ -162,6 +162,7 @@ function lookup_table(@w: writer.Writer, p: containers.Program, c: state.Checked
         if signature.has_twin(s, names, f)
             signature.value_prototype(@w, f, c, names, s, decls)
         writer.line(@w, text: header(f, c, names, s, decls) + ";")
+        writer.line(@w, text: trampoline_prototype(thunk_name(signature.as_value(f, c, names, s, decls))))
 
     writer.line(@w, text: "__attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {")
 
@@ -177,12 +178,32 @@ function lookup_table(@w: writer.Writer, p: containers.Program, c: state.Checked
         real = signature.as_value(f, c, names, s, decls)
         writer.line(
             @w,
-            text: "    if (hero_f == (void (*)(void))" + real + ") return (void (*)(void))" + thunk_name(real) + ";"
+            text: "    if (hero_f == (void (*)(void))" + real + ") return (void (*)(void))" + handed(thunk_name(real)) + ";"
         )
 
     writer.line(@w, text: "    return " + fallen(names) + ";")
     writer.line(@w, text: "}")
     writer.blank(@w)
+
+# WHAT C IS HANDED FOR A FUNCTION, the thunk or its trampoline
+# (`HERO_CB_HANDED`, `runtime/heroes_runtime.h`): on Windows x64 the
+# trampoline, so C's stack holds of a callback its call's return address
+# alone and nothing of a thunk's frame (lane bpp-win, d-lane-bpp-x64-1: with
+# the door's frame, a level of the alternation took 288 bytes of C's stack
+# there where the base's took 96); the thunk elsewhere, whose frame record
+# the AArch64 and System V stubs read. The trampoline is declared before the
+# table, which comes before the thunks' text (`thunk_text.written`).
+function handed(thunk: str) -> str
+    return "HERO_CB_HANDED(" + trampoline(thunk) + ", " + thunk + ")"
+
+# The trampoline's name and its declaration, as `HERO_CB_DOOR_IN` declares it
+# where a switch is written; declared on every target, and defined and named
+# only where one is.
+function trampoline(thunk: str) -> str
+    return "hero_cbt_" + thunk
+
+function trampoline_prototype(thunk: str) -> str
+    return "void " + trampoline(thunk) + "(void);"
 
 # What a table hands C for a value that is no thunk's function: the value
 # itself, or, where the program hands C a function, what C is handed for a
@@ -261,7 +282,7 @@ test "a callback crosses only as an argument"
     c: state.Checked = checker.check(p.tree, out, s, p.decls)
     assert c.diagnostics.len() > 0
 
-test "an extern handed as a callback comes out of the table unchanged, a Heroes function as its thunk"
+test "an extern handed as a callback comes out of the table unchanged, a Heroes function as its thunk or its trampoline"
     text = "extern \"stdlib.h\"\n    function atexit(f: (function() -> ())) -> i32\n\nfunction bye()\n    print(\"bye\")\n\nfunction main()\n    _ = atexit(bye)\n"
     p = parse.parse(text)
     s = source.new_source(name: "t.hero", text: text)
@@ -275,10 +296,10 @@ test "an extern handed as a callback comes out of the table unchanged, a Heroes 
     w: writer.Writer @= writer.new_writer("t")
     lookup_table(@w, low, c, names, s, p.decls, callbacks: callback_guard.callbacks_of(low, c, p.decls))
     got = writer.finish(w)
-    assert strings.holds(text: got, needle: "void h_0cb_t_bye(void);")
+    assert strings.holds(text: got, needle: "void h_0cb_t_bye(void);\nvoid hero_cbt_h_0cb_t_bye(void);\n")
     assert strings.holds(
         text: got,
-        needle: "    if (hero_f == (void (*)(void))h_t_bye) return (void (*)(void))h_0cb_t_bye;"
+        needle: "    if (hero_f == (void (*)(void))h_t_bye) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_t_bye, h_0cb_t_bye);"
     )
     crossed = crossings(instances.hold(low), c, names, decl: 0, arguments: ["t1"])
     assert crossed.len() == 1
@@ -314,6 +335,11 @@ test "a thunk's first line asks whether a signal called it, and the table learns
         text: got,
         needle: "h_0rcb_t_on_signal(int32_t h0_sig) {\n    hero_callback_entered(\"t.on_signal\", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));\n"
     )
+
+    # The trampoline the table may hand C (`HERO_CB_HANDED`, Windows x64) is
+    # the one the thunk's text defines.
+    assert strings.holds(text: got, needle: "HERO_CB_HANDED(hero_cbt_h_0cb_t_on_signal, h_0cb_t_on_signal)")
+    assert strings.holds(text: got, needle: "HERO_CB_DOOR_IN(hero_cbt_h_0cb_t_on_signal, ")
 
 # Defect 2704: the count the thunk's first line begins is ended on the line
 # after its call, for a function with no result and for one with a result

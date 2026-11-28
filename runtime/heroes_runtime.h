@@ -224,6 +224,23 @@ typedef struct HeroCbDesc {
 #define HERO_CB_DOOR_IN(trampoline, desc, runner, who, n) \
     __attribute__((__unused__)) static const HeroCbDesc desc = {(void (*)(void))runner, who, HERO_CB_ARGS(n)}
 #endif
+/* WHAT C IS HANDED FOR A FUNCTION (every table's `hero_callback_of`): on
+ * Windows x64 the trampoline itself, which leaves C's stack as C's call left
+ * it, so C's stack holds of a callback its call's return address alone, as a
+ * thunk of no frame would (one that jumps cannot be written in C for every
+ * signature: a record of no register's size is passed by its address, and a
+ * jump through `musttail` passed the address of a copy in the frame it had
+ * left, and a `naked` thunk taking such a record crashed the compiler at
+ * `-O0`, Apple clang 21 for the Windows target, lane bpp-win's `-S`, run);
+ * elsewhere the thunk, whose frame record the
+ * AArch64 and System V stubs read. The thunk is written on every target, so
+ * its type is checked against the function's (`callback_thunk.hero`) and it
+ * stays what C is handed where the stub reads it. */
+#if defined(__x86_64__) && defined(_WIN32)
+#define HERO_CB_HANDED(trampoline, thunk) trampoline
+#else
+#define HERO_CB_HANDED(trampoline, thunk) thunk
+#endif
 /* The thunk's frame record and its return address into C, read by the runner
  * from `HERO_CB_UP` frame records above its own: AArch64's and x86-64's records
  * alike hold the caller's frame pointer and then the return address. Macros,
@@ -245,8 +262,16 @@ typedef struct HeroCbDesc {
 #define HERO_CB_FRAME(hero_fp) ((void *)(hero_fp))
 #define HERO_CB_RET(hero_fp) ((void *)(hero_fp))
 #endif
+/* A door's record, in its own frame on the runtime stack: on Windows x64 it
+ * also keeps the registers the runtime's code keeps while the door's C call
+ * runs with C's (`parts/cbstack.c`, `hero_cb_door_switch`), above the place
+ * a callback nested under the door begins. */
 typedef struct HeroCbDoorSpace {
+#if defined(__x86_64__) && defined(_WIN32)
+    void *hero_words[40];
+#else
     void *hero_words[10];
+#endif
 } HeroCbDoorSpace;
 void *hero_cb_door_open(HeroCbDoorSpace *, void *);
 void hero_cb_door_close(HeroCbDoorSpace *);
