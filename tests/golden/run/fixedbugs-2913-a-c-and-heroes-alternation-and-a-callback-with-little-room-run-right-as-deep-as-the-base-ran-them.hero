@@ -1,0 +1,40 @@
+# Fixed 2026-11-28, defect 2913, panel 263's R13 items 1, 2 and 11, lane bpp-land (the critic's band, the
+# ffi-pragmatist's class: a correct program refused): Heroes calling C calling Heroes again, as deep as the base runs
+# it right with nothing written below a 256 KiB `malloc`'d coroutine stack, and a single callback C calls with as
+# little of that stack left as the base needed, with no C call and with one.
+# Symptom: route (b'') as lane bpp built it refused these where the base ran them right: the alternation from 3,263
+# to 4,093 levels at -O2 and a callback with less than 1 KiB of the stack left (its decision ran on C's stack, its
+# reserve 1 KiB, 4 KiB under the sanitizer; the critic's `depth.sh` and `leave.sh`).
+# Cause: the record of the callback's arguments and the decision's frames stood on C's stack before the switch.
+# Fix: P1 and P4 (`runtime/parts/cbstack.c`, `emit/thunk_text.hero`): the arguments in C's registers, the decision on
+# a stack of the thread's own, a reserve of 16 bytes. The base's depths and rooms, per build and platform, are the
+# header's (`fixedbugs-2913-counting-canary.h`); the route's own run deeper (the lane's report).
+extern "fixedbugs-2913-counting-canary.h"
+    function canary_run(kind: i64, cb: (function(i64) -> i64), n: i64, leave: i64) -> i64
+    function canary_below() -> i64
+    function canary_again(n: i64) -> i64
+    function canary_c_deep(n: i64) -> i64
+    function canary_c_alone(n: i64) -> i64
+    function canary_deep() -> i64
+    function canary_room() -> i64
+
+function step(n: i64) -> i64
+    if n == 0
+        return 0
+    return canary_again(n: n) + 1
+
+function main()
+    deep = canary_deep()
+    print("alternation right: ", canary_run(kind: 4, cb: step, n: deep, leave: 0) == deep, ", below: ", canary_below())
+    print(
+        "one callback right: ",
+        canary_run(kind: 4, cb: step, n: 0, leave: canary_room()) == 0,
+        ", below: ",
+        canary_below()
+    )
+    print(
+        "one callback calling C right: ",
+        canary_run(kind: 4, cb: step, n: 1, leave: canary_room()) == 1,
+        ", below: ",
+        canary_below()
+    )

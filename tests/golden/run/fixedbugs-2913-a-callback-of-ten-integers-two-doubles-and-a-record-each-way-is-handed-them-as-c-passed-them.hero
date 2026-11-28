@@ -1,4 +1,4 @@
-# Fixed 2026-11-28, defect d-lane-sig-family-2-1 (unfiled), panel 263's R13 item 1, lane bpp-land: a function of the
+# Fixed 2026-11-28, defect 2913, panel 263's R13 item 1, lane bpp-land: a function of the
 # program C calls back with ten integers, two doubles and a 24-byte record, and returns a 24-byte record, the
 # ffi-pragmatist's `wide` signature: two integers and the record's address reach it on C's stack, and the result
 # goes back through the memory C names (x8 on AArch64, a hidden first argument on x86-64). C checks every argument
@@ -10,7 +10,7 @@
 # Fix: the thunk calls the runner, a C function of the callback's own type, through a trampoline that names the
 # callback's descriptor (`runtime/heroes_runtime.h`, `HERO_CB_DOOR_IN`); the stub (`runtime/parts/cbstack.c`,
 # `hero_cb_enter_s`) copies the bytes between the thunk's stack pointer and its frame record below the runner.
-extern "fixedbugs-a-callback-of-ten-integers-two-doubles-and-a-record-each-way-is-handed-them-as-c-passed-them.h"
+extern "fixedbugs-2913-a-callback-of-ten-integers-two-doubles-and-a-record-each-way-is-handed-them-as-c-passed-them.h"
     record W24 tag W24
         a: i64
         b: i64

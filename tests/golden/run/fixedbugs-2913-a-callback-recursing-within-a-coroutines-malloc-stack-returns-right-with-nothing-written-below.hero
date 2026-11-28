@@ -1,0 +1,20 @@
+# Fixed 2026-11-28, defect 2913, panel 263's R13 item 11 and R5, lane bpp-land: the defect's own program, its
+# recursion sized to return within the 256 KiB `malloc`'d coroutine stack at every build: the route takes from the
+# callback none of the room the base gave it, and writes nothing below.
+extern "fixedbugs-2913-counting-canary.h"
+    function canary_run(kind: i64, cb: (function(i64) -> i64), n: i64, leave: i64) -> i64
+    function canary_below() -> i64
+    function canary_again(n: i64) -> i64
+    function canary_c_deep(n: i64) -> i64
+    function canary_c_alone(n: i64) -> i64
+    function canary_deep() -> i64
+    function canary_room() -> i64
+
+function deep(n: i64) -> i64
+    if n == 0
+        return 1
+    r = deep(n - 1)
+    return r * 3 % 1000003 + n % 7
+
+function main()
+    print("answer: ", canary_run(kind: 4, cb: deep, n: 300, leave: 0), ", below: ", canary_below())

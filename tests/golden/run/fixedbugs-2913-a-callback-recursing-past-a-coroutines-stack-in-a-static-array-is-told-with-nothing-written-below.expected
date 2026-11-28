@@ -1,0 +1,2 @@
+!sanitizer: stack-overflow
+!panic: stack exhausted in fixedbugs-2913-a-callback-recursing-past-a-coroutines-stack-in-a-static-array-is-told-with-nothing-written-below.deep

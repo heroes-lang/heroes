@@ -1,0 +1,31 @@
+# Fixed 2026-11-28, defect 2913, panel 263's R13 item 11, lane bpp-land (the ffi-pragmatist's `csh.hero`, its veto of
+# route (b) as first stated): two coroutines of a shared-stack library on one block C took from `malloc`, each
+# yielding from inside the program's callback, the library measuring the stack from where its frame stands
+# (`needstack`) and copying each coroutine's part of the block out and in at every yield.
+# Symptom: under route (b), every frame of a callback on a stack of the runtime's, C's calls included, the library
+# measured and copied the runtime's stack and ended `task stack overflow`, 134, 3 runs of 3 on both arm64 platforms,
+# where the base answers 10022002 (the ffi-pragmatist's measurement).
+# Cause: C that reads its own stack from the stack pointer ran on a stack that is not its block.
+# Fix: route (b''): the callback's frames run on a stack of the runtime's, and every C call it makes goes through a
+# door that runs it on the stack C entered the callback on, just below the thunk's frame
+# (`runtime/parts/cbstack.c`, `emit/callback_door.hero`); two coroutines interleaving on one block are no nesting,
+# and each callback takes a runtime stack of its own. Where no switch is written (x86-64, Windows) the callback runs
+# on C's block as in the base, the same answer.
+extern "fixedbugs-2913-shared-stack-coroutines.h"
+    function csh_run(f: (function(i64) -> i64)) -> i64
+    function csh_yield()
+    function csh_needstack(n: i64) -> i64
+
+function body(k: i64) -> i64
+    mine = 1000 * (k + 1)
+    room = csh_needstack(n: 1024)
+    csh_yield()
+    later = mine + 1
+    csh_yield()
+
+    if room < 1024
+        return 0
+    return later + 1
+
+function main()
+    print("both: ", csh_run(f: body))

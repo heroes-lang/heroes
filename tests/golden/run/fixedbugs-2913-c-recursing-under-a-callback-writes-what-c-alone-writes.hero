@@ -1,0 +1,34 @@
+# Fixed 2026-11-28, defect 2913, panel 263's R13 item 11, lane bpp-land (shape D, the sentence c1 the amendment
+# carries: *"C that a callback calls runs on the stack C called the callback on, where running out is C's"*): a
+# function of the program, called back on a 256 KiB `malloc`'d coroutine stack, calls C's own recursion, 64 bytes of
+# locals a level, deep enough to run past the stack at every build (`canary_d_n`; at -O0 n 4,000, 81,424 bytes below on this Mac, 41,957 in
+# Linux arm64, on `main` and under the route alike, the critic's `dshape`).
+# What it pins: the route runs C's frames where C runs them, on the stack C entered the callback on, and C writes as
+# far below it as the same recursion called by C directly on a fresh block, started where the callback's C stood
+# (`canary_reach`, in 16-byte steps; a count of bytes moved with addresses, ASLR's, that read 0xA5); the program's
+# answer right. Neither route nor base stops C's own frames: they are C's, as any C overrun is.
+extern "fixedbugs-2913-counting-canary.h"
+    function canary_run(kind: i64, cb: (function(i64) -> i64), n: i64, leave: i64) -> i64
+    function canary_below() -> i64
+    function canary_again(n: i64) -> i64
+    function canary_c_deep(n: i64) -> i64
+    function canary_c_alone(n: i64) -> i64
+    function canary_below_reach() -> i64
+    function canary_d_n() -> i64
+    function canary_deep() -> i64
+    function canary_room() -> i64
+
+function enter(n: i64) -> i64
+    return canary_c_deep(n)
+
+function main()
+    under = canary_run(kind: 4, cb: enter, n: 2600, leave: 0)
+    reach = canary_below_reach()
+    print(
+        "answer right: ",
+        under == 2600,
+        ", as far below as C alone: ",
+        reach == canary_c_alone(2600),
+        ", C ran past: ",
+        reach > 0 || under != 2600
+    )

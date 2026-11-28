@@ -1,0 +1,27 @@
+# Fixed 2026-11-28, defect 2913, panel 263's R13 item 11, lane bpp-land: a function of the program C calls back on a
+# `makecontext` coroutine whose stack is 256 KiB C took from `malloc`, with nothing of no access below it, recurses
+# 10,000,000 deep (the defect's own program); the 256 KiB below the stack are the counting canary.
+# Symptom: on `main` the recursion wrote on below the stack, through the allocator's region or the image's data, and
+# ended at exit 0 with the right answer, hung, died with nothing said, or said a false thread message (the sitting's
+# runs: up to 5.24 MiB below at exit 0); `--sanitize` is no instrument of it (exit 0 where the canary counted 232,195).
+# Cause: no fault stops a write below a stack with nothing of no access below it, and the callback ran on that stack.
+# Fix: route (b''): the callback's frames run on a stack of the runtime's with a guard below it, sized as the room C's
+# stack had, so running out of it is a fault the stack guard tells, nothing written below C's stack: the canary judges
+# the told end (`raise` and `abort` count first, and a count above 0 is exit 99).
+extern "fixedbugs-2913-counting-canary.h"
+    function canary_run(kind: i64, cb: (function(i64) -> i64), n: i64, leave: i64) -> i64
+    function canary_below() -> i64
+    function canary_again(n: i64) -> i64
+    function canary_c_deep(n: i64) -> i64
+    function canary_c_alone(n: i64) -> i64
+    function canary_deep() -> i64
+    function canary_room() -> i64
+
+function deep(n: i64) -> i64
+    if n == 0
+        return 1
+    r = deep(n - 1)
+    return r * 3 % 1000003 + n % 7
+
+function main()
+    print("answer: ", canary_run(kind: 4, cb: deep, n: 10000000, leave: 0))

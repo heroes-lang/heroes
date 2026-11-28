@@ -1,0 +1,3 @@
+alternation right: true, below: 0
+one callback right: true, below: 0
+one callback calling C right: true, below: 0
