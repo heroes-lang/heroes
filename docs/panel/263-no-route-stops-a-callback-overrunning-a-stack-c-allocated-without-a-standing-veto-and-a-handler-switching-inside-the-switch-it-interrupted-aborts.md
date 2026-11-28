@@ -987,3 +987,7 @@ its row *"w1's own row"* reads the same under (b'').
 - **Nothing of this amendment ran a program**: its one build is the seed's compiler, and its one instrument
   `heroes measure`; the files are `.claude/worktrees/panel263-scratch/amend/` (`apply.py`, the seven `spec-*.md`,
   `measure-variants.txt`, `seed-build.txt`).
+
+### The author's word on the cost, 2026-11-28 at about 13:25
+
+Given in the conversation after lane bpp-land measured route (b'') with P1 and P4 at **+289 instructions a callback** at `-O2` on this Mac (step 221f, re-measured after 221m), against (b)'s +284, the ceiling the compiler-engineer's condition (7) on (b) named, and the amendment's registered prediction of under +160. The author's words, meant as: *between 284 and 289 there are 5 instructions, which seems negligible to me; we can widen the ceiling to 300: little changes, and the solution stays robust.* So **the cost a callback may take under the route is +300 instructions at `-O2` on this Mac**, by the author's decision, in place of (b)'s +284; the prediction of under +160 stays registered and is scored as failed (+289), and R13's item 7 owes no further saving. CLAUDE.md § Precedence (the author's amendment of 2026-11-22: the most robust solution always wins) is what this applies: the cost is no seat's soundness veto, and the critic and the synthesis read every other veto again on the lanes' runs as R13 says.
