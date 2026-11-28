@@ -1,0 +1,112 @@
+canary4-base-O0 CO_N=1500 | exit 0 | returned 24069 (lowest 26232); | depth reached: 22407  | 
+canary6-base-O0 CO_N=1500 | exit 0 | returned 24078 (lowest 26240); | depth reached: 22407  | 
+canary4-base-O0 CO_N=2000 | exit 0 | returned 112556 (lowest 122232); | depth reached: 564721  | 
+canary6-base-O0 CO_N=2000 | exit 0 | returned 112563 (lowest 122240); | depth reached: 564721  | 
+canary4-base-O0 CO_N=9000 | exit 134 | at the stop 99610 (lowest 262072); |  | panic: canary4.deep ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thread_spawn` from `hero_os.h`, whose function runs on a thread this program owns. To stop on Ctrl-C or SIGTERM, give C 
+canary6-base-O0 CO_N=9000 | exit 124 |  |  | 
+canary4-base-O0 CO_N=10000 | exit 134 | at the stop 99610 (lowest 262072); |  | panic: canary4.deep ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thread_spawn` from `hero_os.h`, whose function runs on a thread this program owns. To stop on Ctrl-C or SIGTERM, give C 
+canary6-base-O0 CO_N=10000 | exit 124 |  |  | 
+canary4-base-O0 CO_N=100000 | exit 134 | at the stop 99614 (lowest 262072); |  | panic: canary4.deep ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thread_spawn` from `hero_os.h`, whose function runs on a thread this program owns. To stop on Ctrl-C or SIGTERM, give C 
+canary6-base-O0 CO_N=100000 | exit 124 |  |  | 
+helper-base-O0 CO_N=10000 | exit 134 | at the abort 241577 (lowest 262144); |  | panic: a null pointer was read through, at offset 0x3, called from hero_callback_step
+helper-base-O0 CO_N=30000 | exit 134 | at the abort 241493 (lowest 262144); |  | panic: a null pointer was read through, at offset 0x3, called from hero_callback_step
+dshape-base-O0 CO_N=2500 | exit 0 | returned 7960 (lowest 18208); | depth reached: 2500  | 
+dshape-base-O0 CO_N=4000 | exit 0 | returned 81431 (lowest 186208); | depth reached: 4000  | 
+canary4-base-O2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary6-base-O2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary4-base-O2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary6-base-O2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary4-base-O2 CO_N=9000 | exit 0 | returned 25989 (lowest 26000); | depth reached: 665854  | 
+canary6-base-O2 CO_N=9000 | exit 0 | returned 25997 (lowest 26008); | depth reached: 665854  | 
+canary4-base-O2 CO_N=10000 | exit 0 | returned 57985 (lowest 58000); | depth reached: 742238  | 
+canary6-base-O2 CO_N=10000 | exit 0 | returned 57993 (lowest 58008); | depth reached: 742238  | 
+canary4-base-O2 CO_N=100000 | exit 134 | at the stop 262080 (lowest 262144); |  | panic: canary4.deep ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thread_spawn` from `hero_os.h`, whose function runs on a thread this program owns. To stop on Ctrl-C or SIGTERM, give C 
+canary6-base-O2 CO_N=100000 | exit 124 |  |  | 
+helper-base-O2 CO_N=10000 | exit 0 | returned 57937 (lowest 57952); | depth reached: 742238  | 
+helper-base-O2 CO_N=30000 | exit 134 | at the abort 262080 (lowest 262144); |  | panic: stack exhausted in helper.walk
+dshape-base-O2 CO_N=2500 | exit 0 | returned 0 (lowest 0); | depth reached: 2500  | 
+dshape-base-O2 CO_N=4000 | exit 0 | returned 0 (lowest 0); | depth reached: 4000  | 
+canary4-base-sO2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary6-base-sO2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary4-base-sO2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary6-base-sO2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary4-base-sO2 CO_N=9000 | exit 0 | returned 26053 (lowest 26064); | depth reached: 665854  | 
+canary6-base-sO2 CO_N=9000 | exit 0 | returned 26061 (lowest 26064); | depth reached: 665854  | 
+canary4-base-sO2 CO_N=10000 | exit 0 | returned 58049 (lowest 58064); | depth reached: 742238  | 
+canary6-base-sO2 CO_N=10000 | exit 0 | returned 58049 (lowest 58064); | depth reached: 742238  | 
+canary4-base-sO2 CO_N=100000 | exit 137 | returned 262080 (lowest 262144); | depth reached: 969147  | 
+canary6-base-sO2 CO_N=100000 | exit 132 |  |  | 
+helper-base-sO2 CO_N=10000 | exit 0 | returned 57969 (lowest 57984); | depth reached: 742238  | 
+helper-base-sO2 CO_N=30000 | exit 0 | returned 262080 (lowest 262144); | depth reached: 441055  | 
+dshape-base-sO2 CO_N=2500 | exit 0 | returned 0 (lowest 0); | depth reached: 2500  | 
+dshape-base-sO2 CO_N=4000 | exit 0 | returned 0 (lowest 0); | depth reached: 4000  | 
+canary4-base-sO0 CO_N=1500 | exit 0 | returned 129614 (lowest 146484); | depth reached: 22407  | 
+canary6-base-sO0 CO_N=1500 | exit 0 | returned 129615 (lowest 146484); | depth reached: 22407  | 
+canary4-base-sO0 CO_N=2000 | exit 134 | at the stop 105053 (lowest 262136); |  | ==33734==ERROR: AddressSanitizer: stack-overflow on address 0x00010140fffc (pc 0x000100884720 bp 0x000101410020 sp 0x00010140fff0 T0)
+canary6-base-sO0 CO_N=2000 | exit 1 | returned 4 (lowest 4); | depth reached: 564721  | ==33763==ERROR: AddressSanitizer: SEGV on unknown address 0x0000002284e7 (pc 0x000102b69c58 bp 0x00016d359830 sp 0x00016d359710 T0)
+canary4-base-sO0 CO_N=9000 | exit 134 | at the stop 105053 (lowest 262136); |  | ==33789==ERROR: AddressSanitizer: stack-overflow on address 0x0001012fff70 (pc 0x000100c810c4 bp 0x000101300030 sp 0x0001012fff30 T0)
+canary6-base-sO0 CO_N=9000 | exit 1 |  |  | ==33819==ERROR: AddressSanitizer: SEGV on unknown address 0x20802771f8e2 (pc 0x0001007ec6d8 bp 0x000100921160 sp 0x000100921130 T0)
+canary4-base-sO0 CO_N=10000 | exit 137 |  |  | ==33848==ERROR: AddressSanitizer: stack-overflow on address 0x000104c7ffb0 (pc 0x0001047090c4 bp 0x000104c80070 sp 0x000104c7ff70 T0)
+canary6-base-sO0 CO_N=10000 | exit 1 |  |  | ==33875==ERROR: AddressSanitizer: BUS on unknown address (pc 0x00019288bb14 bp 0x00010071d160 sp 0x00010071d130 T0)
+canary4-base-sO0 CO_N=100000 | exit 137 |  |  | ==33901==ERROR: AddressSanitizer: stack-overflow on address 0x0001049e3fb0 (pc 0x00010446d0c4 bp 0x0001049e4070 sp 0x0001049e3f70 T0)
+canary6-base-sO0 CO_N=100000 | exit 1 |  |  | ==33928==ERROR: AddressSanitizer: SEGV on unknown address 0x2e2caa420cae (pc 0x0001046a86d8 bp 0x0001047dd160 sp 0x0001047dd130 T0)
+helper-base-sO0 CO_N=10000 | exit 0 | returned 232187 (lowest 262136); | depth reached: 742238  | 
+helper-base-sO0 CO_N=30000 | exit 1 |  |  | 
+dshape-base-sO0 CO_N=2500 | exit 0 | returned 80383 (lowest 138400); | depth reached: 2500  | 
+dshape-base-sO0 CO_N=4000 | exit 0 | returned 152297 (lowest 262104); | depth reached: 4000  | 
+canary4-lane-O0 CO_N=1500 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O0 CO_N=1500 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+canary4-lane-O0 CO_N=2000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O0 CO_N=2000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+canary4-lane-O0 CO_N=9000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O0 CO_N=9000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+canary4-lane-O0 CO_N=10000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O0 CO_N=10000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+canary4-lane-O0 CO_N=100000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O0 CO_N=100000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+helper-lane-O0 CO_N=10000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in helper.walk
+helper-lane-O0 CO_N=30000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in helper.walk
+dshape-lane-O0 CO_N=2500 | exit 0 | returned 7936 (lowest 18144); | depth reached: 2500  | 
+dshape-lane-O0 CO_N=4000 | exit 0 | returned 81408 (lowest 186144); | depth reached: 4000  | 
+canary4-lane-O2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary6-lane-O2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary4-lane-O2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary6-lane-O2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary4-lane-O2 CO_N=9000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O2 CO_N=9000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+canary4-lane-O2 CO_N=10000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O2 CO_N=10000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+canary4-lane-O2 CO_N=100000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O2 CO_N=100000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+helper-lane-O2 CO_N=10000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in helper.walk
+helper-lane-O2 CO_N=30000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in helper.walk
+dshape-lane-O2 CO_N=2500 | exit 0 | returned 0 (lowest 0); | depth reached: 2500  | 
+dshape-lane-O2 CO_N=4000 | exit 0 | returned 0 (lowest 0); | depth reached: 4000  | 
+canary4-lane-sO2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary6-lane-sO2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary4-lane-sO2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary6-lane-sO2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary4-lane-sO2 CO_N=9000 | exit 134 | at the stop 0 (lowest 0); |  | ==34891==ERROR: AddressSanitizer: stack-overflow on address 0x000105fc7ff0 (pc 0x000104fa7f7c bp 0x000105fc8020 sp 0x000105fc7fe0 T0)
+canary6-lane-sO2 CO_N=9000 | exit 134 | at the stop 0 (lowest 0); |  | ==34919==ERROR: AddressSanitizer: stack-overflow on address 0x000102887ff0 (pc 0x000102163f7c bp 0x000102888020 sp 0x000102887fe0 T0)
+canary4-lane-sO2 CO_N=10000 | exit 134 | at the stop 0 (lowest 0); |  | ==34947==ERROR: AddressSanitizer: stack-overflow on address 0x000101693ff0 (pc 0x000100b2ff7c bp 0x000101694020 sp 0x000101693fe0 T0)
+canary6-lane-sO2 CO_N=10000 | exit 134 | at the stop 0 (lowest 0); |  | ==34976==ERROR: AddressSanitizer: stack-overflow on address 0x0001008c3ff0 (pc 0x00010019ff7c bp 0x0001008c4020 sp 0x0001008c3fe0 T0)
+canary4-lane-sO2 CO_N=100000 | exit 134 | at the stop 0 (lowest 0); |  | ==35009==ERROR: AddressSanitizer: stack-overflow on address 0x000101d97ff0 (pc 0x000100d8ff7c bp 0x000101d98020 sp 0x000101d97fe0 T0)
+canary6-lane-sO2 CO_N=100000 | exit 134 | at the stop 0 (lowest 0); |  | ==35037==ERROR: AddressSanitizer: stack-overflow on address 0x0001036abff0 (pc 0x000102b3bf7c bp 0x0001036ac020 sp 0x0001036abfe0 T0)
+helper-lane-sO2 CO_N=10000 | exit 134 | at the stop 0 (lowest 0); |  | ==35065==ERROR: AddressSanitizer: stack-overflow on address 0x000102f87ff0 (pc 0x0001021ec0e8 bp 0x000102f88020 sp 0x000102f88010 T0)
+helper-lane-sO2 CO_N=30000 | exit 134 | at the stop 0 (lowest 0); |  | ==35095==ERROR: AddressSanitizer: stack-overflow on address 0x000103017ff0 (pc 0x0001022bc0e8 bp 0x000103018020 sp 0x000103018010 T0)
+dshape-lane-sO2 CO_N=2500 | exit 0 | returned 0 (lowest 0); | depth reached: 2500  | 
+dshape-lane-sO2 CO_N=4000 | exit 0 | returned 0 (lowest 0); | depth reached: 4000  | 
+canary4-lane-sO0 CO_N=1500 | exit 134 | at the stop 0 (lowest 0); |  | ==35176==ERROR: AddressSanitizer: stack-overflow on address 0x0001015b7f70 (pc 0x0001008eb0ac bp 0x0001015b8030 sp 0x0001015b7f30 T0)
+canary6-lane-sO0 CO_N=1500 | exit 134 | at the stop 0 (lowest 0); |  | ==35204==ERROR: AddressSanitizer: stack-overflow on address 0x0001032bbf70 (pc 0x000102b0f0ac bp 0x0001032bc030 sp 0x0001032bbf30 T0)
+canary4-lane-sO0 CO_N=2000 | exit 134 | at the stop 0 (lowest 0); |  | ==35232==ERROR: AddressSanitizer: stack-overflow on address 0x0001053c7f70 (pc 0x0001047270ac bp 0x0001053c8030 sp 0x0001053c7f30 T0)
+canary6-lane-sO0 CO_N=2000 | exit 134 | at the stop 0 (lowest 0); |  | ==35260==ERROR: AddressSanitizer: stack-overflow on address 0x0001013d3f70 (pc 0x0001007c70ac bp 0x0001013d4030 sp 0x0001013d3f30 T0)
+canary4-lane-sO0 CO_N=9000 | exit 134 | at the stop 0 (lowest 0); |  | ==35288==ERROR: AddressSanitizer: stack-overflow on address 0x000103f0ff70 (pc 0x000102f870ac bp 0x000103f10030 sp 0x000103f0ff30 T0)
+canary6-lane-sO0 CO_N=9000 | exit 134 | at the stop 0 (lowest 0); |  | ==35317==ERROR: AddressSanitizer: stack-overflow on address 0x00010120ff70 (pc 0x0001002df0ac bp 0x000101210030 sp 0x00010120ff30 T0)
+canary4-lane-sO0 CO_N=10000 | exit 134 | at the stop 0 (lowest 0); |  | ==35346==ERROR: AddressSanitizer: stack-overflow on address 0x000101c37f70 (pc 0x000100eab0ac bp 0x000101c38030 sp 0x000101c37f30 T0)
+canary6-lane-sO0 CO_N=10000 | exit 134 | at the stop 0 (lowest 0); |  | ==35374==ERROR: AddressSanitizer: stack-overflow on address 0x000101e3ff70 (pc 0x000100f4b0ac bp 0x000101e40030 sp 0x000101e3ff30 T0)
+canary4-lane-sO0 CO_N=100000 | exit 134 | at the stop 0 (lowest 0); |  | ==35402==ERROR: AddressSanitizer: stack-overflow on address 0x000105707f70 (pc 0x000104a8f0ac bp 0x000105708030 sp 0x000105707f30 T0)
+canary6-lane-sO0 CO_N=100000 | exit 134 | at the stop 0 (lowest 0); |  | ==35430==ERROR: AddressSanitizer: stack-overflow on address 0x000102f17f70 (pc 0x0001022e30ac bp 0x000102f18030 sp 0x000102f17f30 T0)
+helper-lane-sO0 CO_N=10000 | exit 134 | at the stop 0 (lowest 0); |  | ==35461==ERROR: AddressSanitizer: stack-overflow on address 0x000101ca7ff0 (pc 0x00010100306c bp 0x000101ca8110 sp 0x000101ca7f00 T0)
+helper-lane-sO0 CO_N=30000 | exit 134 | at the stop 0 (lowest 0); |  | ==35489==ERROR: AddressSanitizer: stack-overflow on address 0x000105ac7ff0 (pc 0x000104e4706c bp 0x000105ac8110 sp 0x000105ac7f00 T0)
+dshape-lane-sO0 CO_N=2500 | exit 0 | returned 80383 (lowest 138400); | depth reached: 2500  | 
+dshape-lane-sO0 CO_N=4000 | exit 0 | returned 152297 (lowest 262104); | depth reached: 4000  | 

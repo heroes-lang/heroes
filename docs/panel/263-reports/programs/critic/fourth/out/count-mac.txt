@@ -1,0 +1,46 @@
+== base
+warning: cost_cb-base-O2 was compiled with optimization - stepping may behave oddly; variables may not be available.
+total 197
+    32 hero_callback_asked
+    32 _tlv_get_addr
+    23 hero_unwind_handed
+    21 h_0cb_costcb_step
+    16 hero_callback_step
+    14 hero_callback_entered
+    12 pthread_getspecific
+    12 hero_thread_guard
+     9 hero_rebind_own
+     8 hero_rebind_inside
+     5 hero_callback_left
+     4 h_costcb_step
+     3 hero_rebind_standing
+     3 hero_rebind_range_slot
+     3 hero_unwind_thunk
+== lane
+warning: cost_cb-lane-O2 was compiled with optimization - stepping may behave oddly; variables may not be available.
+total 490
+    96 hero_cb_decide
+    75 hero_cb_enter_s
+    72 _tlv_get_addr
+    32 hero_callback_asked
+    30 h_0rcb_costcb_step
+    23 hero_unwind_handed
+    22 hero_cb_left
+    16 hero_callback_step
+    14 hero_callback_entered
+    12 hero_cb_take
+    12 pthread_getspecific
+    12 hero_thread_guard
+    11 hero_cb_size_wanted
+     9 hero_rebind_own
+     8 hero_cb_c_range
+     8 hero_rebind_inside
+     8 hero_cb_give
+     6 hero_rebind_range_slot
+     5 hero_callback_left
+     4 h_costcb_step
+     4 hero_unwind_thunk
+     3 h_0cb_costcb_step
+     3 hero_cbt_h_0cb_costcb_step
+     3 hero_rebind_standing
+     2 hero_cb_page

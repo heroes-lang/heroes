@@ -1,0 +1,25 @@
+alt-base-O2 CO_KB=256: deepest right with 0 bytes below n=3274 (80 bytes of C's stack a level)
+alt-base-O2 CO_N=0: smallest room right with 0 bytes below about 183 (wrong or refused at 175): co: returned: 16 bytes
+alt-base-O2 CO_N=1: smallest room right with 0 bytes below about 199 (wrong or refused at 191): co: returned: 16 bytes
+alt-lane-O2 CO_KB=256: deepest right with 0 bytes below n=4094 (64 bytes of C's stack a level)
+alt-lane-O2 CO_N=0: smallest room right with 0 bytes below about 23 (wrong or refused at 16): co: returned: 0 bytes
+alt-lane-O2 CO_N=1: smallest room right with 0 bytes below about 71 (wrong or refused at 63): panic: stack exhausted: C called back alt.step with 0 bytes
+alt-base-O0 CO_KB=256: deepest right with 0 bytes below n=778 (336 bytes of C's stack a level)
+alt-base-O0 CO_N=0: smallest room right with 0 bytes below about 519 (wrong or refused at 511): co: returned: 8 bytes
+alt-base-O0 CO_N=1: smallest room right with 0 bytes below about 855 (wrong or refused at 847): co: returned: 8 bytes
+alt-lane-O0 CO_KB=256: deepest right with 0 bytes below n=1259 (208 bytes of C's stack a level)
+alt-lane-O0 CO_N=0: smallest room right with 0 bytes below about 55 (wrong or refused at 47): panic: stack exhausted: C called back alt.step with 0 bytes
+alt-lane-O0 CO_N=1: smallest room right with 0 bytes below about 263 (wrong or refused at 255): panic: stack exhausted: C called back alt.step with 0 bytes
+alt-base-sO2 CO_KB=256: deepest right with 0 bytes below n=2044 (128 bytes of C's stack a level)
+alt-base-sO2 CO_N=0: smallest room right with 0 bytes below about 503 (wrong or refused at 495): co: returned: 32 bytes
+alt-base-sO2 CO_N=1: smallest room right with 0 bytes below about 631 (wrong or refused at 623): co: returned: 32 bytes
+alt-lane-sO2 CO_KB=256: deepest right with 0 bytes below n=2729 (96 bytes of C's stack a level)
+alt-lane-sO2 CO_N=0: smallest room right with 0 bytes below about 151 (wrong or refused at 143): co: returned: 32 bytes
+alt-lane-sO2 CO_N=1: smallest room right with 0 bytes below about 215 (wrong or refused at 207): co: at the stop: 16 bytes
+alt-base-sO0 CO_KB=256: deepest right with 0 bytes below n=677 (387 bytes of C's stack a level)
+alt-base-sO0 CO_N=0: smallest room right with 0 bytes below about 1815 (wrong or refused at 1807): co: returned: 8 bytes
+alt-base-sO0 CO_N=1: smallest room right with 0 bytes below about 2199 (wrong or refused at 2191): co: returned: 8 bytes
+alt-lane-sO0 CO_KB=256: deepest right with 0 bytes below n=818 (320 bytes of C's stack a level)
+alt-lane-sO0 CO_N=0: smallest room right with 0 bytes below about 279 (wrong or refused at 271): panic: stack exhausted: C called back alt.step with 0 bytes
+alt-lane-sO0 CO_N=1: smallest room right with 0 bytes below about 599 (wrong or refused at 591): panic: stack exhausted: C called back alt.step with 0 bytes
+band done 15:33:22

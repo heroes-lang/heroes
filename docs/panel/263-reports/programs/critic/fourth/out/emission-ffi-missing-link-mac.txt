@@ -1,0 +1,14 @@
+  emission (only ffi-missing-link): 2 passed, 1 failed
+FAIL emission/fixedbugs/ffi-missing-link
+  tests/golden/fixedbugs/ffi-missing-link.hero no longer emits what it was blessed to emit — tests/emission/fixedbugs-ffi-missing-link.c
+  line 113:
+    blessed: #include "heroes_standard.h"
+    now:     #ifdef MAC_OS_VERSION_11_0
+  line 114:
+    blessed: #pragma pop_macro("sqlite3_libversion_number")
+    now:     #pragma push_macro("MAC_OS_VERSION_11_0")
+  line 115:
+    blessed: 
+    now:     #undef MAC_OS_VERSION_11_0
+  (341 lines blessed, 1070 now)
+harness: 2 passed, 1 failed

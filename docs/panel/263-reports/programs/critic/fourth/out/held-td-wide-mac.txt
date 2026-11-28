@@ -1,0 +1,36 @@
+held-base-O0 HELD_N=9000 | exit 0 |  | held 9000  | 
+held-base-O0 HELD_N=20000 | exit 0 |  | held 20000  | 
+held-base-O0 HELD_N=100000 | exit 0 |  | held 100000  | 
+held-base-O2 HELD_N=9000 | exit 0 |  | held 9000  | 
+held-base-O2 HELD_N=20000 | exit 0 |  | held 20000  | 
+held-base-O2 HELD_N=100000 | exit 0 |  | held 100000  | 
+held-lane-O0 HELD_N=9000 | exit 0 |  | held 9000  | 
+held-lane-O0 HELD_N=20000 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 13107 callbacks C called have not returned, 13107 stacks this runtime gave callbacks holding 1073725440 bytes of it
+held-lane-O0 HELD_N=100000 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 13107 callbacks C called have not returned, 13107 stacks this runtime gave callbacks holding 1073725440 bytes of it
+held-lane-O2 HELD_N=9000 | exit 0 |  | held 9000  | 
+held-lane-O2 HELD_N=20000 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 13107 callbacks C called have not returned, 13107 stacks this runtime gave callbacks holding 1073725440 bytes of it
+held-lane-O2 HELD_N=100000 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 13107 callbacks C called have not returned, 13107 stacks this runtime gave callbacks holding 1073725440 bytes of it
+td base O2: td: the callback reached 256 bytes below C's sp at its first call, 256 at its second bytes 256 
+td base O2: td: the callback reached 256 bytes below C's sp at its first call, 256 at its second bytes 256 
+td base O0: td: the callback reached 596 bytes below C's sp at its first call, 596 at its second bytes 596 
+td base O0: td: the callback reached 596 bytes below C's sp at its first call, 596 at its second bytes 596 
+td base sO2: td: the callback reached 416 bytes below C's sp at its first call, 416 at its second bytes 416 
+td base sO2: td: the callback reached 416 bytes below C's sp at its first call, 416 at its second bytes 416 
+td base sO0: td: the callback reached 1592 bytes below C's sp at its first call, 1592 at its second bytes 1592 
+td base sO0: td: the callback reached 1592 bytes below C's sp at its first call, 1592 at its second bytes 1592 
+td lane O2: td: the callback reached 256 bytes below C's sp at its first call, 256 at its second bytes 256 
+td lane O2: td: the callback reached 256 bytes below C's sp at its first call, 256 at its second bytes 256 
+td lane O0: td: the callback reached 256 bytes below C's sp at its first call, 256 at its second bytes 256 
+td lane O0: td: the callback reached 256 bytes below C's sp at its first call, 256 at its second bytes 256 
+td lane sO2: td: the callback reached 256 bytes below C's sp at its first call, 256 at its second bytes 256 
+td lane sO2: td: the callback reached 256 bytes below C's sp at its first call, 256 at its second bytes 256 
+td lane sO0: td: the callback reached 256 bytes below C's sp at its first call, 256 at its second bytes 256 
+td lane sO0: td: the callback reached 256 bytes below C's sp at its first call, 256 at its second bytes 256 
+wide base O0: wrong: 0  exit 0
+wide base O2: wrong: 0  exit 0
+wide base sO2: wrong: 0  exit 0
+wide base sO0: wrong: 0  exit 0
+wide lane O0: wrong: 0  exit 0
+wide lane O2: wrong: 0  exit 0
+wide lane sO2: wrong: 0  exit 0
+wide lane sO0: wrong: 0  exit 0

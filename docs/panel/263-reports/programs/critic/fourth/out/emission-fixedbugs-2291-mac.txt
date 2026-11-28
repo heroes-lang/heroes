@@ -1,0 +1,38 @@
+  emission (only fixedbugs-2291): 6 passed, 3 failed
+FAIL emission/run/fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed
+  tests/golden/run/fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.hero no longer emits what it was blessed to emit — tests/emission/run-fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed.c
+  line 133:
+    blessed: #include "heroes_standard.h"
+    now:     #ifdef MAC_OS_VERSION_11_0
+  line 134:
+    blessed: #pragma pop_macro("Db")
+    now:     #pragma push_macro("MAC_OS_VERSION_11_0")
+  line 135:
+    blessed: #pragma pop_macro("SQLITE_OK")
+    now:     #undef MAC_OS_VERSION_11_0
+  (533 lines blessed, 1262 now)
+FAIL emission/run/fixedbugs-2291-a-finalize-that-answers-an-error-still-ends-the-statement
+  tests/golden/run/fixedbugs-2291-a-finalize-that-answers-an-error-still-ends-the-statement.hero no longer emits what it was blessed to emit — tests/emission/run-fixedbugs-2291-a-finalize-that-answers-an-error-still-ends-the-statement.c
+  line 131:
+    blessed: #include "heroes_standard.h"
+    now:     #ifdef MAC_OS_VERSION_11_0
+  line 132:
+    blessed: #pragma pop_macro("Db")
+    now:     #pragma push_macro("MAC_OS_VERSION_11_0")
+  line 133:
+    blessed: #pragma pop_macro("SQLITE_OK")
+    now:     #undef MAC_OS_VERSION_11_0
+  (466 lines blessed, 1195 now)
+FAIL emission/run/fixedbugs-2291-a-refused-close-nobody-repeats-is-owed-at-exit
+  tests/golden/run/fixedbugs-2291-a-refused-close-nobody-repeats-is-owed-at-exit.hero no longer emits what it was blessed to emit — tests/emission/run-fixedbugs-2291-a-refused-close-nobody-repeats-is-owed-at-exit.c
+  line 127:
+    blessed: #include "heroes_standard.h"
+    now:     #ifdef MAC_OS_VERSION_11_0
+  line 128:
+    blessed: #pragma pop_macro("Db")
+    now:     #pragma push_macro("MAC_OS_VERSION_11_0")
+  line 129:
+    blessed: #pragma pop_macro("Stmt")
+    now:     #undef MAC_OS_VERSION_11_0
+  (423 lines blessed, 1152 now)
+harness: 6 passed, 3 failed

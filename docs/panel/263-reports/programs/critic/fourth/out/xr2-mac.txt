@@ -1,0 +1,24 @@
+xr2-base-O0  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-O0  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-O0  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-O2  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-O2  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-O2  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-sO2  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-sO2  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-sO2  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-sO0  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-sO0  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-sO0  | exit 0 |  | answer: 32 again: 32  | 
+xr2-lane-O0  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-O0  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-O0  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-O2  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-O2  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-O2  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-sO2  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-sO2  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-sO2  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-sO0  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-sO0  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-sO0  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another

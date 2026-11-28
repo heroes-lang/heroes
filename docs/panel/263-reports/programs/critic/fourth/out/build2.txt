@@ -1,0 +1,22 @@
+== /Users/joseph/Temp/heroes/heroes-lang/.claude/worktrees/263-critic4 15:24:08
+real 12.06
+user 11.70
+sys 0.27
+wrote heroes-next
+real 148.35
+user 109.05
+sys 27.77
+heroes 0.6.0
+sources 7951e23b642d4aef
+== done 15:26:49
+== /Users/joseph/Temp/heroes/heroes-lang/.claude/worktrees/263-critic4-scratch/base 15:26:49
+real 12.69
+user 12.22
+sys 0.28
+wrote heroes-next
+real 165.03
+user 124.39
+sys 30.03
+heroes 0.6.0
+sources 36134d8432f88a51
+== done 15:29:47

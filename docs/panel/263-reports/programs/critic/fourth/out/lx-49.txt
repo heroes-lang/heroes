@@ -1,0 +1,10 @@
+alt-lane-sO0 CO_N=862 | exit 134 | at the stop 49 (lowest 120); |  | panic: stack exhausted: C called back alt.step below the lowest byte of the stack C was running on (a coroutine's stack, `makecontext`'s): C's own frames had already run past it
+alt-lane-sO0 CO_N=1000 | exit 134 | at the stop 49 (lowest 120); |  | panic: stack exhausted: C called back alt.step below the lowest byte of the stack C was running on (a coroutine's stack, `makecontext`'s): C's own frames had already run past it
+alt-lane-sO0 CO_N=2000 | exit 134 | at the stop 49 (lowest 120); |  | panic: stack exhausted: C called back alt.step below the lowest byte of the stack C was running on (a coroutine's stack, `makecontext`'s): C's own frames had already run past it
+alt-lane-sO0 CO_N=3000 | exit 134 | at the stop 49 (lowest 120); |  | panic: stack exhausted: C called back alt.step below the lowest byte of the stack C was running on (a coroutine's stack, `makecontext`'s): C's own frames had already run past it
+alt-lane-sO0 CO_N=100000 | exit 134 | at the stop 49 (lowest 120); |  | panic: stack exhausted: C called back alt.step below the lowest byte of the stack C was running on (a coroutine's stack, `makecontext`'s): C's own frames had already run past it
+alt-base-sO0 CO_N=862 | exit 0 | returned 56382 (lowest 56832); | depth reached: 862  | 
+alt-base-sO0 CO_N=1000 | exit 0 | returned 107146 (lowest 107616); | depth reached: 1000  | 
+co: kind 4 stack [0xffffb53bf800, 0xffffb53ff800)
+panic: stack exhausted: C called back alt.step below the lowest byte of the stack C was running on (a coroutine's stack, `makecontext`'s): C's own frames had already run past it
+co: at the stop: 49 bytes of the 262144 below the stack were written, the lowest 120 below it

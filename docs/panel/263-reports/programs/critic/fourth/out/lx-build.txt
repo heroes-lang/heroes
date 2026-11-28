@@ -1,0 +1,23 @@
+== lane seed 14:31:48
+real	0m19.766s
+user	0m18.839s
+sys	0m0.524s
+== lane stage 2 14:32:07
+
+real	2m52.828s
+user	2m6.222s
+sys	0m32.676s
+heroes 0.6.0
+sources 7951e23b642d4aef
+== base seed 14:35:00
+real	0m15.613s
+user	0m14.941s
+sys	0m0.443s
+== base stage 2 14:35:16
+
+real	2m44.250s
+user	1m59.727s
+sys	0m33.377s
+heroes 0.6.0
+sources 36134d8432f88a51
+LX-BUILT 14:38:00

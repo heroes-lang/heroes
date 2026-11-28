@@ -1,0 +1,14 @@
+  emission (only fixedbugs-568): 8 passed, 1 failed
+FAIL emission/run/fixedbugs-568-a-group-constant-reads-the-library-s-limit-after-the-guard
+  tests/golden/run/fixedbugs-568-a-group-constant-reads-the-library-s-limit-after-the-guard.hero no longer emits what it was blessed to emit — tests/emission/run-fixedbugs-568-a-group-constant-reads-the-library-s-limit-after-the-guard.c
+  line 118:
+    blessed: #pragma push_macro("INT64_MIN")
+    now:     #pragma push_macro("INT64_MAX")
+  line 119:
+    blessed: #undef INT64_MIN
+    now:     #undef INT64_MAX
+  line 120:
+    blessed: #pragma push_macro("__INT64_C")
+    now:     #pragma push_macro("INT64_MIN")
+  (437 lines blessed, 438 now)
+harness: 8 passed, 1 failed

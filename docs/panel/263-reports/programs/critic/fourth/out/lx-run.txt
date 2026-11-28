@@ -1,0 +1,376 @@
+LX-PROGRAMS-BUILT 14:44:07
+== band
+alt-base-O2 CO_KB=256: deepest right with 0 bytes below n=3275 (80 bytes of C's stack a level)
+alt-base-O2 CO_N=0: smallest room right with 0 bytes below about 1047 (wrong or refused at 1039): co: returned: 16 bytes
+alt-base-O2 CO_N=1: smallest room right with 0 bytes below about 1047 (wrong or refused at 1039): co: returned: 16 bytes
+alt-lane-O2 CO_KB=256: deepest right with 0 bytes below n=4095 (64 bytes of C's stack a level)
+alt-lane-O2 CO_N=0: smallest room right with 0 bytes below about 23 (wrong or refused at 16): co: returned: 0 bytes
+alt-lane-O2 CO_N=1: smallest room right with 0 bytes below about 39 (wrong or refused at 31): panic: stack exhausted: C called back alt.step with 0 bytes
+alt-base-O0 CO_KB=256: deepest right with 0 bytes below n=817 (320 bytes of C's stack a level)
+alt-base-O0 CO_N=0: smallest room right with 0 bytes below about 1255 (wrong or refused at 1247): co: returned: 16 bytes
+alt-base-O0 CO_N=1: smallest room right with 0 bytes below about 1255 (wrong or refused at 1247): co: returned: 16 bytes
+alt-lane-O0 CO_KB=256: deepest right with 0 bytes below n=1364 (192 bytes of C's stack a level)
+alt-lane-O0 CO_N=0: smallest room right with 0 bytes below about 55 (wrong or refused at 47): panic: stack exhausted: C called back alt.step with 0 bytes
+alt-lane-O0 CO_N=1: smallest room right with 0 bytes below about 247 (wrong or refused at 239): panic: stack exhausted: C called back alt.step with 0 bytes
+alt-base-sO2 CO_KB=256: deepest right with 0 bytes below n=2337 (112 bytes of C's stack a level)
+alt-base-sO2 CO_N=0: smallest room right with 0 bytes below about 1175 (wrong or refused at 1167): co: returned: 32 bytes
+alt-base-sO2 CO_N=1: smallest room right with 0 bytes below about 1175 (wrong or refused at 1167): co: returned: 32 bytes
+alt-lane-sO2 CO_KB=256: deepest right with 0 bytes below n=2729 (96 bytes of C's stack a level)
+alt-lane-sO2 CO_N=0: smallest room right with 0 bytes below about 119 (wrong or refused at 111): co: returned: 32 bytes
+alt-lane-sO2 CO_N=1: smallest room right with 0 bytes below about 151 (wrong or refused at 143): co: at the stop: 16 bytes
+alt-base-sO0 CO_KB=256: deepest right with 0 bytes below n=707 (370 bytes of C's stack a level)
+alt-base-sO0 CO_N=0: smallest room right with 0 bytes below about 2183 (wrong or refused at 2175): co: returned: 32 bytes
+alt-base-sO0 CO_N=1: smallest room right with 0 bytes below about 2183 (wrong or refused at 2175): co: returned: 32 bytes
+alt-lane-sO0 CO_KB=256: deepest right with 0 bytes below n=861 (304 bytes of C's stack a level)
+alt-lane-sO0 CO_N=0: smallest room right with 0 bytes below about 263 (wrong or refused at 255): co: returned: 32 bytes
+alt-lane-sO0 CO_N=1: smallest room right with 0 bytes below about 519 (wrong or refused at 511): co: at the stop: 8 bytes
+== csh cshv xr xr2 wide td
+csh-base-O0  | exit 0 |  | both: 10022002  | 
+csh-base-O0  | exit 0 |  | both: 10022002  | 
+csh-base-O0  | exit 0 |  | both: 10022002  | 
+csh-base-O2  | exit 0 |  | both: 10022002  | 
+csh-base-O2  | exit 0 |  | both: 10022002  | 
+csh-base-O2  | exit 0 |  | both: 10022002  | 
+csh-base-sO2  | exit 0 |  | both: 10022002  | 
+csh-base-sO2  | exit 0 |  | both: 10022002  | 
+csh-base-sO2  | exit 0 |  | both: 10022002  | 
+csh-base-sO0  | exit 134 |  |  | task stack overflow
+csh-base-sO0  | exit 134 |  |  | task stack overflow
+csh-base-sO0  | exit 134 |  |  | task stack overflow
+csh-lane-O0  | exit 0 |  | both: 10022002  | 
+csh-lane-O0  | exit 0 |  | both: 10022002  | 
+csh-lane-O0  | exit 0 |  | both: 10022002  | 
+csh-lane-O2  | exit 0 |  | both: 10022002  | 
+csh-lane-O2  | exit 0 |  | both: 10022002  | 
+csh-lane-O2  | exit 0 |  | both: 10022002  | 
+csh-lane-sO2  | exit 134 |  |  | task stack overflow
+csh-lane-sO2  | exit 134 |  |  | task stack overflow
+csh-lane-sO2  | exit 134 |  |  | task stack overflow
+csh-lane-sO0  | exit 134 |  |  | task stack overflow
+csh-lane-sO0  | exit 134 |  |  | task stack overflow
+csh-lane-sO0  | exit 134 |  |  | task stack overflow
+cshv-base-O0  | exit 0 |  | both: 10022002  | 
+cshv-base-O0  | exit 0 |  | both: 10022002  | 
+cshv-base-O0  | exit 0 |  | both: 10022002  | 
+cshv-base-O2  | exit 0 |  | both: 10022002  | 
+cshv-base-O2  | exit 0 |  | both: 10022002  | 
+cshv-base-O2  | exit 0 |  | both: 10022002  | 
+cshv-base-sO2  | exit 0 |  | both: 10022002  | 
+cshv-base-sO2  | exit 0 |  | both: 10022002  | 
+cshv-base-sO2  | exit 0 |  | both: 10022002  | 
+cshv-base-sO0  | exit 134 |  |  | task stack overflow
+cshv-base-sO0  | exit 134 |  |  | task stack overflow
+cshv-base-sO0  | exit 134 |  |  | task stack overflow
+cshv-lane-O0  | exit 0 |  | both: 10022002  | 
+cshv-lane-O0  | exit 0 |  | both: 10022002  | 
+cshv-lane-O0  | exit 0 |  | both: 10022002  | 
+cshv-lane-O2  | exit 0 |  | both: 10022002  | 
+cshv-lane-O2  | exit 0 |  | both: 10022002  | 
+cshv-lane-O2  | exit 0 |  | both: 10022002  | 
+cshv-lane-sO2  | exit 134 |  |  | task stack overflow
+cshv-lane-sO2  | exit 134 |  |  | task stack overflow
+cshv-lane-sO2  | exit 134 |  |  | task stack overflow
+cshv-lane-sO0  | exit 134 |  |  | task stack overflow
+cshv-lane-sO0  | exit 134 |  |  | task stack overflow
+cshv-lane-sO0  | exit 134 |  |  | task stack overflow
+xr-base-O0  | exit 0 |  | answer: 15  | 
+xr-base-O0  | exit 0 |  | answer: 15  | 
+xr-base-O0  | exit 0 |  | answer: 15  | 
+xr-base-O2  | exit 0 |  | answer: 15  | 
+xr-base-O2  | exit 0 |  | answer: 15  | 
+xr-base-O2  | exit 0 |  | answer: 15  | 
+xr-base-sO2  | exit 0 |  | answer: 15  | 
+xr-base-sO2  | exit 0 |  | answer: 15  | 
+xr-base-sO2  | exit 0 |  | answer: 15  | 
+xr-base-sO0  | exit 0 |  | answer: 15  | 
+xr-base-sO0  | exit 0 |  | answer: 15  | 
+xr-base-sO0  | exit 0 |  | answer: 15  | 
+xr-lane-O0  | exit 134 |  |  | panic: xr.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr-lane-O0  | exit 134 |  |  | panic: xr.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr-lane-O0  | exit 134 |  |  | panic: xr.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr-lane-O2  | exit 134 |  |  | panic: xr.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr-lane-O2  | exit 134 |  |  | panic: xr.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr-lane-O2  | exit 134 |  |  | panic: xr.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr-lane-sO2  | exit 134 |  |  | panic: xr.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr-lane-sO2  | exit 134 |  |  | panic: xr.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr-lane-sO2  | exit 134 |  |  | panic: xr.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr-lane-sO0  | exit 134 |  |  | panic: xr.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr-lane-sO0  | exit 134 |  |  | panic: xr.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr-lane-sO0  | exit 134 |  |  | panic: xr.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-base-O0  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-O0  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-O0  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-O2  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-O2  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-O2  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-sO2  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-sO2  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-sO2  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-sO0  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-sO0  | exit 0 |  | answer: 32 again: 32  | 
+xr2-base-sO0  | exit 0 |  | answer: 32 again: 32  | 
+xr2-lane-O0  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-O0  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-O0  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-O2  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-O2  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-O2  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-sO2  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-sO2  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-sO2  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-sO0  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-sO0  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+xr2-lane-sO0  | exit 134 |  |  | panic: xr2.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another
+wide-base-O0  | exit 0 |  | wrong: 0  | 
+wide-base-O0  | exit 0 |  | wrong: 0  | 
+wide-base-O0  | exit 0 |  | wrong: 0  | 
+wide-base-O2  | exit 0 |  | wrong: 0  | 
+wide-base-O2  | exit 0 |  | wrong: 0  | 
+wide-base-O2  | exit 0 |  | wrong: 0  | 
+wide-base-sO2  | exit 0 |  | wrong: 0  | 
+wide-base-sO2  | exit 0 |  | wrong: 0  | 
+wide-base-sO2  | exit 0 |  | wrong: 0  | 
+wide-base-sO0  | exit 0 |  | wrong: 0  | 
+wide-base-sO0  | exit 0 |  | wrong: 0  | 
+wide-base-sO0  | exit 0 |  | wrong: 0  | 
+wide-lane-O0  | exit 0 |  | wrong: 0  | 
+wide-lane-O0  | exit 0 |  | wrong: 0  | 
+wide-lane-O0  | exit 0 |  | wrong: 0  | 
+wide-lane-O2  | exit 0 |  | wrong: 0  | 
+wide-lane-O2  | exit 0 |  | wrong: 0  | 
+wide-lane-O2  | exit 0 |  | wrong: 0  | 
+wide-lane-sO2  | exit 0 |  | wrong: 0  | 
+wide-lane-sO2  | exit 0 |  | wrong: 0  | 
+wide-lane-sO2  | exit 0 |  | wrong: 0  | 
+wide-lane-sO0  | exit 0 |  | wrong: 0  | 
+wide-lane-sO0  | exit 0 |  | wrong: 0  | 
+wide-lane-sO0  | exit 0 |  | wrong: 0  | 
+td-base-O0  | exit 0 |  | bytes 596  | td: the callback reached 1248 bytes below C's sp at its first call, 596 at its second
+td-base-O0  | exit 0 |  | bytes 596  | td: the callback reached 1248 bytes below C's sp at its first call, 596 at its second
+td-base-O0  | exit 0 |  | bytes 596  | td: the callback reached 1248 bytes below C's sp at its first call, 596 at its second
+td-base-O2  | exit 0 |  | bytes 256  | td: the callback reached 1104 bytes below C's sp at its first call, 256 at its second
+td-base-O2  | exit 0 |  | bytes 256  | td: the callback reached 1104 bytes below C's sp at its first call, 256 at its second
+td-base-O2  | exit 0 |  | bytes 256  | td: the callback reached 1104 bytes below C's sp at its first call, 256 at its second
+td-base-sO2  | exit 0 |  | bytes 320  | td: the callback reached 1152 bytes below C's sp at its first call, 320 at its second
+td-base-sO2  | exit 0 |  | bytes 320  | td: the callback reached 1152 bytes below C's sp at its first call, 320 at its second
+td-base-sO2  | exit 0 |  | bytes 304  | td: the callback reached 1152 bytes below C's sp at its first call, 304 at its second
+td-base-sO0  | exit 0 |  | bytes 1568  | td: the callback reached 2016 bytes below C's sp at its first call, 1568 at its second
+td-base-sO0  | exit 0 |  | bytes 1584  | td: the callback reached 2016 bytes below C's sp at its first call, 1584 at its second
+td-base-sO0  | exit 0 |  | bytes 1568  | td: the callback reached 2016 bytes below C's sp at its first call, 1568 at its second
+td-lane-O0  | exit 0 |  | bytes 256  | td: the callback reached 256 bytes below C's sp at its first call, 256 at its second
+td-lane-O0  | exit 0 |  | bytes 256  | td: the callback reached 256 bytes below C's sp at its first call, 256 at its second
+td-lane-O0  | exit 0 |  | bytes 256  | td: the callback reached 256 bytes below C's sp at its first call, 256 at its second
+td-lane-O2  | exit 0 |  | bytes 256  | td: the callback reached 256 bytes below C's sp at its first call, 256 at its second
+td-lane-O2  | exit 0 |  | bytes 256  | td: the callback reached 256 bytes below C's sp at its first call, 256 at its second
+td-lane-O2  | exit 0 |  | bytes 256  | td: the callback reached 256 bytes below C's sp at its first call, 256 at its second
+td-lane-sO2  | exit 0 |  | bytes 256  | td: the callback reached 256 bytes below C's sp at its first call, 256 at its second
+td-lane-sO2  | exit 0 |  | bytes 256  | td: the callback reached 256 bytes below C's sp at its first call, 256 at its second
+td-lane-sO2  | exit 0 |  | bytes 256  | td: the callback reached 256 bytes below C's sp at its first call, 256 at its second
+td-lane-sO0  | exit 0 |  | bytes 256  | td: the callback reached 256 bytes below C's sp at its first call, 256 at its second
+td-lane-sO0  | exit 0 |  | bytes 256  | td: the callback reached 256 bytes below C's sp at its first call, 256 at its second
+td-lane-sO0  | exit 0 |  | bytes 256  | td: the callback reached 256 bytes below C's sp at its first call, 256 at its second
+== held
+held-base-O0 HELD_N=9000 | exit 0 |  | held 9000  | 
+held-base-O0 HELD_N=20000 | exit 0 |  | held 20000  | 
+held-base-O0 HELD_N=100000 | exit 0 |  | held 100000  | 
+held-base-O2 HELD_N=9000 | exit 0 |  | held 9000  | 
+held-base-O2 HELD_N=20000 | exit 0 |  | held 20000  | 
+held-base-O2 HELD_N=100000 | exit 0 |  | held 100000  | 
+held-lane-O0 HELD_N=9000 | exit 0 |  | held 9000  | 
+held-lane-O0 HELD_N=20000 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 15420 callbacks C called have not returned, 15420 stacks this runtime gave callbacks holding 1073725440 bytes of it
+held-lane-O0 HELD_N=100000 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 15420 callbacks C called have not returned, 15420 stacks this runtime gave callbacks holding 1073725440 bytes of it
+held-lane-O2 HELD_N=9000 | exit 0 |  | held 9000  | 
+held-lane-O2 HELD_N=20000 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 15420 callbacks C called have not returned, 15420 stacks this runtime gave callbacks holding 1073725440 bytes of it
+held-lane-O2 HELD_N=100000 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 15420 callbacks C called have not returned, 15420 stacks this runtime gave callbacks holding 1073725440 bytes of it
+== hm hj
+hm-base-O0 HM_N=128 | exit 0 |  | left 128  | 
+hm-base-O0 HM_N=200 | exit 0 |  | left 200  | 
+hm-base-O0 HM_N=20000 | exit 0 |  | left 20000  | 
+hm-base-O2 HM_N=128 | exit 0 |  | left 128  | 
+hm-base-O2 HM_N=200 | exit 0 |  | left 200  | 
+hm-base-O2 HM_N=20000 | exit 0 |  | left 20000  | 
+hm-base-sO2 HM_N=128 | exit 0 |  | left 128  | 
+hm-base-sO2 HM_N=200 | exit 0 |  | left 200  | 
+hm-base-sO2 HM_N=20000 | exit 0 |  | left 20000  | 
+hm-base-sO0 HM_N=128 | exit 0 |  | left 128  | 
+hm-base-sO0 HM_N=200 | exit 0 |  | left 200  | 
+hm-base-sO0 HM_N=20000 | exit 0 |  | left 20000  | 
+hm-lane-O0 HM_N=128 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 127 callbacks C called have not returned, 127 stacks this runtime gave callbacks holding 1065873408 bytes of it
+hm-lane-O0 HM_N=200 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 128 callbacks C called have not returned, 128 stacks this runtime gave callbacks holding 1073741824 bytes of it
+hm-lane-O0 HM_N=20000 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 127 callbacks C called have not returned, 127 stacks this runtime gave callbacks holding 1065873408 bytes of it
+hm-lane-O2 HM_N=128 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 127 callbacks C called have not returned, 127 stacks this runtime gave callbacks holding 1065873408 bytes of it
+hm-lane-O2 HM_N=200 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 127 callbacks C called have not returned, 127 stacks this runtime gave callbacks holding 1065873408 bytes of it
+hm-lane-O2 HM_N=20000 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 128 callbacks C called have not returned, 128 stacks this runtime gave callbacks holding 1073741824 bytes of it
+hm-lane-sO2 HM_N=128 | exit 0 |  | left 128  | 
+hm-lane-sO2 HM_N=200 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 127 callbacks C called have not returned, 127 stacks this runtime gave callbacks holding 1065873408 bytes of it
+hm-lane-sO2 HM_N=20000 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 127 callbacks C called have not returned, 127 stacks this runtime gave callbacks holding 1065873408 bytes of it
+hm-lane-sO0 HM_N=128 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 127 callbacks C called have not returned, 127 stacks this runtime gave callbacks holding 1065873408 bytes of it
+hm-lane-sO0 HM_N=200 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 127 callbacks C called have not returned, 127 stacks this runtime gave callbacks holding 1065873408 bytes of it
+hm-lane-sO0 HM_N=20000 | exit 134 |  |  | panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, while 127 callbacks C called have not returned, 127 stacks this runtime gave callbacks holding 1065873408 bytes of it
+hj-base-O0 HM_N=128 | exit 0 |  | left 128  | 
+hj-base-O0 HM_N=200 | exit 0 |  | left 200  | 
+hj-base-O0 HM_N=20000 | exit 0 |  | left 20000  | 
+hj-base-O2 HM_N=128 | exit 0 |  | left 128  | 
+hj-base-O2 HM_N=200 | exit 0 |  | left 200  | 
+hj-base-O2 HM_N=20000 | exit 0 |  | left 20000  | 
+hj-base-sO2 HM_N=128 | exit 0 |  | left 128  | 
+hj-base-sO2 HM_N=200 | exit 0 |  | left 200  | 
+hj-base-sO2 HM_N=20000 | exit 0 |  | left 20000  | 
+hj-base-sO0 HM_N=128 | exit 0 |  | left 128  | 
+hj-base-sO0 HM_N=200 | exit 0 |  | left 200  | 
+hj-base-sO0 HM_N=20000 | exit 0 |  | left 20000  | 
+hj-lane-O0 HM_N=128 | exit 0 |  | left 128  | 
+hj-lane-O0 HM_N=200 | exit 0 |  | left 200  | 
+hj-lane-O0 HM_N=20000 | exit 0 |  | left 20000  | 
+hj-lane-O2 HM_N=128 | exit 0 |  | left 128  | 
+hj-lane-O2 HM_N=200 | exit 0 |  | left 200  | 
+hj-lane-O2 HM_N=20000 | exit 0 |  | left 20000  | 
+hj-lane-sO2 HM_N=128 | exit 0 |  | left 128  | 
+hj-lane-sO2 HM_N=200 | exit 0 |  | left 200  | 
+hj-lane-sO2 HM_N=20000 | exit 0 |  | left 20000  | 
+hj-lane-sO0 HM_N=128 | exit 0 |  | left 128  | 
+hj-lane-sO0 HM_N=200 | exit 0 |  | left 200  | 
+hj-lane-sO0 HM_N=20000 | exit 0 |  | left 20000  | 
+== uwx
+uwx base O0 kind 0: live at exit: 0 
+uwx base O0 kind 1: live at exit: 11000 
+uwx base O0 kind 2: live at exit: 11000 
+uwx base O2 kind 0: live at exit: 0 
+uwx base O2 kind 1: live at exit: 11000 
+uwx base O2 kind 2: live at exit: 11000 
+uwx base sO2 kind 0: live at exit: 0 
+uwx base sO2 kind 1: live at exit: 11000 
+uwx base sO2 kind 2: live at exit: 11000 
+uwx base sO0 kind 0: live at exit: 0 
+uwx base sO0 kind 1: live at exit: 11000 
+uwx base sO0 kind 2: live at exit: 11000 
+uwx lane O0 kind 0: live at exit: 0 
+uwx lane O0 kind 1: live at exit: 11000 
+uwx lane O0 kind 2: live at exit: 11000 
+uwx lane O2 kind 0: live at exit: 0 
+uwx lane O2 kind 1: live at exit: 11000 
+uwx lane O2 kind 2: live at exit: 11000 
+uwx lane sO2 kind 0: live at exit: 0 
+uwx lane sO2 kind 1: live at exit: 11000 
+uwx lane sO2 kind 2: live at exit: 11000 
+uwx lane sO0 kind 0: live at exit: 0 
+uwx lane sO0 kind 1: live at exit: 11000 
+uwx lane sO0 kind 2: live at exit: 11000 
+== canaries
+canary4-base-O0 CO_N=1500 | exit 0 | returned 24072 (lowest 26232); | depth reached: 22407  | 
+canary6-base-O0 CO_N=1500 | exit 0 | returned 24080 (lowest 26240); | depth reached: 22407  | 
+canary4-base-O0 CO_N=2000 | exit 0 | returned 112555 (lowest 122232); | depth reached: 564721  | 
+canary6-base-O0 CO_N=2000 | exit 0 | returned 112565 (lowest 122240); | depth reached: 564721  | 
+canary4-base-O0 CO_N=9000 | exit 134 | at the abort 99569 (lowest 262008); |  | panic: stack exhausted in canary4.deep
+canary6-base-O0 CO_N=9000 | exit 139 |  |  | 
+canary4-base-O0 CO_N=10000 | exit 134 | at the abort 99569 (lowest 262008); |  | panic: stack exhausted in canary4.deep
+canary6-base-O0 CO_N=10000 | exit 139 |  |  | 
+canary4-base-O0 CO_N=100000 | exit 134 | at the abort 99573 (lowest 262008); |  | panic: stack exhausted in canary4.deep
+canary6-base-O0 CO_N=100000 | exit 139 |  |  | 
+helper-base-O0 CO_N=10000 | exit 134 | at the abort 99609 (lowest 262056); |  | panic: stack exhausted in helper.walk
+helper-base-O0 CO_N=30000 | exit 134 | at the abort 99609 (lowest 262056); |  | panic: stack exhausted in helper.walk
+dshape-base-O0 CO_N=2500 | exit 0 | returned 0 (lowest 0); | depth reached: 2500  | 
+dshape-base-O0 CO_N=4000 | exit 0 | returned 41972 (lowest 122192); | depth reached: 4000  | 
+canary4-base-O2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary6-base-O2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary4-base-O2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary6-base-O2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary4-base-O2 CO_N=9000 | exit 0 | returned 19453 (lowest 25952); | depth reached: 665854  | 
+canary6-base-O2 CO_N=9000 | exit 0 | returned 19469 (lowest 25960); | depth reached: 665854  | 
+canary4-base-O2 CO_N=10000 | exit 0 | returned 43449 (lowest 57952); | depth reached: 742238  | 
+canary6-base-O2 CO_N=10000 | exit 0 | returned 43457 (lowest 57960); | depth reached: 742238  | 
+canary4-base-O2 CO_N=100000 | exit 134 | at the abort 194625 (lowest 262144); |  | panic: stack exhausted in canary4.deep
+canary6-base-O2 CO_N=100000 | exit 135 |  |  | 
+helper-base-O2 CO_N=10000 | exit 0 | returned 43449 (lowest 57952); | depth reached: 742238  | 
+helper-base-O2 CO_N=30000 | exit 134 | at the abort 196544 (lowest 262144); |  | panic: stack exhausted in helper.walk
+dshape-base-O2 CO_N=2500 | exit 0 | returned 0 (lowest 0); | depth reached: 2500  | 
+dshape-base-O2 CO_N=4000 | exit 0 | returned 0 (lowest 0); | depth reached: 4000  | 
+canary4-base-sO2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary6-base-sO2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary4-base-sO2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary6-base-sO2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary4-base-sO2 CO_N=9000 | exit 0 | returned 19501 (lowest 26016); | depth reached: 665854  | 
+canary6-base-sO2 CO_N=9000 | exit 0 | returned 19509 (lowest 26016); | depth reached: 665854  | 
+canary4-base-sO2 CO_N=10000 | exit 0 | returned 43497 (lowest 58016); | depth reached: 742238  | 
+canary6-base-sO2 CO_N=10000 | exit 0 | returned 43497 (lowest 58016); | depth reached: 742238  | 
+canary4-base-sO2 CO_N=100000 | exit 1 |  |  | ==14467==ERROR: AddressSanitizer: stack-overflow on address 0xffff9597bfe0 (pc 0xaaaae3d5c1f4 bp 0xffff9597c000 sp 0xffff9597c000 T0)
+canary6-base-sO2 CO_N=100000 | exit 124 |  |  | 
+helper-base-sO2 CO_N=10000 | exit 0 | returned 43465 (lowest 57968); | depth reached: 742238  | 
+helper-base-sO2 CO_N=30000 | exit 1 |  |  | ==14545==ERROR: AddressSanitizer: stack-overflow on address 0xffff8157dff0 (pc 0xaaaac0290ff4 bp 0xffff8157e010 sp 0xffff8157e010 T0)
+dshape-base-sO2 CO_N=2500 | exit 0 | returned 0 (lowest 0); | depth reached: 2500  | 
+dshape-base-sO2 CO_N=4000 | exit 0 | returned 0 (lowest 0); | depth reached: 4000  | 
+canary4-base-sO0 CO_N=1500 | exit 0 | returned 107437 (lowest 122436); | depth reached: 22407  | 
+canary6-base-sO0 CO_N=1500 | exit 0 | returned 107437 (lowest 122436); | depth reached: 22407  | 
+canary4-base-sO0 CO_N=2000 | exit 0 | returned 219895 (lowest 250436); | depth reached: 564721  | 
+canary6-base-sO0 CO_N=2000 | exit 0 | returned 219897 (lowest 250436); | depth reached: 564721  | 
+canary4-base-sO0 CO_N=9000 | exit 1 |  |  | ==14733==ERROR: AddressSanitizer: stack-overflow on address 0xffff94f7dfe0 (pc 0xaaaad429d390 bp 0xffff94f7e0e0 sp 0xffff94f7dfb0 T0)
+canary6-base-sO0 CO_N=9000 | exit 124 |  |  | 
+canary4-base-sO0 CO_N=10000 | exit 1 |  |  | ==14784==ERROR: AddressSanitizer: stack-overflow on address 0xffff98b7bfe0 (pc 0xaaaad9e2d390 bp 0xffff98b7c0e0 sp 0xffff98b7bfb0 T0)
+canary6-base-sO0 CO_N=10000 | exit 124 |  |  | 
+canary4-base-sO0 CO_N=100000 | exit 1 |  |  | ==14909==ERROR: AddressSanitizer: stack-overflow on address 0xffff92d4bfe0 (pc 0xaaaab079d390 bp 0xffff92d4c0e0 sp 0xffff92d4bfb0 T0)
+canary6-base-sO0 CO_N=100000 | exit 1 |  |  | 
+helper-base-sO0 CO_N=10000 | exit 1 |  |  | ==14960==ERROR: AddressSanitizer: stack-overflow on address 0xffff8157dfb0 (pc 0xaaaacfff562c bp 0xffff8157e060 sp 0xffff8157df70 T0)
+helper-base-sO0 CO_N=30000 | exit 1 |  |  | ==14986==ERROR: AddressSanitizer: stack-overflow on address 0xffff9577dfb0 (pc 0xaaaad3ec562c bp 0xffff9577e060 sp 0xffff9577df70 T0)
+dshape-base-sO0 CO_N=2500 | exit 0 | returned 52531 (lowest 98320); | depth reached: 2500  | 
+dshape-base-sO0 CO_N=4000 | exit 1 |  |  | ==15039==ERROR: AddressSanitizer: stack-overflow on address 0xffffa477dff0 (pc 0xaaaac13d5a44 bp 0xffffa477e000 sp 0xffffa477df80 T0)
+canary4-lane-O0 CO_N=1500 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O0 CO_N=1500 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+canary4-lane-O0 CO_N=2000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O0 CO_N=2000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+canary4-lane-O0 CO_N=9000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O0 CO_N=9000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+canary4-lane-O0 CO_N=10000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O0 CO_N=10000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+canary4-lane-O0 CO_N=100000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O0 CO_N=100000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+helper-lane-O0 CO_N=10000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in helper.walk
+helper-lane-O0 CO_N=30000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in helper.walk
+dshape-lane-O0 CO_N=2500 | exit 0 | returned 0 (lowest 0); | depth reached: 2500  | 
+dshape-lane-O0 CO_N=4000 | exit 0 | returned 41956 (lowest 122128); | depth reached: 4000  | 
+canary4-lane-O2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary6-lane-O2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary4-lane-O2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary6-lane-O2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary4-lane-O2 CO_N=9000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O2 CO_N=9000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+canary4-lane-O2 CO_N=10000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O2 CO_N=10000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+canary4-lane-O2 CO_N=100000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary4.deep
+canary6-lane-O2 CO_N=100000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in canary6.deep
+helper-lane-O2 CO_N=10000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in helper.walk
+helper-lane-O2 CO_N=30000 | exit 134 | at the abort 0 (lowest 0); |  | panic: stack exhausted in helper.walk
+dshape-lane-O2 CO_N=2500 | exit 0 | returned 0 (lowest 0); | depth reached: 2500  | 
+dshape-lane-O2 CO_N=4000 | exit 0 | returned 0 (lowest 0); | depth reached: 4000  | 
+canary4-lane-sO2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary6-lane-sO2 CO_N=1500 | exit 0 | returned 0 (lowest 0); | depth reached: 22407  | 
+canary4-lane-sO2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary6-lane-sO2 CO_N=2000 | exit 0 | returned 0 (lowest 0); | depth reached: 564721  | 
+canary4-lane-sO2 CO_N=9000 | exit 1 |  |  | ==15873==ERROR: AddressSanitizer: stack-overflow on address 0xffff8b32cfe0 (pc 0xaaaabc97403c bp 0xffff8b32d000 sp 0xffff8b32d000 T0)
+canary6-lane-sO2 CO_N=9000 | exit 1 |  |  | ==15899==ERROR: AddressSanitizer: stack-overflow on address 0xffff9ffaefe0 (pc 0xaaaad50c403c bp 0xffff9ffaf000 sp 0xffff9ffaf000 T0)
+canary4-lane-sO2 CO_N=10000 | exit 1 |  |  | ==15925==ERROR: AddressSanitizer: stack-overflow on address 0xffffa01aefe0 (pc 0xaaaae6e7403c bp 0xffffa01af000 sp 0xffffa01af000 T0)
+canary6-lane-sO2 CO_N=10000 | exit 1 |  |  | ==15952==ERROR: AddressSanitizer: stack-overflow on address 0xffff82f7efe0 (pc 0xaaaaac57403c bp 0xffff82f7f000 sp 0xffff82f7f000 T0)
+canary4-lane-sO2 CO_N=100000 | exit 1 |  |  | ==15982==ERROR: AddressSanitizer: stack-overflow on address 0xffff893aefe0 (pc 0xaaaad14a403c bp 0xffff893af000 sp 0xffff893af000 T0)
+canary6-lane-sO2 CO_N=100000 | exit 1 |  |  | ==16014==ERROR: AddressSanitizer: stack-overflow on address 0xffffa395efe0 (pc 0xaaaad01c403c bp 0xffffa395f000 sp 0xffffa395f000 T0)
+helper-lane-sO2 CO_N=10000 | exit 1 |  |  | ==16044==ERROR: AddressSanitizer: stack-overflow on address 0xffffbd72cfe0 (pc 0xaaaac9686824 bp 0xffffbd72d000 sp 0xffffbd72d000 T0)
+helper-lane-sO2 CO_N=30000 | exit 1 |  |  | ==16076==ERROR: AddressSanitizer: stack-overflow on address 0xffff7f7aefe0 (pc 0xaaaac8796824 bp 0xffff7f7af000 sp 0xffff7f7af000 T0)
+dshape-lane-sO2 CO_N=2500 | exit 0 | returned 0 (lowest 0); | depth reached: 2500  | 
+dshape-lane-sO2 CO_N=4000 | exit 0 | returned 0 (lowest 0); | depth reached: 4000  | 
+canary4-lane-sO0 CO_N=1500 | exit 1 |  |  | ==16159==ERROR: AddressSanitizer: stack-overflow on address 0xffff8172cfa0 (pc 0xaaaab3ef4dbc bp 0xffff8172d050 sp 0xffff8172cf60 T0)
+canary6-lane-sO0 CO_N=1500 | exit 1 |  |  | ==16185==ERROR: AddressSanitizer: stack-overflow on address 0xffffaabaefa0 (pc 0xaaaad8e14dbc bp 0xffffaabaf050 sp 0xffffaabaef60 T0)
+canary4-lane-sO0 CO_N=2000 | exit 1 |  |  | ==16211==ERROR: AddressSanitizer: stack-overflow on address 0xffff9011efa0 (pc 0xaaaad58c4dbc bp 0xffff9011f050 sp 0xffff9011ef60 T0)
+canary6-lane-sO0 CO_N=2000 | exit 1 |  |  | ==16237==ERROR: AddressSanitizer: stack-overflow on address 0xffffb7baefa0 (pc 0xaaaad1c74dbc bp 0xffffb7baf050 sp 0xffffb7baef60 T0)
+canary4-lane-sO0 CO_N=9000 | exit 1 |  |  | ==16263==ERROR: AddressSanitizer: stack-overflow on address 0xffffb07aefa0 (pc 0xaaaae80d4dbc bp 0xffffb07af050 sp 0xffffb07aef60 T0)
+canary6-lane-sO0 CO_N=9000 | exit 1 |  |  | ==16289==ERROR: AddressSanitizer: stack-overflow on address 0xffff9bbaefa0 (pc 0xaaaab8154dbc bp 0xffff9bbaf050 sp 0xffff9bbaef60 T0)
+canary4-lane-sO0 CO_N=10000 | exit 1 |  |  | ==16315==ERROR: AddressSanitizer: stack-overflow on address 0xffff827aefa0 (pc 0xaaaaaea64dbc bp 0xffff827af050 sp 0xffff827aef60 T0)
+canary6-lane-sO0 CO_N=10000 | exit 1 |  |  | ==16341==ERROR: AddressSanitizer: stack-overflow on address 0xffff9cbaefa0 (pc 0xaaaaabc94dbc bp 0xffff9cbaf050 sp 0xffff9cbaef60 T0)
+canary4-lane-sO0 CO_N=100000 | exit 1 |  |  | ==16369==ERROR: AddressSanitizer: stack-overflow on address 0xffffb752cfa0 (pc 0xaaaab1644dbc bp 0xffffb752d050 sp 0xffffb752cf60 T0)
+canary6-lane-sO0 CO_N=100000 | exit 1 |  |  | ==16401==ERROR: AddressSanitizer: stack-overflow on address 0xffff9537efa0 (pc 0xaaaac8124dbc bp 0xffff9537f050 sp 0xffff9537ef60 T0)
+helper-lane-sO0 CO_N=10000 | exit 1 |  |  | ==16432==ERROR: AddressSanitizer: stack-overflow on address 0xffffa99aef70 (pc 0xaaaab9794cb4 bp 0xffffa99af020 sp 0xffffa99aef30 T0)
+helper-lane-sO0 CO_N=30000 | exit 1 |  |  | ==16467==ERROR: AddressSanitizer: stack-overflow on address 0xffffbbf2cf70 (pc 0xaaaae0084cb4 bp 0xffffbbf2d020 sp 0xffffbbf2cf30 T0)
+dshape-lane-sO0 CO_N=2500 | exit 0 | returned 52531 (lowest 98320); | depth reached: 2500  | 
+dshape-lane-sO0 CO_N=4000 | exit 1 |  |  | ==16523==ERROR: AddressSanitizer: stack-overflow on address 0xffff8692dff0 (pc 0xaaaaab1357b0 bp 0xffff8692e000 sp 0xffff8692df80 T0)
+STILL RUNNING: 14871
+16439
+16440
+16441
+LX-RUN-DONE 14:45:29
