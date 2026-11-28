@@ -1,0 +1,291 @@
+# The SDK clang reads the platform's own headers under, the C library's
+# among them: asked for room as the folders a build or the environment
+# names are, and told as the environment's where clang finds no C library
+# under it (design.md §1.12, §4.17, §4.19; defect 2920, M-rebel-library
+# step 223b).
+#
+# **What it closes, measured on this Mac** (Apple clang 21, its SDK's place
+# 94 bytes). Every clang job reads the platform's folders under the SDK
+# its `-isysroot` names, `<sdk>/usr/include` and the SDK's frameworks, and
+# `SDKROOT` moves them all; clang stops at a name there past PATH_MAX as at
+# a file it cannot read. The SDK written through `/./` to 975 bytes made a
+# build of `print(1)` say *internal error: the runtime did not compile*,
+# exit 2, at `<sdk>/usr/include/sys/_pthread/_pthread_rwlockattr_t.h`, the
+# longest name the runtime's `runtime.c` opens there, 48 bytes; at 974 it
+# built. The platform layer's members open names there up to 117 bytes,
+# CoreServices' `DictionaryServices.h`, so a program linking the layer
+# stopped at 906, *the platform layer did not compile*, and built at 905,
+# its Swift member and its link included. An `-isysroot` that
+# `CCC_OVERRIDE_OPTIONS` adds, apart or joined, moves the same folders and
+# wins over `SDKROOT`; a `--sysroot` moves none of them here. Step 223a's
+# stand-in, an empty folder, cannot take the SDK's place, which holds the C
+# library.
+#
+# **So the SDK stands in its own place, spelled to the length asked**
+# (`spelling`): the place it resolves to, written through `/./`, which names
+# the same folder by a path of any length, so the files clang opens and the
+# names it looks for there are the SDK's own at every length; a copy or a
+# link of an SDK is not asked, since the system counts a link's target as
+# it follows it. `cli/room_measure.hero` asks clang itself at each length,
+# the stand-in given in the variable that moved the SDK
+# (`room_environment.moved`), and halves to the longest that leaves room.
+#
+# **And an SDK where clang finds no C library is the environment's**
+# (`unusable`): an `SDKROOT` naming a folder that is not there, where the
+# `xcrun` clang stops before it compiles (*Failed to determine realpath*,
+# exit 72), and one naming a folder that holds no SDK, where clang finds no
+# `math.h`, each said *internal error: the runtime did not compile*, exit 2.
+# It is asked only after clang refused the runtime, so a build pays nothing
+# for it: the runtime's file preprocessed with `SDKROOT` as the environment
+# gives it and refused, then with `SDKROOT` empty, where the `xcrun` clang
+# reads the SDK it chooses itself (measured), and listed.
+#
+# **What is not seen, said**: an `-isysroot` of `CCC_OVERRIDE_OPTIONS`
+# naming no SDK, which an empty `SDKROOT` does not move, stays clang's words
+# under the internal error; a developer folder `xcode-select` or
+# `DEVELOPER_DIR` chooses deep enough to move clang's own folders with the
+# SDK's is unrun; and clang on Linux reads no `SDKROOT` (lane room,
+# measured), so there an SDK moves only by a `--sysroot`, asked the same
+# way, unrun.
+
+use bytes
+use cli/compiling
+use cli/environment
+use cli/files
+use cli/input
+use cli/layer_swift
+use cli/path_room
+use cli/process
+use cli/response_file
+use cli/room_environment
+use cli/strings
+use cli/toolchain
+use library_source
+use source
+
+# The variable whose value is the SDK's folder whole.
+constant SDKROOT: str
+    "SDKROOT"
+
+# The variable whose words can add an `-isysroot` of their own.
+constant EDITS: str
+    "CCC_OVERRIDE_OPTIONS"
+
+# **The SDK the job reads the platform's folders under**, as the job spells
+# it: the last `-isysroot` of `answer`, clang's answer to the `-###` every
+# build asks (`clang_floor.identity`), the one clang reads where a line holds
+# two; "" where it names none.
+function of_answer(answer: str) -> str
+    needle = "\"-isysroot\" \""
+    last: i64 @= -1
+    found: i64? @= bytes.locate(text: answer, needle: needle, from: 0)
+
+    while !found.is_err()
+        last @ found.must()
+        found @ bytes.locate(text: answer, needle: needle, from: last + 1)
+
+    if last < 0
+        return ""
+    return layer_swift.sysroot(answer.slice(from: last, to: answer.len()))
+
+# **Which variable moved `folder`, the job's SDK**: `CCC_OVERRIDE_OPTIONS`
+# where a word of it ends with that folder, its `-isysroot` winning over
+# `SDKROOT` (measured); `SDKROOT` otherwise, set or not, since the `xcrun`
+# clang reads the SDK it names and chooses one itself where none is named.
+function variable_of(folder: str) -> str
+    edits = environment.env(EDITS)
+
+    if environment.is_set(EDITS) && !edits.is_err() && room_environment.ends_moved(text: edits.must(), pads: {folder: ""}) != edits.must()
+        return EDITS
+    return SDKROOT
+
+# What a sentence calls `folder`, the job's SDK, by who named it.
+function whose(folder: str) -> str
+    if variable_of(folder) == EDITS
+        return "the SDK an `-isysroot` the environment's `" + EDITS + "` adds names"
+
+    if environment.env(SDKROOT).default("").len() > 0
+        return "the SDK the environment's `" + SDKROOT + "` names"
+    return "the SDK clang chooses where the environment names none"
+
+# `variables`, those of the environment a listing's clang is given
+# (`room_environment.present`), with `SDKROOT` naming `folder`, the job's
+# SDK, where that variable moves it: so the stand-in takes its place
+# (`room_environment.moved`) where the environment set no `SDKROOT`, or set
+# a name the `xcrun` clang resolved to `folder`.
+function given(variables: {str: str}, folder: str) -> {str: str}
+    out: {str: str} @= variables
+
+    if variable_of(folder) == SDKROOT
+        out[SDKROOT] @ folder
+
+    return out
+
+# **`resolved`, a place no link and no `.` lies on, written to take `length`
+# bytes**: its own spelling where `length` is no more, else `/.` after it until
+# it does, and where the bytes left are odd its last `/` written twice, each
+# naming the same folder. A `/` at its end is never added, since clang writes
+# none between such a folder and a name.
+function spelling(resolved: str, length: i64) -> str
+    rest = length - resolved.len()
+
+    if rest <= 0
+        return resolved
+    cut: i64 @= resolved.len() - 1
+
+    while cut > 0 && resolved[cut] != '/'
+        cut @ cut - 1
+
+    if cut <= 0
+        return resolved
+
+    head = if rest % 2 == 1
+        resolved.slice(from: 0, to: cut) + "/" + resolved.slice(from: cut, to: resolved.len())
+    else
+        resolved
+    return head + "/.".repeat(to_u64(rest / 2).must())
+
+# **The longest the SDK at `place` may take for the names `paths` lists
+# under it**, which `room_measure.longest` asks first: the limit less the
+# longest such name and the `/` before it; -1 where it lists none there.
+function guessed(paths: [str], place: str) -> i64
+    most: i64 @= -1
+    prefix = place + "/"
+
+    for path in paths
+        if strings.starts_with(text: path, prefix: prefix) && path.len() - prefix.len() > most
+            most @ path.len() - prefix.len()
+
+    if most < 0
+        return -1
+    return path_room.limit(folder: false) - 1 - most
+
+# **The sentence for an SDK of the environment's where clang finds no C
+# library**, `named` the `SDKROOT` the environment gives, asked after clang
+# refused the runtime (`cli/runtime_refused.hero`): `runtime.c` listed under
+# the runtime's search alone, `-MG` left out so a header clang finds nowhere
+# refuses it, with `SDKROOT` naming `named` and refused, then with it empty
+# and listed. Absent where `named` is empty, or where clang answers
+# otherwise, the refusal being another's.
+function unusable(t: toolchain.Toolchain, level: str, sanitize: bool, s: source.Source, named: str) -> str?
+    if named.len() == 0
+        return fail(code: "unnamed", msg: "the environment names no SDK")
+    none: [str] = []
+    alone = compiling.Compiling(
+        level: level,
+        sanitize: sanitize,
+        search_include: none,
+        pkgconfig_flags: none,
+        runtime: t.runtime,
+        source_dir: ""
+    )
+    line = response_file.carried(
+        line: strings.with_all(list: ["clang"], more: compiling.probe_words(alone)),
+        dir: t.build
+    )
+    words = strings.with_all(list: line, more: ["-M", "-MT", "dep", t.runtime + "/runtime.c"])
+    as_given = [process.Variable(name: SDKROOT, value: named)]
+    unset = [process.Variable(name: SDKROOT, value: "")]
+
+    if listed(words, under: as_given) || !listed(words, under: unset)
+        return fail(code: "another", msg: "clang's refusal of the runtime is not the SDK's")
+
+    where = if process.is_directory(named)
+        "a folder where it finds none of them"
+    else
+        "a folder that is not there"
+    return ok(
+        "error: cannot compile `" + s.name + "` on this system: clang reads the platform's own headers, the C library's among them, under `" + named + "`, the SDK the environment's `" + SDKROOT + "` names, " + where + "; with `" + SDKROOT + "` empty it reads the SDK it chooses itself and compiles the runtime. Name an SDK's folder there, as `xcrun --show-sdk-path` prints one, or leave `" + SDKROOT + "` unset. Clang said:"
+    )
+
+# Whether clang lists `words`' file, given the variables `under`.
+function listed(words: [str], under: [process.Variable]) -> bool
+    ran = process.run_given(
+        program: "clang",
+        words: words,
+        out: process.discard(),
+        err: process.discard(),
+        given: under
+    )
+    return ran.started && ran.code == 0
+
+## Tests
+
+# **The SDK is the job's last `-isysroot`**, as clang quotes it, and none
+# where the job names none.
+test "the SDK is the job's last -isysroot, as clang quotes it (defect 2920)"
+    answer = "clang version 21\n \"/x/clang\" \"-cc1\" \"-isysroot\" \"/a/MacOSX.sdk\" \"-I\" \"q\" \"-isysroot\" \"/b/./c\\\"d.sdk\" \"-v\"\n"
+    assert of_answer(answer) == "/b/./c\"d.sdk"
+    assert of_answer(" \"/x/clang\" \"-cc1\" \"-isysroot\" \"/a/MacOSX.sdk\"\n") == "/a/MacOSX.sdk"
+    assert of_answer(" \"/x/clang\" \"-cc1\" \"-v\"\n") == ""
+
+# **A spelling takes the bytes asked and names the same folder**: `/.` after
+# the place, its last `/` written twice for an odd byte, never a `/` at its
+# end, and the place itself where it already takes as many. Each spelling of
+# a real folder is that folder.
+test "a folder spelled through /./ takes the bytes asked and is the same folder (defect 2920)"
+    assert spelling(resolved: "/a/b.sdk", length: 8) == "/a/b.sdk"
+    assert spelling(resolved: "/a/b.sdk", length: 3) == "/a/b.sdk"
+    assert spelling(resolved: "/a/b.sdk", length: 9) == "/a//b.sdk"
+    assert spelling(resolved: "/a/b.sdk", length: 12) == "/a/b.sdk/./."
+    assert spelling(resolved: "/a/b.sdk", length: 13) == "/a//b.sdk/./."
+    assert spelling(resolved: "/top", length: 7) == "/top"
+
+    # The folder half is a POSIX system's: on Windows a resolved place is
+    # written with `\`, which `spelling` does not part (the box, 2026-11-28),
+    # and `cli/search_room.hero` asks no room there, so nothing spells one.
+    if process.exe_suffix() == ".exe"
+        return
+    base = "build/selftest-room-sysroot"
+    assert !process.remove_tree(base).is_err()
+    assert !process.mkdir_all(base + "/there").is_err()
+    assert !write_file(path: base + "/there/mark.h", text: "#define MARK 1\n").is_err()
+    place = files.resolved(base + "/there").must()
+
+    for length in [place.len(), place.len() + 1, place.len() + 2, place.len() + 301]
+        written = spelling(resolved: place, length: length)
+        assert written.len() == length && written[written.len() - 1] != '/'
+        assert process.is_directory(written) && process.path_exists(written + "/mark.h")
+
+    assert !process.remove_tree(base).is_err()
+
+# **The variable named is the one that moved the SDK**, read from this
+# process's environment, which sets neither here: `SDKROOT`, and a listing's
+# clang is given it naming the job's SDK, every other variable kept.
+test "the SDK no edit moves is SDKROOT's, given to a listing's clang as the job spells it (defect 2920)"
+    if environment.is_set(EDITS) || environment.is_set(SDKROOT)
+        return
+    assert variable_of("/a/b.sdk") == SDKROOT
+    assert whose("/a/b.sdk") == "the SDK clang chooses where the environment names none"
+    got = given({"CPATH": "/inc"}, folder: "/a/b.sdk")
+    assert got["CPATH"].must() == "/inc" && got[SDKROOT].must() == "/a/b.sdk"
+
+# **An `SDKROOT` naming a folder that holds no SDK is told as the
+# environment's, and the SDK clang reads by itself is not** (defect 2920):
+# clang refuses the runtime's file under the first and lists it with
+# `SDKROOT` empty. A folder that is not there is not asked here, since the
+# `xcrun` clang asks this machine to install its tools then (measured);
+# its sentence is the same but for the words after the variable.
+test "an SDKROOT naming a folder that holds no SDK is told as the environment's, and a real SDK is not (defect 2920)"
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-room-sysroot").must()
+    sdk = of_answer(t.asked_answer)
+
+    if process.exe_suffix() == ".exe" || sdk.len() == 0
+        return
+    base = "build/selftest-room-sysroot-unusable"
+    assert !process.remove_tree(base).is_err()
+    assert !process.mkdir_all(base + "/empty").is_err()
+    assert !write_file(path: base + "/main.hero", text: "function main()\n    print(1)\n").is_err()
+    s = input.read_compilation(path: base + "/main.hero", library: library_source.text()).must()
+    said = unusable(t, level: "-O0", sanitize: false, s, named: base + "/empty").must()
+    assert strings.starts_with(
+        text: said,
+        prefix: "error: cannot compile `" + s.name + "` on this system: clang reads the platform's own headers"
+    )
+    assert strings.holds(
+        text: said,
+        needle: "`" + base + "/empty`, the SDK the environment's `SDKROOT` names, a folder where it finds none of them"
+    )
+    assert unusable(t, level: "-O0", sanitize: false, s, named: sdk).is_err()
+    assert unusable(t, level: "-O0", sanitize: false, s, named: "").is_err()
+    assert !process.remove_tree(base).is_err()

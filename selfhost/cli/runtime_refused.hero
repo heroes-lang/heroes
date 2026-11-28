@@ -1,0 +1,60 @@
+# What a build says where clang refused to compile the runtime: the
+# machine's refusal told as the machine's, never blamed on the compiler, and
+# the compiler's internal error otherwise (design.md §1.12, §4.17; defects
+# 134, 2108 and 2920). Out of `cli/produce.hero` at M-rebel-library step
+# 223b, which had reached §11's ceiling, with the sanitizer's half as it
+# stood there.
+#
+# **Each of the machine's causes is asked only after clang refused**, so a
+# build that compiles its runtime pays nothing for them: a clang without its
+# sanitizer runtime, read from clang's words on the runtime (defect 2108),
+# and an SDK the environment's `SDKROOT` names where clang finds no C
+# library, asked of clang itself (`room_sysroot.unusable`, defect 2920).
+
+use bytes
+use cli/compile
+use cli/environment
+use cli/io
+use cli/room_sysroot
+use cli/toolchain
+use source
+
+# **What the build prints where clang refused the runtime, `note` its
+# words**, and the failure's message: the machine's cause where one is
+# found, the compiler's internal error otherwise.
+function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source, note: str) -> str
+    if options.sanitize && sanitizer_absent(note)
+        io.eprint(text: NO_SANITIZER + "\n" + note)
+        return "no sanitizer runtime"
+    said = room_sysroot.unusable(
+        t,
+        level: options.level,
+        sanitize: options.sanitize,
+        s,
+        named: environment.env(room_sysroot.SDKROOT).default("")
+    )
+    io.eprint(text: said.default("internal error: the runtime did not compile") + "\n" + note)
+    return "no runtime object"
+
+# What `--sanitize` is told where this machine's clang has no sanitizer
+# runtime (defect 2108): `heroes run --sanitize` said *internal error: the
+# runtime did not compile* on Ubuntu clang 18.1.3 installed without its
+# recommends, whose include path holds no `sanitizer/` header, measured
+# 2026-10-17 in a clean `ubuntu:24.04`.
+constant NO_SANITIZER: str
+    "error: this machine's clang has no sanitizer runtime, so `--sanitize` cannot build here: the runtime's sanitizer headers are not on clang's include path, as its words below say. Some systems ship them apart from clang, Debian and Ubuntu as `libclang-rt-<version>-dev`; install that, or build without `--sanitize`"
+
+# Whether clang's words on the runtime say a sanitizer header is missing,
+# `fatal error: 'sanitizer/common_interface_defs.h' file not found`.
+function sanitizer_absent(note: str) -> bool
+    return !bytes.locate(text: note, needle: "'sanitizer/", from: 0).is_err() && !bytes.locate(text: note, needle: "file not found", from: 0).is_err()
+
+## Tests
+
+# Defect 2108: clang's words on a missing sanitizer header are the machine's,
+# and any other refusal of the runtime stays the compiler's.
+test "a clang without its sanitizer runtime is told so, and nothing else is (defect 2108)"
+    said = "In file included from runtime/runtime.c:218:\nruntime/parts/os.c:459:10: fatal error: 'sanitizer/common_interface_defs.h' file not found\n"
+    assert sanitizer_absent(said)
+    assert !sanitizer_absent("runtime/parts/os.c:12:3: error: use of undeclared identifier 'x'\n")
+    assert !sanitizer_absent("fatal error: 'stdio.h' file not found\n")

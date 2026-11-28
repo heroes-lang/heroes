@@ -41,16 +41,25 @@
 # header alone asks after one of 23 (measured), so the check made before
 # the runtime's object lists that file beside it, and each rule of the
 # listing is read (`reached_each.rules_of`).
+#
+# **The SDK stands in its own place** (defect 2920, M-rebel-library step
+# 223b): it holds the C library, so no folder made here can take its place,
+# and its stand-in is the place it resolves to spelled to the length asked
+# (`room_sysroot.spelling`), the same folder at every length; `held` gives
+# it no names, since every file clang reads there is the SDK's own. Its
+# halving first asks the longest the names a strict listing opens there
+# leave room for, and the byte after it (`Question.guesses`): measured, the
+# answer on this Mac, so two listings where ten would halve. What clang is
+# asked, and why strictly once the stand-ins are filled, is
+# `cli/room_listing.hero`'s, out of this module at that step.
 
 use cli/compiling
-use cli/deps
 use cli/files
 use cli/path_room
 use cli/process
 use cli/publish
-use cli/reached_each
-use cli/response_file
-use cli/room_environment
+use cli/room_listing
+use cli/room_sysroot
 use cli/strings
 use module/reading as file_reading
 
@@ -69,32 +78,6 @@ function among(list: [str], one: str) -> bool
 
     return false
 
-# `c` with each folder `pads` names searched at the place it stood, as the
-# words spell it (`search_room.folders`).
-function padded(c: compiling.Compiling, pads: {str: str}) -> compiling.Compiling
-    named: [str] @= []
-
-    for one in c.search_include
-        named @ named.push(pads[one].default(one))
-
-    words: [str] @= []
-
-    for word in c.pkgconfig_flags
-        if word.len() > 2 && (strings.starts_with(text: word, prefix: "-I") || strings.starts_with(text: word, prefix: "-F"))
-            dir = word.slice(from: 2, to: word.len())
-            words @ words.push(word.slice(from: 0, to: 2) + pads[dir].default(dir))
-        else
-            words @ words.push(word)
-
-    return compiling.Compiling(
-        level: c.level,
-        sanitize: c.sanitize,
-        search_include: named,
-        pkgconfig_flags: words,
-        runtime: c.runtime,
-        source_dir: pads[c.source_dir].default(c.source_dir)
-    )
-
 # What a room is asked of beside the build's words: `text`, written as a
 # unit, each file of `inputs` listed beside it, and the variables of the
 # environment that name folders as the build's clang reads them
@@ -105,29 +88,55 @@ record Listed
     inputs: [str]
     variables: {str: str}
 
-# One listing's question: the words, every file listed and the variables.
-record Question
-    under: compiling.Compiling
-    units: [str]
-    variables: {str: str}
-
 # For each folder of `risky` that leaves no room, the longest folder at its
 # place that would: nothing where each fits, or where what `listed` names is
 # not listed with a short folder at each place, which is no verdict. A
 # folder standing in another's place holds that folder's files clang reads
-# (`held`), so what they include is looked for there too. Every folder made
-# here lies under `base`, which the caller removes.
-function rooms(base: str, under: compiling.Compiling, risky: [str], listed: Listed) -> {str: i64}
+# (`held`), so what they include is looked for there too; a folder of
+# `spelled`, the SDK, stands in its own place, by the place it resolves to
+# (`stand_in`). Every folder made here lies under `base`, which the caller
+# removes.
+function rooms(base: str, under: compiling.Compiling, risky: [str], listed: Listed, spelled: {str: str}) -> {str: i64}
     out: {str: i64} @= {}
     unit = base + "/room.c"
 
     if process.mkdir_all(base).is_err() || publish.write_whole(path: unit, text: listed.text, keyed: true).is_err()
         return out
-    q = Question(under: under, units: strings.with_all(list: [unit], more: listed.inputs), variables: listed.variables)
+    units = strings.with_all(list: [unit], more: listed.inputs)
+    guesses: {str: i64} @= {}
+    q = room_listing.Question(
+        under: under,
+        units: units,
+        variables: listed.variables,
+        spelled: spelled,
+        guesses: guesses,
+        strict: false
+    )
+    strict = room_listing.Question(
+        under: under,
+        units: units,
+        variables: listed.variables,
+        spelled: spelled,
+        guesses: guesses,
+        strict: true
+    )
+
+    # Where every folder at risk is spelled, the SDK alone, it is asked at its
+    # own length first, strictly: listed, it leaves room, and nothing is made
+    # or halved, one listing where three were.
+    if spelled.len() == risky.len()
+        own: {str: str} @= {}
+
+        for folder in risky
+            own[folder] @ folder
+
+        if !room_listing.moved_listing(base: base, q: strict, pads: own).is_err()
+            return out
     short: {str: str} @= {}
+    nothing: {str: [str]} = {}
 
     for at in range(from: 0, to: risky.len())
-        low = made(base: base, tag: "s" + at.to_str(), bytes: 0)
+        low = stand_in(base: base, q: q, tag: "s" + at.to_str(), bytes: 0, folder: risky[at], names: nothing)
 
         if low.is_err()
             return out
@@ -137,11 +146,35 @@ function rooms(base: str, under: compiling.Compiling, risky: [str], listed: List
 
     if names.is_err()
         return out
+
+    # The stand-ins filled, the short ones listed strictly where they list so.
+    first = room_listing.moved_listing(base: base, q: strict, pads: short)
+
+    if !first.is_err()
+        for folder in risky
+            if !spelled[folder].is_err()
+                guesses[folder] @ room_sysroot.guessed(
+                    paths: room_listing.paths_listed(first.must()),
+                    place: spelled[folder].must()
+                )
+
+    asked = if first.is_err()
+        q
+    else
+        room_listing.Question(
+            under: under,
+            units: units,
+            variables: listed.variables,
+            spelled: spelled,
+            guesses: guesses,
+            strict: true
+        )
     whole: {str: str} @= {}
 
     for at in range(from: 0, to: risky.len())
-        high = filled(
+        high = stand_in(
             base: base,
+            q: asked,
             tag: "w" + at.to_str(),
             bytes: core(risky[at]).len(),
             folder: risky[at],
@@ -153,11 +186,11 @@ function rooms(base: str, under: compiling.Compiling, risky: [str], listed: List
         whole[risky[at]] @ high.must()
 
     # Each folder at its own length: listed, every one leaves room.
-    if !refused(moved_listing(base: base, q: q, pads: whole))
+    if !room_listing.refused(room_listing.moved_listing(base: base, q: asked, pads: whole))
         return out
 
     for at in range(from: 0, to: risky.len())
-        found = longest(base: base, q: q, short: short, folder: risky[at], tag: at.to_str(), names: names.must())
+        found = longest(base: base, q: asked, short: short, folder: risky[at], tag: at.to_str(), names: names.must())
 
         if !found.is_err()
             out[risky[at]] @ found.must()
@@ -170,19 +203,19 @@ function rooms(base: str, under: compiling.Compiling, risky: [str], listed: List
 # each such name its folder holds given to the short one too, until a
 # listing names none new; absent where a listing is refused or clang does
 # not start, or where the names go deeper than `ROUNDS` listings.
-function held(base: str, q: Question, short: {str: str}, risky: [str]) -> {str: [str]}?
+function held(base: str, q: room_listing.Question, short: {str: str}, risky: [str]) -> {str: [str]}?
     names: {str: [str]} @= {}
     none: [str] = []
 
     for _ in range(from: 0, to: ROUNDS)
-        got = moved_listing(base: base, q: q, pads: short)?
+        got = room_listing.moved_listing(base: base, q: q, pads: short)?
         fresh: bool @= false
 
-        for path in paths_listed(got)
+        for path in room_listing.paths_listed(got)
             for folder in risky
                 known = names[folder].default(none)
 
-                if named_inside(path: path, base: base) && !among(known, one: path) && files.is_file(core(folder) + "/" + path)
+                if q.spelled[folder].is_err() && named_inside(path: path, base: base) && !among(known, one: path) && files.is_file(core(folder) + "/" + path)
                     linked(from: core(folder) + "/" + path, to: short[folder].must() + "/" + path)?
                     names[folder] @ known.push(path)
                     fresh @ true
@@ -222,31 +255,52 @@ function linked(from: str, to: str) -> ()?
 
 # The longest folder at `folder`'s place that leaves room, the others short,
 # found by halving between the short one, which lists, and `folder`'s own
-# length; absent where `folder`'s own length lists, another folder being the
-# one past it, or where clang did not answer.
-function longest(base: str, q: Question, short: {str: str}, folder: str, tag: str, names: {str: [str]}) -> i64?
+# length, its guess and the byte after it asked first where `q` has one;
+# absent where `folder`'s own length lists, another folder being the one past
+# it, or where clang did not answer.
+function longest(base: str, q: room_listing.Question, short: {str: str}, folder: str, tag: str, names: {str: [str]}) -> i64?
     low: i64 @= short[folder].must().len()
     high: i64 @= core(folder).len()
     own: {str: str} @= short
-    own[folder] @ filled(base: base, tag: tag + "-" + high.to_str(), bytes: high, folder: folder, names: names)?
+    own[folder] @ stand_in(base: base, q: q, tag: tag + "-" + high.to_str(), bytes: high, folder: folder, names: names)?
+    guess = q.guesses[folder].default(-1)
 
-    if !refused(moved_listing(base: base, q: q, pads: own))
+    if !room_listing.refused(room_listing.moved_listing(base: base, q: q, pads: own))
         return fail(code: "fits", msg: "`" + folder + "` leaves room, or clang did not answer")
 
     while high - low > 1
-        middle = (low + high) / 2
+        middle = if guess > low && guess < high
+            guess
+        else if guess + 1 > low && guess + 1 < high
+            guess + 1
+        else
+            (low + high) / 2
         pads: {str: str} @= short
-        pads[folder] @ filled(base: base, tag: tag + "-" + middle.to_str(), bytes: middle, folder: folder, names: names)?
-        got = moved_listing(base: base, q: q, pads: pads)
+        pads[folder] @ stand_in(base: base, q: q, tag: tag + "-" + middle.to_str(), bytes: middle, folder: folder, names: names)?
+        got = room_listing.moved_listing(base: base, q: q, pads: pads)
 
         if !got.is_err()
             low @ middle
-        else if refused(got)
+        else if room_listing.refused(got)
             high @ middle
         else
             return fail(code: "unanswered", msg: "clang did not answer")
 
     return ok(low)
+
+# The folder standing at `folder`'s place taking `bytes` bytes: one made
+# holding `names`' files of it (`filled`), or, where `q` spells `folder`, the
+# place it resolves to written to that length, and `folder` as written at its
+# own length or more.
+function stand_in(base: str, q: room_listing.Question, tag: str, bytes: i64, folder: str, names: {str: [str]}) -> str?
+    resolved = q.spelled[folder]
+
+    if resolved.is_err()
+        return filled(base: base, tag: tag, bytes: bytes, folder: folder, names: names)
+
+    if bytes >= core(folder).len()
+        return ok(folder)
+    return ok(room_sysroot.spelling(resolved: resolved.must(), length: bytes))
 
 # A folder made by `made` holding a second name of each file of `folder` that
 # `names` gives it.
@@ -283,75 +337,13 @@ function made(base: str, tag: str, bytes: i64) -> str?
     process.mkdir_all(path)?
     return ok(path)
 
-# What clang lists `q`'s files as reading with each folder `pads` names moved
-# to its stand-in: in the words (`padded`), and in the variable of the
-# environment that names it (`room_environment.moved`).
-function moved_listing(base: str, q: Question, pads: {str: str}) -> str?
-    return listing(
-        base: base,
-        c: padded(q.under, pads: pads),
-        given: room_environment.moved(values: q.variables, pads: pads),
-        units: q.units
-    )
-
-# What clang lists `units` as reading under `c`'s words, its environment's
-# variables `given` moved, `-MG` writing a header no folder holds as its
-# name: one rule per file, each opening with `dep:`, written on its standard
-# output, since under `-MF` a listing of two files keeps only the second's
-# (`cli/reached_each.hero`); absent where clang refused, `refused`, or did not
-# start.
-function listing(base: str, c: compiling.Compiling, given: [process.Variable], units: [str]) -> str?
-    line = response_file.carried(line: strings.with_all(list: ["clang"], more: compiling.probe_words(c)), dir: base)
-    depfile = base + "/room.d"
-    ran = process.run_given(
-        program: "clang",
-        words: strings.with_all(list: line, more: strings.with_all(list: ["-M", "-MG", "-MT", "dep"], more: units)),
-        out: depfile,
-        err: process.discard(),
-        given: given
-    )
-
-    if !ran.started
-        return fail(code: "unstarted", msg: "clang did not start")
-
-    if ran.code != 0
-        return fail(code: "refused", msg: "clang did not list " + units.join(", "))
-    return file_reading.text_of(depfile)
-
-# Every path a listing of one or more rules names, the rules in its order.
-function paths_listed(text: str) -> [str]
-    out: [str] @= []
-
-    for rule in reached_each.rules_of(text)
-        out @ strings.with_all(list: out, more: deps.paths_of(rule))
-
-    return out
-
-# Whether `got` is clang's refusal, and not a listing or no answer.
-function refused(got: str?) -> bool
-    match got
-        .ok _  => return false
-        .err e => return e.code == "refused"
-
 ## Tests
 
 # **A folder is counted as clang joins a name to it**, its `/` at the end
-# left out, and each folder the words name stands where it stood with another
-# put in its place, as the words spell it.
-test "a folder is counted as clang joins a name to it, and another stands in its place as the words spell it (d-lane-win-paths-1)"
+# left out (how another stands in its place as the words spell it is
+# `cli/room_listing.hero`'s test since step 223b).
+test "a folder is counted as clang joins a name to it (d-lane-win-paths-1)"
     assert core("src/") == "src" && core("/") == "/" && core("src") == "src"
-    c = compiling.Compiling(
-        level: "-O0",
-        sanitize: false,
-        search_include: ["inc", "two/"],
-        pkgconfig_flags: ["-DX", "-Ipkg", "-Fframes", "-Iinc", "-Isrc/"],
-        runtime: "rt",
-        source_dir: "src/"
-    )
-    moved = padded(c, pads: {"two/": "p2", "frames": "pf", "src/": "ps"})
-    assert moved.search_include == ["inc", "p2"]
-    assert moved.pkgconfig_flags == ["-DX", "-Ipkg", "-Fpf", "-Iinc", "-Ips"]
-    assert moved.source_dir == "ps" && moved.runtime == "rt"
 
 # **A folder made to stand in another's place takes the length asked**, in
 # parts no name past the limit holds, or the fewest it can.
