@@ -1,0 +1,13 @@
+# Fixed 2026-11-29, panel 264's R3 (ratified that day), lane as8, the defect
+# drafted as `d-panel264-as8` (`blocking`).
+# The correct program beside: handlers of C's that run and return before C
+# returns, on the thread's own stack and on an alternate stack. From the
+# first, every return from C asks, and nothing stands.
+# MUST RUN.
+extern "fixedbugs-c-returning-into-the-program-while-a-handler-of-c-s-is-away.h"
+    function cr_plain(alt: i32) -> i64
+
+function main()
+    print("own stack: ", cr_plain(alt: 0))
+    print("alternate stack: ", cr_plain(alt: 1))
+    print("again: ", cr_plain(alt: 0))

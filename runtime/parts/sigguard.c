@@ -1284,6 +1284,11 @@ static _Noreturn void hero_c_returned_refuse(const HeroPlace *here, const char *
             ? "was left by a jump off the stack it ran on (a coroutine's, `makecontext`'s, or an alternate "
               "stack) to anywhere but back into the call the signal interrupted, with a save point made "
               "inside its frames (`setjmp`, `getcontext`, `swapcontext`) that can switch back into them"
+        : inside == HERO_SIG_OFFSTACK
+            ? "was left by a jump off the stack it ran on (a coroutine's, `makecontext`'s, a stack of this "
+              "runtime's, the thread's own, or an alternate stack) to anywhere but back into the call the "
+              "signal interrupted, leaving its frames there, where a save point this runtime cannot see (one "
+              "written in assembly, or a library's own context switch) may switch back into them"
             : "had begun and had not been seen to end: C left it in a way this runtime does not follow (an "
               "inline `__builtin_longjmp`, a C++ exception, a jump inside a system library)",
         ", so the handler was not seen to end, and the program's code would run while it may still run "

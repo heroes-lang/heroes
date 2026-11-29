@@ -1,0 +1,38 @@
+# Fixed 2026-11-29, panel 264's R3 (ratified that day), lane as8, the defect
+# drafted as `d-panel264-as8` (`blocking`).
+# A coroutine on a heap stack raises SIGUSR1; its handler saves its point by
+# the program's own assembly and leaves by `siglongjmp` to the runner's save,
+# and the runner returns to the program (the compiler-engineer's `as_8`).
+# Symptom: before, the program's own code ran while the handler was still
+# to run again, with no callback at all; where the signal had interrupted C's
+# `malloc` (the completeness critic's `q8d`, panel 264), glibc's heap was
+# corrupted in 20 runs of 20 in Linux arm64, and panel 264's R1 ended the
+# program only at the handler's return, after the program's code had run.
+# Cause: a callback asked whether a handler of its thread stood; a return
+# from C into the program asked nothing, its C having nothing of the
+# runtime's after the call.
+# Fix: after every call of an `extern` function the emitted C asks
+# (`selfhost/emit/c_returned.hero`, `runtime/parts/sigguard.c`'s
+# `hero_c_returned`): a handler of the thread standing stops the program
+# before its next line, in the words of the handler's state.
+# MUST BE REFUSED at `cr_run`'s return, before `build` runs.
+extern "fixedbugs-c-returning-into-the-program-while-a-handler-of-c-s-is-away.h"
+    function cr_run(shape: i32) -> i64
+    function cr_back() -> i64
+
+# Builds and drops arrays: the program's own code, which allocates.
+function build(n: i64) -> i64
+    rows: [[i64]] @= []
+    i @= 0
+
+    while i < n
+        rows @ rows.push([n, i])
+        i @ i + 1
+
+    return rows.len()
+
+function main()
+    print("before")
+    left = cr_run(shape: 1)
+    print("left ", left, ", built ", build(n: 1000), " while the handler was away")
+    print("back ", cr_back())
