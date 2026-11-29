@@ -643,7 +643,17 @@ static int hero_sig_back_into_one(const HeroSignalStack *own, const HeroSigEntry
     if (e->alt_hi > e->alt_lo && e->int_sp > e->at && e->int_sp < e->alt_hi) return -1;
     int across = hero_cb_back_across(e->int_sp, t, bound);
     if (across != 0) return across;
-    if (!hero_sig_target_range(own, e->int_sp, &lo, &hi) && !hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) return -1;
+    if (!hero_sig_target_range(own, e->int_sp, &lo, &hi)) {
+        if (!hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) return -1;
+        /* A stack of the runtime's own that no callback current names: the
+         * signal interrupted the runtime's code entering or ending a
+         * callback (step 232b's words), so the call it interrupted is C's
+         * into a callback no record names, and a landing off that stack
+         * cannot be placed against it (lane r264's gate:
+         * `fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-
+         * its-records-back` was parked there, an end by panel 262's R1). */
+        if (!hero_sig_holds(lo, hi, t) && !hero_cb_chain_holds(e->int_sp)) return -1;
+    }
     if (hero_sig_live_range(t, &clo, &chi) && !hero_sig_holds(clo, chi, e->int_sp)) return 0;
     if (!hero_sig_holds(lo, hi, t)) return 0;
     if (t >= e->int_sp) return 1;
