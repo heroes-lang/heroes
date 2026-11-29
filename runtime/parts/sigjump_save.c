@@ -111,7 +111,14 @@ hero_jmp_go(hero_jmp_jump_fn real, struct __jmp_buf_tag *env, int val, uintptr_t
  * decode did not verify, route A's trusted record gives the target, judged
  * the same way (defect 2745). A jump that leaves every handler the thread
  * stood in is asked whether it abandons this runtime's allocator
- * (`parts/sigguard.c`, panel 258's R1). */
+ * (`parts/sigguard.c`, panel 258's R1). The handlers the jump passes over
+ * are judged before what it abandons of route (b'') is given back
+ * (`hero_cb_jumped`): whether the landing lies back in the call a signal
+ * interrupted is asked of a callback's records as they stood when the signal
+ * came (panel 264's R1, `hero_cb_back_across`), and given back first they
+ * were gone, so a watchdog's jump back to C's loop out of a callback's own
+ * frames, an end by panel 262's R1, was read as a jump elsewhere and the next
+ * callback refused (lane r264's gate, three of lane-route's run cases). */
 static uintptr_t hero_jmp_jump(const void *env) {
     HeroSignalStack *own = hero_sig_own();
     if (own == NULL || env == NULL) return 0;
@@ -121,24 +128,24 @@ static uintptr_t hero_jmp_jump(const void *env) {
     if (!hero_jmp_recording()) {
         uintptr_t t = hero_jmp_sp_of((const struct __jmp_buf_tag *)env);
         judged = t;
-        hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
         hero_signal_switch_left(own, t);
         if (standing) {
             hero_sig_landing(own, t);
             hero_sig_prune_to(own, t, true, false);
         }
+        hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
         hero_sig_reenter(own, t);
     } else {
         uintptr_t t = 0;
         bool back = false;
         if (hero_jmp_recorded(own, env, standing, &t, &back)) {
             judged = t;
-            hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
             hero_signal_switch_left(own, t);
             if (standing) {
                 hero_sig_landing(own, t);
                 hero_sig_prune_to(own, t, true, true);
             }
+            hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
             hero_jmp_landed(own, t, back);
         }
     }
@@ -189,10 +196,10 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
      * A target on no coroutine's stack is asked as before, `hero_cb_jumped`
      * then giving back only what stands on the stack the switch is made from. */
     uintptr_t here = (uintptr_t)__builtin_frame_address(0), cb_lo = 0, cb_hi = 0, at_lo = 0, at_hi = 0;
-    if (!hero_sig_known_range(t, &cb_lo, &cb_hi) ||
-        (hero_sig_known_range(here, &at_lo, &at_hi) && at_lo == cb_lo && at_hi == cb_hi)) {
-        hero_cb_jumped(t, here);
-    }
+    bool gives_back = !hero_sig_known_range(t, &cb_lo, &cb_hi) ||
+                      (hero_sig_known_range(here, &at_lo, &at_hi) && at_lo == cb_lo && at_hi == cb_hi);
+    /* The handlers judged first, then the records given back, as at a jump
+     * of the setjmp family (`hero_jmp_jump`, panel 264's R1). */
     if (standing) {
         hero_sig_landing(own, t);
         uintptr_t lo = 0, hi = 0;
@@ -205,6 +212,7 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
             hero_sig_prune_to(own, t, true, !route_c);
         }
     }
+    if (gives_back) hero_cb_jumped(t, here);
     if (route_c) {
         hero_sig_reenter(own, t);
     } else {

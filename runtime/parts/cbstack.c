@@ -1173,7 +1173,10 @@ __attribute__((unused)) static bool hero_cb_guard_hit(uintptr_t addr, uintptr_t 
  * route A's bound (`bound`: a frame just below the target's stack pointer,
  * `sigjump_record.c`) and lies on C's known stack below that byte, where the
  * true target may lie at or above it; 0 otherwise, and wherever the signal
- * did not interrupt the current callback's stack. Until route A was asked
+ * did not interrupt the current callback's stack. And where the signal
+ * interrupted the decision the stub makes on this thread's decision stack,
+ * before any callback is current, the call it interrupted is C's into the
+ * thunk being decided (`hero_cb_decision_back`). Until route A was asked
  * (panel 264's R5), a watchdog jumping back to C's loop across a door read as
  * a jump elsewhere there, its handler parked and the next callback refused
  * (the sitting's `wd_0` and `wd_1` under route A's simulation).
@@ -1181,7 +1184,11 @@ __attribute__((unused)) static bool hero_cb_guard_hit(uintptr_t addr, uintptr_t 
  * two stacks, so the one-stack question read a watchdog's jump back to C's
  * loop as a jump elsewhere (panel 262's R1 end, `wd_0` and `wd_1`). Plain
  * reads of this thread's own records alone: inside a signal. */
+static int hero_cb_decision_back(uintptr_t int_sp, uintptr_t t, bool bound);
+
 __attribute__((unused)) static int hero_cb_back_across(uintptr_t int_sp, uintptr_t t, bool bound) {
+    int decided = hero_cb_decision_back(int_sp, t, bound);
+    if (decided != -2) return decided;
     const HeroCbEntry *e = (const HeroCbEntry *)hero_cb_current;
     if (e == NULL || e->stack == NULL || int_sp < e->stack->lo || int_sp >= e->stack->hi) return 0;
     if (t >= e->stack->lo && t < e->stack->hi) return 0;
@@ -3249,6 +3256,36 @@ static bool hero_cb_lands_above(uintptr_t top, uintptr_t target, uintptr_t *lo, 
            tlo == *lo && thi == *hi;
 }
 
+/* A HANDLER WHOSE SIGNAL INTERRUPTED A DECISION, for `hero_cb_back_across`:
+ * -2 where the stack pointer the signal interrupted, `int_sp`, does not lie on
+ * this thread's decision stack; else whether a landing at `t` lies back in the
+ * call the signal interrupted, C's call into the thunk the stub was deciding
+ * for, whose frame record the decision's own record links (`hero_cb_from`
+ * reads it the same way): 1 where it lands above that thunk on the stack of
+ * C's its record stands in, as a jump that abandons the decision does
+ * (`hero_cb_jumped`); -1 where that stack is not known, or where `t` is route
+ * A's bound (`bound`) and lies on it at or below the thunk, the true target
+ * possibly above; 0 otherwise. Panel 264's R1 asked this of a callback that
+ * was current, and the decision stack, which step 229a made a stack of the
+ * runtime's own to the rule judging a handler left (defect d-lane-sig4-3),
+ * had no answer there: a watchdog jumping back to C's loop out of a decision,
+ * an end by panel 262's R1, was parked and the next callback refused in
+ * OFFSTACK's words (lane r264's gate: three run cases of lane-route,
+ * `fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided` among
+ * them, at -O0). This thread's own record and its stack's words alone:
+ * inside a signal. */
+static int hero_cb_decision_back(uintptr_t int_sp, uintptr_t t, bool bound) {
+    const HeroCbThread *th = &hero_cb_thread;
+    uintptr_t top = th->decide_top;
+    if (top == 0 || int_sp < top - th->decide_size || int_sp >= top) return -2;
+    uintptr_t thunk = ((const uintptr_t *)(top - HERO_CB_DECIDED_BYTES))[0];
+    uintptr_t lo = 0, hi = 0;
+    if (hero_cb_lands_above(thunk, t, &lo, &hi)) return 1;
+    if (thunk == 0 || !hero_cb_c_range(thunk + 2 * sizeof(uintptr_t), &lo, &hi)) return -1;
+    if (bound && t >= lo && t <= thunk) return -1;
+    return 0;
+}
+
 /* THE DOORS A LANDING PASSES OVER, from `d`, the innermost the jump is made
  * under, on C's stack `[lo, hi)`, which holds the landing: where it lands
  * above that door's C call, the C call and the callback that made it are
@@ -3392,6 +3429,13 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
 #else
 /* Windows: no jump hook calls these; a C jump over callbacks is seen by the
  * doors' handler above. */
+static int hero_cb_decision_back(uintptr_t int_sp, uintptr_t t, bool bound) {
+    (void)int_sp;
+    (void)t;
+    (void)bound;
+    return -2;
+}
+
 __attribute__((unused)) static bool hero_cb_crosses(uintptr_t target, uintptr_t fp, uintptr_t next, uintptr_t *lo,
                                                     uintptr_t *hi) {
     (void)target;

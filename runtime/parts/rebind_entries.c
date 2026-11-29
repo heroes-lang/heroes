@@ -567,7 +567,12 @@ static int hero_rebind_back_into_one(const HeroSignalStack *own, const HeroRebin
     if (e->alt_hi > e->alt_lo && e->int_sp > e->at && e->int_sp < e->alt_hi) return -1;
     int across = hero_cb_back_across(e->int_sp, t, bound);
     if (across != 0) return across;
-    if (!hero_rebind_target_range(own, e->int_sp, &lo, &hi) && !hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) return -1;
+    if (!hero_rebind_target_range(own, e->int_sp, &lo, &hi)) {
+        if (!hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) return -1;
+        /* A stack of the runtime's own no callback current names, as on
+         * Linux (`parts/sigentries.c`). */
+        if (!(t - 1 >= lo && t - 1 < hi) && !hero_cb_chain_holds(e->int_sp)) return -1;
+    }
     if (hero_rebind_live_range(t, &clo, &chi) && !(e->int_sp - 1 >= clo && e->int_sp - 1 < chi)) return 0;
     if (!(t - 1 >= lo && t - 1 < hi)) return 0;
     if (t >= e->int_sp) return 1;
