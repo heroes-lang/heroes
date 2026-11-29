@@ -829,9 +829,6 @@ typedef struct HeroCbThread {
     uintptr_t decide_top; /* this thread's decision stack's top, 0 where it has none */
     size_t decide_size;   /* and its usable bytes (`hero_cb_decide_size`) */
     HeroCbStack *taking;  /* the stack a decision took, until its entry is the thread's current one (`hero_cb_take`) */
-#if defined(_WIN32)
-    HeroCbTib seen; /* the block's stack fields as the decision found them: C's stack's */
-#endif
 #if !defined(__aarch64__)
     void *pending; /* the record of the door opened last, which its switch finds its arguments by (x86-64) */
 #endif
@@ -1183,7 +1180,22 @@ __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *l
  * handed holding `at` (a coroutine's, a carved one's), else the thread's own
  * stack where it holds `at`, else none. Every word a walk reads lies between
  * a live frame and the top of the stack it stands on, so it is mapped. */
-#if !defined(_WIN32)
+#if defined(_WIN32)
+/* WINDOWS: the stack the thread information block named where C called the
+ * callback, `c`, as the stub read the block (`HeroCbDecided.c_tib`): the
+ * thread's own, or a fibre's, whose bounds `SwitchToFiber` puts there. A
+ * block C switched to by hand with the block left naming another is no range
+ * known. Asked by the decision alone (lane costcut, step 238f: until then of a
+ * copy the decision made in the thread's record first). */
+static bool hero_cb_c_range_tib(const HeroCbTib *c, uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
+    if (c->base > c->dealloc && at >= c->dealloc && at < c->base) {
+        *lo = c->dealloc;
+        *hi = c->base;
+        return true;
+    }
+    return false;
+}
+#else
 /* `own` is this thread's own stack's record, as a decision reaches it
  * (`HeroCbThread.own`). */
 static bool hero_cb_c_range_in(const HeroSignalStack *own, uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
@@ -1199,25 +1211,11 @@ static bool hero_cb_c_range_in(const HeroSignalStack *own, uintptr_t at, uintptr
     }
     return false;
 }
-#endif
 
 static bool hero_cb_c_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
-#if defined(_WIN32)
-    /* WINDOWS: the stack the thread information block named when the
-     * decision began (`HeroCbThread.seen`): the thread's own, or a fibre's,
-     * whose bounds `SwitchToFiber` puts there. A block C switched to by hand
-     * with the block left naming another is no range known. */
-    const HeroCbTib *c = &hero_cb_thread.seen;
-    if (c->base > c->dealloc && at >= c->dealloc && at < c->base) {
-        *lo = c->dealloc;
-        *hi = c->base;
-        return true;
-    }
-    return false;
-#else
     return hero_cb_c_range_in(&hero_signal_stack, at, lo, hi);
-#endif
 }
+#endif
 
 /* THE NESTING QUESTION, BY THE FRAME'S IDENTITY. The frame records above `fp`
  * are climbed inside C's known range, each above the one before, until one
@@ -1250,6 +1248,9 @@ __attribute__((unused, noinline)) static HeroCbDoor *hero_cb_reached_in(HeroCbTh
     return NULL;
 }
 
+#if !defined(_WIN32)
+/* (Windows asks its own question, `hero_cb_reached_win`, of the range its
+ * decision reads from the block, `hero_cb_c_range_tib`.) */
 __attribute__((unused)) static HeroCbDoor *hero_cb_reached(HeroCbThread *t, uintptr_t fp, uintptr_t *lo_out,
                                                          uintptr_t *hi_out) {
     if (t->newest == NULL) return NULL;
@@ -1259,6 +1260,7 @@ __attribute__((unused)) static HeroCbDoor *hero_cb_reached(HeroCbThread *t, uint
     if (hi_out != NULL) *hi_out = hi;
     return hero_cb_reached_in(t, fp, lo, hi);
 }
+#endif
 
 /* THE REFUSALS, told where they are decided: on the thread's decision stack
  * for an entry (`hero_cb_decide`), on a runtime stack for a door
@@ -1672,7 +1674,6 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
      * is read from it, and no signal's delivery calls one. */
     HeroCbThread *t = &hero_cb_thread;
     void **current = t->current_at; /* `hero_cb_current` */
-    t->seen = b->c_tib;
     void *frame = (void *)b->c_sp;
     void *ret = (void *)b->lr;
     if (t->in_place || *current != NULL) {
@@ -1745,7 +1746,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
      * entry, knowing no range, checked nothing (this lane's first run of the
      * alternation one level past its deepest, 49 bytes below at exit 0). */
 #if defined(_WIN32)
-    bool known = hero_cb_c_range(here, &lo, &hi);
+    bool known = hero_cb_c_range_tib(&b->c_tib, here, &lo, &hi);
 #else
     bool known = hero_cb_c_range_in(t->own, (uintptr_t)frame + 2 * sizeof(uintptr_t), &lo, &hi);
 #endif
@@ -1854,7 +1855,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     k[1] = b->fp;
     k[HERO_CB_WIN_KEPT_RIP / 8] = b->lr;
     k[HERO_CB_WIN_KEPT_RSP / 8] = b->c_sp;
-    e->c_tib = t->seen;
+    e->c_tib = b->c_tib;
     e->r_tib = r_tib;
     /* And the decision stack named again where a nested entry named another,
      * for what the stub does there before it moves to the runtime stack,
