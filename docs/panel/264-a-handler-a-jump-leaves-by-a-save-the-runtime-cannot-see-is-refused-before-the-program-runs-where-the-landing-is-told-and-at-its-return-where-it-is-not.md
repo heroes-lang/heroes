@@ -199,3 +199,16 @@ over lane sigdoor's 228a; R2, W0a, W1 and D narrowed over R1 as it lands on `mai
 reading**: the answer *2a* the same minute, meant as: *run the llm-ergonomist's blind reading on R2's words, in panel 262's
 form, with a ceiling of 15.00 USD*; it runs once the landing has drafted D narrowed, since the reading is of the words that
 land. The author's provisional *6a*, route (a), is turned by this reading. Decision issue 2929 closes with this verdict.
+
+## The blind reading, run 2026-11-29 (added after the verdict, by the coordinator at 18:18)
+
+Run as the author's *2a* authorised it, in panel 262's form, registered before any session
+(`docs/panel/264-briefs/blind/registration.md`, `registration-runner.md`), its verdict
+`docs/panel/264-reports/llm-ergonomist-blind.md`, the readers' answers in `llm-ergonomist-blind-answers.tar.xz`. Two arms,
+label-stripped: § 13 with panel 262's R1 alone (`lane-spec` at `7c7a67798`) and with R2's words as lane spec landed them
+(`54895bcb1`: W0a, W1 and D narrowed, naming `setcontext` beside the `longjmp` family); one task of 13 programs whose
+answers the runs settle (7 run, 3 stopped before the program's function, 3 aborting at the handler's return), five
+readers an arm and a final session reading all ten reports. **R1 alone: 20 wrong of 65; with R2's words: 0 wrong of 65.**
+Every wrong answer read R1's words as written (*runs* on the four programs that abort). R2's price, registered before:
+two correct programs (p2, p7) no longer promised to run, 5 of 5. Spent 7.62 USD of the 15.00 ceiling, one session cut
+four times by the Mac sleeping on battery and counted. Owed: a second, independent labeller of the 20 wrong answers.
