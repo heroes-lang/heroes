@@ -214,7 +214,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3cd6ec963f9e01b1", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("72442f0f297e8e85", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("astagedvariableleftstandingistoldastheprograms\ta-staged-variable-left-standing-is-told-as-the-program-s\n");

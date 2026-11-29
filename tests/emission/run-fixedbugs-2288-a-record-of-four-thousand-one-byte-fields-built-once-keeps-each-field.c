@@ -16678,7 +16678,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5f1644d972f7eb97", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("148387535cd8786b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2288arecordoffourthousandonebytefieldsbuiltoncekeepseachfield\tfixedbugs-2288-a-record-of-four-thousand-one-byte-fields-built-once-keeps-each-field\n");

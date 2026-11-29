@@ -405,7 +405,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4e45c56643a6d0cb", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("03b307e02d875d9f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2868acoroutineenteredbyswapcontextruntoitsendthenahandlerthatsavedinsideitselfjumpsbackontoitsstackruns\tfixedbugs-2868-a-coroutine-entered-by-swapcontext-run-to-its-end-then-a-handler-that-saved-inside-itself-jumps-back-onto-its-stack-runs\n");

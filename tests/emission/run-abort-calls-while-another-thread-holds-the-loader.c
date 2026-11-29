@@ -351,7 +351,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5d32a59e0291281d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("129fe8186c71b4f0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("abortcallswhileanotherthreadholdstheloader\tabort-calls-while-another-thread-holds-the-loader\n");

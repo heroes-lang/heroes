@@ -256,7 +256,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1c213e777a87e4d0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("518e80f0646871a4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs508aselfcallbehindahelperthatmayexitabortsateverylevel\tfixedbugs-508-a-self-call-behind-a-helper-that-may-exit-aborts-at-every-level\n");

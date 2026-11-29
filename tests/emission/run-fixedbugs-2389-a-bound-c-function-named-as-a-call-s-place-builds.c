@@ -353,7 +353,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0c8a4a9c307246b3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("41f78d151a52d387", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2389aboundcfunctionnamedasacallsplacebuilds\tfixedbugs-2389-a-bound-c-function-named-as-a-call-s-place-builds\n");

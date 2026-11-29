@@ -247,7 +247,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("00f875e66663f08d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3665b85f50447d61", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("abortcallsabovethelibrarysownstop\tabort-calls-above-the-librarys-own-stop\n");

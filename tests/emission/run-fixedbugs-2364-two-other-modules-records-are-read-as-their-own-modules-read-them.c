@@ -420,7 +420,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("51784ebb712e8fe7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("06e591355b0f1cbb", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2364twoothermodulesrecordsarereadastheirownmodulesreadthem\tfixedbugs-2364-two-other-modules-records-are-read-as-their-own-modules-read-them\nfixedbugs2364defineswide\tdefines_wide\nfixedbugs2364rs\trs\n");
