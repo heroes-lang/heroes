@@ -154,8 +154,18 @@ static _Noreturn void hero_thread_refuse(const char *what) {
  * it, and the guard refused a thread this program did start. Under route (b'')
  * (`parts/cbstack.c`, defect 2913) a callback's frames run on a guarded stack
  * of the runtime's, so only C's own frames, run past a stack of C's, reach the
- * thread-local block there, a callback run in place aside (a spawned thread's
- * body, or where no switch is written: x86-64, Windows). */
+ * thread-local block there. What the route enters in place reaches no such
+ * stack either (`parts/cbstack.c`'s head): a body `hero_thread_spawn` runs,
+ * on the stack the runtime made for its thread, whose guard names an overrun
+ * (`parts/spawn.c`); an entry made while the thread's Heroes code already runs
+ * on a runtime stack, which goes on there; and a call on a thread this program
+ * did not start, or one a signal's delivery made, which the entry's question
+ * refuses. A target where no switch is written, any but AArch64 outside
+ * Windows and x86-64, still runs a callback where C called it. Corrected
+ * 2026-11-29 (panel 263's R23 item 11): until then this note named x86-64 and
+ * Windows as targets with no switch, as they were when it was written (step
+ * 221h); both switch since step 221p (`aabd61009`), System V and Windows x64,
+ * each with its own stub and door switch. */
 void hero_thread_guard(const char *what) {
     if (hero_thread_is_home) return;
     hero_thread_refuse(what);

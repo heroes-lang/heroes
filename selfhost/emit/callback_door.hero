@@ -1,6 +1,8 @@
 # The DOOR per bound C function: panel 263's route (b''), lane bpp's
-# prototype for a judgment, not a landing (design.md §1.12, §4.19; the
-# runtime's half is `runtime/parts/cbstack.c`).
+# steps 217a to 217g, then lane bpp-land's 221a on, built to the sitting's
+# list and put to the critic, the synthesis and the author: ratification
+# pending (design.md §1.12, §4.19; the runtime's half is
+# `runtime/parts/cbstack.c`).
 #
 # WHAT IT IS FOR. Under (b'') a callback's Heroes frames run on a stack the
 # runtime owns, and every call they make into a bound C function runs on the

@@ -43,6 +43,19 @@
 # `hero_thread_spawn`; their thunks run in place on the stack the runtime made
 # for the thread (`runtime/parts/cbstack.c`, the spawn doors).
 #
+# **Read again 2026-11-29** (panel 263's R23 item 11) against route (b'') as
+# built: the guard's line still opens the body of each function in the set
+# (`examples/threads`'s `--emit-c`: `hero_thread_guard("main.band");` first),
+# so the paragraph above holds of the guard; it is no longer the whole of what
+# handing C a function costs, since each extern call of such a program goes
+# through its door (`emit/callback_door.hero`) and each entry through the
+# runtime's stub (`runtime/parts/cbstack.c`). And the correction's last clause
+# was loose: a spawned body's `(function(i64) -> i64)` takes its argument in a
+# register, so where the route switches C is handed its trampoline, not its
+# thunk (`HERO_CB_DIRECT`, `runtime/heroes_runtime.h`), and the stub runs the
+# program's side in place because `runtime/parts/spawn.c` said so first
+# (`hero_cb_in_place_next`); no part of the runtime is named the spawn doors.
+#
 # THE FALSIFIABLE CLAIM this rests on, written as one because a premise about
 # the world expires in silence: *a Heroes function reaches C only through an
 # address some instruction in this program took.* It dies the day a function

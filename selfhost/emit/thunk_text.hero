@@ -1,6 +1,7 @@
 # The THUNK'S TEXT, and the runner that panel 263's route (b'') runs on a
-# stack of the runtime's own (lane bpp's prototype for a judgment, not a
-# landing; design.md §1.12, §4.19; `runtime/parts/cbstack.c`). Out of
+# stack of the runtime's own (lane bpp's steps 217a to 217g, then lane
+# bpp-land's 221a on, ratification pending; design.md §1.12, §4.19;
+# `runtime/parts/cbstack.c`). Out of
 # `emit/callback_thunk.hero`, which decides which functions get a thunk and
 # writes the table that finds them; this writes one thunk, its record and its
 # runner, for the thunk itself and for each variant's
