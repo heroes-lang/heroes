@@ -866,7 +866,11 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # Boost.Context and route A's watchdog, their four headers refused at
     # `sys/mman.h` or `ucontext.h` not found by `zig cc` 0.15.2 for both
     # Windows targets on 2026-11-29 (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 241
+    # Then the 7 of lane as8 (panel 264's R3), C returning into the program
+    # while a handler of C's is away, their one header refused at
+    # `sys/mman.h` not found by `zig cc` 0.15.2 for both Windows targets on
+    # 2026-11-29 (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 248
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

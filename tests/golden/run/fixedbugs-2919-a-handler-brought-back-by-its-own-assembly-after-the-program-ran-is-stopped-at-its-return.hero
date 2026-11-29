@@ -16,6 +16,9 @@
 # program's code has run once: a route refusing before it would ask at every
 # return from C into the program, panel 264's R3, its defect open.
 # MUST BE STOPPED when the handler returns, before `back` is printed.
+# Corrected 2026-11-29, panel 264's R3 (lane as8): every return from C into
+# the program now asks, so it is refused at `as8_run`'s return, before
+# `build` runs and before anything is printed; the name keeps R1's stop.
 extern "fixedbugs-2919-a-handler-that-saved-by-its-own-assembly.h"
     function as8_run() -> i64
     function as8_back() -> i64

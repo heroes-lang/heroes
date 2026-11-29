@@ -1289,12 +1289,23 @@ static _Noreturn void hero_c_returned_refuse(const HeroPlace *here, const char *
               "runtime's, the thread's own, or an alternate stack) to anywhere but back into the call the "
               "signal interrupted, leaving its frames there, where a save point this runtime cannot see (one "
               "written in assembly, or a library's own context switch) may switch back into them"
-            : "had begun and had not been seen to end: C left it in a way this runtime does not follow (an "
-              "inline `__builtin_longjmp`, a C++ exception, a jump inside a system library)",
+        : inside == HERO_SIG_UNPLACED
+            ? "was left by a jump (`longjmp`, `siglongjmp`, `_longjmp` or `setcontext`) onto a stack this "
+              "runtime was never handed (one a library's own context switch or the program's own assembly runs "
+              "on, not `makecontext`'s), which it followed and could not place against the handler's frames"
+        : inside == HERO_SIG_AWAY
+            ? "was switched away from by a switch this runtime cannot see (a library's own context switch, or "
+              "one written in assembly), and C then jumped (`longjmp`, `siglongjmp`, `_longjmp` or "
+              "`setcontext`) from where that switch had taken it, off the handler's frames, which does not "
+              "leave them"
+            : "began, and C left it, or switched away from it, in a way this runtime does not follow (a "
+              "library's own context switch, an inline `__builtin_longjmp`, a C++ exception, a jump inside a "
+              "system library)",
         ", so the handler was not seen to end, and the program's code would run while it may still run "
         "again, where neither this runtime's memory nor the C library's is safe to use. A function of C lets "
         "every handler of C's that runs inside it end before it returns to the program: by returning, or by "
-        "a jump back into the call its signal interrupted.\n  at ",
+        "a jump of the C library's (`longjmp`, `siglongjmp`, `_longjmp`) back into the call its signal "
+        "interrupted.\n  at ",
         here->path,
         ":",
         hero_c_digits(here->line, line),
