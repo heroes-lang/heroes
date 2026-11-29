@@ -444,7 +444,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("227e86c320bb30fe", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("57ebc93c0a9bbdd2", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2385astraddlingbitfieldinanestedrecordsunionkeepsitsvalue\tfixedbugs-2385-a-straddling-bit-field-in-a-nested-records-union-keeps-its-value\n");

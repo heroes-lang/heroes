@@ -405,7 +405,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5b420e0678bda2c2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("10af5080629e2f96", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2702ahandlerjumpsintoacoroutineontheownstackwhichcallsthefunctionruns\tfixedbugs-2702-a-handler-jumps-into-a-coroutine-on-the-own-stack-which-calls-the-function-runs\n");

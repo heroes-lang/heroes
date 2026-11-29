@@ -971,7 +971,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("34d2a9fe77b4a7a0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6a3fec7761953474", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayerhandsaconnectiontoathreadasanumber\tthe-platform-layer-hands-a-connection-to-a-thread-as-a-number\n");

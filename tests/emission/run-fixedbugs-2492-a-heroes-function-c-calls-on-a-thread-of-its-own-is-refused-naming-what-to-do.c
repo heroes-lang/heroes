@@ -406,7 +406,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4b2f5bb93ebbcfbe", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("009c9e33289c5c92", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo\tfixedbugs-2492-a-heroes-function-c-calls-on-a-thread-of-its-own-is-refused-naming-what-to-do\n");

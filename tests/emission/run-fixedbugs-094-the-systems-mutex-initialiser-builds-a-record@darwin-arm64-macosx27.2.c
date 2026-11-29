@@ -428,7 +428,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0d7bb332362460cc", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("42e8f5ab2004eda0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs094thesystemsmutexinitialiserbuildsarecord\tfixedbugs-094-the-systems-mutex-initialiser-builds-a-record\n");

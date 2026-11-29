@@ -441,7 +441,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7111f8f8483aff4b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("267f3b72321b8c1f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs094designatedinitialisersleavetherestzero\tfixedbugs-094-designated-initialisers-leave-the-rest-zero\n");
