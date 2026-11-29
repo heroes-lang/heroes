@@ -1466,8 +1466,12 @@ static _Atomic DWORD hero_cb_fls = 0; /* `FlsAlloc`'s index plus one, 0 until ma
 #else
 /* Read by the stub on Darwin, by name, so kept as an object whatever clang
  * makes of the C that reads it: unmarked, `-O3` removed it and the stub's
- * reference was undefined at the link (defect d-lane-route-sig2-1). */
-__attribute__((used)) static pthread_key_t hero_cb_dkey = 0;
+ * reference was undefined at the link (defect d-lane-route-sig2-1). The
+ * attribute is spelled after `static`, where `tests/harness/suite_runtime.hero`'s
+ * Rule 3 reads a row as an object (d-lane-route-sig2-2: one opening with the
+ * attribute is never read). */
+#define HERO_CB_NAMED_BY_ASM __attribute__((used))
+static HERO_CB_NAMED_BY_ASM pthread_key_t hero_cb_dkey = 0;
 static pthread_once_t hero_cb_dkey_once = PTHREAD_ONCE_INIT;
 #endif
 #if !defined(__APPLE__) && !defined(_WIN32)
