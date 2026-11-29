@@ -1,0 +1,4 @@
+bk: shape swback_carve_lj
+bk: coroutines' iterations 0 of 0, calls 0 of 0, bad bytes 0, coroutines' calls sum 0, scheduler's calls sum 79840000, checks true
+bk: the handler's own coroutine ran and switched back: true
+bk: 79840000

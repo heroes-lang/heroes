@@ -1,0 +1,26 @@
+# Added 2026-11-29, defect 2919, lane r264 (panel 264's R5, at the coordinator's
+# word): the twin of
+# `fixedbugs-2919-a-watchdog-jumping-back-into-the-threads-own-loop-beside-boost-runs.hero`,
+# the ffi-pragmatist's `wd_main_own` over Boost.Context's own switch transcribed
+# into a header of the program's own
+# (`fixedbugs-2919-a-transcription-of-boost-contexts-own-switch.h`), so the
+# shape is judged on a machine with no Boost.Context, the Linux arm64 image and
+# the CI's legs among them. What it must do is its twin's. Windows by name
+# (`ucontext.h`, `sigaction`).
+extern "fixedbugs-2919-shapes-over-a-transcription-of-boost-contexts-own-switch.h"
+    function bk_run(shape: i32, cb: (function(i64) -> i64)) -> i64
+
+# Builds and drops 64 small arrays (panel 264's `q3c` answer), then gives
+# n * 10.
+function answer(n: i64) -> i64
+    rows: [[i64]] @= []
+    i @= 0
+
+    while i < 64
+        rows @ rows.push([n, i])
+        i @ i + 1
+
+    return n * 10 + rows.len() - 64
+
+function main()
+    print("bk: ", bk_run(shape: 17, cb: answer))

@@ -261,7 +261,7 @@ function machine_lacks_among(scratch: str, path: str, modules: [str], expected: 
     named = absences(said)
 
     if named.len() == 0
-        return fail(code: "none", msg: "the compiler names nothing this machine lacks")
+        return linked_absent(scratch: scratch, path: path, modules: modules, expected: expected, said: said)
     sources = read_sources(path: path, modules: modules, named: named)
 
     if sources.is_err()
@@ -789,6 +789,67 @@ function links(source: str, library: str) -> bool
             return true
 
     return false
+
+# **And a library a `link` group names, asked for every case a suite builds,
+# since lane r264** (panel 264's R5). The cases over Boost.Context bind
+# `boost_context` by a `link` group, and `absences` reads no line of the
+# compiler's for a `link` library, so on a machine without it they were read
+# red in every suite that builds them (the Linux arm64 image, its `run`
+# form). Here a line of the compiler's own words names the library
+# (`ffi_missing_library` for a `link` group, never a package's answer),
+# the case's own sources name it in a `link` group (`links`), the expectation
+# does not (a case whose subject is that message is judged), and clang,
+# asked as `library_lacked` asks, links an empty program and refuses it with
+# `-l<name>`: then the machine lacks it, and the case is skipped there with
+# clang's own words. Any other answer judges the case, the loud way.
+constant LINK_ABSENT_OPEN: str
+    "error[ffi_missing_library]: this machine has no library called `"
+
+constant LINK_ABSENT_CLOSE: str
+    "` — the group names it"
+
+function linked_absent(scratch: str, path: str, modules: [str], expected: str, said: str) -> str?
+    lacking: [str] @= []
+
+    for row in strings.lines(said)
+        name = between(text: row, open: LINK_ABSENT_OPEN, close: LINK_ABSENT_CLOSE)
+
+        if name.is_err()
+            continue
+        library = name.must()
+
+        if strings.contains(s: expected, substr: LINK_ABSENT_OPEN + library + LINK_ABSENT_CLOSE)
+            return fail(
+                code: "pinned",
+                msg: "the expectation names the missing library `" + library + "`, so the case tests that message and a difference in it is the compiler's"
+            )
+        sources = read_sources(path: path, modules: modules, named: [])
+
+        if sources.is_err()
+            return fail(code: "unread", msg: message_of_sources(sources))
+        bound: bool @= false
+
+        for one in sources.must()
+            if links(source: one.text, library: library)
+                bound @ true
+
+        if !bound
+            return fail(
+                code: "unbound",
+                msg: "the compiler says the library `" + library + "` is missing, and no `link` group " + bound_by(path: path, count: sources.must().len()) + " names it"
+            )
+        answer = library_lacked(scratch: scratch, library: library)
+
+        if answer.is_err()
+            return fail(
+                code: "refuted",
+                msg: message_of(answer) + ", so the compiler's word that the library `" + library + "` is missing is not this machine's answer"
+            )
+        lacking @ lacking.push(answer.must())
+
+    if lacking.len() == 0
+        return fail(code: "none", msg: "the compiler names nothing this machine lacks")
+    return ok("this machine lacks what the case binds, so it is judged where that is: " + lacking.join("; "))
 
 # What this machine's linker says of `library`: ok with its words where clang
 # links an empty program and refuses it with `-l<library>`; an error where it
@@ -1320,6 +1381,41 @@ test "a case binds its groups' headers and packages, read as the language writes
     assert needs(bound: bound, one: an(kind: "pkg-config", name: "zz", owner: ""))
     assert needs(bound: bound, one: an(kind: "installed", name: "zz", owner: ""))
     assert !needs(bound: bound, one: an(kind: "package", name: "other", owner: ""))
+
+test "a library a link group names is the machine's to lack only where the case binds it, the expectation does not name it, and clang does not link it (lane r264)"
+    scratch = shell.own_scratch()
+    path = scratch + "/linked.hero"
+    absent = "heroesr264absent"
+    said = LINK_ABSENT_OPEN + absent + LINK_ABSENT_CLOSE + ", and the linker looked\n  at " + path + ":1:20\n"
+    assert !write_file(path: path, text: "extern \"linked.h\" link \"" + absent + "\"\n    function f() -> i64\n").is_err()
+    told = linked_absent(scratch: scratch, path: path, modules: [], expected: "!" + said, said: said)
+    assert told.is_err()
+    assert strings.contains(s: message_of(told), substr: "the expectation names the missing library")
+    other = linked_absent(
+        scratch: scratch,
+        path: path,
+        modules: [],
+        expected: "",
+        said: LINK_ABSENT_OPEN + "heroesr264other" + LINK_ABSENT_CLOSE + "\n"
+    )
+    assert other.is_err()
+    assert strings.contains(s: message_of(other), substr: "no `link` group")
+    none = linked_absent(
+        scratch: scratch,
+        path: path,
+        modules: [],
+        expected: "",
+        said: "error[ffi_missing_header]: nothing of a library\n"
+    )
+    assert none.is_err()
+    lacked = linked_absent(scratch: scratch, path: path, modules: [], expected: "", said: said)
+
+    # Where clang links no empty program the machine is not asked and the
+    # case is judged; elsewhere a library no machine has is lacked.
+    if !library_lacked(scratch: scratch, library: absent).is_err()
+        assert !lacked.is_err()
+        assert strings.contains(s: lacked.must(), substr: absent)
+    assert !shell.remove_tree(scratch).is_err()
 
 test "clang is asked, and a header the machine has refutes the compiler"
     scratch = shell.own_scratch()

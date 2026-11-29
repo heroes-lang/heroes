@@ -452,6 +452,23 @@ function unbuildable_on_windows() -> [Skip]
         Skip(name: "tests/golden/run/fixedbugs-2919-a-watchdog-jumping-back-into-the-threads-own-loop-beside-boost-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2919-a-watchdog-on-the-alternate-stack-jumping-back-into-the-threads-own-loop-beside-boost-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2919-a-watchdog-on-the-alternate-stack-jumping-back-into-the-loop-that-saved-its-point-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-a-transcribed-boost-coroutines-stack-that-switched-to-the-scheduler-which-recovered-by-a-local-jump-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-saved-by-transcribed-boost-then-jumped-into-a-coroutine-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-saved-by-transcribed-boost-then-jumped-to-the-runner-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-transcribed-boost-scheduler-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-transcribed-boost-scheduler-which-recovered-by-a-local-jump-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-a-transcribed-boost-coroutines-stack-jumps-back-into-the-chunk-it-cut-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-jumps-back-into-the-chunk-it-cut-over-transcribed-boost-coroutines-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-transcribed-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-transcribed-boost-coroutines-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-switches-into-its-own-transcribed-boost-coroutine-and-back-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-switches-into-its-own-transcribed-boost-coroutine-that-recovers-by-a-local-jump-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-returns-on-the-alternate-stack-over-transcribed-boost-coroutines-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-returns-over-transcribed-boost-coroutines-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-switches-into-its-own-transcribed-boost-coroutine-and-back-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-switches-into-its-own-transcribed-boost-coroutine-carved-from-the-runners-frame-that-recovers-by-a-local-jump-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-watchdog-jumping-back-into-the-threads-own-loop-beside-transcribed-boost-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2919-a-watchdog-on-the-alternate-stack-jumping-back-into-the-threads-own-loop-beside-transcribed-boost-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
     ]
 
 # Why the program at `source` is not built on this machine: one of
@@ -858,8 +875,11 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # 2918's carved coroutine, 2919's nine shapes, the seventeen over
     # Boost.Context and route A's watchdog, their four headers refused at
     # `sys/mman.h` or `ucontext.h` not found by `zig cc` 0.15.2 for both
-    # Windows targets on 2026-11-29 (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 241
+    # Windows targets on 2026-11-29 (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`). And the
+    # 17 twins over Boost.Context's switch transcribed, their header refused at
+    # `ucontext.h` not found by `zig cc` 0.15.2 for both Windows targets the
+    # same day (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 258
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

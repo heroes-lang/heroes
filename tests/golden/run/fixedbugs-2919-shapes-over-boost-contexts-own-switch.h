@@ -79,7 +79,14 @@
 #include <ucontext.h>
 #include <unistd.h>
 
+/* The library's switch through its door, or its code transcribed into a
+ * header of the program's own where `BK_TRANSCRIBED` stands
+ * (`fixedbugs-2919-shapes-over-a-transcription-of-boost-contexts-own-switch.h`). */
+#if defined(BK_TRANSCRIBED)
+#include "fixedbugs-2919-a-transcription-of-boost-contexts-own-switch.h"
+#else
 #include "fixedbugs-2919-a-door-to-boost-contexts-own-switch.h"
+#endif
 
 typedef int64_t (*bk_cb_t)(int64_t);
 
