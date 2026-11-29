@@ -191,3 +191,11 @@ coordinator offers it with this synthesis, on R2's words (W0a, W1, D narrowed), 
 ## Author's verdict
 
 **Pending.** The decision issue opened with this sitting is titled `Panel 264:`.
+
+**Ratified by the author's reading, 2026-11-29, at about 02:18**, in conversation (the answer *1a* to `/decide`'s
+question on decision 2929, meant as: *ratify R1 to R5 as written*). **What it ratifies**: R1, R-d'' with (a4), (e) and (f)
+over lane sigdoor's 228a; R2, W0a, W1 and D narrowed over R1 as it lands on `main`, D as drafted the fallback; R3, the class
+`as_8` filed `blocking` and owned; R4, `c2918` with defect 2918; R5, the landing's order on `lane-route`. **And the blind
+reading**: the answer *2a* the same minute, meant as: *run the llm-ergonomist's blind reading on R2's words, in panel 262's
+form, with a ceiling of 15.00 USD*; it runs once the landing has drafted D narrowed, since the reading is of the words that
+land. The author's provisional *6a*, route (a), is turned by this reading. Decision issue 2929 closes with this verdict.
