@@ -741,6 +741,9 @@ typedef struct HeroCbStack {
     int registry_at;
     int saved; /* a save point made while a callback's frames on it were the thread's innermost (`hero_cb_saving`) */
     struct HeroCbStack *next_spare;
+#if defined(_WIN32)
+    HeroCbTib tib; /* the block's stack fields for it where an entry takes it fresh (`hero_cb_stack_tib`) */
+#endif
 } HeroCbStack;
 
 struct HeroCbDoor;
@@ -1008,6 +1011,9 @@ __attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_
     atomic_fetch_add_explicit(&hero_cb_room_bytes, counted, memory_order_relaxed);
     s->lo = (uintptr_t)(map + HERO_CB_WIN_LOW);
     s->hi = (uintptr_t)top;
+    s->tib.base = (uintptr_t)top;
+    s->tib.limit = (uintptr_t)(top - first);
+    s->tib.dealloc = (uintptr_t)map;
 #else
     size_t whole = guard + size + page + guard; /* the page above holds the stack's own record */
     if (!hero_cb_room_try(counted)) hero_cb_room_full();
@@ -1523,14 +1529,12 @@ static HeroCbTib hero_cb_decide_tib(const void *b) {
     return t;
 }
 
-/* And a runtime stack's, where an entry takes it fresh. */
-static HeroCbTib hero_cb_stack_tib(const HeroCbStack *s) {
-    HeroCbTib t;
-    t.base = s->hi;
-    t.limit = s->hi - (HERO_CB_WIN_COMMIT < s->hi - s->lo ? HERO_CB_WIN_COMMIT : s->hi - s->lo);
-    t.dealloc = (uintptr_t)s->map;
-    return t;
-}
+/* And a runtime stack's, where an entry takes it fresh: its top, the lowest
+ * byte its mapping committed at once, and its reservation, fixed when it is
+ * mapped and kept in its record since (`HeroCbStack.tib`, `hero_cb_map`;
+ * lane costcut, step 238g: worked out again at every entry, 6 instructions
+ * of each callback on the box). */
+static HeroCbTib hero_cb_stack_tib(const HeroCbStack *s) { return s->tib; }
 #else
 /* THE DECISION STACK HOLDS WHAT A SIGNAL'S HANDLER WOULD HAVE HAD (defect
  * d-lane-sig4-3). A signal whose handler C installed is delivered wherever
