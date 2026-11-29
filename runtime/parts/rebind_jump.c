@@ -83,6 +83,10 @@ static void hero_fiber_here(void);
 typedef void (*hero_fiber_real_fn)(void *, int);
 static _Noreturn void hero_fiber_leap(hero_fiber_real_fn real, void *env, int val, uintptr_t t);
 
+/* `parts/cbstack.c`, included later: a save point made while a callback's own
+ * frames are the innermost. */
+static void hero_cb_saving(uintptr_t at);
+
 static uintptr_t hero_rebind_jmp_sp(const void *env) {
     return hero_rebind_strip_d(hero_rebind_word((const unsigned char *)env, HERO_REBIND_SP_WORD * 8) ^
                                atomic_load_explicit(&hero_rebind_key_k, memory_order_relaxed));
@@ -360,6 +364,7 @@ __attribute__((noinline, no_sanitize("address"))) static int hero_rebind_swapcon
     }
     hero_rebind_relived(own, (uintptr_t)__builtin_frame_address(0));
     hero_rebind_saved_at(own, (uintptr_t)__builtin_frame_address(0));
+    hero_cb_saving((uintptr_t)__builtin_frame_address(0));
     if (own != NULL && from != NULL && hero_rebind_ctx_valid(to)) {
         bool field = hero_rebind_decoding(HERO_REBIND_CTX);
         uintptr_t t = 0;
@@ -524,6 +529,7 @@ __attribute__((noinline, no_sanitize("address"))) static int hero_rebind_setcont
  * the C library's own by a tail call, so it saves this function's caller and
  * returns twice into it. */
 static void hero_rebind_saving(const void *buf, int family) {
+    hero_cb_saving((uintptr_t)__builtin_frame_address(0));
     HeroSignalStack *own = hero_rebind_own();
     uintptr_t below = hero_rebind_below();
     if (own != NULL && own->depth > 0) hero_rebind_saved_at(own, below);

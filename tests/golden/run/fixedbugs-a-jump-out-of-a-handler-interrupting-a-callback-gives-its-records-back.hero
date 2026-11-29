@@ -1,0 +1,44 @@
+# Fixed 2026-11-29, defect d-lane-sig5-1, lane route-sig (step 232a): a
+# watchdog whose alarm repeats every 100 microseconds `siglongjmp`s out of a
+# loop of C calling a Heroes function back, 10,000 times for each of three
+# shapes: the function calls C through its door twice; it calls C that calls
+# another function back; and the first again with the handler installed
+# `SA_NODEFER`, so an alarm runs inside the last one's handler. Correct C, by
+# spec section 13: every jump lands back in the loop's function, which the
+# signal interrupted, and no function allocates.
+# Symptom: the program died within a few alarms, *a null pointer was read
+# through ... called from hero_cb_keep_crossings*, a Bus error, or a hang,
+# 4 runs of 4 on this Mac and in Linux arm64 at `-O0`; under `--sanitize`
+# with `SA_NODEFER` the room's gibibyte filled with stacks held for good.
+# Cause: a jump out of a handler that interrupted a callback's own frames on
+# the stack this runtime gave it, or the runtime deciding, opening or closing
+# a door, or ending it, gave back nothing: the callback stayed the thread's
+# current one, every later callback ran in place, and one calling C through
+# its door made that call where the abandoned one had stood, over C's live
+# frames; a door linked before its record was written stood on the thread's
+# list naming the frame's old bytes.
+# Fix: the jump's hook finds what it is made from by the records' identity,
+# climbing the frame records across the handler's frame, and gives back the
+# callback it leaves, its doors and its stack; every record it reads is
+# changed in an order that leaves it whole at each instruction, and the hook
+# runs with every signal but a fault's held.
+# MUST RUN, the counts printed.
+extern "fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.h"
+    function jgb_run(cb: (function(i64) -> i64), want: i64, nodefer: i64) -> i64
+    function jgb_touch(n: i64) -> i64
+    function jgb_nest(cb: (function(i64) -> i64), n: i64) -> i64
+
+function twice(n: i64) -> i64
+    a = jgb_touch(n: n)
+    return jgb_touch(n: a)
+
+function inner(n: i64) -> i64
+    return jgb_touch(n: n) + 1
+
+function outer(n: i64) -> i64
+    return jgb_touch(n: jgb_nest(cb: inner, n: n))
+
+function main()
+    print("calling C through its door ", jgb_run(cb: twice, want: 10000, nodefer: 0))
+    print("calling C that calls back ", jgb_run(cb: outer, want: 10000, nodefer: 0))
+    print("an alarm inside a handler ", jgb_run(cb: twice, want: 10000, nodefer: 1))

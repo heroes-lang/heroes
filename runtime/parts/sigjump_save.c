@@ -26,6 +26,11 @@
 
 #if !defined(_WIN32) && !defined(__APPLE__)
 
+/* `parts/cbstack.c`, included later: what a jump abandons of route (b''),
+ * and a save point made while a callback's own frames are the innermost. */
+static void hero_cb_jumped(uintptr_t target, uintptr_t here);
+static void hero_cb_saving(uintptr_t at);
+
 /* Whether the save points must record: only where the key is not verified. */
 static bool hero_jmp_recording(void) { return atomic_load_explicit(&hero_jmp_decoding, memory_order_acquire) == 0; }
 static bool hero_ctx_recording(void) { return atomic_load_explicit(&hero_ctx_decoding, memory_order_acquire) == 0; }
@@ -99,8 +104,6 @@ hero_jmp_go(hero_jmp_jump_fn real, struct __jmp_buf_tag *env, int val, uintptr_t
     hero_fiber_leap((hero_fiber_real_fn)real, env, val, t);
 }
 
-/* `parts/cbstack.c`, included later: what a jump abandons of route (b''). */
-static void hero_cb_jumped(uintptr_t target, uintptr_t here);
 
 /* A jump of the setjmp family to `env`: its target decoded at every jump,
  * inside a handler or not (one word of a buffer the C library reads next), so
@@ -215,6 +218,7 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
  * overwrites any span of a handler's frames left by a jump from that frame
  * up. One read of the thread's slot where no span stands. */
 static void hero_jmp_saving(void) {
+    hero_cb_saving((uintptr_t)__builtin_frame_address(0));
     HeroSignalStack *own = hero_sig_own();
     if (own == NULL || (own->left_n == 0 && own->depth == 0)) return;
     uintptr_t below = hero_jmp_below();
@@ -428,6 +432,7 @@ int(swapcontext)(ucontext_t *restrict oucp, const ucontext_t *restrict ucp) {
     uintptr_t toward = 0;
     hero_sig_relived(own, (uintptr_t)__builtin_frame_address(0));
     hero_sig_saved_at(own, (uintptr_t)__builtin_frame_address(0));
+    hero_cb_saving((uintptr_t)__builtin_frame_address(0));
     if (own != NULL && oucp != NULL && ucp != NULL) {
         bool field = !hero_ctx_recording();
         uintptr_t t = field ? hero_jmp_context_sp(ucp) : 0;
