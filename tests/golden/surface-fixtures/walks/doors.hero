@@ -1,0 +1,15 @@
+# Two doors open, the oldest made to name itself as the one before it, then a
+# jump out of both callbacks: the walk of the open doors stops at its bound.
+extern "walks.h"
+    function walks_cycle_and_jump(which: i64) -> i64
+    function walks_nest(cb: (function(i64) -> i64), n: i64) -> i64
+    function walks_run(cb: (function(i64) -> i64)) -> i64
+
+function inner(n: i64) -> i64
+    return walks_cycle_and_jump(which: 1) + n
+
+function outer(n: i64) -> i64
+    return walks_nest(cb: inner, n: n)
+
+function main()
+    print("doors ", walks_run(cb: outer))

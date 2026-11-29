@@ -1,0 +1,16 @@
+# A spare stack made to name itself as the next one, then a jump out of the
+# callback: the walk of the spare stacks stops at its bound.
+extern "walks.h"
+    function walks_cycle_and_jump(which: i64) -> i64
+    function walks_run(cb: (function(i64) -> i64)) -> i64
+    function walks_on_coroutine(cb: (function(i64) -> i64)) -> i64
+
+function plain(n: i64) -> i64
+    return n + 1
+
+function corrupting(n: i64) -> i64
+    return walks_cycle_and_jump(which: 2) + n
+
+function main()
+    first = walks_on_coroutine(cb: plain)
+    print("spares ", first, " ", walks_run(cb: corrupting))

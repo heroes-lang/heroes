@@ -18,6 +18,7 @@ use shell
 use spec_text
 use special_environment
 use special_groups
+use special_walks
 use strings
 
 function run_all(scratch: str, compiler: str) -> report.Report?
@@ -35,6 +36,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     a_library_header_in_a_named_folder_is_refused(@r, scratch: scratch, compiler: compiler)
     special_environment.the_environment_lets_through_what_it_must(@r, scratch: scratch, compiler: compiler)
     special_groups.a_groups_own_headers_build(@r, scratch: scratch, compiler: compiler)
+    special_walks.the_walks_of_the_callbacks_lists_end(@r, scratch: scratch, compiler: compiler)
     one_bad_argument_does_not_kill_the_other_two(@r, scratch: scratch, compiler: compiler)
     an_example_tells_an_argument_that_is_not_text_as_a_usage_error(@r, scratch: scratch, compiler: compiler)
     return ok(r)
