@@ -1167,6 +1167,21 @@ __attribute__((unused)) static int hero_cb_back_across(uintptr_t int_sp, uintptr
     return unknown ? -1 : 0;
 }
 
+/* Whether `t` lies on the runtime stack of the callback the thread runs or of
+ * one it is nested under through a door (`sigentries.c`'s words for a jump it
+ * cannot place, panel 264's R5): the chain's own records, never the
+ * registry's 8,192 slots, which a jump out of a handler does not read since
+ * defect d-lane-sig4-3 (read at every jump, that cost let a watchdog's
+ * handlers nest past their stack). */
+__attribute__((unused)) static bool hero_cb_chain_holds(uintptr_t t) {
+    const HeroCbEntry *e = (const HeroCbEntry *)hero_cb_current;
+    for (int depth = 0; e != NULL && depth < 256; depth += 1) {
+        if (e->stack != NULL && t > e->stack->lo && t <= e->stack->hi) return true;
+        e = e->under != NULL ? e->under->owner : NULL;
+    }
+    return false;
+}
+
 /* The runtime stack holding `at`, its range, for a walk of frames on it (the
  * abort's calls, `parts/calls.c`). */
 __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
@@ -3301,6 +3316,11 @@ __attribute__((unused)) static int hero_cb_back_across(uintptr_t int_sp, uintptr
     (void)int_sp;
     (void)t;
     return 0;
+}
+
+__attribute__((unused)) static bool hero_cb_chain_holds(uintptr_t t) {
+    (void)t;
+    return false;
 }
 
 __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {

@@ -1,0 +1,29 @@
+# Added 2026-11-29, defect 2919, lane r264 (panel 264's R1 and R5): the
+# ffi-pragmatist's `s_k_co_alt`, defect 2919's class over Boost.Context's own
+# switch: the runner raises SIGUSR1; as the case
+# `...-saved-by-boost-then-jumped-to-the-runner-is-refused`, K `siglongjmp`s
+# into a coroutine that saved by `sigsetjmp` and yielded, which would call the
+# program's function and switch into the handler's save. The handler's point is
+# saved by the library's own assembly, which this runtime cannot see, and the
+# program's function would run while the handler is still to run again. MUST BE
+# REFUSED before the function runs, in words naming that cause (panel 264's R5:
+# STANDING's words named three causes the program has none of). A machine with
+# no Boost.Context lacks the library the group links, and the case is skipped
+# there; Windows by name (`ucontext.h`, `sigaction`).
+extern "fixedbugs-2919-shapes-over-boost-contexts-own-switch.h" link "boost_context"
+    function bk_run(shape: i32, cb: (function(i64) -> i64)) -> i64
+
+# Builds and drops 64 small arrays (panel 264's `q3c` answer), then gives
+# n * 10.
+function answer(n: i64) -> i64
+    rows: [[i64]] @= []
+    i @= 0
+
+    while i < 64
+        rows @ rows.push([n, i])
+        i @ i + 1
+
+    return n * 10 + rows.len() - 64
+
+function main()
+    print("bk: ", bk_run(shape: 10, cb: answer))

@@ -1,0 +1,27 @@
+# Added 2026-11-29, defect 2919, lane r264 (panel 264's R1 and R5): the
+# ffi-pragmatist's `ljback_own`, defect 2919's class over Boost.Context's own
+# switch: as `ljback_alt`, the handler on the interrupted stack, a Boost
+# coroutine's, which `makecontext` was never given: the runtime follows the jump
+# and cannot place its landing, so it cannot tell that the jump left the handler
+# (panel 262's R1, *unless this runtime cannot tell*). MUST BE REFUSED, in words
+# naming that cause (panel 264's R5: STANDING's words named three causes the
+# program has none of). A machine with no Boost.Context lacks the library the
+# group links, and the case is skipped there; Windows by name (`ucontext.h`,
+# `sigaction`).
+extern "fixedbugs-2919-shapes-over-boost-contexts-own-switch.h" link "boost_context"
+    function bk_run(shape: i32, cb: (function(i64) -> i64)) -> i64
+
+# Builds and drops 64 small arrays (panel 264's `q3c` answer), then gives
+# n * 10.
+function answer(n: i64) -> i64
+    rows: [[i64]] @= []
+    i @= 0
+
+    while i < 64
+        rows @ rows.push([n, i])
+        i @ i + 1
+
+    return n * 10 + rows.len() - 64
+
+function main()
+    print("bk: ", bk_run(shape: 4, cb: answer))

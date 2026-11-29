@@ -541,6 +541,9 @@ static void hero_rebind_saved_at(HeroSignalStack *own, uintptr_t frame) {
  * decision stack. */
 static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
 static bool hero_cb_own_stack_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
+/* `parts/cbstack.c`: whether `t` lies on a runtime stack of the callback the
+ * thread runs or one it is nested under, its chain's records alone. */
+static bool hero_cb_chain_holds(uintptr_t t);
 
 /* `parts/cbstack.c`, included later: whether a landing at `t` lies back in
  * the C call that entered the callback the signal interrupted, across its
@@ -672,11 +675,10 @@ static void hero_rebind_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump
          * see took the thread, (e) above; or it landed on a stack this
          * runtime was never handed, which it cannot place against them. */
         if (by_jump && !e->dead && e->unsure == 0) {
-            uintptr_t ul = 0, uh = 0;
             bool alt_all = e->alt_hi > e->alt_lo && !(t >= e->alt_lo && t < e->alt_hi);
             if ((above_all && !above) || (alt_all && !(here >= e->alt_lo && here < e->alt_hi))) {
                 e->kept = HERO_SIG_KEPT_AWAY;
-            } else if (!ranged && !hero_cb_bounds_of(t - 1, &ul, &uh)) {
+            } else if (!ranged && !hero_cb_chain_holds(t)) {
                 e->kept = HERO_SIG_KEPT_UNPLACED;
             }
         }
