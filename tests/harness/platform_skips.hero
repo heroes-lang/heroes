@@ -202,6 +202,7 @@ function windows() -> [Skip]
         Skip(name: "fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned", why: ROOM_ON_WINDOWS)
         Skip(name: "fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned", why: ROOM_ON_WINDOWS)
         Skip(name: "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held", why: R2_ON_WINDOWS)
+        Skip(name: "fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns", why: R2_ON_WINDOWS)
     ]
 
 # The programs every other platform builds and the Windows target's C refuses,
@@ -696,7 +697,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 29
+    assert windows().len() == 30
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
