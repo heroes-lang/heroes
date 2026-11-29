@@ -1,0 +1,34 @@
+diff -ru rt-a4dxe/parts/rebind_entries.c rt-a4dxef/parts/rebind_entries.c
+--- rt-a4dxe/parts/rebind_entries.c	2026-11-28 23:57:17
++++ rt-a4dxef/parts/rebind_entries.c	2026-11-29 00:01:00
+@@ -570,6 +570,13 @@
+ static int hero_rebind_back3_one(const HeroSignalStack *own, const HeroRebindEntry *e, uintptr_t t) {
+     uintptr_t lo = 0, hi = 0, clo = 0, chi = 0;
+     if (e->int_sp == 0) return -1;
++    /* Panel 264, the ffi-pragmatist's (f): a signal that interrupted code on
++     * the alternate stack above this handler's own frames interrupted an older
++     * handler there, standing or being left by a jump still in flight (a
++     * second tick landing inside the first handler's `siglongjmp`, after it
++     * unblocked the signal and before it left that stack); this entry alone
++     * cannot tell where that handler's signal came from. */
++    if (e->alt_hi > e->alt_lo && e->int_sp > e->at && e->int_sp < e->alt_hi) return -1;
+     int across = hero_cb_back_across3(e->int_sp, t);
+     if (across != 0) return across;
+     if (!hero_rebind_target_range(own, e->int_sp, &lo, &hi) && !hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) return -1;
+diff -ru rt-a4dxe/parts/sigentries.c rt-a4dxef/parts/sigentries.c
+--- rt-a4dxe/parts/sigentries.c	2026-11-28 23:57:17
++++ rt-a4dxef/parts/sigentries.c	2026-11-29 00:01:00
+@@ -637,6 +637,13 @@
+ static int hero_sig_back3_one(const HeroSignalStack *own, const HeroSigEntry *e, uintptr_t t) {
+     uintptr_t lo = 0, hi = 0, clo = 0, chi = 0;
+     if (e->int_sp == 0) return -1;
++    /* Panel 264, the ffi-pragmatist's (f): a signal that interrupted code on
++     * the alternate stack above this handler's own frames interrupted an older
++     * handler there, standing or being left by a jump still in flight (a
++     * second tick landing inside the first handler's `siglongjmp`, after it
++     * unblocked the signal and before it left that stack); this entry alone
++     * cannot tell where that handler's signal came from. */
++    if (e->alt_hi > e->alt_lo && e->int_sp > e->at && e->int_sp < e->alt_hi) return -1;
+     int across = hero_cb_back_across3(e->int_sp, t);
+     if (across != 0) return across;
+     if (!hero_sig_target_range(own, e->int_sp, &lo, &hi) && !hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) return -1;

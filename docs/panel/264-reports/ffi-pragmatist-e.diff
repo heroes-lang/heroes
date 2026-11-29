@@ -1,0 +1,46 @@
+diff -ru rt-a4dx/parts/rebind_entries.c rt-a4dxe/parts/rebind_entries.c
+--- rt-a4dx/parts/rebind_entries.c	2026-11-28 23:34:49
++++ rt-a4dxe/parts/rebind_entries.c	2026-11-28 23:57:17
+@@ -636,8 +636,17 @@
+     for (int i = own->depth - 1; i >= 0; i -= 1) {
+         HeroRebindEntry *e = &own->entries[i];
+         if (e->dead || hero_rebind_pinned(e)) continue;
+-        bool above = ranged && e->at >= lo && e->at < hi && e->at <= t;
+-        bool left_alt = by_jump && e->alt_hi > e->alt_lo && !(t >= e->alt_lo && t < e->alt_hi);
++        /* Panel 264, the ffi-pragmatist's (e): a jump made in frames at or
++         * above a standing entry on its own range, or off the alternate stack
++         * an entry stands on, is made where an unseen switch (a library's own,
++         * Boost.Context's `jump_fcontext`) took the thread away from that
++         * handler's frames: it does not leave them, and the entry stands. An
++         * entry a landing pushed (`unsure` 2) stands at that landing, not at a
++         * wrapper's frame, and its handler runs on above it. */
++        bool above = ranged && e->at >= lo && e->at < hi && e->at <= t &&
++                     !(e->unsure != 2 && here >= e->at && here < hi);
++        bool left_alt = by_jump && e->alt_hi > e->alt_lo && !(t >= e->alt_lo && t < e->alt_hi) &&
++                        here >= e->alt_lo && here < e->alt_hi;
+         int off = by_jump ? hero_rebind_off_stack(own, e, here, t) : 0;
+         if (left_alt && hero_rebind_parked_off_alt(own, e, here, t)) {
+             left_alt = false;
+diff -ru rt-a4dx/parts/sigentries.c rt-a4dxe/parts/sigentries.c
+--- rt-a4dx/parts/sigentries.c	2026-11-28 23:34:49
++++ rt-a4dxe/parts/sigentries.c	2026-11-28 23:57:17
+@@ -713,8 +713,17 @@
+     for (int i = own->depth - 1; i >= 0; i -= 1) {
+         HeroSigEntry *e = &own->entries[i];
+         if (e->dead || hero_sig_pinned(e)) continue;
+-        bool above = ranged && e->at >= lo && e->at < hi && e->at <= t;
+-        bool left_alt = by_jump && e->alt_hi > e->alt_lo && !hero_sig_holds(e->alt_lo, e->alt_hi, t);
++        /* Panel 264, the ffi-pragmatist's (e): a jump made in frames at or
++         * above a standing entry on its own range, or off the alternate stack
++         * an entry stands on, is made where an unseen switch (a library's own,
++         * Boost.Context's `jump_fcontext`) took the thread away from that
++         * handler's frames: it does not leave them, and the entry stands. An
++         * entry a landing pushed (`unsure` 2) stands at that landing, not at a
++         * wrapper's frame, and its handler runs on above it. */
++        bool above = ranged && e->at >= lo && e->at < hi && e->at <= t &&
++                     !(e->unsure != 2 && here >= e->at && here < hi);
++        bool left_alt = by_jump && e->alt_hi > e->alt_lo && !hero_sig_holds(e->alt_lo, e->alt_hi, t) &&
++                        here >= e->alt_lo && here < e->alt_hi;
+         int off = by_jump ? hero_sig_off_stack(own, e, here, t) : 0;
+         if (left_alt && hero_sig_parked_off_alt(own, e, here, t)) {
+             left_alt = false;
