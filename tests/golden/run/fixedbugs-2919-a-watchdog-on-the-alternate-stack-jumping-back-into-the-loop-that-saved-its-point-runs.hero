@@ -1,0 +1,27 @@
+# Added 2026-11-29, defect 2919, lane r264 (panel 264's R5, route A's
+# repair, the compiler-engineer's named in its §§ 13 and 14). A watchdog on
+# an alternate stack cuts a loop of arithmetic the function that saved the
+# point runs itself, three times, each time `siglongjmp`ing back to that save:
+# back into the call the signal interrupted, an end by panel 262's R1; the
+# program's function is called after each cut.
+# Symptom: under route A (glibc's architectures other than arm64 and x86-64,
+# simulated in Linux arm64 by `HERO_JMP_NO_DECODE` and `HERO_JMP_MAKE_IN_C`)
+# step 233a's runtime refused it in OFFSTACK's words, 4 runs of 4 at -O0 and
+# -O2; under route C it ran.
+# Cause: route A knows a save's landing by a bound, a frame just below the
+# true target's stack pointer, and here the bound lies below the stack pointer
+# the signal interrupted while the target lies at or above it: the handler was
+# judged to have jumped elsewhere and was parked.
+# Fix: where the target is route A's bound and lies below the interrupted
+# stack pointer on its stack, or below the lowest byte C had in use on C's
+# stack across a callback's door, the runtime cannot tell, and the handler is
+# left as before panel 264. MUST RUN, on every route.
+extern "fixedbugs-2919-a-watchdog-jumping-back-into-the-loop-that-saved-its-point.h"
+    function wm_run(alt: i32, cb: (function(i64) -> i64)) -> i64
+
+function answer(n: i64) -> i64
+    print("answer ran for ", n)
+    return n * 10
+
+function main()
+    print("wm_1 (3030 is right): ", wm_run(alt: 1, cb: answer))

@@ -125,7 +125,7 @@ static uintptr_t hero_jmp_jump(const void *env) {
         hero_signal_switch_left(own, t);
         if (standing) {
             hero_sig_landing(own, t);
-            hero_sig_prune_to(own, t, true);
+            hero_sig_prune_to(own, t, true, false);
         }
         hero_sig_reenter(own, t);
     } else {
@@ -137,7 +137,7 @@ static uintptr_t hero_jmp_jump(const void *env) {
             hero_signal_switch_left(own, t);
             if (standing) {
                 hero_sig_landing(own, t);
-                hero_sig_prune_to(own, t, true);
+                hero_sig_prune_to(own, t, true, true);
             }
             hero_jmp_landed(own, t, back);
         }
@@ -197,12 +197,12 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
         hero_sig_landing(own, t);
         uintptr_t lo = 0, hi = 0;
         if (hero_sig_known_range(t, &lo, &hi)) {
-            hero_sig_prune_to(own, t, false);
+            hero_sig_prune_to(own, t, false, !route_c);
             for (int i = 0; i < own->depth; i += 1) {
                 if (!own->entries[i].dead) own->entries[i].held = 1;
             }
         } else {
-            hero_sig_prune_to(own, t, true);
+            hero_sig_prune_to(own, t, true, !route_c);
         }
     }
     if (route_c) {

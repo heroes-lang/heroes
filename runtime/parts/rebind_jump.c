@@ -250,7 +250,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env) {
         hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
         hero_signal_switch_left(own, t);
         if (standing) hero_rebind_landing(own, t);
-        if (standing) hero_rebind_prune_to(own, t, true);
+        if (standing) hero_rebind_prune_to(own, t, true, false);
         hero_rebind_reenter(own, t);
     } else {
         uintptr_t t = 0;
@@ -260,7 +260,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env) {
             hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
             hero_signal_switch_left(own, t);
             if (standing) hero_rebind_landing(own, t);
-            if (standing) hero_rebind_prune_to(own, t, true);
+            if (standing) hero_rebind_prune_to(own, t, true, true);
             hero_rebind_landed(own, t, back);
         } else {
             hero_rebind_unfollowed(own, env, standing);
@@ -320,12 +320,12 @@ __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
         hero_rebind_landing(own, t);
         uintptr_t lo = 0, hi = 0;
         if (hero_rebind_known_range(t, &lo, &hi)) {
-            hero_rebind_prune_to(own, t, false);
+            hero_rebind_prune_to(own, t, false, !route_c);
             for (int i = 0; i < own->depth; i += 1) {
                 if (!own->entries[i].dead) own->entries[i].held = 1;
             }
         } else {
-            hero_rebind_prune_to(own, t, true);
+            hero_rebind_prune_to(own, t, true, !route_c);
         }
     }
     if (route_c) {
