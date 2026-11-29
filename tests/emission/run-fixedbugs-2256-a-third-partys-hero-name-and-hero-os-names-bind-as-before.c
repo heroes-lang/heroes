@@ -273,9 +273,9 @@ int64_t h_fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore_HERO_LEVEL
 
 #line 17 "tests/golden/run/fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.hero"
 void h_fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, t1, t4, t6, t10, t11, t13, t14; HERO_NODEBUG int64_t t2, t3, t5, t7, t8, t12; HERO_NODEBUG _Bool t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_394414e0); t2 = ((__INT64_TYPE__)41); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.hero", "fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.main", 18, 21}; t3 = hero_jump(t2); } t4 = HERO_STR_LIT(hero_str_41b8354c); t5 = h_fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore_HERO_LEVEL(); hero_print_str(t1); hero_print_int(t3); hero_print_str(t4); hero_print_int(t5); hero_print_end();
-    t6 = HERO_STR_LIT(hero_str_60e900f9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.hero", "fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.main", 19, 29}; t7 = hero_os_pid(); } t8 = ((__INT64_TYPE__)0); t9 = t7 > t8; hero_print_str(t6); hero_print_bool(t9); hero_print_end();
-    t10 = HERO_STR_LIT(hero_str_cc378ff); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.hero", "fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.main", 20, 24}; t11 = hero_program_sources(); } t14 = h0_own0; h0_own0 = t11; hero_str_decref(t14); t12 = hero_str_len(t11); t13 = HERO_STR_LIT(hero_str_1958b0af); hero_print_str(t10); hero_print_int(t12); hero_print_str(t13); hero_print_end();
+    t1 = HERO_STR_LIT(hero_str_394414e0); t2 = ((__INT64_TYPE__)41); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.hero", "fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.main", 18, 21}; t3 = hero_jump(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_jump"); } t4 = HERO_STR_LIT(hero_str_41b8354c); t5 = h_fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore_HERO_LEVEL(); hero_print_str(t1); hero_print_int(t3); hero_print_str(t4); hero_print_int(t5); hero_print_end();
+    t6 = HERO_STR_LIT(hero_str_60e900f9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.hero", "fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.main", 19, 29}; t7 = hero_os_pid(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_os_pid"); } t8 = ((__INT64_TYPE__)0); t9 = t7 > t8; hero_print_str(t6); hero_print_bool(t9); hero_print_end();
+    t10 = HERO_STR_LIT(hero_str_cc378ff); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.hero", "fixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before.main", 20, 24}; t11 = hero_program_sources(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_program_sources"); } t14 = h0_own0; h0_own0 = t11; hero_str_decref(t14); t12 = hero_str_len(t11); t13 = HERO_STR_LIT(hero_str_1958b0af); hero_print_str(t10); hero_print_int(t12); hero_print_str(t13); hero_print_end();
 #line 280 "fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore.c"
     hero_str_release_at(&h0_own0);
     return;
@@ -377,7 +377,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7939dfcd441a596c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("60e6d6544fcb3235", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore\tfixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before\n");

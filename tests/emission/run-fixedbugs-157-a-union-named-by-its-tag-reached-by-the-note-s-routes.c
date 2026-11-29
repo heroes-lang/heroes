@@ -252,8 +252,8 @@ void h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_main(void);
 
 #line 14 "tests/golden/run/fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero"
 void h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_main(void) { HERO_NODEBUG UI t1; HERO_NODEBUG int32_t t2, t4; HERO_NODEBUG void *t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero", "fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.main", 15, 11}; t1 = make_u(); } t2 = t1.i; hero_print_int(t2); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero", "fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.main", 16, 21}; t3 = (void *)one_u(); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero", "fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.main", 16, 11}; t4 = read_u(t3); } hero_print_int(t4); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero", "fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.main", 15, 11}; t1 = make_u(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_u"); } t2 = t1.i; hero_print_int(t2); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero", "fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.main", 16, 21}; t3 = (void *)one_u(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "one_u"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.hero", "fixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes.main", 16, 11}; t4 = read_u(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "read_u"); } hero_print_int(t4); hero_print_end(); return;
 #line 258 "fixedbugs157aunionnamedbyitstagreachedbythenotesroutes.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs157aunionnamedbyitstagreachedbythenotesroutes_0UI_eq(const UI *hero_a, const UI *hero_b) {
@@ -365,7 +365,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("39bf79472381f4cc", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("216c6fce2f32cd95", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs157aunionnamedbyitstagreachedbythenotesroutes\tfixedbugs-157-a-union-named-by-its-tag-reached-by-the-note-s-routes\n");

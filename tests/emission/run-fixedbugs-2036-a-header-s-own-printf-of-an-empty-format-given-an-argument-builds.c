@@ -229,7 +229,7 @@ void h_fixedbugs2036aheadersownprintfofanemptyformatgivenanargumentbuilds_main(v
 
 #line 16 "tests/golden/run/fixedbugs-2036-a-header-s-own-printf-of-an-empty-format-given-an-argument-builds.hero"
 void h_fixedbugs2036aheadersownprintfofanemptyformatgivenanargumentbuilds_main(void) { HERO_NODEBUG int32_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2036-a-header-s-own-printf-of-an-empty-format-given-an-argument-builds.hero", "fixedbugs-2036-a-header-s-own-printf-of-an-empty-format-given-an-argument-builds.main", 17, 11}; t1 = fmt_empty(); } hero_print_int(t1); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2036-a-header-s-own-printf-of-an-empty-format-given-an-argument-builds.hero", "fixedbugs-2036-a-header-s-own-printf-of-an-empty-format-given-an-argument-builds.main", 17, 11}; t1 = fmt_empty(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fmt_empty"); } hero_print_int(t1); hero_print_end(); return;
 #line 234 "fixedbugs2036aheadersownprintfofanemptyformatgivenanargumentbuilds.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -329,7 +329,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6ad304cd3d254479", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("527ffb5448d61d42", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2036aheadersownprintfofanemptyformatgivenanargumentbuilds\tfixedbugs-2036-a-header-s-own-printf-of-an-empty-format-given-an-argument-builds\n");

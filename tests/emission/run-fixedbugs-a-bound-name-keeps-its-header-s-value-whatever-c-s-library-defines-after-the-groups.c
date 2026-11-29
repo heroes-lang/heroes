@@ -828,7 +828,7 @@ void h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegr
     t26 = h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_WIDEST(); t27 = HERO_STR_LIT(hero_str_20); t28 = h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_TINIEST(); hero_print_int(t26); hero_print_str(t27); hero_print_int(t28); hero_print_end();
     t29 = ((__INT64_TYPE__)17); t30 = ((__INT64_TYPE__)18); t31 = ((__INT64_TYPE__)19); t32 = ((__INT64_TYPE__)20); t33 = (struct after_word){.M_E = t29, .UINT16_MAX = t30, .HUGE_VALL = t31, .FP_ZERO = t32}; h0_word = t33; hero_pad_fill(&h0_word, sizeof(struct after_word), 1, hero_pad_g_17, hero_pad_n_17);
     t34 = h0_word.M_E; t35 = HERO_STR_LIT(hero_str_20); t36 = h0_word.UINT16_MAX; t37 = HERO_STR_LIT(hero_str_20); t38 = h0_word.HUGE_VALL; t39 = HERO_STR_LIT(hero_str_20); t40 = h0_word.FP_ZERO; hero_print_int(t34); hero_print_str(t35); hero_print_int(t36); hero_print_str(t37); hero_print_int(t38); hero_print_str(t39); hero_print_int(t40); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero", "fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.main", 57, 11}; t41 = after_seven(); } hero_print_int(t41); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero", "fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.main", 57, 11}; t41 = after_seven(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "after_seven"); } hero_print_int(t41); hero_print_end(); return;
 #line 833 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_0AfterWord_eq(const struct after_word *hero_a, const struct after_word *hero_b) {
@@ -946,7 +946,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("508450de6153bca0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("383147656d049569", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups\tfixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups\n");

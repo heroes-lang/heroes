@@ -243,9 +243,9 @@ void h_fixedbugs396alocalisnamedbythecallthatoverrunsit_main(void) {
 #line 10
     int32_t *const hero_lend_h0_x = (int32_t *)hero_lend_local(sizeof(int32_t), "fixedbugs396alocalisnamedbythecallthatoverrunsit.main", "x"); HERO_NODEBUG int32_t t1, t2, t3, t5; HERO_NODEBUG HeroStr t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); h0_x = t1;
-    t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-local-is-named-by-the-call-that-overruns-it.hero", "fixedbugs-396-a-local-is-named-by-the-call-that-overruns-it.main", 12, 5}; hero_lend_local_name(hero_lend_h0_x, "put_one", "x"); (void)put_one((void *)&h0_x, t2); }
+    t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-local-is-named-by-the-call-that-overruns-it.hero", "fixedbugs-396-a-local-is-named-by-the-call-that-overruns-it.main", 12, 5}; hero_lend_local_name(hero_lend_h0_x, "put_one", "x"); (void)put_one((void *)&h0_x, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "put_one"); }
     t3 = h0_x; hero_print_int(t3); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-local-is-named-by-the-call-that-overruns-it.hero", "fixedbugs-396-a-local-is-named-by-the-call-that-overruns-it.main", 14, 5}; hero_lend_local_name(hero_lend_h0_x, "put_two", "x"); (void)put_two((void *)&h0_x); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-local-is-named-by-the-call-that-overruns-it.hero", "fixedbugs-396-a-local-is-named-by-the-call-that-overruns-it.main", 14, 5}; hero_lend_local_name(hero_lend_h0_x, "put_two", "x"); (void)put_two((void *)&h0_x); if (hero_c_watched != 0) hero_c_returned(&hero_here, "put_two"); }
     t4 = HERO_STR_LIT(hero_str_5687795c); t5 = h0_x; hero_print_str(t4); hero_print_int(t5); hero_print_end(); hero_lend_local_give(hero_lend_h0_x); return;
 #line 251 "fixedbugs396alocalisnamedbythecallthatoverrunsit.c"
 }
@@ -347,7 +347,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6fe81a3827809e97", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("579510bf33317760", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs396alocalisnamedbythecallthatoverrunsit\tfixedbugs-396-a-local-is-named-by-the-call-that-overruns-it\n");

@@ -315,7 +315,7 @@ HERO_TU_LOCAL void h_0show_6936ea81(HeroShow *hero_o, const void *hero_p) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("22d9b8d875337343", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0a86af5f00e44c0d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs016anassertonavariantwriteseachcase\tfixedbugs-016-an-assert-on-a-variant-writes-each-case\n");

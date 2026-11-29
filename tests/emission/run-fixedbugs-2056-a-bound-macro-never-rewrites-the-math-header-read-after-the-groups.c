@@ -232,7 +232,7 @@ void h_fixedbugs2056aboundmacroneverrewritesthemathheaderreadafterthegroups_main
 
 #line 17 "tests/golden/run/fixedbugs-2056-a-bound-macro-never-rewrites-the-math-header-read-after-the-groups.hero"
 void h_fixedbugs2056aboundmacroneverrewritesthemathheaderreadafterthegroups_main(void) { HERO_NODEBUG float t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = 0x1p+2; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2056-a-bound-macro-never-rewrites-the-math-header-read-after-the-groups.hero", "fixedbugs-2056-a-bound-macro-never-rewrites-the-math-header-read-after-the-groups.main", 18, 11}; t2 = sqrt(t1); } hero_print_f32(t2); hero_print_end(); return;
+    t1 = 0x1p+2; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2056-a-bound-macro-never-rewrites-the-math-header-read-after-the-groups.hero", "fixedbugs-2056-a-bound-macro-never-rewrites-the-math-header-read-after-the-groups.main", 18, 11}; t2 = sqrt(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqrt"); } hero_print_f32(t2); hero_print_end(); return;
 #line 237 "fixedbugs2056aboundmacroneverrewritesthemathheaderreadafterthegroups.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -332,7 +332,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("68ba7d9d3974a188", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5067742445257a51", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2056aboundmacroneverrewritesthemathheaderreadafterthegroups\tfixedbugs-2056-a-bound-macro-never-rewrites-the-math-header-read-after-the-groups\n");

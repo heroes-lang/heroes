@@ -1013,11 +1013,11 @@ void h_ffioutparameterguard_main(void) {
     void * *const hero_lend_h0_db = (void * *)hero_lend_local(sizeof(void *), "ffioutparameterguard.main", "db"); void * *const hero_lend_h1_stmt = (void * *)hero_lend_local(sizeof(void *), "ffioutparameterguard.main", "stmt"); const char * *const hero_lend_h2_tail = (const char * *)hero_lend_local(sizeof(const char *), "ffioutparameterguard.main", "tail"); int64_t h3_rc; HERO_NODEBUG void *t1, *t8, *t10; HERO_NODEBUG HeroStr t2, t7, t11; HERO_NODEBUG const char *t3, *t9, *t12; HERO_NODEBUG int64_t t4, t5, t14, t15, t16; HERO_NODEBUG _Bool t6, t17; HERO_NODEBUG int32_t t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((void *)0); h0_db = t1;
 #line 41
-    t2 = HERO_STR_LIT(hero_str_41b4cad0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 41, 27}; t3 = hero_str_lend_at(t2, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 41, 8}; hero_lend_local_name(hero_lend_h0_db, "sqlite3_open", "db"); t4 = sqlite3_open(hero_cstr_nonnull_at(t3, &hero_here), (void *)&h0_db); } t5 = h_ffioutparameterguard_SQLITE_OK(); t6 = t4 != t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
+    t2 = HERO_STR_LIT(hero_str_41b4cad0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 41, 27}; t3 = hero_str_lend_at(t2, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 41, 8}; hero_lend_local_name(hero_lend_h0_db, "sqlite3_open", "db"); t4 = sqlite3_open(hero_cstr_nonnull_at(t3, &hero_here), (void *)&h0_db); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_open"); } t5 = h_ffioutparameterguard_SQLITE_OK(); t6 = t4 != t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 44
     t8 = ((void *)0); h1_stmt = t8;
     t9 = ((void *)0); h2_tail = t9;
-    t10 = h0_db; t11 = HERO_STR_LIT(hero_str_5689c81); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 46, 42}; t12 = hero_str_lend_at(t11, &hero_here); } t13 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 46, 10}; hero_lend_local_name(hero_lend_h1_stmt, "sqlite3_prepare_v2", "stmt"); hero_lend_local_name(hero_lend_h2_tail, "sqlite3_prepare_v2", "tail"); t14 = sqlite3_prepare_v2(t10, hero_cstr_nonnull_at(t12, &hero_here), t13, (void *)&h1_stmt, &h2_tail); } h3_rc = t14;
+    t10 = h0_db; t11 = HERO_STR_LIT(hero_str_5689c81); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 46, 42}; t12 = hero_str_lend_at(t11, &hero_here); } t13 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 46, 10}; hero_lend_local_name(hero_lend_h1_stmt, "sqlite3_prepare_v2", "stmt"); hero_lend_local_name(hero_lend_h2_tail, "sqlite3_prepare_v2", "tail"); t14 = sqlite3_prepare_v2(t10, hero_cstr_nonnull_at(t12, &hero_here), t13, (void *)&h1_stmt, &h2_tail); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_prepare_v2"); } h3_rc = t14;
     t15 = h3_rc; t16 = h_ffioutparameterguard_SQLITE_OK(); t17 = t15 == t16; hero_print_bool(t17); hero_print_end(); goto hero_bb4; hero_bb2:
 #line 42
     t7 = HERO_STR_LIT(hero_str_353a8d65); hero_print_str(t7); hero_print_end(); goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4: hero_lend_local_give(hero_lend_h2_tail); hero_lend_local_give(hero_lend_h1_stmt); hero_lend_local_give(hero_lend_h0_db); return;
@@ -1123,7 +1123,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("57573ad519cafa89", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3f04315c257bd352", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffioutparameterguard\tffi-out-parameter-guard\n");

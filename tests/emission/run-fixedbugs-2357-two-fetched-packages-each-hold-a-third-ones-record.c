@@ -283,7 +283,7 @@ int64_t h_1cproduct_product(void) { struct pt_point h0_p; HERO_NODEBUG int64_t t
 
 #line 10 "tests/golden/run/fixedbugs-2357-two-fetched-packages-each-hold-a-third-ones-record.case/heroes.packages/pt@1.0.0-a9014c7616592565/pt.hero"
 struct pt_point h_1ptpt_make(int64_t h0_x, int64_t h1_y) { HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG struct pt_point t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_x; t2 = h1_y; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pt>/pt.hero", "pt.make", 11, 12}; t3 = pt_make(t1, t2); } return t3;
+    t1 = h0_x; t2 = h1_y; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pt>/pt.hero", "pt.make", 11, 12}; t3 = pt_make(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pt_make"); } return t3;
 #line 288 "main.c"
 }
 HERO_TU_LOCAL _Bool h_1ptpt_0Point_eq(const struct pt_point *hero_a, const struct pt_point *hero_b) {
@@ -397,7 +397,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("41c898e71270a83f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("29758f6e1e218108", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("1asum\tsum\n1cproduct\tproduct\n1ptpt\tpt\n");

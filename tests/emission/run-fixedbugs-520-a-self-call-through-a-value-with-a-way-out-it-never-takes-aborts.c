@@ -222,7 +222,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6985b90a23c26d02", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5132af912f7345cb", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs520aselfcallthroughavaluewithawayoutitnevertakesaborts\tfixedbugs-520-a-self-call-through-a-value-with-a-way-out-it-never-takes-aborts\n");

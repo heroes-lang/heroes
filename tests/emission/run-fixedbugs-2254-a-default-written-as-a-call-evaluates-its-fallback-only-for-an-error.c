@@ -237,7 +237,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("14f1810821911c5c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7c9e778e2d41f525", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2254adefaultwrittenasacallevaluatesitsfallbackonlyforanerror\tfixedbugs-2254-a-default-written-as-a-call-evaluates-its-fallback-only-for-an-error\n");

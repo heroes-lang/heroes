@@ -288,7 +288,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h
 void h_fficallbackccallsback_main(void) { HERO_NODEBUG HeroStr t1, t6; HERO_NODEBUG h_0fn_294870dd t2; HERO_NODEBUG int32_t t3, t4; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
 #line 32
-    t2 = h_fficallbackccallsback_bye; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-callback-c-calls-back.hero", "ffi-callback-c-calls-back.main", 32, 8}; t3 = hero_ccd_h_fficallbackccallsback_atexit((h_0fn_294870dd)hero_callback_of((void (*)(void))t2)); hero_unwind_returned(__builtin_frame_address(0)); } t4 = ((__INT64_TYPE__)0); t5 = t3 != t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
+    t2 = h_fficallbackccallsback_bye; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-callback-c-calls-back.hero", "ffi-callback-c-calls-back.main", 32, 8}; t3 = hero_ccd_h_fficallbackccallsback_atexit((h_0fn_294870dd)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "atexit"); hero_unwind_returned(__builtin_frame_address(0)); } t4 = ((__INT64_TYPE__)0); t5 = t3 != t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
     t6 = HERO_STR_LIT(hero_str_7bcd5f24); hero_print_str(t6); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
 #line 294 "fficallbackccallsback.c"
 }
@@ -407,7 +407,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7fc2ece05929c8c6", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("676fe36764daa18f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fficallbackccallsback\tffi-callback-c-calls-back\n");

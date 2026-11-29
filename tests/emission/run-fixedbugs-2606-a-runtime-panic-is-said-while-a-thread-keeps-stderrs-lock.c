@@ -321,7 +321,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2606aruntimepanic
 
 #line 19 "tests/golden/run/fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.hero"
 int64_t h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock_keep(int64_t h0_n) { hero_thread_guard("fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock.keep"); HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.keep", 20, 12}; t2 = hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock_keep_stderr(t1); } return t2;
+    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.keep", 20, 12}; t2 = hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock_keep_stderr(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keep_stderr"); } return t2;
 #line 326 "fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock.c"
 }
 
@@ -338,10 +338,10 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 
 #line 22 "tests/golden/run/fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.hero"
 void h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock_main(void) { int64_t h0_t; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t7, t8, t9; HERO_NODEBUG uint32_t t4; HERO_NODEBUG HeroStr t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock_keep; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.main", 23, 9}; t3 = hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_t = t3;
-    t4 = ((__UINT64_TYPE__)300000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.main", 24, 9}; (void)hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock_usleep(t4); }
+    t1 = h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock_keep; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.main", 23, 9}; t3 = hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_t = t3;
+    t4 = ((__UINT64_TYPE__)300000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.main", 24, 9}; (void)hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock_usleep(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "usleep"); }
     t6 = HERO_STR_LIT(hero_str_9d22388); hero_print_str(t6); hero_print_end();
-    t7 = h0_t; t8 = ((__INT64_TYPE__)1000); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.main", 26, 34); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.main", 26, 9}; (void)hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock_hero_thread_join(t9); } return;
+    t7 = h0_t; t8 = ((__INT64_TYPE__)1000); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.main", 26, 34); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.main", 26, 9}; (void)hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock_hero_thread_join(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } return;
 #line 346 "fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -441,7 +441,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("756305de64e927cf", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5d0ffc65709a0098", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslock\tfixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock\n");

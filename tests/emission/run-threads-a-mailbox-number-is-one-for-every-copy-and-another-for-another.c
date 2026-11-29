@@ -330,7 +330,7 @@ HERO_TU_LOCAL void h_0run_663c3019(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("720339543a88dfc8", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("59b02fdb4639b891", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsamailboxnumberisoneforeverycopyandanotherforanother\tthreads-a-mailbox-number-is-one-for-every-copy-and-another-for-another\n");

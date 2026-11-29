@@ -242,8 +242,8 @@ void h_leaseckeepsthepointer_main(void) { int64_t h0_at; const char * h1_label; 
 #line 18
     t2 = h0_at; t3 = ((__INT64_TYPE__)3); t4 = t2 < t3; if (t4) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t5 = HERO_STR_LIT(hero_str_f63dcff); t6 = h0_at; t7 = hero_int_to_str(t6); t17 = h2_own2; h2_own2 = t7; hero_str_decref(t17); t8 = hero_str_concat(t5, t7); t18 = h3_own3; h3_own3 = t8; hero_str_decref(t18); t9 = HERO_STR_LIT(hero_str_3390715c); t10 = hero_str_concat(t8, t9); t19 = h4_own4; h4_own4 = t10; hero_str_decref(t19); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lease-c-keeps-the-pointer.hero", "lease-c-keeps-the-pointer.main", 19, 24}; t11 = hero_str_held_at(t10, &hero_here); } h1_label = t11;
-    t12 = h1_label; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lease-c-keeps-the-pointer.hero", "lease-c-keeps-the-pointer.main", 20, 9}; (void)stash_put(hero_cstr_nonnull_at(t12, &hero_here)); }
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lease-c-keeps-the-pointer.hero", "lease-c-keeps-the-pointer.main", 21, 15}; t13 = stash_len(); } hero_print_uint(t13); hero_print_end();
+    t12 = h1_label; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lease-c-keeps-the-pointer.hero", "lease-c-keeps-the-pointer.main", 20, 9}; (void)stash_put(hero_cstr_nonnull_at(t12, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stash_put"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lease-c-keeps-the-pointer.hero", "lease-c-keeps-the-pointer.main", 21, 15}; t13 = stash_len(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stash_len"); } hero_print_uint(t13); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lease-c-keeps-the-pointer.hero", "lease-c-keeps-the-pointer.main", 22, 9}; hero_held_release_at(&h1_label, &hero_here); }
     t14 = h0_at; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("lease-c-keeps-the-pointer.hero", "lease-c-keeps-the-pointer.main", 23, 14); h0_at = t16; goto hero_bb1; hero_bb3:
 #line 250 "leaseckeepsthepointer.c"
@@ -349,7 +349,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("686ca72269b88208", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("50199da975695ad1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("leaseckeepsthepointer\tlease-c-keeps-the-pointer\n");

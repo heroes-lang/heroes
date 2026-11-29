@@ -324,7 +324,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("256b66f35ce39cfd", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0d185d7a689475c6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs387areceiverandarraysofstringsandofarrayskeepwhatwasread\tfixedbugs-387-a-receiver-and-arrays-of-strings-and-of-arrays-keep-what-was-read\n");

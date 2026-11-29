@@ -251,7 +251,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("062212761f6099de", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6dcf08fc2b1172a7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2682okofaunitamatchgave\tfixedbugs-2682-ok-of-a-unit-a-match-gave\n");

@@ -234,7 +234,7 @@ void h_fixedbugs314anarrayreleasedtwiceisnamed_main(void);
 #line 20 "tests/golden/run/fixedbugs-314-an-array-released-twice-is-named.hero"
 void h_fixedbugs314anarrayreleasedtwiceisnamed_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_53304b2e); hero_print_str(t1); hero_print_end();
-    t2 = ((__INT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-314-an-array-released-twice-is-named.hero", "fixedbugs-314-an-array-released-twice-is-named.main", 22, 5}; (void)release_twice(t2); } return;
+    t2 = ((__INT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-314-an-array-released-twice-is-named.hero", "fixedbugs-314-an-array-released-twice-is-named.main", 22, 5}; (void)release_twice(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "release_twice"); } return;
 #line 239 "fixedbugs314anarrayreleasedtwiceisnamed.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("539800f66ae8c80d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3b44f77d7699a0d6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs314anarrayreleasedtwiceisnamed\tfixedbugs-314-an-array-released-twice-is-named\n");

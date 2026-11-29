@@ -289,7 +289,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 16 "tests/golden/run/a-callback-a-librarys-own-worker-thread-calls-is-refused.hero"
 void h_acallbackalibrarysownworkerthreadcallsisrefused_main(void) { HERO_NODEBUG HeroStr t1, t2; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_NODEBUG int64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_207f3f2); hero_print_str(t1); hero_print_end();
-    t2 = HERO_STR_LIT(hero_str_25322baa); t3 = h_acallbackalibrarysownworkerthreadcallsisrefused_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-callback-a-librarys-own-worker-thread-calls-is-refused.hero", "a-callback-a-librarys-own-worker-thread-calls-is-refused.main", 18, 22}; t4 = hero_ccd_h_acallbackalibrarysownworkerthreadcallsisrefused_lib_hand((h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t2); hero_print_int(t4); hero_print_end(); return;
+    t2 = HERO_STR_LIT(hero_str_25322baa); t3 = h_acallbackalibrarysownworkerthreadcallsisrefused_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-callback-a-librarys-own-worker-thread-calls-is-refused.hero", "a-callback-a-librarys-own-worker-thread-calls-is-refused.main", 18, 22}; t4 = hero_ccd_h_acallbackalibrarysownworkerthreadcallsisrefused_lib_hand((h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_hand"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t2); hero_print_int(t4); hero_print_end(); return;
 #line 294 "acallbackalibrarysownworkerthreadcallsisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -407,7 +407,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5e9d92ca5d29fe9e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("464a895168dad767", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("acallbackalibrarysownworkerthreadcallsisrefused\ta-callback-a-librarys-own-worker-thread-calls-is-refused\n");

@@ -666,7 +666,7 @@ void h_fixedbugs2058restzeropastthedepthiswritteninc11_main(void) {
     W *const hero_lend_h0_w = (W *)hero_lend_local(sizeof(W), "fixedbugs2058restzeropastthedepthiswritteninc11.main", "w"); D33 h1_d; HERO_NODEBUG int32_t t1, t3, t5, t7; HERO_NODEBUG W t2; HERO_NODEBUG int64_t t4; HERO_NODEBUG D33 t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); t2 = *(W *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.tag = t1; h0_w = t2; hero_pad_fill(&h0_w, sizeof(W), 1, hero_pad_g_40, hero_pad_n_40); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h0_w) + hero_pad_k0 * sizeof(W) + __builtin_offsetof(W, pair), sizeof(D38), sizeof(((W *)0)->pair) / sizeof(D38), hero_pad_g_38, hero_pad_n_38); }
     t3 = h0_w.tag; hero_print_int(t3); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2058-rest-zero-past-the-depth-is-written-in-c11.hero", "fixedbugs-2058-rest-zero-past-the-depth-is-written-in-c11.main", 146, 11}; hero_lend_local_name(hero_lend_h0_w, "w_deepest", "w"); hero_pad_fill(&h0_w, sizeof(W), 1, hero_pad_g_40, hero_pad_n_40); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h0_w) + hero_pad_k0 * sizeof(W) + __builtin_offsetof(W, pair), sizeof(D38), sizeof(((W *)0)->pair) / sizeof(D38), hero_pad_g_38, hero_pad_n_38); } t4 = w_deepest(&h0_w); } hero_print_int(t4); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2058-rest-zero-past-the-depth-is-written-in-c11.hero", "fixedbugs-2058-rest-zero-past-the-depth-is-written-in-c11.main", 146, 11}; hero_lend_local_name(hero_lend_h0_w, "w_deepest", "w"); hero_pad_fill(&h0_w, sizeof(W), 1, hero_pad_g_40, hero_pad_n_40); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h0_w) + hero_pad_k0 * sizeof(W) + __builtin_offsetof(W, pair), sizeof(D38), sizeof(((W *)0)->pair) / sizeof(D38), hero_pad_g_38, hero_pad_n_38); } t4 = w_deepest(&h0_w); if (hero_c_watched != 0) hero_c_returned(&hero_here, "w_deepest"); } hero_print_int(t4); hero_print_end();
     t5 = ((__INT64_TYPE__)3); t6 = *(D33 *)__builtin_memset(&t6, 0, sizeof t6); __builtin_memset(&t6, 0, sizeof t6); t6.n = t5; h1_d = t6; hero_pad_fill(&h1_d, sizeof(D33), 1, hero_pad_g_33, hero_pad_n_33);
     t7 = h1_d.n; hero_print_int(t7); hero_print_end(); hero_lend_local_give(hero_lend_h0_w); return;
 #line 673 "fixedbugs2058restzeropastthedepthiswritteninc11.c"
@@ -1348,7 +1348,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("77f6f55a4e434bee", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5fa3ebe159f424b7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2058restzeropastthedepthiswritteninc11\tfixedbugs-2058-rest-zero-past-the-depth-is-written-in-c11\n");

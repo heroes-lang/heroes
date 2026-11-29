@@ -113,7 +113,7 @@ void h_astagedvariableleftstandingistoldastheprograms_main(void);
 
 #line 9 "tests/golden/run/a-staged-variable-left-standing-is-told-as-the-program-s.hero"
 void h_astagedvariableleftstandingistoldastheprograms_main(void) { HERO_NODEBUG HeroStr t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_2ca023ce); t2 = HERO_STR_LIT(hero_str_7dbf1deb); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-staged-variable-left-standing-is-told-as-the-program-s.hero", "a-staged-variable-left-standing-is-told-as-the-program-s.main", 10, 5}; (void)hero_run_env(t1, t2); }
+    t1 = HERO_STR_LIT(hero_str_2ca023ce); t2 = HERO_STR_LIT(hero_str_7dbf1deb); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-staged-variable-left-standing-is-told-as-the-program-s.hero", "a-staged-variable-left-standing-is-told-as-the-program-s.main", 10, 5}; (void)hero_run_env(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_env"); }
     t3 = HERO_STR_LIT(hero_str_7dbf1deb); hero_print_str(t3); hero_print_end(); return;
 #line 119 "astagedvariableleftstandingistoldastheprograms.c"
 }
@@ -214,7 +214,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("72442f0f297e8e85", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("59f12596352f674e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("astagedvariableleftstandingistoldastheprograms\ta-staged-variable-left-standing-is-told-as-the-program-s\n");

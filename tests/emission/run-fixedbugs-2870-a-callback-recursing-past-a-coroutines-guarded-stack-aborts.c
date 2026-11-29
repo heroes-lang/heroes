@@ -292,7 +292,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 
 #line 24 "tests/golden/run/fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.hero"
 void h_fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_31361e06); t2 = h_fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts_deep; t3 = ((__INT64_TYPE__)10000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.hero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.main", 25, 30}; t4 = hero_ccd_h_fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts_gs_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
+    t1 = HERO_STR_LIT(hero_str_31361e06); t2 = h_fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts_deep; t3 = ((__INT64_TYPE__)10000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.hero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts.main", 25, 30}; t4 = hero_ccd_h_fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts_gs_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "gs_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
 #line 297 "fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -410,7 +410,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("11641766660dff94", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("79110dec71bed85d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2870acallbackrecursingpastacoroutinesguardedstackaborts\tfixedbugs-2870-a-callback-recursing-past-a-coroutines-guarded-stack-aborts\n");

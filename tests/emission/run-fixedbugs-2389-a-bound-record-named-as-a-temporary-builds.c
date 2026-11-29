@@ -298,14 +298,14 @@ void h_fixedbugs2389aboundrecordnamedasatemporarybuilds_main(void) {
 #line 23
     hero_bound_type_t1 h0_r; hero_bound_type_t1 h1_m; hero_bound_type_t1 *const hero_lend_h2_n = (hero_bound_type_t1 *)hero_lend_local(sizeof(hero_bound_type_t1), "fixedbugs2389aboundrecordnamedasatemporarybuilds.main", "n"); outer h3_o; HERO_NODEBUG int64_t t1, t4, t5, t7, t8, t9, t10, t12, t13, t15, t18, t19, t20, t21; HERO_NODEBUG hero_bound_type_t1 t2, t3, t6, t11, t14; HERO_NODEBUG outer t16, t17; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)42); t2 = (hero_bound_type_t1){.a = t1}; h0_r = t2; hero_pad_fill(&h0_r, sizeof(hero_bound_type_t1), 1, hero_pad_g_0, hero_pad_n_0);
-    t3 = h0_r; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 25, 11}; t4 = get(t3); } hero_print_int(t4); hero_print_end();
-    t5 = ((__INT64_TYPE__)41); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 26, 9}; t6 = make(t5); } h1_m = t6; hero_pad_fill(&h1_m, sizeof(hero_bound_type_t1), 1, hero_pad_g_0, hero_pad_n_0);
+    t3 = h0_r; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 25, 11}; t4 = get(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "get"); } hero_print_int(t4); hero_print_end();
+    t5 = ((__INT64_TYPE__)41); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 26, 9}; t6 = make(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make"); } h1_m = t6; hero_pad_fill(&h1_m, sizeof(hero_bound_type_t1), 1, hero_pad_g_0, hero_pad_n_0);
     t7 = h1_m.a; t8 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 27, 11); hero_print_int(t9); hero_print_end();
     t10 = ((__INT64_TYPE__)41); t11 = (hero_bound_type_t1){.a = t10}; h2_n = t11; hero_pad_fill(&h2_n, sizeof(hero_bound_type_t1), 1, hero_pad_g_0, hero_pad_n_0);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 29, 5}; hero_lend_local_name(hero_lend_h2_n, "bump", "v"); hero_pad_fill(&h2_n, sizeof(hero_bound_type_t1), 1, hero_pad_g_0, hero_pad_n_0); (void)bump(&h2_n); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 29, 5}; hero_lend_local_name(hero_lend_h2_n, "bump", "v"); hero_pad_fill(&h2_n, sizeof(hero_bound_type_t1), 1, hero_pad_g_0, hero_pad_n_0); (void)bump(&h2_n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "bump"); }
     t12 = h2_n.a; hero_print_int(t12); hero_print_end();
     t13 = ((__INT64_TYPE__)40); t14 = (hero_bound_type_t1){.a = t13}; t15 = ((__INT64_TYPE__)2); t16 = (outer){.inner = t14, .b = t15}; h3_o = t16; hero_pad_fill(&h3_o, sizeof(outer), 1, hero_pad_g_1, hero_pad_n_1);
-    t17 = h3_o; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 32, 11}; t18 = sum(t17); } hero_print_int(t18); hero_print_end();
+    t17 = h3_o; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 32, 11}; t18 = sum(t17); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sum"); } hero_print_int(t18); hero_print_end();
     t19 = h3_o.inner.a; t20 = ((__INT64_TYPE__)2); if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 33, 11); hero_print_int(t21); hero_print_end(); hero_lend_local_give(hero_lend_h2_n); return;
 #line 311 "fixedbugs2389aboundrecordnamedasatemporarybuilds.c"
 }
@@ -433,7 +433,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("498710ab1075201c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("313407321c25f8e5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2389aboundrecordnamedasatemporarybuilds\tfixedbugs-2389-a-bound-record-named-as-a-temporary-builds\n");

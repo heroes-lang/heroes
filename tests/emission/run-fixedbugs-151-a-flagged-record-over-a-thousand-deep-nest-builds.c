@@ -7250,7 +7250,7 @@ void h_fixedbugs151aflaggedrecordoverathousanddeepnestbuilds_main(void);
 
 #line 2031 "tests/golden/run/fixedbugs-151-a-flagged-record-over-a-thousand-deep-nest-builds.hero"
 void h_fixedbugs151aflaggedrecordoverathousanddeepnestbuilds_main(void) { HERO_NODEBUG TOP t1; HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-a-flagged-record-over-a-thousand-deep-nest-builds.hero", "fixedbugs-151-a-flagged-record-over-a-thousand-deep-nest-builds.main", 2032, 11}; t1 = make_top(); } t2 = t1.i; hero_print_int(t2); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-a-flagged-record-over-a-thousand-deep-nest-builds.hero", "fixedbugs-151-a-flagged-record-over-a-thousand-deep-nest-builds.main", 2032, 11}; t1 = make_top(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_top"); } t2 = t1.i; hero_print_int(t2); hero_print_end(); return;
 #line 7255 "fixedbugs151aflaggedrecordoverathousanddeepnestbuilds.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs151aflaggedrecordoverathousanddeepnestbuilds_0G0_eq(const G0 *hero_a, const G0 *hero_b) {
@@ -19364,7 +19364,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2d22bbfb40f8272f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("14cfb2824ca8fff8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs151aflaggedrecordoverathousanddeepnestbuilds\tfixedbugs-151-a-flagged-record-over-a-thousand-deep-nest-builds\n");

@@ -240,9 +240,9 @@ void h_fixedbugs245astrclaysoutholdinganulstops_main(void);
 
 #line 13 "tests/golden/run/fixedbugs-245-a-str-c-lays-out-holding-a-nul-stops.hero"
 void h_fixedbugs245astrclaysoutholdinganulstops_main(void) { HeroStr h0_laid = {0}; HERO_NODEBUG HeroStr h1_own1 = {0}, t1, t2, t3, t5, t6, t7, t10, t11; HERO_NODEBUG int64_t t4; HERO_NODEBUG const char *t8; HERO_NODEBUG uint64_t t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-245-a-str-c-lays-out-holding-a-nul-stops.hero", "fixedbugs-245-a-str-c-lays-out-holding-a-nul-stops.main", 14, 12}; t1 = laid_out_by_c(); } t10 = h1_own1; h1_own1 = t1; hero_str_decref(t10); t11 = h0_laid; hero_str_incref(t1); h0_laid = t1; hero_str_decref(t11);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-245-a-str-c-lays-out-holding-a-nul-stops.hero", "fixedbugs-245-a-str-c-lays-out-holding-a-nul-stops.main", 14, 12}; t1 = laid_out_by_c(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "laid_out_by_c"); } t10 = h1_own1; h1_own1 = t1; hero_str_decref(t10); t11 = h0_laid; hero_str_incref(t1); h0_laid = t1; hero_str_decref(t11);
     t2 = HERO_STR_LIT(hero_str_10e4fea3); t3 = h0_laid; t4 = hero_str_len(t3); t5 = HERO_STR_LIT(hero_str_391e7e27); hero_print_str(t2); hero_print_int(t4); hero_print_str(t5); hero_print_end();
-    t6 = HERO_STR_LIT(hero_str_521d74b5); t7 = h0_laid; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-245-a-str-c-lays-out-holding-a-nul-stops.hero", "fixedbugs-245-a-str-c-lays-out-holding-a-nul-stops.main", 16, 33}; t8 = hero_str_lend_at(t7, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-245-a-str-c-lays-out-holding-a-nul-stops.hero", "fixedbugs-245-a-str-c-lays-out-holding-a-nul-stops.main", 16, 23}; t9 = strlen(hero_cstr_nonnull_at(t8, &hero_here)); } hero_print_str(t6); hero_print_uint(t9); hero_print_end();
+    t6 = HERO_STR_LIT(hero_str_521d74b5); t7 = h0_laid; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-245-a-str-c-lays-out-holding-a-nul-stops.hero", "fixedbugs-245-a-str-c-lays-out-holding-a-nul-stops.main", 16, 33}; t8 = hero_str_lend_at(t7, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-245-a-str-c-lays-out-holding-a-nul-stops.hero", "fixedbugs-245-a-str-c-lays-out-holding-a-nul-stops.main", 16, 23}; t9 = strlen(hero_cstr_nonnull_at(t8, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strlen"); } hero_print_str(t6); hero_print_uint(t9); hero_print_end();
 #line 247 "fixedbugs245astrclaysoutholdinganulstops.c"
     hero_str_release_at(&h0_laid);
     hero_str_release_at(&h1_own1);
@@ -345,7 +345,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1303a2cb7ebfd0b2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7ab099510a70a97c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs245astrclaysoutholdinganulstops\tfixedbugs-245-a-str-c-lays-out-holding-a-nul-stops\n");

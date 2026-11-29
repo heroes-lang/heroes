@@ -248,13 +248,13 @@ void h_main_main(void) { HERO_NODEBUG double t1, t2; HERO_ENTRY_STOP; goto hero_
 
 #line 5 "tests/golden/run/fixedbugs-2395-ldexp-glibc-defines-twice-bound-with-no-link-beside-link-m-builds.case/mathy.hero"
 double h_mathy_root(void) { HERO_NODEBUG double t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = 0x1p+4; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"mathy.hero", "mathy.root", 6, 12}; t2 = sqrt(t1); } return t2;
+    t1 = 0x1p+4; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"mathy.hero", "mathy.root", 6, 12}; t2 = sqrt(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqrt"); } return t2;
 #line 253 "main.c"
 }
 
 #line 5 "tests/golden/run/fixedbugs-2395-ldexp-glibc-defines-twice-bound-with-no-link-beside-link-m-builds.case/pair.hero"
 double h_pair_scaled(void) { HERO_NODEBUG double t1, t3; HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = 0x1.8p+0; t2 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"pair.hero", "pair.scaled", 6, 12}; t3 = ldexp(t1, t2); } return t3;
+    t1 = 0x1.8p+0; t2 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"pair.hero", "pair.scaled", 6, 12}; t3 = ldexp(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ldexp"); } return t3;
 #line 259 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -354,7 +354,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("71f670c4515d35be", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("59a3674b5d0e0e87", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

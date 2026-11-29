@@ -617,13 +617,13 @@ void h_ffiaconstructionpollsansdl3event_main(void) {
 #define h6_got (*hero_lend_h6_got)
 #line 46
     SDL_Event *const hero_lend_h0_sent = (SDL_Event *)hero_lend_local(sizeof(SDL_Event), "ffiaconstructionpollsansdl3event.main", "sent"); _Bool h1_found; int32_t h2_code; uint32_t h3_keyed; int64_t h4_tries; HERO_NODEBUG _Bool h5_b0, h7_b1, t2, t12, t13, t17, t18, t21, t22, t25, t28, t29, t30, t36, t40; SDL_Event *const hero_lend_h6_got = (SDL_Event *)hero_lend_local(sizeof(SDL_Event), "ffiaconstructionpollsansdl3event.main", "got"); HERO_NODEBUG uint32_t t1, t3, t4, t6, t15, t23, t26, t27, t32, t38, t39; HERO_NODEBUG uint64_t t5; HERO_NODEBUG int32_t t7, t14, t31, t37; HERO_NODEBUG void *t8, *t9; HERO_NODEBUG SDL_UserEvent t10; HERO_NODEBUG SDL_Event t11, t24; HERO_NODEBUG int64_t t16, t19, t20, t33, t34, t35; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__UINT64_TYPE__)16384); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-polls-an-sdl3-event.hero", "ffi-a-construction-polls-an-sdl3-event.main", 47, 11}; t2 = SDL_Init(t1); } hero_print_bool(t2); hero_print_end();
+    t1 = ((__UINT64_TYPE__)16384); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-polls-an-sdl3-event.hero", "ffi-a-construction-polls-an-sdl3-event.main", 47, 11}; t2 = SDL_Init(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "SDL_Init"); } hero_print_bool(t2); hero_print_end();
 #line 49
     t3 = ((__UINT64_TYPE__)32768); t4 = ((__UINT64_TYPE__)0); t5 = ((__UINT64_TYPE__)0); t6 = ((__UINT64_TYPE__)0); t7 = ((__INT64_TYPE__)42); t8 = ((void *)0); t9 = ((void *)0); t10 = (SDL_UserEvent){.type = t3, .reserved = t4, .timestamp = t5, .windowID = t6, .code = t7, .data1 = t8, .data2 = t9};
 #line 48
     t11 = (SDL_Event){.user = t10}; h0_sent = t11; hero_pad_fill(&h0_sent, sizeof(SDL_Event), 1, hero_pad_g_2, hero_pad_n_2);
 #line 51
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-polls-an-sdl3-event.hero", "ffi-a-construction-polls-an-sdl3-event.main", 51, 11}; hero_lend_local_name(hero_lend_h0_sent, "SDL_PushEvent", "event"); hero_pad_fill(&h0_sent, sizeof(SDL_Event), 1, hero_pad_g_2, hero_pad_n_2); t12 = SDL_PushEvent(&h0_sent); } hero_print_bool(t12); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-polls-an-sdl3-event.hero", "ffi-a-construction-polls-an-sdl3-event.main", 51, 11}; hero_lend_local_name(hero_lend_h0_sent, "SDL_PushEvent", "event"); hero_pad_fill(&h0_sent, sizeof(SDL_Event), 1, hero_pad_g_2, hero_pad_n_2); t12 = SDL_PushEvent(&h0_sent); if (hero_c_watched != 0) hero_c_returned(&hero_here, "SDL_PushEvent"); } hero_print_bool(t12); hero_print_end();
     t13 = false; h1_found = t13;
     t14 = ((__INT64_TYPE__)0); h2_code = t14;
     t15 = ((__UINT64_TYPE__)0); h3_keyed = t15;
@@ -632,12 +632,12 @@ void h_ffiaconstructionpollsansdl3event_main(void) {
     t17 = h1_found; t18 = !t17; h5_b0 = t18; if (t18) goto hero_bb4; else goto hero_bb5; hero_bb2:
     t23 = ((__UINT64_TYPE__)0); t24 = (SDL_Event){.type = t23}; h6_got = t24; hero_pad_fill(&h6_got, sizeof(SDL_Event), 1, hero_pad_g_2, hero_pad_n_2);
 #line 60
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-polls-an-sdl3-event.hero", "ffi-a-construction-polls-an-sdl3-event.main", 60, 12}; hero_lend_local_name(hero_lend_h6_got, "SDL_PollEvent", "event"); hero_pad_fill(&h6_got, sizeof(SDL_Event), 1, hero_pad_g_2, hero_pad_n_2); t25 = SDL_PollEvent(&h6_got); } h7_b1 = t25; if (t25) goto hero_bb7; else goto hero_bb8; hero_bb3:
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-polls-an-sdl3-event.hero", "ffi-a-construction-polls-an-sdl3-event.main", 60, 12}; hero_lend_local_name(hero_lend_h6_got, "SDL_PollEvent", "event"); hero_pad_fill(&h6_got, sizeof(SDL_Event), 1, hero_pad_g_2, hero_pad_n_2); t25 = SDL_PollEvent(&h6_got); if (hero_c_watched != 0) hero_c_returned(&hero_here, "SDL_PollEvent"); } h7_b1 = t25; if (t25) goto hero_bb7; else goto hero_bb8; hero_bb3:
 #line 66
     t36 = h1_found; hero_print_bool(t36); hero_print_end();
     t37 = h2_code; hero_print_int(t37); hero_print_end();
     t38 = h3_keyed; t39 = ((__UINT64_TYPE__)32768); t40 = t38 == t39; hero_print_bool(t40); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-polls-an-sdl3-event.hero", "ffi-a-construction-polls-an-sdl3-event.main", 69, 5}; (void)SDL_Quit(); } hero_lend_local_give(hero_lend_h6_got); hero_lend_local_give(hero_lend_h0_sent); return; hero_bb4:
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-polls-an-sdl3-event.hero", "ffi-a-construction-polls-an-sdl3-event.main", 69, 5}; (void)SDL_Quit(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "SDL_Quit"); } hero_lend_local_give(hero_lend_h6_got); hero_lend_local_give(hero_lend_h0_sent); return; hero_bb4:
 #line 57
     t19 = h4_tries; t20 = ((__INT64_TYPE__)64); t21 = t19 < t20; h5_b0 = t21; goto hero_bb5; hero_bb5: t22 = h5_b0; if (t22) goto hero_bb2; else goto hero_bb3; hero_bb6:
 #line 64
@@ -804,7 +804,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("187e70be1913429c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("002b674524c41b65", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiaconstructionpollsansdl3event\tffi-a-construction-polls-an-sdl3-event\n");

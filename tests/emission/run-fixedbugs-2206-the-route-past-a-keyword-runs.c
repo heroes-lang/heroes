@@ -265,7 +265,7 @@ int64_t h_fixedbugs2206theroutepastakeywordruns_kw_test(void) {
 
 #line 12 "tests/golden/run/fixedbugs-2206-the-route-past-a-keyword-runs.hero"
 void h_fixedbugs2206theroutepastakeywordruns_main(void) { HERO_NODEBUG int32_t t1, t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)41); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2206-the-route-past-a-keyword-runs.hero", "fixedbugs-2206-the-route-past-a-keyword-runs.main", 13, 11}; t2 = kw_match(t1); } hero_print_int(t2); hero_print_end();
+    t1 = ((__INT64_TYPE__)41); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2206-the-route-past-a-keyword-runs.hero", "fixedbugs-2206-the-route-past-a-keyword-runs.main", 13, 11}; t2 = kw_match(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "kw_match"); } hero_print_int(t2); hero_print_end();
     t3 = h_fixedbugs2206theroutepastakeywordruns_kw_test(); hero_print_int(t3); hero_print_end(); return;
 #line 271 "fixedbugs2206theroutepastakeywordruns.c"
 }
@@ -366,7 +366,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("19704d324c6253ed", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("011d43b958132cb6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2206theroutepastakeywordruns\tfixedbugs-2206-the-route-past-a-keyword-runs\n");

@@ -253,10 +253,10 @@ void h_fixedbugs584sprintfwithfortificationoffbuildssilent_main(void);
 
 #line 28 "tests/golden/run/fixedbugs-584-sprintf-with-fortification-off-builds-silent.hero"
 void h_fixedbugs584sprintfwithfortificationoffbuildssilent_main(void) { HERO_NODEBUG h_0opt_fbbb698 h0_f0 = {0}, h3_own3 = {0}, t2, t3, t7, t9, t17, t18; void * h1_p; int32_t h2_k; HERO_NODEBUG int64_t t1, t4, t5, t13; HERO_NODEBUG _Bool t6; HERO_NODEBUG HeroFailure t8; HERO_NODEBUG uint64_t t10; HERO_NODEBUG void *t11, *t12, *t16; HERO_NODEBUG int32_t t14, t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)64); if (t1 >= 0LL) { t2 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t1}; } else { t2 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t17 = h3_own3; h3_own3 = t2; h_0opt_fbbb698_release(&t17); t18 = h0_f0; h_0opt_fbbb698_retain(&t2); h0_f0 = t2; h_0opt_fbbb698_release(&t18); t3 = h0_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)0); t6 = t4 == t5; if (t6) goto hero_bb1; else goto hero_bb2; hero_bb1: t9 = h0_f0; t10 = t9.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-584-sprintf-with-fortification-off-builds-silent.hero", "fixedbugs-584-sprintf-with-fortification-off-builds-silent.main", 29, 9}; t11 = (void *)malloc(t10); } h1_p = t11;
-    t12 = h1_p; t13 = ((__INT64_TYPE__)42); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-584-sprintf-with-fortification-off-builds-silent.hero", "fixedbugs-584-sprintf-with-fortification-off-builds-silent.main", 30, 9}; t14 = print_number(t12, t13); } h2_k = t14;
+    t1 = ((__INT64_TYPE__)64); if (t1 >= 0LL) { t2 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t1}; } else { t2 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t17 = h3_own3; h3_own3 = t2; h_0opt_fbbb698_release(&t17); t18 = h0_f0; h_0opt_fbbb698_retain(&t2); h0_f0 = t2; h_0opt_fbbb698_release(&t18); t3 = h0_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)0); t6 = t4 == t5; if (t6) goto hero_bb1; else goto hero_bb2; hero_bb1: t9 = h0_f0; t10 = t9.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-584-sprintf-with-fortification-off-builds-silent.hero", "fixedbugs-584-sprintf-with-fortification-off-builds-silent.main", 29, 9}; t11 = (void *)malloc(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "malloc"); } h1_p = t11;
+    t12 = h1_p; t13 = ((__INT64_TYPE__)42); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-584-sprintf-with-fortification-off-builds-silent.hero", "fixedbugs-584-sprintf-with-fortification-off-builds-silent.main", 30, 9}; t14 = print_number(t12, t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "print_number"); } h2_k = t14;
     t15 = h2_k; hero_print_int(t15); hero_print_end();
-    t16 = h1_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-584-sprintf-with-fortification-off-builds-silent.hero", "fixedbugs-584-sprintf-with-fortification-off-builds-silent.main", 32, 5}; (void)free(t16); }
+    t16 = h1_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-584-sprintf-with-fortification-off-builds-silent.hero", "fixedbugs-584-sprintf-with-fortification-off-builds-silent.main", 32, 5}; (void)free(t16); if (hero_c_watched != 0) hero_c_returned(&hero_here, "free"); }
 #line 261 "fixedbugs584sprintfwithfortificationoffbuildssilent.c"
     h_0opt_fbbb698_release(hero_slot_escape(&h0_f0));
     h_0opt_fbbb698_release(hero_slot_escape(&h3_own3));
@@ -397,7 +397,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3536d7062bb4b613", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1ce3cd8d37658edc", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs584sprintfwithfortificationoffbuildssilent\tfixedbugs-584-sprintf-with-fortification-off-builds-silent\n");

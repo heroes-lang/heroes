@@ -250,7 +250,7 @@ void h_fixedbugs2339anexternslargeresultdroppedabortsinthefunctionthatdroppedit_
 
 #line 12 "tests/golden/run/fixedbugs-2339-an-externs-large-result-dropped-aborts-in-the-function-that-dropped-it.hero"
 __attribute__((__noinline__)) void h_fixedbugs2339anexternslargeresultdroppedabortsinthefunctionthatdroppedit_go(void) { HERO_NODEBUG int64_t t1; HERO_NODEBUG HeroStr t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2339-an-externs-large-result-dropped-aborts-in-the-function-that-dropped-it.hero", "fixedbugs-2339-an-externs-large-result-dropped-aborts-in-the-function-that-dropped-it.go", 13, 9}; (void)heroes_held_make(t1); }
+    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2339-an-externs-large-result-dropped-aborts-in-the-function-that-dropped-it.hero", "fixedbugs-2339-an-externs-large-result-dropped-aborts-in-the-function-that-dropped-it.go", 13, 9}; (void)heroes_held_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "heroes_held_make"); }
     t3 = HERO_STR_LIT(hero_str_347b94b5); hero_print_str(t3); hero_print_end(); return;
 #line 256 "fixedbugs2339anexternslargeresultdroppedabortsinthefunctionthatdroppedit.c"
 }
@@ -366,7 +366,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("035cf2316370c391", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6b09e8b76f219c5a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2339anexternslargeresultdroppedabortsinthefunctionthatdroppedit\tfixedbugs-2339-an-externs-large-result-dropped-aborts-in-the-function-that-dropped-it\n");

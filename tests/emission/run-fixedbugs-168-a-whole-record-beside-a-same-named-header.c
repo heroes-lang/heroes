@@ -258,8 +258,8 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 19 "tests/golden/run/fixedbugs-168-a-whole-record-beside-a-same-named-header.hero"
 void h_fixedbugs168awholerecordbesideasamenamedheader_main(void) { E h0_p; E h1_q; HERO_NODEBUG int32_t t1, t3, t8; HERO_NODEBUG E t2, t4, t5, t6; HERO_NODEBUG _Bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-168-a-whole-record-beside-a-same-named-header.hero", "fixedbugs-168-a-whole-record-beside-a-same-named-header.main", 20, 9}; t2 = hero_168_make(t1); } h0_p = t2; hero_pad_fill(&h0_p, sizeof(E), 1, hero_pad_g_0, hero_pad_n_0);
-    t3 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-168-a-whole-record-beside-a-same-named-header.hero", "fixedbugs-168-a-whole-record-beside-a-same-named-header.main", 21, 9}; t4 = hero_168_make(t3); } h1_q = t4; hero_pad_fill(&h1_q, sizeof(E), 1, hero_pad_g_0, hero_pad_n_0);
+    t1 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-168-a-whole-record-beside-a-same-named-header.hero", "fixedbugs-168-a-whole-record-beside-a-same-named-header.main", 20, 9}; t2 = hero_168_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_168_make"); } h0_p = t2; hero_pad_fill(&h0_p, sizeof(E), 1, hero_pad_g_0, hero_pad_n_0);
+    t3 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-168-a-whole-record-beside-a-same-named-header.hero", "fixedbugs-168-a-whole-record-beside-a-same-named-header.main", 21, 9}; t4 = hero_168_make(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_168_make"); } h1_q = t4; hero_pad_fill(&h1_q, sizeof(E), 1, hero_pad_g_0, hero_pad_n_0);
     t5 = h0_p; t6 = h1_q; t7 = h_fixedbugs168awholerecordbesideasamenamedheader_0E_eq(&t5, &t6); hero_print_bool(t7); hero_print_end();
     t8 = h0_p.x; hero_print_int(t8); hero_print_end(); return;
 #line 266 "fixedbugs168awholerecordbesideasamenamedheader.c"
@@ -373,7 +373,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1a6afa2f72fd8591", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0217f0b67eae5e5a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs168awholerecordbesideasamenamedheader\tfixedbugs-168-a-whole-record-beside-a-same-named-header\n");

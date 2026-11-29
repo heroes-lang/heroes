@@ -217,7 +217,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("103d303509c0db69", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("77ea26bb1571b432", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs564asumpastitswidthaborts\tfixedbugs-564-a-sum-past-its-width-aborts\n");

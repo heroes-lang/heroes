@@ -265,7 +265,7 @@ int64_t h_fixedbugs361aheadersmacrosneverreachtheprogramsownc_LIMIT(void) {
 
 #line 18 "tests/golden/run/fixedbugs-361-a-header-s-macros-never-reach-the-program-s-own-c.hero"
 void h_fixedbugs361aheadersmacrosneverreachtheprogramsownc_main(void) { HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)21); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-361-a-header-s-macros-never-reach-the-program-s-own-c.hero", "fixedbugs-361-a-header-s-macros-never-reach-the-program-s-own-c.main", 19, 11}; t2 = twice(t1); } hero_print_int(t2); hero_print_end();
+    t1 = ((__INT64_TYPE__)21); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-361-a-header-s-macros-never-reach-the-program-s-own-c.hero", "fixedbugs-361-a-header-s-macros-never-reach-the-program-s-own-c.main", 19, 11}; t2 = twice(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "twice"); } hero_print_int(t2); hero_print_end();
     t3 = ((__INT64_TYPE__)1000000000000); hero_print_int(t3); hero_print_end();
     t4 = h_fixedbugs361aheadersmacrosneverreachtheprogramsownc_LIMIT(); hero_print_int(t4); hero_print_end(); return;
 #line 272 "fixedbugs361aheadersmacrosneverreachtheprogramsownc.c"
@@ -367,7 +367,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1153fcf23eb7bb85", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7900f3784a68944e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs361aheadersmacrosneverreachtheprogramsownc\tfixedbugs-361-a-header-s-macros-never-reach-the-program-s-own-c\n");

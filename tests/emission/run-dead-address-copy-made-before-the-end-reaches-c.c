@@ -249,10 +249,10 @@ void h_deadaddresscopymadebeforetheendreachesc_main(void);
 
 #line 21 "tests/golden/run/dead-address-copy-made-before-the-end-reaches-c.hero"
 void h_deadaddresscopymadebeforetheendreachesc_main(void) { node * h0_a; node * h1_keep; HERO_NODEBUG node *t1, *t2, *t3, *t4; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-made-before-the-end-reaches-c.hero", "dead-address-copy-made-before-the-end-reaches-c.main", 22, 9}; t1 = node_new(); hero_handle_acquired_at(t1, "node_free", &hero_here); } h0_a = t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-made-before-the-end-reaches-c.hero", "dead-address-copy-made-before-the-end-reaches-c.main", 22, 9}; t1 = node_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_new"); hero_handle_acquired_at(t1, "node_free", &hero_here); } h0_a = t1;
     t2 = h0_a; h1_keep = t2;
-    t3 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-made-before-the-end-reaches-c.hero", "dead-address-copy-made-before-the-end-reaches-c.main", 24, 5}; { hero_handle_alive_at(t3, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t3, "node_free", ((void *)0), &hero_here); (void)node_free(t3); if (hero_handle_ended(t3, hero_life_0_0) && h0_a == t3) h0_a = hero_handle_dead(); } }
-    t4 = h1_keep; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-made-before-the-end-reaches-c.hero", "dead-address-copy-made-before-the-end-reaches-c.main", 25, 11}; hero_handle_alive_at(t4, "the argument `n` of `node_value`", &hero_here); t5 = node_value(t4); } hero_print_int(t5); hero_print_end(); return;
+    t3 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-made-before-the-end-reaches-c.hero", "dead-address-copy-made-before-the-end-reaches-c.main", 24, 5}; { hero_handle_alive_at(t3, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t3, "node_free", ((void *)0), &hero_here); (void)node_free(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_free"); if (hero_handle_ended(t3, hero_life_0_0) && h0_a == t3) h0_a = hero_handle_dead(); } }
+    t4 = h1_keep; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-made-before-the-end-reaches-c.hero", "dead-address-copy-made-before-the-end-reaches-c.main", 25, 11}; hero_handle_alive_at(t4, "the argument `n` of `node_value`", &hero_here); t5 = node_value(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_value"); } hero_print_int(t5); hero_print_end(); return;
 #line 257 "deadaddresscopymadebeforetheendreachesc.c"
 }
 HERO_TU_LOCAL _Bool h_deadaddresscopymadebeforetheendreachesc_0Node_eq(node * const *hero_a, node * const *hero_b) {
@@ -363,7 +363,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1a30d8e970550a15", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("01ddcf707c05e2de", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("deadaddresscopymadebeforetheendreachesc\tdead-address-copy-made-before-the-end-reaches-c\n");

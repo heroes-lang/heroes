@@ -368,7 +368,7 @@ void h_fixedbugsanestedrecordandatypedpointer_main(void) { Camera2D h0_c; Vector
 #line 62
     t9 = (Camera2D){.offset = t3, .target = t6, .rotation = t7, .zoom = t8}; h0_c = t9; hero_pad_fill(&h0_c, sizeof(Camera2D), 1, hero_pad_g_3, hero_pad_n_3);
 #line 68
-    t10 = 0x1.8p+1; t11 = 0x1p+2; t12 = (Vector2){.x = t10, .y = t11}; t13 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-nested-record-and-a-typed-pointer.hero", "fixedbugs-a-nested-record-and-a-typed-pointer.main", 68, 9}; t14 = GetWorldToScreen2D(t12, t13); } h1_p = t14; hero_pad_fill(&h1_p, sizeof(Vector2), 1, hero_pad_g_2, hero_pad_n_2);
+    t10 = 0x1.8p+1; t11 = 0x1p+2; t12 = (Vector2){.x = t10, .y = t11}; t13 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-nested-record-and-a-typed-pointer.hero", "fixedbugs-a-nested-record-and-a-typed-pointer.main", 68, 9}; t14 = GetWorldToScreen2D(t12, t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "GetWorldToScreen2D"); } h1_p = t14; hero_pad_fill(&h1_p, sizeof(Vector2), 1, hero_pad_g_2, hero_pad_n_2);
     t15 = h1_p.x; hero_print_f32(t15); hero_print_end();
     t16 = h1_p.y; hero_print_f32(t16); hero_print_end();
 #line 76
@@ -381,7 +381,7 @@ void h_fixedbugsanestedrecordandatypedpointer_main(void) { Camera2D h0_c; Vector
 #line 75
     t28 = (Font){.baseSize = t17, .glyphCount = t18, .glyphPadding = t19, .texture = t25, .recs = t26, .glyphs = t27}; h2_empty = t28; hero_pad_fill(&h2_empty, sizeof(Font), 1, hero_pad_g_1, hero_pad_n_1);
 #line 83
-    t29 = h2_empty; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-nested-record-and-a-typed-pointer.hero", "fixedbugs-a-nested-record-and-a-typed-pointer.main", 83, 11}; t30 = IsFontValid(t29); } hero_print_bool(t30); hero_print_end(); return;
+    t29 = h2_empty; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-nested-record-and-a-typed-pointer.hero", "fixedbugs-a-nested-record-and-a-typed-pointer.main", 83, 11}; t30 = IsFontValid(t29); if (hero_c_watched != 0) hero_c_returned(&hero_here, "IsFontValid"); } hero_print_bool(t30); hero_print_end(); return;
 #line 386 "fixedbugsanestedrecordandatypedpointer.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsanestedrecordandatypedpointer_0Texture_eq(const Texture *hero_a, const Texture *hero_b) {
@@ -555,7 +555,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("014a482f1f769214", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("68f73eb52b276add", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsanestedrecordandatypedpointer\tfixedbugs-a-nested-record-and-a-typed-pointer\n");

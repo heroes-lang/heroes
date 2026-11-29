@@ -292,7 +292,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 
 #line 25 "tests/golden/run/fixedbugs-2850-a-siglongjmp-out-of-a-handler-onto-frames-that-reuse-a-uc-link-started-coroutines-ended-stack-runs.hero"
 void h_fixedbugs2850asiglongjmpoutofahandlerontoframesthatreuseauclinkstartedcoroutinesendedstackruns_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_20c3bf71); t2 = h_fixedbugs2850asiglongjmpoutofahandlerontoframesthatreuseauclinkstartedcoroutinesendedstackruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2850-a-siglongjmp-out-of-a-handler-onto-frames-that-reuse-a-uc-link-started-coroutines-ended-stack-runs.hero", "fixedbugs-2850-a-siglongjmp-out-of-a-handler-onto-frames-that-reuse-a-uc-link-started-coroutines-ended-stack-runs.main", 26, 25}; t3 = hero_ccd_h_fixedbugs2850asiglongjmpoutofahandlerontoframesthatreuseauclinkstartedcoroutinesendedstackruns_ul_reuse((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
+    t1 = HERO_STR_LIT(hero_str_20c3bf71); t2 = h_fixedbugs2850asiglongjmpoutofahandlerontoframesthatreuseauclinkstartedcoroutinesendedstackruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2850-a-siglongjmp-out-of-a-handler-onto-frames-that-reuse-a-uc-link-started-coroutines-ended-stack-runs.hero", "fixedbugs-2850-a-siglongjmp-out-of-a-handler-onto-frames-that-reuse-a-uc-link-started-coroutines-ended-stack-runs.main", 26, 25}; t3 = hero_ccd_h_fixedbugs2850asiglongjmpoutofahandlerontoframesthatreuseauclinkstartedcoroutinesendedstackruns_ul_reuse((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ul_reuse"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
 #line 297 "fixedbugs2850asiglongjmpoutofahandlerontoframesthatreuseauclinkstartedcoroutinesendedstackruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -410,7 +410,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4c73d8386658f495", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3420cebf7209cd5e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2850asiglongjmpoutofahandlerontoframesthatreuseauclinkstartedcoroutinesendedstackruns\tfixedbugs-2850-a-siglongjmp-out-of-a-handler-onto-frames-that-reuse-a-uc-link-started-coroutines-ended-stack-runs\n");

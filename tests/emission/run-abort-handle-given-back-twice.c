@@ -247,11 +247,11 @@ void h_aborthandlegivenbacktwice_main(void);
 
 #line 46 "tests/golden/run/abort-handle-given-back-twice.hero"
 void h_aborthandlegivenbacktwice_main(void) { Slot * h0_a; Slot * h1_twice; HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG Slot *t2, *t3, *t5, *t6, *t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-handle-given-back-twice.hero", "abort-handle-given-back-twice.main", 47, 9}; t2 = slot_open(t1); hero_handle_acquired_at(t2, "slot_close", &hero_here); } h0_a = t2;
-    t3 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-handle-given-back-twice.hero", "abort-handle-given-back-twice.main", 48, 11}; hero_handle_alive_at(t3, "the argument `s` of `slot_value`", &hero_here); t4 = slot_value(t3); } hero_print_int(t4); hero_print_end();
+    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-handle-given-back-twice.hero", "abort-handle-given-back-twice.main", 47, 9}; t2 = slot_open(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_open"); hero_handle_acquired_at(t2, "slot_close", &hero_here); } h0_a = t2;
+    t3 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-handle-given-back-twice.hero", "abort-handle-given-back-twice.main", 48, 11}; hero_handle_alive_at(t3, "the argument `s` of `slot_value`", &hero_here); t4 = slot_value(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_value"); } hero_print_int(t4); hero_print_end();
     t5 = h0_a; h1_twice = t5;
-    t6 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-handle-given-back-twice.hero", "abort-handle-given-back-twice.main", 50, 5}; { hero_handle_alive_at(t6, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t6, "slot_close", ((void *)0), &hero_here); (void)slot_close(t6); if (hero_handle_ended(t6, hero_life_0_0) && h0_a == t6) h0_a = hero_handle_dead(); } }
-    t7 = h1_twice; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-handle-given-back-twice.hero", "abort-handle-given-back-twice.main", 51, 5}; { hero_handle_alive_at(t7, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t7, "slot_close", ((void *)0), &hero_here); (void)slot_close(t7); if (hero_handle_ended(t7, hero_life_0_0) && h1_twice == t7) h1_twice = hero_handle_dead(); } } return;
+    t6 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-handle-given-back-twice.hero", "abort-handle-given-back-twice.main", 50, 5}; { hero_handle_alive_at(t6, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t6, "slot_close", ((void *)0), &hero_here); (void)slot_close(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_close"); if (hero_handle_ended(t6, hero_life_0_0) && h0_a == t6) h0_a = hero_handle_dead(); } }
+    t7 = h1_twice; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-handle-given-back-twice.hero", "abort-handle-given-back-twice.main", 51, 5}; { hero_handle_alive_at(t7, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t7, "slot_close", ((void *)0), &hero_here); (void)slot_close(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_close"); if (hero_handle_ended(t7, hero_life_0_0) && h1_twice == t7) h1_twice = hero_handle_dead(); } } return;
 #line 256 "aborthandlegivenbacktwice.c"
 }
 HERO_TU_LOCAL _Bool h_aborthandlegivenbacktwice_0Slot_eq(Slot * const *hero_a, Slot * const *hero_b) {
@@ -362,7 +362,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7358179877c2162d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5b050e1f0372eef7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("aborthandlegivenbacktwice\tabort-handle-given-back-twice\n");

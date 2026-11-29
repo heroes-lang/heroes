@@ -305,7 +305,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("34e8bc316b537637", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1c95b2b877044f00", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsacontextboundparameterthroughageneric\tfixedbugs-a-context-bound-parameter-through-a-generic\n");

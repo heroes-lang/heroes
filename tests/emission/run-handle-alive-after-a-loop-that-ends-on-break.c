@@ -253,22 +253,22 @@ void h_handlealiveafteraloopthatendsonbreak_main(void);
 
 #line 13 "tests/golden/run/handle-alive-after-a-loop-that-ends-on-break.hero"
 void h_handlealiveafteraloopthatendsonbreak_main(void) { node * h0_n; _Bool h1_ended; int64_t h2_k; HERO_NODEBUG int64_t t1, t4, t5, t6, t9, t10, t14, t15, t16, t20, t23; HERO_NODEBUG node *t2, *t8, *t12, *t22, *t24; HERO_NODEBUG _Bool t3, t7, t11, t13, t17, t18; HERO_NODEBUG HeroStr t19, t21; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-after-a-loop-that-ends-on-break.hero", "handle-alive-after-a-loop-that-ends-on-break.main", 14, 9}; t2 = node_new(t1); hero_handle_acquired_at(t2, "node_free", &hero_here); } h0_n = t2;
+    t1 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-after-a-loop-that-ends-on-break.hero", "handle-alive-after-a-loop-that-ends-on-break.main", 14, 9}; t2 = node_new(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_new"); hero_handle_acquired_at(t2, "node_free", &hero_here); } h0_n = t2;
     t3 = false; h1_ended = t3;
     t4 = ((__INT64_TYPE__)0); h2_k = t4; goto hero_bb1; hero_bb1:
 #line 18
     t5 = h2_k; t6 = ((__INT64_TYPE__)3); t7 = t5 < t6; if (t7) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t8 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-after-a-loop-that-ends-on-break.hero", "handle-alive-after-a-loop-that-ends-on-break.main", 19, 12}; hero_handle_alive_at(t8, "the argument `n` of `node_peek`", &hero_here); t9 = node_peek(t8); } t10 = h2_k; t11 = t9 == t10; if (t11) goto hero_bb5; else goto hero_bb6; hero_bb3:
+    t8 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-after-a-loop-that-ends-on-break.hero", "handle-alive-after-a-loop-that-ends-on-break.main", 19, 12}; hero_handle_alive_at(t8, "the argument `n` of `node_peek`", &hero_here); t9 = node_peek(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_peek"); } t10 = h2_k; t11 = t9 == t10; if (t11) goto hero_bb5; else goto hero_bb6; hero_bb3:
 #line 25
     t17 = h1_ended; t18 = !t17; if (t18) goto hero_bb8; else goto hero_bb9; hero_bb4:
 #line 23
     t14 = h2_k; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("handle-alive-after-a-loop-that-ends-on-break.hero", "handle-alive-after-a-loop-that-ends-on-break.main", 23, 13); h2_k = t16; goto hero_bb1; hero_bb5:
 #line 20
-    t12 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-after-a-loop-that-ends-on-break.hero", "handle-alive-after-a-loop-that-ends-on-break.main", 20, 13}; { hero_handle_alive_at(t12, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t12, "node_free", ((void *)0), &hero_here); (void)node_free(t12); if (hero_handle_ended(t12, hero_life_0_0) && h0_n == t12) h0_n = hero_handle_dead(); } }
+    t12 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-after-a-loop-that-ends-on-break.hero", "handle-alive-after-a-loop-that-ends-on-break.main", 20, 13}; { hero_handle_alive_at(t12, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t12, "node_free", ((void *)0), &hero_here); (void)node_free(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_free"); if (hero_handle_ended(t12, hero_life_0_0) && h0_n == t12) h0_n = hero_handle_dead(); } }
     t13 = true; h1_ended = t13; goto hero_bb3; hero_bb6: goto hero_bb4; hero_bb7: return; hero_bb8:
 #line 26
-    t19 = HERO_STR_LIT(hero_str_36f6e615); t20 = h2_k; t21 = HERO_STR_LIT(hero_str_21ae9a8f); t22 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-after-a-loop-that-ends-on-break.hero", "handle-alive-after-a-loop-that-ends-on-break.main", 26, 47}; hero_handle_alive_at(t22, "the argument `n` of `node_peek`", &hero_here); t23 = node_peek(t22); } hero_print_str(t19); hero_print_int(t20); hero_print_str(t21); hero_print_int(t23); hero_print_end();
-    t24 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-after-a-loop-that-ends-on-break.hero", "handle-alive-after-a-loop-that-ends-on-break.main", 27, 9}; { hero_handle_alive_at(t24, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t24, "node_free", ((void *)0), &hero_here); (void)node_free(t24); if (hero_handle_ended(t24, hero_life_0_0) && h0_n == t24) h0_n = hero_handle_dead(); } } goto hero_bb7; hero_bb9: goto hero_bb7;
+    t19 = HERO_STR_LIT(hero_str_36f6e615); t20 = h2_k; t21 = HERO_STR_LIT(hero_str_21ae9a8f); t22 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-after-a-loop-that-ends-on-break.hero", "handle-alive-after-a-loop-that-ends-on-break.main", 26, 47}; hero_handle_alive_at(t22, "the argument `n` of `node_peek`", &hero_here); t23 = node_peek(t22); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_peek"); } hero_print_str(t19); hero_print_int(t20); hero_print_str(t21); hero_print_int(t23); hero_print_end();
+    t24 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-after-a-loop-that-ends-on-break.hero", "handle-alive-after-a-loop-that-ends-on-break.main", 27, 9}; { hero_handle_alive_at(t24, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t24, "node_free", ((void *)0), &hero_here); (void)node_free(t24); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_free"); if (hero_handle_ended(t24, hero_life_0_0) && h0_n == t24) h0_n = hero_handle_dead(); } } goto hero_bb7; hero_bb9: goto hero_bb7;
 #line 273 "handlealiveafteraloopthatendsonbreak.c"
 }
 HERO_TU_LOCAL _Bool h_handlealiveafteraloopthatendsonbreak_0Node_eq(node * const *hero_a, node * const *hero_b) {
@@ -379,7 +379,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1b5892d631a0a417", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0305895d3d517ce0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("handlealiveafteraloopthatendsonbreak\thandle-alive-after-a-loop-that-ends-on-break\n");

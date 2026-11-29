@@ -236,8 +236,8 @@ void h_fixedbugs2622anullreadwhileanotherthreadholdstheloaderistold_main(void);
 #line 16 "tests/golden/run/fixedbugs-2622-a-null-read-while-another-thread-holds-the-loader-is-told.hero"
 void h_fixedbugs2622anullreadwhileanotherthreadholdstheloaderistold_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2622-a-null-read-while-another-thread-holds-the-loader-is-told.hero", "fixedbugs-2622-a-null-read-while-another-thread-holds-the-loader-is-told.main", 18, 11}; t2 = fixedbugs_2622_hold_loader_beside_a_fault(); } hero_print_int(t2); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2622-a-null-read-while-another-thread-holds-the-loader-is-told.hero", "fixedbugs-2622-a-null-read-while-another-thread-holds-the-loader-is-told.main", 19, 11}; t3 = fixedbugs_2622_null_in_libc(); } hero_print_int(t3); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2622-a-null-read-while-another-thread-holds-the-loader-is-told.hero", "fixedbugs-2622-a-null-read-while-another-thread-holds-the-loader-is-told.main", 18, 11}; t2 = fixedbugs_2622_hold_loader_beside_a_fault(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2622_hold_loader_beside_a_fault"); } hero_print_int(t2); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2622-a-null-read-while-another-thread-holds-the-loader-is-told.hero", "fixedbugs-2622-a-null-read-while-another-thread-holds-the-loader-is-told.main", 19, 11}; t3 = fixedbugs_2622_null_in_libc(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2622_null_in_libc"); } hero_print_int(t3); hero_print_end(); return;
 #line 242 "fixedbugs2622anullreadwhileanotherthreadholdstheloaderistold.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -337,7 +337,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("40d211b272f7a99e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("287f08397ea88267", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2622anullreadwhileanotherthreadholdstheloaderistold\tfixedbugs-2622-a-null-read-while-another-thread-holds-the-loader-is-told\n");

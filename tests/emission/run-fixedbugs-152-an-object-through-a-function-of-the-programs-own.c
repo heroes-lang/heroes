@@ -277,11 +277,11 @@ int32_t h_fixedbugs152anobjectthroughafunctionoftheprogramsown_ERANGE(void) {
 
 #line 21 "tests/golden/run/fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero"
 void h_fixedbugs152anobjectthroughafunctionoftheprogramsown_main(void) { int64_t h0_big; HERO_NODEBUG int32_t t1, t5, t8, t9; HERO_NODEBUG HeroStr t2; HERO_NODEBUG const char *t3; HERO_NODEBUG void *t4; HERO_NODEBUG int64_t t6, t7; HERO_NODEBUG _Bool t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero", "fixedbugs-152-an-object-through-a-function-of-the-programs-own.main", 22, 5}; (void)hero_errno_clear(); }
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero", "fixedbugs-152-an-object-through-a-function-of-the-programs-own.main", 23, 11}; t1 = hero_errno(); } hero_print_int(t1); hero_print_end();
-    t2 = HERO_STR_LIT(hero_str_19d86d81); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero", "fixedbugs-152-an-object-through-a-function-of-the-programs-own.main", 24, 25}; t3 = hero_str_lend_at(t2, &hero_here); } t4 = ((void *)0); t5 = ((__INT64_TYPE__)10); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero", "fixedbugs-152-an-object-through-a-function-of-the-programs-own.main", 24, 11}; t6 = strtoll(hero_cstr_nonnull_at(t3, &hero_here), t4, t5); } h0_big = t6;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero", "fixedbugs-152-an-object-through-a-function-of-the-programs-own.main", 22, 5}; (void)hero_errno_clear(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_errno_clear"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero", "fixedbugs-152-an-object-through-a-function-of-the-programs-own.main", 23, 11}; t1 = hero_errno(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_errno"); } hero_print_int(t1); hero_print_end();
+    t2 = HERO_STR_LIT(hero_str_19d86d81); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero", "fixedbugs-152-an-object-through-a-function-of-the-programs-own.main", 24, 25}; t3 = hero_str_lend_at(t2, &hero_here); } t4 = ((void *)0); t5 = ((__INT64_TYPE__)10); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero", "fixedbugs-152-an-object-through-a-function-of-the-programs-own.main", 24, 11}; t6 = strtoll(hero_cstr_nonnull_at(t3, &hero_here), t4, t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strtoll"); } h0_big = t6;
     t7 = h0_big; hero_print_int(t7); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero", "fixedbugs-152-an-object-through-a-function-of-the-programs-own.main", 26, 11}; t8 = hero_errno(); } t9 = h_fixedbugs152anobjectthroughafunctionoftheprogramsown_ERANGE(); t10 = t8 == t9; hero_print_bool(t10); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-152-an-object-through-a-function-of-the-programs-own.hero", "fixedbugs-152-an-object-through-a-function-of-the-programs-own.main", 26, 11}; t8 = hero_errno(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_errno"); } t9 = h_fixedbugs152anobjectthroughafunctionoftheprogramsown_ERANGE(); t10 = t8 == t9; hero_print_bool(t10); hero_print_end(); return;
 #line 286 "fixedbugs152anobjectthroughafunctionoftheprogramsown.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -381,7 +381,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4c779c04740c3341", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3424928b7fbd0c0a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs152anobjectthroughafunctionoftheprogramsown\tfixedbugs-152-an-object-through-a-function-of-the-programs-own\n");

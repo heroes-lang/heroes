@@ -281,7 +281,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 void h_fixedbugs151onearmofananonymousunionbuiltandread_main(void) { SA h0_s; HERO_NODEBUG int32_t t1, t2, t3, t5, t6, t8, t9, t11, t12; HERO_NODEBUG SA t4, t7, t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)7); t3 = ((__INT64_TYPE__)3); t4 = (SA){.kind = t1, .i = t2, .x = t3}; h0_s = t4; hero_pad_fill(&h0_s, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
     t5 = h0_s.i; hero_print_int(t5); hero_print_end();
-    t6 = ((__INT64_TYPE__)12); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.hero", "fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.main", 18, 11}; t7 = make_sa(t6); } t8 = t7.i; t9 = ((__INT64_TYPE__)12); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.hero", "fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.main", 18, 30}; t10 = make_sa(t9); } t11 = t10.x; if (__builtin_add_overflow(t8, t11, &t12)) hero_panic_overflow_at("fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.hero", "fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.main", 18, 11); hero_print_int(t12); hero_print_end(); return;
+    t6 = ((__INT64_TYPE__)12); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.hero", "fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.main", 18, 11}; t7 = make_sa(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sa"); } t8 = t7.i; t9 = ((__INT64_TYPE__)12); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.hero", "fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.main", 18, 30}; t10 = make_sa(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sa"); } t11 = t10.x; if (__builtin_add_overflow(t8, t11, &t12)) hero_panic_overflow_at("fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.hero", "fixedbugs-151-one-arm-of-an-anonymous-union-built-and-read.main", 18, 11); hero_print_int(t12); hero_print_end(); return;
 #line 286 "fixedbugs151onearmofananonymousunionbuiltandread.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs151onearmofananonymousunionbuiltandread_0SA_eq(const SA *hero_a, const SA *hero_b) {
@@ -397,7 +397,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1b249a7226e3c91f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("02d190f93294a1e8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs151onearmofananonymousunionbuiltandread\tfixedbugs-151-one-arm-of-an-anonymous-union-built-and-read\n");

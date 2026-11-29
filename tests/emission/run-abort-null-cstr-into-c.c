@@ -239,9 +239,9 @@ void h_abortnullcstrintoc_main(void);
 void h_abortnullcstrintoc_main(void) { const char * h0_absent; HERO_NODEBUG HeroStr t1, t2, t4, t8, t13; HERO_NODEBUG const char *t3, *t5, *t6, *t7, *t9, *t10, *t11; HERO_NODEBUG _Bool t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
 #line 27
-    t2 = HERO_STR_LIT(hero_str_1998f2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-null-cstr-into-c.hero", "abort-null-cstr-into-c.main", 27, 31}; t3 = hero_str_lend_at(t2, &hero_here); } t4 = HERO_STR_LIT(hero_str_203132); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-null-cstr-into-c.hero", "abort-null-cstr-into-c.main", 27, 53}; t5 = hero_str_lend_at(t4, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-null-cstr-into-c.hero", "abort-null-cstr-into-c.main", 27, 14}; t6 = (const char *)strstr(hero_cstr_nonnull_at(t3, &hero_here), hero_cstr_nonnull_at(t5, &hero_here)); } h0_absent = t6;
+    t2 = HERO_STR_LIT(hero_str_1998f2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-null-cstr-into-c.hero", "abort-null-cstr-into-c.main", 27, 31}; t3 = hero_str_lend_at(t2, &hero_here); } t4 = HERO_STR_LIT(hero_str_203132); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-null-cstr-into-c.hero", "abort-null-cstr-into-c.main", 27, 53}; t5 = hero_str_lend_at(t4, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-null-cstr-into-c.hero", "abort-null-cstr-into-c.main", 27, 14}; t6 = (const char *)strstr(hero_cstr_nonnull_at(t3, &hero_here), hero_cstr_nonnull_at(t5, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strstr"); } h0_absent = t6;
 #line 33
-    t7 = h0_absent; t8 = HERO_STR_LIT(hero_str_79); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-null-cstr-into-c.hero", "abort-null-cstr-into-c.main", 33, 41}; t9 = hero_str_lend_at(t8, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-null-cstr-into-c.hero", "abort-null-cstr-into-c.main", 33, 8}; t10 = (const char *)strstr(hero_cstr_nonnull_at(t7, &hero_here), hero_cstr_nonnull_at(t9, &hero_here)); } t11 = ((void *)0); t12 = t10 == t11; if (t12) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
+    t7 = h0_absent; t8 = HERO_STR_LIT(hero_str_79); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-null-cstr-into-c.hero", "abort-null-cstr-into-c.main", 33, 41}; t9 = hero_str_lend_at(t8, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-null-cstr-into-c.hero", "abort-null-cstr-into-c.main", 33, 8}; t10 = (const char *)strstr(hero_cstr_nonnull_at(t7, &hero_here), hero_cstr_nonnull_at(t9, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strstr"); } t11 = ((void *)0); t12 = t10 == t11; if (t12) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
     t13 = HERO_STR_LIT(hero_str_187ae0ee); hero_print_str(t13); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
 #line 247 "abortnullcstrintoc.c"
 }
@@ -342,7 +342,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0c630bef7cf99511", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7410027508aa6ddb", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("abortnullcstrintoc\tabort-null-cstr-into-c\n");

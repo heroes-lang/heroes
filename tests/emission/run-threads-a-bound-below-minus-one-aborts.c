@@ -223,7 +223,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2a488b346195ce69", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("11f581bb6d46a732", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsaboundbelowminusoneaborts\tthreads-a-bound-below-minus-one-aborts\n");

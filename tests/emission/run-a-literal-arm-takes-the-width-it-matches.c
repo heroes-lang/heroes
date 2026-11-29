@@ -421,7 +421,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1b839d885b05cbfe", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0330940f66b6a4c7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("aliteralarmtakesthewidthitmatches\ta-literal-arm-takes-the-width-it-matches\n");

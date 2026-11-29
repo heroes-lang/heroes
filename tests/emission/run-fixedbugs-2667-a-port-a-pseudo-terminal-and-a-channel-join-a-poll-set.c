@@ -236,8 +236,8 @@ void h_fixedbugs2667aportapseudoterminalandachanneljoinapollset_main(void);
 
 #line 15 "tests/golden/run/fixedbugs-2667-a-port-a-pseudo-terminal-and-a-channel-join-a-poll-set.hero"
 void h_fixedbugs2667aportapseudoterminalandachanneljoinapollset_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, t2, t3, t4, t6, t7, t8, t9, t10, t11, t12; HERO_NODEBUG int64_t t1, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2667-a-port-a-pseudo-terminal-and-a-channel-join-a-poll-set.hero", "fixedbugs-2667-a-port-a-pseudo-terminal-and-a-channel-join-a-poll-set.main", 16, 83}; t1 = pseudo_sides_join_a_set(); } t2 = HERO_STR_LIT(hero_str_24dc2788); t3 = hero_int_to_str(t1); t9 = h0_own0; h0_own0 = t3; hero_str_decref(t9); t4 = hero_str_concat(t2, t3); t10 = h1_own1; h1_own1 = t4; hero_str_decref(t10); hero_print_str(t4); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2667-a-port-a-pseudo-terminal-and-a-channel-join-a-poll-set.hero", "fixedbugs-2667-a-port-a-pseudo-terminal-and-a-channel-join-a-poll-set.main", 17, 80}; t5 = channel_ends_join_a_set(); } t6 = HERO_STR_LIT(hero_str_62f6644d); t7 = hero_int_to_str(t5); t11 = h2_own2; h2_own2 = t7; hero_str_decref(t11); t8 = hero_str_concat(t6, t7); t12 = h3_own3; h3_own3 = t8; hero_str_decref(t12); hero_print_str(t8); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2667-a-port-a-pseudo-terminal-and-a-channel-join-a-poll-set.hero", "fixedbugs-2667-a-port-a-pseudo-terminal-and-a-channel-join-a-poll-set.main", 16, 83}; t1 = pseudo_sides_join_a_set(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pseudo_sides_join_a_set"); } t2 = HERO_STR_LIT(hero_str_24dc2788); t3 = hero_int_to_str(t1); t9 = h0_own0; h0_own0 = t3; hero_str_decref(t9); t4 = hero_str_concat(t2, t3); t10 = h1_own1; h1_own1 = t4; hero_str_decref(t10); hero_print_str(t4); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2667-a-port-a-pseudo-terminal-and-a-channel-join-a-poll-set.hero", "fixedbugs-2667-a-port-a-pseudo-terminal-and-a-channel-join-a-poll-set.main", 17, 80}; t5 = channel_ends_join_a_set(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "channel_ends_join_a_set"); } t6 = HERO_STR_LIT(hero_str_62f6644d); t7 = hero_int_to_str(t5); t11 = h2_own2; h2_own2 = t7; hero_str_decref(t11); t8 = hero_str_concat(t6, t7); t12 = h3_own3; h3_own3 = t8; hero_str_decref(t12); hero_print_str(t8); hero_print_end();
 #line 242 "fixedbugs2667aportapseudoterminalandachanneljoinapollset.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
@@ -342,7 +342,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2bfee2891ce2d136", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("13abd9102893a9ff", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2667aportapseudoterminalandachanneljoinapollset\tfixedbugs-2667-a-port-a-pseudo-terminal-and-a-channel-join-a-poll-set\n");

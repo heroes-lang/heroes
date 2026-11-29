@@ -428,7 +428,7 @@ void h_fixedbugs092getsockoptreadsitslengththroughacell_main(void) {
     hero_unreachable();
 hero_bb3:
 #line 21 "tests/golden/run/fixedbugs-092-getsockopt-reads-its-length-through-a-cell.hero"
-    t19 = h1_f1; t20 = t19.hero_as.hero_ok; t21 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-getsockopt-reads-its-length-through-a-cell.hero", "fixedbugs-092-getsockopt-reads-its-length-through-a-cell.main", 21, 10}; t22 = socket(t10, t20, t21); } h2_fd = t22;
+    t19 = h1_f1; t20 = t19.hero_as.hero_ok; t21 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-getsockopt-reads-its-length-through-a-cell.hero", "fixedbugs-092-getsockopt-reads-its-length-through-a-cell.main", 21, 10}; t22 = socket(t10, t20, t21); if (hero_c_watched != 0) hero_c_returned(&hero_here, "socket"); } h2_fd = t22;
     t23 = ((__INT64_TYPE__)7); t24 = ((__INT64_TYPE__)7); t25 = (struct linger){.l_onoff = t23, .l_linger = t24}; h3_l = t25; hero_pad_fill(&h3_l, sizeof(struct linger), 1, hero_pad_g_4, hero_pad_n_4);
     t26 = ((__UINT64_TYPE__)8); h4_n = t26;
     t27 = h2_fd; t28 = h_fixedbugs092getsockoptreadsitslengththroughacell_SOL_SOCKET(); if (t28 >= -2147483648LL && t28 <= 2147483647LL) { t29 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int32_t)t28}; } else { t29 = (h_0opt_e1f4933){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t55 = h9_own9; h9_own9 = t29; h_0opt_e1f4933_release(&t55); t56 = h5_f2; h_0opt_e1f4933_retain(&t29); h5_f2 = t29; h_0opt_e1f4933_release(&t56); t30 = h5_f2; t31 = t30.hero_tag; t32 = ((__INT64_TYPE__)0); t33 = t31 == t32; if (t33) goto hero_bb5; else goto hero_bb6; hero_bb4:
@@ -445,7 +445,7 @@ hero_bb5:
     hero_unreachable();
 hero_bb7:
 #line 24 "tests/golden/run/fixedbugs-092-getsockopt-reads-its-length-through-a-cell.hero"
-    t46 = h6_f3; t47 = t46.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-getsockopt-reads-its-length-through-a-cell.hero", "fixedbugs-092-getsockopt-reads-its-length-through-a-cell.main", 24, 11}; if ((uint64_t)(h4_n) > (uint64_t)(sizeof(h3_l) / sizeof(*(void *restrict)0))) hero_panic_at(sizeof(*(void *restrict)0) == 1 ? "`getsockopt` was given a count past the record lent whole to `value`, read from `len` at run time and counted in bytes" : "`getsockopt` was given a count past the record lent whole to `value`, read from `len` at run time and counted in what the header's `void *restrict` points at", "fixedbugs-092-getsockopt-reads-its-length-through-a-cell.hero", "fixedbugs-092-getsockopt-reads-its-length-through-a-cell.main", 24, 11); hero_lend_local_name(hero_lend_h3_l, "getsockopt", "value"); hero_lend_local_name(hero_lend_h4_n, "getsockopt", "len"); hero_pad_fill(&h3_l, sizeof(struct linger), 1, hero_pad_g_4, hero_pad_n_4); t48 = getsockopt(t27, t37, t47, &h3_l, (void *)&h4_n); } hero_print_int(t48); hero_print_end();
+    t46 = h6_f3; t47 = t46.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-092-getsockopt-reads-its-length-through-a-cell.hero", "fixedbugs-092-getsockopt-reads-its-length-through-a-cell.main", 24, 11}; if ((uint64_t)(h4_n) > (uint64_t)(sizeof(h3_l) / sizeof(*(void *restrict)0))) hero_panic_at(sizeof(*(void *restrict)0) == 1 ? "`getsockopt` was given a count past the record lent whole to `value`, read from `len` at run time and counted in bytes" : "`getsockopt` was given a count past the record lent whole to `value`, read from `len` at run time and counted in what the header's `void *restrict` points at", "fixedbugs-092-getsockopt-reads-its-length-through-a-cell.hero", "fixedbugs-092-getsockopt-reads-its-length-through-a-cell.main", 24, 11); hero_lend_local_name(hero_lend_h3_l, "getsockopt", "value"); hero_lend_local_name(hero_lend_h4_n, "getsockopt", "len"); hero_pad_fill(&h3_l, sizeof(struct linger), 1, hero_pad_g_4, hero_pad_n_4); t48 = getsockopt(t27, t37, t47, &h3_l, (void *)&h4_n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "getsockopt"); } hero_print_int(t48); hero_print_end();
     t49 = h3_l.l_onoff; hero_print_int(t49); hero_print_end();
     t50 = h4_n; hero_print_int(t50); hero_print_end();
 #line 452 "fixedbugs092getsockoptreadsitslengththroughacell.c"
@@ -612,7 +612,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1bbe339c3f522bf4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("036b2a234b0304bd", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs092getsockoptreadsitslengththroughacell\tfixedbugs-092-getsockopt-reads-its-length-through-a-cell\n");

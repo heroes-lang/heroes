@@ -213,7 +213,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2c6fce1c4620c21d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("141cc4a351d19ae6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("placealeaseendedtwicenamesitsplace\tplace-a-lease-ended-twice-names-its-place\n");

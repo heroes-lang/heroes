@@ -231,8 +231,8 @@ void h_fixedbugs143amacroreachedthroughafunctionoftheprogramsown_main(void);
 
 #line 12 "tests/golden/run/fixedbugs-143-a-macro-reached-through-a-function-of-the-programs-own.hero"
 void h_fixedbugs143amacroreachedthroughafunctionoftheprogramsown_main(void) { HERO_NODEBUG int32_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-143-a-macro-reached-through-a-function-of-the-programs-own.hero", "fixedbugs-143-a-macro-reached-through-a-function-of-the-programs-own.main", 13, 11}; t2 = hero_SQUARE(t1); } hero_print_int(t2); hero_print_end();
-    t3 = ((__INT64_TYPE__)-4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-143-a-macro-reached-through-a-function-of-the-programs-own.hero", "fixedbugs-143-a-macro-reached-through-a-function-of-the-programs-own.main", 14, 11}; t4 = hero_SQUARE(t3); } hero_print_int(t4); hero_print_end(); return;
+    t1 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-143-a-macro-reached-through-a-function-of-the-programs-own.hero", "fixedbugs-143-a-macro-reached-through-a-function-of-the-programs-own.main", 13, 11}; t2 = hero_SQUARE(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_SQUARE"); } hero_print_int(t2); hero_print_end();
+    t3 = ((__INT64_TYPE__)-4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-143-a-macro-reached-through-a-function-of-the-programs-own.hero", "fixedbugs-143-a-macro-reached-through-a-function-of-the-programs-own.main", 14, 11}; t4 = hero_SQUARE(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_SQUARE"); } hero_print_int(t4); hero_print_end(); return;
 #line 237 "fixedbugs143amacroreachedthroughafunctionoftheprogramsown.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -332,7 +332,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("075cd57360fc9414", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6f09cbf96cad6cdd", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs143amacroreachedthroughafunctionoftheprogramsown\tfixedbugs-143-a-macro-reached-through-a-function-of-the-programs-own\n");

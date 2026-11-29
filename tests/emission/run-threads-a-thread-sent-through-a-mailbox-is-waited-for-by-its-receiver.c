@@ -450,7 +450,7 @@ HERO_TU_LOCAL void h_0run_32f36b6c(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6f2e65402224bf9f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("56db5bc72dd59868", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsathreadsentthroughamailboxiswaitedforbyitsreceiver\tthreads-a-thread-sent-through-a-mailbox-is-waited-for-by-its-receiver\n");

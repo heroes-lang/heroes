@@ -289,7 +289,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2704aclongjmpover
 #line 20 "tests/golden/run/fixedbugs-2704-a-c-longjmp-over-the-frame-of-a-callback-holding-a-str-ends-the-program-quietly.hero"
 __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2704aclongjmpovertheframeofacallbackholdingastrendstheprogramquietly_body(int64_t h0_n) { hero_thread_guard("fixedbugs2704aclongjmpovertheframeofacallbackholdingastrendstheprogramquietly.body"); HeroStr h1_word __attribute__((__cleanup__(hero_unwind_str))) = {0}; HERO_NODEBUG HeroStr h2_own2 __attribute__((__cleanup__(hero_unwind_str))) = {0}, h3_own3 __attribute__((__cleanup__(hero_unwind_str))) = {0}, t2, t3, t4, t5, t7, t8, t9; HERO_NODEBUG int64_t t1, t6; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = hero_int_to_str(t1); t7 = h2_own2; h2_own2 = t2; hero_str_decref(t7); t3 = HERO_STR_LIT(hero_str_23f33d70); t4 = hero_str_concat(t2, t3); t8 = h3_own3; h3_own3 = t4; hero_str_decref(t8); t9 = h1_word; hero_str_incref(t4); h1_word = t4; hero_str_decref(t9);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2704-a-c-longjmp-over-the-frame-of-a-callback-holding-a-str-ends-the-program-quietly.hero", "fixedbugs-2704-a-c-longjmp-over-the-frame-of-a-callback-holding-a-str-ends-the-program-quietly.body", 22, 5}; (void)hero_ccd_h_fixedbugs2704aclongjmpovertheframeofacallbackholdingastrendstheprogramquietly_ab_throw(); hero_unwind_returned(__builtin_frame_address(0)); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2704-a-c-longjmp-over-the-frame-of-a-callback-holding-a-str-ends-the-program-quietly.hero", "fixedbugs-2704-a-c-longjmp-over-the-frame-of-a-callback-holding-a-str-ends-the-program-quietly.body", 22, 5}; (void)hero_ccd_h_fixedbugs2704aclongjmpovertheframeofacallbackholdingastrendstheprogramquietly_ab_throw(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ab_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
     t5 = h1_word; t6 = hero_str_len(t5);
 #line 295 "fixedbugs2704aclongjmpovertheframeofacallbackholdingastrendstheprogramquietly.c"
     hero_str_release_at(&h1_word);
@@ -311,7 +311,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 
 #line 25 "tests/golden/run/fixedbugs-2704-a-c-longjmp-over-the-frame-of-a-callback-holding-a-str-ends-the-program-quietly.hero"
 void h_fixedbugs2704aclongjmpovertheframeofacallbackholdingastrendstheprogramquietly_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_25322baa); t2 = h_fixedbugs2704aclongjmpovertheframeofacallbackholdingastrendstheprogramquietly_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2704-a-c-longjmp-over-the-frame-of-a-callback-holding-a-str-ends-the-program-quietly.hero", "fixedbugs-2704-a-c-longjmp-over-the-frame-of-a-callback-holding-a-str-ends-the-program-quietly.main", 26, 22}; t3 = hero_ccd_h_fixedbugs2704aclongjmpovertheframeofacallbackholdingastrendstheprogramquietly_ab_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
+    t1 = HERO_STR_LIT(hero_str_25322baa); t2 = h_fixedbugs2704aclongjmpovertheframeofacallbackholdingastrendstheprogramquietly_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2704-a-c-longjmp-over-the-frame-of-a-callback-holding-a-str-ends-the-program-quietly.hero", "fixedbugs-2704-a-c-longjmp-over-the-frame-of-a-callback-holding-a-str-ends-the-program-quietly.main", 26, 22}; t3 = hero_ccd_h_fixedbugs2704aclongjmpovertheframeofacallbackholdingastrendstheprogramquietly_ab_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ab_try"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
 #line 316 "fixedbugs2704aclongjmpovertheframeofacallbackholdingastrendstheprogramquietly.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -429,7 +429,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("79bb771a701f7d12", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("61686da17bd055db", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2704aclongjmpovertheframeofacallbackholdingastrendstheprogramquietly\tfixedbugs-2704-a-c-longjmp-over-the-frame-of-a-callback-holding-a-str-ends-the-program-quietly\n");

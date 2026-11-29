@@ -233,7 +233,7 @@ void h_fixedbugsajmpbufinastaticpagemadeunreadablebeforethenextsaveruns_main(voi
 
 #line 19 "tests/golden/run/fixedbugs-a-jmp-buf-in-a-static-page-made-unreadable-before-the-next-save-runs.hero"
 void h_fixedbugsajmpbufinastaticpagemadeunreadablebeforethenextsaveruns_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int32_t t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_51592fe9); t2 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-jmp-buf-in-a-static-page-made-unreadable-before-the-next-save-runs.hero", "fixedbugs-a-jmp-buf-in-a-static-page-made-unreadable-before-the-next-save-runs.main", 20, 21}; t3 = ur_run(t2); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
+    t1 = HERO_STR_LIT(hero_str_51592fe9); t2 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-jmp-buf-in-a-static-page-made-unreadable-before-the-next-save-runs.hero", "fixedbugs-a-jmp-buf-in-a-static-page-made-unreadable-before-the-next-save-runs.main", 20, 21}; t3 = ur_run(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ur_run"); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
 #line 238 "fixedbugsajmpbufinastaticpagemadeunreadablebeforethenextsaveruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -333,7 +333,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6a49e9763ef15795", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("51f6dffd4aa2305e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsajmpbufinastaticpagemadeunreadablebeforethenextsaveruns\tfixedbugs-a-jmp-buf-in-a-static-page-made-unreadable-before-the-next-save-runs\n");

@@ -114,8 +114,8 @@ void h_fixedbugs2490astagedfolderleftstandingistoldastheprograms_main(void);
 
 #line 10 "tests/golden/run/fixedbugs-2490-a-staged-folder-left-standing-is-told-as-the-program-s.hero"
 void h_fixedbugs2490astagedfolderleftstandingistoldastheprograms_main(void) { HERO_NODEBUG HeroStr t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_4808f93f); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-a-staged-folder-left-standing-is-told-as-the-program-s.hero", "fixedbugs-2490-a-staged-folder-left-standing-is-told-as-the-program-s.main", 11, 5}; (void)hero_run_dir(t1); }
-    t2 = HERO_STR_LIT(hero_str_32584e2a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-a-staged-folder-left-standing-is-told-as-the-program-s.hero", "fixedbugs-2490-a-staged-folder-left-standing-is-told-as-the-program-s.main", 12, 5}; (void)hero_run_dir(t2); }
+    t1 = HERO_STR_LIT(hero_str_4808f93f); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-a-staged-folder-left-standing-is-told-as-the-program-s.hero", "fixedbugs-2490-a-staged-folder-left-standing-is-told-as-the-program-s.main", 11, 5}; (void)hero_run_dir(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_dir"); }
+    t2 = HERO_STR_LIT(hero_str_32584e2a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2490-a-staged-folder-left-standing-is-told-as-the-program-s.hero", "fixedbugs-2490-a-staged-folder-left-standing-is-told-as-the-program-s.main", 12, 5}; (void)hero_run_dir(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_dir"); }
     t3 = HERO_STR_LIT(hero_str_7dbf1deb); hero_print_str(t3); hero_print_end(); return;
 #line 121 "fixedbugs2490astagedfolderleftstandingistoldastheprograms.c"
 }
@@ -216,7 +216,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1bc5aa7a57d33f9f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0372a10163841868", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2490astagedfolderleftstandingistoldastheprograms\tfixedbugs-2490-a-staged-folder-left-standing-is-told-as-the-program-s\n");

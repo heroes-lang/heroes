@@ -252,18 +252,18 @@ void h_limitacopyreadafteramillionlaterendsisnotcaught_main(void);
 
 #line 19 "tests/golden/run/limit-a-copy-read-after-a-million-later-ends-is-not-caught.hero"
 void h_limitacopyreadafteramillionlaterendsisnotcaught_main(void) { big * h0_target; big * h1_keep; int64_t h2_i; big * h3_n; HERO_NODEBUG big *t1, *t2, *t3, *t8, *t9, *t16; HERO_NODEBUG int64_t t4, t5, t6, t10, t11, t12, t14, t17; HERO_NODEBUG _Bool t7; HERO_NODEBUG HeroStr t13, t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-copy-read-after-a-million-later-ends-is-not-caught.hero", "limit-a-copy-read-after-a-million-later-ends-is-not-caught.main", 20, 14}; t1 = big_new(); hero_handle_acquired_at(t1, "big_free", &hero_here); } h0_target = t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-copy-read-after-a-million-later-ends-is-not-caught.hero", "limit-a-copy-read-after-a-million-later-ends-is-not-caught.main", 20, 14}; t1 = big_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "big_new"); hero_handle_acquired_at(t1, "big_free", &hero_here); } h0_target = t1;
     t2 = h0_target; h1_keep = t2;
-    t3 = h0_target; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-copy-read-after-a-million-later-ends-is-not-caught.hero", "limit-a-copy-read-after-a-million-later-ends-is-not-caught.main", 22, 5}; { hero_handle_alive_at(t3, "the argument `n` of `big_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t3, "big_free", ((void *)0), &hero_here); (void)big_free(t3); if (hero_handle_ended(t3, hero_life_0_0) && h0_target == t3) h0_target = hero_handle_dead(); } }
+    t3 = h0_target; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-copy-read-after-a-million-later-ends-is-not-caught.hero", "limit-a-copy-read-after-a-million-later-ends-is-not-caught.main", 22, 5}; { hero_handle_alive_at(t3, "the argument `n` of `big_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t3, "big_free", ((void *)0), &hero_here); (void)big_free(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "big_free"); if (hero_handle_ended(t3, hero_life_0_0) && h0_target == t3) h0_target = hero_handle_dead(); } }
     t4 = ((__INT64_TYPE__)0); h2_i = t4; goto hero_bb1; hero_bb1:
 #line 25
     t5 = h2_i; t6 = ((__INT64_TYPE__)1048576); t7 = t5 < t6; if (t7) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-copy-read-after-a-million-later-ends-is-not-caught.hero", "limit-a-copy-read-after-a-million-later-ends-is-not-caught.main", 26, 13}; t8 = big_new(); hero_handle_acquired_at(t8, "big_free", &hero_here); } h3_n = t8;
-    t9 = h3_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-copy-read-after-a-million-later-ends-is-not-caught.hero", "limit-a-copy-read-after-a-million-later-ends-is-not-caught.main", 27, 9}; { hero_handle_alive_at(t9, "the argument `n` of `big_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t9, "big_free", ((void *)0), &hero_here); (void)big_free(t9); if (hero_handle_ended(t9, hero_life_0_0) && h3_n == t9) h3_n = hero_handle_dead(); } }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-copy-read-after-a-million-later-ends-is-not-caught.hero", "limit-a-copy-read-after-a-million-later-ends-is-not-caught.main", 26, 13}; t8 = big_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "big_new"); hero_handle_acquired_at(t8, "big_free", &hero_here); } h3_n = t8;
+    t9 = h3_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-copy-read-after-a-million-later-ends-is-not-caught.hero", "limit-a-copy-read-after-a-million-later-ends-is-not-caught.main", 27, 9}; { hero_handle_alive_at(t9, "the argument `n` of `big_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t9, "big_free", ((void *)0), &hero_here); (void)big_free(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "big_free"); if (hero_handle_ended(t9, hero_life_0_0) && h3_n == t9) h3_n = hero_handle_dead(); } }
     t10 = h2_i; t11 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t10, t11, &t12)) hero_panic_overflow_at("limit-a-copy-read-after-a-million-later-ends-is-not-caught.hero", "limit-a-copy-read-after-a-million-later-ends-is-not-caught.main", 28, 13); h2_i = t12; goto hero_bb1; hero_bb3:
 #line 30
     t13 = HERO_STR_LIT(hero_str_11c935bc); t14 = h2_i; hero_print_str(t13); hero_print_int(t14); hero_print_end();
-    t15 = HERO_STR_LIT(hero_str_eb0c0ab); t16 = h1_keep; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-copy-read-after-a-million-later-ends-is-not-caught.hero", "limit-a-copy-read-after-a-million-later-ends-is-not-caught.main", 31, 33}; hero_handle_alive_at(t16, "the argument `n` of `big_value`", &hero_here); t17 = big_value(t16); } hero_print_str(t15); hero_print_int(t17); hero_print_end(); return;
+    t15 = HERO_STR_LIT(hero_str_eb0c0ab); t16 = h1_keep; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"limit-a-copy-read-after-a-million-later-ends-is-not-caught.hero", "limit-a-copy-read-after-a-million-later-ends-is-not-caught.main", 31, 33}; hero_handle_alive_at(t16, "the argument `n` of `big_value`", &hero_here); t17 = big_value(t16); if (hero_c_watched != 0) hero_c_returned(&hero_here, "big_value"); } hero_print_str(t15); hero_print_int(t17); hero_print_end(); return;
 #line 268 "limitacopyreadafteramillionlaterendsisnotcaught.c"
 }
 HERO_TU_LOCAL _Bool h_limitacopyreadafteramillionlaterendsisnotcaught_0Big_eq(big * const *hero_a, big * const *hero_b) {
@@ -374,7 +374,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("55b7caf9454c02a6", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3d64c18050fcdb6f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("limitacopyreadafteramillionlaterendsisnotcaught\tlimit-a-copy-read-after-a-million-later-ends-is-not-caught\n");

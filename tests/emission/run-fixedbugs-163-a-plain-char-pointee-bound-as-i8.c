@@ -236,7 +236,7 @@ void h_fixedbugs163aplaincharpointeeboundasi8_main(void) {
 #line 15
     int8_t *const hero_lend_h0_v = (int8_t *)hero_lend_local(sizeof(int8_t), "fixedbugs163aplaincharpointeeboundasi8.main", "v"); HERO_NODEBUG int8_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); h0_v = t1;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-163-a-plain-char-pointee-bound-as-i8.hero", "fixedbugs-163-a-plain-char-pointee-bound-as-i8.main", 17, 5}; hero_lend_local_name(hero_lend_h0_v, "fill", "p"); (void)fill((void *)&h0_v); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-163-a-plain-char-pointee-bound-as-i8.hero", "fixedbugs-163-a-plain-char-pointee-bound-as-i8.main", 17, 5}; hero_lend_local_name(hero_lend_h0_v, "fill", "p"); (void)fill((void *)&h0_v); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fill"); }
     t2 = h0_v; hero_print_int(t2); hero_print_end(); hero_lend_local_give(hero_lend_h0_v); return;
 #line 242 "fixedbugs163aplaincharpointeeboundasi8.c"
 }
@@ -338,7 +338,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("318fd0cf0ae0cdbe", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("193cc7561691a687", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs163aplaincharpointeeboundasi8\tfixedbugs-163-a-plain-char-pointee-bound-as-i8\n");

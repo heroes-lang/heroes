@@ -316,7 +316,7 @@ __attribute__((__noinline__)) void h_fixedbugs2364apartialrecordanothermodulesma
 
 #line 9 "tests/golden/run/fixedbugs2364/defines_wide.hero"
 Pw h_fixedbugs2364defineswide_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Pw t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/defines_wide.hero", "defines_wide.make", 10, 12}; t2 = pw_make(t1); } return t2;
+    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/defines_wide.hero", "defines_wide.make", 10, 12}; t2 = pw_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pw_make"); } return t2;
 #line 321 "fixedbugs2364apartialrecordanothermodulesmacrowouldwidenreadsasitsown.c"
 }
 
@@ -326,7 +326,7 @@ __attribute__((__noinline__)) void h_fixedbugs2364rx_make(Rx *hero_out, int32_t 
 #define t2 (*hero_big_t2)
 #line 10
     HERO_NODEBUG int32_t t1; HERO_NODEBUG Rx *const hero_big_t2 = (Rx *)hero_frame_take(sizeof(Rx)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rx.hero", "rx.make", 11, 12}; t2 = rx_make(t1); } if (hero_out != ((void *)0)) *hero_out = t2; hero_frame_give(hero_big_t2); return;
+    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rx.hero", "rx.make", 11, 12}; t2 = rx_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "rx_make"); } if (hero_out != ((void *)0)) *hero_out = t2; hero_frame_give(hero_big_t2); return;
 #line 331 "fixedbugs2364apartialrecordanothermodulesmacrowouldwidenreadsasitsown.c"
 }
 #undef t2
@@ -347,7 +347,7 @@ __attribute__((__noinline__)) int32_t h_fixedbugs2364rx_sum(const Rx *hero_in_h0
 #line 13
     Rx *const hero_lend_h1_c = (Rx *)hero_lend_local(sizeof(Rx), "fixedbugs2364rx.sum", "c"); HERO_NODEBUG Rx *const hero_big_t1 = (Rx *)hero_frame_take(sizeof(Rx)); HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r; h1_c = t1; hero_pad_fill(&h1_c, sizeof(Rx), 1, hero_pad_g_4, hero_pad_n_4);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rx.hero", "rx.sum", 15, 12}; hero_lend_local_name(hero_lend_h1_c, "rx_sum", "r"); hero_pad_fill(&h1_c, sizeof(Rx), 1, hero_pad_g_4, hero_pad_n_4); t2 = rx_sum(&h1_c); } hero_lend_local_give(hero_lend_h1_c); hero_frame_give(hero_big_t1); return t2;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rx.hero", "rx.sum", 15, 12}; hero_lend_local_name(hero_lend_h1_c, "rx_sum", "r"); hero_pad_fill(&h1_c, sizeof(Rx), 1, hero_pad_g_4, hero_pad_n_4); t2 = rx_sum(&h1_c); if (hero_c_watched != 0) hero_c_returned(&hero_here, "rx_sum"); } hero_lend_local_give(hero_lend_h1_c); hero_frame_give(hero_big_t1); return t2;
 #line 352 "fixedbugs2364apartialrecordanothermodulesmacrowouldwidenreadsasitsown.c"
 }
 #undef h1_c
@@ -473,7 +473,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("60c56fb620ae0cda", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4872663d2c5ee5a3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2364apartialrecordanothermodulesmacrowouldwidenreadsasitsown\tfixedbugs-2364-a-partial-record-another-module-s-macro-would-widen-reads-as-its-own\nfixedbugs2364defineswide\tdefines_wide\nfixedbugs2364rx\trx\n");

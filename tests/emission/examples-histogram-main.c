@@ -215,13 +215,13 @@ HeroArrayHeader * h_main_counts(void) { HeroArrayHeader * h0_handles = {0}; int6
     t2 = ((__INT64_TYPE__)0); h1_d = t2; goto hero_bb1; hero_bb1:
 #line 53
     t3 = h1_d; t4 = ((__INT64_TYPE__)10); t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h_main_count_of; t8 = h1_d; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.counts", 54, 32}; t9 = hero_ccd_h_main_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t7), t8); } hero_array_push_owned(&h0_handles, &t9);
+    t7 = h_main_count_of; t8 = h1_d; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.counts", 54, 32}; t9 = hero_ccd_h_main_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t7), t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } hero_array_push_owned(&h0_handles, &t9);
     t11 = h1_d; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("main.hero", "main.counts", 55, 13); h1_d = t13; goto hero_bb1; hero_bb3:
 #line 57
     t14 = hero_array_new(&hero_desc_int, 1); t34 = h7_own7; h7_own7 = t14; hero_array_decref(t34); t35 = h2_out; hero_array_incref(t14); h2_out = t14; hero_array_decref(t35);
 #line 59
     t15 = h0_handles; t36 = h3_xs0; hero_array_incref(t15); h3_xs0 = t15; hero_array_decref(t36); t16 = ((__INT64_TYPE__)0); h4_i0 = t16; goto hero_bb4; hero_bb4: t17 = h4_i0; t18 = h3_xs0; t19 = ((void)(t18 == ((void *)0) ? ((void)hero_array_len(t18), hero_unreachable()) : (void)0), t18->len); t20 = t17 < t19; if (t20) goto hero_bb5; else goto hero_bb7; hero_bb5: t21 = h3_xs0; t22 = h4_i0; t23 = ((void)((t21 == ((void *)0) || t22 < 0 || t22 >= t21->len) ? hero_panic_index_at(t21, t22, "main.hero", "main.counts", 59, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t21) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t21 + 1))[t22]); h5_h = t23;
-    t25 = h5_h; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.counts", 60, 24}; t26 = hero_ccd_h_main_hero_thread_join(t25); } hero_array_push_owned(&h2_out, &t26); goto hero_bb6; hero_bb6:
+    t25 = h5_h; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.counts", 60, 24}; t26 = hero_ccd_h_main_hero_thread_join(t25); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } hero_array_push_owned(&h2_out, &t26); goto hero_bb6; hero_bb6:
 #line 59
     t28 = h4_i0; t29 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("main.hero", "main.counts", 59, 9); h4_i0 = t30; goto hero_bb4; hero_bb7:
 #line 62
@@ -346,7 +346,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("30be0b1f2ebc72b9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("186b01a63a6d4b82", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

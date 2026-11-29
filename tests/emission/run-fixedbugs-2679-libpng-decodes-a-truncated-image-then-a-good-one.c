@@ -235,10 +235,10 @@ void h_fixedbugs2679libpngdecodesatruncatedimagethenagoodone_main(void);
 
 #line 18 "tests/golden/run/fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.hero"
 void h_fixedbugs2679libpngdecodesatruncatedimagethenagoodone_main(void) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5, t6, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.hero", "fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.main", 19, 11}; t1 = png_make(); } hero_print_int(t1); hero_print_end();
-    t2 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.hero", "fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.main", 20, 11}; t3 = png_decode(t2); } hero_print_int(t3); hero_print_end();
-    t4 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.hero", "fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.main", 21, 11}; t5 = png_decode(t4); } hero_print_int(t5); hero_print_end();
-    t6 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.hero", "fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.main", 22, 11}; t7 = png_decode(t6); } hero_print_int(t7); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.hero", "fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.main", 19, 11}; t1 = png_make(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "png_make"); } hero_print_int(t1); hero_print_end();
+    t2 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.hero", "fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.main", 20, 11}; t3 = png_decode(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "png_decode"); } hero_print_int(t3); hero_print_end();
+    t4 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.hero", "fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.main", 21, 11}; t5 = png_decode(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "png_decode"); } hero_print_int(t5); hero_print_end();
+    t6 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.hero", "fixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one.main", 22, 11}; t7 = png_decode(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "png_decode"); } hero_print_int(t7); hero_print_end(); return;
 #line 243 "fixedbugs2679libpngdecodesatruncatedimagethenagoodone.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -338,7 +338,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4cd161b972509c1a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("347e58407e0174e3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2679libpngdecodesatruncatedimagethenagoodone\tfixedbugs-2679-libpng-decodes-a-truncated-image-then-a-good-one\n");

@@ -233,7 +233,7 @@ void h_fixedbugsacoroutinethatunmapsthecontextitwasswitchedtoandendsthroughuclin
 
 #line 18 "tests/golden/run/fixedbugs-a-coroutine-that-unmaps-the-context-it-was-switched-to-and-ends-through-uc-link-runs.hero"
 void h_fixedbugsacoroutinethatunmapsthecontextitwasswitchedtoandendsthroughuclinkruns_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int32_t t2, t3; HERO_NODEBUG int64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_773763a3); t2 = ((__INT64_TYPE__)1); t3 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-that-unmaps-the-context-it-was-switched-to-and-ends-through-uc-link-runs.hero", "fixedbugs-a-coroutine-that-unmaps-the-context-it-was-switched-to-and-ends-through-uc-link-runs.main", 19, 23}; t4 = gb_run(t2, t3); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
+    t1 = HERO_STR_LIT(hero_str_773763a3); t2 = ((__INT64_TYPE__)1); t3 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-that-unmaps-the-context-it-was-switched-to-and-ends-through-uc-link-runs.hero", "fixedbugs-a-coroutine-that-unmaps-the-context-it-was-switched-to-and-ends-through-uc-link-runs.main", 19, 23}; t4 = gb_run(t2, t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "gb_run"); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
 #line 238 "fixedbugsacoroutinethatunmapsthecontextitwasswitchedtoandendsthroughuclinkruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -333,7 +333,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5f005c8d0a1f5412", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("46ad531415d02cdb", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsacoroutinethatunmapsthecontextitwasswitchedtoandendsthroughuclinkruns\tfixedbugs-a-coroutine-that-unmaps-the-context-it-was-switched-to-and-ends-through-uc-link-runs\n");

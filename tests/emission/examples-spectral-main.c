@@ -363,7 +363,7 @@ double h_main_spectral_norm(int64_t h0_n) { HeroArrayHeader * h1_u = {0}; HeroAr
     t31 = h5_vv; t32 = h2_v; t33 = h6_at; t34 = ((void)((t32 == ((void *)0) || t33 < 0 || t33 >= t32->len) ? hero_panic_index_at(t32, t33, "main.hero", "main.spectral_norm", 132, 19) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t32) != sizeof(double) ? hero_unreachable() : (void)0), ((double const *)(const void *)(t32 + 1))[t33]); t35 = h2_v; t36 = h6_at; t37 = ((void)((t35 == ((void *)0) || t36 < 0 || t36 >= t35->len) ? hero_panic_index_at(t35, t36, "main.hero", "main.spectral_norm", 132, 27) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t35) != sizeof(double) ? hero_unreachable() : (void)0), ((double const *)(const void *)(t35 + 1))[t36]); t38 = t34 * t37; t39 = t31 + t38; h5_vv = t39;
     t40 = h6_at; t41 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t40, t41, &t42)) hero_panic_overflow_at("main.hero", "main.spectral_norm", 133, 14); h6_at = t42; goto hero_bb4; hero_bb6:
 #line 135
-    t43 = h4_vbv; t44 = h5_vv; t45 = t43 / t44; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.spectral_norm", 135, 12}; t46 = sqrt(t45); }
+    t43 = h4_vbv; t44 = h5_vv; t45 = t43 / t44; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.spectral_norm", 135, 12}; t46 = sqrt(t45); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqrt"); }
 #line 368 "main.c"
     hero_array_release_at(&h1_u);
     hero_array_release_at(&h2_v);
@@ -540,7 +540,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1178bf6c141a8fc3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7925b5f21fcb688c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

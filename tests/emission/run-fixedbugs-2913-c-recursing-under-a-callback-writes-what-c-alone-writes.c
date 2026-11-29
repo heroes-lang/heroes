@@ -354,7 +354,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2913crecursingund
 
 #line 21 "tests/golden/run/fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero"
 int64_t h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter(int64_t h0_n) { hero_thread_guard("fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.enter"); HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero", "fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.enter", 22, 12}; t2 = hero_ccd_h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_canary_c_deep(t1); hero_unwind_returned(__builtin_frame_address(0)); } return t2;
+    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero", "fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.enter", 22, 12}; t2 = hero_ccd_h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_canary_c_deep(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "canary_c_deep"); hero_unwind_returned(__builtin_frame_address(0)); } return t2;
 #line 359 "fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.c"
 }
 
@@ -371,13 +371,13 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 
 #line 24 "tests/golden/run/fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero"
 void h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_main(void) { int64_t h0_under; int64_t h1_reach; HERO_NODEBUG _Bool h2_b0, t10, t15, t19, t22, t23; HERO_NODEBUG int64_t t1, t3, t4, t5, t6, t8, t9, t12, t13, t14, t17, t18, t20, t21; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG HeroStr t7, t11, t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)4); t2 = h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter; t3 = ((__INT64_TYPE__)2600); t4 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero", "fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.main", 25, 13}; t5 = hero_ccd_h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_canary_run(t1, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3, t4); hero_unwind_returned(__builtin_frame_address(0)); } h0_under = t5;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero", "fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.main", 26, 13}; t6 = hero_ccd_h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_canary_below_reach(); hero_unwind_returned(__builtin_frame_address(0)); } h1_reach = t6;
+    t1 = ((__INT64_TYPE__)4); t2 = h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter; t3 = ((__INT64_TYPE__)2600); t4 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero", "fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.main", 25, 13}; t5 = hero_ccd_h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_canary_run(t1, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3, t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "canary_run"); hero_unwind_returned(__builtin_frame_address(0)); } h0_under = t5;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero", "fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.main", 26, 13}; t6 = hero_ccd_h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_canary_below_reach(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "canary_below_reach"); hero_unwind_returned(__builtin_frame_address(0)); } h1_reach = t6;
 #line 28
     t7 = HERO_STR_LIT(hero_str_3cd1eb26);
     t8 = h0_under; t9 = ((__INT64_TYPE__)2600); t10 = t8 == t9;
     t11 = HERO_STR_LIT(hero_str_56fa71f);
-    t12 = h1_reach; t13 = ((__INT64_TYPE__)2600); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero", "fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.main", 31, 18}; t14 = hero_ccd_h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_canary_c_alone(t13); hero_unwind_returned(__builtin_frame_address(0)); } t15 = t12 == t14;
+    t12 = h1_reach; t13 = ((__INT64_TYPE__)2600); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero", "fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.main", 31, 18}; t14 = hero_ccd_h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_canary_c_alone(t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "canary_c_alone"); hero_unwind_returned(__builtin_frame_address(0)); } t15 = t12 == t14;
     t16 = HERO_STR_LIT(hero_str_1987add);
     t17 = h1_reach; t18 = ((__INT64_TYPE__)0); t19 = t17 > t18; h2_b0 = t19; if (t19) goto hero_bb2; else goto hero_bb1; hero_bb1: t20 = h0_under; t21 = ((__INT64_TYPE__)2600); t22 = t20 != t21; h2_b0 = t22; goto hero_bb2; hero_bb2: t23 = h2_b0;
 #line 27
@@ -499,7 +499,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("24778def578f3893", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0c2484766340115c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites\tfixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes\n");

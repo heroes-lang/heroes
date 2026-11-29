@@ -319,7 +319,7 @@ hero_bb7:
     hero_unreachable();
 hero_bb9:
 #line 75 "tests/golden/run/ffi-a-char-field-becomes-text.hero"
-    t119 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-char-field-becomes-text.hero", "ffi-a-char-field-becomes-text.main", 75, 11}; t120 = tag_id(t119); } t121 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t120}; t140 = h16_own16; h16_own16 = t121; h_0opt_e201354_release(&t140); t141 = h10_f4; h_0opt_e201354_retain(&t121); h10_f4 = t121; h_0opt_e201354_release(&t141); t122 = h10_f4; t123 = t122.hero_tag; t124 = ((__INT64_TYPE__)0); t125 = t123 == t124; if (t125) goto hero_bb12; else goto hero_bb13; hero_bb10:
+    t119 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-char-field-becomes-text.hero", "ffi-a-char-field-becomes-text.main", 75, 11}; t120 = tag_id(t119); if (hero_c_watched != 0) hero_c_returned(&hero_here, "tag_id"); } t121 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t120}; t140 = h16_own16; h16_own16 = t121; h_0opt_e201354_release(&t140); t141 = h10_f4; h_0opt_e201354_retain(&t121); h10_f4 = t121; h_0opt_e201354_release(&t141); t122 = h10_f4; t123 = t122.hero_tag; t124 = ((__INT64_TYPE__)0); t125 = t123 == t124; if (t125) goto hero_bb12; else goto hero_bb13; hero_bb10:
 #line 71
     t112 = h7_s0; t113 = t112.hero_as.hero_ok; t142 = h8_text; hero_str_incref(t113); h8_text = t113; hero_str_decref(t142); t114 = HERO_STR_LIT(hero_str_6044c9d2); t115 = h8_text; hero_print_str(t114); hero_print_str(t115); hero_print_end(); goto hero_bb9; hero_bb11:
     t116 = h7_s0; t117 = t116.hero_as.hero_err; t143 = h9_e; hero_failure_retain(&t117); h9_e = t117; hero_failure_release(&t143); t118 = h9_e.hero_code; hero_print_str(t118); hero_print_end(); goto hero_bb9; hero_bb12:
@@ -475,7 +475,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("694615c464617526", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("50f30c4b70124def", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiacharfieldbecomestext\tffi-a-char-field-becomes-text\n");

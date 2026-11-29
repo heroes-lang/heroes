@@ -253,7 +253,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 15 "tests/golden/run/fixedbugs-2389-a-bound-record-named-as-a-local-builds.hero"
 void h_fixedbugs2389aboundrecordnamedasalocalbuilds_main(void) { hero_bound_type_h0_p h0_p; HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG hero_bound_type_h0_p t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)42); t2 = (hero_bound_type_h0_p){.a = t1}; h0_p = t2; hero_pad_fill(&h0_p, sizeof(hero_bound_type_h0_p), 1, hero_pad_g_0, hero_pad_n_0);
-    t3 = h0_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-local-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-local-builds.main", 17, 11}; t4 = geth(t3); } hero_print_int(t4); hero_print_end(); return;
+    t3 = h0_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-local-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-local-builds.main", 17, 11}; t4 = geth(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "geth"); } hero_print_int(t4); hero_print_end(); return;
 #line 258 "fixedbugs2389aboundrecordnamedasalocalbuilds.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2389aboundrecordnamedasalocalbuilds_0h0_p_eq(const hero_bound_type_h0_p *hero_a, const hero_bound_type_h0_p *hero_b) {
@@ -365,7 +365,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("01a029bc330d517d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("694d20423ebe2a46", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2389aboundrecordnamedasalocalbuilds\tfixedbugs-2389-a-bound-record-named-as-a-local-builds\n");

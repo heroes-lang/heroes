@@ -258,12 +258,12 @@ void h_fixedbugs2514anumbertypedefisheldasthenumber_main(void) {
 #line 15
     HERO_NODEBUG h_0opt_fbaec77 h0_f0 = {0}, h2_own2 = {0}, t2, t3, t7, t9, t20, t21; uint32_t *const hero_lend_h1_m = (uint32_t *)hero_lend_local(sizeof(uint32_t), "fixedbugs2514anumbertypedefisheldasthenumber.main", "m"); HERO_NODEBUG int64_t t1, t4, t5; HERO_NODEBUG _Bool t6; HERO_NODEBUG HeroFailure t8; HERO_NODEBUG uint32_t t10, t12, t17, t18, t19; HERO_NODEBUG int32_t t11, t13, t14, t15, t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); if (t1 >= 0LL && t1 <= 4294967295LL) { t2 = (h_0opt_fbaec77){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint32_t)t1}; } else { t2 = (h_0opt_fbaec77){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t20 = h2_own2; h2_own2 = t2; h_0opt_fbaec77_release(&t20); t21 = h0_f0; h_0opt_fbaec77_retain(&t2); h0_f0 = t2; h_0opt_fbaec77_release(&t21); t3 = h0_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)0); t6 = t4 == t5; if (t6) goto hero_bb1; else goto hero_bb2; hero_bb1: t9 = h0_f0; t10 = t9.hero_as.hero_ok; h1_m = t10;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2514-a-number-typedef-is-held-as-the-number.hero", "fixedbugs-2514-a-number-typedef-is-held-as-the-number.main", 17, 11}; hero_lend_local_name(hero_lend_h1_m, "mask2514_fill", "m"); t11 = mask2514_fill((void *)&h1_m); } hero_print_int(t11); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2514-a-number-typedef-is-held-as-the-number.hero", "fixedbugs-2514-a-number-typedef-is-held-as-the-number.main", 17, 11}; hero_lend_local_name(hero_lend_h1_m, "mask2514_fill", "m"); t11 = mask2514_fill((void *)&h1_m); if (hero_c_watched != 0) hero_c_returned(&hero_here, "mask2514_fill"); } hero_print_int(t11); hero_print_end();
     t12 = h1_m; hero_print_int(t12); hero_print_end();
-    t13 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2514-a-number-typedef-is-held-as-the-number.hero", "fixedbugs-2514-a-number-typedef-is-held-as-the-number.main", 19, 11}; hero_lend_local_name(hero_lend_h1_m, "mask2514_add", "m"); t14 = mask2514_add((void *)&h1_m, t13); } hero_print_int(t14); hero_print_end();
-    t15 = ((__INT64_TYPE__)40); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2514-a-number-typedef-is-held-as-the-number.hero", "fixedbugs-2514-a-number-typedef-is-held-as-the-number.main", 20, 11}; hero_lend_local_name(hero_lend_h1_m, "mask2514_add", "m"); t16 = mask2514_add((void *)&h1_m, t15); } hero_print_int(t16); hero_print_end();
+    t13 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2514-a-number-typedef-is-held-as-the-number.hero", "fixedbugs-2514-a-number-typedef-is-held-as-the-number.main", 19, 11}; hero_lend_local_name(hero_lend_h1_m, "mask2514_add", "m"); t14 = mask2514_add((void *)&h1_m, t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "mask2514_add"); } hero_print_int(t14); hero_print_end();
+    t15 = ((__INT64_TYPE__)40); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2514-a-number-typedef-is-held-as-the-number.hero", "fixedbugs-2514-a-number-typedef-is-held-as-the-number.main", 20, 11}; hero_lend_local_name(hero_lend_h1_m, "mask2514_add", "m"); t16 = mask2514_add((void *)&h1_m, t15); if (hero_c_watched != 0) hero_c_returned(&hero_here, "mask2514_add"); } hero_print_int(t16); hero_print_end();
     t17 = h1_m; hero_print_int(t17); hero_print_end();
-    t18 = h1_m; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2514-a-number-typedef-is-held-as-the-number.hero", "fixedbugs-2514-a-number-typedef-is-held-as-the-number.main", 22, 11}; t19 = mask2514_twice(t18); } hero_print_int(t19); hero_print_end();
+    t18 = h1_m; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2514-a-number-typedef-is-held-as-the-number.hero", "fixedbugs-2514-a-number-typedef-is-held-as-the-number.main", 22, 11}; t19 = mask2514_twice(t18); if (hero_c_watched != 0) hero_c_returned(&hero_here, "mask2514_twice"); } hero_print_int(t19); hero_print_end();
 #line 268 "fixedbugs2514anumbertypedefisheldasthenumber.c"
     h_0opt_fbaec77_release(hero_slot_escape(&h0_f0));
     h_0opt_fbaec77_release(hero_slot_escape(&h2_own2));
@@ -406,7 +406,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5d9cf17b49d13dee", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4549e802558216b7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2514anumbertypedefisheldasthenumber\tfixedbugs-2514-a-number-typedef-is-held-as-the-number\n");

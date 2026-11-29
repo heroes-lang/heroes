@@ -261,7 +261,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 20 "tests/golden/run/fixedbugs-150-a-union-read-through-two-members-builds-silently.hero"
 void h_fixedbugs150aunionreadthroughtwomembersbuildssilently_main(void) { W h0_w; HERO_NODEBUG W t1; HERO_NODEBUG int32_t t2; HERO_NODEBUG uint32_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-150-a-union-read-through-two-members-builds-silently.hero", "fixedbugs-150-a-union-read-through-two-members-builds-silently.main", 21, 9}; t1 = make_w(); } h0_w = t1; hero_pad_fill(&h0_w, sizeof(W), 1, hero_pad_g_0, hero_pad_n_0);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-150-a-union-read-through-two-members-builds-silently.hero", "fixedbugs-150-a-union-read-through-two-members-builds-silently.main", 21, 9}; t1 = make_w(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_w"); } h0_w = t1; hero_pad_fill(&h0_w, sizeof(W), 1, hero_pad_g_0, hero_pad_n_0);
     t2 = h0_w.i; hero_print_int(t2); hero_print_end();
     t3 = h0_w.n; hero_print_int(t3); hero_print_end(); return;
 #line 268 "fixedbugs150aunionreadthroughtwomembersbuildssilently.c"
@@ -377,7 +377,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("02a165dc5a2b0b0a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6a4e5c6265dbe3d3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs150aunionreadthroughtwomembersbuildssilently\tfixedbugs-150-a-union-read-through-two-members-builds-silently\n");

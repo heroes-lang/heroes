@@ -317,11 +317,11 @@ __attribute__((__noinline__)) void h_fixedbugs156recordsbesidebitfieldsbuild_mai
 #define t4 (*hero_big_t4)
 #line 22
     BF *const hero_big_h0_built = (BF *)hero_frame_take(sizeof(BF)); UNNAMED h1_u; HERO_NODEBUG BF *const hero_big_t1 = (BF *)hero_frame_take(sizeof(BF)); HERO_NODEBUG int32_t t2, t3, t5, t6, t7, t13, t15, t16; HERO_NODEBUG BF *const hero_big_t4 = (BF *)hero_frame_take(sizeof(BF)); HERO_NODEBUG UNNAMED t8, t9, t10; HERO_NODEBUG _Bool t11; HERO_NODEBUG HeroStr t12; HERO_NODEBUG ZEROW t14; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-156-records-beside-bit-fields-build.hero", "fixedbugs-156-records-beside-bit-fields-build.main", 23, 11}; t1 = make_bf(); } t2 = t1.kind; hero_print_int(t2); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-156-records-beside-bit-fields-build.hero", "fixedbugs-156-records-beside-bit-fields-build.main", 23, 11}; t1 = make_bf(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_bf"); } t2 = t1.kind; hero_print_int(t2); hero_print_end();
     t3 = ((__INT64_TYPE__)9); t4 = *(BF *)__builtin_memset(&t4, 0, sizeof t4); t4.kind = t3; h0_built = t4; hero_pad_fill(&h0_built, sizeof(BF), 1, hero_pad_g_0, hero_pad_n_0); hero_pad_clear(&h0_built, sizeof(BF), 1, hero_pad_m_0, hero_pad_mn_0);
     t5 = h0_built.kind; hero_print_int(t5); hero_print_end();
     t6 = ((__INT64_TYPE__)1); t7 = ((__INT64_TYPE__)2); t8 = (UNNAMED){.a = t6, .b = t7}; h1_u = t8; hero_pad_fill(&h1_u, sizeof(UNNAMED), 1, hero_pad_g_1, hero_pad_n_1);
-    t9 = h1_u; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-156-records-beside-bit-fields-build.hero", "fixedbugs-156-records-beside-bit-fields-build.main", 27, 16}; t10 = make_unnamed(); } t11 = h_fixedbugs156recordsbesidebitfieldsbuild_0UNNAMED_eq(&t9, &t10); t12 = HERO_STR_LIT(hero_str_20); t13 = h1_u.b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-156-records-beside-bit-fields-build.hero", "fixedbugs-156-records-beside-bit-fields-build.main", 27, 43}; t14 = make_zerow(); } t15 = t14.b; if (__builtin_add_overflow(t13, t15, &t16)) hero_panic_overflow_at("fixedbugs-156-records-beside-bit-fields-build.hero", "fixedbugs-156-records-beside-bit-fields-build.main", 27, 37); hero_print_bool(t11); hero_print_str(t12); hero_print_int(t16); hero_print_end(); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t1); hero_frame_give(hero_big_h0_built); return;
+    t9 = h1_u; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-156-records-beside-bit-fields-build.hero", "fixedbugs-156-records-beside-bit-fields-build.main", 27, 16}; t10 = make_unnamed(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_unnamed"); } t11 = h_fixedbugs156recordsbesidebitfieldsbuild_0UNNAMED_eq(&t9, &t10); t12 = HERO_STR_LIT(hero_str_20); t13 = h1_u.b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-156-records-beside-bit-fields-build.hero", "fixedbugs-156-records-beside-bit-fields-build.main", 27, 43}; t14 = make_zerow(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_zerow"); } t15 = t14.b; if (__builtin_add_overflow(t13, t15, &t16)) hero_panic_overflow_at("fixedbugs-156-records-beside-bit-fields-build.hero", "fixedbugs-156-records-beside-bit-fields-build.main", 27, 37); hero_print_bool(t11); hero_print_str(t12); hero_print_int(t16); hero_print_end(); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t1); hero_frame_give(hero_big_h0_built); return;
 #line 326 "fixedbugs156recordsbesidebitfieldsbuild.c"
 }
 #undef h0_built
@@ -460,7 +460,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7c4dd0d2543dfa04", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("63fac7595feed2cd", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs156recordsbesidebitfieldsbuild\tfixedbugs-156-records-beside-bit-fields-build\n");

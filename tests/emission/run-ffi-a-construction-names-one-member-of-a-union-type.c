@@ -263,7 +263,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 16 "tests/golden/run/ffi-a-construction-names-one-member-of-a-union-type.hero"
 void h_ffiaconstructionnamesonememberofauniontype_main(void) { UT h0_u; HERO_NODEBUG float t1; HERO_NODEBUG UT t2, t3; HERO_NODEBUG int32_t t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x1.8p+0; t2 = (UT){.f = t1}; h0_u = t2; hero_pad_fill(&h0_u, sizeof(UT), 1, hero_pad_g_0, hero_pad_n_0);
-    t3 = h0_u; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-one-member-of-a-union-type.hero", "ffi-a-construction-names-one-member-of-a-union-type.main", 18, 11}; t4 = ut_i(t3); } hero_print_int(t4); hero_print_end();
+    t3 = h0_u; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-one-member-of-a-union-type.hero", "ffi-a-construction-names-one-member-of-a-union-type.main", 18, 11}; t4 = ut_i(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ut_i"); } hero_print_int(t4); hero_print_end();
     t5 = h0_u.i; hero_print_int(t5); hero_print_end(); return;
 #line 269 "ffiaconstructionnamesonememberofauniontype.c"
 }
@@ -378,7 +378,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0de1900d4cd526fc", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("758e86935885ffc5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiaconstructionnamesonememberofauniontype\tffi-a-construction-names-one-member-of-a-union-type\n");

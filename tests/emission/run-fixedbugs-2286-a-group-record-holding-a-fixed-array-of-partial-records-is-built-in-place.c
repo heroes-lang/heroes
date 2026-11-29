@@ -418,7 +418,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("72686313264fa4fa", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5a15599a32007dc3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2286agrouprecordholdingafixedarrayofpartialrecordsisbuiltinplace\tfixedbugs-2286-a-group-record-holding-a-fixed-array-of-partial-records-is-built-in-place\n");

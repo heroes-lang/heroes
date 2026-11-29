@@ -277,9 +277,9 @@ void h_fixedbugs2112arecordstoredafterthezeroingreachesczeroed_main(void) {
 #line 28
     Kept *const hero_lend_h0_k = (Kept *)hero_lend_local(sizeof(Kept), "fixedbugs2112arecordstoredafterthezeroingreachesczeroed.main", "k"); HERO_NODEBUG int64_t t1, t3, t4, t6, t7; HERO_NODEBUG Kept t2, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)2); t2 = h_fixedbugs2112arecordstoredafterthezeroingreachesczeroed_made(t1); h0_k = t2; hero_pad_fill(&h0_k, sizeof(Kept), 1, hero_pad_g_0, hero_pad_n_0);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2112-a-record-stored-after-the-zeroing-reaches-c-zeroed.hero", "fixedbugs-2112-a-record-stored-after-the-zeroing-reaches-c-zeroed.main", 30, 11}; hero_lend_local_name(hero_lend_h0_k, "keep_it", "k"); hero_pad_fill(&h0_k, sizeof(Kept), 1, hero_pad_g_0, hero_pad_n_0); t3 = keep_it(&h0_k); } hero_print_int(t3); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2112-a-record-stored-after-the-zeroing-reaches-c-zeroed.hero", "fixedbugs-2112-a-record-stored-after-the-zeroing-reaches-c-zeroed.main", 30, 11}; hero_lend_local_name(hero_lend_h0_k, "keep_it", "k"); hero_pad_fill(&h0_k, sizeof(Kept), 1, hero_pad_g_0, hero_pad_n_0); t3 = keep_it(&h0_k); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keep_it"); } hero_print_int(t3); hero_print_end();
     t4 = ((__INT64_TYPE__)3); t5 = h_fixedbugs2112arecordstoredafterthezeroingreachesczeroed_made(t4); h0_k = t5; hero_pad_fill(&h0_k, sizeof(Kept), 1, hero_pad_g_0, hero_pad_n_0);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2112-a-record-stored-after-the-zeroing-reaches-c-zeroed.hero", "fixedbugs-2112-a-record-stored-after-the-zeroing-reaches-c-zeroed.main", 32, 11}; t6 = padding_set(); } hero_print_int(t6); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2112-a-record-stored-after-the-zeroing-reaches-c-zeroed.hero", "fixedbugs-2112-a-record-stored-after-the-zeroing-reaches-c-zeroed.main", 32, 11}; t6 = padding_set(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "padding_set"); } hero_print_int(t6); hero_print_end();
     t7 = h0_k.n; hero_print_int(t7); hero_print_end(); hero_lend_local_give(hero_lend_h0_k); return;
 #line 285 "fixedbugs2112arecordstoredafterthezeroingreachesczeroed.c"
 }
@@ -395,7 +395,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("460a52422be79ce8", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2db748c9379875b1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2112arecordstoredafterthezeroingreachesczeroed\tfixedbugs-2112-a-record-stored-after-the-zeroing-reaches-c-zeroed\n");

@@ -268,11 +268,11 @@ void h_fixedbugs2255ahandleofanothertypehandedthroughacellruns_main(void) {
 #define h1_b (*hero_lend_h1_b)
 #line 18
     ta * h0_a; tb * *const hero_lend_h1_b = (tb * *)hero_lend_local(sizeof(tb *), "fixedbugs2255ahandleofanothertypehandedthroughacellruns.main", "b"); HERO_NODEBUG ta *t1, *t2; HERO_NODEBUG tb *t3, *t5; HERO_NODEBUG HeroStr t4; HERO_NODEBUG int64_t t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.hero", "fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.main", 19, 9}; t1 = a_open(); hero_handle_acquired_at(t1, "a_close", &hero_here); } h0_a = t1;
-    t2 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.hero", "fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.main", 20, 5}; { hero_handle_alive_at(t2, "the argument `x` of `a_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t2, "a_close", ((void *)0), &hero_here); (void)a_close(t2); if (hero_handle_ended(t2, hero_life_0_0) && h0_a == t2) h0_a = hero_handle_dead(); } }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.hero", "fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.main", 19, 9}; t1 = a_open(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "a_open"); hero_handle_acquired_at(t1, "a_close", &hero_here); } h0_a = t1;
+    t2 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.hero", "fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.main", 20, 5}; { hero_handle_alive_at(t2, "the argument `x` of `a_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t2, "a_close", ((void *)0), &hero_here); (void)a_close(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "a_close"); if (hero_handle_ended(t2, hero_life_0_0) && h0_a == t2) h0_a = hero_handle_dead(); } }
     t3 = ((void *)0); h1_b = t3;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.hero", "fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.main", 22, 5}; hero_lend_local_name(hero_lend_h1_b, "b_into", "out"); hero_handle_alive_at(h1_b, "the cell `@out` of `b_into`", &hero_here); (void)b_into(&h1_b); hero_handle_lent(h1_b); }
-    t4 = HERO_STR_LIT(hero_str_3ff80b44); t5 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.hero", "fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.main", 23, 23}; hero_handle_alive_at(t5, "the argument `x` of `b_read`", &hero_here); t6 = b_read(t5); } hero_print_str(t4); hero_print_int(t6); hero_print_end(); hero_lend_local_give(hero_lend_h1_b); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.hero", "fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.main", 22, 5}; hero_lend_local_name(hero_lend_h1_b, "b_into", "out"); hero_handle_alive_at(h1_b, "the cell `@out` of `b_into`", &hero_here); (void)b_into(&h1_b); if (hero_c_watched != 0) hero_c_returned(&hero_here, "b_into"); hero_handle_lent(h1_b); }
+    t4 = HERO_STR_LIT(hero_str_3ff80b44); t5 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.hero", "fixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs.main", 23, 23}; hero_handle_alive_at(t5, "the argument `x` of `b_read`", &hero_here); t6 = b_read(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "b_read"); } hero_print_str(t4); hero_print_int(t6); hero_print_end(); hero_lend_local_give(hero_lend_h1_b); return;
 #line 277 "fixedbugs2255ahandleofanothertypehandedthroughacellruns.c"
 }
 #undef h1_b
@@ -395,7 +395,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7c865d614099d717", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("643353e84c4aafe0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2255ahandleofanothertypehandedthroughacellruns\tfixedbugs-2255-a-handle-of-another-type-handed-through-a-cell-runs\n");

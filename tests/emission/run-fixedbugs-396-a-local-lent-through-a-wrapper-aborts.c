@@ -244,7 +244,7 @@ void h_fixedbugs396alocallentthroughawrapperaborts_main(void);
 
 #line 16 "tests/golden/run/fixedbugs-396-a-local-lent-through-a-wrapper-aborts.hero"
 int32_t h_fixedbugs396alocallentthroughawrapperaborts_inner(uint8_t *ph0_x) { HERO_NODEBUG int32_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-local-lent-through-a-wrapper-aborts.hero", "fixedbugs-396-a-local-lent-through-a-wrapper-aborts.inner", 17, 12}; hero_lend_local_name(ph0_x, "digest32", "md"); t1 = digest32((void *)&(*ph0_x)); } return t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-local-lent-through-a-wrapper-aborts.hero", "fixedbugs-396-a-local-lent-through-a-wrapper-aborts.inner", 17, 12}; hero_lend_local_name(ph0_x, "digest32", "md"); t1 = digest32((void *)&(*ph0_x)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "digest32"); } return t1;
 #line 249 "fixedbugs396alocallentthroughawrapperaborts.c"
 }
 
@@ -379,7 +379,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4fa1fb5455b9f31c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("374ef1db616acbe5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs396alocallentthroughawrapperaborts\tfixedbugs-396-a-local-lent-through-a-wrapper-aborts\n");

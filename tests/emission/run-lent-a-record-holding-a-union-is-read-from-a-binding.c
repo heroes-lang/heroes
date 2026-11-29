@@ -272,7 +272,7 @@ __attribute__((__noinline__)) void h_lentarecordholdingaunionisreadfromabinding_
 #line 13
     struct tagged *const hero_lend_h0_t = (struct tagged *)hero_lend_local(sizeof(struct tagged), "lentarecordholdingaunionisreadfromabinding.main", "t"); HERO_NODEBUG int32_t t1, t3; HERO_NODEBUG struct tagged *const hero_big_t2 = (struct tagged *)hero_frame_take(sizeof(struct tagged)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)2); t2 = *(struct tagged *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.kind = t1; h0_t = t2; hero_pad_fill(&h0_t, sizeof(struct tagged), 1, hero_pad_g_0, hero_pad_n_0);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lent-a-record-holding-a-union-is-read-from-a-binding.hero", "lent-a-record-holding-a-union-is-read-from-a-binding.main", 15, 11}; hero_lend_local_name(hero_lend_h0_t, "tg_kind", "t"); hero_pad_fill(&h0_t, sizeof(struct tagged), 1, hero_pad_g_0, hero_pad_n_0); t3 = tg_kind(&h0_t); } hero_print_int(t3); hero_print_end(); hero_lend_local_give(hero_lend_h0_t); hero_frame_give(hero_big_t2); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lent-a-record-holding-a-union-is-read-from-a-binding.hero", "lent-a-record-holding-a-union-is-read-from-a-binding.main", 15, 11}; hero_lend_local_name(hero_lend_h0_t, "tg_kind", "t"); hero_pad_fill(&h0_t, sizeof(struct tagged), 1, hero_pad_g_0, hero_pad_n_0); t3 = tg_kind(&h0_t); if (hero_c_watched != 0) hero_c_returned(&hero_here, "tg_kind"); } hero_print_int(t3); hero_print_end(); hero_lend_local_give(hero_lend_h0_t); hero_frame_give(hero_big_t2); return;
 #line 277 "lentarecordholdingaunionisreadfromabinding.c"
 }
 #undef h0_t
@@ -382,7 +382,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("364e4ed6004a0b65", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1dfb455d0bfae42e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("lentarecordholdingaunionisreadfromabinding\tlent-a-record-holding-a-union-is-read-from-a-binding\n");

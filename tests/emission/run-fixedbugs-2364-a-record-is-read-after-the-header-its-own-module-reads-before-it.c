@@ -279,7 +279,7 @@ hero_bb2:
 
 #line 12 "tests/golden/run/fixedbugs2364/rs_configured.hero"
 Rs h_fixedbugs2364rsconfigured_make(int32_t h0_v) { HERO_NODEBUG int32_t t1, t2, t3; HERO_NODEBUG Rs t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rs_configured.hero", "rs_configured.make", 13, 27}; t2 = cfg_one(); } if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs2364/rs_configured.hero", "rs_configured.make", 13, 23); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rs_configured.hero", "rs_configured.make", 13, 12}; t4 = rs_make(t3); } return t4;
+    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rs_configured.hero", "rs_configured.make", 13, 27}; t2 = cfg_one(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cfg_one"); } if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs2364/rs_configured.hero", "rs_configured.make", 13, 23); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rs_configured.hero", "rs_configured.make", 13, 12}; t4 = rs_make(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "rs_make"); } return t4;
 #line 284 "fixedbugs2364arecordisreadaftertheheaderitsownmodulereadsbeforeit.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2364rsconfigured_0Rs_eq(const Rs *hero_a, const Rs *hero_b) {
@@ -393,7 +393,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("78a9802c3336a87b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("605676b33ee78144", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2364arecordisreadaftertheheaderitsownmodulereadsbeforeit\tfixedbugs-2364-a-record-is-read-after-the-header-its-own-module-reads-before-it\nfixedbugs2364rsconfigured\trs_configured\n");

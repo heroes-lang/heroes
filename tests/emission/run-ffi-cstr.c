@@ -246,9 +246,9 @@ HeroStr h_fficstr_shout(HeroStr h0_text) { HERO_NODEBUG HeroStr h1_own1 = {0}, t
 
 #line 18 "tests/golden/run/ffi-cstr.hero"
 void h_fficstr_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, t1, t4, t5, t8, t9; HERO_NODEBUG const char *t2, *t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_79c9889a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-cstr.hero", "ffi-cstr.main", 19, 14}; t2 = hero_str_lend_at(t1, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-cstr.hero", "ffi-cstr.main", 19, 9}; (void)puts(hero_cstr_nonnull_at(t2, &hero_here)); }
+    t1 = HERO_STR_LIT(hero_str_79c9889a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-cstr.hero", "ffi-cstr.main", 19, 14}; t2 = hero_str_lend_at(t1, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-cstr.hero", "ffi-cstr.main", 19, 9}; (void)puts(hero_cstr_nonnull_at(t2, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "puts"); }
 #line 24
-    t4 = HERO_STR_LIT(hero_str_5cc08313); t5 = h_fficstr_shout(t4); t9 = h0_own0; h0_own0 = t5; hero_str_decref(t9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-cstr.hero", "ffi-cstr.main", 24, 14}; t6 = hero_str_lend_at(t5, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-cstr.hero", "ffi-cstr.main", 24, 9}; (void)puts(hero_cstr_nonnull_at(t6, &hero_here)); }
+    t4 = HERO_STR_LIT(hero_str_5cc08313); t5 = h_fficstr_shout(t4); t9 = h0_own0; h0_own0 = t5; hero_str_decref(t9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-cstr.hero", "ffi-cstr.main", 24, 14}; t6 = hero_str_lend_at(t5, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-cstr.hero", "ffi-cstr.main", 24, 9}; (void)puts(hero_cstr_nonnull_at(t6, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "puts"); }
     t8 = HERO_STR_LIT(hero_str_6251eb62); hero_print_str(t8); hero_print_end();
 #line 254 "fficstr.c"
     hero_str_release_at(&h0_own0);
@@ -351,7 +351,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3c0a754c3959c1e2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("23b76bd3450a9aab", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fficstr\tffi-cstr\n");

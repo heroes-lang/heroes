@@ -311,7 +311,7 @@ __attribute__((__noinline__)) void h_fixedbugs094apartialrecordsconstantkeepsthe
     struct big *const hero_big_h0_b = (struct big *)hero_frame_take(sizeof(struct big)); HERO_NODEBUG struct big *const hero_big_t1 = (struct big *)hero_frame_take(sizeof(struct big)); HERO_NODEBUG int64_t t2, t4; HERO_NODEBUG struct big *const hero_big_t3 = (struct big *)hero_frame_take(sizeof(struct big)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     h_fixedbugs094apartialrecordsconstantkeepsthebytesitdoesnotname_BIG_INIT(&t1); h0_b = t1; hero_pad_fill(&h0_b, sizeof(struct big), 1, hero_pad_g_0, hero_pad_n_0);
     t2 = h0_b.sig; hero_print_int(t2); hero_print_end();
-    t3 = h0_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-094-a-partial-records-constant-keeps-the-bytes-it-does-not-name.hero", "fixedbugs-094-a-partial-records-constant-keeps-the-bytes-it-does-not-name.main", 17, 11}; t4 = big_rest(t3); } hero_print_int(t4); hero_print_end(); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t1); hero_frame_give(hero_big_h0_b); return;
+    t3 = h0_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-094-a-partial-records-constant-keeps-the-bytes-it-does-not-name.hero", "fixedbugs-094-a-partial-records-constant-keeps-the-bytes-it-does-not-name.main", 17, 11}; t4 = big_rest(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "big_rest"); } hero_print_int(t4); hero_print_end(); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t1); hero_frame_give(hero_big_h0_b); return;
 #line 316 "fixedbugs094apartialrecordsconstantkeepsthebytesitdoesnotname.c"
 }
 #undef h0_b
@@ -422,7 +422,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("41250b077fddacda", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("28d2018e0b8e85a4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs094apartialrecordsconstantkeepsthebytesitdoesnotname\tfixedbugs-094-a-partial-records-constant-keeps-the-bytes-it-does-not-name\n");

@@ -245,11 +245,11 @@ void h_ffilibm_main(void);
 
 #line 32 "tests/golden/run/ffi-libm.hero"
 void h_ffilibm_main(void) { HERO_NODEBUG double t1, t2, t3, t4, t5, t10, t11, t12, t13; HERO_NODEBUG int64_t t6, t7, t8, t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = 0x1p+4; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-libm.hero", "ffi-libm.main", 33, 11}; t2 = sqrt(t1); } hero_print_f64(t2); hero_print_end();
-    t3 = 0x1p+1; t4 = 0x1.4p+3; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-libm.hero", "ffi-libm.main", 34, 11}; t5 = pow(t3, t4); } hero_print_f64(t5); hero_print_end();
-    t6 = ((__INT64_TYPE__)0); t7 = ((__INT64_TYPE__)7); if (__builtin_sub_overflow(t6, t7, &t8)) hero_panic_overflow_at("ffi-libm.hero", "ffi-libm.main", 35, 17); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-libm.hero", "ffi-libm.main", 35, 11}; t9 = llabs(t8); } hero_print_int(t9); hero_print_end();
+    t1 = 0x1p+4; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-libm.hero", "ffi-libm.main", 33, 11}; t2 = sqrt(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqrt"); } hero_print_f64(t2); hero_print_end();
+    t3 = 0x1p+1; t4 = 0x1.4p+3; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-libm.hero", "ffi-libm.main", 34, 11}; t5 = pow(t3, t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pow"); } hero_print_f64(t5); hero_print_end();
+    t6 = ((__INT64_TYPE__)0); t7 = ((__INT64_TYPE__)7); if (__builtin_sub_overflow(t6, t7, &t8)) hero_panic_overflow_at("ffi-libm.hero", "ffi-libm.main", 35, 17); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-libm.hero", "ffi-libm.main", 35, 11}; t9 = llabs(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } hero_print_int(t9); hero_print_end();
 #line 39
-    t10 = 0x1.8p+1; t11 = 0x1p+2; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-libm.hero", "ffi-libm.main", 39, 16}; t12 = pow(t10, t11); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-libm.hero", "ffi-libm.main", 39, 11}; t13 = sqrt(t12); } hero_print_f64(t13); hero_print_end(); return;
+    t10 = 0x1.8p+1; t11 = 0x1p+2; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-libm.hero", "ffi-libm.main", 39, 16}; t12 = pow(t10, t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pow"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-libm.hero", "ffi-libm.main", 39, 11}; t13 = sqrt(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqrt"); } hero_print_f64(t13); hero_print_end(); return;
 #line 254 "ffilibm.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -349,7 +349,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0476457176846a6b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6c233bf702354335", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffilibm\tffi-libm\n");

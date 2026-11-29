@@ -271,7 +271,7 @@ int64_t h_fixedbugs582pair_area(h_fixedbugs582pair_Shape h0_s);
 
 #line 13 "tests/golden/run/fixedbugs-582-a-header-s-clang-section-leaves-the-program-s-functions-in-their-own.hero"
 void h_fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown_main(void) { HERO_NODEBUG int64_t t1, t2, t4; HERO_NODEBUG h_fixedbugs582pair_Pair t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)-42); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-582-a-header-s-clang-section-leaves-the-program-s-functions-in-their-own.hero", "fixedbugs-582-a-header-s-clang-section-leaves-the-program-s-functions-in-their-own.main", 14, 33}; t2 = llabs(t1); } t3 = h_fixedbugs582pair_make(t2); t4 = h_fixedbugs582pair_second(t3); hero_print_int(t4); hero_print_end(); return;
+    t1 = ((__INT64_TYPE__)-42); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-582-a-header-s-clang-section-leaves-the-program-s-functions-in-their-own.hero", "fixedbugs-582-a-header-s-clang-section-leaves-the-program-s-functions-in-their-own.main", 14, 33}; t2 = llabs(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t3 = h_fixedbugs582pair_make(t2); t4 = h_fixedbugs582pair_second(t3); hero_print_int(t4); hero_print_end(); return;
 #line 276 "fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown.c"
 }
 
@@ -469,7 +469,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0d8f5db110e22de7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("753c54371c9306b0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown\tfixedbugs-582-a-header-s-clang-section-leaves-the-program-s-functions-in-their-own\nfixedbugs582pair\tpair\n");

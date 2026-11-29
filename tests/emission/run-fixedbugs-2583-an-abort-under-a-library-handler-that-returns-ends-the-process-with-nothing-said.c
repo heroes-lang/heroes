@@ -233,7 +233,7 @@ void h_fixedbugs2583anabortunderalibraryhandlerthatreturnsendstheprocesswithnoth
 #line 17 "tests/golden/run/fixedbugs-2583-an-abort-under-a-library-handler-that-returns-ends-the-process-with-nothing-said.hero"
 void h_fixedbugs2583anabortunderalibraryhandlerthatreturnsendstheprocesswithnothingsaid_main(void) { HERO_NODEBUG HeroStr t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2583-an-abort-under-a-library-handler-that-returns-ends-the-process-with-nothing-said.hero", "fixedbugs-2583-an-abort-under-a-library-handler-that-returns-ends-the-process-with-nothing-said.main", 19, 5}; (void)noted_abort(); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2583-an-abort-under-a-library-handler-that-returns-ends-the-process-with-nothing-said.hero", "fixedbugs-2583-an-abort-under-a-library-handler-that-returns-ends-the-process-with-nothing-said.main", 19, 5}; (void)noted_abort(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "noted_abort"); }
     t2 = HERO_STR_LIT(hero_str_4414937d); hero_print_str(t2); hero_print_end(); return;
 #line 239 "fixedbugs2583anabortunderalibraryhandlerthatreturnsendstheprocesswithnothingsaid.c"
 }
@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3390b7036fdee92c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1b3dad8a7b8fc1f5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2583anabortunderalibraryhandlerthatreturnsendstheprocesswithnothingsaid\tfixedbugs-2583-an-abort-under-a-library-handler-that-returns-ends-the-process-with-nothing-said\n");

@@ -317,7 +317,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("56bd46987ed35520", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3e6a3d1f0a842dea", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugseqhadnorowforamap\tfixedbugs-eq-had-no-row-for-a-map\n");

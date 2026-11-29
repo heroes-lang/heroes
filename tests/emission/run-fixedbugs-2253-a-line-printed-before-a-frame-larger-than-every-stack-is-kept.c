@@ -278,7 +278,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2253held_kept(int64_t h0_n) {
 #line 12
     struct heroes_held *const hero_big_h1_held = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG struct heroes_held *const hero_big_t2 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG struct heroes_held *const hero_big_t3 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = *(struct heroes_held *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; h1_held = t2; hero_pad_fill(&h1_held, sizeof(struct heroes_held), 1, hero_pad_g_1, hero_pad_n_1);
-    t3 = h1_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2253/held.hero", "held.kept", 14, 12}; t4 = heroes_held_first(t3); } hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_held); return t4;
+    t3 = h1_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2253/held.hero", "held.kept", 14, 12}; t4 = heroes_held_first(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "heroes_held_first"); } hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_held); return t4;
 #line 283 "fixedbugs2253alineprintedbeforeaframelargerthaneverystackiskept.c"
 }
 #undef h1_held
@@ -389,7 +389,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0331ead77fd21803", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6adee15d0b82f0cd", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2253alineprintedbeforeaframelargerthaneverystackiskept\tfixedbugs-2253-a-line-printed-before-a-frame-larger-than-every-stack-is-kept\nfixedbugs2253held\theld\n");

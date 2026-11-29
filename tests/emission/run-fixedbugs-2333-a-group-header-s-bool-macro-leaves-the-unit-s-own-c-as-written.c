@@ -360,7 +360,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("16f24b5916b51f6d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7e9f41df2265f836", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2333agroupheadersboolmacroleavestheunitsowncaswritten\tfixedbugs-2333-a-group-header-s-bool-macro-leaves-the-unit-s-own-c-as-written\n");

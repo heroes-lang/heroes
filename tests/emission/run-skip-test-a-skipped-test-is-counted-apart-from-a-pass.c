@@ -144,7 +144,7 @@ int64_t h_library_HERO_OS_BAD_NAME(void) { return HERO_OS_BAD_NAME;
 
 #line 185 "<heroes library>"
 h_0opt_a8ea2 h_library_write_file(HeroStr h0_path, HeroStr h1_text, const HeroPlace *hero_caller) { int64_t h2_wrote; HERO_NODEBUG h_0opt_a8ea2 h3_ret0 = {0}, h4_own4 = {0}, h6_own6 = {0}, h7_own7 = {0}, t7, t13, t18, t19, t20, t22, t23; HERO_NODEBUG HeroStr h5_own5 = {0}, t1, t2, t11, t12, t14, t15, t16, t17, t21; HERO_NODEBUG int64_t t3, t4, t5, t8, t9; HERO_NODEBUG _Bool t6, t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_path; t2 = h1_text; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t3 = hero_file_write_str(t1, t2); } h2_wrote = t3;
+    t1 = h0_path; t2 = h1_text; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t3 = hero_file_write_str(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_file_write_str"); } h2_wrote = t3;
     t4 = h2_wrote; t5 = h_library_HERO_OS_OK(); t6 = t4 == t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 189
     t8 = h2_wrote; t9 = h_library_HERO_OS_BAD_NAME(); t10 = t8 == t9; if (t10) goto hero_bb5; else goto hero_bb6; hero_bb2:
@@ -170,9 +170,9 @@ __attribute__((__unused__)) h_0opt_a8ea2 hero_value_h_library_write_file(HeroStr
 
 #line 239 "<heroes library>"
 void h_library_skip_test(HeroStr h0_reason, const HeroPlace *hero_caller) { h_0opt_e201354 h1_untold = {0}; HERO_NODEBUG h_0opt_e201354 h2_f0 = {0}, h8_own8 = {0}, t8, t9, t10, t14, t38, t39, t40; HERO_NODEBUG h_0opt_a8ea2 h3_f1 = {0}, h6_own6 = {0}, t23, t24, t28, t35, t36; HERO_NODEBUG HeroStr h4_own4 = {0}, h5_own5 = {0}, h7_own7 = {0}, t4, t5, t6, t7, t19, t20, t21, t22, t33, t34, t37; HERO_NODEBUG int64_t t1, t2, t11, t12, t18, t25, t26, t32; HERO_NODEBUG _Bool t3, t13, t27; HERO_NODEBUG HeroFailure t15, t29; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t1 = hero_args_count(); } t2 = ((__INT64_TYPE__)2); t3 = t1 < t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
+    { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t1 = hero_args_count(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_count"); } t2 = ((__INT64_TYPE__)2); t3 = t1 < t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 243
-    t18 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t19 = hero_args_at(t18); } t33 = h4_own4; h4_own4 = t19; hero_str_decref(t33); t20 = HERO_STR_LIT(hero_str_11dc93aa); t21 = h0_reason; t22 = hero_str_concat(t20, t21); t34 = h5_own5; h5_own5 = t22; hero_str_decref(t34); t23 = h_library_write_file(t19, t22, hero_caller); t35 = h6_own6; h6_own6 = t23; h_0opt_a8ea2_release(&t35); t36 = h3_f1; h_0opt_a8ea2_retain(&t23); h3_f1 = t23; h_0opt_a8ea2_release(&t36); t24 = h3_f1; t25 = t24.hero_tag; t26 = ((__INT64_TYPE__)0); t27 = t25 == t26; if (t27) goto hero_bb6; else goto hero_bb7; hero_bb2:
+    t18 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t19 = hero_args_at(t18); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_at"); } t33 = h4_own4; h4_own4 = t19; hero_str_decref(t33); t20 = HERO_STR_LIT(hero_str_11dc93aa); t21 = h0_reason; t22 = hero_str_concat(t20, t21); t34 = h5_own5; h5_own5 = t22; hero_str_decref(t34); t23 = h_library_write_file(t19, t22, hero_caller); t35 = h6_own6; h6_own6 = t23; h_0opt_a8ea2_release(&t35); t36 = h3_f1; h_0opt_a8ea2_retain(&t23); h3_f1 = t23; h_0opt_a8ea2_release(&t36); t24 = h3_f1; t25 = t24.hero_tag; t26 = ((__INT64_TYPE__)0); t27 = t25 == t26; if (t27) goto hero_bb6; else goto hero_bb7; hero_bb2:
 #line 241
     t4 = HERO_STR_LIT(hero_str_3933faa7); t5 = HERO_STR_LIT(hero_str_584cbc29); t6 = h0_reason; t7 = hero_str_concat(t5, t6); t37 = h7_own7; h7_own7 = t7; hero_str_decref(t37); hero_str_incref(t4); hero_str_incref(t7); t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t7}}; t38 = h8_own8; h8_own8 = t8; h_0opt_e201354_release(&t38); t39 = h1_untold; h_0opt_e201354_retain(&t8); h1_untold = t8; h_0opt_e201354_release(&t39);
     t9 = h1_untold; t40 = h2_f0; h_0opt_e201354_retain(&t9); h2_f0 = t9; h_0opt_e201354_release(&t40); t10 = h2_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)0); t13 = t11 == t12; if (t13) goto hero_bb4; else goto hero_bb5; hero_bb3: goto hero_bb1; hero_bb4: goto hero_bb1; hero_bb5: t14 = h2_f0; t15 = t14.hero_as.hero_err;
@@ -181,7 +181,7 @@ void h_library_skip_test(HeroStr h0_reason, const HeroPlace *hero_caller) { h_0o
     hero_unreachable();
 hero_bb6:
 #line 244 "<heroes library>"
-    t32 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_exit(t32); }
+    t32 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_exit(t32); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exit"); }
 #line 186 "skiptestaskippedtestiscountedapartfromapass.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_untold));
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
@@ -300,7 +300,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5f6cb0033213ffde", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4719a68a3dc4d8a7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("skiptestaskippedtestiscountedapartfromapass\tskip-test-a-skipped-test-is-counted-apart-from-a-pass\n");

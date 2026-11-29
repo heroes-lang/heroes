@@ -332,7 +332,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 
 #line 31 "tests/golden/run/fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts.hero"
 int64_t h_fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts_worker(int64_t h0_n) { hero_thread_guard("fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts.worker"); HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts_deep; t2 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts.hero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts.worker", 32, 12}; t3 = hero_ccd_h_fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts_gs_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); hero_unwind_returned(__builtin_frame_address(0)); } return t3;
+    t1 = h_fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts_deep; t2 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts.hero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts.worker", 32, 12}; t3 = hero_ccd_h_fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts_gs_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "gs_run"); hero_unwind_returned(__builtin_frame_address(0)); } return t3;
 #line 337 "fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts.c"
 }
 
@@ -349,8 +349,8 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 
 #line 34 "tests/golden/run/fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts.hero"
 void h_fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts_main(void) { int64_t h0_t; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts_worker; t2 = ((__INT64_TYPE__)10000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts.hero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts.main", 35, 9}; t3 = hero_ccd_h_fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_t = t3;
-    t4 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts.hero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts.main", 36, 11}; t5 = hero_ccd_h_fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts_hero_thread_join(t4); } hero_print_int(t5); hero_print_end(); return;
+    t1 = h_fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts_worker; t2 = ((__INT64_TYPE__)10000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts.hero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts.main", 35, 9}; t3 = hero_ccd_h_fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_t = t3;
+    t4 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts.hero", "fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts.main", 36, 11}; t5 = hero_ccd_h_fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts_hero_thread_join(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } hero_print_int(t5); hero_print_end(); return;
 #line 355 "fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -468,7 +468,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4023634e563a6901", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("27d059d561eb41ca", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2870acallbackrecursingpastacoroutinesstackonaspawnedthreadaborts\tfixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts\n");

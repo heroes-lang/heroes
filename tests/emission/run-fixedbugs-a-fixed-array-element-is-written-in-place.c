@@ -258,7 +258,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 void h_fixedbugsafixedarrayelementiswritteninplace_main(void) { struct nums h0_n; HERO_NODEBUG int64_t t1, t2, t3, t4, t7, t8, t11; HERO_NODEBUG struct nums t6, t10; HERO_NODEBUG HeroStr t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = ((__INT64_TYPE__)3); t4 = ((__INT64_TYPE__)4); t6 = (struct nums){.a = {t1, t2, t3, t4}}; h0_n = t6; hero_pad_fill(&h0_n, sizeof(struct nums), 1, hero_pad_g_0, hero_pad_n_0);
     t7 = ((__INT64_TYPE__)0); t8 = ((__INT64_TYPE__)9); h0_n.a[((uint64_t)(t7) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-in-place.hero", "fixedbugs-a-fixed-array-element-is-written-in-place.main", 28, 5), (int64_t)0) : (t7))] = t8;
-    t9 = HERO_STR_LIT(hero_str_727306ec); t10 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-is-written-in-place.hero", "fixedbugs-a-fixed-array-element-is-written-in-place.main", 29, 20}; t11 = nums_sum(t10); } hero_print_str(t9); hero_print_int(t11); hero_print_end(); return;
+    t9 = HERO_STR_LIT(hero_str_727306ec); t10 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-is-written-in-place.hero", "fixedbugs-a-fixed-array-element-is-written-in-place.main", 29, 20}; t11 = nums_sum(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "nums_sum"); } hero_print_str(t9); hero_print_int(t11); hero_print_end(); return;
 #line 263 "fixedbugsafixedarrayelementiswritteninplace.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsafixedarrayelementiswritteninplace_0Nums_eq(const struct nums *hero_a, const struct nums *hero_b) {
@@ -373,7 +373,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5a5222d9727cf7f5", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("41ff19607e2dd0be", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsafixedarrayelementiswritteninplace\tfixedbugs-a-fixed-array-element-is-written-in-place\n");

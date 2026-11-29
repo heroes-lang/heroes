@@ -307,7 +307,7 @@ int64_t h_1pkpk_PK_LIMIT(void) {
 
 #line 7 "tests/golden/run/fixedbugs-2351-a-programs-own-header-beside-a-fetched-ones-is-one-file.case/heroes.packages/pk@1.0.0-11abc9a634bbecbf/pk.hero"
 int64_t h_1pkpk_limit(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_1pkpk_PK_LIMIT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pk>/pk.hero", "pk.limit", 8, 12}; t2 = pk_twice(t1); } return t2;
+    t1 = h_1pkpk_PK_LIMIT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pk>/pk.hero", "pk.limit", 8, 12}; t2 = pk_twice(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pk_twice"); } return t2;
 #line 312 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -407,7 +407,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2e25bccf5a01d48e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("15d2b35665b2ad57", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("1pkpk\tpk\n");

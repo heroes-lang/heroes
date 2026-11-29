@@ -236,9 +236,9 @@ void h_theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade_
 
 #line 21 "tests/golden/run/the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.hero"
 void h_theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, t2, t3, t4, t6, t7, t8, t9, t10, t11, t12; HERO_NODEBUG int64_t t1, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.hero", "the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.main", 22, 75}; t1 = connect_failed_while_it_waits(); } t2 = HERO_STR_LIT(hero_str_2e7e2568); t3 = hero_int_to_str(t1); t9 = h0_own0; h0_own0 = t3; hero_str_decref(t9); t4 = hero_str_concat(t2, t3); t10 = h1_own1; h1_own1 = t4; hero_str_decref(t10); hero_print_str(t4); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.hero", "the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.main", 22, 75}; t1 = connect_failed_while_it_waits(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "connect_failed_while_it_waits"); } t2 = HERO_STR_LIT(hero_str_2e7e2568); t3 = hero_int_to_str(t1); t9 = h0_own0; h0_own0 = t3; hero_str_decref(t9); t4 = hero_str_concat(t2, t3); t10 = h1_own1; h1_own1 = t4; hero_str_decref(t10); hero_print_str(t4); hero_print_end();
 #line 24
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.hero", "the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.main", 24, 88}; t5 = connect_failed_between_two_looks_after_a_wake_for_nothing(); } t6 = HERO_STR_LIT(hero_str_39c97ec8); t7 = hero_int_to_str(t5); t11 = h2_own2; h2_own2 = t7; hero_str_decref(t11); t8 = hero_str_concat(t6, t7); t12 = h3_own3; h3_own3 = t8; hero_str_decref(t12);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.hero", "the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.main", 24, 88}; t5 = connect_failed_between_two_looks_after_a_wake_for_nothing(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "connect_failed_between_two_looks_after_a_wake_for_nothing"); } t6 = HERO_STR_LIT(hero_str_39c97ec8); t7 = hero_int_to_str(t5); t11 = h2_own2; h2_own2 = t7; hero_str_decref(t11); t8 = hero_str_concat(t6, t7); t12 = h3_own3; h3_own3 = t8; hero_str_decref(t12);
 #line 23
     hero_print_str(t8); hero_print_end();
 #line 245 "theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade.c"
@@ -345,7 +345,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7b6a05bc45d169d4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6316fc435182429d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade\tthe-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made\n");

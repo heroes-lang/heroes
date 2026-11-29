@@ -237,7 +237,7 @@ void h_placealeaseneverendednameswhereitwastaken_main(void);
 #line 11 "tests/golden/run/place-a-lease-never-ended-names-where-it-was-taken.hero"
 uint64_t h_placealeaseneverendednameswhereitwastaken_keep(HeroStr h0_text) { const char * h1_c; HERO_NODEBUG HeroStr t1; HERO_NODEBUG const char *t2, *t3; HERO_NODEBUG uint64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_text; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-lease-never-ended-names-where-it-was-taken.hero", "place-a-lease-never-ended-names-where-it-was-taken.keep", 12, 9}; t2 = hero_str_held_at(t1, &hero_here); } h1_c = t2;
-    t3 = h1_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-lease-never-ended-names-where-it-was-taken.hero", "place-a-lease-never-ended-names-where-it-was-taken.keep", 13, 12}; t4 = strlen(hero_cstr_nonnull_at(t3, &hero_here)); } return t4;
+    t3 = h1_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-lease-never-ended-names-where-it-was-taken.hero", "place-a-lease-never-ended-names-where-it-was-taken.keep", 13, 12}; t4 = strlen(hero_cstr_nonnull_at(t3, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strlen"); } return t4;
 #line 242 "placealeaseneverendednameswhereitwastaken.c"
 }
 
@@ -245,7 +245,7 @@ uint64_t h_placealeaseneverendednameswhereitwastaken_keep(HeroStr h0_text) { con
 void h_placealeaseneverendednameswhereitwastaken_main(void) { HERO_NODEBUG HeroArrayHeader *h0_xs0 = {0}, *h4_own4 = {0}, *t3, *t6, *t9, *t21, *t22; HERO_NODEBUG int64_t h1_i0, t4, t5, t7, t10, t16, t17, t18; HeroStr h2_word = {0}; const char * h3_c; HERO_NODEBUG HeroStr t1, t2, t11, t12, t19, t23; HERO_NODEBUG _Bool t8; HERO_NODEBUG const char *t13, *t14; HERO_NODEBUG uint64_t t15, t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_3205); t2 = HERO_STR_LIT(hero_str_1a200c); t3 = hero_array_new(&hero_desc_str, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t21 = h4_own4; h4_own4 = t3; hero_array_decref(t21); t22 = h0_xs0; hero_array_incref(t3); h0_xs0 = t3; hero_array_decref(t22); t4 = ((__INT64_TYPE__)0); h1_i0 = t4; goto hero_bb1; hero_bb1: t5 = h1_i0; t6 = h0_xs0; t7 = ((void)(t6 == ((void *)0) ? ((void)hero_array_len(t6), hero_unreachable()) : (void)0), t6->len); t8 = t5 < t7; if (t8) goto hero_bb2; else goto hero_bb4; hero_bb2: t9 = h0_xs0; t10 = h1_i0; t11 = ((void)((t9 == ((void *)0) || t10 < 0 || t10 >= t9->len) ? hero_panic_index_at(t9, t10, "place-a-lease-never-ended-names-where-it-was-taken.hero", "place-a-lease-never-ended-names-where-it-was-taken.main", 16, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t9) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t9 + 1))[t10]); t23 = h2_word; hero_str_incref(t11); h2_word = t11; hero_str_decref(t23);
     t12 = h2_word; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-lease-never-ended-names-where-it-was-taken.hero", "place-a-lease-never-ended-names-where-it-was-taken.main", 17, 13}; t13 = hero_str_held_at(t12, &hero_here); } h3_c = t13;
-    t14 = h3_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-lease-never-ended-names-where-it-was-taken.hero", "place-a-lease-never-ended-names-where-it-was-taken.main", 18, 15}; t15 = strlen(hero_cstr_nonnull_at(t14, &hero_here)); } hero_print_uint(t15); hero_print_end(); goto hero_bb3; hero_bb3:
+    t14 = h3_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-lease-never-ended-names-where-it-was-taken.hero", "place-a-lease-never-ended-names-where-it-was-taken.main", 18, 15}; t15 = strlen(hero_cstr_nonnull_at(t14, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strlen"); } hero_print_uint(t15); hero_print_end(); goto hero_bb3; hero_bb3:
 #line 16
     t16 = h1_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("place-a-lease-never-ended-names-where-it-was-taken.hero", "place-a-lease-never-ended-names-where-it-was-taken.main", 16, 9); h1_i0 = t18; goto hero_bb1; hero_bb4:
 #line 20
@@ -353,7 +353,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6a9dd7d049c1a822", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("524ace57557280eb", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("placealeaseneverendednameswhereitwastaken\tplace-a-lease-never-ended-names-where-it-was-taken\n");

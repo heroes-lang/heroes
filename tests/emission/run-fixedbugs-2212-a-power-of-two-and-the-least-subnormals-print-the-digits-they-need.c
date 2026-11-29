@@ -243,7 +243,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3046e1c94df2de7e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("17f3d85059a3b747", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2212apoweroftwoandtheleastsubnormalsprintthedigitstheyneed\tfixedbugs-2212-a-power-of-two-and-the-least-subnormals-print-the-digits-they-need\n");

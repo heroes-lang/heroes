@@ -425,7 +425,7 @@ HeroArrayHeader * h_main_advanced(HeroArrayHeader * h0_bodies, double h1_dt) { H
     t20 = h5_b.f_x; t21 = h6_other.f_x; t22 = t20 - t21; h7_dx = t22;
     t23 = h5_b.f_y; t24 = h6_other.f_y; t25 = t23 - t24; h8_dy = t25;
     t26 = h5_b.f_z; t27 = h6_other.f_z; t28 = t26 - t27; h9_dz = t28;
-    t29 = h7_dx; t30 = h7_dx; t31 = t29 * t30; t32 = h8_dy; t33 = h8_dy; t34 = t32 * t33; t35 = t31 + t34; t36 = h9_dz; t37 = h9_dz; t38 = t36 * t37; t39 = t35 + t38; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.advanced", 197, 24}; t40 = sqrt(t39); } h10_distance = t40;
+    t29 = h7_dx; t30 = h7_dx; t31 = t29 * t30; t32 = h8_dy; t33 = h8_dy; t34 = t32 * t33; t35 = t31 + t34; t36 = h9_dz; t37 = h9_dz; t38 = t36 * t37; t39 = t35 + t38; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.advanced", 197, 24}; t40 = sqrt(t39); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqrt"); } h10_distance = t40;
     t41 = h1_dt; t42 = h10_distance; t43 = h10_distance; t44 = t42 * t43; t45 = h10_distance; t46 = t44 * t45; t47 = t41 / t46; h11_mag = t47;
     t48 = h3_i; t49 = h5_b; t50 = h7_dx; t51 = h8_dy; t52 = h9_dz; t53 = h6_other.f_mass; t54 = h11_mag; t55 = -t54; t56 = h_main_pulled(t49, t50, t51, t52, t53, t55); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h2_moved); if (*hero_slot == ((void *)0) || t48 < 0 || t48 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t48, "main.hero", "main.advanced", 199, 13); hero_array_set(hero_slot, t48, &t56); }
     t57 = h4_j; t58 = h6_other; t59 = h7_dx; t60 = h8_dy; t61 = h9_dz; t62 = h5_b.f_mass; t63 = h11_mag; t64 = h_main_pulled(t58, t59, t60, t61, t62, t63); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h2_moved); if (*hero_slot == ((void *)0) || t57 < 0 || t57 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t57, "main.hero", "main.advanced", 200, 13); hero_array_set(hero_slot, t57, &t64); }
@@ -487,7 +487,7 @@ double h_main_energy(HeroArrayHeader * h0_bodies) { double h1_e; int64_t h2_i; h
     t37 = h3_b.f_x; t38 = h5_other.f_x; t39 = t37 - t38; h6_dx = t39;
     t40 = h3_b.f_y; t41 = h5_other.f_y; t42 = t40 - t41; h7_dy = t42;
     t43 = h3_b.f_z; t44 = h5_other.f_z; t45 = t43 - t44; h8_dz = t45;
-    t46 = h1_e; t47 = h3_b.f_mass; t48 = h5_other.f_mass; t49 = t47 * t48; t50 = h6_dx; t51 = h6_dx; t52 = t50 * t51; t53 = h7_dy; t54 = h7_dy; t55 = t53 * t54; t56 = t52 + t55; t57 = h8_dz; t58 = h8_dz; t59 = t57 * t58; t60 = t56 + t59; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.energy", 253, 43}; t61 = sqrt(t60); } t62 = t49 / t61; t63 = t46 - t62; h1_e = t63;
+    t46 = h1_e; t47 = h3_b.f_mass; t48 = h5_other.f_mass; t49 = t47 * t48; t50 = h6_dx; t51 = h6_dx; t52 = t50 * t51; t53 = h7_dy; t54 = h7_dy; t55 = t53 * t54; t56 = t52 + t55; t57 = h8_dz; t58 = h8_dz; t59 = t57 * t58; t60 = t56 + t59; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.energy", 253, 43}; t61 = sqrt(t60); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqrt"); } t62 = t49 / t61; t63 = t46 - t62; h1_e = t63;
     t64 = h4_j; t65 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t64, t65, &t66)) hero_panic_overflow_at("main.hero", "main.energy", 254, 17); h4_j = t66; goto hero_bb4; hero_bb6:
 #line 256
     t67 = h2_i; t68 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t67, t68, &t69)) hero_panic_overflow_at("main.hero", "main.energy", 256, 13); h2_i = t69; goto hero_bb1;
@@ -725,7 +725,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5aec150837570d03", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("42990b8f4307e5cc", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

@@ -415,12 +415,12 @@ uint64_t h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_doubled(h_0fn
 
 #line 35 "tests/golden/run/fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero"
 void h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_main(void) { void * h0_held; HERO_NODEBUG uint64_t t1, t2, t10, t11; HERO_NODEBUG void *t3, *t5, *t7, *t14; HERO_NODEBUG h_0fn_184a1c8d t4; HERO_NODEBUG int32_t t6, t13; HERO_NODEBUG uint32_t t8; HERO_NODEBUG h_0fn_1ff62725 t9; HERO_NODEBUG h_0fn_59857e3b t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__UINT64_TYPE__)1); t2 = ((__UINT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 36, 12}; t3 = (void *)hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_calloc(t1, t2); } h0_held = t3;
+    t1 = ((__UINT64_TYPE__)1); t2 = ((__UINT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 36, 12}; t3 = (void *)hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_calloc(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "calloc"); } h0_held = t3;
     t4 = hero_value_set_two2519; t5 = h0_held; t6 = h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_through(t4, t5); hero_print_int(t6); hero_print_end();
-    t7 = h0_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 38, 11}; t8 = hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_read2519(t7); } hero_print_int(t8); hero_print_end();
+    t7 = h0_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 38, 11}; t8 = hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_read2519(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "read2519"); } hero_print_int(t8); hero_print_end();
     t9 = hero_value_twice2519; t10 = ((__UINT64_TYPE__)21); t11 = h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_doubled(t9, t10); hero_print_uint(t11); hero_print_end();
-    t12 = hero_value_add_one2519; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 40, 11}; t13 = hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_is_add_one2519((h_0fn_59857e3b)hero_callback_of((void (*)(void))t12)); } hero_print_int(t13); hero_print_end();
-    t14 = h0_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 41, 5}; (void)hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_free(t14); } return;
+    t12 = hero_value_add_one2519; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 40, 11}; t13 = hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_is_add_one2519((h_0fn_59857e3b)hero_callback_of((void (*)(void))t12)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "is_add_one2519"); } hero_print_int(t13); hero_print_end();
+    t14 = h0_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 41, 5}; (void)hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_free(t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "free"); } return;
 #line 425 "fixedbugs2519aboundfunctionisavalueoftheprogramsowntype.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -520,7 +520,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("056c313e3e20570d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6d1927c449d12fd6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2519aboundfunctionisavalueoftheprogramsowntype\tfixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type\n");

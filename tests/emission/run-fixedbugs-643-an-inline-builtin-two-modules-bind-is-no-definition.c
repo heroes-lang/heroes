@@ -235,14 +235,14 @@ int32_t h_fixedbugs643other_magnitude(int32_t h0_x);
 
 #line 17 "tests/golden/run/fixedbugs-643-an-inline-builtin-two-modules-bind-is-no-definition.hero"
 void h_fixedbugs643aninlinebuiltintwomodulesbindisnodefinition_main(void) { HERO_NODEBUG int32_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)-3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-643-an-inline-builtin-two-modules-bind-is-no-definition.hero", "fixedbugs-643-an-inline-builtin-two-modules-bind-is-no-definition.main", 18, 11}; t2 = abs(t1); } hero_print_int(t2); hero_print_end();
+    t1 = ((__INT64_TYPE__)-3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-643-an-inline-builtin-two-modules-bind-is-no-definition.hero", "fixedbugs-643-an-inline-builtin-two-modules-bind-is-no-definition.main", 18, 11}; t2 = abs(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "abs"); } hero_print_int(t2); hero_print_end();
     t3 = ((__INT64_TYPE__)-4); t4 = h_fixedbugs643other_magnitude(t3); hero_print_int(t4); hero_print_end(); return;
 #line 241 "fixedbugs643aninlinebuiltintwomodulesbindisnodefinition.c"
 }
 
 #line 7 "tests/golden/run/fixedbugs643/other.hero"
 int32_t h_fixedbugs643other_magnitude(int32_t h0_x) { HERO_NODEBUG int32_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs643/other.hero", "other.magnitude", 8, 12}; t2 = abs(t1); } return t2;
+    t1 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs643/other.hero", "other.magnitude", 8, 12}; t2 = abs(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "abs"); } return t2;
 #line 247 "fixedbugs643aninlinebuiltintwomodulesbindisnodefinition.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -342,7 +342,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1e4ec18e28751a07", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("05fbb8153425f2d0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs643aninlinebuiltintwomodulesbindisnodefinition\tfixedbugs-643-an-inline-builtin-two-modules-bind-is-no-definition\nfixedbugs643other\tother\n");
