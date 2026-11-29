@@ -254,7 +254,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1d47d25e126bf4cf", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("377bd48b0a29f7c4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs510aconstantholdingafunctioniscalled\tfixedbugs-510-a-constant-holding-a-function-is-called\n");

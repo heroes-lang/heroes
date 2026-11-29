@@ -278,7 +278,7 @@ void h_main_main(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0
 
 #line 10 "tests/golden/run/a-ring-of-modules-an-extern-group-in-each.case/xa.hero"
 int64_t h_xa_twice(int64_t h0_n) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"xa.hero", "xa.twice", 11, 12}; t2 = xa_twice(t1); } return t2;
+    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"xa.hero", "xa.twice", 11, 12}; t2 = xa_twice(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "xa_twice"); } return t2;
 #line 283 "main.c"
 }
 
@@ -291,7 +291,7 @@ int64_t h_xa_run(void) { XRect h0_r; HERO_NODEBUG int64_t t1, t2, t5, t6, t7, t8
 
 #line 7 "tests/golden/run/a-ring-of-modules-an-extern-group-in-each.case/xb.hero"
 int64_t h_xb_add(int64_t h0_a, int64_t h1_b) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_a; t2 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"xb.hero", "xb.add", 8, 12}; t3 = xb_add(t1, t2); } return t3;
+    t1 = h0_a; t2 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"xb.hero", "xb.add", 8, 12}; t3 = xb_add(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "xb_add"); } return t3;
 #line 296 "main.c"
 }
 
@@ -411,7 +411,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1534c710139ac20e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2f68c93d0b58c503", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

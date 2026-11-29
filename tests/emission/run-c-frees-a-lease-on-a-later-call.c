@@ -239,9 +239,9 @@ void h_cfreesaleaseonalatercall_main(void);
 void h_cfreesaleaseonalatercall_main(void) { HeroStr h0_x = {0}; const char * h1_c; HERO_NODEBUG HeroStr t1, t2, t6; HERO_NODEBUG const char *t3, *t4; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_35d9fe9b); t6 = h0_x; hero_str_incref(t1); h0_x = t1; hero_str_decref(t6);
     t2 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-on-a-later-call.hero", "c-frees-a-lease-on-a-later-call.main", 13, 16}; t3 = hero_str_held_at(t2, &hero_here); } h1_c = t3;
-    t4 = h1_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-on-a-later-call.hero", "c-frees-a-lease-on-a-later-call.main", 14, 5}; (void)stash(hero_cstr_nonnull_at(t4, &hero_here)); }
+    t4 = h1_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-on-a-later-call.hero", "c-frees-a-lease-on-a-later-call.main", 14, 5}; (void)stash(hero_cstr_nonnull_at(t4, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stash"); }
     t5 = ((__INT64_TYPE__)3); hero_print_int(t5); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-on-a-later-call.hero", "c-frees-a-lease-on-a-later-call.main", 16, 5}; (void)later_free(); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-on-a-later-call.hero", "c-frees-a-lease-on-a-later-call.main", 16, 5}; (void)later_free(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "later_free"); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-on-a-later-call.hero", "c-frees-a-lease-on-a-later-call.main", 17, 5}; hero_held_release_at(&h1_c, &hero_here); }
 #line 247 "cfreesaleaseonalatercall.c"
     hero_str_release_at(&h0_x);
@@ -344,7 +344,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("34aaad635682942f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4edeaf904e409724", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("cfreesaleaseonalatercall\tc-frees-a-lease-on-a-later-call\n");

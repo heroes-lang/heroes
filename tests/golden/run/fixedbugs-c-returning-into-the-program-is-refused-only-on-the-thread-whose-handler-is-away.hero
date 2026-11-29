@@ -1,0 +1,49 @@
+# Fixed 2026-11-29, panel 264's R3 (ratified that day), lane as8, the defect
+# drafted as `d-panel264-as8` (`blocking`).
+# Two threads: the one the program starts leaves its handler away (the
+# coroutine's case) and waits in C; the starting thread meanwhile makes a
+# thousand calls of C that return into it, which run, a handler's entries
+# being its own thread's; then it lets the other go on, whose C returns into
+# the program there.
+# Symptom: before, the program's own code ran while the handler was still
+# to run again, with no callback at all; where the signal had interrupted C's
+# `malloc` (the completeness critic's `q8d`, panel 264), glibc's heap was
+# corrupted in 20 runs of 20 in Linux arm64, and panel 264's R1 ended the
+# program only at the handler's return, after the program's code had run.
+# Cause: a callback asked whether a handler of its thread stood; a return
+# from C into the program asked nothing, its C having nothing of the
+# runtime's after the call.
+# Fix: after every call of an `extern` function the emitted C asks
+# (`selfhost/emit/c_returned.hero`, `runtime/parts/sigguard.c`'s
+# `hero_c_returned`): a handler of the thread standing stops the program
+# before its next line, in the words of the handler's state.
+# MUST RUN the thousand returns, and BE REFUSED at `cr_park`'s return on the
+# other thread.
+extern "fixedbugs-c-returning-into-the-program-while-a-handler-of-c-s-is-away.h"
+    function cr_park() -> i64
+    function cr_wait_parked() -> i64
+    function cr_release() -> i64
+    function cr_noop(x: i64) -> i64
+
+extern "hero_os.h"
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+    function hero_thread_join(handle: i64) -> i64
+
+function body(n: i64) -> i64
+    r = cr_park()
+    print("the other thread: back from cr_park ", r + n)
+    return r
+
+function main()
+    t = hero_thread_spawn(body: body, arg: 0)
+    _ = cr_wait_parked()
+    acc @= 0
+    i @= 0
+
+    while i < 1000
+        acc @ cr_noop(x: acc)
+        i @ i + 1
+
+    print("main: ", acc, " returns from C while the other thread's handler was away")
+    _ = cr_release()
+    print("joined ", hero_thread_join(handle: t))

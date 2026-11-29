@@ -273,9 +273,9 @@ int64_t h_fixedbugs582pair_area(h_fixedbugs582pair_Shape h0_s);
 
 #line 12 "tests/golden/run/fixedbugs-582-a-header-s-pack-2-with-no-push-leaves-the-records-their-layout.hero"
 void h_fixedbugs582aheaderspack2withnopushleavestherecordstheirlayout_main(void) { h_fixedbugs582pair_Pair h0_p; HERO_NODEBUG int64_t t1, t2, t4, t7, t10, t11, t13, t14, t15, t17; HERO_NODEBUG h_fixedbugs582pair_Pair t3, t6, t12; HERO_NODEBUG HeroStr t5, t8; HERO_NODEBUG uint8_t t9; HERO_NODEBUG h_fixedbugs582pair_Shape t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)-123456789); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-582-a-header-s-pack-2-with-no-push-leaves-the-records-their-layout.hero", "fixedbugs-582-a-header-s-pack-2-with-no-push-leaves-the-records-their-layout.main", 13, 19}; t2 = llabs(t1); } t3 = h_fixedbugs582pair_make(t2); h0_p = t3;
-    t4 = h0_p.f_b; t5 = HERO_STR_LIT(hero_str_20); t6 = h0_p; t7 = h_fixedbugs582pair_second(t6); t8 = HERO_STR_LIT(hero_str_20); t9 = ((__UINT64_TYPE__)2); t10 = ((__INT64_TYPE__)-987654321); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-582-a-header-s-pack-2-with-no-push-leaves-the-records-their-layout.hero", "fixedbugs-582-a-header-s-pack-2-with-no-push-leaves-the-records-their-layout.main", 14, 73}; t11 = llabs(t10); } t12 = (h_fixedbugs582pair_Pair){.f_a = t9, .f_b = t11}; t13 = h_fixedbugs582pair_second(t12); hero_print_int(t4); hero_print_str(t5); hero_print_int(t7); hero_print_str(t8); hero_print_int(t13); hero_print_end();
-    t14 = ((__INT64_TYPE__)-7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-582-a-header-s-pack-2-with-no-push-leaves-the-records-their-layout.hero", "fixedbugs-582-a-header-s-pack-2-with-no-push-leaves-the-records-their-layout.main", 15, 32}; t15 = llabs(t14); } t16 = h_fixedbugs582pair_shape(t15); t17 = h_fixedbugs582pair_area(t16); hero_print_int(t17); hero_print_end(); return;
+    t1 = ((__INT64_TYPE__)-123456789); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-582-a-header-s-pack-2-with-no-push-leaves-the-records-their-layout.hero", "fixedbugs-582-a-header-s-pack-2-with-no-push-leaves-the-records-their-layout.main", 13, 19}; t2 = llabs(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t3 = h_fixedbugs582pair_make(t2); h0_p = t3;
+    t4 = h0_p.f_b; t5 = HERO_STR_LIT(hero_str_20); t6 = h0_p; t7 = h_fixedbugs582pair_second(t6); t8 = HERO_STR_LIT(hero_str_20); t9 = ((__UINT64_TYPE__)2); t10 = ((__INT64_TYPE__)-987654321); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-582-a-header-s-pack-2-with-no-push-leaves-the-records-their-layout.hero", "fixedbugs-582-a-header-s-pack-2-with-no-push-leaves-the-records-their-layout.main", 14, 73}; t11 = llabs(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t12 = (h_fixedbugs582pair_Pair){.f_a = t9, .f_b = t11}; t13 = h_fixedbugs582pair_second(t12); hero_print_int(t4); hero_print_str(t5); hero_print_int(t7); hero_print_str(t8); hero_print_int(t13); hero_print_end();
+    t14 = ((__INT64_TYPE__)-7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-582-a-header-s-pack-2-with-no-push-leaves-the-records-their-layout.hero", "fixedbugs-582-a-header-s-pack-2-with-no-push-leaves-the-records-their-layout.main", 15, 32}; t15 = llabs(t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t16 = h_fixedbugs582pair_shape(t15); t17 = h_fixedbugs582pair_area(t16); hero_print_int(t17); hero_print_end(); return;
 #line 280 "fixedbugs582aheaderspack2withnopushleavestherecordstheirlayout.c"
 }
 
@@ -473,7 +473,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("31587e2200df4014", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4b8c804f789d4308", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs582aheaderspack2withnopushleavestherecordstheirlayout\tfixedbugs-582-a-header-s-pack-2-with-no-push-leaves-the-records-their-layout\nfixedbugs582pair\tpair\n");

@@ -236,7 +236,7 @@ void h_cfreesaleaseandtheruntimenamesit_main(void) { HeroStr h0_x = {0}; const c
     t1 = HERO_STR_LIT(hero_str_35d9fe9b); t6 = h0_x; hero_str_incref(t1); h0_x = t1; hero_str_decref(t6);
     t2 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-and-the-runtime-names-it.hero", "c-frees-a-lease-and-the-runtime-names-it.main", 28, 16}; t3 = hero_str_held_at(t2, &hero_here); } h1_c = t3;
     t4 = ((__INT64_TYPE__)1); hero_print_int(t4); hero_print_end();
-    t5 = h1_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-and-the-runtime-names-it.hero", "c-frees-a-lease-and-the-runtime-names-it.main", 30, 5}; (void)eat(hero_cstr_nonnull_at(t5, &hero_here)); }
+    t5 = h1_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-and-the-runtime-names-it.hero", "c-frees-a-lease-and-the-runtime-names-it.main", 30, 5}; (void)eat(hero_cstr_nonnull_at(t5, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "eat"); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-and-the-runtime-names-it.hero", "c-frees-a-lease-and-the-runtime-names-it.main", 31, 5}; hero_held_release_at(&h1_c, &hero_here); }
 #line 242 "cfreesaleaseandtheruntimenamesit.c"
     hero_str_release_at(&h0_x);
@@ -339,7 +339,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6b2fecb975d61c66", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0563eee76d941f5b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("cfreesaleaseandtheruntimenamesit\tc-frees-a-lease-and-the-runtime-names-it\n");

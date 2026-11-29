@@ -329,7 +329,7 @@ int64_t h_fficonstant_SEEK_END(void) {
 void h_fficonstant_main(void) { HERO_NODEBUG double t1, t2, t3, t4, t5; HERO_NODEBUG int64_t t6, t7, t8, t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
 #line 54
     t1 = h_fficonstant_M_PI(); hero_print_f64(t1); hero_print_end();
-    t2 = h_fficonstant_M_PI(); t3 = h_fficonstant_M_PI(); t4 = t2 * t3; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-constant.hero", "ffi-constant.main", 55, 11}; t5 = sqrt(t4); } hero_print_f64(t5); hero_print_end();
+    t2 = h_fficonstant_M_PI(); t3 = h_fficonstant_M_PI(); t4 = t2 * t3; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-constant.hero", "ffi-constant.main", 55, 11}; t5 = sqrt(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqrt"); } hero_print_f64(t5); hero_print_end();
 #line 58
     t6 = h_fficonstant_SEEK_SET(); hero_print_int(t6); hero_print_end();
     t7 = h_fficonstant_SEEK_END(); t8 = h_fficonstant_SEEK_SET(); if (__builtin_sub_overflow(t7, t8, &t9)) hero_panic_overflow_at("ffi-constant.hero", "ffi-constant.main", 59, 11); hero_print_int(t9); hero_print_end(); return;
@@ -432,7 +432,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("341bb2c241d65772", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4e4fb4ef39945a67", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fficonstant\tffi-constant\n");

@@ -245,7 +245,7 @@ void h_fixedbugs151aunionholdingananonymousstructboundbyitswidearm_main(void);
 
 #line 17 "tests/golden/run/fixedbugs-151-a-union-holding-an-anonymous-struct-bound-by-its-wide-arm.hero"
 void h_fixedbugs151aunionholdingananonymousstructboundbyitswidearm_main(void) { HERO_NODEBUG UAS t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-a-union-holding-an-anonymous-struct-bound-by-its-wide-arm.hero", "fixedbugs-151-a-union-holding-an-anonymous-struct-bound-by-its-wide-arm.main", 18, 11}; t1 = make_uas(); } t2 = t1.q; hero_print_int(t2); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-a-union-holding-an-anonymous-struct-bound-by-its-wide-arm.hero", "fixedbugs-151-a-union-holding-an-anonymous-struct-bound-by-its-wide-arm.main", 18, 11}; t1 = make_uas(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_uas"); } t2 = t1.q; hero_print_int(t2); hero_print_end(); return;
 #line 250 "fixedbugs151aunionholdingananonymousstructboundbyitswidearm.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs151aunionholdingananonymousstructboundbyitswidearm_0UAS_eq(const UAS *hero_a, const UAS *hero_b) {
@@ -359,7 +359,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("361a73121960ec74", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("504e753f111eef69", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs151aunionholdingananonymousstructboundbyitswidearm\tfixedbugs-151-a-union-holding-an-anonymous-struct-bound-by-its-wide-arm\n");

@@ -546,7 +546,7 @@ HERO_TU_LOCAL void h_0run_607834df(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("74e4c0c41e48ade9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0f18c2f21606b0de", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadshandlesinlistsmapsandgenericfunctions\tthreads-handles-in-lists-maps-and-generic-functions\n");

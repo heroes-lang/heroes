@@ -1,0 +1,31 @@
+# Fixed 2026-11-29, panel 264's R3 (ratified that day), lane as8, the defect
+# drafted as `d-panel264-as8` (`blocking`).
+# The shape beside, nested: C calls the program back, and the callback calls
+# C, which leaves its handler away (the coroutine's case) and returns into the
+# callback: the question is asked there too, through the door the callback's
+# call of C takes.
+# Symptom: before, the program's own code ran while the handler was still
+# to run again, with no callback at all; where the signal had interrupted C's
+# `malloc` (the completeness critic's `q8d`, panel 264), glibc's heap was
+# corrupted in 20 runs of 20 in Linux arm64, and panel 264's R1 ended the
+# program only at the handler's return, after the program's code had run.
+# Cause: a callback asked whether a handler of its thread stood; a return
+# from C into the program asked nothing, its C having nothing of the
+# runtime's after the call.
+# Fix: after every call of an `extern` function the emitted C asks
+# (`selfhost/emit/c_returned.hero`, `runtime/parts/sigguard.c`'s
+# `hero_c_returned`): a handler of the thread standing stops the program
+# before its next line, in the words of the handler's state.
+# MUST BE REFUSED at `cr_run`'s return inside `inner`.
+extern "fixedbugs-c-returning-into-the-program-while-a-handler-of-c-s-is-away.h"
+    function cr_nest(cb: (function(i64) -> i64)) -> i64
+    function cr_run(shape: i32) -> i64
+
+function inner(n: i64) -> i64
+    print("inner: before")
+    left = cr_run(shape: 1)
+    print("inner: after ", left)
+    return left + n
+
+function main()
+    print("nest: ", cr_nest(cb: inner))

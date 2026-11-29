@@ -541,6 +541,10 @@ static bool hero_sig_push(HeroSignalStack *own, uintptr_t at, uintptr_t alt_lo, 
     own->depth = i + 1;
     atomic_signal_fence(memory_order_seq_cst);
     if (alt_hi > alt_lo) own->alt_seen = 1;
+    /* From now on every return from C into the program asks (panel 264's R3, `hero_c_watched`). */
+    if (atomic_load_explicit(&hero_c_watched, memory_order_relaxed) == 0) {
+        atomic_store_explicit(&hero_c_watched, 1, memory_order_relaxed);
+    }
     *serial = e->serial;
     return true;
 }

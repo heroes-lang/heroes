@@ -312,6 +312,8 @@
 #pragma push_macro("hero_array_unshare")
 #pragma push_macro("hero_body")
 #pragma push_macro("hero_bool_to_str")
+#pragma push_macro("hero_c_returned")
+#pragma push_macro("hero_c_watched")
 #pragma push_macro("hero_callback_entered")
 #pragma push_macro("hero_callback_entered_c")
 #pragma push_macro("hero_callback_left")

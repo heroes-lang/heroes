@@ -309,11 +309,11 @@ void h_ffiaunionarmcwroteiskept_main(void) {
 #line 22
     UN *const hero_lend_h0_u = (UN *)hero_lend_local(sizeof(UN), "ffiaunionarmcwroteiskept.main", "u"); struct nu *const hero_lend_h1_n = (struct nu *)hero_lend_local(sizeof(struct nu), "ffiaunionarmcwroteiskept.main", "n"); HERO_NODEBUG int8_t t1; HERO_NODEBUG UN t2; HERO_NODEBUG double t3; HERO_NODEBUG int32_t t4, t5; HERO_NODEBUG V t6; HERO_NODEBUG struct nu t7; HERO_NODEBUG int64_t t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); t2 = (UN){.c = t1}; h0_u = t2; hero_pad_fill(&h0_u, sizeof(UN), 1, hero_pad_g_0, hero_pad_n_0);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-union-arm-c-wrote-is-kept.hero", "ffi-a-union-arm-c-wrote-is-kept.main", 24, 5}; hero_lend_local_name(hero_lend_h0_u, "un_set", "p"); hero_pad_fill(&h0_u, sizeof(UN), 1, hero_pad_g_0, hero_pad_n_0); (void)un_set(&h0_u); }
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-union-arm-c-wrote-is-kept.hero", "ffi-a-union-arm-c-wrote-is-kept.main", 25, 11}; hero_lend_local_name(hero_lend_h0_u, "un_get", "p"); hero_pad_fill(&h0_u, sizeof(UN), 1, hero_pad_g_0, hero_pad_n_0); t3 = un_get(&h0_u); } hero_print_f64(t3); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-union-arm-c-wrote-is-kept.hero", "ffi-a-union-arm-c-wrote-is-kept.main", 24, 5}; hero_lend_local_name(hero_lend_h0_u, "un_set", "p"); hero_pad_fill(&h0_u, sizeof(UN), 1, hero_pad_g_0, hero_pad_n_0); (void)un_set(&h0_u); if (hero_c_watched != 0) hero_c_returned(&hero_here, "un_set"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-union-arm-c-wrote-is-kept.hero", "ffi-a-union-arm-c-wrote-is-kept.main", 25, 11}; hero_lend_local_name(hero_lend_h0_u, "un_get", "p"); hero_pad_fill(&h0_u, sizeof(UN), 1, hero_pad_g_0, hero_pad_n_0); t3 = un_get(&h0_u); if (hero_c_watched != 0) hero_c_returned(&hero_here, "un_get"); } hero_print_f64(t3); hero_print_end();
     t4 = ((__INT64_TYPE__)1); t5 = ((__INT64_TYPE__)0); t6 = (V){.fd = t5}; t7 = (struct nu){.kind = t4, .via = t6}; h1_n = t7; hero_pad_fill(&h1_n, sizeof(struct nu), 1, hero_pad_g_2, hero_pad_n_2);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-union-arm-c-wrote-is-kept.hero", "ffi-a-union-arm-c-wrote-is-kept.main", 27, 5}; hero_lend_local_name(hero_lend_h1_n, "nu_set", "p"); hero_pad_fill(&h1_n, sizeof(struct nu), 1, hero_pad_g_2, hero_pad_n_2); (void)nu_set(&h1_n); }
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-union-arm-c-wrote-is-kept.hero", "ffi-a-union-arm-c-wrote-is-kept.main", 28, 11}; hero_lend_local_name(hero_lend_h1_n, "nu_get", "p"); hero_pad_fill(&h1_n, sizeof(struct nu), 1, hero_pad_g_2, hero_pad_n_2); t8 = nu_get(&h1_n); } hero_print_int(t8); hero_print_end(); hero_lend_local_give(hero_lend_h1_n); hero_lend_local_give(hero_lend_h0_u); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-union-arm-c-wrote-is-kept.hero", "ffi-a-union-arm-c-wrote-is-kept.main", 27, 5}; hero_lend_local_name(hero_lend_h1_n, "nu_set", "p"); hero_pad_fill(&h1_n, sizeof(struct nu), 1, hero_pad_g_2, hero_pad_n_2); (void)nu_set(&h1_n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "nu_set"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-union-arm-c-wrote-is-kept.hero", "ffi-a-union-arm-c-wrote-is-kept.main", 28, 11}; hero_lend_local_name(hero_lend_h1_n, "nu_get", "p"); hero_pad_fill(&h1_n, sizeof(struct nu), 1, hero_pad_g_2, hero_pad_n_2); t8 = nu_get(&h1_n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "nu_get"); } hero_print_int(t8); hero_print_end(); hero_lend_local_give(hero_lend_h1_n); hero_lend_local_give(hero_lend_h0_u); return;
 #line 318 "ffiaunionarmcwroteiskept.c"
 }
 #undef h0_u
@@ -453,7 +453,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4f3fb52d001148d5", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6973b75a77cf4bc9", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiaunionarmcwroteiskept\tffi-a-union-arm-c-wrote-is-kept\n");

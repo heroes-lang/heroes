@@ -276,7 +276,7 @@ h_0opt_f87774a h_main_fed(void) { HeroArrayHeader * h0_bytes = {0}; _Bool h1_goi
     t2 = true; h1_going = t2; goto hero_bb1; hero_bb1:
 #line 66
     t3 = h1_going; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.fed", 67, 20}; t4 = getchar(); } t5 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t4}; t41 = h7_own7; h7_own7 = t5; h_0opt_e201354_release(&t41); t42 = h2_f0; h_0opt_e201354_retain(&t5); h2_f0 = t5; h_0opt_e201354_release(&t42); t6 = h2_f0; t7 = t6.hero_tag; t8 = ((__INT64_TYPE__)0); t9 = t7 == t8; if (t9) goto hero_bb4; else goto hero_bb5; hero_bb3:
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.fed", 67, 20}; t4 = getchar(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "getchar"); } t5 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t4}; t41 = h7_own7; h7_own7 = t5; h_0opt_e201354_release(&t41); t42 = h2_f0; h_0opt_e201354_retain(&t5); h2_f0 = t5; h_0opt_e201354_release(&t42); t6 = h2_f0; t7 = t6.hero_tag; t8 = ((__INT64_TYPE__)0); t9 = t7 == t8; if (t9) goto hero_bb4; else goto hero_bb5; hero_bb3:
 #line 76
     t36 = h0_bytes; t37 = h_main_text_of(t36); t43 = h8_own8; h8_own8 = t37; h_0opt_f87774a_release(&t43); h5_ret0 = t37; goto hero_bb14; hero_bb4:
 #line 67
@@ -492,7 +492,7 @@ int64_t h_main_longest(HeroStr h0_text) { int64_t h1_best; int64_t h2_here; int6
 void h_library_exit(int64_t h0_code, const HeroPlace *hero_caller) { HERO_NODEBUG _Bool h1_b0, t3, t6, t7, t18; h_0opt_e201354 h2_status = {0}; HERO_NODEBUG h_0opt_e201354 h3_f0 = {0}, h6_own6 = {0}, t13, t14, t15, t19, t26, t27, t28; HERO_NODEBUG HeroStr h4_own4 = {0}, h5_own5 = {0}, t8, t9, t11, t12, t24, t25; HERO_NODEBUG int64_t t1, t2, t4, t5, t10, t16, t17, t23; HERO_NODEBUG HeroFailure t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_code; t2 = ((__INT64_TYPE__)0); t3 = t1 < t2; h1_b0 = t3; if (t3) goto hero_bb3; else goto hero_bb2; hero_bb1:
 #line 235
-    t23 = h0_code; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_exit(t23); }
+    t23 = h0_code; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_exit(t23); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exit"); }
 #line 497 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_status));
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
@@ -626,7 +626,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("564213bd1b5a3c10", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("707615ea13183f05", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

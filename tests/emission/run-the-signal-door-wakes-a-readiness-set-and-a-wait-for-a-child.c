@@ -241,9 +241,9 @@ void h_thesignaldoorwakesareadinesssetandawaitforachild_main(void);
 
 #line 17 "tests/golden/run/the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.hero"
 void h_thesignaldoorwakesareadinesssetandawaitforachild_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, t2, t3, t4, t6, t7, t8, t10, t11, t12, t13, t14, t15, t16, t17, t18; HERO_NODEBUG int64_t t1, t5, t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.hero", "the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.main", 18, 58}; t1 = door_begin(); } t2 = HERO_STR_LIT(hero_str_1a6d13bc); t3 = hero_int_to_str(t1); t13 = h0_own0; h0_own0 = t3; hero_str_decref(t13); t4 = hero_str_concat(t2, t3); t14 = h1_own1; h1_own1 = t4; hero_str_decref(t14); hero_print_str(t4); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.hero", "the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.main", 19, 91}; t5 = door_set(); } t6 = HERO_STR_LIT(hero_str_7f386cf2); t7 = hero_int_to_str(t5); t15 = h2_own2; h2_own2 = t7; hero_str_decref(t15); t8 = hero_str_concat(t6, t7); t16 = h3_own3; h3_own3 = t8; hero_str_decref(t16); hero_print_str(t8); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.hero", "the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.main", 20, 87}; t9 = door_child(); } t10 = HERO_STR_LIT(hero_str_15b23c2a); t11 = hero_int_to_str(t9); t17 = h4_own4; h4_own4 = t11; hero_str_decref(t17); t12 = hero_str_concat(t10, t11); t18 = h5_own5; h5_own5 = t12; hero_str_decref(t18); hero_print_str(t12); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.hero", "the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.main", 18, 58}; t1 = door_begin(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "door_begin"); } t2 = HERO_STR_LIT(hero_str_1a6d13bc); t3 = hero_int_to_str(t1); t13 = h0_own0; h0_own0 = t3; hero_str_decref(t13); t4 = hero_str_concat(t2, t3); t14 = h1_own1; h1_own1 = t4; hero_str_decref(t14); hero_print_str(t4); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.hero", "the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.main", 19, 91}; t5 = door_set(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "door_set"); } t6 = HERO_STR_LIT(hero_str_7f386cf2); t7 = hero_int_to_str(t5); t15 = h2_own2; h2_own2 = t7; hero_str_decref(t15); t8 = hero_str_concat(t6, t7); t16 = h3_own3; h3_own3 = t8; hero_str_decref(t16); hero_print_str(t8); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.hero", "the-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child.main", 20, 87}; t9 = door_child(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "door_child"); } t10 = HERO_STR_LIT(hero_str_15b23c2a); t11 = hero_int_to_str(t9); t17 = h4_own4; h4_own4 = t11; hero_str_decref(t17); t12 = hero_str_concat(t10, t11); t18 = h5_own5; h5_own5 = t12; hero_str_decref(t18); hero_print_str(t12); hero_print_end();
 #line 248 "thesignaldoorwakesareadinesssetandawaitforachild.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
@@ -350,7 +350,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4093543203c843b4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5ac7565f7b8646a8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("thesignaldoorwakesareadinesssetandawaitforachild\tthe-signal-door-wakes-a-readiness-set-and-a-wait-for-a-child\n");

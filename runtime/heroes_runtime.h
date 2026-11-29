@@ -848,6 +848,17 @@ typedef struct {
     int64_t column;
 } HeroPlace;
 
+/* THE RETURN FROM C INTO THE PROGRAM (panel 264's R3; `parts/sigguard.c`):
+ * after every call of an `extern` function the emitted C reads
+ * `hero_c_watched`, and where it is not 0 calls `hero_c_returned` with the
+ * call's place and the C function's name, which stops the program where a
+ * signal handler of C's on this thread stands (left by a jump that may bring
+ * it back, switched away from, or not seen to end), before the program's next
+ * line runs. Its parameters are unnamed here, as every word this header
+ * writes is one the guard saves (`selfhost/emit/guarded_names.hero`). */
+extern _Atomic int hero_c_watched;
+void hero_c_returned(const HeroPlace *, const char *);
+
 /* A RUNTIME STRUCT'S MEMBERS ARE REACHED BY THE PROGRAM'S C THROUGH THEIR
  * OFFSETS, NEVER BY NAME (defect d-lane-macro-members2-1, 2026-11-25). A
  * member's name is a word a group's header may define, and a name the program

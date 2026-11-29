@@ -1,0 +1,51 @@
+# THE QUESTION AT A RETURN FROM C INTO THE PROGRAM (panel 264's R3, ratified
+# by the author's reading on 2026-11-29; lane as8; design.md §1.12). A signal
+# handler of C's that C left by a jump (`siglongjmp` out of it onto another
+# stack, a `swapcontext` away from it, or a way this runtime does not follow)
+# may be brought back later, by a save point this runtime saw or by one it
+# cannot see (one written in assembly, or a library's own context switch),
+# and where its signal interrupted the C library's allocator the program's
+# own code, run in between, allocates inside an allocation that has not
+# finished: the critic's `q8d` corrupted glibc's heap in 20 runs of 20 in
+# Linux arm64, with no callback at all (`docs/panel/264-reports/
+# critic-reports.md` § 3). A callback is asked whether a handler stands
+# (`runtime/parts/sigguard.c`, `hero_callback_asked`); a return from C into
+# the program was asked nothing, and the C a call emits had nothing of the
+# runtime's after it.
+#
+# So after every call of an `extern` function, before anything else of the
+# program or of the runtime runs, the emitted C reads `hero_c_watched`, 0
+# until a handler of C's first runs through the runtime's wrapper and never 0
+# after, and where it is set calls `hero_c_returned` with the call's place
+# (the block's `hero_here`, `emit/stop_place.hero`) and the C function's
+# name: any entry of this thread standing stops the program there, in the
+# words of its state. The read is C's own of an `_Atomic int`, one load where
+# it is not set (`ldar` on arm64, a `mov` on x86-64), and no builtin: a word
+# C reserves that the unit writes is one more for the guard's reserved list
+# (`emit/guarded_names.hero`), and a branch hint is clang's to guess.
+
+use emit/c_text
+use emit/nodebug
+use emit/stop_place
+use emit/writer
+
+# The call's own line, then the question. `kept` where the program discarded
+# a result a `when` clause reads: the block `emit/ops.hero` closes after the
+# clause opens here, and the result is held in `hero_when`, evaluated once;
+# else `assign` is the target's assignment and the cast before the call.
+function call(@w: writer.Writer, kept: bool, assign: str, invocation: str, name: str)
+    if kept
+        writer.line(@w, text: "    {")
+        writer.line(@w, text: "    " + nodebug.MARK + "__typeof__(" + invocation + ") hero_when = " + invocation + ";")
+    else
+        writer.line(@w, text: "    " + assign + invocation + ";")
+    writer.line(@w, text: "    " + asked(name: name))
+
+# The line written after the call of `name`, inside the call's block.
+function asked(name: str) -> str
+    return "if (hero_c_watched != 0) hero_c_returned(&" + stop_place.HERE + ", " + c_text.literal(name) + ");"
+
+## Tests
+
+test "the question reads the flag and hands the call's place and the C name"
+    assert asked(name: "as8_run") == "if (hero_c_watched != 0) hero_c_returned(&hero_here, \"as8_run\");"

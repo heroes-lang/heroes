@@ -269,7 +269,7 @@ __attribute__((__noinline__)) void h_fixedbugs2339anexternslargeresultabortsinth
 #define t2 (*hero_big_t2)
 #line 16
     struct heroes_held *const hero_big_h0_h = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG struct heroes_held *const hero_big_t2 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2339-an-externs-large-result-aborts-in-the-function-that-called-it.hero", "fixedbugs-2339-an-externs-large-result-aborts-in-the-function-that-called-it.go", 17, 9}; t2 = heroes_held_make(t1); } h0_h = t2; hero_pad_fill(&h0_h, sizeof(struct heroes_held), 1, hero_pad_g_0, hero_pad_n_0);
+    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2339-an-externs-large-result-aborts-in-the-function-that-called-it.hero", "fixedbugs-2339-an-externs-large-result-aborts-in-the-function-that-called-it.go", 17, 9}; t2 = heroes_held_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "heroes_held_make"); } h0_h = t2; hero_pad_fill(&h0_h, sizeof(struct heroes_held), 1, hero_pad_g_0, hero_pad_n_0);
     t3 = h0_h.first; hero_print_int(t3); hero_print_end(); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_h); return;
 #line 275 "fixedbugs2339anexternslargeresultabortsinthefunctionthatcalledit.c"
 }
@@ -387,7 +387,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("41b2c45273c7b89c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5be6c67f6b85bb91", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2339anexternslargeresultabortsinthefunctionthatcalledit\tfixedbugs-2339-an-externs-large-result-aborts-in-the-function-that-called-it\n");

@@ -237,9 +237,9 @@ void h_fixedbugscgivesapointerbacktwiceandtheruntimesaysso_main(void);
 
 #line 25 "tests/golden/run/fixedbugs-c-gives-a-pointer-back-twice-and-the-runtime-says-so.hero"
 void h_fixedbugscgivesapointerbacktwiceandtheruntimesaysso_main(void) { void * h0_p; HERO_NODEBUG void *t1, *t2, *t3; HERO_NODEBUG HeroStr t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-gives-a-pointer-back-twice-and-the-runtime-says-so.hero", "fixedbugs-c-gives-a-pointer-back-twice-and-the-runtime-says-so.main", 26, 9}; t1 = (void *)make(); } h0_p = t1;
-    t2 = h0_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-gives-a-pointer-back-twice-and-the-runtime-says-so.hero", "fixedbugs-c-gives-a-pointer-back-twice-and-the-runtime-says-so.main", 27, 5}; (void)release(t2); }
-    t3 = h0_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-gives-a-pointer-back-twice-and-the-runtime-says-so.hero", "fixedbugs-c-gives-a-pointer-back-twice-and-the-runtime-says-so.main", 28, 5}; (void)release(t3); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-gives-a-pointer-back-twice-and-the-runtime-says-so.hero", "fixedbugs-c-gives-a-pointer-back-twice-and-the-runtime-says-so.main", 26, 9}; t1 = (void *)make(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make"); } h0_p = t1;
+    t2 = h0_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-gives-a-pointer-back-twice-and-the-runtime-says-so.hero", "fixedbugs-c-gives-a-pointer-back-twice-and-the-runtime-says-so.main", 27, 5}; (void)release(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "release"); }
+    t3 = h0_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-gives-a-pointer-back-twice-and-the-runtime-says-so.hero", "fixedbugs-c-gives-a-pointer-back-twice-and-the-runtime-says-so.main", 28, 5}; (void)release(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "release"); }
     t4 = HERO_STR_LIT(hero_str_4414937d); hero_print_str(t4); hero_print_end(); return;
 #line 245 "fixedbugscgivesapointerbacktwiceandtheruntimesaysso.c"
 }
@@ -340,7 +340,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4d64ef3a0cf8614e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6798f16704b66443", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscgivesapointerbacktwiceandtheruntimesaysso\tfixedbugs-c-gives-a-pointer-back-twice-and-the-runtime-says-so\n");

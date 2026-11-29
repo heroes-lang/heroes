@@ -252,9 +252,9 @@ void h_fixedbugsareleasethemarkdidnotnameisstoppedbeforec_main(void);
 
 #line 16 "tests/golden/run/fixedbugs-a-release-the-mark-did-not-name-is-stopped-before-c.hero"
 void h_fixedbugsareleasethemarkdidnotnameisstoppedbeforec_main(void) { hh * h0_a; HERO_NODEBUG hh *t1, *t3; HERO_NODEBUG HeroStr t2, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-release-the-mark-did-not-name-is-stopped-before-c.hero", "fixedbugs-a-release-the-mark-did-not-name-is-stopped-before-c.main", 17, 9}; t1 = p_open(); hero_handle_acquired_at(t1, "p_close", &hero_here); } h0_a = t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-release-the-mark-did-not-name-is-stopped-before-c.hero", "fixedbugs-a-release-the-mark-did-not-name-is-stopped-before-c.main", 17, 9}; t1 = p_open(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "p_open"); hero_handle_acquired_at(t1, "p_close", &hero_here); } h0_a = t1;
     t2 = HERO_STR_LIT(hero_str_4a02223e); hero_print_str(t2); hero_print_end();
-    t3 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-release-the-mark-did-not-name-is-stopped-before-c.hero", "fixedbugs-a-release-the-mark-did-not-name-is-stopped-before-c.main", 19, 5}; { hero_handle_alive_at(t3, "the argument `x` of `h_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t3, "h_close", ((void *)0), &hero_here); (void)h_close(t3); if (hero_handle_ended(t3, hero_life_0_0) && h0_a == t3) h0_a = hero_handle_dead(); } }
+    t3 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-release-the-mark-did-not-name-is-stopped-before-c.hero", "fixedbugs-a-release-the-mark-did-not-name-is-stopped-before-c.main", 19, 5}; { hero_handle_alive_at(t3, "the argument `x` of `h_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t3, "h_close", ((void *)0), &hero_here); (void)h_close(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "h_close"); if (hero_handle_ended(t3, hero_life_0_0) && h0_a == t3) h0_a = hero_handle_dead(); } }
     t4 = HERO_STR_LIT(hero_str_4414937d); hero_print_str(t4); hero_print_end(); return;
 #line 260 "fixedbugsareleasethemarkdidnotnameisstoppedbeforec.c"
 }
@@ -366,7 +366,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("488cc11268aebec0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("62c0c33f606cc1b5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsareleasethemarkdidnotnameisstoppedbeforec\tfixedbugs-a-release-the-mark-did-not-name-is-stopped-before-c\n");

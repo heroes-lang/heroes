@@ -235,7 +235,7 @@ void h_apanicwithaliveleasesaysonething_main(void);
 void h_apanicwithaliveleasesaysonething_main(void) { HeroStr h0_x = {0}; const char * h1_c; HeroArrayHeader * h2_a = {0}; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *t8, *t9, *t14, *t15; HERO_NODEBUG HeroStr h4_own4 = {0}, t1, t2, t12, t13, t16; HERO_NODEBUG const char *t3, *t4; HERO_NODEBUG int64_t t5, t6, t7, t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_35d9fe9b); t13 = h0_x; hero_str_incref(t1); h0_x = t1; hero_str_decref(t13);
     t2 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-panic-with-a-live-lease-says-one-thing.hero", "a-panic-with-a-live-lease-says-one-thing.main", 12, 16}; t3 = hero_str_held_at(t2, &hero_here); } h1_c = t3;
-    t4 = h1_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-panic-with-a-live-lease-says-one-thing.hero", "a-panic-with-a-live-lease-says-one-thing.main", 13, 5}; (void)look(hero_cstr_nonnull_at(t4, &hero_here)); }
+    t4 = h1_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-panic-with-a-live-lease-says-one-thing.hero", "a-panic-with-a-live-lease-says-one-thing.main", 13, 5}; (void)look(hero_cstr_nonnull_at(t4, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "look"); }
     t5 = ((__INT64_TYPE__)1); t6 = ((__INT64_TYPE__)2); t7 = ((__INT64_TYPE__)3); t8 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t8, &t5); hero_array_push_owned(&t8, &t6); hero_array_push_owned(&t8, &t7); t14 = h3_own3; h3_own3 = t8; hero_array_decref(t14); t15 = h2_a; hero_array_incref(t8); h2_a = t8; hero_array_decref(t15);
     t9 = h2_a; t10 = ((__INT64_TYPE__)9); t11 = ((void)((t9 == ((void *)0) || t10 < 0 || t10 >= t9->len) ? hero_panic_index_at(t9, t10, "a-panic-with-a-live-lease-says-one-thing.hero", "a-panic-with-a-live-lease-says-one-thing.main", 15, 18) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t9) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t9 + 1))[t10]); t12 = hero_int_to_str(t11); t16 = h4_own4; h4_own4 = t12; hero_str_decref(t16); hero_print_str(t12); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-panic-with-a-live-lease-says-one-thing.hero", "a-panic-with-a-live-lease-says-one-thing.main", 16, 5}; hero_held_release_at(&h1_c, &hero_here); }
@@ -343,7 +343,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("30a01ab41fef53a0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4ad41ce117ad5695", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("apanicwithaliveleasesaysonething\ta-panic-with-a-live-lease-says-one-thing\n");

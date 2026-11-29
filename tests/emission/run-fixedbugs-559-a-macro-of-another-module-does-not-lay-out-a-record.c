@@ -280,7 +280,7 @@ hero_bb2:
 
 #line 7 "tests/golden/run/fixedbugs559/wide.hero"
 int64_t h_fixedbugs559wide_doubled(int64_t h0_x) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs559/wide.hero", "wide.doubled", 8, 12}; t2 = twice(t1); } return t2;
+    t1 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs559/wide.hero", "wide.doubled", 8, 12}; t2 = twice(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "twice"); } return t2;
 #line 285 "fixedbugs559amacroofanothermoduledoesnotlayoutarecord.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs559amacroofanothermoduledoesnotlayoutarecord_0S_eq(const S *hero_a, const S *hero_b) {
@@ -394,7 +394,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7470d4830bfcb203", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0ea4d6b103bab4f8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs559amacroofanothermoduledoesnotlayoutarecord\tfixedbugs-559-a-macro-of-another-module-does-not-lay-out-a-record\nfixedbugs559wide\twide\n");

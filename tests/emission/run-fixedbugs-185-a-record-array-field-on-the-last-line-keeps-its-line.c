@@ -277,7 +277,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 void h_fixedbugs185arecordarrayfieldonthelastlinekeepsitsline_main(void) { Holder h0_h; HERO_NODEBUG int32_t t1, t2, t4, t9, t11, t12, t14; HERO_NODEBUG Cell t3, t5; HERO_NODEBUG Holder t7, t13; HERO_NODEBUG int64_t t8, t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)2); t2 = ((__INT64_TYPE__)3); t3 = (Cell){.v = t2}; t4 = ((__INT64_TYPE__)4); t5 = (Cell){.v = t4}; t7 = (Holder){.count = t1, .cells = {t3, t5}}; h0_h = t7; hero_pad_fill(&h0_h, sizeof(Holder), 1, hero_pad_g_3, hero_pad_n_3); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h0_h) + hero_pad_k0 * sizeof(Holder) + __builtin_offsetof(Holder, cells), sizeof(Cell), sizeof(((Holder *)0)->cells) / sizeof(Cell), hero_pad_g_2, hero_pad_n_2); }
     t8 = ((__INT64_TYPE__)0); t9 = h0_h.cells[((uint64_t)(t8) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.hero", "fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.main", 10, 11), (int64_t)0) : (t8))].v; t10 = ((__INT64_TYPE__)1); t11 = h0_h.cells[((uint64_t)(t10) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.hero", "fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.main", 10, 26), (int64_t)0) : (t10))].v; if (__builtin_add_overflow(t9, t11, &t12)) hero_panic_overflow_at("fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.hero", "fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.main", 10, 11); hero_print_int(t12); hero_print_end();
-    t13 = h0_h; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.hero", "fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.main", 11, 11}; t14 = total(t13); } hero_print_int(t14); hero_print_end(); return;
+    t13 = h0_h; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.hero", "fixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line.main", 11, 11}; t14 = total(t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "total"); } hero_print_int(t14); hero_print_end(); return;
 #line 282 "fixedbugs185arecordarrayfieldonthelastlinekeepsitsline.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs185arecordarrayfieldonthelastlinekeepsitsline_0Cell_eq(const Cell *hero_a, const Cell *hero_b) {
@@ -404,7 +404,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3decdbca3c7776df", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5820ddf7343579d4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs185arecordarrayfieldonthelastlinekeepsitsline\tfixedbugs-185-a-record-array-field-on-the-last-line-keeps-its-line\n");

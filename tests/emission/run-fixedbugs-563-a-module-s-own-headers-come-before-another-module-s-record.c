@@ -298,7 +298,7 @@ hero_bb2:
 
 #line 8 "tests/golden/run/fixedbugs563/wide.hero"
 Wh h_fixedbugs563wide_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Wh t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs563/wide.hero", "wide.make", 9, 12}; t2 = wh_make(t1); } return t2;
+    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs563/wide.hero", "wide.make", 9, 12}; t2 = wh_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wh_make"); } return t2;
 #line 303 "fixedbugs563amodulesownheaderscomebeforeanothermodulesrecord.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs563narrow_0Sk_eq(const Sk *hero_a, const Sk *hero_b) {
@@ -424,7 +424,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("53c004f503da929a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6df407227b98958e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs563amodulesownheaderscomebeforeanothermodulesrecord\tfixedbugs-563-a-module-s-own-headers-come-before-another-module-s-record\nfixedbugs563narrow\tnarrow\nfixedbugs563wide\twide\n");

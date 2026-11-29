@@ -409,7 +409,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0d8677fc5ef202d1", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("27ba7a2956b005c6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsadeepvaluereleasedwithoutadeepstack\tfixedbugs-a-deep-value-released-without-a-deep-stack\n");

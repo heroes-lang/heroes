@@ -225,7 +225,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("61568b2058e40832", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7b8a8d4d50a20b27", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("placeanelementunderanothernamesthecallitislentto\tplace-an-element-under-another-names-the-call-it-is-lent-to\n");

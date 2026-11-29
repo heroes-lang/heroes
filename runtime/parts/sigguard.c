@@ -117,6 +117,19 @@
 /* 0 until the first refusal takes the stop. */
 static _Atomic int hero_signal_stopping = 0;
 
+/* C RETURNING INTO THE PROGRAM WHILE A HANDLER OF ITS THREAD STANDS (panel
+ * 264's R3; lane as8). The emitted C asks after every call of an `extern`
+ * function, before the program's next line: `hero_c_watched` is 0 until a
+ * handler of C's first runs through this runtime's wrapper or trampoline (an
+ * entry pushed, `parts/sigentries.c`, `parts/rebind_entries.c`), and never 0
+ * again, so a program whose C runs no handler pays one load and one branch a
+ * call; from then on each return asks `hero_c_returned`, below. 0 for ever on
+ * Windows, where no entry is pushed. Shared by every thread and written by
+ * each push only while it reads 0, so `_Atomic` (the `runtime` suite's rule
+ * 3); read by the emitted C as C reads an `_Atomic int`, one load: a thread's
+ * own entries are pushed on that thread, before the return that asks. */
+_Atomic int hero_c_watched = 0;
+
 /* Every byte of `text` to stderr: by `write(2)` through `hero_stderr_put`
  * (`parts/panic.c`), which never waits for a reader that takes nothing
  * (defect 2606); by `_write` on Windows. */
@@ -1276,6 +1289,109 @@ static inline __attribute__((always_inline)) void hero_callback_asked(const char
     }
 }
 
+/* The decimal digits of `n`, written into `out` (at least 21 bytes), its end
+ * a zero: no allocation, since the allocator of the C library may be the
+ * very code the handler interrupted. */
+static const char *hero_c_digits(int64_t n, char *out) {
+    char rev[21];
+    int k = 0;
+    uint64_t u = n < 0 ? (uint64_t)0 - (uint64_t)n : (uint64_t)n;
+    do {
+        rev[k++] = (char)('0' + (int)(u % 10));
+        u /= 10;
+    } while (u != 0 && k < 20);
+    int at = 0;
+    if (n < 0) out[at++] = '-';
+    while (k > 0) out[at++] = rev[--k];
+    out[at] = '\0';
+    return out;
+}
+
+/* WHAT EACH STANDING ENTRY SAYS AT A RETURN (panel 264's R3): the clause of
+ * `hero_signal_refuse`'s arm for the same state, said of the handler, since
+ * here no function was called: the program's code is about to run on. Each
+ * keeps *not seen to end*, spec § 13's claim. */
+static _Noreturn void hero_c_returned_refuse(const HeroPlace *here, const char *name, int inside) {
+    char line[24];
+    char column[24];
+    const char *const said[] = {
+        "panic: C returned into the program from `",
+        name,
+        "` while a signal handler of C's on this thread ",
+        inside == HERO_SIG_UNSURE
+            ? "was passed over by a jump to a buffer this runtime holds no record of as it now stands, so "
+              "whether the jump left the handler is not known"
+        : inside == HERO_SIG_SWITCHED
+            ? "had switched to another context (`swapcontext`, or `setcontext` into a context `makecontext` "
+              "made) and had not been seen to switch back or to end"
+        : inside == HERO_SIG_REENTERED
+            ? "was running again, C having jumped into stack frames the thread had already left (a handler "
+              "left by a jump and jumped back into)"
+        : inside == HERO_SIG_ONSTACK
+            ? "was left by a jump (`longjmp`, `siglongjmp` or `_longjmp`) onto a stack a context switch had "
+              "entered and this runtime has not seen end (a coroutine's, `makecontext`'s), which it cannot "
+              "tell from a jump onto frames the handler itself switched to"
+        : inside == HERO_SIG_HELD
+            ? "was left by a jump onto a stack `makecontext` was given, which this runtime holds may still be "
+              "a coroutine's, since on this system it cannot read where a context switch lands"
+        : inside == HERO_SIG_PARKED
+            ? "was left by a jump off the stack it ran on (a coroutine's, `makecontext`'s, or an alternate "
+              "stack) to anywhere but back into the call the signal interrupted, with a save point made "
+              "inside its frames (`setjmp`, `getcontext`, `swapcontext`) that can switch back into them"
+        : inside == HERO_SIG_OFFSTACK
+            ? "was left by a jump off the stack it ran on (a coroutine's, `makecontext`'s, a stack of this "
+              "runtime's, the thread's own, or an alternate stack) to anywhere but back into the call the "
+              "signal interrupted, leaving its frames there, where a save point this runtime cannot see (one "
+              "written in assembly, or a library's own context switch) may switch back into them"
+        : inside == HERO_SIG_UNPLACED
+            ? "was left by a jump (`longjmp`, `siglongjmp`, `_longjmp` or `setcontext`) onto a stack this "
+              "runtime was never handed (one a library's own context switch or the program's own assembly runs "
+              "on, not `makecontext`'s), which it followed and could not place against the handler's frames"
+        : inside == HERO_SIG_AWAY
+            ? "was switched away from by a switch this runtime cannot see (a library's own context switch, or "
+              "one written in assembly), and C then jumped (`longjmp`, `siglongjmp`, `_longjmp` or "
+              "`setcontext`) from where that switch had taken it, off the handler's frames, which does not "
+              "leave them"
+            : "began, and C left it, or switched away from it, in a way this runtime does not follow (a "
+              "library's own context switch, an inline `__builtin_longjmp`, a C++ exception, a jump inside a "
+              "system library)",
+        ", so the handler was not seen to end, and the program's code would run while it may still run "
+        "again, where neither this runtime's memory nor the C library's is safe to use. A function of C lets "
+        "every handler of C's that runs inside it end before it returns to the program: by returning, or by "
+        "a jump of the C library's (`longjmp`, `siglongjmp`, `_longjmp`) back into the call its signal "
+        "interrupted.\n  at ",
+        here->path,
+        ":",
+        hero_c_digits(here->line, line),
+        ":",
+        hero_c_digits(here->column, column),
+        ", in ",
+        here->name,
+    };
+    hero_signal_stop(said, sizeof said / sizeof said[0]);
+}
+
+/* The question at a return from C (panel 264's R3), asked only once
+ * `hero_c_watched` reads 1: any entry of this thread standing refuses, as at
+ * a callback (`hero_callback_asked`), told in the words of the state of the
+ * innermost. A thread nothing claimed has no entries, so nothing to ask; and
+ * the record's depth and lost count are read first, here, so a return with
+ * nothing standing, every return of a correct program, asks the thread key
+ * once and walks nothing. */
+void hero_c_returned(const HeroPlace *here, const char *name) {
+    if (atomic_load_explicit(&hero_signal_keyed, memory_order_acquire) != 2) return;
+    HeroSignalStack *own = pthread_getspecific(atomic_load_explicit(&hero_signal_key, memory_order_relaxed));
+    if (own == NULL || (own->depth == 0 && own->lost == 0)) return;
+#if defined(HERO_SIG_WRAPS)
+    int inside = hero_sig_inside(own);
+#elif defined(HERO_SIG_REBIND)
+    int inside = hero_rebind_inside();
+#else
+    int inside = HERO_SIG_OUTSIDE;
+#endif
+    if (inside != HERO_SIG_OUTSIDE) hero_c_returned_refuse(here, name, inside);
+}
+
 #else
 
 /* Windows: no probe and no walk (panel 247's R10). A console's Ctrl-C runs its
@@ -1296,6 +1412,13 @@ void hero_callback_entered_c(const char *what, const void *record) {
     (void)what;
     (void)record;
     hero_callback_in();
+}
+
+/* No entry is pushed on Windows, so `hero_c_watched` stays 0 and the emitted
+ * C never calls this; defined for the link. */
+void hero_c_returned(const HeroPlace *here, const char *name) {
+    (void)here;
+    (void)name;
 }
 
 static void hero_signal_measure(void) {}

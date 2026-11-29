@@ -288,13 +288,13 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 20 "tests/golden/run/ffi-a-construction-names-the-integer-arm-and-compares.hero"
 void h_ffiaconstructionnamestheintegerarmandcompares_main(void) { SA h0_m; SA h1_b; SA h2_p; SA h3_q; HERO_NODEBUG SA t1, t6, t7, t9, t11, t12, t13, t14; HERO_NODEBUG int32_t t2, t3, t4, t5, t10; HERO_NODEBUG float t8; HERO_NODEBUG _Bool t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-the-integer-arm-and-compares.hero", "ffi-a-construction-names-the-integer-arm-and-compares.main", 21, 9}; t1 = make_sa(); } h0_m = t1; hero_pad_fill(&h0_m, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-the-integer-arm-and-compares.hero", "ffi-a-construction-names-the-integer-arm-and-compares.main", 21, 9}; t1 = make_sa(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sa"); } h0_m = t1; hero_pad_fill(&h0_m, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
     t2 = h0_m.i; hero_print_int(t2); hero_print_end();
     t3 = ((__INT64_TYPE__)2); t4 = ((__INT64_TYPE__)1069547520); t5 = ((__INT64_TYPE__)4); t6 = (SA){.kind = t3, .i = t4, .x = t5}; h1_b = t6; hero_pad_fill(&h1_b, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
-    t7 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-the-integer-arm-and-compares.hero", "ffi-a-construction-names-the-integer-arm-and-compares.main", 24, 11}; t8 = sa_f(t7); } hero_print_f32(t8); hero_print_end();
-    t9 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-the-integer-arm-and-compares.hero", "ffi-a-construction-names-the-integer-arm-and-compares.main", 25, 11}; t10 = sa_x(t9); } hero_print_int(t10); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-the-integer-arm-and-compares.hero", "ffi-a-construction-names-the-integer-arm-and-compares.main", 26, 9}; t11 = make_sa(); } h2_p = t11; hero_pad_fill(&h2_p, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-the-integer-arm-and-compares.hero", "ffi-a-construction-names-the-integer-arm-and-compares.main", 27, 9}; t12 = make_sa(); } h3_q = t12; hero_pad_fill(&h3_q, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
+    t7 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-the-integer-arm-and-compares.hero", "ffi-a-construction-names-the-integer-arm-and-compares.main", 24, 11}; t8 = sa_f(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sa_f"); } hero_print_f32(t8); hero_print_end();
+    t9 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-the-integer-arm-and-compares.hero", "ffi-a-construction-names-the-integer-arm-and-compares.main", 25, 11}; t10 = sa_x(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sa_x"); } hero_print_int(t10); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-the-integer-arm-and-compares.hero", "ffi-a-construction-names-the-integer-arm-and-compares.main", 26, 9}; t11 = make_sa(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sa"); } h2_p = t11; hero_pad_fill(&h2_p, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-the-integer-arm-and-compares.hero", "ffi-a-construction-names-the-integer-arm-and-compares.main", 27, 9}; t12 = make_sa(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sa"); } h3_q = t12; hero_pad_fill(&h3_q, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
     t13 = h2_p; t14 = h3_q; t15 = h_ffiaconstructionnamestheintegerarmandcompares_0SA_eq(&t13, &t14); hero_print_bool(t15); hero_print_end(); return;
 #line 300 "ffiaconstructionnamestheintegerarmandcompares.c"
 }
@@ -411,7 +411,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("13135cbb07bca1aa", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2d475ee87f7aa49e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiaconstructionnamestheintegerarmandcompares\tffi-a-construction-names-the-integer-arm-and-compares\n");

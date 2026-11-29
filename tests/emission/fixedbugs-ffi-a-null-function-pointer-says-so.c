@@ -234,7 +234,7 @@ void h_ffianullfunctionpointersaysso_main(void);
 #line 46 "tests/golden/fixedbugs/ffi-a-null-function-pointer-says-so.hero"
 void h_ffianullfunctionpointersaysso_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG void *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
-    t2 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-null-function-pointer-says-so.hero", "ffi-a-null-function-pointer-says-so.main", 48, 9}; (void)atexit(t2); } return;
+    t2 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-null-function-pointer-says-so.hero", "ffi-a-null-function-pointer-says-so.main", 48, 9}; (void)atexit(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "atexit"); } return;
 #line 239 "ffianullfunctionpointersaysso.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("052b9fba563a2293", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1f5fa1e74df82588", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffianullfunctionpointersaysso\tffi-a-null-function-pointer-says-so\n");

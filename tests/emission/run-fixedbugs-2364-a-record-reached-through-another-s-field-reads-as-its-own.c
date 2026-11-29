@@ -305,13 +305,13 @@ void h_fixedbugs2364arecordreachedthroughanothersfieldreadsasitsown_main(void) {
 
 #line 9 "tests/golden/run/fixedbugs2364/defines_wide.hero"
 Pw h_fixedbugs2364defineswide_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Pw t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/defines_wide.hero", "defines_wide.make", 10, 12}; t2 = pw_make(t1); } return t2;
+    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/defines_wide.hero", "defines_wide.make", 10, 12}; t2 = pw_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pw_make"); } return t2;
 #line 310 "fixedbugs2364arecordreachedthroughanothersfieldreadsasitsown.c"
 }
 
 #line 12 "tests/golden/run/fixedbugs2364/outer.hero"
 Outer h_fixedbugs2364outer_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Outer t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/outer.hero", "outer.make", 13, 12}; t2 = outer_make(t1); } return t2;
+    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/outer.hero", "outer.make", 13, 12}; t2 = outer_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "outer_make"); } return t2;
 #line 316 "fixedbugs2364arecordreachedthroughanothersfieldreadsasitsown.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2364defineswide_0Pw_eq(const Pw *hero_a, const Pw *hero_b) {
@@ -451,7 +451,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("22155b900a99cee3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3c495dbd0257d1d8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2364arecordreachedthroughanothersfieldreadsasitsown\tfixedbugs-2364-a-record-reached-through-another-s-field-reads-as-its-own\nfixedbugs2364defineswide\tdefines_wide\nfixedbugs2364outer\touter\n");

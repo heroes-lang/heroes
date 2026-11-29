@@ -424,6 +424,13 @@ function unbuildable_on_windows() -> [Skip]
         Skip(name: "tests/golden/run/fixedbugs-2896-a-coroutine-on-a-heap-stack-jumping-within-its-own-frames-ends-the-program-there-under-the-sanitizer.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2918-a-handler-on-the-alternate-stack-that-saved-inside-itself-then-jumped-into-a-coroutine-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2918-a-handler-on-the-alternate-stack-that-saved-inside-itself-then-jumped-back-into-the-call-the-signal-interrupted-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-c-returning-into-a-callback-while-a-handler-it-left-by-a-jump-is-away-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-c-returning-into-the-program-after-its-handlers-returned-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-c-returning-into-the-program-is-refused-only-on-the-thread-whose-handler-is-away.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-c-returning-into-the-program-while-a-handler-left-for-good-on-an-abandoned-coroutine-stands-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-c-returning-into-the-program-while-a-handler-on-a-coroutines-stack-it-left-by-a-jump-is-away-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-c-returning-into-the-program-while-a-handler-on-an-alternate-stack-it-left-by-a-jump-is-away-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-c-returning-into-the-program-while-a-handler-that-saved-inside-itself-is-away-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2918-a-handler-on-the-alternate-stack-that-saved-inside-itself-then-jumped-into-a-coroutine-carved-from-the-runners-frame-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-brought-back-by-its-own-assembly-after-a-coroutine-that-called-nothing-is-stopped-at-its-return.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-brought-back-by-its-own-assembly-after-the-program-ran-is-stopped-at-its-return.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
@@ -878,8 +885,12 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # Windows targets on 2026-11-29 (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`). And the
     # 17 twins over Boost.Context's switch transcribed, their header refused at
     # `ucontext.h` not found by `zig cc` 0.15.2 for both Windows targets the
-    # same day (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 258
+    # same day (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`). Then the 7 of lane as8
+    # (panel 264's R3), C returning into the program while a handler of C's
+    # is away, their one header refused at `sys/mman.h` not found by `zig cc`
+    # 0.15.2 for both Windows targets on 2026-11-29
+    # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 265
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

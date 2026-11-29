@@ -288,7 +288,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugscallbackscleavesb
 
 #line 13 "tests/golden/run/fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back.hero"
 int64_t h_fixedbugscallbackscleavesbysetcontextonthethreadsownstackgivetheirstacksback_leave(int64_t h0_k) { hero_thread_guard("fixedbugscallbackscleavesbysetcontextonthethreadsownstackgivetheirstacksback.leave"); HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back.hero", "fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back.leave", 14, 5}; (void)hero_ccd_h_fixedbugscallbackscleavesbysetcontextonthethreadsownstackgivetheirstacksback_hm_leave(); hero_unwind_returned(__builtin_frame_address(0)); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back.hero", "fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back.leave", 14, 5}; (void)hero_ccd_h_fixedbugscallbackscleavesbysetcontextonthethreadsownstackgivetheirstacksback_hm_leave(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hm_leave"); hero_unwind_returned(__builtin_frame_address(0)); }
     t1 = h0_k; return t1;
 #line 294 "fixedbugscallbackscleavesbysetcontextonthethreadsownstackgivetheirstacksback.c"
 }
@@ -307,7 +307,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 
 #line 17 "tests/golden/run/fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back.hero"
 void h_fixedbugscallbackscleavesbysetcontextonthethreadsownstackgivetheirstacksback_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_756c7973); t2 = h_fixedbugscallbackscleavesbysetcontextonthethreadsownstackgivetheirstacksback_leave; t3 = ((__INT64_TYPE__)20000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back.hero", "fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back.main", 18, 20}; t4 = hero_ccd_h_fixedbugscallbackscleavesbysetcontextonthethreadsownstackgivetheirstacksback_hm_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
+    t1 = HERO_STR_LIT(hero_str_756c7973); t2 = h_fixedbugscallbackscleavesbysetcontextonthethreadsownstackgivetheirstacksback_leave; t3 = ((__INT64_TYPE__)20000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back.hero", "fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back.main", 18, 20}; t4 = hero_ccd_h_fixedbugscallbackscleavesbysetcontextonthethreadsownstackgivetheirstacksback_hm_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hm_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
 #line 312 "fixedbugscallbackscleavesbysetcontextonthethreadsownstackgivetheirstacksback.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -425,7 +425,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("228a2cd515b8bed5", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3cbe2f020d76c1ca", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscallbackscleavesbysetcontextonthethreadsownstackgivetheirstacksback\tfixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back\n");

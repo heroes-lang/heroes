@@ -234,8 +234,8 @@ void h_fixedbugs563twodefaultsmeanwhattheirwrittenordersaystheotherway_main(void
 
 #line 14 "tests/golden/run/fixedbugs-563-two-defaults-mean-what-their-written-order-says-the-other-way.hero"
 void h_fixedbugs563twodefaultsmeanwhattheirwrittenordersaystheotherway_main(void) { HERO_NODEBUG int32_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-563-two-defaults-mean-what-their-written-order-says-the-other-way.hero", "fixedbugs-563-two-defaults-mean-what-their-written-order-says-the-other-way.main", 15, 11}; t1 = pk(); } hero_print_int(t1); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-563-two-defaults-mean-what-their-written-order-says-the-other-way.hero", "fixedbugs-563-two-defaults-mean-what-their-written-order-says-the-other-way.main", 16, 11}; t2 = qk(); } hero_print_int(t2); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-563-two-defaults-mean-what-their-written-order-says-the-other-way.hero", "fixedbugs-563-two-defaults-mean-what-their-written-order-says-the-other-way.main", 15, 11}; t1 = pk(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pk"); } hero_print_int(t1); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-563-two-defaults-mean-what-their-written-order-says-the-other-way.hero", "fixedbugs-563-two-defaults-mean-what-their-written-order-says-the-other-way.main", 16, 11}; t2 = qk(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "qk"); } hero_print_int(t2); hero_print_end(); return;
 #line 240 "fixedbugs563twodefaultsmeanwhattheirwrittenordersaystheotherway.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -335,7 +335,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2a5fccb05d0a3e4d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4493cedd54c84142", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs563twodefaultsmeanwhattheirwrittenordersaystheotherway\tfixedbugs-563-two-defaults-mean-what-their-written-order-says-the-other-way\n");

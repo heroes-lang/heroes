@@ -341,10 +341,10 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int32_
 
 #line 28 "tests/golden/run/fixedbugs-2913-a-bound-function-made-a-value-in-one-module-is-the-function-c-compares-in-another.case/main.hero"
 void h_main_main(void) { h_0fn_59857e3b h0_f; HERO_NODEBUG h_0fn_59857e3b t1, t3, t4, t7; HERO_NODEBUG int32_t t2, t5, t6, t8, t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_vals_absolute(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 29, 11}; t2 = hero_ccd_h_main_is_abs2913((h_0fn_59857e3b)hero_callback_of((void (*)(void))t1)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t2); hero_print_end();
+    t1 = h_vals_absolute(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 29, 11}; t2 = hero_ccd_h_main_is_abs2913((h_0fn_59857e3b)hero_callback_of((void (*)(void))t1)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "is_abs2913"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t2); hero_print_end();
     t3 = h_vals_absolute(); h0_f = t3;
     t4 = h0_f; t5 = ((__INT64_TYPE__)-7); t6 = t4(t5); hero_print_int(t6); hero_print_end();
-    t7 = h_main_plus_one; t8 = ((__INT64_TYPE__)-7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 32, 11}; t9 = hero_ccd_h_main_call_back2913((h_0fn_59857e3b)hero_callback_of((void (*)(void))t7), t8); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t9); hero_print_end(); return;
+    t7 = h_main_plus_one; t8 = ((__INT64_TYPE__)-7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 32, 11}; t9 = hero_ccd_h_main_call_back2913((h_0fn_59857e3b)hero_callback_of((void (*)(void))t7), t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "call_back2913"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t9); hero_print_end(); return;
 #line 349 "main.c"
 }
 
@@ -468,7 +468,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("416aacc86c9d032a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5b9eaef5645b061f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

@@ -301,12 +301,12 @@ void h_ffirestzeroarecordoflongarrays_main(void) {
 #define h1_b (*hero_lend_h1_b)
 #line 29
     struct big *const hero_lend_h0_a = (struct big *)hero_lend_local(sizeof(struct big), "ffirestzeroarecordoflongarrays.main", "a"); struct big *const hero_lend_h1_b = (struct big *)hero_lend_local(sizeof(struct big), "ffirestzeroarecordoflongarrays.main", "b"); HERO_NODEBUG struct big t1, t5; HERO_NODEBUG int32_t t2, t6; HERO_NODEBUG HeroStr t3, t7; HERO_NODEBUG int64_t t4, t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-record-of-long-arrays.hero", "ffi-rest-zero-a-record-of-long-arrays.main", 30, 5}; (void)dirty(); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-record-of-long-arrays.hero", "ffi-rest-zero-a-record-of-long-arrays.main", 30, 5}; (void)dirty(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "dirty"); }
     t1 = h_ffirestzeroarecordoflongarrays_one_named(); h0_a = t1; hero_pad_fill(&h0_a, sizeof(struct big), 1, hero_pad_g_0, hero_pad_n_0);
-    t2 = h0_a.n; t3 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-record-of-long-arrays.hero", "ffi-rest-zero-a-record-of-long-arrays.main", 32, 21}; hero_lend_local_name(hero_lend_h0_a, "big_arrays", "b"); hero_pad_fill(&h0_a, sizeof(struct big), 1, hero_pad_g_0, hero_pad_n_0); t4 = big_arrays(&h0_a); } hero_print_int(t2); hero_print_str(t3); hero_print_int(t4); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-record-of-long-arrays.hero", "ffi-rest-zero-a-record-of-long-arrays.main", 33, 5}; (void)dirty(); }
+    t2 = h0_a.n; t3 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-record-of-long-arrays.hero", "ffi-rest-zero-a-record-of-long-arrays.main", 32, 21}; hero_lend_local_name(hero_lend_h0_a, "big_arrays", "b"); hero_pad_fill(&h0_a, sizeof(struct big), 1, hero_pad_g_0, hero_pad_n_0); t4 = big_arrays(&h0_a); if (hero_c_watched != 0) hero_c_returned(&hero_here, "big_arrays"); } hero_print_int(t2); hero_print_str(t3); hero_print_int(t4); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-record-of-long-arrays.hero", "ffi-rest-zero-a-record-of-long-arrays.main", 33, 5}; (void)dirty(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "dirty"); }
     t5 = h_ffirestzeroarecordoflongarrays_none_named(); h1_b = t5; hero_pad_fill(&h1_b, sizeof(struct big), 1, hero_pad_g_0, hero_pad_n_0);
-    t6 = h1_b.n; t7 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-record-of-long-arrays.hero", "ffi-rest-zero-a-record-of-long-arrays.main", 35, 21}; hero_lend_local_name(hero_lend_h1_b, "big_arrays", "b"); hero_pad_fill(&h1_b, sizeof(struct big), 1, hero_pad_g_0, hero_pad_n_0); t8 = big_arrays(&h1_b); } hero_print_int(t6); hero_print_str(t7); hero_print_int(t8); hero_print_end(); hero_lend_local_give(hero_lend_h1_b); hero_lend_local_give(hero_lend_h0_a); return;
+    t6 = h1_b.n; t7 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-record-of-long-arrays.hero", "ffi-rest-zero-a-record-of-long-arrays.main", 35, 21}; hero_lend_local_name(hero_lend_h1_b, "big_arrays", "b"); hero_pad_fill(&h1_b, sizeof(struct big), 1, hero_pad_g_0, hero_pad_n_0); t8 = big_arrays(&h1_b); if (hero_c_watched != 0) hero_c_returned(&hero_here, "big_arrays"); } hero_print_int(t6); hero_print_str(t7); hero_print_int(t8); hero_print_end(); hero_lend_local_give(hero_lend_h1_b); hero_lend_local_give(hero_lend_h0_a); return;
 #line 311 "ffirestzeroarecordoflongarrays.c"
 }
 #undef h0_a
@@ -778,7 +778,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("09aea4db5fe627fd", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("23e2a70857a42af2", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffirestzeroarecordoflongarrays\tffi-rest-zero-a-record-of-long-arrays\n");

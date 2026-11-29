@@ -667,7 +667,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("68c58e023b363723", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("02f9903032f43a18", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2030agenericattwomodulestypesofonenameistwoinstances\tfixedbugs-2030-a-generic-at-two-modules-types-of-one-name-is-two-instances\nfixedbugs2030aheld\theld\nfixedbugs2030bheld\theld\nfixedbugs2030one\tone\n");

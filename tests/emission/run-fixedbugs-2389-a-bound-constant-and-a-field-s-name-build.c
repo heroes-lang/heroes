@@ -275,7 +275,7 @@ void h_fixedbugs2389aboundconstantandafieldsnamebuild_main(void) { int64_t h0_p;
     t1 = ((__INT64_TYPE__)40); h0_p = t1;
     t2 = h0_p; t3 = h_fixedbugs2389aboundconstantandafieldsnamebuild_h0_p(); if (__builtin_add_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.hero", "fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.main", 18, 11); hero_print_int(t4); hero_print_end();
     t5 = ((__INT64_TYPE__)1); t6 = ((__INT64_TYPE__)40); t7 = (h_fixedbugs2389aboundconstantandafieldsnamebuild_Pair){.f_left = t5, .f_right = t6}; h1_pair = t7;
-    t8 = h1_pair.f_left; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.hero", "fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.main", 20, 11}; t9 = f_left(t8); } t10 = h1_pair.f_right; if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.hero", "fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.main", 20, 11); hero_print_int(t11); hero_print_end(); return;
+    t8 = h1_pair.f_left; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.hero", "fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.main", 20, 11}; t9 = f_left(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "f_left"); } t10 = h1_pair.f_right; if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.hero", "fixedbugs-2389-a-bound-constant-and-a-field-s-name-build.main", 20, 11); hero_print_int(t11); hero_print_end(); return;
 #line 280 "fixedbugs2389aboundconstantandafieldsnamebuild.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2389aboundconstantandafieldsnamebuild_0Pair_eq(const h_fixedbugs2389aboundconstantandafieldsnamebuild_Pair *hero_a, const h_fixedbugs2389aboundconstantandafieldsnamebuild_Pair *hero_b) {
@@ -389,7 +389,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4d2156546a788101", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("67555881623683f6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2389aboundconstantandafieldsnamebuild\tfixedbugs-2389-a-bound-constant-and-a-field-s-name-build\n");

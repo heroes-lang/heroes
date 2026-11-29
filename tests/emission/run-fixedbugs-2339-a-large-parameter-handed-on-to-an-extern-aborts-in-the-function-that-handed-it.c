@@ -255,7 +255,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2339alargeparameterhandedontoan
 #define t1 (*hero_big_t1)
 #line 13
     HERO_NODEBUG struct heroes_held *const hero_big_t1 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_h; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2339-a-large-parameter-handed-on-to-an-extern-aborts-in-the-function-that-handed-it.hero", "fixedbugs-2339-a-large-parameter-handed-on-to-an-extern-aborts-in-the-function-that-handed-it.pass", 14, 12}; t2 = heroes_held_first(t1); } hero_frame_give(hero_big_t1); return t2;
+    t1 = h0_h; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2339-a-large-parameter-handed-on-to-an-extern-aborts-in-the-function-that-handed-it.hero", "fixedbugs-2339-a-large-parameter-handed-on-to-an-extern-aborts-in-the-function-that-handed-it.pass", 14, 12}; t2 = heroes_held_first(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "heroes_held_first"); } hero_frame_give(hero_big_t1); return t2;
 #line 260 "fixedbugs2339alargeparameterhandedontoanexternabortsinthefunctionthathandedit.c"
 }
 #undef h0_h
@@ -380,7 +380,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("38f13f3e36754a98", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5325416b2e334d8d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2339alargeparameterhandedontoanexternabortsinthefunctionthathandedit\tfixedbugs-2339-a-large-parameter-handed-on-to-an-extern-aborts-in-the-function-that-handed-it\n");

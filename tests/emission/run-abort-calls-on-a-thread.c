@@ -189,7 +189,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 17 "tests/golden/run/abort-calls-on-a-thread.hero"
 void h_abortcallsonathread_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
-    t2 = h_abortcallsonathread_worker; t3 = ((__INT64_TYPE__)9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-calls-on-a-thread.hero", "abort-calls-on-a-thread.main", 19, 28}; t4 = hero_ccd_h_abortcallsonathread_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-calls-on-a-thread.hero", "abort-calls-on-a-thread.main", 19, 11}; t5 = hero_ccd_h_abortcallsonathread_hero_thread_join(t4); } hero_print_int(t5); hero_print_end(); return;
+    t2 = h_abortcallsonathread_worker; t3 = ((__INT64_TYPE__)9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-calls-on-a-thread.hero", "abort-calls-on-a-thread.main", 19, 28}; t4 = hero_ccd_h_abortcallsonathread_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-calls-on-a-thread.hero", "abort-calls-on-a-thread.main", 19, 11}; t5 = hero_ccd_h_abortcallsonathread_hero_thread_join(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } hero_print_int(t5); hero_print_end(); return;
 #line 194 "abortcallsonathread.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -289,7 +289,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("781bbd4b17b06026", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("124fbf790f6e631b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("abortcallsonathread\tabort-calls-on-a-thread\n");

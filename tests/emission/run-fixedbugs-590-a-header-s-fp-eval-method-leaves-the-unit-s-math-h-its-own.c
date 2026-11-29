@@ -234,9 +234,9 @@ void h_fixedbugs590aheadersfpevalmethodleavestheunitsmathhitsown_main(void);
 #line 16 "tests/golden/run/fixedbugs-590-a-header-s-fp-eval-method-leaves-the-unit-s-math-h-its-own.hero"
 void h_fixedbugs590aheadersfpevalmethodleavestheunitsmathhitsown_main(void) { float h0_big; float h1_one; float h2_three; HERO_NODEBUG float t1, t5, t9, t13, t14, t15, t16, t17, t19, t20, t21; HERO_NODEBUG int64_t t2, t3, t6, t7, t10, t11; HERO_NODEBUG double t4, t8; HERO_NODEBUG HeroStr t12, t18; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x1p+24; h0_big = t1;
-    t2 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-590-a-header-s-fp-eval-method-leaves-the-unit-s-math-h-its-own.hero", "fixedbugs-590-a-header-s-fp-eval-method-leaves-the-unit-s-math-h-its-own.main", 18, 11}; t3 = llabs(t2); } t4 = hero_int_to_f64(t3); t5 = hero_f64_to_f32(t4); h1_one = t5;
-    t6 = ((__INT64_TYPE__)-3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-590-a-header-s-fp-eval-method-leaves-the-unit-s-math-h-its-own.hero", "fixedbugs-590-a-header-s-fp-eval-method-leaves-the-unit-s-math-h-its-own.main", 19, 13}; t7 = llabs(t6); } t8 = hero_int_to_f64(t7); t9 = hero_f64_to_f32(t8); h2_three = t9;
-    t10 = ((__INT64_TYPE__)-42); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-590-a-header-s-fp-eval-method-leaves-the-unit-s-math-h-its-own.hero", "fixedbugs-590-a-header-s-fp-eval-method-leaves-the-unit-s-math-h-its-own.main", 20, 11}; t11 = llabs(t10); } t12 = HERO_STR_LIT(hero_str_20); t13 = h0_big; t14 = h1_one; t15 = t13 + t14; t16 = h0_big; t17 = t15 - t16; t18 = HERO_STR_LIT(hero_str_20); t19 = h1_one; t20 = h2_three; t21 = t19 / t20; hero_print_int(t11); hero_print_str(t12); hero_print_f32(t17); hero_print_str(t18); hero_print_f32(t21); hero_print_end(); return;
+    t2 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-590-a-header-s-fp-eval-method-leaves-the-unit-s-math-h-its-own.hero", "fixedbugs-590-a-header-s-fp-eval-method-leaves-the-unit-s-math-h-its-own.main", 18, 11}; t3 = llabs(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t4 = hero_int_to_f64(t3); t5 = hero_f64_to_f32(t4); h1_one = t5;
+    t6 = ((__INT64_TYPE__)-3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-590-a-header-s-fp-eval-method-leaves-the-unit-s-math-h-its-own.hero", "fixedbugs-590-a-header-s-fp-eval-method-leaves-the-unit-s-math-h-its-own.main", 19, 13}; t7 = llabs(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t8 = hero_int_to_f64(t7); t9 = hero_f64_to_f32(t8); h2_three = t9;
+    t10 = ((__INT64_TYPE__)-42); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-590-a-header-s-fp-eval-method-leaves-the-unit-s-math-h-its-own.hero", "fixedbugs-590-a-header-s-fp-eval-method-leaves-the-unit-s-math-h-its-own.main", 20, 11}; t11 = llabs(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t12 = HERO_STR_LIT(hero_str_20); t13 = h0_big; t14 = h1_one; t15 = t13 + t14; t16 = h0_big; t17 = t15 - t16; t18 = HERO_STR_LIT(hero_str_20); t19 = h1_one; t20 = h2_three; t21 = t19 / t20; hero_print_int(t11); hero_print_str(t12); hero_print_f32(t17); hero_print_str(t18); hero_print_f32(t21); hero_print_end(); return;
 #line 241 "fixedbugs590aheadersfpevalmethodleavestheunitsmathhitsown.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -336,7 +336,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3e6aafb10b24978c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("589eb1de02e29a81", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs590aheadersfpevalmethodleavestheunitsmathhitsown\tfixedbugs-590-a-header-s-fp-eval-method-leaves-the-unit-s-math-h-its-own\n");

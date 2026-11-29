@@ -270,8 +270,8 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 50 "tests/golden/run/fixedbugs-a-handle-in-a-record-field.hero"
 void h_fixedbugsahandleinarecordfield_main(void) { Slot h0_s; HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG Slot t2, t3; HERO_NODEBUG Thing *t5, *t6; HERO_NODEBUG _Bool t7; HERO_NODEBUG double t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-handle-in-a-record-field.hero", "fixedbugs-a-handle-in-a-record-field.main", 51, 9}; t2 = slot_make(t1); hero_handle_lent(t2.handle); } h0_s = t2; hero_pad_fill(&h0_s, sizeof(Slot), 1, hero_pad_g_1, hero_pad_n_1);
-    t3 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-handle-in-a-record-field.hero", "fixedbugs-a-handle-in-a-record-field.main", 52, 11}; hero_handle_alive_at(t3.handle, "the argument `s` of `slot_count`, at `.handle`", &hero_here); t4 = slot_count(t3); } hero_print_int(t4); hero_print_end();
+    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-handle-in-a-record-field.hero", "fixedbugs-a-handle-in-a-record-field.main", 51, 9}; t2 = slot_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_make"); hero_handle_lent(t2.handle); } h0_s = t2; hero_pad_fill(&h0_s, sizeof(Slot), 1, hero_pad_g_1, hero_pad_n_1);
+    t3 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-handle-in-a-record-field.hero", "fixedbugs-a-handle-in-a-record-field.main", 52, 11}; hero_handle_alive_at(t3.handle, "the argument `s` of `slot_count`, at `.handle`", &hero_here); t4 = slot_count(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_count"); } hero_print_int(t4); hero_print_end();
 #line 56
     t5 = h0_s.handle; t6 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-handle-in-a-record-field.hero", "fixedbugs-a-handle-in-a-record-field.main", 56, 11}; t7 = hero_handle_eq_at(t5, t6, &hero_here); } hero_print_bool(t7); hero_print_end();
     t8 = h0_s.ratio; hero_print_f64(t8); hero_print_end(); return;
@@ -401,7 +401,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("68dee9645c61bad5", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0312eb92541fbdca", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsahandleinarecordfield\tfixedbugs-a-handle-in-a-record-field\n");

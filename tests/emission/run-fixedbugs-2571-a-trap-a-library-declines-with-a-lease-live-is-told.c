@@ -236,7 +236,7 @@ void h_fixedbugs2571atrapalibrarydeclineswithaleaseliveistold_main(void) { HeroS
     t1 = HERO_STR_LIT(hero_str_3205); t2 = ((__UINT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-declines-with-a-lease-live-is-told.hero", "fixedbugs-2571-a-trap-a-library-declines-with-a-lease-live-is-told.main", 13, 12}; t3 = hero_str_repeat_at(t1, t2, &hero_here); } t8 = h2_own2; h2_own2 = t3; hero_str_decref(t8); t9 = h0_word; hero_str_incref(t3); h0_word = t3; hero_str_decref(t9);
     t4 = h0_word; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-declines-with-a-lease-live-is-told.hero", "fixedbugs-2571-a-trap-a-library-declines-with-a-lease-live-is-told.main", 14, 19}; t5 = hero_str_held_at(t4, &hero_here); } h1_held = t5;
     t6 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t6); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-declines-with-a-lease-live-is-told.hero", "fixedbugs-2571-a-trap-a-library-declines-with-a-lease-live-is-told.main", 16, 5}; (void)lib_trap_declined(); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-declines-with-a-lease-live-is-told.hero", "fixedbugs-2571-a-trap-a-library-declines-with-a-lease-live-is-told.main", 16, 5}; (void)lib_trap_declined(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_trap_declined"); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-declines-with-a-lease-live-is-told.hero", "fixedbugs-2571-a-trap-a-library-declines-with-a-lease-live-is-told.main", 17, 5}; hero_held_release_at(&h1_held, &hero_here); }
     t7 = HERO_STR_LIT(hero_str_4414937d); hero_print_str(t7); hero_print_end();
 #line 243 "fixedbugs2571atrapalibrarydeclineswithaleaseliveistold.c"
@@ -341,7 +341,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("451d02b705e36ccd", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5f5104e47da16fc1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2571atrapalibrarydeclineswithaleaseliveistold\tfixedbugs-2571-a-trap-a-library-declines-with-a-lease-live-is-told\n");

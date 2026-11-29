@@ -229,7 +229,7 @@ void h_fixedbugs2044aheaderthatdeclaresint64tagainascdoesbuilds_main(void);
 
 #line 17 "tests/golden/run/fixedbugs-2044-a-header-that-declares-int64-t-again-as-c-does-builds.hero"
 void h_fixedbugs2044aheaderthatdeclaresint64tagainascdoesbuilds_main(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2044-a-header-that-declares-int64-t-again-as-c-does-builds.hero", "fixedbugs-2044-a-header-that-declares-int64-t-again-as-c-does-builds.main", 18, 11}; t1 = nine_billion(); } hero_print_int(t1); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2044-a-header-that-declares-int64-t-again-as-c-does-builds.hero", "fixedbugs-2044-a-header-that-declares-int64-t-again-as-c-does-builds.main", 18, 11}; t1 = nine_billion(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "nine_billion"); } hero_print_int(t1); hero_print_end(); return;
 #line 234 "fixedbugs2044aheaderthatdeclaresint64tagainascdoesbuilds.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -329,7 +329,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("090d9ffa7bab4abc", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2341a22773694db1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2044aheaderthatdeclaresint64tagainascdoesbuilds\tfixedbugs-2044-a-header-that-declares-int64-t-again-as-c-does-builds\n");

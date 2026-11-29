@@ -231,7 +231,7 @@ void h_fixedbugs590afpevalmethodinaheaderthegroupsheaderincludes_main(void);
 
 #line 11 "tests/golden/run/fixedbugs-590-a-fp-eval-method-in-a-header-the-group-s-header-includes.hero"
 void h_fixedbugs590afpevalmethodinaheaderthegroupsheaderincludes_main(void) { HERO_NODEBUG int64_t t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)-7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-590-a-fp-eval-method-in-a-header-the-group-s-header-includes.hero", "fixedbugs-590-a-fp-eval-method-in-a-header-the-group-s-header-includes.main", 12, 11}; t2 = llabs(t1); } t3 = ((__INT64_TYPE__)6); if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-590-a-fp-eval-method-in-a-header-the-group-s-header-includes.hero", "fixedbugs-590-a-fp-eval-method-in-a-header-the-group-s-header-includes.main", 12, 11); hero_print_int(t4); hero_print_end(); return;
+    t1 = ((__INT64_TYPE__)-7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-590-a-fp-eval-method-in-a-header-the-group-s-header-includes.hero", "fixedbugs-590-a-fp-eval-method-in-a-header-the-group-s-header-includes.main", 12, 11}; t2 = llabs(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t3 = ((__INT64_TYPE__)6); if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-590-a-fp-eval-method-in-a-header-the-group-s-header-includes.hero", "fixedbugs-590-a-fp-eval-method-in-a-header-the-group-s-header-includes.main", 12, 11); hero_print_int(t4); hero_print_end(); return;
 #line 236 "fixedbugs590afpevalmethodinaheaderthegroupsheaderincludes.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -331,7 +331,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0cf7002d070a072e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("272b025a7ec80a22", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs590afpevalmethodinaheaderthegroupsheaderincludes\tfixedbugs-590-a-fp-eval-method-in-a-header-the-group-s-header-includes\n");

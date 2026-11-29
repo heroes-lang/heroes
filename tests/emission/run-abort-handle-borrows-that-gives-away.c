@@ -247,9 +247,9 @@ void h_aborthandleborrowsthatgivesaway_main(void);
 
 #line 24 "tests/golden/run/abort-handle-borrows-that-gives-away.hero"
 void h_aborthandleborrowsthatgivesaway_main(void) { Slot * h0_a; HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG Slot *t2, *t3, *t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-handle-borrows-that-gives-away.hero", "abort-handle-borrows-that-gives-away.main", 25, 9}; t2 = slot_open(t1); hero_handle_lent(t2); } h0_a = t2;
-    t3 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-handle-borrows-that-gives-away.hero", "abort-handle-borrows-that-gives-away.main", 26, 11}; hero_handle_alive_at(t3, "the argument `s` of `slot_value`", &hero_here); t4 = slot_value(t3); } hero_print_int(t4); hero_print_end();
-    t5 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-handle-borrows-that-gives-away.hero", "abort-handle-borrows-that-gives-away.main", 27, 5}; { hero_handle_alive_at(t5, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t5, "slot_close", ((void *)0), &hero_here); (void)slot_close(t5); if (hero_handle_ended(t5, hero_life_0_0) && h0_a == t5) h0_a = hero_handle_dead(); } } return;
+    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-handle-borrows-that-gives-away.hero", "abort-handle-borrows-that-gives-away.main", 25, 9}; t2 = slot_open(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_open"); hero_handle_lent(t2); } h0_a = t2;
+    t3 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-handle-borrows-that-gives-away.hero", "abort-handle-borrows-that-gives-away.main", 26, 11}; hero_handle_alive_at(t3, "the argument `s` of `slot_value`", &hero_here); t4 = slot_value(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_value"); } hero_print_int(t4); hero_print_end();
+    t5 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-handle-borrows-that-gives-away.hero", "abort-handle-borrows-that-gives-away.main", 27, 5}; { hero_handle_alive_at(t5, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t5, "slot_close", ((void *)0), &hero_here); (void)slot_close(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_close"); if (hero_handle_ended(t5, hero_life_0_0) && h0_a == t5) h0_a = hero_handle_dead(); } } return;
 #line 254 "aborthandleborrowsthatgivesaway.c"
 }
 HERO_TU_LOCAL _Bool h_aborthandleborrowsthatgivesaway_0Slot_eq(Slot * const *hero_a, Slot * const *hero_b) {
@@ -360,7 +360,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1eb3de4a5a86624b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("38e7e07752446540", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("aborthandleborrowsthatgivesaway\tabort-handle-borrows-that-gives-away\n");

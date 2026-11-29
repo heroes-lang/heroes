@@ -370,13 +370,13 @@ _Bool h_1pkpk_on(void) { HERO_NODEBUG _Bool t1; HERO_ENTRY_STOP; goto hero_bb0; 
 
 #line 19 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-8f9c0ddf71213fde/pk.hero"
 int64_t h_1pkpk_twice(int64_t h0_x) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pk>/pk.hero", "pk.twice", 20, 12}; t2 = pk_twice(t1); } return t2;
+    t1 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pk>/pk.hero", "pk.twice", 20, 12}; t2 = pk_twice(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pk_twice"); } return t2;
 #line 375 "main.c"
 }
 
 #line 24 "tests/golden/run/fixedbugs-2351-a-fetched-header-is-found-from-its-own-root-and-runs-nothing-at-build.case/heroes.packages/pk@1.0.0-8f9c0ddf71213fde/pk.hero"
 int64_t h_1pkpk_witnessed(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pk>/pk.hero", "pk.witnessed", 25, 12}; t1 = pk_witnessed(); } return t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pk>/pk.hero", "pk.witnessed", 25, 12}; t1 = pk_witnessed(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pk_witnessed"); } return t1;
 #line 381 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -476,7 +476,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("000f56f41b944861", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1a43592113524b56", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("1pkpk\tpk\n");

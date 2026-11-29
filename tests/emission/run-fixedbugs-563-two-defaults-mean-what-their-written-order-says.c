@@ -234,8 +234,8 @@ void h_fixedbugs563twodefaultsmeanwhattheirwrittenordersays_main(void);
 
 #line 15 "tests/golden/run/fixedbugs-563-two-defaults-mean-what-their-written-order-says.hero"
 void h_fixedbugs563twodefaultsmeanwhattheirwrittenordersays_main(void) { HERO_NODEBUG int32_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-563-two-defaults-mean-what-their-written-order-says.hero", "fixedbugs-563-two-defaults-mean-what-their-written-order-says.main", 16, 11}; t1 = pk(); } hero_print_int(t1); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-563-two-defaults-mean-what-their-written-order-says.hero", "fixedbugs-563-two-defaults-mean-what-their-written-order-says.main", 17, 11}; t2 = qk(); } hero_print_int(t2); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-563-two-defaults-mean-what-their-written-order-says.hero", "fixedbugs-563-two-defaults-mean-what-their-written-order-says.main", 16, 11}; t1 = pk(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pk"); } hero_print_int(t1); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-563-two-defaults-mean-what-their-written-order-says.hero", "fixedbugs-563-two-defaults-mean-what-their-written-order-says.main", 17, 11}; t2 = qk(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "qk"); } hero_print_int(t2); hero_print_end(); return;
 #line 240 "fixedbugs563twodefaultsmeanwhattheirwrittenordersays.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -335,7 +335,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4dd08adf7a8f07d9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("68048d0c724d0ace", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs563twodefaultsmeanwhattheirwrittenordersays\tfixedbugs-563-two-defaults-mean-what-their-written-order-says\n");

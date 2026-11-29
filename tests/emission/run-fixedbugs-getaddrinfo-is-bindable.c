@@ -251,9 +251,9 @@ void h_fixedbugsgetaddrinfoisbindable_main(void) {
 #line 25
     struct addrinfo * *const hero_lend_h0_res = (struct addrinfo * *)hero_lend_local(sizeof(struct addrinfo *), "fixedbugsgetaddrinfoisbindable.main", "res"); int32_t h1_rc; HERO_NODEBUG struct addrinfo *t1, *t8; HERO_NODEBUG HeroStr t2; HERO_NODEBUG const char *t3; HERO_NODEBUG void *t4, *t5; HERO_NODEBUG int32_t t6, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((void *)0); h0_res = t1;
-    t2 = HERO_STR_LIT(hero_str_69fd5e8e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-getaddrinfo-is-bindable.hero", "fixedbugs-getaddrinfo-is-bindable.main", 27, 22}; t3 = hero_str_lend_at(t2, &hero_here); } t4 = ((void *)0); t5 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-getaddrinfo-is-bindable.hero", "fixedbugs-getaddrinfo-is-bindable.main", 27, 10}; hero_lend_local_name(hero_lend_h0_res, "getaddrinfo", "res"); t6 = getaddrinfo(hero_cstr_nonnull_at(t3, &hero_here), t4, t5, &h0_res); hero_handle_acquired_at(h0_res, "freeaddrinfo", &hero_here); } h1_rc = t6;
+    t2 = HERO_STR_LIT(hero_str_69fd5e8e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-getaddrinfo-is-bindable.hero", "fixedbugs-getaddrinfo-is-bindable.main", 27, 22}; t3 = hero_str_lend_at(t2, &hero_here); } t4 = ((void *)0); t5 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-getaddrinfo-is-bindable.hero", "fixedbugs-getaddrinfo-is-bindable.main", 27, 10}; hero_lend_local_name(hero_lend_h0_res, "getaddrinfo", "res"); t6 = getaddrinfo(hero_cstr_nonnull_at(t3, &hero_here), t4, t5, &h0_res); if (hero_c_watched != 0) hero_c_returned(&hero_here, "getaddrinfo"); hero_handle_acquired_at(h0_res, "freeaddrinfo", &hero_here); } h1_rc = t6;
     t7 = h1_rc; hero_print_int(t7); hero_print_end();
-    t8 = h0_res; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-getaddrinfo-is-bindable.hero", "fixedbugs-getaddrinfo-is-bindable.main", 29, 5}; { hero_handle_alive_at(t8, "the argument `ai` of `freeaddrinfo`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t8, "freeaddrinfo", ((void *)0), &hero_here); (void)freeaddrinfo(t8); if (hero_handle_ended(t8, hero_life_0_0) && h0_res == t8) h0_res = hero_handle_dead(); } } hero_lend_local_give(hero_lend_h0_res); return;
+    t8 = h0_res; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-getaddrinfo-is-bindable.hero", "fixedbugs-getaddrinfo-is-bindable.main", 29, 5}; { hero_handle_alive_at(t8, "the argument `ai` of `freeaddrinfo`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t8, "freeaddrinfo", ((void *)0), &hero_here); (void)freeaddrinfo(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "freeaddrinfo"); if (hero_handle_ended(t8, hero_life_0_0) && h0_res == t8) h0_res = hero_handle_dead(); } } hero_lend_local_give(hero_lend_h0_res); return;
 #line 258 "fixedbugsgetaddrinfoisbindable.c"
 }
 #undef h0_res
@@ -365,7 +365,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("758261f648bb62a9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0fb664244079659e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsgetaddrinfoisbindable\tfixedbugs-getaddrinfo-is-bindable\n");
