@@ -1,0 +1,37 @@
+# Fixed in part 2026-11-29, defect 2919, lane r264 (panel 264's R1 and R3):
+# panel 264's compiler-engineer's `as_8`. A handler on a coroutine's heap
+# stack saves its point by the program's own assembly and leaves its frames by
+# `siglongjmp` to the runner's save; the runner returns to the program, whose
+# own code builds and drops a thousand arrays while the handler is still to
+# run again, with no callback between; the program then calls `as8_back`,
+# which brings the handler back by that save.
+# Symptom: before, it ran (exit 0); driven by a timer whose signal lands in
+# C's `malloc`, the same shape corrupted glibc's heap in 20 of 20 plain runs in
+# Linux arm64 (panel 264's critic, `q8d`).
+# Cause: the jump left the handler for want of a save the runtime saw, and no
+# callback is asked anything here: the program's own code runs by a return.
+# Fix in part (R-d''): the handler's return through the runtime's wrapper,
+# where its entry stands parked with no save seen, stops the program saying a
+# save it cannot see brought the handler back. Only there, after the
+# program's code has run once: a route refusing before it would ask at every
+# return from C into the program, panel 264's R3, its defect open.
+# MUST BE STOPPED when the handler returns, before `back` is printed.
+extern "fixedbugs-2919-a-handler-that-saved-by-its-own-assembly.h"
+    function as8_run() -> i64
+    function as8_back() -> i64
+
+# Builds and drops arrays: the program's own code, run while the handler is away.
+function build(n: i64) -> i64
+    rows: [[i64]] @= []
+    i @= 0
+
+    while i < n
+        rows @ rows.push([n, i])
+        i @ i + 1
+
+    return rows.len()
+
+function main()
+    left = as8_run()
+    print("left ", left, ", built ", build(n: 1000), " while the handler was away")
+    print("back ", as8_back())

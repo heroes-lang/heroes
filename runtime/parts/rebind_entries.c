@@ -467,6 +467,7 @@ static bool hero_rebind_push(HeroSignalStack *own, uintptr_t at, uintptr_t alt_l
     e->held = 0;
     e->unsure = unsure;
     e->saved = 0;
+    e->kept = 0;
     e->dead = 0;
     e->cut_from = 0;
     e->cut_to = 0;
@@ -545,15 +546,55 @@ static void hero_rebind_saved_at(HeroSignalStack *own, uintptr_t frame) {
 static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
 static bool hero_cb_own_stack_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
 
+/* `parts/cbstack.c`, included later: whether a landing at `t` lies back in
+ * the C call that entered the callback the signal interrupted, across its
+ * door: 1, 0, or -1 where C's stack is not known for every callback of the
+ * chain. */
+static int hero_cb_back_across(uintptr_t int_sp, uintptr_t t);
+
+/* Whether a jump to `t` lands back in the call the signal of `e` interrupted:
+ * 1, 0, or -1 where this runtime cannot tell, as on Linux
+ * (`parts/sigentries.c`, `hero_sig_back_into_one`; panel 264's R1), the
+ * ffi-pragmatist's (f) among the cases it cannot tell. */
+static int hero_rebind_back_into_one(const HeroSignalStack *own, const HeroRebindEntry *e, uintptr_t t) {
+    uintptr_t lo = 0, hi = 0, clo = 0, chi = 0;
+    if (e->int_sp == 0) return -1;
+    if (e->alt_hi > e->alt_lo && e->int_sp > e->at && e->int_sp < e->alt_hi) return -1;
+    int across = hero_cb_back_across(e->int_sp, t);
+    if (across != 0) return across;
+    if (!hero_rebind_target_range(own, e->int_sp, &lo, &hi) && !hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) return -1;
+    if (hero_rebind_live_range(t, &clo, &chi) && !(e->int_sp - 1 >= clo && e->int_sp - 1 < chi)) return 0;
+    return t >= e->int_sp && (t - 1 >= lo && t - 1 < hi) ? 1 : 0;
+}
+
+/* The handler's own answer, or 1 where the landing lies back in a call an
+ * older handler still standing interrupted, as on Linux
+ * (`parts/sigentries.c`, `hero_sig_back_into`; panel 264's (a4)). */
+static int hero_rebind_back_into(const HeroSignalStack *own, const HeroRebindEntry *e, uintptr_t t) {
+    int mine = hero_rebind_back_into_one(own, e, t);
+    if (mine == 1) return 1;
+    int unknown = mine < 0;
+    for (int i = 0; i < own->depth; i += 1) {
+        const HeroRebindEntry *o = &own->entries[i];
+        if (o->dead || o == e || o->serial >= e->serial) continue;
+        int b = hero_rebind_back_into_one(own, o, t);
+        if (b == 1) return 1;
+        if (b < 0) unknown = 1;
+    }
+    return unknown ? -1 : 0;
+}
+
 /* Whether a jump from `here` to `t` leaves the handler of `e` by leaving the
- * stack its frames lie on: 1 where the jump is made inside the handler's
- * frames and lands on another stack, no save point having been made inside
- * those frames since the handler began, so nothing can switch back into them
- * but a landing its left span catches (rule 6); 2 where one was, which can;
- * 0 otherwise. Two shapes, one case, as on Linux (`parts/sigentries.c`): a
- * handler on a coroutine's stack landing off it (defect 2872, `ck`), and its
- * mirror, a handler on the thread's own stack landing on a coroutine's (lane
- * sig-family-3, `as_0`). A handler on an alternate stack is rule 6's. */
+ * stack its frames lie on, where the jump is made inside the handler's frames
+ * and lands on another stack: 2 where a save point was made inside those
+ * frames since the handler began, which can switch back into them; else 1
+ * where the landing is back in the call the signal interrupted or this
+ * runtime cannot tell, and 6 where it is not (panel 264's R1: parked,
+ * OFFSTACK); 0 otherwise. Two shapes, one case, as on Linux
+ * (`parts/sigentries.c`, `hero_sig_off_stack`): a handler on a coroutine's
+ * stack landing off it (defect 2872, `ck`), and its mirror, a handler on the
+ * thread's own stack landing on a coroutine's (lane sig-family-3, `as_0`). A
+ * handler on an alternate stack is rule 6's. */
 static int hero_rebind_off_stack(const HeroSignalStack *own, const HeroRebindEntry *e, uintptr_t here, uintptr_t t) {
     uintptr_t lo = 0, hi = 0, clo = 0, chi = 0;
     if (e->alt_hi > e->alt_lo) return 0;
@@ -578,26 +619,17 @@ static int hero_rebind_off_stack(const HeroSignalStack *own, const HeroRebindEnt
         return 0;
     }
     if (here < lo || here >= e->at) return 0;
-    return e->saved ? 2 : 1;
-}
-
-/* Whether a jump to `t` lands back in the call the signal of `e` interrupted,
- * as on Linux (`parts/sigentries.c`, `hero_sig_back_into`). */
-static bool hero_rebind_back_into(const HeroSignalStack *own, const HeroRebindEntry *e, uintptr_t t) {
-    uintptr_t lo = 0, hi = 0;
-    if (e->int_sp == 0 || t < e->int_sp) return false;
-    if (!hero_rebind_target_range(own, e->int_sp, &lo, &hi) && !hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) {
-        return false;
-    }
-    return t - 1 >= lo && t - 1 < hi;
+    if (e->saved) return 2;
+    return hero_rebind_back_into(own, e, t) == 0 ? 6 : 1;
 }
 
 /* A handler on the alternate stack left by a jump off it (rule 6, defect
  * 2918), as on Linux (`parts/sigentries.c`, `hero_sig_parked_off_alt`). */
 static bool hero_rebind_parked_off_alt(const HeroSignalStack *own, const HeroRebindEntry *e, uintptr_t here,
                                        uintptr_t t) {
-    if (!e->saved || here < e->alt_lo || here >= e->at) return false;
-    return !hero_rebind_back_into(own, e, t);
+    if (here < e->alt_lo || here >= e->at) return false;
+    int b = hero_rebind_back_into(own, e, t);
+    return e->saved ? b != 1 : b == 0;
 }
 
 static void hero_rebind_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump) {
@@ -612,12 +644,21 @@ static void hero_rebind_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump
     for (int i = own->depth - 1; i >= 0; i -= 1) {
         HeroRebindEntry *e = &own->entries[i];
         if (e->dead || hero_rebind_pinned(e)) continue;
-        bool above = ranged && e->at >= lo && e->at < hi && e->at <= t;
-        bool left_alt = by_jump && e->alt_hi > e->alt_lo && !(t >= e->alt_lo && t < e->alt_hi);
+        /* Panel 264, the ffi-pragmatist's (e): a jump made in frames at or
+         * above a standing entry on its own range, or off the alternate stack
+         * an entry stands on, is made where an unseen switch (a library's own,
+         * Boost.Context's `jump_fcontext`) took the thread away from that
+         * handler's frames: it does not leave them, and the entry stands. An
+         * entry a landing pushed (`unsure` 2) stands at that landing, not at a
+         * wrapper's frame, and its handler runs on above it. */
+        bool above_all = ranged && e->at >= lo && e->at < hi && e->at <= t;
+        bool above = above_all && !(e->unsure != 2 && here >= e->at && here < hi);
+        bool left_alt = by_jump && e->alt_hi > e->alt_lo && !(t >= e->alt_lo && t < e->alt_hi) &&
+                        here >= e->alt_lo && here < e->alt_hi;
         int off = by_jump ? hero_rebind_off_stack(own, e, here, t) : 0;
         if (left_alt && hero_rebind_parked_off_alt(own, e, here, t)) {
             left_alt = false;
-            off = 2;
+            off = e->saved ? 2 : 6;
         }
         if (above || left_alt || off == 1) {
             hero_rebind_left_by_jump(own, e, here);
@@ -626,6 +667,22 @@ static void hero_rebind_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump
             e->unsure = life == HERO_REBIND_RANGE_ENTERED ? 3 : 4;
         } else if (off == 2 && e->unsure == 0) {
             e->unsure = 5;
+        } else if (off == 6 && e->unsure == 0) {
+            e->unsure = 6;
+        }
+        /* Why the entry still stands with no mark, for the refusal's words
+         * alone (STANDING's, rewritten by panel 264's R5): the jump was made
+         * off the handler's frames, from where a switch this runtime cannot
+         * see took the thread, (e) above; or it landed on a stack this
+         * runtime was never handed, which it cannot place against them. */
+        if (by_jump && !e->dead && e->unsure == 0) {
+            uintptr_t ul = 0, uh = 0;
+            bool alt_all = e->alt_hi > e->alt_lo && !(t >= e->alt_lo && t < e->alt_hi);
+            if ((above_all && !above) || (alt_all && !(here >= e->alt_lo && here < e->alt_hi))) {
+                e->kept = HERO_SIG_KEPT_AWAY;
+            } else if (!ranged && !hero_cb_bounds_of(t - 1, &ul, &uh)) {
+                e->kept = HERO_SIG_KEPT_UNPLACED;
+            }
         }
     }
 }
@@ -676,6 +733,21 @@ static void hero_rebind_reentered(HeroSignalStack *own, uintptr_t t, bool below,
     if (!hero_rebind_push(own, t, alt ? al : 0, alt ? ah : 0, 2, &serial)) own->lost += 1;
 }
 
+/* The handler of `mine` returned through its trampoline, which this runtime
+ * always sees: refused where its entry no longer stands, or stands parked by
+ * a jump with no save point seen, as on Linux (`parts/sigentries.c`,
+ * `hero_sig_returned`; panel 264's R1). */
+static void hero_rebind_returned(const HeroSignalStack *own, uint64_t mine) {
+    for (int i = own->depth - 1; i >= 0; i -= 1) {
+        if (!own->entries[i].dead && own->entries[i].serial == mine) {
+            int u = own->entries[i].unsure;
+            if ((u == 3 || u == 4 || u == 6) && !own->entries[i].saved) break;
+            return;
+        }
+    }
+    hero_signal_returned_refuse();
+}
+
 /* Every standing entry marked as one a jump this file could not follow may
  * have left: the refusal then says so. */
 static void hero_rebind_mark_unsure(HeroSignalStack *own) {
@@ -722,6 +794,7 @@ __attribute__((no_sanitize("function", "address"))) static void hero_rebind_tram
         hero_signal_mark_from(own, mine, context);
     }
     catcher(sig, info, context);
+    if (own != NULL && mine != 0) hero_rebind_returned(own, mine);
     if (own != NULL) {
         if (mine != 0) {
             for (int i = own->depth - 1; i >= 0; i -= 1) {
@@ -752,9 +825,13 @@ __attribute__((noinline)) static int hero_rebind_inside(void) {
                    : e->unsure == 3 ? HERO_SIG_ONSTACK
                    : e->unsure == 4 ? HERO_SIG_HELD
                    : e->unsure == 5 ? HERO_SIG_PARKED
+                   : e->unsure == 6 ? HERO_SIG_OFFSTACK
                                     : HERO_SIG_UNSURE;
         }
-        return hero_rebind_pinned(e) ? HERO_SIG_SWITCHED : HERO_SIG_INSIDE;
+        if (hero_rebind_pinned(e)) return HERO_SIG_SWITCHED;
+        return e->kept == HERO_SIG_KEPT_AWAY       ? HERO_SIG_AWAY
+               : e->kept == HERO_SIG_KEPT_UNPLACED ? HERO_SIG_UNPLACED
+                                                   : HERO_SIG_INSIDE;
     }
     return HERO_SIG_INSIDE;
 }

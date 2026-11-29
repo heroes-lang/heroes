@@ -1138,6 +1138,35 @@ __attribute__((unused)) static bool hero_cb_guard_hit(uintptr_t addr, uintptr_t 
     return false;
 }
 
+/* WHETHER A LANDING AT `t` LIES BACK IN THE C CALL THAT ENTERED THE CALLBACK
+ * A SIGNAL INTERRUPTED, ACROSS ITS DOOR (panel 264's R1, for
+ * `sigentries.c`'s and `rebind_entries.c`'s `back_into`): where the stack
+ * pointer the signal interrupted, `int_sp`, lies on the runtime stack the
+ * current callback runs on and the landing off it, 1 where the landing lies on
+ * C's known stack at or above the lowest byte C had in use when it called the
+ * program, for that callback or one it is nested under through a door; -1
+ * where none does and C's stack is not known for one of them; 0 otherwise,
+ * and wherever the signal did not interrupt the current callback's stack.
+ * Under route (b'') a callback's frames and the C call that entered it lie on
+ * two stacks, so the one-stack question read a watchdog's jump back to C's
+ * loop as a jump elsewhere (panel 262's R1 end, `wd_0` and `wd_1`). Plain
+ * reads of this thread's own records alone: inside a signal. */
+__attribute__((unused)) static int hero_cb_back_across(uintptr_t int_sp, uintptr_t t) {
+    const HeroCbEntry *e = (const HeroCbEntry *)hero_cb_current;
+    if (e == NULL || e->stack == NULL || int_sp < e->stack->lo || int_sp >= e->stack->hi) return 0;
+    if (t >= e->stack->lo && t < e->stack->hi) return 0;
+    int unknown = 0;
+    for (int depth = 0; e != NULL && depth < 256; depth += 1) {
+        if (e->c_hi > e->c_lo) {
+            if (t >= e->c_sp && t < e->c_hi) return 1;
+        } else {
+            unknown = 1;
+        }
+        e = e->under != NULL ? e->under->owner : NULL;
+    }
+    return unknown ? -1 : 0;
+}
+
 /* The runtime stack holding `at`, its range, for a walk of frames on it (the
  * abort's calls, `parts/calls.c`). */
 __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
@@ -3266,6 +3295,12 @@ __attribute__((unused)) static bool hero_cb_guard_hit(uintptr_t addr, uintptr_t 
     (void)lo;
     (void)hi;
     return false;
+}
+
+__attribute__((unused)) static int hero_cb_back_across(uintptr_t int_sp, uintptr_t t) {
+    (void)int_sp;
+    (void)t;
+    return 0;
 }
 
 __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {

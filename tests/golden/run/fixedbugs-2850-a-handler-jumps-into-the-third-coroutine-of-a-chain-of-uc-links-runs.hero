@@ -19,6 +19,17 @@
 # measured the same case: a save the runtime sees parks the handler in both,
 # none leaves it in both). Until then refused in ONSTACK's words, as
 # `fixedbugs-2850-a-handler-jumps-into-the-third-coroutine-of-a-chain-of-uc-links-is-refused`.
+# Moved 2026-11-29, lane r264 (panel 264's R1, R-d'' with (a4), (e) and (f);
+# defect 2919): R1 classes this jump *may* (*"a jump into a coroutine the signal
+# did not interrupt"*): a jump out of a handler, with no save point seen inside
+# its frames, that lands off their stack and not back into the call the signal
+# interrupted parks the handler, since a save point this runtime cannot see (the
+# program's own assembly, a library's own context switch) may switch back into
+# them, as defect 2919's shapes do; so the function is refused before it runs,
+# in ONSTACK's words, at the first call it makes. The expectation moved with it,
+# the same name on this Mac and in Linux arm64 (the sitting's critic, its § 1):
+# the program is correct C, and its refusal the known cost of closing 2919's
+# class before the function runs (design.md §1.12). Its name, a record, stays.
 extern "fixedbugs-2850-coroutines-the-c-library-starts-through-uc-link.h"
     function ul_run(form: i32, cb: (function(i64) -> i64)) -> i64
     function ul_reuse(cb: (function(i64) -> i64)) -> i64

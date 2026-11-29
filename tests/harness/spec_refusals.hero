@@ -43,8 +43,8 @@ constant SENTENCE_OPENS: str
 constant EXEMPT: str
     "DELIVERED"
 
-# `hero_signal_refuse` has nine arms (a callback delivered as a handler, and
-# eight of a callback called after a jump or inside a handler); fewer read means
+# `hero_signal_refuse` has twelve arms (a callback delivered as a handler, and
+# eleven of a callback called after a jump or inside a handler); fewer read means
 # the extractor stopped reading the shape, and the check would pass without
 # looking.
 constant LEAST_ARMS: i64
@@ -212,7 +212,12 @@ test "a refusal that keeps neither claim, a sentence that loses one and an extra
 # sentence as the rest are.
 # The arms are the ones panel 257's sitting named, and PARKED, which defect
 # 2872's repair added (step 199m: a jump off a coroutine's stack that leaves a
-# handler's frames there with a save made inside them).
+# handler's frames there with a save made inside them), and OFFSTACK, which
+# panel 264's R1 added (a jump off the stack a handler ran on, no save seen
+# inside its frames, to anywhere but back into the call its signal
+# interrupted), and UNPLACED and AWAY, which its R5 added (STANDING's words
+# for a jump the runtime followed and could not place, and for one made off
+# the handler's frames after a switch it cannot see).
 test "the runtime's refusals as the tree holds them keep a claim each, and the arms are the ones the sitting named"
     c = read_file("runtime/parts/sigguard.c").must()
     got = refusals(c)
@@ -221,5 +226,5 @@ test "the runtime's refusals as the tree holds them keep a claim each, and the a
     for arm in got
         kinds @ kinds.push(arm.kind)
 
-    assert kinds.join(" ") == "DELIVERED STANDING SWITCHED REENTERED ONSTACK HELD PARKED UNFOLLOWED default"
+    assert kinds.join(" ") == "DELIVERED STANDING UNPLACED AWAY SWITCHED REENTERED ONSTACK HELD PARKED OFFSTACK UNFOLLOWED default"
     assert verdict(spec: read_file("spec/heroes-spec.md").must(), c: c) == ""

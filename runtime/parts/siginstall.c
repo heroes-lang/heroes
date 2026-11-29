@@ -181,6 +181,7 @@ __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, s
     } else {
         ((hero_sig_handler_fn)h)(sig);
     }
+    if (own != NULL && mine != 0) hero_sig_returned(own, mine);
     if (own != NULL) {
         if (mine != 0) {
             for (int i = own->depth - 1; i >= 0; i -= 1) {
