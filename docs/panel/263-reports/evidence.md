@@ -31,3 +31,15 @@ is kept whole in `evidence-fourth.tar.xz` beside this file, its path inside the 
 
 - archive: 13472 bytes, sha256 `89ddfc9503463f75e040ddd66deeab5c4f40c6ea49a20c1981fd9cc5f420c711`, 58 files
 - no build output was in the folder (every file read as text by `file -b`)
+
+## The completeness critic's fifth reading, 2026-11-28, rewritten 2026-11-29 (added by the coordinator at 02:46)
+
+The fifth reading's scratch was removed by the sweep hook before it was copied (`critic-win.md`'s head says so); the critic
+rewrote the report and the sources it still held from its own context (`programs/critic/fifth/README.md` says which are
+word for word, which rebuilt by the rule that made them, and which are lost). The folder holding its `.hero` programs,
+`p/`, is kept whole in `evidence-fifth.tar.xz` beside this file, its path inside the archive
+`docs/panel/263-reports/programs/critic/fifth/p/`; `README.md`, `g/`, `out/` and `bin/` are tracked as text in
+`programs/critic/fifth/`. Unpack: `tar -xJf docs/panel/263-reports/evidence-fifth.tar.xz` from the repository's root.
+
+- archive: 2564 bytes, sha256 `59acc4ddabf1b790d04f5c84c3134c055ddcf7d7af6066c749cb2682838815b2`, 8 files
+  (`xe`, `hmc`, `hjc`, `csy`, each a `.hero` and its header)
