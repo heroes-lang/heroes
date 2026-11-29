@@ -935,20 +935,24 @@ static size_t hero_cb_page(void) {
     return page;
 }
 
-/* The size a callback entered on C's range `[lo, hi)` takes (`known` false
- * where no range is known), rounded up to a page. */
+/* The usable bytes a callback entered on C's range `[lo, hi)` takes (`known`
+ * false where no range is known), rounded up to a page only where a stack is
+ * mapped for them (`hero_cb_map`; lane costcut, step 238b): every stack is
+ * mapped at a whole number of pages, so a spare holds at least these bytes
+ * exactly where it holds them rounded, and an entry a spare serves reads the
+ * page's size for nothing. */
 static size_t hero_cb_size_wanted(bool known, uintptr_t lo, uintptr_t hi) {
     size_t want = HERO_CB_SIZE_UNSEEN;
     if (known) {
         want = hi - lo;
         if (want < HERO_CB_SIZE_FLOOR) want = HERO_CB_SIZE_FLOOR;
     }
-    size_t page = hero_cb_page();
-    return (want + page - 1) & ~(page - 1);
+    return want;
 }
 
-__attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_t size) {
+__attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_t want) {
     size_t page = hero_cb_page();
+    size_t size = (want + page - 1) & ~(page - 1);
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
     /* AND A GUARD ABOVE IT TOO. The system maps a runtime stack where it
      * likes, and in Linux arm64 that was directly below the 512 KiB block C
@@ -1041,7 +1045,8 @@ static void hero_cb_hold_all(sigset_t *was) {
 }
 #endif
 
-/* A spare of at least `size` usable bytes, else a new one of `size`, named
+/* A spare of at least `size` usable bytes, else a new one of `size` rounded
+ * up to a page, named
  * the decision's (`HeroCbThread.taking`) before it leaves the spares, so a
  * jump out of the decision from here on gives it back (`hero_cb_taken_back`). */
 static HeroCbStack *hero_cb_take(HeroCbThread *t, size_t size) {
