@@ -438,6 +438,9 @@ test "a thunk's head names its record and runner"
 # `hero_net_ask_stop` makes it too. The two copies are read here, the spec's
 # from where the sentence opens to its line's end, the runtime's from the
 # string literals its `#define` continues over, so one cannot move alone.
+# Both end at the sentence's full stop since step 242a, which the paragraph
+# had lacked since `70692545b` (2026-11-13), the copy with it; a step that
+# drops it again from both is told here too.
 test "every signal refusal ends with spec section 13's own sentence, byte for byte (defect 2533)"
     spec = read_file("spec/heroes-spec.md").must()
     opens = bytes.locate(text: spec, needle: "No function of the program is a signal handler", from: 0).must()
@@ -459,4 +462,5 @@ test "every signal refusal ends with spec section 13's own sentence, byte for by
 
     remedy = pieces.join("")
     assert !strings.holds(text: remedy, needle: "\\")
+    assert strings.ends_with(text: sentence, suffix: "since its last call.")
     assert remedy == sentence

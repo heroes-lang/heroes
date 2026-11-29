@@ -66,6 +66,7 @@ use placed_trees
 use report
 use shell
 use spec_refusals
+use spec_return_stops
 use spec_switch_stop
 use spec_text
 use strings
@@ -99,7 +100,7 @@ constant LEDGER: str
 # DATED, and prose beside the constant is neither, however dated it looks. The
 # constant is the count; `ledger` below is what holds it to the file.
 constant LEDGER_ROWS: i64
-    151
+    152
 
 # design.md §1.6's figure, pinned — the number `heroes measure` computes from the
 # spec, restated here because something re-derives and compares it on every run.
@@ -113,7 +114,7 @@ constant LEDGER_ROWS: i64
 # check does not enforce that rule: it makes its question unavoidable, and
 # the answer lands in the commit body where a reader can audit it.
 constant SPEC_TOKENS: i64
-    10888
+    11041
 
 # The registry's own size, gated separately — it is NOT part of §1.6's budget
 # (panel 035 D: the spec is *the prompt*, and compiler output can never be in
@@ -174,7 +175,7 @@ constant CEILING: i64
 # passes no secret to a fork's pull request, so such a check is structurally
 # red on every fork PR forever.
 constant REAL_TOKENS: i64
-    14312
+    14517
 
 constant REAL_MODEL: str
     "claude-opus-5"
@@ -225,7 +226,7 @@ constant DELTA_GATE: i64
 # **Until 2026-10-29 no check read this copy** (defect 2252): it stood at a
 # digest of 2026-10-26 through two changes of the spec, every suite green.
 constant SPEC_DIGEST: str
-    "7eb98866772836a9"
+    "1a478758226c55a1"
 
 # The compiler's record of the judged documents, which `measure` is compiled
 # from and holds the spec to: the four constants of the spec's `real` row live
@@ -417,6 +418,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     design_copy(@r, spec: text.must())
     refusal_words(@r, spec: text.must())
     switch_stop_words(@r, spec: text.must())
+    return_stop_words(@r, spec: text.must())
     registered(@r, scratch: scratch, compiler: compiler)
     inventory(@r, spec: text.must())
     shape(@r, spec: text.must())
@@ -1668,6 +1670,41 @@ function switch_stop_words(@r: report.Report, spec: str)
         report.keep_failure(@r, label: "spec/switch-stop", detail: said)
         return
     report.keep_pass(@r)
+
+# Panels 264's R2 and R3 and 263's R16: spec § 13 says the program may abort
+# when a handler of C's returns, saying so, that a call of C's returning into
+# the program before the handler ends may abort as it returns, and that a
+# callback C resumes on another thread aborts there, saying so; the three
+# stops the runtime prints there, and the golden of defect 2919 that prints
+# the first, are held to it (`spec_return_stops.hero` says what is read).
+function return_stop_words(@r: report.Report, spec: str)
+    c = read_file(REFUSAL_SOURCE)
+    cb = read_file(CALLBACK_SOURCE)
+
+    if c.is_err() || cb.is_err()
+        report.keep_failure(
+            @r,
+            label: "spec/return-stops",
+            detail: "  cannot read " + REFUSAL_SOURCE + " or " + CALLBACK_SOURCE
+        )
+        return
+    said = [
+        spec_return_stops.verdict(spec: spec, c: c.must(), cases: spec_return_stops.cases_in_tree())
+        spec_return_stops.moved_verdict(spec: spec, cb: cb.must())
+    ]
+    told: [str] @= []
+
+    for one in said
+        if one.len() > 0
+            told @ told.push(one)
+
+    if told.len() > 0
+        report.keep_failure(@r, label: "spec/return-stops", detail: told.join("\n"))
+        return
+    report.keep_pass(@r)
+
+constant CALLBACK_SOURCE: str
+    "runtime/parts/cbstack.c"
 
 constant REFUSAL_SOURCE: str
     "runtime/parts/sigguard.c"

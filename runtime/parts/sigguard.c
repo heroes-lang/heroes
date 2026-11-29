@@ -112,7 +112,7 @@
     "Ctrl-C, SIGTERM and `hero_net_ask_stop() -> ()` only make `hero_net_stop_asked() -> i64` answer 1 "    \
     "and a waiting call of that layer, or a mailbox's `receive` that finds it empty, answer stopped; "      \
     "`hero_signal_watch(sig: i32) -> i64` (`hero_os.h`) counts any other signal, and "                      \
-    "`hero_signal_take(sig: i32) -> i64` gives the count since its last call"
+    "`hero_signal_take(sig: i32) -> i64` gives the count since its last call."
 
 /* 0 until the first refusal takes the stop. */
 static _Atomic int hero_signal_stopping = 0;
