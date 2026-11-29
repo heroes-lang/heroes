@@ -545,7 +545,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("01a51a9d33e600f8", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1335316960138509", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2427theotherconversionsofau64holdattheiredges\tfixedbugs-2427-the-other-conversions-of-a-u64-hold-at-their-edges\n");

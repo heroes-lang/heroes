@@ -242,9 +242,10 @@ void h_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_main(vo
 int64_t h_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy(int64_t h0_n);
 int64_t h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy, h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy);
+    if (hero_f == (void (*)(void))h_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy, h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy, hero_cbd_h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy);
     return hero_cb_value_given(hero_f);
 }
 
@@ -288,20 +289,21 @@ int64_t h_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy
     t3 = HERO_STR_LIT(hero_str_37b0edc2); t4 = h0_n; t5 = hero_int_to_str(t4); t11 = h2_own2; h2_own2 = t5; hero_str_decref(t11); t6 = hero_str_concat(t3, t5); t12 = h3_own3; h3_own3 = t6; hero_str_decref(t12); t13 = h1_word; hero_str_incref(t6); h1_word = t6; hero_str_decref(t13);
     t7 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-has-not-built-its-str-yet-when-main-returns-is-told.hero", "fixedbugs-2552-a-thread-that-has-not-built-its-str-yet-when-main-returns-is-told.busy", 18, 9}; (void)hero_ccd_h_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_usleep(t7); }
     t9 = h1_word; t10 = hero_str_len(t9);
-#line 292 "fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold.c"
+#line 293 "fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold.c"
     hero_str_release_at(&h1_word);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     return t10;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy);
 __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold.busy", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold.busy", hero_cbd_h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy);
     int64_t hero_result = h_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy, hero_cbd_h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy, h_0rcb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy, "fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold.busy", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy, hero_cbd_h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy, h_0rcb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy, "fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold.busy", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy, h_0rcb_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy))(h0_n);
 }
@@ -310,7 +312,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_main(void) { int64_t h0_handle; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t5; HERO_NODEBUG HeroStr t4, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_busy; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-has-not-built-its-str-yet-when-main-returns-is-told.hero", "fixedbugs-2552-a-thread-that-has-not-built-its-str-yet-when-main-returns-is-told.main", 22, 14}; t3 = hero_ccd_h_fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_handle = t3;
     t4 = HERO_STR_LIT(hero_str_33a6a804); t5 = h0_handle; t6 = HERO_STR_LIT(hero_str_59d4f707); hero_print_str(t4); hero_print_int(t5); hero_print_str(t6); hero_print_end(); return;
-#line 314 "fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold.c"
+#line 316 "fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -409,7 +411,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1ae3bea747246399", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2c73d5737351e7aa", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2552athreadthathasnotbuiltitsstryetwhenmainreturnsistold\tfixedbugs-2552-a-thread-that-has-not-built-its-str-yet-when-main-returns-is-told\n");

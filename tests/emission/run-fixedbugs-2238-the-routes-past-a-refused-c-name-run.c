@@ -520,7 +520,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6e3030e16edb67fe", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7fc047ad1b08ec10", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2238theroutespastarefusedcnamerun\tfixedbugs-2238-the-routes-past-a-refused-c-name-run\n");

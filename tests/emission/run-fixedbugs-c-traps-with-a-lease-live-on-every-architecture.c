@@ -341,7 +341,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4072676029ad7777", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("52027e2c55dafb88", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsctrapswithaleaseliveoneveryarchitecture\tfixedbugs-c-traps-with-a-lease-live-on-every-architecture\n");

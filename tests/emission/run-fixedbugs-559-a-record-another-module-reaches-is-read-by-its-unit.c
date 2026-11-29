@@ -460,7 +460,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3439968725187573", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("45c9ad535145f984", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs559arecordanothermodulereachesisreadbyitsunit\tfixedbugs-559-a-record-another-module-reaches-is-read-by-its-unit\nfixedbugs559holder\tholder\nfixedbugs559points\tpoints\n");

@@ -392,7 +392,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7c2f2b3b69122f1d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0dbf4208153fb32f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs559amacroofanothermoduledoesnotlayoutarecordintheotherorder\tfixedbugs-559-a-macro-of-another-module-does-not-lay-out-a-record-in-the-other-order\nfixedbugs559wide\twide\n");

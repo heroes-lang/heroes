@@ -230,7 +230,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2a49a2ae3f8a8995", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3bd9b97a6bb80da6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2682okofafunctionvaluesunitanswerhandeddirectly\tfixedbugs-2682-ok-of-a-function-values-unit-answer-handed-directly\n");

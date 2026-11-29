@@ -1,0 +1,26 @@
+# Fixed 2026-11-29, defect 2913, panel 263's item C (the completeness critic's fifth reading, § 4; lane cposix): C
+# calling the program's callback with 16 bytes of a 64 KiB `malloc`'d coroutine stack left, the reserve the runtime
+# keeps there, and with 32 and 48.
+# Symptom: one past the deepest alternation, bytes of the callback's thunk landed below the coroutine's stack at five of
+# the eight builds of this Mac and Linux arm64, after C's own (the critic's watchpoint, a word at a time: the thunk's
+# frame record and its argument's spill); here the route as it stood (`lane-route` at 672535d9a) refused this program
+# in words at every build with 16 bytes left, and at -O0 and --sanitize -O0 with 32, the thunk's frame taking that
+# room on C's stack before the runtime could decide anything (16 bytes at -O2, 32 at -O0, this Mac).
+# Cause: C was handed the thunk, a C function of the callback's own type whose frame C's call wrote on C's stack
+# before the runtime's stub could decide anything.
+# Fix: C is handed the callback's trampoline itself where it passes the callback every argument in a register
+# (`HERO_CB_DIRECT`, `runtime/heroes_runtime.h`; `parts/cbstack.c`): its call writes nothing below its stack pointer
+# on AArch64 and its return address alone on x86-64, and the runtime runs the callback on a stack of its own.
+extern "fixedbugs-2913-calls-at.h"
+    function at_run(cb: (function(i64) -> i64), n: i64, room: i64) -> i64
+    function at_below() -> i64
+
+function step(n: i64) -> i64
+    if n == 0
+        return 0
+    return step(n - 1) + 1
+
+function main()
+    for room in [16, 32, 48]
+        right = at_run(cb: step, n: 100, room: room) == 100
+        print("room ", room, ": right: ", right, ", below: ", at_below())

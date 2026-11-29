@@ -322,7 +322,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("595b54f07810889d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6aeb6bbc243e0caf", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs394aliteralsargumentsgrowinplace\tfixedbugs-394-a-literal-s-arguments-grow-in-place\n");

@@ -75,7 +75,18 @@ function definition(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: 
     if guarded_decls[f.decl].is_err() || !handed_to_c(c, names, s, decls, f)
         return
     real = signature.as_value(f, c, names, s, decls)
-    thunk_text.written(@w, c, names, s, decls, f, head: header(f, c, names, s, decls), casts: [], back: "")
+    thunk_text.written(
+        @w,
+        c,
+        names,
+        s,
+        decls,
+        f,
+        head: header(f, c, names, s, decls),
+        words: words(f, c, names),
+        casts: [],
+        back: ""
+    )
 
     # **THE THUNK IS CHECKED AGAINST ITS VALUE** where the two could differ
     # (panel 233's ffi-pragmatist, veto (a); panel 236): C calls the thunk by
@@ -138,6 +149,21 @@ function header(f: containers.Function, c: state.Checked, names: ctype.Names, s:
         list @ params.join(", ")
     return result + " " + thunk_name(real) + "(" + list + ")"
 
+# The head's C words, as `header` spells them: the result's, then each
+# parameter's (`thunk_text.kinds`, which `HERO_CB_DIRECT` reads).
+function words(f: containers.Function, c: state.Checked, names: ctype.Names) -> [str]
+    out: [str] @= [ctype.c_result(names, c: c, ty: f.result)]
+
+    for slot_id in f.params
+        found = ctype.c_type(names, c: c, ty: f.slots[slot_id].ty)
+        word: str @= "void"
+
+        if !found.is_err()
+            word @ found.must()
+        out @ out.push(word)
+
+    return out
+
 # The table, once per TU that can hand C a function: a prototype for every
 # guarded function and its thunk, then the lookup. Emitted whenever an
 # `extern` in the program takes a callback, even where no Heroes function's
@@ -163,6 +189,7 @@ function lookup_table(@w: writer.Writer, p: containers.Program, c: state.Checked
             signature.value_prototype(@w, f, c, names, s, decls)
         writer.line(@w, text: header(f, c, names, s, decls) + ";")
         writer.line(@w, text: trampoline_prototype(thunk_name(signature.as_value(f, c, names, s, decls))))
+        writer.line(@w, text: desc_prototype(thunk_name(signature.as_value(f, c, names, s, decls))))
 
     writer.line(@w, text: "__attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {")
 
@@ -186,15 +213,18 @@ function lookup_table(@w: writer.Writer, p: containers.Program, c: state.Checked
     writer.blank(@w)
 
 # WHAT C IS HANDED FOR A FUNCTION, the thunk or its trampoline
-# (`HERO_CB_HANDED`, `runtime/heroes_runtime.h`): on Windows x64 the
-# trampoline, so C's stack holds of a callback its call's return address
-# alone and nothing of a thunk's frame (lane bpp-win, d-lane-bpp-x64-1: with
-# the door's frame, a level of the alternation took 288 bytes of C's stack
-# there where the base's took 96); the thunk elsewhere, whose frame record
-# the AArch64 and System V stubs read. The trampoline is declared before the
-# table, which comes before the thunks' text (`thunk_text.written`).
+# (`HERO_CB_HANDED`, `runtime/heroes_runtime.h`): the trampoline where the
+# descriptor says C passes the callback every argument in a register, on
+# Windows x64 for every callback, so C's stack holds of a callback its call's
+# return address alone (none on AArch64) and nothing of a thunk's frame (lane
+# bpp-win, d-lane-bpp-x64-1: with the door's frame, a level of the alternation
+# took 288 bytes of C's stack there where the base's took 96; panel 263's
+# item C, lane cposix, on AArch64 and System V); the thunk elsewhere, whose
+# frame holds what C passed in memory and whose record the AArch64 and System
+# V stubs then read. The trampoline and the descriptor are declared before
+# the table, which comes before the thunks' text (`thunk_text.written`).
 function handed(thunk: str) -> str
-    return "HERO_CB_HANDED(" + trampoline(thunk) + ", " + thunk + ")"
+    return "HERO_CB_HANDED(" + trampoline(thunk) + ", " + thunk + ", " + desc(thunk) + ")"
 
 # The trampoline's name and its declaration, as `HERO_CB_DOOR_IN` declares it
 # where a switch is written; declared on every target, and defined and named
@@ -204,6 +234,15 @@ function trampoline(thunk: str) -> str
 
 function trampoline_prototype(thunk: str) -> str
     return "void " + trampoline(thunk) + "(void);"
+
+# The descriptor's name and its declaration (`HERO_CB_DESC`), which the table
+# reads where it chooses what C is handed; defined with the thunk's text
+# (`HERO_CB_DOOR_IN`), a global of the program.
+function desc(thunk: str) -> str
+    return "hero_cbd_" + thunk
+
+function desc_prototype(thunk: str) -> str
+    return "HERO_CB_DESC(" + desc(thunk) + ");"
 
 # What a table hands C for a value that is no thunk's function: the value
 # itself, or, where the program hands C a function, what C is handed for a
@@ -296,10 +335,13 @@ test "an extern handed as a callback comes out of the table unchanged, a Heroes 
     w: writer.Writer @= writer.new_writer("t")
     lookup_table(@w, low, c, names, s, p.decls, callbacks: callback_guard.callbacks_of(low, c, p.decls))
     got = writer.finish(w)
-    assert strings.holds(text: got, needle: "void h_0cb_t_bye(void);\nvoid hero_cbt_h_0cb_t_bye(void);\n")
     assert strings.holds(
         text: got,
-        needle: "    if (hero_f == (void (*)(void))h_t_bye) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_t_bye, h_0cb_t_bye);"
+        needle: "void h_0cb_t_bye(void);\nvoid hero_cbt_h_0cb_t_bye(void);\nHERO_CB_DESC(hero_cbd_h_0cb_t_bye);\n"
+    )
+    assert strings.holds(
+        text: got,
+        needle: "    if (hero_f == (void (*)(void))h_t_bye) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_t_bye, h_0cb_t_bye, hero_cbd_h_0cb_t_bye);"
     )
     crossed = crossings(instances.hold(low), c, names, decl: 0, arguments: ["t1"])
     assert crossed.len() == 1
@@ -333,13 +375,21 @@ test "a thunk's first line asks whether a signal called it, and the table learns
     )
     assert strings.holds(
         text: got,
-        needle: "h_0rcb_t_on_signal(int32_t h0_sig) {\n    hero_callback_entered(\"t.on_signal\", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));\n"
+        needle: "h_0rcb_t_on_signal(int32_t h0_sig) {\n    HERO_CB_ENTERED(\"t.on_signal\", hero_cbd_h_0cb_t_on_signal);\n"
     )
 
-    # The trampoline the table may hand C (`HERO_CB_HANDED`, Windows x64) is
-    # the one the thunk's text defines.
-    assert strings.holds(text: got, needle: "HERO_CB_HANDED(hero_cbt_h_0cb_t_on_signal, h_0cb_t_on_signal)")
+    # The runner's question reads the descriptor, declared before it.
+    assert bytes.locate(text: got, needle: "HERO_CB_DESC(hero_cbd_h_0cb_t_on_signal);\n", from: 0).must() < bytes.locate(text: got, needle: "h_0rcb_t_on_signal(int32_t h0_sig) {", from: 0).must()
+
+    # The trampoline the table may hand C (`HERO_CB_HANDED`) is the one the
+    # thunk's text defines, chosen by the descriptor the thunk's text defines,
+    # which `HERO_CB_DIRECT` answers of the head's C words.
+    assert strings.holds(
+        text: got,
+        needle: "HERO_CB_HANDED(hero_cbt_h_0cb_t_on_signal, h_0cb_t_on_signal, hero_cbd_h_0cb_t_on_signal)"
+    )
     assert strings.holds(text: got, needle: "HERO_CB_DOOR_IN(hero_cbt_h_0cb_t_on_signal, ")
+    assert strings.holds(text: got, needle: ", 1, HERO_CB_KIND(int32_t), 0);\n")
 
 # Defect 2704: the count the thunk's first line begins is ended on the line
 # after its call, for a function with no result and for one with a result
@@ -372,7 +422,7 @@ test "a thunk's call is followed by the line that ends the count its first line 
     )
     assert strings.holds(
         text: got,
-        needle: "HERO_CB_DOOR_IN(hero_cbt_h_0cb_t_on_signal, hero_cbd_h_0cb_t_on_signal, h_0rcb_t_on_signal, \"t.on_signal\", 1);\n"
+        needle: "HERO_CB_DOOR_IN(hero_cbt_h_0cb_t_on_signal, hero_cbd_h_0cb_t_on_signal, h_0rcb_t_on_signal, \"t.on_signal\", 1, HERO_CB_KIND(int32_t), 0);\n"
     )
     assert strings.holds(text: got, needle: "HERO_CB_IN(hero_cbt_h_0cb_t_on_signal, h_0rcb_t_on_signal))(")
 

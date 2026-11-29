@@ -271,13 +271,15 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t
 int64_t h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body(int64_t h0_n);
 int64_t h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body(int64_t h0_n);
 void hero_cbt_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body(void);
+HERO_CB_DESC(hero_cbd_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body);
 int64_t h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner(int64_t h0_n);
 int64_t h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner(int64_t h0_n);
 void hero_cbt_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner(void);
+HERO_CB_DESC(hero_cbd_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body, h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body);
-    if (hero_f == (void (*)(void))h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner, h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner);
+    if (hero_f == (void (*)(void))h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body, h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body, hero_cbd_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body);
+    if (hero_f == (void (*)(void))h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner, h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner, hero_cbd_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner);
     return hero_cb_value_given(hero_f);
 }
 
@@ -338,7 +340,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindacjumpovercallbackso
     t16 = h0_n; t17 = ((__INT64_TYPE__)0); t18 = t16 >= t17; if (t18) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 35
     t19 = h1_words; t20 = ((void)(t19 == ((void *)0) ? ((void)hero_array_len(t19), hero_unreachable()) : (void)0), t19->len); t21 = h2_named.f_size; if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.hero", "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.deeper", 35, 12);
-#line 342 "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.c"
+#line 344 "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.c"
     hero_array_release_at(&h1_words);
     h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_0Named_release(hero_slot_escape(&h2_named));
     hero_str_release_at(&h3_own3);
@@ -353,7 +355,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindacjumpovercallbackso
 hero_bb2:
 #line 34 "tests/golden/run/unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.hero"
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.hero", "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.deeper", 34, 9}; (void)hero_ccd_h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_uw_throw(); hero_unwind_returned(__builtin_frame_address(0)); } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 357 "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.c"
+#line 359 "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.c"
 }
 
 #line 37 "tests/golden/run/unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.hero"
@@ -361,20 +363,21 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindacjumpovercallbackso
     t1 = h0_n; t2 = HERO_STR_LIT(hero_str_3ec4b3a8); t3 = hero_int_to_str(t1); t13 = h2_own2; h2_own2 = t3; hero_str_decref(t13); t4 = hero_str_concat(t2, t3); t14 = h3_own3; h3_own3 = t4; hero_str_decref(t14); t15 = h1_held; hero_str_incref(t4); h1_held = t4; hero_str_decref(t15);
     t5 = h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner; t6 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.hero", "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.body", 39, 9}; (void)hero_ccd_h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_uw_guard((h_0fn_48ac9712)hero_callback_of((void (*)(void))t5), t6); hero_unwind_returned(__builtin_frame_address(0)); }
     t8 = h1_held; t9 = hero_str_len(t8); t10 = h0_n; t11 = h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_deeper(t10); if (__builtin_add_overflow(t9, t11, &t12)) hero_panic_overflow_at("unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.hero", "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.body", 40, 12);
-#line 365 "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.c"
+#line 367 "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.c"
     hero_str_release_at(&h1_held);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     return t12;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body(int64_t h0_n) {
-    hero_callback_entered("unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.body", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body);
+    HERO_CB_ENTERED("unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.body", hero_cbd_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body);
     int64_t hero_result = h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body, hero_cbd_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body, h_0rcb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body, "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.body", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body, hero_cbd_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body, h_0rcb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body, "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body, h_0rcb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_body))(h0_n);
 }
@@ -384,20 +387,21 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindacjumpovercallbackso
     t1 = h0_n; t2 = HERO_STR_LIT(hero_str_42ff5603); t3 = hero_int_to_str(t1); t7 = h2_own2; h2_own2 = t3; hero_str_decref(t7); t4 = hero_str_concat(t2, t3); t8 = h3_own3; h3_own3 = t4; hero_str_decref(t8); t9 = h1_kept; hero_str_incref(t4); h1_kept = t4; hero_str_decref(t9);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.hero", "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.inner", 44, 5}; (void)hero_ccd_h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_uw_throw(); hero_unwind_returned(__builtin_frame_address(0)); }
     t5 = h1_kept; t6 = hero_str_len(t5);
-#line 388 "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.c"
+#line 391 "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.c"
     hero_str_release_at(&h1_kept);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     return t6;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner(int64_t h0_n) {
-    hero_callback_entered("unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.inner", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner);
+    HERO_CB_ENTERED("unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.inner", hero_cbd_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner);
     int64_t hero_result = h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner, hero_cbd_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner, h_0rcb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner, "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.inner", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner, hero_cbd_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner, h_0rcb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner, "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.inner", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner, h_0rcb_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_inner))(h0_n);
 }
@@ -414,7 +418,7 @@ void h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframes
 #line 55
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.hero", "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.main", 55, 12}; t25 = hero_ccd_h_unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld_uwr_live(); hero_unwind_returned(__builtin_frame_address(0)); } t26 = h0_before; if (__builtin_sub_overflow(t25, t26, &t27)) hero_panic_overflow_at("unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.hero", "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.main", 55, 12); h5_live = t27;
     t28 = HERO_STR_LIT(hero_str_1da1c4d1); t29 = h1_jumped; t30 = HERO_STR_LIT(hero_str_56d790e6); t31 = h5_live; t32 = ((__INT64_TYPE__)9); t33 = h1_jumped; if (__builtin_mul_overflow(t32, t33, &t34)) hero_panic_overflow_at("unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.hero", "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.main", 56, 104); t35 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t34, t35, &t36)) hero_panic_overflow_at("unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.hero", "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.main", 56, 104); t37 = t31 <= t36; hero_print_str(t28); hero_print_int(t29); hero_print_str(t30); hero_print_bool(t37); hero_print_end();
-#line 418 "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.c"
+#line 422 "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.c"
     hero_array_release_at(&h2_xs0);
     hero_array_release_at(&h6_own6);
     return;
@@ -423,7 +427,7 @@ hero_bb5:
 hero_bb6:
 #line 53 "tests/golden/run/unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.hero"
     t19 = h1_jumped; t20 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.hero", "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.main", 53, 22); h1_jumped = t21; goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 427 "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.c"
+#line 431 "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.c"
 }
 
 #line 26 "<heroes library>"
@@ -434,7 +438,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 438 "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.c"
+#line 442 "unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);
@@ -587,7 +591,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("22ab9d3120b374f3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("343bb3fd4ce0f904", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("unwindacjumpovercallbacksonastackoftheruntimesowngivesbackwhattheirframesheld\tunwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held\n");

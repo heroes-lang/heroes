@@ -332,7 +332,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7f452d053716c414", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("10d543d263444825", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs400anarrayofhandlescomparedonlyinatestruns\tfixedbugs-400-an-array-of-handles-compared-only-in-a-test-runs\n");

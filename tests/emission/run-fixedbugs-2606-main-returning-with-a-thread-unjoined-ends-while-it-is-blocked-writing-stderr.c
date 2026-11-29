@@ -247,9 +247,10 @@ void h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritings
 int64_t h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk(int64_t h0_n);
 int64_t h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk, h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk);
+    if (hero_f == (void (*)(void))h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk, h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk, hero_cbd_h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk);
     return hero_cb_value_given(hero_f);
 }
 
@@ -327,20 +328,21 @@ int64_t h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwriti
     t11 = h1_i; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("fixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr.hero", "fixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr.talk", 28, 13); h1_i = t13; goto hero_bb1; hero_bb3:
 #line 30
     t14 = h0_n;
-#line 331 "fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr.c"
+#line 332 "fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr.c"
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
     return t14;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk);
 __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr.talk", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr.talk", hero_cbd_h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk);
     int64_t hero_result = h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk, hero_cbd_h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk, h_0rcb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk, "fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr.talk", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk, hero_cbd_h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk, h_0rcb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk, "fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr.talk", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk, h_0rcb_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk))(h0_n);
 }
@@ -353,7 +355,7 @@ void h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritings
     t5 = h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_talk; t6 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr.hero", "fixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr.main", 36, 13}; t7 = hero_ccd_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t5), t6); } h0_t = t7;
     t8 = ((__UINT64_TYPE__)300000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr.hero", "fixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr.main", 37, 13}; (void)hero_ccd_h_fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr_usleep(t8); }
     goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 357 "fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr.c"
+#line 359 "fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -452,7 +454,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("45edd343607039f7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("577dea0f0c9dbe09", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2606mainreturningwithathreadunjoinedendswhileitisblockedwritingstderr\tfixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr\n");

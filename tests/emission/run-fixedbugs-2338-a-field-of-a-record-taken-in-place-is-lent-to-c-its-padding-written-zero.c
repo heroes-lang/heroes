@@ -505,7 +505,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("52a807c069a46cb1", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("64381e8c15d1f0c3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2338afieldofarecordtakeninplaceislenttocitspaddingwrittenzero\tfixedbugs-2338-a-field-of-a-record-taken-in-place-is-lent-to-c-its-padding-written-zero\n");

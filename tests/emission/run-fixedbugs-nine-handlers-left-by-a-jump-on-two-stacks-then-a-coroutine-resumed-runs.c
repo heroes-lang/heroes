@@ -243,9 +243,10 @@ void h_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_main
 int64_t h_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer(int64_t h0_n);
 int64_t h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer, h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer);
+    if (hero_f == (void (*)(void))h_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer, h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer, hero_cbd_h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer);
     return hero_cb_value_given(hero_f);
 }
 
@@ -271,16 +272,17 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsninehandlersleftb
 int64_t h_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer(int64_t h0_n) { hero_thread_guard("fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns.answer"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_68c6c2a6); t2 = h0_n; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_n; return t3;
-#line 275 "fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns.c"
+#line 276 "fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer(int64_t h0_n) {
-    hero_callback_entered("fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns.answer", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer);
+    HERO_CB_ENTERED("fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns.answer", hero_cbd_h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer);
     int64_t hero_result = h_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer, hero_cbd_h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer, h_0rcb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer, "fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns.answer", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer, hero_cbd_h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer, h_0rcb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer, "fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns.answer", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer, h_0rcb_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer))(h0_n);
 }
@@ -288,7 +290,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 23 "tests/golden/run/fixedbugs-nine-handlers-left-by-a-jump-on-two-stacks-then-a-coroutine-resumed-runs.hero"
 void h_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int32_t t2; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_NODEBUG int64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_30da1e1d); t2 = ((__INT64_TYPE__)8); t3 = h_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-nine-handlers-left-by-a-jump-on-two-stacks-then-a-coroutine-resumed-runs.hero", "fixedbugs-nine-handlers-left-by-a-jump-on-two-stacks-then-a-coroutine-resumed-runs.main", 24, 38}; t4 = hero_ccd_h_fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns_wi_run(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 292 "fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns.c"
+#line 294 "fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -405,7 +407,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("65b1f734347f4fe9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("77420e0060acd3fa", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsninehandlersleftbyajumpontwostacksthenacoroutineresumedruns\tfixedbugs-nine-handlers-left-by-a-jump-on-two-stacks-then-a-coroutine-resumed-runs\n");

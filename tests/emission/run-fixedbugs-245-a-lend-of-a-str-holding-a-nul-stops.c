@@ -541,7 +541,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3e6bf8d50da2bf39", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4ffc0fa139d0434a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs245alendofastrholdinganulstops\tfixedbugs-245-a-lend-of-a-str-holding-a-nul-stops\n");

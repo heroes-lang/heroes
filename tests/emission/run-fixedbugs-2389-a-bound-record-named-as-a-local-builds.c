@@ -365,7 +365,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("01a029bc330d517d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("133040885f3ad58e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2389aboundrecordnamedasalocalbuilds\tfixedbugs-2389-a-bound-record-named-as-a-local-builds\n");

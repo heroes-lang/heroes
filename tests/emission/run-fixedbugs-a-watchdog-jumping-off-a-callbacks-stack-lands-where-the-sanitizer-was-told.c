@@ -248,9 +248,10 @@ void h_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_
 int64_t h_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next(int64_t h0_n);
 int64_t h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next, h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next);
+    if (hero_f == (void (*)(void))h_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next, h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next, hero_cbd_h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next);
     return hero_cb_value_given(hero_f);
 }
 
@@ -291,16 +292,17 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsawatchdogjumpingo
 #line 26 "tests/golden/run/fixedbugs-a-watchdog-jumping-off-a-callbacks-stack-lands-where-the-sanitizer-was-told.hero"
 int64_t h_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next(int64_t h0_n) { hero_thread_guard("fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold.next"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-watchdog-jumping-off-a-callbacks-stack-lands-where-the-sanitizer-was-told.hero", "fixedbugs-a-watchdog-jumping-off-a-callbacks-stack-lands-where-the-sanitizer-was-told.next", 27, 12); return t3;
-#line 295 "fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold.c"
+#line 296 "fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next(int64_t h0_n) {
-    hero_callback_entered("fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold.next", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next);
+    HERO_CB_ENTERED("fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold.next", hero_cbd_h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next);
     int64_t hero_result = h_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next, hero_cbd_h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next, h_0rcb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next, "fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold.next", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next, hero_cbd_h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next, h_0rcb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next, "fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold.next", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next, h_0rcb_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next))(h0_n);
 }
@@ -309,7 +311,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_main(void) { HERO_NODEBUG HeroStr t1, t5; HERO_NODEBUG h_0fn_48ac9712 t2, t6; HERO_NODEBUG int64_t t3, t4, t7, t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_ebb12d4); t2 = h_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next; t3 = ((__INT64_TYPE__)10000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-jumping-off-a-callbacks-stack-lands-where-the-sanitizer-was-told.hero", "fixedbugs-a-watchdog-jumping-off-a-callbacks-stack-lands-where-the-sanitizer-was-told.main", 30, 53}; t4 = hero_ccd_h_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_jst_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
     t5 = HERO_STR_LIT(hero_str_776124d5); t6 = h_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_next; t7 = ((__INT64_TYPE__)10000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-jumping-off-a-callbacks-stack-lands-where-the-sanitizer-was-told.hero", "fixedbugs-a-watchdog-jumping-off-a-callbacks-stack-lands-where-the-sanitizer-was-told.main", 31, 50}; t8 = hero_ccd_h_fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold_jst_run_on_coroutine((h_0fn_48ac9712)hero_callback_of((void (*)(void))t6), t7); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t5); hero_print_int(t8); hero_print_end(); return;
-#line 313 "fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold.c"
+#line 315 "fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -426,7 +428,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("757695c400a726ab", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0706ac912cd4aabc", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsawatchdogjumpingoffacallbacksstacklandswherethesanitizerwastold\tfixedbugs-a-watchdog-jumping-off-a-callbacks-stack-lands-where-the-sanitizer-was-told\n");

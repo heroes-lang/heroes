@@ -118,9 +118,10 @@ void h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_main(
 int64_t h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body(int64_t h0_n);
 int64_t h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body(int64_t h0_n);
 void hero_cbt_h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body(void);
+HERO_CB_DESC(hero_cbd_h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body, h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body);
+    if (hero_f == (void (*)(void))h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body, h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body, hero_cbd_h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body);
     return hero_cb_value_given(hero_f);
 }
 
@@ -162,7 +163,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_unwindaprogramhandingonlyt
 int64_t h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body(int64_t h0_n) { hero_thread_guard("unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.body"); HeroArrayHeader * h1_words = {0}; HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, t2, t3, t4, t6, t7, t8, t14, t15, t16, t17; HERO_NODEBUG HeroArrayHeader *h6_own6 = {0}, *t9, *t10, *t18, *t19; HERO_NODEBUG int64_t t1, t5, t11, t12, t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = HERO_STR_LIT(hero_str_efca7e2); t3 = hero_int_to_str(t1); t14 = h2_own2; h2_own2 = t3; hero_str_decref(t14); t4 = hero_str_concat(t2, t3); t15 = h3_own3; h3_own3 = t4; hero_str_decref(t15); t5 = h0_n; t6 = HERO_STR_LIT(hero_str_faa8c58); t7 = hero_int_to_str(t5); t16 = h4_own4; h4_own4 = t7; hero_str_decref(t16); t8 = hero_str_concat(t6, t7); t17 = h5_own5; h5_own5 = t8; hero_str_decref(t17); t9 = hero_array_new(&hero_desc_str, 2); hero_array_push_owned(&t9, &t4); hero_array_push_owned(&t9, &t8); t18 = h6_own6; h6_own6 = t9; hero_array_decref(t18); t19 = h1_words; hero_array_incref(t9); h1_words = t9; hero_array_decref(t19);
     t10 = h1_words; t11 = ((void)(t10 == ((void *)0) ? ((void)hero_array_len(t10), hero_unreachable()) : (void)0), t10->len); t12 = h0_n; if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("unwind-a-program-handing-only-the-languages-own-header-a-function-is-not-unwound.hero", "unwind-a-program-handing-only-the-languages-own-header-a-function-is-not-unwound.body", 16, 12);
-#line 166 "unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.c"
+#line 167 "unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.c"
     hero_array_release_at(&h1_words);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -172,13 +173,14 @@ int64_t h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_bo
     return t13;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body);
 __attribute__((__noinline__)) static int64_t h_0rcb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body(int64_t h0_n) {
-    hero_callback_entered("unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.body", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.body", hero_cbd_h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body);
     int64_t hero_result = h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body, hero_cbd_h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body, h_0rcb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body, "unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.body", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body, hero_cbd_h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body, h_0rcb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body, "unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body, h_0rcb_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body))(h0_n);
 }
@@ -187,7 +189,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_main(void) { int64_t h0_worker; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t5, t6; HERO_NODEBUG HeroStr t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_body; t2 = ((__INT64_TYPE__)40); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-program-handing-only-the-languages-own-header-a-function-is-not-unwound.hero", "unwind-a-program-handing-only-the-languages-own-header-a-function-is-not-unwound.main", 19, 14}; t3 = hero_ccd_h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_worker = t3;
     t4 = HERO_STR_LIT(hero_str_78b60899); t5 = h0_worker; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-program-handing-only-the-languages-own-header-a-function-is-not-unwound.hero", "unwind-a-program-handing-only-the-languages-own-header-a-function-is-not-unwound.main", 20, 35}; t6 = hero_ccd_h_unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound_hero_thread_join(t5); } hero_print_str(t4); hero_print_int(t6); hero_print_end(); return;
-#line 191 "unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.c"
+#line 193 "unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -286,7 +288,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1c6a68a67915d049", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2dfa7f722543545b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("unwindaprogramhandingonlythelanguagesownheaderafunctionisnotunwound\tunwind-a-program-handing-only-the-languages-own-header-a-function-is-not-unwound\n");

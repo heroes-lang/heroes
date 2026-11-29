@@ -238,9 +238,10 @@ void h_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscaller
 int64_t h_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker(int64_t h0_n);
 int64_t h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker, h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker);
+    if (hero_f == (void (*)(void))h_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker, h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker, hero_cbd_h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker);
     return hero_cb_value_given(hero_f);
 }
 
@@ -299,7 +300,7 @@ __attribute__((__noinline__)) void h_fixedbugs2286apartialrecordreturnedonaspawn
 #line 15
     HERO_NODEBUG int64_t t1; HERO_NODEBUG struct heroes_held *const hero_big_t2 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = *(struct heroes_held *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; if (hero_out != ((void *)0)) *hero_out = t2; hero_frame_give(hero_big_t2); return;
-#line 303 "fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom.c"
+#line 304 "fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom.c"
 }
 #undef t2
 __attribute__((__unused__)) struct heroes_held hero_value_h_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_make(int64_t h0_n) {
@@ -318,18 +319,19 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2286apartialrecordreturnedonasp
     hero_thread_guard("fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom.worker"); struct heroes_held *const hero_big_h1_h = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG struct heroes_held *const hero_big_t2 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_make(&t2, t1); h1_h = t2; hero_pad_fill(&h1_h, sizeof(struct heroes_held), 1, hero_pad_g_2, hero_pad_n_2);
     t3 = h1_h.first; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_h); return t3;
-#line 322 "fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom.c"
+#line 323 "fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom.c"
 }
 #undef h1_h
 #undef t2
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker);
 __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom.worker", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom.worker", hero_cbd_h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker);
     int64_t hero_result = h_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker, hero_cbd_h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker, h_0rcb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker, "fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom.worker", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker, hero_cbd_h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker, h_0rcb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker, "fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom.worker", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker, h_0rcb_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker))(h0_n);
 }
@@ -339,7 +341,7 @@ void h_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscaller
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     t2 = h_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_worker; t3 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-a-partial-record-returned-on-a-spawned-thread-is-written-into-its-callers-room.hero", "fixedbugs-2286-a-partial-record-returned-on-a-spawned-thread-is-written-into-its-callers-room.main", 24, 9}; t4 = hero_ccd_h_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); } h0_t = t4;
     t5 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-a-partial-record-returned-on-a-spawned-thread-is-written-into-its-callers-room.hero", "fixedbugs-2286-a-partial-record-returned-on-a-spawned-thread-is-written-into-its-callers-room.main", 25, 11}; t6 = hero_ccd_h_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_hero_thread_join(t5); } hero_print_int(t6); hero_print_end(); return;
-#line 343 "fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom.c"
+#line 345 "fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_0Held_eq(const struct heroes_held *hero_a, const struct heroes_held *hero_b) {
     hero_panic("h_fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom_0Held_eq: a partial record has no structural equality");
@@ -446,7 +448,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4cfc9983191eb75e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5e8cb04f454c3b6f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2286apartialrecordreturnedonaspawnedthreadiswrittenintoitscallersroom\tfixedbugs-2286-a-partial-record-returned-on-a-spawned-thread-is-written-into-its-callers-room\n");

@@ -408,7 +408,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5cb96df040e38f16", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6e4984bc6d111327", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2278aprogramrecordholdingapartialheaderrecordrunsateverylevel\tfixedbugs-2278-a-program-record-holding-a-partial-header-record-runs-at-every-level\n");

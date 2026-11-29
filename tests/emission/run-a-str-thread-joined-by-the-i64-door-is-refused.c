@@ -117,9 +117,10 @@ void h_astrthreadjoinedbythei64doorisrefused_main(void);
 HeroStr h_astrthreadjoinedbythei64doorisrefused_same(HeroStr h0_word);
 HeroStr h_0cb_astrthreadjoinedbythei64doorisrefused_same(HeroStr h0_word);
 void hero_cbt_h_0cb_astrthreadjoinedbythei64doorisrefused_same(void);
+HERO_CB_DESC(hero_cbd_h_0cb_astrthreadjoinedbythei64doorisrefused_same);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_astrthreadjoinedbythei64doorisrefused_same) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_astrthreadjoinedbythei64doorisrefused_same, h_0cb_astrthreadjoinedbythei64doorisrefused_same);
+    if (hero_f == (void (*)(void))h_astrthreadjoinedbythei64doorisrefused_same) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_astrthreadjoinedbythei64doorisrefused_same, h_0cb_astrthreadjoinedbythei64doorisrefused_same, hero_cbd_h_0cb_astrthreadjoinedbythei64doorisrefused_same);
     return hero_cb_value_given(hero_f);
 }
 
@@ -160,18 +161,19 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_astrthreadjoinedbythei64do
 #line 11 "tests/golden/run/a-str-thread-joined-by-the-i64-door-is-refused.hero"
 HeroStr h_astrthreadjoinedbythei64doorisrefused_same(HeroStr h0_word) { hero_thread_guard("astrthreadjoinedbythei64doorisrefused.same"); HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_word;
-#line 164 "astrthreadjoinedbythei64doorisrefused.c"
+#line 165 "astrthreadjoinedbythei64doorisrefused.c"
     hero_str_incref(t1);
     return t1;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_astrthreadjoinedbythei64doorisrefused_same);
 __attribute__((__noinline__)) static HeroStr h_0rcb_astrthreadjoinedbythei64doorisrefused_same(HeroStr h0_word) {
-    hero_callback_entered("astrthreadjoinedbythei64doorisrefused.same", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("astrthreadjoinedbythei64doorisrefused.same", hero_cbd_h_0cb_astrthreadjoinedbythei64doorisrefused_same);
     HeroStr hero_result = h_astrthreadjoinedbythei64doorisrefused_same(h0_word);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_astrthreadjoinedbythei64doorisrefused_same, hero_cbd_h_0cb_astrthreadjoinedbythei64doorisrefused_same, h_0rcb_astrthreadjoinedbythei64doorisrefused_same, "astrthreadjoinedbythei64doorisrefused.same", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_astrthreadjoinedbythei64doorisrefused_same, hero_cbd_h_0cb_astrthreadjoinedbythei64doorisrefused_same, h_0rcb_astrthreadjoinedbythei64doorisrefused_same, "astrthreadjoinedbythei64doorisrefused.same", 1, HERO_CB_KIND(HeroStr), HERO_CB_KIND(HeroStr));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroStr h_0cb_astrthreadjoinedbythei64doorisrefused_same(HeroStr h0_word) {
     return ((HeroStr (*)(HeroStr h0_word))HERO_CB_IN(hero_cbt_h_0cb_astrthreadjoinedbythei64doorisrefused_same, h_0rcb_astrthreadjoinedbythei64doorisrefused_same))(h0_word);
 }
@@ -181,7 +183,7 @@ void h_astrthreadjoinedbythei64doorisrefused_main(void) { int64_t h0_handle; HER
     t1 = h_astrthreadjoinedbythei64doorisrefused_same; t2 = HERO_STR_LIT(hero_str_ee6c634); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-thread-joined-by-the-i64-door-is-refused.hero", "a-str-thread-joined-by-the-i64-door-is-refused.main", 15, 14}; t3 = hero_ccd_h_astrthreadjoinedbythei64doorisrefused_hero_thread_spawn_str((h_0fn_6f1dc5d7)hero_callback_of((void (*)(void))t1), t2); } h0_handle = t3;
     t4 = HERO_STR_LIT(hero_str_5a4993d8); hero_print_str(t4); hero_print_end();
     t5 = h0_handle; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-thread-joined-by-the-i64-door-is-refused.hero", "a-str-thread-joined-by-the-i64-door-is-refused.main", 17, 11}; t6 = hero_ccd_h_astrthreadjoinedbythei64doorisrefused_hero_thread_join(t5); } hero_print_int(t6); hero_print_end(); return;
-#line 185 "astrthreadjoinedbythei64doorisrefused.c"
+#line 187 "astrthreadjoinedbythei64doorisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -280,7 +282,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("181478e33eb867c5", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("29a48faf6ae5ebd6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("astrthreadjoinedbythei64doorisrefused\ta-str-thread-joined-by-the-i64-door-is-refused\n");

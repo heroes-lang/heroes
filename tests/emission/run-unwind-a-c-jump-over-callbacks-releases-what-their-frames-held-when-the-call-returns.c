@@ -306,13 +306,15 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t
 int64_t h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body(int64_t h0_n);
 int64_t h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body(int64_t h0_n);
 void hero_cbt_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body(void);
+HERO_CB_DESC(hero_cbd_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body);
 int64_t h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner(int64_t h0_n);
 int64_t h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner(int64_t h0_n);
 void hero_cbt_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner(void);
+HERO_CB_DESC(hero_cbd_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body, h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body);
-    if (hero_f == (void (*)(void))h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner, h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner);
+    if (hero_f == (void (*)(void))h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body, h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body, hero_cbd_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body);
+    if (hero_f == (void (*)(void))h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner, h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner, hero_cbd_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner);
     return hero_cb_value_given(hero_f);
 }
 
@@ -364,7 +366,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindacjumpovercallbacksr
 #line 41
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.hero", "unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.deeper", 41, 9}; (void)hero_ccd_h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_uw_throw(); hero_unwind_returned(__builtin_frame_address(0)); } goto hero_bb1; hero_bb3: goto hero_bb1; hero_bb4:
     t49 = h6_f0; t50 = t49.hero_as.hero_ok; t51 = hero_str_len(t50); if (__builtin_add_overflow(t41, t51, &t52)) hero_panic_overflow_at("unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.hero", "unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.deeper", 42, 12); t53 = h5_shape; t54 = h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_shape_size(t53); if (__builtin_add_overflow(t52, t54, &t55)) hero_panic_overflow_at("unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.hero", "unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.deeper", 42, 12);
-#line 368 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
+#line 370 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
     hero_array_release_at(&h1_words);
     hero_map_release_at(&h2_seen);
     h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_0Named_release(hero_slot_escape(&h3_named));
@@ -392,7 +394,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindacjumpovercallbacksr
 hero_bb5:
 #line 42 "tests/golden/run/unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.hero"
     t47 = h6_f0; t48 = t47.hero_as.hero_err;
-#line 396 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
+#line 398 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
     hero_panic_must_at(t48, "unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.hero", "unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.deeper", 42, 52);
     hero_unreachable();
 }
@@ -400,7 +402,7 @@ hero_bb5:
 #line 44 "tests/golden/run/unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.hero"
 __attribute__((__no_sanitize__("address"))) int64_t h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_shape_size(h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_Shape h0_s) { HERO_NODEBUG h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_Shape h1_s0 __attribute__((__cleanup__(h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_0Shape_unwound))) = {0}, t1, t2, t4, t8, t12; HERO_NODEBUG int64_t h2_r0, t3, t7, t10, t11; h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_0Shape_c_circle h3_c __attribute__((__cleanup__(h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_0Shape_c_circle_unwound))) = {0}; h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_0Shape_c_square h4_q; HERO_NODEBUG h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_0Shape_c_circle t5, t13; HERO_NODEBUG HeroStr t6; HERO_NODEBUG h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_0Shape_c_square t9; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; t12 = h1_s0; h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_0Shape_retain(&t1); h1_s0 = t1; h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_0Shape_release(&t12); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t11 = h2_r0;
-#line 404 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
+#line 406 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
     h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_0Shape_release(hero_slot_escape(&h1_s0));
     h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_0Shape_c_circle_release(hero_slot_escape(&h3_c));
     return t11;
@@ -413,7 +415,7 @@ hero_bb2:
     t8 = h1_s0; t9 = t8.hero_as.hero_c_square; h4_q = t9; t10 = h4_q.f_side;
 #line 45
     h2_r0 = t10; goto hero_bb1;
-#line 417 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
+#line 419 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
 }
 
 #line 49 "tests/golden/run/unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.hero"
@@ -422,20 +424,21 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindacjumpovercallbacksr
 #line 54
     t5 = h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner; t6 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.hero", "unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.body", 54, 9}; (void)hero_ccd_h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_uw_guard((h_0fn_48ac9712)hero_callback_of((void (*)(void))t5), t6); hero_unwind_returned(__builtin_frame_address(0)); }
     t8 = h1_held; t9 = hero_str_len(t8); t10 = h0_n; t11 = h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_deeper(t10); if (__builtin_add_overflow(t9, t11, &t12)) hero_panic_overflow_at("unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.hero", "unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.body", 55, 12);
-#line 426 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
+#line 428 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
     hero_str_release_at(&h1_held);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     return t12;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body(int64_t h0_n) {
-    hero_callback_entered("unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.body", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body);
+    HERO_CB_ENTERED("unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.body", hero_cbd_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body);
     int64_t hero_result = h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body, hero_cbd_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body, h_0rcb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body, "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.body", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body, hero_cbd_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body, h_0rcb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body, "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body, h_0rcb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_body))(h0_n);
 }
@@ -445,20 +448,21 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindacjumpovercallbacksr
     t1 = h0_n; t2 = HERO_STR_LIT(hero_str_42ff5603); t3 = hero_int_to_str(t1); t7 = h2_own2; h2_own2 = t3; hero_str_decref(t7); t4 = hero_str_concat(t2, t3); t8 = h3_own3; h3_own3 = t4; hero_str_decref(t8); t9 = h1_kept; hero_str_incref(t4); h1_kept = t4; hero_str_decref(t9);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.hero", "unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.inner", 59, 5}; (void)hero_ccd_h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_uw_throw(); hero_unwind_returned(__builtin_frame_address(0)); }
     t5 = h1_kept; t6 = hero_str_len(t5);
-#line 449 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
+#line 452 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
     hero_str_release_at(&h1_kept);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     return t6;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner(int64_t h0_n) {
-    hero_callback_entered("unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.inner", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner);
+    HERO_CB_ENTERED("unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.inner", hero_cbd_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner);
     int64_t hero_result = h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner, hero_cbd_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner, h_0rcb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner, "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.inner", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner, hero_cbd_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner, h_0rcb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner, "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.inner", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner, h_0rcb_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_inner))(h0_n);
 }
@@ -473,7 +477,7 @@ void h_unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns_ma
     t21 = h2_i0; t22 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t21, t22, &t23)) hero_panic_overflow_at("unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.hero", "unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.main", 65, 9); h2_i0 = t23; goto hero_bb1; hero_bb4:
 #line 69
     t24 = HERO_STR_LIT(hero_str_1da1c4d1); t25 = h0_jumped; t26 = HERO_STR_LIT(hero_str_72eea0ec); hero_print_str(t24); hero_print_int(t25); hero_print_str(t26); hero_print_end();
-#line 477 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
+#line 481 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
     hero_array_release_at(&h1_xs0);
     hero_array_release_at(&h4_own4);
     return;
@@ -482,7 +486,7 @@ hero_bb5:
 hero_bb6:
 #line 67 "tests/golden/run/unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.hero"
     t18 = h0_jumped; t19 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t18, t19, &t20)) hero_panic_overflow_at("unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.hero", "unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns.main", 67, 22); h0_jumped = t20; goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 486 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
+#line 490 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
 }
 
 #line 26 "<heroes library>"
@@ -493,7 +497,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 497 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
+#line 501 "unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);
@@ -724,7 +728,7 @@ HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1eb042832bfc98d8", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3040594f582a1ce9", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("unwindacjumpovercallbacksreleaseswhattheirframesheldwhenthecallreturns\tunwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns\n");
