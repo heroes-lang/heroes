@@ -242,7 +242,7 @@ HERO_TU_LOCAL void h_0show_e201354(HeroShow *hero_o, const void *hero_p) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4fd91ea91c1d11ef", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("79bc3eee3c99bd37", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs016anassertonfalliblevalueswritesokandfail\tfixedbugs-016-an-assert-on-fallible-values-writes-ok-and-fail\n");

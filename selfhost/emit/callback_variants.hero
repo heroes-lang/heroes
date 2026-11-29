@@ -87,6 +87,7 @@ function definitions(@w: writer.Writer, c: state.Checked, names: ctype.Names, s:
                 decls,
                 f,
                 head: head(f, v: v, real: real),
+                words: v.words,
                 casts: casts(v),
                 back: back(v)
             )
@@ -136,6 +137,7 @@ function tables(@w: writer.Writer, p: containers.Program, c: state.Checked, name
                 writer.line(@w, text: head(f, v: v, real: real) + ";")
                 its_thunk = callback_variant.thunk_of(v, thunk: callback_thunk.thunk_name(real))
                 writer.line(@w, text: callback_thunk.trampoline_prototype(its_thunk))
+                writer.line(@w, text: callback_thunk.desc_prototype(its_thunk))
                 served @ served.push(real)
                 thunks @ thunks.push(its_thunk)
 

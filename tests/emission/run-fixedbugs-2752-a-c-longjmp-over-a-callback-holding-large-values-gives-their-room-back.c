@@ -320,9 +320,10 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t
 int64_t h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body(int64_t h0_n);
 int64_t h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body);
+    if (hero_f == (void (*)(void))h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, hero_cbd_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body);
     return hero_cb_value_given(hero_f);
 }
 
@@ -393,9 +394,9 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2752aclongjmpoveracallbackholdi
     t21 = h3_v2; t22 = h3_v2; t23 = h3_v2; t24 = h3_v2; t25 = h3_v2; t26 = h3_v2; t27 = h3_v2; t28 = h3_v2; t29 = (h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E3){.f_a = t21, .f_b = t22, .f_c = t23, .f_d = t24, .f_e = t25, .f_f = t26, .f_g = t27, .f_h = t28}; h4_v3 = t29;
     t30 = h4_v3; t31 = h4_v3; t32 = h4_v3; t33 = h4_v3; t34 = h4_v3; t35 = h4_v3; t36 = h4_v3; t37 = h4_v3; t38 = *(h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E4 *)__builtin_memset(&t38, 0, sizeof t38); t38.f_a = t30; t38.f_b = t31; t38.f_c = t32; t38.f_d = t33; t38.f_e = t34; t38.f_f = t35; t38.f_g = t36; t38.f_h = t37; h5_v4 = t38;
     t39 = h5_v4; t40 = h5_v4; t41 = h5_v4; t42 = h5_v4; t43 = h5_v4; t44 = h5_v4; t45 = h5_v4; t46 = h5_v4; t47 = *(h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E5 *)__builtin_memset(&t47, 0, sizeof t47); t47.f_a = t39; t47.f_b = t40; t47.f_c = t41; t47.f_d = t42; t47.f_e = t43; t47.f_f = t44; t47.f_g = t45; t47.f_h = t46; h6_v5 = t47;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.body", 81, 5}; (void)hero_ccd_h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_ab_throw(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ab_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.body", 81, 5}; (void)hero_ccd_h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_ab_throw(); hero_unwind_returned(__builtin_frame_address(0)); }
     t48 = h6_v5.f_a.f_a.f_a.f_a.f_a.f_x; hero_frame_give(hero_big_t47); hero_frame_give(hero_big_t46); hero_frame_give(hero_big_t45); hero_frame_give(hero_big_t44); hero_frame_give(hero_big_t43); hero_frame_give(hero_big_t42); hero_frame_give(hero_big_t41); hero_frame_give(hero_big_t40); hero_frame_give(hero_big_t39); hero_frame_give(hero_big_t38); hero_frame_give(hero_big_h6_v5); hero_frame_give(hero_big_h5_v4); return t48;
-#line 399 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
+#line 400 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
 }
 #undef h5_v4
 #undef h6_v5
@@ -410,13 +411,14 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2752aclongjmpoveracallbackholdi
 #undef t46
 #undef t47
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.body", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body);
+    HERO_CB_ENTERED("fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.body", hero_cbd_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body);
     int64_t hero_result = h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, hero_cbd_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, h_0rcb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.body", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, hero_cbd_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, h_0rcb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, h_0rcb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body))(h0_n);
 }
@@ -437,12 +439,12 @@ __attribute__((__noinline__)) void h_fixedbugs2752aclongjmpoveracallbackholdingl
     t39 = ((__INT64_TYPE__)0); h5_total = t39;
 #line 92
     t40 = ((__INT64_TYPE__)0); t41 = ((__INT64_TYPE__)8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.main", 92, 14}; t42 = h_library_range(t40, t41, &hero_here); } t59 = h8_own8; h8_own8 = t42; hero_array_decref(t59); t60 = h6_xs0; hero_array_incref(t42); h6_xs0 = t42; hero_array_decref(t60); t43 = ((__INT64_TYPE__)0); h7_i0 = t43; goto hero_bb1; hero_bb1: t44 = h7_i0; t45 = h6_xs0; t46 = ((void)(t45 == ((void *)0) ? ((void)hero_array_len(t45), hero_unreachable()) : (void)0), t45->len); t47 = t44 < t46; if (t47) goto hero_bb2; else goto hero_bb4; hero_bb2:
-    t48 = h5_total; t49 = h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.main", 93, 25}; t50 = hero_ccd_h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_ab_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t49)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ab_try"); hero_unwind_returned(__builtin_frame_address(0)); } if (__builtin_add_overflow(t48, t50, &t51)) hero_panic_overflow_at("fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.main", 93, 17); h5_total = t51; goto hero_bb3; hero_bb3:
+    t48 = h5_total; t49 = h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.main", 93, 25}; t50 = hero_ccd_h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_ab_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t49)); hero_unwind_returned(__builtin_frame_address(0)); } if (__builtin_add_overflow(t48, t50, &t51)) hero_panic_overflow_at("fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.main", 93, 17); h5_total = t51; goto hero_bb3; hero_bb3:
 #line 92
     t52 = h7_i0; t53 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t52, t53, &t54)) hero_panic_overflow_at("fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.main", 92, 9); h7_i0 = t54; goto hero_bb1; hero_bb4:
 #line 95
     t55 = HERO_STR_LIT(hero_str_43c1a33f); t56 = h5_total; t57 = HERO_STR_LIT(hero_str_757fdd4b); t58 = h4_w4.f_a.f_a.f_a.f_a.f_x; hero_print_str(t55); hero_print_int(t56); hero_print_str(t57); hero_print_int(t58); hero_print_end();
-#line 446 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
+#line 448 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
     hero_array_release_at(&h6_xs0);
     hero_array_release_at(&h8_own8);
     hero_frame_give(hero_big_t38);
@@ -460,7 +462,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 464 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
+#line 466 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);
@@ -727,7 +729,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("01d672d379e70fd8", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2bb993181a63bb21", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback\tfixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back\n");

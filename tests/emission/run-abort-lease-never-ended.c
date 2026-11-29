@@ -234,7 +234,7 @@ void h_abortleaseneverended_main(void);
 #line 11 "tests/golden/run/abort-lease-never-ended.hero"
 void h_abortleaseneverended_main(void) { const char * h0_c; HERO_NODEBUG HeroStr t1; HERO_NODEBUG const char *t2, *t3; HERO_NODEBUG uint64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_642cda73); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-lease-never-ended.hero", "abort-lease-never-ended.main", 12, 15}; t2 = hero_str_held_at(t1, &hero_here); } h0_c = t2;
-    t3 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-lease-never-ended.hero", "abort-lease-never-ended.main", 13, 11}; t4 = strlen(hero_cstr_nonnull_at(t3, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strlen"); } hero_print_uint(t4); hero_print_end(); return;
+    t3 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-lease-never-ended.hero", "abort-lease-never-ended.main", 13, 11}; t4 = strlen(hero_cstr_nonnull_at(t3, &hero_here)); } hero_print_uint(t4); hero_print_end(); return;
 #line 239 "abortleaseneverended.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1346ff6c41906b2f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3d2a1fb1620d1677", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("abortleaseneverended\tabort-lease-never-ended\n");

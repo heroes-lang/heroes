@@ -270,7 +270,7 @@ void h_threadsahandledroppedwithamailboxistoldwhenmainreturns_main(void);
 #line 12 "tests/golden/run/threads-a-handle-dropped-with-a-mailbox-is-told-when-main-returns.hero"
 void h_threadsahandledroppedwithamailboxistoldwhenmainreturns_main(void) { HeroMail * h0_inbox = {0}; __attribute__((__unused__)) counter * h1_c; HERO_NODEBUG h_0opt_a8ea2 h2_f0 = {0}, h4_own4 = {0}, t5, t6, t10, t17, t18; HERO_NODEBUG HeroMail *h3_own3 = {0}, *t1, *t4, *t15, *t16; HERO_NODEBUG int64_t t2, t7, t8; HERO_NODEBUG counter *t3; HERO_NODEBUG _Bool t9; HERO_NODEBUG HeroFailure t11; HERO_NODEBUG HeroStr t14; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-handle-dropped-with-a-mailbox-is-told-when-main-returns.hero", "threads-a-handle-dropped-with-a-mailbox-is-told-when-main-returns.main", 13, 32}; t1 = hero_mail_new(hero_cross_take_handle, &h_threadsahandledroppedwithamailboxistoldwhenmainreturns_0Counter_desc, &hero_here); } t15 = h3_own3; h3_own3 = t1; hero_mail_decref(t15); t16 = h0_inbox; hero_mail_incref(t1); h0_inbox = t1; hero_mail_decref(t16);
-    t2 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-handle-dropped-with-a-mailbox-is-told-when-main-returns.hero", "threads-a-handle-dropped-with-a-mailbox-is-told-when-main-returns.main", 14, 19}; t3 = counter_new(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_new"); hero_handle_acquired_at(t3, "counter_free", &hero_here); } h1_c = t3;
+    t2 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-handle-dropped-with-a-mailbox-is-told-when-main-returns.hero", "threads-a-handle-dropped-with-a-mailbox-is-told-when-main-returns.main", 14, 19}; t3 = counter_new(t2); hero_handle_acquired_at(t3, "counter_free", &hero_here); } h1_c = t3;
     t4 = h0_inbox; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"threads-a-handle-dropped-with-a-mailbox-is-told-when-main-returns.hero", "threads-a-handle-dropped-with-a-mailbox-is-told-when-main-returns.main", 15, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t4, hero_cross_put_handle, hero_handle_sent, (void *)&h1_c, &hero_here); t5 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t17 = h4_own4; h4_own4 = t5; h_0opt_a8ea2_release(&t17); t18 = h2_f0; h_0opt_a8ea2_retain(&t5); h2_f0 = t5; h_0opt_a8ea2_release(&t18); t6 = h2_f0; t7 = t6.hero_tag; t8 = ((__INT64_TYPE__)0); t9 = t7 == t8; if (t9) goto hero_bb1; else goto hero_bb2; hero_bb1:
     t14 = HERO_STR_LIT(hero_str_4c3c8b1); hero_print_str(t14); hero_print_end();
 #line 277 "threadsahandledroppedwithamailboxistoldwhenmainreturns.c"
@@ -394,7 +394,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6219f4c217181105", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0bfd15083794bc4d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsahandledroppedwithamailboxistoldwhenmainreturns\tthreads-a-handle-dropped-with-a-mailbox-is-told-when-main-returns\n");

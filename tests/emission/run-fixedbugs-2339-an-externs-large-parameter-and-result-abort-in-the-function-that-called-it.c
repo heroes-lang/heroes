@@ -271,7 +271,7 @@ __attribute__((__noinline__)) void h_fixedbugs2339anexternslargeparameterandresu
 #define t4 (*hero_big_t4)
 #line 11
     struct heroes_held *const hero_big_h0_h = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG int64_t t1, t3, t5; HERO_NODEBUG struct heroes_held *const hero_big_t2 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG struct heroes_held *const hero_big_t4 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)7); t2 = *(struct heroes_held *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; t3 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2339-an-externs-large-parameter-and-result-abort-in-the-function-that-called-it.hero", "fixedbugs-2339-an-externs-large-parameter-and-result-abort-in-the-function-that-called-it.go", 12, 9}; t4 = heroes_held_bump(t2, t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "heroes_held_bump"); } h0_h = t4; hero_pad_fill(&h0_h, sizeof(struct heroes_held), 1, hero_pad_g_0, hero_pad_n_0);
+    t1 = ((__INT64_TYPE__)7); t2 = *(struct heroes_held *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; t3 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2339-an-externs-large-parameter-and-result-abort-in-the-function-that-called-it.hero", "fixedbugs-2339-an-externs-large-parameter-and-result-abort-in-the-function-that-called-it.go", 12, 9}; t4 = heroes_held_bump(t2, t3); } h0_h = t4; hero_pad_fill(&h0_h, sizeof(struct heroes_held), 1, hero_pad_g_0, hero_pad_n_0);
     t5 = h0_h.first; hero_print_int(t5); hero_print_end(); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_h); return;
 #line 277 "fixedbugs2339anexternslargeparameterandresultabortinthefunctionthatcalledit.c"
 }
@@ -390,7 +390,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1535c01a1c1516a5", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3f18e05f3c91c1ed", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2339anexternslargeparameterandresultabortinthefunctionthatcalledit\tfixedbugs-2339-an-externs-large-parameter-and-result-abort-in-the-function-that-called-it\n");

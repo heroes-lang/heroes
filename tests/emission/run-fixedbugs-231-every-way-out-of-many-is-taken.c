@@ -490,7 +490,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6a4bd58032ddb555", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("142ef5c6535a609d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs231everywayoutofmanyistaken\tfixedbugs-231-every-way-out-of-many-is-taken\n");

@@ -317,8 +317,8 @@ __attribute__((__noinline__)) void h_fixedbugs094thesystemsmutexinitialiserbuild
     hero_mutex *const hero_lend_h0_m = (hero_mutex *)hero_lend_local(sizeof(hero_mutex), "fixedbugs094thesystemsmutexinitialiserbuildsarecord.main", "m"); HERO_NODEBUG hero_mutex *const hero_big_t1 = (hero_mutex *)hero_frame_take(sizeof(hero_mutex)); HERO_NODEBUG int32_t t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     h_fixedbugs094thesystemsmutexinitialiserbuildsarecord_HERO_MUTEX_INIT(&t1); h0_m = t1; hero_pad_fill(&h0_m, sizeof(hero_mutex), 1, hero_pad_g_0, hero_pad_n_0);
     t2 = h0_m.id; hero_print_int(t2); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-094-the-systems-mutex-initialiser-builds-a-record.hero", "fixedbugs-094-the-systems-mutex-initialiser-builds-a-record.main", 19, 11}; hero_lend_local_name(hero_lend_h0_m, "hero_lock", "h"); hero_pad_fill(&h0_m, sizeof(hero_mutex), 1, hero_pad_g_0, hero_pad_n_0); t3 = hero_lock(&h0_m); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_lock"); } hero_print_int(t3); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-094-the-systems-mutex-initialiser-builds-a-record.hero", "fixedbugs-094-the-systems-mutex-initialiser-builds-a-record.main", 20, 11}; hero_lend_local_name(hero_lend_h0_m, "hero_unlock", "h"); hero_pad_fill(&h0_m, sizeof(hero_mutex), 1, hero_pad_g_0, hero_pad_n_0); t4 = hero_unlock(&h0_m); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_unlock"); } hero_print_int(t4); hero_print_end(); hero_lend_local_give(hero_lend_h0_m); hero_frame_give(hero_big_t1); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-094-the-systems-mutex-initialiser-builds-a-record.hero", "fixedbugs-094-the-systems-mutex-initialiser-builds-a-record.main", 19, 11}; hero_lend_local_name(hero_lend_h0_m, "hero_lock", "h"); hero_pad_fill(&h0_m, sizeof(hero_mutex), 1, hero_pad_g_0, hero_pad_n_0); t3 = hero_lock(&h0_m); } hero_print_int(t3); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-094-the-systems-mutex-initialiser-builds-a-record.hero", "fixedbugs-094-the-systems-mutex-initialiser-builds-a-record.main", 20, 11}; hero_lend_local_name(hero_lend_h0_m, "hero_unlock", "h"); hero_pad_fill(&h0_m, sizeof(hero_mutex), 1, hero_pad_g_0, hero_pad_n_0); t4 = hero_unlock(&h0_m); } hero_print_int(t4); hero_print_end(); hero_lend_local_give(hero_lend_h0_m); hero_frame_give(hero_big_t1); return;
 #line 323 "fixedbugs094thesystemsmutexinitialiserbuildsarecord.c"
 }
 #undef h0_m
@@ -428,7 +428,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2a95ec322bb5c669", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("54790c774c3271b1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs094thesystemsmutexinitialiserbuildsarecord\tfixedbugs-094-the-systems-mutex-initialiser-builds-a-record\n");

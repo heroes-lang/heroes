@@ -240,7 +240,7 @@ void h_fixedbugs396aonecelllocalcoverrunsaborts_main(void) {
     uint8_t *const hero_lend_h0_m = (uint8_t *)hero_lend_local(sizeof(uint8_t), "fixedbugs396aonecelllocalcoverrunsaborts.main", "m"); HERO_NODEBUG uint8_t t1, t5; HERO_NODEBUG HeroStr t2, t4; HERO_NODEBUG int32_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)0); h0_m = t1;
     t2 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t2); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-one-cell-local-c-overruns-aborts.hero", "fixedbugs-396-a-one-cell-local-c-overruns-aborts.main", 12, 11}; hero_lend_local_name(hero_lend_h0_m, "digest32", "md"); t3 = digest32((void *)&h0_m); if (hero_c_watched != 0) hero_c_returned(&hero_here, "digest32"); } hero_print_int(t3); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-a-one-cell-local-c-overruns-aborts.hero", "fixedbugs-396-a-one-cell-local-c-overruns-aborts.main", 12, 11}; hero_lend_local_name(hero_lend_h0_m, "digest32", "md"); t3 = digest32((void *)&h0_m); } hero_print_int(t3); hero_print_end();
     t4 = HERO_STR_LIT(hero_str_5687795c); t5 = h0_m; hero_print_str(t4); hero_print_int(t5); hero_print_end(); hero_lend_local_give(hero_lend_h0_m); return;
 #line 246 "fixedbugs396aonecelllocalcoverrunsaborts.c"
 }
@@ -342,7 +342,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("271855082b8be49c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("50fb754d4c088fe4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs396aonecelllocalcoverrunsaborts\tfixedbugs-396-a-one-cell-local-c-overruns-aborts\n");

@@ -323,9 +323,10 @@ void h_theplatformlayerstopsaserveronarequesttoend_main(void);
 int64_t h_theplatformlayerstopsaserveronarequesttoend_serve(int64_t h0_port);
 int64_t h_0cb_theplatformlayerstopsaserveronarequesttoend_serve(int64_t h0_port);
 void hero_cbt_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve(void);
+HERO_CB_DESC(hero_cbd_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_theplatformlayerstopsaserveronarequesttoend_serve) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve, h_0cb_theplatformlayerstopsaserveronarequesttoend_serve);
+    if (hero_f == (void (*)(void))h_theplatformlayerstopsaserveronarequesttoend_serve) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve, h_0cb_theplatformlayerstopsaserveronarequesttoend_serve, hero_cbd_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve);
     return hero_cb_value_given(hero_f);
 }
 
@@ -555,7 +556,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserv
 
 #line 13 "tests/golden/run/the-platform-layer-stops-a-server-on-a-request-to-end.hero"
 int64_t h_theplatformlayerstopsaserveronarequesttoend_HERO_NET_STOPPED(void) {
-#line 559 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 560 "theplatformlayerstopsaserveronarequesttoend.c"
     _Static_assert(HERO_RET_INT(HERO_NET_STOPPED), "heroes-ffi-return HERO_NET_STOPPED i64");
     _Static_assert(__builtin_constant_p(HERO_NET_STOPPED), "heroes-ffi-const HERO_NET_STOPPED");
 #pragma clang diagnostic push
@@ -567,7 +568,7 @@ int64_t h_theplatformlayerstopsaserveronarequesttoend_HERO_NET_STOPPED(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 13 "tests/golden/run/the-platform-layer-stops-a-server-on-a-request-to-end.hero"
     return HERO_NET_STOPPED;
-#line 571 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 572 "theplatformlayerstopsaserveronarequesttoend.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -585,7 +586,7 @@ int64_t h_theplatformlayerstopsaserveronarequesttoend_HERO_NET_STOPPED(void) {
 
 #line 27 "tests/golden/run/the-platform-layer-stops-a-server-on-a-request-to-end.hero"
 int64_t h_theplatformlayerstopsaserveronarequesttoend_STOP_INTERRUPT(void) {
-#line 589 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 590 "theplatformlayerstopsaserveronarequesttoend.c"
     _Static_assert(HERO_RET_INT(STOP_INTERRUPT), "heroes-ffi-return STOP_INTERRUPT i64");
     _Static_assert(__builtin_constant_p(STOP_INTERRUPT), "heroes-ffi-const STOP_INTERRUPT");
 #pragma clang diagnostic push
@@ -597,7 +598,7 @@ int64_t h_theplatformlayerstopsaserveronarequesttoend_STOP_INTERRUPT(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 27 "tests/golden/run/the-platform-layer-stops-a-server-on-a-request-to-end.hero"
     return STOP_INTERRUPT;
-#line 601 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 602 "theplatformlayerstopsaserveronarequesttoend.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -615,7 +616,7 @@ int64_t h_theplatformlayerstopsaserveronarequesttoend_STOP_INTERRUPT(void) {
 
 #line 28 "tests/golden/run/the-platform-layer-stops-a-server-on-a-request-to-end.hero"
 int64_t h_theplatformlayerstopsaserveronarequesttoend_STOP_REQUEST(void) {
-#line 619 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 620 "theplatformlayerstopsaserveronarequesttoend.c"
     _Static_assert(HERO_RET_INT(STOP_REQUEST), "heroes-ffi-return STOP_REQUEST i64");
     _Static_assert(__builtin_constant_p(STOP_REQUEST), "heroes-ffi-const STOP_REQUEST");
 #pragma clang diagnostic push
@@ -627,7 +628,7 @@ int64_t h_theplatformlayerstopsaserveronarequesttoend_STOP_REQUEST(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 28 "tests/golden/run/the-platform-layer-stops-a-server-on-a-request-to-end.hero"
     return STOP_REQUEST;
-#line 631 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 632 "theplatformlayerstopsaserveronarequesttoend.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -645,54 +646,55 @@ int64_t h_theplatformlayerstopsaserveronarequesttoend_STOP_REQUEST(void) {
 
 #line 38 "tests/golden/run/the-platform-layer-stops-a-server-on-a-request-to-end.hero"
 int64_t h_theplatformlayerstopsaserveronarequesttoend_serve(int64_t h0_port) { hero_thread_guard("theplatformlayerstopsaserveronarequesttoend.serve"); hero_net_socket * h1_listener; hero_net_socket * h2_accepted; int64_t h3_kind; HERO_NODEBUG int64_t h4_ret0, t3, t8, t10, t13, t21, t24, t25; HERO_NODEBUG HeroStr t1; HERO_NODEBUG const char *t2; HERO_NODEBUG hero_net_socket *t4, *t5, *t6, *t9, *t11, *t12, *t14, *t15, *t17, *t19, *t22; HERO_NODEBUG _Bool t7, t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_69fd5e8e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 39, 41}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = h0_port; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 39, 16}; t4 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_listen(hero_cstr_nonnull_at(t2, &hero_here), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_listen"); hero_handle_acquired_at(t4, "hero_net_close", &hero_here); } h1_listener = t4;
+    t1 = HERO_STR_LIT(hero_str_69fd5e8e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 39, 41}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = h0_port; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 39, 16}; t4 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_listen(hero_cstr_nonnull_at(t2, &hero_here), t3); hero_handle_acquired_at(t4, "hero_net_close", &hero_here); } h1_listener = t4;
 #line 41
     t5 = h1_listener; t6 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 41, 8}; t7 = hero_handle_eq_at(t5, t6, &hero_here); } if (t7) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 43
-    t9 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 43, 20}; hero_handle_alive_at(t9, "the argument `s` of `hero_net_port`", &hero_here); t10 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_port(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_port"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 43, 5}; (void)hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_stop_note_port(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stop_note_port"); }
-    t11 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 44, 16}; hero_handle_alive_at(t11, "the argument `listener` of `hero_net_accept`", &hero_here); t12 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_accept(t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_accept"); hero_handle_acquired_at(t12, "hero_net_close", &hero_here); } h2_accepted = t12;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 45, 12}; t13 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_last_error"); } h3_kind = t13;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 46, 5}; (void)hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_stop_note_done(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stop_note_done"); }
+    t9 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 43, 20}; hero_handle_alive_at(t9, "the argument `s` of `hero_net_port`", &hero_here); t10 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_port(t9); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 43, 5}; (void)hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_stop_note_port(t10); }
+    t11 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 44, 16}; hero_handle_alive_at(t11, "the argument `listener` of `hero_net_accept`", &hero_here); t12 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_accept(t11); hero_handle_acquired_at(t12, "hero_net_close", &hero_here); } h2_accepted = t12;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 45, 12}; t13 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_last_error(); } h3_kind = t13;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 46, 5}; (void)hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_stop_note_done(); }
 #line 48
     t14 = h2_accepted; t15 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 48, 8}; t16 = !hero_handle_eq_at(t14, t15, &hero_here); } if (t16) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 42
     t8 = ((__INT64_TYPE__)-2); h4_ret0 = t8; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
 #line 52
-    t22 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 52, 9}; { hero_handle_alive_at(t22, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t22, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_close(t22); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t22, hero_life_0_0) && h1_listener == t22) h1_listener = hero_handle_dead(); } }
+    t22 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 52, 9}; { hero_handle_alive_at(t22, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t22, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_close(t22); if (hero_handle_ended(t22, hero_life_0_0) && h1_listener == t22) h1_listener = hero_handle_dead(); } }
     t24 = h3_kind; h4_ret0 = t24; goto hero_bb7; hero_bb5:
 #line 49
-    t17 = h2_accepted; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 49, 13}; { hero_handle_alive_at(t17, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t17, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_close(t17); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t17, hero_life_0_0) && h2_accepted == t17) h2_accepted = hero_handle_dead(); } }
-    t19 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 50, 13}; { hero_handle_alive_at(t19, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t19, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_close(t19); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t19, hero_life_0_0) && h1_listener == t19) h1_listener = hero_handle_dead(); } }
+    t17 = h2_accepted; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 49, 13}; { hero_handle_alive_at(t17, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t17, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_close(t17); if (hero_handle_ended(t17, hero_life_0_0) && h2_accepted == t17) h2_accepted = hero_handle_dead(); } }
+    t19 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.serve", 50, 13}; { hero_handle_alive_at(t19, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t19, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_close(t19); if (hero_handle_ended(t19, hero_life_0_0) && h1_listener == t19) h1_listener = hero_handle_dead(); } }
     t21 = ((__INT64_TYPE__)-1); h4_ret0 = t21; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 668 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 669 "theplatformlayerstopsaserveronarequesttoend.c"
     t25 = h4_ret0;
     return t25;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve);
 __attribute__((__noinline__)) static int64_t h_0rcb_theplatformlayerstopsaserveronarequesttoend_serve(int64_t h0_port) {
-    hero_callback_entered("theplatformlayerstopsaserveronarequesttoend.serve", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("theplatformlayerstopsaserveronarequesttoend.serve", hero_cbd_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve);
     int64_t hero_result = h_theplatformlayerstopsaserveronarequesttoend_serve(h0_port);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve, hero_cbd_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve, h_0rcb_theplatformlayerstopsaserveronarequesttoend_serve, "theplatformlayerstopsaserveronarequesttoend.serve", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve, hero_cbd_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve, h_0rcb_theplatformlayerstopsaserveronarequesttoend_serve, "theplatformlayerstopsaserveronarequesttoend.serve", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_theplatformlayerstopsaserveronarequesttoend_serve(int64_t h0_port) {
     return ((int64_t (*)(int64_t h0_port))HERO_CB_IN(hero_cbt_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve, h_0rcb_theplatformlayerstopsaserveronarequesttoend_serve))(h0_port);
 }
 
 #line 55 "tests/golden/run/the-platform-layer-stops-a-server-on-a-request-to-end.hero"
 void h_theplatformlayerstopsaserveronarequesttoend_main(void) { int64_t h0_worker; int64_t h1_kind; HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, h10_own10 = {0}, h11_own11 = {0}, h12_own12 = {0}, h13_own13 = {0}, h14_own14 = {0}, h15_own15 = {0}, t3, t4, t5, t7, t8, t9, t15, t16, t17, t19, t20, t21, t25, t26, t27, t33, t34, t35, t37, t38, t39, t40, t41, t42, t43, t44, t45, t46, t47, t48, t49, t50, t51, t52, t53, t54; HERO_NODEBUG int64_t t1, t2, t6, t11, t12, t13, t14, t18, t22, t23, t24, t28, t29, t30, t31, t36; HERO_NODEBUG h_0fn_48ac9712 t10; HERO_NODEBUG _Bool t32; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 56, 61}; t2 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_stop_begin(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stop_begin"); } t3 = HERO_STR_LIT(hero_str_5da4a5b6); t4 = hero_int_to_str(t2); t41 = h2_own2; h2_own2 = t4; hero_str_decref(t41); t5 = hero_str_concat(t3, t4); t42 = h3_own3; h3_own3 = t5; hero_str_decref(t42); hero_print_str(t5); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 57, 34}; t6 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_catch_stop(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_catch_stop"); } t7 = HERO_STR_LIT(hero_str_64d754d7); t8 = hero_int_to_str(t6); t43 = h4_own4; h4_own4 = t8; hero_str_decref(t43); t9 = hero_str_concat(t7, t8); t44 = h5_own5; h5_own5 = t9; hero_str_decref(t44); hero_print_str(t9); hero_print_end();
-    t10 = h_theplatformlayerstopsaserveronarequesttoend_serve; t11 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 58, 14}; t12 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_spawn((h_0fn_65e16c85)hero_callback_of((void (*)(void))t10), t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_worker = t12;
-    t13 = h_theplatformlayerstopsaserveronarequesttoend_STOP_INTERRUPT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 59, 36}; t14 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_stop_send_now(t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stop_send_now"); } t15 = HERO_STR_LIT(hero_str_6bd1a65a); t16 = hero_int_to_str(t14); t45 = h6_own6; h6_own6 = t16; hero_str_decref(t45); t17 = hero_str_concat(t15, t16); t46 = h7_own7; h7_own7 = t17; hero_str_decref(t46); hero_print_str(t17); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 60, 50}; t18 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_stop_asked(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_stop_asked"); } t19 = HERO_STR_LIT(hero_str_76dfad7b); t20 = hero_int_to_str(t18); t47 = h8_own8; h8_own8 = t20; hero_str_decref(t47); t21 = hero_str_concat(t19, t20); t48 = h9_own9; h9_own9 = t21; hero_str_decref(t48); hero_print_str(t21); hero_print_end();
-    t22 = h_theplatformlayerstopsaserveronarequesttoend_STOP_REQUEST(); t23 = ((__INT64_TYPE__)300); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 61, 60}; t24 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_stop_send_after(t22, t23); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stop_send_after"); } t25 = HERO_STR_LIT(hero_str_32909e0a); t26 = hero_int_to_str(t24); t49 = h10_own10; h10_own10 = t26; hero_str_decref(t49); t27 = hero_str_concat(t25, t26); t50 = h11_own11; h11_own11 = t27; hero_str_decref(t50); hero_print_str(t27); hero_print_end();
-    t28 = h0_worker; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 62, 12}; t29 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_join(t28); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } h1_kind = t29;
+    t1 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 56, 61}; t2 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_stop_begin(t1); } t3 = HERO_STR_LIT(hero_str_5da4a5b6); t4 = hero_int_to_str(t2); t41 = h2_own2; h2_own2 = t4; hero_str_decref(t41); t5 = hero_str_concat(t3, t4); t42 = h3_own3; h3_own3 = t5; hero_str_decref(t42); hero_print_str(t5); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 57, 34}; t6 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_catch_stop(); } t7 = HERO_STR_LIT(hero_str_64d754d7); t8 = hero_int_to_str(t6); t43 = h4_own4; h4_own4 = t8; hero_str_decref(t43); t9 = hero_str_concat(t7, t8); t44 = h5_own5; h5_own5 = t9; hero_str_decref(t44); hero_print_str(t9); hero_print_end();
+    t10 = h_theplatformlayerstopsaserveronarequesttoend_serve; t11 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 58, 14}; t12 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_spawn((h_0fn_65e16c85)hero_callback_of((void (*)(void))t10), t11); } h0_worker = t12;
+    t13 = h_theplatformlayerstopsaserveronarequesttoend_STOP_INTERRUPT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 59, 36}; t14 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_stop_send_now(t13); } t15 = HERO_STR_LIT(hero_str_6bd1a65a); t16 = hero_int_to_str(t14); t45 = h6_own6; h6_own6 = t16; hero_str_decref(t45); t17 = hero_str_concat(t15, t16); t46 = h7_own7; h7_own7 = t17; hero_str_decref(t46); hero_print_str(t17); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 60, 50}; t18 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_stop_asked(); } t19 = HERO_STR_LIT(hero_str_76dfad7b); t20 = hero_int_to_str(t18); t47 = h8_own8; h8_own8 = t20; hero_str_decref(t47); t21 = hero_str_concat(t19, t20); t48 = h9_own9; h9_own9 = t21; hero_str_decref(t48); hero_print_str(t21); hero_print_end();
+    t22 = h_theplatformlayerstopsaserveronarequesttoend_STOP_REQUEST(); t23 = ((__INT64_TYPE__)300); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 61, 60}; t24 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_stop_send_after(t22, t23); } t25 = HERO_STR_LIT(hero_str_32909e0a); t26 = hero_int_to_str(t24); t49 = h10_own10; h10_own10 = t26; hero_str_decref(t49); t27 = hero_str_concat(t25, t26); t50 = h11_own11; h11_own11 = t27; hero_str_decref(t50); hero_print_str(t27); hero_print_end();
+    t28 = h0_worker; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 62, 12}; t29 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_thread_join(t28); } h1_kind = t29;
     t30 = h1_kind; t31 = h_theplatformlayerstopsaserveronarequesttoend_HERO_NET_STOPPED(); t32 = t30 == t31; t33 = HERO_STR_LIT(hero_str_37366225); t34 = hero_bool_to_str(t32); t51 = h12_own12; h12_own12 = t34; hero_str_decref(t51); t35 = hero_str_concat(t33, t34); t52 = h13_own13; h13_own13 = t35; hero_str_decref(t52); hero_print_str(t35); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 64, 32}; t36 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_stop_asked(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_stop_asked"); } t37 = HERO_STR_LIT(hero_str_24f6e4c); t38 = hero_int_to_str(t36); t53 = h14_own14; h14_own14 = t38; hero_str_decref(t53); t39 = hero_str_concat(t37, t38); t54 = h15_own15; h15_own15 = t39; hero_str_decref(t54); hero_print_str(t39); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 64, 32}; t36 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_stop_asked(); } t37 = HERO_STR_LIT(hero_str_24f6e4c); t38 = hero_int_to_str(t36); t53 = h14_own14; h14_own14 = t38; hero_str_decref(t53); t39 = hero_str_concat(t37, t38); t54 = h15_own15; h15_own15 = t39; hero_str_decref(t54); hero_print_str(t39); hero_print_end();
     t40 = HERO_STR_LIT(hero_str_2af20233); hero_print_str(t40); hero_print_end();
-#line 696 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 698 "theplatformlayerstopsaserveronarequesttoend.c"
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
@@ -817,7 +819,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4ddf477906698312", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("77c267be26e62e5a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayerstopsaserveronarequesttoend\tthe-platform-layer-stops-a-server-on-a-request-to-end\n");

@@ -287,7 +287,7 @@ void h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_main(void);
 
 #line 17 "tests/golden/run/fixedbugs-151-a-union-in-a-variant-case-compared-by-an-arm-as-wide-builds.hero"
 void h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_main(void) { h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_V h0_a; h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_V h1_b; HeroMapHeader * h2_m = {0}; HERO_NODEBUG HeroMapHeader *h3_own3 = {0}, *t11, *t18, *t20, *t21; HERO_NODEBUG W t1; HERO_NODEBUG h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_V t2, t3, t4, t5, t8, t9, t12, t14, t16; HERO_NODEBUG _Bool t6, t10; HERO_NODEBUG HeroStr t7; HERO_NODEBUG int64_t t13, t15, t17, t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-a-union-in-a-variant-case-compared-by-an-arm-as-wide-builds.hero", "fixedbugs-151-a-union-in-a-variant-case-compared-by-an-arm-as-wide-builds.main", 18, 20}; t1 = make_w(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_w"); } t2 = (h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_V){.hero_tag = h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_0V_tag_has, .hero_as.hero_c_has = {.f_w = t1}}; h0_a = t2;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-a-union-in-a-variant-case-compared-by-an-arm-as-wide-builds.hero", "fixedbugs-151-a-union-in-a-variant-case-compared-by-an-arm-as-wide-builds.main", 18, 20}; t1 = make_w(); } t2 = (h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_V){.hero_tag = h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_0V_tag_has, .hero_as.hero_c_has = {.f_w = t1}}; h0_a = t2;
     t3 = (h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_V){.hero_tag = h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_0V_tag_none}; h1_b = t3;
     t4 = h0_a; t5 = h0_a; t6 = h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_0V_eq(&t4, &t5); t7 = HERO_STR_LIT(hero_str_20); t8 = h0_a; t9 = h1_b; t10 = h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_0V_eq(&t8, &t9); hero_print_bool(t6); hero_print_str(t7); hero_print_bool(t10); hero_print_end();
     t11 = hero_map_new(&h_fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds_0V_desc, &hero_desc_int, 0); t20 = h3_own3; h3_own3 = t11; hero_map_decref(t20); t21 = h2_m; hero_map_incref(t11); h2_m = t11; hero_map_decref(t21);
@@ -441,7 +441,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("478f9f5926db2adb", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7172bf9e4757d623", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs151aunioninavariantcasecomparedbyanarmaswidebuilds\tfixedbugs-151-a-union-in-a-variant-case-compared-by-an-arm-as-wide-builds\n");

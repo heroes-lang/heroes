@@ -1088,7 +1088,7 @@ int64_t h_main_SQLITE_ROW(void) {
 
 #line 88 "examples/sqlite/main.hero"
 int64_t h_main_run(sqlite3 * h0_db, HeroStr h1_sql) { HERO_NODEBUG sqlite3 *t1; HERO_NODEBUG HeroStr t2; HERO_NODEBUG const char *t3; HERO_NODEBUG void *t4, *t5, *t6; HERO_NODEBUG int64_t t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_db; t2 = h1_sql; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.run", 89, 38}; t3 = hero_str_lend_at(t2, &hero_here); } t4 = ((void *)0); t5 = ((void *)0); t6 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.run", 89, 12}; hero_handle_alive_at(t1, "the argument `db` of `sqlite3_exec`", &hero_here); t7 = sqlite3_exec(t1, hero_cstr_nonnull_at(t3, &hero_here), t4, t5, t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_exec"); } return t7;
+    t1 = h0_db; t2 = h1_sql; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.run", 89, 38}; t3 = hero_str_lend_at(t2, &hero_here); } t4 = ((void *)0); t5 = ((void *)0); t6 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.run", 89, 12}; hero_handle_alive_at(t1, "the argument `db` of `sqlite3_exec`", &hero_here); t7 = sqlite3_exec(t1, hero_cstr_nonnull_at(t3, &hero_here), t4, t5, t6); } return t7;
 #line 1093 "main.c"
 }
 
@@ -1107,20 +1107,20 @@ int64_t h_main_first_int(sqlite3 * h0_db, HeroStr h1_sql) {
     t4 = h1_sql; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.first_int", 97, 14}; t5 = hero_str_lend_at(t4, &hero_here); }
     t6 = ((__INT64_TYPE__)-1);
 #line 95
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.first_int", 95, 10}; hero_lend_local_name(hero_lend_h2_statement, "sqlite3_prepare_v2", "statement"); hero_lend_local_name(hero_lend_h3_tail, "sqlite3_prepare_v2", "tail"); hero_handle_alive_at(t3, "the argument `db` of `sqlite3_prepare_v2`", &hero_here); t7 = sqlite3_prepare_v2(t3, hero_cstr_nonnull_at(t5, &hero_here), t6, &h2_statement, &h3_tail); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_prepare_v2"); hero_handle_acquired_at(h2_statement, "sqlite3_finalize", &hero_here); } h4_rc = t7;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.first_int", 95, 10}; hero_lend_local_name(hero_lend_h2_statement, "sqlite3_prepare_v2", "statement"); hero_lend_local_name(hero_lend_h3_tail, "sqlite3_prepare_v2", "tail"); hero_handle_alive_at(t3, "the argument `db` of `sqlite3_prepare_v2`", &hero_here); t7 = sqlite3_prepare_v2(t3, hero_cstr_nonnull_at(t5, &hero_here), t6, &h2_statement, &h3_tail); hero_handle_acquired_at(h2_statement, "sqlite3_finalize", &hero_here); } h4_rc = t7;
 #line 103
     t8 = h4_rc; t9 = h_main_SQLITE_OK(); t10 = t8 != t9; if (t10) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 105
     t14 = ((__INT64_TYPE__)0); t15 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t14, t15, &t16)) hero_panic_overflow_at("main.hero", "main.first_int", 105, 19); h5_value = t16;
 #line 107
-    t17 = h2_statement; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.first_int", 107, 8}; hero_handle_alive_at(t17, "the argument `statement` of `sqlite3_step`", &hero_here); t18 = sqlite3_step(t17); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_step"); } t19 = h_main_SQLITE_ROW(); t20 = t18 == t19; if (t20) goto hero_bb5; else goto hero_bb6; hero_bb2:
+    t17 = h2_statement; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.first_int", 107, 8}; hero_handle_alive_at(t17, "the argument `statement` of `sqlite3_step`", &hero_here); t18 = sqlite3_step(t17); } t19 = h_main_SQLITE_ROW(); t20 = t18 == t19; if (t20) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 104
     t11 = ((__INT64_TYPE__)0); t12 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t11, t12, &t13)) hero_panic_overflow_at("main.hero", "main.first_int", 104, 16); h6_ret0 = t13; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
 #line 109
-    t24 = h2_statement; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.first_int", 109, 9}; { hero_handle_alive_at(t24, "the argument `statement` of `sqlite3_finalize`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t24, "sqlite3_finalize", ((void *)0), &hero_here); (void)sqlite3_finalize(t24); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_finalize"); if (hero_handle_ended(t24, hero_life_0_0) && h2_statement == t24) h2_statement = hero_handle_dead(); } }
+    t24 = h2_statement; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.first_int", 109, 9}; { hero_handle_alive_at(t24, "the argument `statement` of `sqlite3_finalize`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t24, "sqlite3_finalize", ((void *)0), &hero_here); (void)sqlite3_finalize(t24); if (hero_handle_ended(t24, hero_life_0_0) && h2_statement == t24) h2_statement = hero_handle_dead(); } }
     t26 = h5_value; h6_ret0 = t26; goto hero_bb7; hero_bb5:
 #line 108
-    t21 = h2_statement; t22 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.first_int", 108, 17}; hero_handle_alive_at(t21, "the argument `statement` of `sqlite3_column_int`", &hero_here); t23 = sqlite3_column_int(t21, t22); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_column_int"); } h5_value = t23; goto hero_bb4; hero_bb6: goto hero_bb4; hero_bb7:
+    t21 = h2_statement; t22 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.first_int", 108, 17}; hero_handle_alive_at(t21, "the argument `statement` of `sqlite3_column_int`", &hero_here); t23 = sqlite3_column_int(t21, t22); } h5_value = t23; goto hero_bb4; hero_bb6: goto hero_bb4; hero_bb7:
 #line 1125 "main.c"
     t27 = h6_ret0;
     hero_lend_local_give(hero_lend_h3_tail);
@@ -1138,7 +1138,7 @@ void h_main_main(void) {
     sqlite3 * *const hero_lend_h0_db = (sqlite3 * *)hero_lend_local(sizeof(sqlite3 *), "main.main", "db"); HERO_NODEBUG sqlite3 *t1, *t8, *t11, *t15, *t19; HERO_NODEBUG HeroStr t2, t7, t9, t12, t14, t16, t18, t20; HERO_NODEBUG const char *t3; HERO_NODEBUG int64_t t4, t5, t17, t21; HERO_NODEBUG _Bool t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((void *)0); h0_db = t1;
 #line 115
-    t2 = HERO_STR_LIT(hero_str_41b4cad0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 115, 21}; t3 = hero_str_lend_at(t2, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 115, 8}; hero_lend_local_name(hero_lend_h0_db, "sqlite3_open", "out"); t4 = sqlite3_open(hero_cstr_nonnull_at(t3, &hero_here), &h0_db); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_open"); hero_handle_acquired_at(h0_db, "sqlite3_close", &hero_here); } t5 = h_main_SQLITE_OK(); t6 = t4 != t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
+    t2 = HERO_STR_LIT(hero_str_41b4cad0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 115, 21}; t3 = hero_str_lend_at(t2, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 115, 8}; hero_lend_local_name(hero_lend_h0_db, "sqlite3_open", "out"); t4 = sqlite3_open(hero_cstr_nonnull_at(t3, &hero_here), &h0_db); hero_handle_acquired_at(h0_db, "sqlite3_close", &hero_here); } t5 = h_main_SQLITE_OK(); t6 = t4 != t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 127
     t8 = h0_db; t9 = HERO_STR_LIT(hero_str_58d8efb7); h_main_run(t8, t9);
     t11 = h0_db; t12 = HERO_STR_LIT(hero_str_37763c95); h_main_run(t11, t12);
@@ -1154,7 +1154,7 @@ void h_main_main(void) {
 
 #line 139 "examples/sqlite/main.hero"
 void h_main_given_back(sqlite3 * *ph0_db) { int64_t h1_answer; HERO_NODEBUG sqlite3 *t1; HERO_NODEBUG int64_t t2, t3, t4, t7; HERO_NODEBUG _Bool t5; HERO_NODEBUG HeroStr t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = (*ph0_db); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.given_back", 140, 14}; { hero_handle_alive_at(t1, "the argument `db` of `sqlite3_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "sqlite3_close", ((void *)0), &hero_here); t2 = sqlite3_close(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_close"); if (t2 == 0LL) { if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_db) == t1) (*ph0_db) = hero_handle_dead(); } else { hero_handle_kept(t1, hero_life_0_0); } } } h1_answer = t2;
+    t1 = (*ph0_db); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.given_back", 140, 14}; { hero_handle_alive_at(t1, "the argument `db` of `sqlite3_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "sqlite3_close", ((void *)0), &hero_here); t2 = sqlite3_close(t1); if (t2 == 0LL) { if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_db) == t1) (*ph0_db) = hero_handle_dead(); } else { hero_handle_kept(t1, hero_life_0_0); } } } h1_answer = t2;
 #line 142
     t3 = h1_answer; t4 = h_main_SQLITE_OK(); t5 = t3 != t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
     t6 = HERO_STR_LIT(hero_str_7e3f900); t7 = h1_answer; hero_print_str(t6); hero_print_int(t7); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
@@ -1279,7 +1279,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7f909f1715600655", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2973bf5d35dcb19d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

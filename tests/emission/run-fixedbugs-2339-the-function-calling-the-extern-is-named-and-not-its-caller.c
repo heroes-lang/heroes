@@ -270,7 +270,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2339thefunctioncallingtheextern
 #define t2 (*hero_big_t2)
 #line 12
     struct heroes_held *const hero_big_h0_h = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG struct heroes_held *const hero_big_t2 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2339-the-function-calling-the-extern-is-named-and-not-its-caller.hero", "fixedbugs-2339-the-function-calling-the-extern-is-named-and-not-its-caller.inner", 13, 9}; t2 = heroes_held_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "heroes_held_make"); } h0_h = t2; hero_pad_fill(&h0_h, sizeof(struct heroes_held), 1, hero_pad_g_0, hero_pad_n_0);
+    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2339-the-function-calling-the-extern-is-named-and-not-its-caller.hero", "fixedbugs-2339-the-function-calling-the-extern-is-named-and-not-its-caller.inner", 13, 9}; t2 = heroes_held_make(t1); } h0_h = t2; hero_pad_fill(&h0_h, sizeof(struct heroes_held), 1, hero_pad_g_0, hero_pad_n_0);
     t3 = h0_h.first; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_h); return t3;
 #line 276 "fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller.c"
 }
@@ -394,7 +394,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("61335cef61976ba4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0b167d35021416ed", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2339thefunctioncallingtheexternisnamedandnotitscaller\tfixedbugs-2339-the-function-calling-the-extern-is-named-and-not-its-caller\n");

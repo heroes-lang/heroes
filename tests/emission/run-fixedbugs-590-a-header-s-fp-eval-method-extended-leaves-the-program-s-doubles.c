@@ -233,9 +233,9 @@ void h_fixedbugs590aheadersfpevalmethodextendedleavestheprogramsdoubles_main(voi
 
 #line 12 "tests/golden/run/fixedbugs-590-a-header-s-fp-eval-method-extended-leaves-the-program-s-doubles.hero"
 void h_fixedbugs590aheadersfpevalmethodextendedleavestheprogramsdoubles_main(void) { double h0_one; double h1_ten; double h2_big; double h3_tenth; HERO_NODEBUG int64_t t1, t2, t4, t5, t7, t8; HERO_NODEBUG double t3, t6, t9, t10, t11, t12, t13, t14, t15, t16, t17, t19, t20, t21, t22, t23, t25, t26, t27, t28, t29, t30, t31; HERO_NODEBUG HeroStr t18, t24; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-590-a-header-s-fp-eval-method-extended-leaves-the-program-s-doubles.hero", "fixedbugs-590-a-header-s-fp-eval-method-extended-leaves-the-program-s-doubles.main", 13, 11}; t2 = llabs(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t3 = hero_int_to_f64(t2); h0_one = t3;
-    t4 = ((__INT64_TYPE__)-10); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-590-a-header-s-fp-eval-method-extended-leaves-the-program-s-doubles.hero", "fixedbugs-590-a-header-s-fp-eval-method-extended-leaves-the-program-s-doubles.main", 14, 11}; t5 = llabs(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t6 = hero_int_to_f64(t5); h1_ten = t6;
-    t7 = ((__INT64_TYPE__)-10000000000000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-590-a-header-s-fp-eval-method-extended-leaves-the-program-s-doubles.hero", "fixedbugs-590-a-header-s-fp-eval-method-extended-leaves-the-program-s-doubles.main", 15, 11}; t8 = llabs(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "llabs"); } t9 = hero_int_to_f64(t8); h2_big = t9;
+    t1 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-590-a-header-s-fp-eval-method-extended-leaves-the-program-s-doubles.hero", "fixedbugs-590-a-header-s-fp-eval-method-extended-leaves-the-program-s-doubles.main", 13, 11}; t2 = llabs(t1); } t3 = hero_int_to_f64(t2); h0_one = t3;
+    t4 = ((__INT64_TYPE__)-10); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-590-a-header-s-fp-eval-method-extended-leaves-the-program-s-doubles.hero", "fixedbugs-590-a-header-s-fp-eval-method-extended-leaves-the-program-s-doubles.main", 14, 11}; t5 = llabs(t4); } t6 = hero_int_to_f64(t5); h1_ten = t6;
+    t7 = ((__INT64_TYPE__)-10000000000000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-590-a-header-s-fp-eval-method-extended-leaves-the-program-s-doubles.hero", "fixedbugs-590-a-header-s-fp-eval-method-extended-leaves-the-program-s-doubles.main", 15, 11}; t8 = llabs(t7); } t9 = hero_int_to_f64(t8); h2_big = t9;
     t10 = h0_one; t11 = h1_ten; t12 = t10 / t11; h3_tenth = t12;
     t13 = h3_tenth; t14 = h1_ten; t15 = t13 * t14; t16 = h0_one; t17 = t15 - t16; t18 = HERO_STR_LIT(hero_str_20); t19 = h2_big; t20 = h0_one; t21 = t19 + t20; t22 = h2_big; t23 = t21 - t22; t24 = HERO_STR_LIT(hero_str_20); t25 = h0_one; t26 = h0_one; t27 = h0_one; t28 = t26 + t27; t29 = h0_one; t30 = t28 + t29; t31 = t25 / t30; hero_print_f64(t17); hero_print_str(t18); hero_print_f64(t23); hero_print_str(t24); hero_print_f64(t31); hero_print_end(); return;
 #line 242 "fixedbugs590aheadersfpevalmethodextendedleavestheprogramsdoubles.c"
@@ -337,7 +337,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0326d6a647ae00a4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2d09f6eb682aabec", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs590aheadersfpevalmethodextendedleavestheprogramsdoubles\tfixedbugs-590-a-header-s-fp-eval-method-extended-leaves-the-program-s-doubles\n");

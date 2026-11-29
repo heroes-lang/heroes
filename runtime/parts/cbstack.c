@@ -27,19 +27,27 @@
  *    and 8 MiB where no range is known.
  *
  * 2. The switch is made before anything is decided on C's stack (P4). C is
- *    handed the THUNK, a function of the callback's own C type that calls the
- *    RUNNER, the program's side, through the callback's trampoline; the
- *    arguments travel in the registers C's convention gave them (P1), the
- *    stub `hero_cb_enter_s` moves to the thread's decision stack before its
- *    first store, decides there (`hero_cb_decide`) and runs the runner on the
- *    runtime stack it chose; what C's stack holds of a callback while it runs
- *    is the thunk's frame, refused past a reserve of 16 bytes above C's known
- *    range's lowest byte, told on the decision stack.
+ *    handed the callback's TRAMPOLINE, which branches to the stub
+ *    `hero_cb_enter_s` with the callback's descriptor, or, where C may pass
+ *    the callback an argument in memory, its THUNK, a function of the
+ *    callback's own C type that calls the trampoline (`HERO_CB_DIRECT`,
+ *    `heroes_runtime.h`); the arguments travel in the registers C's
+ *    convention gave them (P1), the stub moves to the thread's decision stack
+ *    before its first store, decides there (`hero_cb_decide`) and runs the
+ *    RUNNER, the program's side, on the runtime stack it chose; what C's stack
+ *    holds of a callback while it runs is C's call's return address (none on
+ *    AArch64, whose call leaves it in a register), or the thunk's frame,
+ *    refused past a reserve of 16 bytes above C's known range's lowest byte,
+ *    told on the decision stack. One past the deepest a stack of C's holds,
+ *    nothing below it but C's own frames (panel 263's item C; lane cposix on
+ *    AArch64 and System V, lane bpp-win on Windows x64).
  *
  * 3. Every call the program makes into a bound C function while it runs on
  *    such a stack goes through its door (`emit/callback_door.hero`), a call by
  *    name or through a function value alike, and runs on the stack C entered
- *    the callback on, just below the thunk's frame, so C that measures or
+ *    the callback on, just below where C called it (below the thunk's frame
+ *    where C called the thunk), where the callback's own frame would have
+ *    stood had C run it there, so C that measures or
  *    copies its own stack sees its own stack (the ffi-pragmatist's `csh.hero`,
  *    libco's shared stacks, libtask's `needstack`); a door whose C side would
  *    cross the entry's known range is refused before its switch.
@@ -48,8 +56,8 @@
  *    stack its caller stands on, below the caller's frames, as OCaml 5's
  *    fibre does (the historian, § 6.7), where that stack has the room C's had;
  *    NESTED is told by the frame's identity and never by an order of
- *    addresses: the frame records above the thunk, climbed inside the C
- *    stack's known range, reach the record a door's switch wrote
+ *    addresses: the frame records above where C called it, climbed inside the
+ *    C stack's known range, reach the record a door's switch wrote
  *    (`HeroCbDoor.rec_at`), and that door holds no other callback still
  *    standing. Two coroutines' callbacks interleaving (`csh.hero`) are not
  *    nested, and each takes a runtime stack of its own.
@@ -77,7 +85,12 @@
  * since then x86-64 does too, System V (Linux, Darwin) and Windows, each with
  * its own stub and door switch below (the amendment's items 14 and 15), every
  * other target running the thunk's runner where C called it, as before this
- * route.
+ * route. And C handed the thunk, where it may pass the callback an argument in
+ * memory (a record by value, more integers or floating point numbers than the
+ * convention's registers hold), keeps the thunk's frame on its stack while the
+ * callback runs: those bytes are known to no question asked of a C type, and
+ * a copy bounded past them would read above C's stack pointer what may be no
+ * stack (`HERO_CB_DIRECT`).
  *
  * WINDOWS, BESIDE THE FOUR RULES. Its stacks are the system's shape and the
  * thread information block names the stack the frames stand on at every
@@ -606,16 +619,20 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
 /* THE RESERVE ON C'S STACK (route (e), the panel's (b'') description: *"on
  * a known range with a reserve that holds those frames alone"*). With the
  * decision on a stack of the thread's own (P4), C's stack holds, while a
- * callback runs, the thunk's frame, which C's call wrote, and a door's C side
- * per C call the callback makes; an entry whose thunk stands less than this
- * above the lowest byte of C's known range is refused, told, 0 bytes written
- * below it (lane bpp's 1 KiB, 4 KiB under the sanitizer, held the decision's
+ * callback runs, what C's call wrote, its return address (none on AArch64)
+ * where C was handed the trampoline and the thunk's frame where it was handed
+ * the thunk, and a door's C side per C call the callback makes; an entry C
+ * calls less than this above the lowest byte of C's known range is refused,
+ * told, 0 bytes written below it, which is also where the System V stub's way
+ * back writes C's frame pointer and return address before it returns (lane
+ * bpp's 1 KiB, 4 KiB under the sanitizer, held the decision's
  * own frames, 440 to 4,480 bytes below the thunk by the critic's `td`, and
  * refused correct programs the base ran: the critic's band). */
 #define HERO_CB_RESERVE ((uintptr_t)16)
 /* THE DOOR'S ROOM: the frame a door's C side, `hero_ccr_*` (emitted with the
- * program, at its level), takes on C's stack below the thunk's frame before
- * the C function it calls takes its own, which are C's. A door whose C side
+ * program, at its level), takes on C's stack below where C called the
+ * callback (below the thunk's frame where C called the thunk) before the C
+ * function it calls takes its own, which are C's. A door whose C side
  * would cross the lowest byte of the entry's known range is refused before its
  * switch, told on the runtime stack. Measured by the frames of the doors'
  * C sides at each build (this lane's `otool -tV`, the head of each
@@ -742,8 +759,11 @@ struct HeroCbDoor;
  * its frames there. */
 typedef struct HeroCbEntry {
     const char *who; /* the Heroes name, for a door's refusal */
-    void *ret;   /* the thunk's return address into C, for the question */
-    void *frame; /* the thunk's frame record on C's stack */
+    void *ret;   /* the return address into C, for the question */
+    /* the first word of its record (`HERO_CB_RECORD_BYTES` below it), which a walk of frame records crosses from the
+     * runtime stack to C's by: the thunk's frame record on C's stack where C was handed the thunk, and C's own frame
+     * pointer where it called where C was handed the trampoline (`HeroCbDesc.hero_direct`) */
+    void *frame;
     struct HeroCbDoor *under; /* the door it is nested under; NULL where it took a stack */
     HeroCbStack *stack;
     struct HeroCbThread *thread; /* the thread that entered it, carried so its end reads no thread-local for it */
@@ -765,6 +785,10 @@ typedef struct HeroCbEntry {
     const void *r_bottom;
     size_t r_size;
 #endif
+    /* the top of what the callback holds of C's stack: C's stack pointer where it called, the trampoline's or the
+     * thunk's; a jump landing at or above it leaves the callback (`hero_cb_lands_above`). Last, so the offsets the
+     * Windows switch names stand. */
+    uintptr_t top;
 } HeroCbEntry;
 #if defined(_WIN32)
 /* The door's switch reads and writes the two by these offsets. */
@@ -1245,21 +1269,41 @@ static bool hero_cb_c_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
  * first frame under a door links to it whether or not the C between keeps
  * frame records, since the switch hands C x29 naming it. A walk that leaves
  * the range or goes down answers none, the safe direction: the callback takes
- * a runtime stack of its own. */
-__attribute__((unused)) static HeroCbDoor *hero_cb_reached_in(HeroCbThread *t, uintptr_t fp, uintptr_t lo, uintptr_t hi) {
+ * a runtime stack of its own. The climb begins at `next`, a frame pointer
+ * that must stand above `below`: the first word of a frame record already
+ * read, or, where C was handed the trampoline, C's own frame pointer where it
+ * called, which stands at or above its stack pointer then (`below` one byte
+ * under it), so the climb reads C's chain one step sooner than from a thunk's
+ * record, whose first word that same pointer is. */
+__attribute__((unused)) static HeroCbDoor *hero_cb_reached_from(HeroCbThread *t, uintptr_t next, uintptr_t below,
+                                                               uintptr_t lo, uintptr_t hi) {
     HeroCbDoor *asked[HERO_CB_DOORS_ASKED];
     int n = 0;
     for (HeroCbDoor *d = t->newest; d != NULL && n < HERO_CB_DOORS_ASKED; d = d->older) asked[n++] = d;
     if (n == 0) return NULL;
-    while (fp >= lo && fp + 2 * sizeof(uintptr_t) <= hi && (fp & (sizeof(uintptr_t) - 1)) == 0) {
-        uintptr_t next = ((const uintptr_t *)fp)[0];
+    uintptr_t fp = below;
+    for (;;) {
         for (int i = 0; i < n; i += 1) {
             if (*asked[i]->rec_at == next) return asked[i];
         }
         if (next <= fp) return NULL;
         fp = next;
+        if (fp < lo || fp + 2 * sizeof(uintptr_t) > hi || (fp & (sizeof(uintptr_t) - 1)) != 0) return NULL;
+        next = ((const uintptr_t *)fp)[0];
     }
-    return NULL;
+}
+
+/* From the frame record at `fp`, itself inside the range. */
+__attribute__((unused)) static HeroCbDoor *hero_cb_reached_in(HeroCbThread *t, uintptr_t fp, uintptr_t lo, uintptr_t hi) {
+    if (fp < lo || fp + 2 * sizeof(uintptr_t) > hi || (fp & (sizeof(uintptr_t) - 1)) != 0) return NULL;
+    return hero_cb_reached_from(t, ((const uintptr_t *)fp)[0], fp, lo, hi);
+}
+
+/* From a callback's own entry: its record's first word, above C's stack
+ * pointer where it called the trampoline or the thunk (`HeroCbEntry.frame`). */
+__attribute__((unused)) static HeroCbDoor *hero_cb_reached_e(HeroCbThread *t, const struct HeroCbEntry *e, uintptr_t lo,
+                                                            uintptr_t hi) {
+    return hero_cb_reached_from(t, (uintptr_t)e->frame, e->c_sp - 1, lo, hi);
 }
 
 __attribute__((unused)) static HeroCbDoor *hero_cb_reached(HeroCbThread *t, uintptr_t fp, uintptr_t *lo_out,
@@ -1475,6 +1519,22 @@ _Static_assert(__builtin_offsetof(HeroCbDecided, q) == 112, "the stub's offsets"
 _Static_assert(__builtin_offsetof(HeroCbDecided, mask) == 264, "the stub holds the mask here");
 #endif
 _Static_assert(sizeof(HeroCbDecided) == HERO_CB_DECIDED_BYTES, "the stub's frame on the decision stack");
+/* The stub's frame and its record name C's stack pointer in one word, which the runner's question reads
+ * (`HERO_CB_ENTERED`, `heroes_runtime.h`). */
+#if !defined(_WIN32)
+_Static_assert(__builtin_offsetof(HeroCbDecided, c_sp) == HERO_CB_RECORD_SP * sizeof(uintptr_t),
+               "the runner's question reads C's stack pointer here");
+#endif
+
+#if !defined(_WIN32)
+/* The top of what a callback holds of C's stack, from the stub's frame on the
+ * decision stack: C's stack pointer where it called the trampoline, or the
+ * top of the thunk's frame, its record's two words above it, where it called
+ * the thunk (`hero_cb_decide`). */
+__attribute__((unused)) static uintptr_t hero_cb_decided_top(const HeroCbDecided *b) {
+    return b->desc->hero_direct != 0 ? b->c_sp : b->fp + 2 * sizeof(uintptr_t);
+}
+#endif
 
 #if defined(_WIN32)
 /* Given back when the thread ends, but never from under the frames standing
@@ -1651,9 +1711,10 @@ __attribute__((unused)) static bool hero_cb_own_stack_of(uintptr_t at, uintptr_t
 
 /* THE DECISION, on the decision stack: the entry on a runtime stack the
  * runner runs under, or NULL where it runs in place, on the stack C called
- * from. The thunk's return address and frame, which the question asks, are
- * read from the thunk's own frame record. A refusal is told here and never
- * returns. */
+ * from. The return address into C and the frame pointer, which the question
+ * asks, are C's own as the stub found them where C was handed the trampoline,
+ * and read from the thunk's own frame record where it was handed the thunk. A
+ * refusal is told here and never returns. */
 #if defined(_WIN32)
 static HeroCbDoor *hero_cb_reached_win(HeroCbThread *t, const HeroCbDecided *b, uintptr_t hi);
 #endif
@@ -1678,29 +1739,53 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     t->seen = b->c_tib;
     void *frame = (void *)b->c_sp;
     void *ret = (void *)b->lr;
+    uintptr_t c_top = b->c_sp;
     if (t->in_place || hero_cb_current != NULL) {
         t->in_place = false;
         return NULL;
     }
 #else
+    /* WHO CALLED THE STUB (panel 263's item C on POSIX, lane cposix): where C
+     * was handed the trampoline itself (`HeroCbDesc.hero_direct`), C, with its
+     * own frame pointer, return address and stack pointer, and nothing of the
+     * callback's stands on C's stack; where it was handed the thunk, the
+     * thunk, whose frame record names C's frame pointer and return address.
+     * The entry keeps the frame pointer it was handed, its record's first word,
+     * which a walk crosses by; the return address into C, which the question
+     * asks; and `c_top`, C's stack pointer where it called, the thunk's frame
+     * top where it called the thunk, from which the range is asked and above
+     * which a landing leaves the callback. */
+    bool direct = b->desc->hero_direct != 0;
     void *frame = (void *)b->fp;
-    void *ret = ((void *const *)frame)[1];
-    /* The thunk's frame record stands above its stack pointer, both aligned
-     * as C's convention keeps them: anything else is no thunk's. Its frame may
-     * be large (a record of 256 KiB C hands by value is copied there for the
-     * runner's call, defect 2286's case), and the stub copies of it only the
-     * outgoing arguments the descriptor bounds (`HERO_CB_ARGS`). */
+    if (direct) {
+        /* C's own frame pointer may be no frame record at all (C built
+         * without them keeps a value of its own there): only its stack
+         * pointer is held to the convention. */
 #if defined(__aarch64__)
-    if (b->fp < b->c_sp || (b->c_sp & 15) != 0 || (b->fp & 15) != 0) __builtin_trap();
-#else
-    /* On x86-64 a C caller may call with its stack misaligned, which the
-     * convention forbids and the base ran (a handler's own assembly calling
-     * the function with rsp 8 bytes off, `fixedbugs-2522-a-frameless-...`):
-     * the stub rounds the copy to 16 bytes and runs the runner aligned, and
-     * the way back restores C's stack pointer exactly, so only a frame record
-     * below the stack pointer is no thunk's. */
-    if (b->fp < b->c_sp) __builtin_trap();
+        if ((b->c_sp & 15) != 0) __builtin_trap();
 #endif
+    } else {
+        /* The thunk's frame record stands above its stack pointer, both
+         * aligned as C's convention keeps them: anything else is no thunk's.
+         * Its frame may be large (a record of 256 KiB C hands by value is
+         * copied there for the runner's call, defect 2286's case), and the
+         * stub copies of it only the outgoing arguments the descriptor bounds
+         * (`HERO_CB_ARGS`). */
+#if defined(__aarch64__)
+        if (b->fp < b->c_sp || (b->c_sp & 15) != 0 || (b->fp & 15) != 0) __builtin_trap();
+#else
+        /* On x86-64 a C caller may call with its stack misaligned, which the
+         * convention forbids and the base ran (a handler's own assembly
+         * calling the function with rsp 8 bytes off,
+         * `fixedbugs-2522-a-frameless-...`): the stub rounds the copy to 16
+         * bytes and runs the runner aligned, and the way back restores C's
+         * stack pointer exactly, so only a frame record below the stack
+         * pointer is no thunk's. */
+        if (b->fp < b->c_sp) __builtin_trap();
+#endif
+    }
+    void *ret = direct ? (void *)b->lr : ((void *const *)frame)[1];
+    uintptr_t c_top = hero_cb_decided_top(b);
     /* The thread is one this program claimed: only a claim maps a decision
      * stack (`hero_cb_claimed`, after `hero_signal_measure` keyed the thread),
      * and the stub reaches here only from one, so the question's first check
@@ -1736,20 +1821,21 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
 #endif
     if (t->retired != NULL) hero_cb_unmap_retired(t);
     const char *who = b->desc->hero_who;
-    /* C's stack: its known range, and the reserve kept on it below the
-     * thunk's frame; below the range a callback nested under a door whose
-     * entry knew it is told too. */
+    /* C's stack: its known range, and the reserve kept on it below where C
+     * called (below the thunk's frame where C called the thunk); below the
+     * range a callback nested under a door whose entry knew it is told too. */
     uintptr_t here = b->c_sp;
     uintptr_t lo = 0, hi = 0;
-    /* The range is asked of the thunk's caller's stack pointer, its frame's
-     * top, as a range is held, `(lo, hi]`: asked of the record itself, a thunk
-     * whose record stood at the range's lowest byte was in none, and the next
-     * entry, knowing no range, checked nothing (this lane's first run of the
-     * alternation one level past its deepest, 49 bytes below at exit 0). */
+    /* The range is asked of C's stack pointer where it called, the thunk's
+     * frame top where C called the thunk, as a range is held, `(lo, hi]`:
+     * asked of the thunk's record itself, a thunk whose record stood at the
+     * range's lowest byte was in none, and the next entry, knowing no range,
+     * checked nothing (lane bpp-land's first run of the alternation one level
+     * past its deepest, 49 bytes below at exit 0). */
 #if defined(_WIN32)
     bool known = hero_cb_c_range(here, &lo, &hi);
 #else
-    bool known = hero_cb_c_range((uintptr_t)frame + 2 * sizeof(uintptr_t), &lo, &hi);
+    bool known = hero_cb_c_range(c_top, &lo, &hi);
 #endif
     /* Nested under a door whose entry knew C's range, a thunk standing in that
      * range, or just below it, is on it: C's call under the door runs there. */
@@ -1766,7 +1852,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
 #if defined(_WIN32)
     HeroCbDoor *under = known && t->newest != NULL ? hero_cb_reached_win(t, b, hi) : NULL;
 #else
-    HeroCbDoor *under = known && t->newest != NULL ? hero_cb_reached_in(t, (uintptr_t)frame, lo, hi) : NULL;
+    HeroCbDoor *under = known && t->newest != NULL ? hero_cb_reached_from(t, (uintptr_t)frame, here - 1, lo, hi) : NULL;
 #endif
     if (under != NULL && under->occupant != NULL) under = NULL;
     /* Nested, it continues on its caller's runtime stack only where that
@@ -1823,6 +1909,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     e->who = who;
     e->ret = ret;
     e->frame = frame;
+    e->top = c_top;
     e->under = under;
     e->stack = s;
     e->thread = t;
@@ -2023,7 +2110,14 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_r_to(HeroCbEn
  * decision stack: a thread this program did not start, or a decision being
  * made) the same record and copy are made on C's stack below the thunk's
  * frame. The record links to the thunk's frame record, so a frame-pointer walk
- * and the unwinder cross by the CFI above. */
+ * and the unwinder cross by the CFI above.
+ * WHERE C WAS HANDED THE TRAMPOLINE ITSELF (`HeroCbDesc.hero_direct`; panel
+ * 263's item C, lane cposix) every word above is the same and names C's
+ * own: x29 C's frame pointer, x30 its return address, the stack pointer its
+ * own, C's call having written nothing on its stack; the descriptor bounds
+ * the copy to nothing, since C passed every argument in a register; the
+ * record names C's frame pointer and return address, so the CFI above
+ * describes a return straight into C, and the way back returns there. */
 __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_TYPE(hero_cb_enter_s)
         HERO_CB_SYM(hero_cb_enter_s) ":\n"
         ".cfi_startproc\n"
@@ -2176,7 +2270,11 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
  * expressions over rbp, describes the stub wherever its rbp names one. The way
  * back writes the thunk's rbp and return address just below `c_sp`, where the
  * thunk's call had put the return address, and pops and returns from there,
- * so the processor's return predictions stay paired. */
+ * so the processor's return predictions stay paired. Where C was handed the
+ * trampoline itself (lane cposix), the same words are C's own: its rbp, the
+ * return address its call pushed, which a door's C call later stands on, and
+ * its stack pointer above it; nothing is copied, and the way back writes C's
+ * return address where C's call had put it. */
 #if defined(__APPLE__)
 #define HERO_CB_TAKE                                                                                  \
     "movq _hero_cb_dkey(%rip), %rax\n"                                                                \
@@ -2363,21 +2461,37 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "callq *%r11\n"
         HERO_CB_BACK("")
         ".cfi_restore_state\n"
-        /* bare: no decision stack; the registers are still the arguments */
+        /* bare: no decision stack; the registers are still the arguments.
+         * The record is built on C's stack where the in-place one is, its
+         * fifth word C's stack pointer as on every other path, which the
+         * runner's question reads where C was handed the trampoline
+         * (`HERO_CB_RECORD_SP`); until lane cposix a plain frame stood here,
+         * whose fifth word was C's own. rax, r10 and xmm8 are no argument's,
+         * and r11 holds the descriptor until the runner's call. */
         "7:\n"
-        "pushq %rbp\n"
-        ".cfi_def_cfa_offset 16\n.cfi_offset %rbp, -16\n"
-        "movq %rsp, %rbp\n"
-        ".cfi_def_cfa_register %rbp\n"
+        "movq %rsp, %rax\n"
+        ".cfi_def_cfa %rax, 8\n"
+        "leaq 8(%rax), %rax\n"
+        ".cfi_def_cfa %rax, 0\n"
+        "leaq -64(%rax), %r10\n"
+        "andq $-16, %r10\n"
+        "movq %rbp, 0(%r10)\n"
+        "movq -8(%rax), %xmm8\n"
+        "movq %xmm8, 8(%r10)\n"
+        "movq $0, 16(%r10)\n"
+        "movq $0, 24(%r10)\n"
+        "movq %rax, 32(%r10)\n"
+        "movq %r10, %rbp\n"
+        HERO_CB_RECORD_CFI
+        "movq %r10, %rsp\n"
+        "movq 32(%rbp), %r10\n"
         "movq 0(%rbp), %rax\n"
-        "leaq 16(%rbp), %r10\n"
         "subq %r10, %rax\n"
         "cmpq 16(%r11), %rax\n"
         "cmovaq 16(%r11), %rax\n"
         "addq $15, %rax\n"
         "andq $-16, %rax\n"
         "subq %rax, %rsp\n"
-        "andq $-16, %rsp\n"
         "5:\n"
         "subq $16, %rax\n"
         "jb 6f\n"
@@ -2386,10 +2500,7 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "jmp 5b\n"
         "6:\n"
         "callq *(%r11)\n"
-        "movq %rbp, %rsp\n"
-        "popq %rbp\n"
-        ".cfi_def_cfa %rsp, 8\n.cfi_restore %rbp\n"
-        "retq\n"
+        HERO_CB_BACK("")
         ".cfi_endproc\n" HERO_CB_SIZE(hero_cb_enter_s));
 #elif defined(__x86_64__) && defined(_WIN32)
 /* THE STUB ON WINDOWS x64 (panel 263's R13 item 15), the System V stub's
@@ -2607,8 +2718,12 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
 
 /* THE DOOR, opened from a runtime stack (`heroes_runtime.h`'s door per
  * extern): the C call is made by `hero_cb_door_switch` at the address this
- * returns, just below the thunk's frame on the stack C entered the callback
- * on; `x` is the door's record of the call, its first word the one the switch
+ * returns, just below where C called the callback (the thunk's frame where C
+ * called the thunk) on the stack C entered the callback on, where the
+ * callback's own frame would have stood had C run it there; so where C called
+ * the callback from the frame that saved a jump's target, the switch's own
+ * stack pointer at its call is that target, which R2 never takes for the
+ * jump's landing (`hero_cb_door_frame`); `x` is the door's record of the call, its first word the one the switch
  * writes its frame's address into. */
 void *hero_cb_door_open(HeroCbDoorSpace *space, void *x) {
     HeroCbEntry *e = (HeroCbEntry *)hero_cb_current;
@@ -2821,16 +2936,18 @@ __attribute__((used)) EXCEPTION_DISPOSITION hero_cb_door_unwound(EXCEPTION_RECOR
  * made from inside a door's C call over callbacks is unwound by
  * `parts/unwind.c` over frames on more than one stack: C's frames under the
  * door, the Heroes frames on the runtime stack the door's record stands on,
- * the stub's record of the entry, the thunk's frame on C's stack again, and so
- * on outward. Its walk crosses from one stack to another only at those two
- * records, each told by its identity, never by an order of addresses: a door's
- * record by the address its switch wrote (`HeroCbDoor.rec_at`), which C's
- * first frame under the door links to; an entry's by its place below the
- * entry (`HERO_CB_RECORD_BYTES`), with the thunk's frame record it names. The
- * jump's hook (`hero_cb_jumped`) closes the doors and gives the stacks back
- * before the unwind walks, so it first keeps, for that one jump, what the walk
+ * the stub's record of the entry, C's frame that called the trampoline (or the
+ * thunk's frame) on C's stack again, and so on outward. Its walk crosses from
+ * one stack to another only at those two records, each told by its identity,
+ * never by an order of addresses: a door's record by the address its switch
+ * wrote (`HeroCbDoor.rec_at`), which C's first frame under the door links to;
+ * an entry's by its place below the entry (`HERO_CB_RECORD_BYTES`), with the
+ * frame pointer it names (`HeroCbEntry.frame`: C's own where C was handed the
+ * trampoline, the thunk's record where it was handed the thunk). The jump's
+ * hook (`hero_cb_jumped`) closes the doors and gives the stacks back before
+ * the unwind walks, so it first keeps, for that one jump, what the walk
  * crosses by: every open door of the thread, the stack its record stands on,
- * its entry's record and the stack the entry's thunk stands on. */
+ * its entry's record and the stack of C's the entry was called on. */
 #define HERO_CB_CROSSINGS 64
 typedef struct {
     uintptr_t target;
@@ -2859,8 +2976,8 @@ static void hero_cb_keep_crossings(HeroCbThread *t, uintptr_t target) {
         c->entry_frame[i] = (uintptr_t)e->frame;
         c->c_lo[i] = e->c_lo;
         c->c_hi[i] = e->c_hi;
-        if (e->c_hi <= e->c_lo && hero_signal_stack.hi > hero_signal_stack.lo &&
-            (uintptr_t)e->frame >= hero_signal_stack.lo && (uintptr_t)e->frame < hero_signal_stack.hi) {
+        if (e->c_hi <= e->c_lo && hero_signal_stack.hi > hero_signal_stack.lo && e->c_sp >= hero_signal_stack.lo &&
+            e->c_sp < hero_signal_stack.hi) {
             c->c_lo[i] = hero_signal_stack.lo;
             c->c_hi[i] = hero_signal_stack.hi;
         }
@@ -2886,6 +3003,21 @@ __attribute__((unused)) static bool hero_cb_crosses(uintptr_t target, uintptr_t 
             *hi = c->c_hi[i];
             return true;
         }
+    }
+    return false;
+}
+
+/* Whether `fp` is the frame record of an open door's switch, among the jump
+ * to `target`'s kept crossings: R2's walk and stop never take that frame for
+ * the one the jump lands in (`parts/unwind.c`), though its own stack pointer
+ * at its call is where its C call begins, C's stack pointer where C called the
+ * callback that opened the door, and so the target itself where C, handed the
+ * trampoline, called the callback from the frame that saved the jump. */
+__attribute__((unused)) static bool hero_cb_door_frame(uintptr_t target, uintptr_t fp) {
+    const HeroCbCrossings *c = &hero_cb_crossings;
+    if (c->target != target) return false;
+    for (int i = 0; i < c->n; i += 1) {
+        if (fp == c->door_rec[i]) return true;
     }
     return false;
 }
@@ -3022,7 +3154,7 @@ typedef struct {
     int kind;
     HeroCbDoor *door;
     HeroCbEntry *entry;
-    uintptr_t thunk; /* from a decision: the thunk's frame record */
+    const HeroCbDecided *decided; /* from a decision: the stub's frame, which names where C called */
 } HeroCbFrom;
 
 /* The stack holding `at` among those a walk may read: the decision stack, a
@@ -3057,7 +3189,7 @@ static bool hero_cb_walk_stack(HeroCbThread *t, HeroCbEntry *const *who, int n, 
 }
 
 static HeroCbFrom hero_cb_from(HeroCbThread *t, uintptr_t fp) {
-    HeroCbFrom f = {HERO_CB_FROM_NONE, NULL, NULL, 0};
+    HeroCbFrom f = {HERO_CB_FROM_NONE, NULL, NULL, NULL};
     HeroCbDoor *asked[HERO_CB_DOORS_ASKED];
     HeroCbEntry *who[HERO_CB_DOORS_ASKED + 1];
     int doors = 0, n = 0;
@@ -3072,7 +3204,6 @@ static HeroCbFrom hero_cb_from(HeroCbThread *t, uintptr_t fp) {
         if ((fp < lo || fp >= hi) && !hero_cb_walk_stack(t, who, n, fp, &lo, &hi)) return f;
         if ((fp & (sizeof(uintptr_t) - 1)) != 0 || fp + 2 * sizeof(uintptr_t) > hi) return f;
         uintptr_t next = ((const uintptr_t *)fp)[0];
-        if (next == 0) return f;
         for (int i = 0; i < doors; i += 1) {
             if (*asked[i]->rec_at == next) {
                 f.kind = HERO_CB_FROM_DOOR;
@@ -3080,9 +3211,13 @@ static HeroCbFrom hero_cb_from(HeroCbThread *t, uintptr_t fp) {
                 return f;
             }
         }
+        /* The stub's frame and an entry's record are told by their places
+         * before the chain's end is: where C was handed the trampoline the
+         * first word of either is C's own frame pointer, 0 at the outermost
+         * frame of a stack C keeps no records on. */
         if (fp == decided) {
             f.kind = HERO_CB_FROM_DECISION;
-            f.thunk = next;
+            f.decided = (const HeroCbDecided *)fp;
             return f;
         }
         for (int i = 0; i < n; i += 1) {
@@ -3092,22 +3227,26 @@ static HeroCbFrom hero_cb_from(HeroCbThread *t, uintptr_t fp) {
                 return f;
             }
         }
+        if (next == 0) return f;
         if (next >= lo && next < hi && next <= fp) return f;
         fp = next;
     }
     return f;
 }
 
-/* Whether `target` lands above the thunk's frame record `thunk` on the very
- * stack of C's that record stands in, `[lo, hi)`: the range each lies in
- * asked apart, as the decision asked the thunk's, so a landing on a
- * coroutine's stack carved from the thread's own is never read as one on the
- * thread's own stack above it. Then the thunk's frame, and the callback it
- * called, are gone for good, wherever the jump is made from. */
-static bool hero_cb_lands_above(uintptr_t thunk, uintptr_t target, uintptr_t *lo, uintptr_t *hi) {
+/* Whether `target` lands at or above `top`, the top of what a callback holds
+ * of C's stack (`HeroCbEntry.top`: C's stack pointer where it called the
+ * trampoline, or the top of the thunk's frame), on the very stack of C's
+ * `top` stands in, `[lo, hi)`: the range each lies in asked apart, as the
+ * decision asked it, so a landing on a coroutine's stack carved from the
+ * thread's own is never read as one on the thread's own stack above it. Then
+ * the callback, and the thunk's frame where it called one, are gone for good,
+ * wherever the jump is made from. A landing at `top` itself is C's frame that
+ * called, its stack pointer as it was at the call. */
+static bool hero_cb_lands_above(uintptr_t top, uintptr_t target, uintptr_t *lo, uintptr_t *hi) {
     uintptr_t tlo = 0, thi = 0;
-    return thunk != 0 && target > thunk && hero_cb_c_range(thunk + 2 * sizeof(uintptr_t), lo, hi) &&
-           hero_cb_c_range(target - 1, &tlo, &thi) && tlo == *lo && thi == *hi;
+    return top != 0 && target >= top && hero_cb_c_range(top, lo, hi) && hero_cb_c_range(target - 1, &tlo, &thi) &&
+           tlo == *lo && thi == *hi;
 }
 
 /* THE DOORS A LANDING PASSES OVER, from `d`, the innermost the jump is made
@@ -3120,8 +3259,7 @@ static void hero_cb_passed(HeroCbThread *t, HeroCbDoor *d, uintptr_t target, uin
         d->occupant = NULL;
         hero_cb_unlink(d);
         hero_cb_unpoison(e->stack->lo, *d->rec_at);
-        uintptr_t thunk = (uintptr_t)e->frame;
-        if (thunk >= target) return;
+        if (target < e->top) return;
         HeroCbDoor *up = e->under;
         /* NESTED ON A STACK OF ITS OWN, IT STILL STANDS UNDER A DOOR (lane
          * bpp-hmc): a callback C called from inside an older door's C call
@@ -3135,9 +3273,9 @@ static void hero_cb_passed(HeroCbThread *t, HeroCbDoor *d, uintptr_t target, uin
          * 20,000 were asked (the lane's shapes 11 and 2, this Mac; the same
          * on the thread's own stack ran right). The door it stands under
          * is found as the decision found its nesting, by the frame records
-         * above its thunk's on this same stack, and the walk goes on from
-         * there while the landing lies above it. */
-        if (up == NULL) up = hero_cb_reached_in(t, thunk, lo, hi);
+         * above where C called it on this same stack, and the walk goes on
+         * from there while the landing lies above it. */
+        if (up == NULL) up = hero_cb_reached_e(t, e, lo, hi);
         hero_cb_abandon_entry(t, e);
         d = up;
     }
@@ -3154,8 +3292,8 @@ static void hero_cb_passed(HeroCbThread *t, HeroCbDoor *d, uintptr_t target, uin
 
 /* A JUMP LEAVING ONE CALLBACK'S OWN FRAMES, `e`'s (or the decision that made
  * it current), for `target`. Landing on its runtime stack it leaves nothing.
- * Landing above its thunk's frame on C's stack the thunk called from, the
- * callback is abandoned for good, and so is what the landing passes over
+ * Landing at or above where C called it on C's stack, the callback is
+ * abandoned for good, and so is what the landing passes over
  * beyond it. Landing anywhere else, on another stack, its frames can be
  * resumed only through a save point made inside them, a handler's: with none
  * the callback is abandoned for good; with one it is suspended, its stack held
@@ -3165,14 +3303,13 @@ static void hero_cb_leaves(HeroCbThread *t, HeroCbEntry *e, uintptr_t target) {
     HeroCbStack *s = e->stack;
     if (target - 1 >= s->lo && target - 1 < s->hi) return;
     uintptr_t lo = 0, hi = 0;
-    uintptr_t thunk = (uintptr_t)e->frame;
-    bool above = hero_cb_lands_above(thunk, target, &lo, &hi);
+    bool above = hero_cb_lands_above(e->top, target, &lo, &hi);
     if (!above && s->saved) {
         uintptr_t cur = (uintptr_t)hero_cb_current;
         if (cur >= s->lo && cur < s->hi) hero_cb_current = NULL;
         return;
     }
-    HeroCbDoor *up = above ? (e->under != NULL ? e->under : hero_cb_reached_in(t, thunk, lo, hi)) : NULL;
+    HeroCbDoor *up = above ? (e->under != NULL ? e->under : hero_cb_reached_e(t, e, lo, hi)) : NULL;
     hero_cb_abandon_entry(t, e);
     if (up != NULL) hero_cb_passed(t, up, target, lo, hi);
 }
@@ -3213,12 +3350,13 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
             hero_cb_leaves(t, f.entry, target);
         } else if (f.kind == HERO_CB_FROM_DECISION) {
             HeroCbEntry *e = (HeroCbEntry *)hero_cb_current;
+            const HeroCbDecided *b = f.decided;
             uintptr_t lo = 0, hi = 0;
-            if (e != NULL && (uintptr_t)e->frame == f.thunk) {
+            if (e != NULL && (uintptr_t)e->frame == b->fp) {
                 hero_cb_leaves(t, e, target);
-            } else if (hero_cb_lands_above(f.thunk, target, &lo, &hi)) {
+            } else if (hero_cb_lands_above(hero_cb_decided_top(b), target, &lo, &hi)) {
                 hero_cb_taken_back(t);
-                HeroCbDoor *up = t->newest != NULL ? hero_cb_reached_in(t, f.thunk, lo, hi) : NULL;
+                HeroCbDoor *up = t->newest != NULL ? hero_cb_reached_from(t, b->fp, b->c_sp - 1, lo, hi) : NULL;
                 if (up != NULL) hero_cb_passed(t, up, target, lo, hi);
             }
         } else if (hero_cb_current != NULL) {
@@ -3227,12 +3365,12 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
              * is, which a handler interrupted (`__asan::FakeStack::GC` under
              * `__asan_handle_no_return`, 5 of 20,000 jumps of an `SA_NODEFER`
              * watchdog, Linux arm64 `--sanitize`, each one stack held for good).
-             * A landing above the current callback's thunk on C's stack it
-             * called from leaves that callback for good wherever the jump is
+             * A landing at or above where C called the current callback, on
+             * C's stack, leaves that callback for good wherever the jump is
              * made from; one anywhere else gives nothing back, as before. */
             HeroCbEntry *e = (HeroCbEntry *)hero_cb_current;
             uintptr_t lo = 0, hi = 0;
-            if (hero_cb_lands_above((uintptr_t)e->frame, target, &lo, &hi)) hero_cb_leaves(t, e, target);
+            if (hero_cb_lands_above(e->top, target, &lo, &hi)) hero_cb_leaves(t, e, target);
         } else if (t->newest != NULL) {
             /* And with no callback current, a door's C call running: a landing
              * on C's stack that call runs on, at or above its top, leaves it
@@ -3261,6 +3399,12 @@ __attribute__((unused)) static bool hero_cb_crosses(uintptr_t target, uintptr_t 
     (void)next;
     (void)lo;
     (void)hi;
+    return false;
+}
+
+__attribute__((unused)) static bool hero_cb_door_frame(uintptr_t target, uintptr_t fp) {
+    (void)target;
+    (void)fp;
     return false;
 }
 
@@ -3359,6 +3503,12 @@ __attribute__((unused)) static bool hero_cb_crosses(uintptr_t target, uintptr_t 
     (void)next;
     (void)lo;
     (void)hi;
+    return false;
+}
+
+__attribute__((unused)) static bool hero_cb_door_frame(uintptr_t target, uintptr_t fp) {
+    (void)target;
+    (void)fp;
     return false;
 }
 

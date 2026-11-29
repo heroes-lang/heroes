@@ -310,7 +310,7 @@ __attribute__((__noinline__)) void h_fixedbugs2284apartialrecordoftwothousandnes
 #line 16
     struct fixedbugs_2284_nest *const hero_big_h0_held = (struct fixedbugs_2284_nest *)hero_frame_take(sizeof(struct fixedbugs_2284_nest)); HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG struct fixedbugs_2284_nest *const hero_big_t2 = (struct fixedbugs_2284_nest *)hero_frame_take(sizeof(struct fixedbugs_2284_nest)); HERO_NODEBUG struct fixedbugs_2284_nest *const hero_big_t3 = (struct fixedbugs_2284_nest *)hero_frame_take(sizeof(struct fixedbugs_2284_nest)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); t2 = *(struct fixedbugs_2284_nest *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; h0_held = t2; hero_pad_fill(&h0_held, sizeof(struct fixedbugs_2284_nest), 1, hero_pad_g_0, hero_pad_n_0);
-    t3 = h0_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2284-a-partial-record-of-two-thousand-nested-named-members-builds-in-linear-work.hero", "fixedbugs-2284-a-partial-record-of-two-thousand-nested-named-members-builds-in-linear-work.main", 18, 11}; t4 = fixedbugs_2284_nest_first(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2284_nest_first"); } hero_print_int(t4); hero_print_end(); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_held); return;
+    t3 = h0_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2284-a-partial-record-of-two-thousand-nested-named-members-builds-in-linear-work.hero", "fixedbugs-2284-a-partial-record-of-two-thousand-nested-named-members-builds-in-linear-work.main", 18, 11}; t4 = fixedbugs_2284_nest_first(t3); } hero_print_int(t4); hero_print_end(); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_held); return;
 #line 315 "fixedbugs2284apartialrecordoftwothousandnestednamedmembersbuildsinlinearwork.c"
 }
 #undef h0_held
@@ -421,7 +421,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5c65c2ca571352d7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0648e310778ffe1f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2284apartialrecordoftwothousandnestednamedmembersbuildsinlinearwork\tfixedbugs-2284-a-partial-record-of-two-thousand-nested-named-members-builds-in-linear-work\n");

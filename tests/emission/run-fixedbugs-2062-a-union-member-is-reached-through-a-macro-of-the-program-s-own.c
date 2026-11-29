@@ -285,7 +285,7 @@ void h_fixedbugs2062aunionmemberisreachedthroughamacrooftheprogramsown_main(void
 #line 15
     struct tagged *const hero_lend_h0_t = (struct tagged *)hero_lend_local(sizeof(struct tagged), "fixedbugs2062aunionmemberisreachedthroughamacrooftheprogramsown.main", "t"); HERO_NODEBUG int32_t t1, t2, t4, t5; HERO_NODEBUG struct tagged t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)2); t2 = ((__INT64_TYPE__)7); t3 = (struct tagged){.kind = t1, .fd = t2}; h0_t = t3; hero_pad_fill(&h0_t, sizeof(struct tagged), 1, hero_pad_g_0, hero_pad_n_0);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2062-a-union-member-is-reached-through-a-macro-of-the-program-s-own.hero", "fixedbugs-2062-a-union-member-is-reached-through-a-macro-of-the-program-s-own.main", 17, 11}; hero_lend_local_name(hero_lend_h0_t, "tg_kind", "t"); hero_pad_fill(&h0_t, sizeof(struct tagged), 1, hero_pad_g_0, hero_pad_n_0); t4 = tg_kind(&h0_t); if (hero_c_watched != 0) hero_c_returned(&hero_here, "tg_kind"); } hero_print_int(t4); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2062-a-union-member-is-reached-through-a-macro-of-the-program-s-own.hero", "fixedbugs-2062-a-union-member-is-reached-through-a-macro-of-the-program-s-own.main", 17, 11}; hero_lend_local_name(hero_lend_h0_t, "tg_kind", "t"); hero_pad_fill(&h0_t, sizeof(struct tagged), 1, hero_pad_g_0, hero_pad_n_0); t4 = tg_kind(&h0_t); } hero_print_int(t4); hero_print_end();
     t5 = h0_t.fd; hero_print_int(t5); hero_print_end(); hero_lend_local_give(hero_lend_h0_t); return;
 #line 291 "fixedbugs2062aunionmemberisreachedthroughamacrooftheprogramsown.c"
 }
@@ -403,7 +403,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("537e69a066fbc035", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7d6189e507786b7e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2062aunionmemberisreachedthroughamacrooftheprogramsown\tfixedbugs-2062-a-union-member-is-reached-through-a-macro-of-the-program-s-own\n");

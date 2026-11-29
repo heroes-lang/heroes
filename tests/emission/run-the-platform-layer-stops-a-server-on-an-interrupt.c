@@ -312,9 +312,10 @@ void h_theplatformlayerstopsaserveronaninterrupt_main(void);
 int64_t h_theplatformlayerstopsaserveronaninterrupt_serve(int64_t h0_port);
 int64_t h_0cb_theplatformlayerstopsaserveronaninterrupt_serve(int64_t h0_port);
 void hero_cbt_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve(void);
+HERO_CB_DESC(hero_cbd_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_theplatformlayerstopsaserveronaninterrupt_serve) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve, h_0cb_theplatformlayerstopsaserveronaninterrupt_serve);
+    if (hero_f == (void (*)(void))h_theplatformlayerstopsaserveronaninterrupt_serve) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve, h_0cb_theplatformlayerstopsaserveronaninterrupt_serve, hero_cbd_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve);
     return hero_cb_value_given(hero_f);
 }
 
@@ -528,7 +529,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerstopsaserv
 
 #line 15 "tests/golden/run/the-platform-layer-stops-a-server-on-an-interrupt.hero"
 int64_t h_theplatformlayerstopsaserveronaninterrupt_HERO_NET_STOPPED(void) {
-#line 532 "theplatformlayerstopsaserveronaninterrupt.c"
+#line 533 "theplatformlayerstopsaserveronaninterrupt.c"
     _Static_assert(HERO_RET_INT(HERO_NET_STOPPED), "heroes-ffi-return HERO_NET_STOPPED i64");
     _Static_assert(__builtin_constant_p(HERO_NET_STOPPED), "heroes-ffi-const HERO_NET_STOPPED");
 #pragma clang diagnostic push
@@ -540,7 +541,7 @@ int64_t h_theplatformlayerstopsaserveronaninterrupt_HERO_NET_STOPPED(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 15 "tests/golden/run/the-platform-layer-stops-a-server-on-an-interrupt.hero"
     return HERO_NET_STOPPED;
-#line 544 "theplatformlayerstopsaserveronaninterrupt.c"
+#line 545 "theplatformlayerstopsaserveronaninterrupt.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -558,7 +559,7 @@ int64_t h_theplatformlayerstopsaserveronaninterrupt_HERO_NET_STOPPED(void) {
 
 #line 29 "tests/golden/run/the-platform-layer-stops-a-server-on-an-interrupt.hero"
 int64_t h_theplatformlayerstopsaserveronaninterrupt_STOP_INTERRUPT(void) {
-#line 562 "theplatformlayerstopsaserveronaninterrupt.c"
+#line 563 "theplatformlayerstopsaserveronaninterrupt.c"
     _Static_assert(HERO_RET_INT(STOP_INTERRUPT), "heroes-ffi-return STOP_INTERRUPT i64");
     _Static_assert(__builtin_constant_p(STOP_INTERRUPT), "heroes-ffi-const STOP_INTERRUPT");
 #pragma clang diagnostic push
@@ -570,7 +571,7 @@ int64_t h_theplatformlayerstopsaserveronaninterrupt_STOP_INTERRUPT(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 29 "tests/golden/run/the-platform-layer-stops-a-server-on-an-interrupt.hero"
     return STOP_INTERRUPT;
-#line 574 "theplatformlayerstopsaserveronaninterrupt.c"
+#line 575 "theplatformlayerstopsaserveronaninterrupt.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -588,52 +589,53 @@ int64_t h_theplatformlayerstopsaserveronaninterrupt_STOP_INTERRUPT(void) {
 
 #line 38 "tests/golden/run/the-platform-layer-stops-a-server-on-an-interrupt.hero"
 int64_t h_theplatformlayerstopsaserveronaninterrupt_serve(int64_t h0_port) { hero_thread_guard("theplatformlayerstopsaserveronaninterrupt.serve"); hero_net_socket * h1_listener; hero_net_socket * h2_accepted; int64_t h3_kind; HERO_NODEBUG int64_t h4_ret0, t3, t8, t10, t13, t21, t24, t25; HERO_NODEBUG HeroStr t1; HERO_NODEBUG const char *t2; HERO_NODEBUG hero_net_socket *t4, *t5, *t6, *t9, *t11, *t12, *t14, *t15, *t17, *t19, *t22; HERO_NODEBUG _Bool t7, t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_69fd5e8e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 39, 41}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = h0_port; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 39, 16}; t4 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_listen(hero_cstr_nonnull_at(t2, &hero_here), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_listen"); hero_handle_acquired_at(t4, "hero_net_close", &hero_here); } h1_listener = t4;
+    t1 = HERO_STR_LIT(hero_str_69fd5e8e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 39, 41}; t2 = hero_str_lend_at(t1, &hero_here); } t3 = h0_port; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 39, 16}; t4 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_listen(hero_cstr_nonnull_at(t2, &hero_here), t3); hero_handle_acquired_at(t4, "hero_net_close", &hero_here); } h1_listener = t4;
 #line 41
     t5 = h1_listener; t6 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 41, 8}; t7 = hero_handle_eq_at(t5, t6, &hero_here); } if (t7) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 43
-    t9 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 43, 20}; hero_handle_alive_at(t9, "the argument `s` of `hero_net_port`", &hero_here); t10 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_port(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_port"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 43, 5}; (void)hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_stop_note_port(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stop_note_port"); }
-    t11 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 44, 16}; hero_handle_alive_at(t11, "the argument `listener` of `hero_net_accept`", &hero_here); t12 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_accept(t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_accept"); hero_handle_acquired_at(t12, "hero_net_close", &hero_here); } h2_accepted = t12;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 45, 12}; t13 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_last_error"); } h3_kind = t13;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 46, 5}; (void)hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_stop_note_done(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stop_note_done"); }
+    t9 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 43, 20}; hero_handle_alive_at(t9, "the argument `s` of `hero_net_port`", &hero_here); t10 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_port(t9); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 43, 5}; (void)hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_stop_note_port(t10); }
+    t11 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 44, 16}; hero_handle_alive_at(t11, "the argument `listener` of `hero_net_accept`", &hero_here); t12 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_accept(t11); hero_handle_acquired_at(t12, "hero_net_close", &hero_here); } h2_accepted = t12;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 45, 12}; t13 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_last_error(); } h3_kind = t13;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 46, 5}; (void)hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_stop_note_done(); }
 #line 48
     t14 = h2_accepted; t15 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 48, 8}; t16 = !hero_handle_eq_at(t14, t15, &hero_here); } if (t16) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 42
     t8 = ((__INT64_TYPE__)-2); h4_ret0 = t8; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
 #line 52
-    t22 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 52, 9}; { hero_handle_alive_at(t22, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t22, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_close(t22); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t22, hero_life_0_0) && h1_listener == t22) h1_listener = hero_handle_dead(); } }
+    t22 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 52, 9}; { hero_handle_alive_at(t22, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t22, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_close(t22); if (hero_handle_ended(t22, hero_life_0_0) && h1_listener == t22) h1_listener = hero_handle_dead(); } }
     t24 = h3_kind; h4_ret0 = t24; goto hero_bb7; hero_bb5:
 #line 49
-    t17 = h2_accepted; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 49, 13}; { hero_handle_alive_at(t17, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t17, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_close(t17); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t17, hero_life_0_0) && h2_accepted == t17) h2_accepted = hero_handle_dead(); } }
-    t19 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 50, 13}; { hero_handle_alive_at(t19, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t19, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_close(t19); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t19, hero_life_0_0) && h1_listener == t19) h1_listener = hero_handle_dead(); } }
+    t17 = h2_accepted; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 49, 13}; { hero_handle_alive_at(t17, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t17, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_close(t17); if (hero_handle_ended(t17, hero_life_0_0) && h2_accepted == t17) h2_accepted = hero_handle_dead(); } }
+    t19 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.serve", 50, 13}; { hero_handle_alive_at(t19, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t19, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_close(t19); if (hero_handle_ended(t19, hero_life_0_0) && h1_listener == t19) h1_listener = hero_handle_dead(); } }
     t21 = ((__INT64_TYPE__)-1); h4_ret0 = t21; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 611 "theplatformlayerstopsaserveronaninterrupt.c"
+#line 612 "theplatformlayerstopsaserveronaninterrupt.c"
     t25 = h4_ret0;
     return t25;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve);
 __attribute__((__noinline__)) static int64_t h_0rcb_theplatformlayerstopsaserveronaninterrupt_serve(int64_t h0_port) {
-    hero_callback_entered("theplatformlayerstopsaserveronaninterrupt.serve", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("theplatformlayerstopsaserveronaninterrupt.serve", hero_cbd_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve);
     int64_t hero_result = h_theplatformlayerstopsaserveronaninterrupt_serve(h0_port);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve, hero_cbd_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve, h_0rcb_theplatformlayerstopsaserveronaninterrupt_serve, "theplatformlayerstopsaserveronaninterrupt.serve", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve, hero_cbd_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve, h_0rcb_theplatformlayerstopsaserveronaninterrupt_serve, "theplatformlayerstopsaserveronaninterrupt.serve", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_theplatformlayerstopsaserveronaninterrupt_serve(int64_t h0_port) {
     return ((int64_t (*)(int64_t h0_port))HERO_CB_IN(hero_cbt_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve, h_0rcb_theplatformlayerstopsaserveronaninterrupt_serve))(h0_port);
 }
 
 #line 55 "tests/golden/run/the-platform-layer-stops-a-server-on-an-interrupt.hero"
 void h_theplatformlayerstopsaserveronaninterrupt_main(void) { int64_t h0_worker; int64_t h1_kind; HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, h10_own10 = {0}, h11_own11 = {0}, t3, t4, t5, t7, t8, t9, t16, t17, t18, t24, t25, t26, t28, t29, t30, t31, t32, t33, t34, t35, t36, t37, t38, t39, t40, t41; HERO_NODEBUG int64_t t1, t2, t6, t11, t12, t13, t14, t15, t19, t20, t21, t22, t27; HERO_NODEBUG h_0fn_48ac9712 t10; HERO_NODEBUG _Bool t23; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.main", 56, 68}; t2 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_stop_begin(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stop_begin"); } t3 = HERO_STR_LIT(hero_str_36efb128); t4 = hero_int_to_str(t2); t32 = h2_own2; h2_own2 = t4; hero_str_decref(t32); t5 = hero_str_concat(t3, t4); t33 = h3_own3; h3_own3 = t5; hero_str_decref(t33); hero_print_str(t5); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.main", 57, 34}; t6 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_catch_stop(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_catch_stop"); } t7 = HERO_STR_LIT(hero_str_64d754d7); t8 = hero_int_to_str(t6); t34 = h4_own4; h4_own4 = t8; hero_str_decref(t34); t9 = hero_str_concat(t7, t8); t35 = h5_own5; h5_own5 = t9; hero_str_decref(t35); hero_print_str(t9); hero_print_end();
-    t10 = h_theplatformlayerstopsaserveronaninterrupt_serve; t11 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.main", 58, 14}; t12 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_thread_spawn((h_0fn_65e16c85)hero_callback_of((void (*)(void))t10), t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_worker = t12;
-    t13 = h_theplatformlayerstopsaserveronaninterrupt_STOP_INTERRUPT(); t14 = ((__INT64_TYPE__)300); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.main", 59, 56}; t15 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_stop_send_after(t13, t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stop_send_after"); } t16 = HERO_STR_LIT(hero_str_71c090d1); t17 = hero_int_to_str(t15); t36 = h6_own6; h6_own6 = t17; hero_str_decref(t36); t18 = hero_str_concat(t16, t17); t37 = h7_own7; h7_own7 = t18; hero_str_decref(t37); hero_print_str(t18); hero_print_end();
-    t19 = h0_worker; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.main", 60, 12}; t20 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_thread_join(t19); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } h1_kind = t20;
+    t1 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.main", 56, 68}; t2 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_stop_begin(t1); } t3 = HERO_STR_LIT(hero_str_36efb128); t4 = hero_int_to_str(t2); t32 = h2_own2; h2_own2 = t4; hero_str_decref(t32); t5 = hero_str_concat(t3, t4); t33 = h3_own3; h3_own3 = t5; hero_str_decref(t33); hero_print_str(t5); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.main", 57, 34}; t6 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_catch_stop(); } t7 = HERO_STR_LIT(hero_str_64d754d7); t8 = hero_int_to_str(t6); t34 = h4_own4; h4_own4 = t8; hero_str_decref(t34); t9 = hero_str_concat(t7, t8); t35 = h5_own5; h5_own5 = t9; hero_str_decref(t35); hero_print_str(t9); hero_print_end();
+    t10 = h_theplatformlayerstopsaserveronaninterrupt_serve; t11 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.main", 58, 14}; t12 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_thread_spawn((h_0fn_65e16c85)hero_callback_of((void (*)(void))t10), t11); } h0_worker = t12;
+    t13 = h_theplatformlayerstopsaserveronaninterrupt_STOP_INTERRUPT(); t14 = ((__INT64_TYPE__)300); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.main", 59, 56}; t15 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_stop_send_after(t13, t14); } t16 = HERO_STR_LIT(hero_str_71c090d1); t17 = hero_int_to_str(t15); t36 = h6_own6; h6_own6 = t17; hero_str_decref(t36); t18 = hero_str_concat(t16, t17); t37 = h7_own7; h7_own7 = t18; hero_str_decref(t37); hero_print_str(t18); hero_print_end();
+    t19 = h0_worker; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.main", 60, 12}; t20 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_thread_join(t19); } h1_kind = t20;
     t21 = h1_kind; t22 = h_theplatformlayerstopsaserveronaninterrupt_HERO_NET_STOPPED(); t23 = t21 == t22; t24 = HERO_STR_LIT(hero_str_37366225); t25 = hero_bool_to_str(t23); t38 = h8_own8; h8_own8 = t25; hero_str_decref(t38); t26 = hero_str_concat(t24, t25); t39 = h9_own9; h9_own9 = t26; hero_str_decref(t39); hero_print_str(t26); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.main", 62, 32}; t27 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_stop_asked(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_stop_asked"); } t28 = HERO_STR_LIT(hero_str_24f6e4c); t29 = hero_int_to_str(t27); t40 = h10_own10; h10_own10 = t29; hero_str_decref(t40); t30 = hero_str_concat(t28, t29); t41 = h11_own11; h11_own11 = t30; hero_str_decref(t41); hero_print_str(t30); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.main", 62, 32}; t27 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_stop_asked(); } t28 = HERO_STR_LIT(hero_str_24f6e4c); t29 = hero_int_to_str(t27); t40 = h10_own10; h10_own10 = t29; hero_str_decref(t40); t30 = hero_str_concat(t28, t29); t41 = h11_own11; h11_own11 = t30; hero_str_decref(t41); hero_print_str(t30); hero_print_end();
     t31 = HERO_STR_LIT(hero_str_2af20233); hero_print_str(t31); hero_print_end();
-#line 637 "theplatformlayerstopsaserveronaninterrupt.c"
+#line 639 "theplatformlayerstopsaserveronaninterrupt.c"
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
@@ -754,7 +756,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4a0e0135185c9a97", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("73f1217a38d945df", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayerstopsaserveronaninterrupt\tthe-platform-layer-stops-a-server-on-an-interrupt\n");

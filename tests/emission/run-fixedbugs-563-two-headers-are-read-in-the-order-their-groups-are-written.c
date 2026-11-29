@@ -239,8 +239,8 @@ void h_fixedbugs563twoheadersarereadintheordertheirgroupsarewritten_main(void);
 
 #line 16 "tests/golden/run/fixedbugs-563-two-headers-are-read-in-the-order-their-groups-are-written.hero"
 void h_fixedbugs563twoheadersarereadintheordertheirgroupsarewritten_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG int32_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)6); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-563-two-headers-are-read-in-the-order-their-groups-are-written.hero", "fixedbugs-563-two-headers-are-read-in-the-order-their-groups-are-written.main", 17, 11}; t2 = half(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "half"); } hero_print_int(t2); hero_print_end();
-    t3 = ((__INT64_TYPE__)50); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-563-two-headers-are-read-in-the-order-their-groups-are-written.hero", "fixedbugs-563-two-headers-are-read-in-the-order-their-groups-are-written.main", 18, 11}; t4 = cap(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cap"); } hero_print_int(t4); hero_print_end(); return;
+    t1 = ((__INT64_TYPE__)6); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-563-two-headers-are-read-in-the-order-their-groups-are-written.hero", "fixedbugs-563-two-headers-are-read-in-the-order-their-groups-are-written.main", 17, 11}; t2 = half(t1); } hero_print_int(t2); hero_print_end();
+    t3 = ((__INT64_TYPE__)50); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-563-two-headers-are-read-in-the-order-their-groups-are-written.hero", "fixedbugs-563-two-headers-are-read-in-the-order-their-groups-are-written.main", 18, 11}; t4 = cap(t3); } hero_print_int(t4); hero_print_end(); return;
 #line 245 "fixedbugs563twoheadersarereadintheordertheirgroupsarewritten.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -340,7 +340,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("13f369f833fb5357", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3dd68a3d5477fe9f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs563twoheadersarereadintheordertheirgroupsarewritten\tfixedbugs-563-two-headers-are-read-in-the-order-their-groups-are-written\n");

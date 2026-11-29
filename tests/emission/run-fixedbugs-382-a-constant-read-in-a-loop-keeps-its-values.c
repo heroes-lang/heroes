@@ -415,7 +415,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1110b59c4554efd6", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3af3d5e165d19b1e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs382aconstantreadinaloopkeepsitsvalues\tfixedbugs-382-a-constant-read-in-a-loop-keeps-its-values\n");

@@ -231,7 +231,7 @@ void h_main_main(void);
 
 #line 8 "tests/golden/run/fixedbugs-2467-a-macro-taking-the-declarations-own-count-builds.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG int32_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 9, 11}; t3 = f2467(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "f2467"); } hero_print_int(t3); hero_print_end(); return;
+    t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 9, 11}; t3 = f2467(t1, t2); } hero_print_int(t3); hero_print_end(); return;
 #line 236 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -331,7 +331,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2cee529851a693f9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("56d172dd72233f41", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

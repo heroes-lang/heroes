@@ -238,7 +238,7 @@ void h_fixedbugsachandlerthatrecoversleavesnoline_main(void);
 void h_fixedbugsachandlerthatrecoversleavesnoline_main(void) { HeroStr h0_word = {0}; __attribute__((__unused__)) const char * h1_held; HERO_NODEBUG HeroStr h2_own2 = {0}, t1, t3, t4, t6, t10, t11; HERO_NODEBUG uint64_t t2; HERO_NODEBUG const char *t5; HERO_NODEBUG int32_t t7, t8, t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_3205); t2 = ((__UINT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-handler-that-recovers-leaves-no-line.hero", "fixedbugs-a-c-handler-that-recovers-leaves-no-line.main", 27, 12}; t3 = hero_str_repeat_at(t1, t2, &hero_here); } t10 = h2_own2; h2_own2 = t3; hero_str_decref(t10); t11 = h0_word; hero_str_incref(t3); h0_word = t3; hero_str_decref(t11);
     t4 = h0_word; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-handler-that-recovers-leaves-no-line.hero", "fixedbugs-a-c-handler-that-recovers-leaves-no-line.main", 28, 19}; t5 = hero_str_held_at(t4, &hero_here); } h1_held = t5;
-    t6 = HERO_STR_LIT(hero_str_46d0b2be); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-handler-that-recovers-leaves-no-line.hero", "fixedbugs-a-c-handler-that-recovers-leaves-no-line.main", 29, 26}; t7 = try_abort(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "try_abort"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-handler-that-recovers-leaves-no-line.hero", "fixedbugs-a-c-handler-that-recovers-leaves-no-line.main", 29, 40}; t8 = try_trap(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "try_trap"); } if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-a-c-handler-that-recovers-leaves-no-line.hero", "fixedbugs-a-c-handler-that-recovers-leaves-no-line.main", 29, 26); hero_print_str(t6); hero_print_int(t9); hero_print_end();
+    t6 = HERO_STR_LIT(hero_str_46d0b2be); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-handler-that-recovers-leaves-no-line.hero", "fixedbugs-a-c-handler-that-recovers-leaves-no-line.main", 29, 26}; t7 = try_abort(); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-handler-that-recovers-leaves-no-line.hero", "fixedbugs-a-c-handler-that-recovers-leaves-no-line.main", 29, 40}; t8 = try_trap(); } if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-a-c-handler-that-recovers-leaves-no-line.hero", "fixedbugs-a-c-handler-that-recovers-leaves-no-line.main", 29, 26); hero_print_str(t6); hero_print_int(t9); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-handler-that-recovers-leaves-no-line.hero", "fixedbugs-a-c-handler-that-recovers-leaves-no-line.main", 30, 5}; hero_held_release_at(&h1_held, &hero_here); }
 #line 244 "fixedbugsachandlerthatrecoversleavesnoline.c"
     hero_str_release_at(&h0_word);
@@ -342,7 +342,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("77b8dad75830be98", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("219bfb1d78ad69e0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsachandlerthatrecoversleavesnoline\tfixedbugs-a-c-handler-that-recovers-leaves-no-line\n");

@@ -388,8 +388,8 @@ __attribute__((__noinline__)) void h_fixedbugs2346thepaddingofachainofnamedhalve
 #define t1 (*hero_big_t1)
 #line 49
     struct fixedbugs_2346_p10 *const hero_lend_h0_chain = (struct fixedbugs_2346_p10 *)hero_lend_local(sizeof(struct fixedbugs_2346_p10), "fixedbugs2346thepaddingofachainofnamedhalvesiszerowherecreadsit.main", "chain"); HERO_NODEBUG struct fixedbugs_2346_p10 *const hero_big_t1 = (struct fixedbugs_2346_p10 *)hero_frame_take(sizeof(struct fixedbugs_2346_p10)); HERO_NODEBUG int64_t t2; HERO_NODEBUG int32_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2346-the-padding-of-a-chain-of-named-halves-is-zero-where-c-reads-it.hero", "fixedbugs-2346-the-padding-of-a-chain-of-named-halves-is-zero-where-c-reads-it.main", 50, 19}; t1 = fixedbugs_2346_p_make(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2346_p_make"); } h0_chain = t1; hero_pad_fill(&h0_chain, sizeof(struct fixedbugs_2346_p10), 1, hero_pad_g_10, hero_pad_n_10);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2346-the-padding-of-a-chain-of-named-halves-is-zero-where-c-reads-it.hero", "fixedbugs-2346-the-padding-of-a-chain-of-named-halves-is-zero-where-c-reads-it.main", 51, 11}; hero_lend_local_name(hero_lend_h0_chain, "fixedbugs_2346_p_check", "p"); hero_pad_fill(&h0_chain, sizeof(struct fixedbugs_2346_p10), 1, hero_pad_g_10, hero_pad_n_10); t2 = fixedbugs_2346_p_check(&h0_chain); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2346_p_check"); } hero_print_int(t2); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2346-the-padding-of-a-chain-of-named-halves-is-zero-where-c-reads-it.hero", "fixedbugs-2346-the-padding-of-a-chain-of-named-halves-is-zero-where-c-reads-it.main", 50, 19}; t1 = fixedbugs_2346_p_make(); } h0_chain = t1; hero_pad_fill(&h0_chain, sizeof(struct fixedbugs_2346_p10), 1, hero_pad_g_10, hero_pad_n_10);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2346-the-padding-of-a-chain-of-named-halves-is-zero-where-c-reads-it.hero", "fixedbugs-2346-the-padding-of-a-chain-of-named-halves-is-zero-where-c-reads-it.main", 51, 11}; hero_lend_local_name(hero_lend_h0_chain, "fixedbugs_2346_p_check", "p"); hero_pad_fill(&h0_chain, sizeof(struct fixedbugs_2346_p10), 1, hero_pad_g_10, hero_pad_n_10); t2 = fixedbugs_2346_p_check(&h0_chain); } hero_print_int(t2); hero_print_end();
     t3 = h0_chain.right.right.right.right.right.right.right.right.right.right.b; hero_print_int(t3); hero_print_end(); hero_lend_local_give(hero_lend_h0_chain); hero_frame_give(hero_big_t1); return;
 #line 395 "fixedbugs2346thepaddingofachainofnamedhalvesiszerowherecreadsit.c"
 }
@@ -646,7 +646,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1a2f43fc3e0bdcd3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("441264415e88881b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2346thepaddingofachainofnamedhalvesiszerowherecreadsit\tfixedbugs-2346-the-padding-of-a-chain-of-named-halves-is-zero-where-c-reads-it\n");

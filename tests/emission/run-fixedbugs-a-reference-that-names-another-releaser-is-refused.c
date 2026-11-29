@@ -257,11 +257,11 @@ void h_fixedbugsareferencethatnamesanotherreleaserisrefused_main(void);
 
 #line 13 "tests/golden/run/fixedbugs-a-reference-that-names-another-releaser-is-refused.hero"
 void h_fixedbugsareferencethatnamesanotherreleaserisrefused_main(void) { ob * h0_a; ob * h1_b; HERO_NODEBUG ob *t1, *t3, *t4, *t5, *t6; HERO_NODEBUG HeroStr t2, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-reference-that-names-another-releaser-is-refused.hero", "fixedbugs-a-reference-that-names-another-releaser-is-refused.main", 14, 9}; t1 = ob_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ob_new"); hero_handle_acquired_at(t1, "ob_put", &hero_here); } h0_a = t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-reference-that-names-another-releaser-is-refused.hero", "fixedbugs-a-reference-that-names-another-releaser-is-refused.main", 14, 9}; t1 = ob_new(); hero_handle_acquired_at(t1, "ob_put", &hero_here); } h0_a = t1;
     t2 = HERO_STR_LIT(hero_str_39c57242); hero_print_str(t2); hero_print_end();
-    t3 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-reference-that-names-another-releaser-is-refused.hero", "fixedbugs-a-reference-that-names-another-releaser-is-refused.main", 16, 9}; hero_handle_alive_at(t3, "the argument `o` of `ob_get`", &hero_here); t4 = ob_get(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ob_get"); hero_handle_retained_at(t4, "ob_drop", 0, &hero_here); } h1_b = t4;
-    t5 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-reference-that-names-another-releaser-is-refused.hero", "fixedbugs-a-reference-that-names-another-releaser-is-refused.main", 17, 5}; { hero_handle_alive_at(t5, "the argument `o` of `ob_drop`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t5, "ob_drop", ((void *)0), &hero_here); (void)ob_drop(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ob_drop"); if (hero_handle_ended(t5, hero_life_0_0) && h1_b == t5) h1_b = hero_handle_dead(); } }
-    t6 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-reference-that-names-another-releaser-is-refused.hero", "fixedbugs-a-reference-that-names-another-releaser-is-refused.main", 18, 5}; { hero_handle_alive_at(t6, "the argument `o` of `ob_put`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t6, "ob_put", ((void *)0), &hero_here); (void)ob_put(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ob_put"); if (hero_handle_ended(t6, hero_life_0_0) && h0_a == t6) h0_a = hero_handle_dead(); } }
+    t3 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-reference-that-names-another-releaser-is-refused.hero", "fixedbugs-a-reference-that-names-another-releaser-is-refused.main", 16, 9}; hero_handle_alive_at(t3, "the argument `o` of `ob_get`", &hero_here); t4 = ob_get(t3); hero_handle_retained_at(t4, "ob_drop", 0, &hero_here); } h1_b = t4;
+    t5 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-reference-that-names-another-releaser-is-refused.hero", "fixedbugs-a-reference-that-names-another-releaser-is-refused.main", 17, 5}; { hero_handle_alive_at(t5, "the argument `o` of `ob_drop`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t5, "ob_drop", ((void *)0), &hero_here); (void)ob_drop(t5); if (hero_handle_ended(t5, hero_life_0_0) && h1_b == t5) h1_b = hero_handle_dead(); } }
+    t6 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-reference-that-names-another-releaser-is-refused.hero", "fixedbugs-a-reference-that-names-another-releaser-is-refused.main", 18, 5}; { hero_handle_alive_at(t6, "the argument `o` of `ob_put`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t6, "ob_put", ((void *)0), &hero_here); (void)ob_put(t6); if (hero_handle_ended(t6, hero_life_0_0) && h0_a == t6) h0_a = hero_handle_dead(); } }
     t7 = HERO_STR_LIT(hero_str_4414937d); hero_print_str(t7); hero_print_end(); return;
 #line 267 "fixedbugsareferencethatnamesanotherreleaserisrefused.c"
 }
@@ -373,7 +373,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("428cb6c32ade7d0a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6c6fd7084b5b2852", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsareferencethatnamesanotherreleaserisrefused\tfixedbugs-a-reference-that-names-another-releaser-is-refused\n");

@@ -239,8 +239,8 @@ void h_fixedbugs2554aclosedlistenerletsitsportgo_main(void);
 
 #line 26 "tests/golden/run/fixedbugs-2554-a-closed-listener-lets-its-port-go.hero"
 void h_fixedbugs2554aclosedlistenerletsitsportgo_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, t3, t4, t5, t8, t9, t10, t11, t12, t13, t14; HERO_NODEBUG int64_t t1, t2, t6, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)50); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2554-a-closed-listener-lets-its-port-go.hero", "fixedbugs-2554-a-closed-listener-lets-its-port-go.main", 27, 73}; t2 = port_after_waiting_accept(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "port_after_waiting_accept"); } t3 = HERO_STR_LIT(hero_str_1c919343); t4 = hero_int_to_str(t2); t11 = h0_own0; h0_own0 = t4; hero_str_decref(t11); t5 = hero_str_concat(t3, t4); t12 = h1_own1; h1_own1 = t5; hero_str_decref(t12); hero_print_str(t5); hero_print_end();
-    t6 = ((__INT64_TYPE__)50); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2554-a-closed-listener-lets-its-port-go.hero", "fixedbugs-2554-a-closed-listener-lets-its-port-go.main", 28, 77}; t7 = port_after_timed_out_accept(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "port_after_timed_out_accept"); } t8 = HERO_STR_LIT(hero_str_558c5c0e); t9 = hero_int_to_str(t7); t13 = h2_own2; h2_own2 = t9; hero_str_decref(t13); t10 = hero_str_concat(t8, t9); t14 = h3_own3; h3_own3 = t10; hero_str_decref(t14); hero_print_str(t10); hero_print_end();
+    t1 = ((__INT64_TYPE__)50); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2554-a-closed-listener-lets-its-port-go.hero", "fixedbugs-2554-a-closed-listener-lets-its-port-go.main", 27, 73}; t2 = port_after_waiting_accept(t1); } t3 = HERO_STR_LIT(hero_str_1c919343); t4 = hero_int_to_str(t2); t11 = h0_own0; h0_own0 = t4; hero_str_decref(t11); t5 = hero_str_concat(t3, t4); t12 = h1_own1; h1_own1 = t5; hero_str_decref(t12); hero_print_str(t5); hero_print_end();
+    t6 = ((__INT64_TYPE__)50); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2554-a-closed-listener-lets-its-port-go.hero", "fixedbugs-2554-a-closed-listener-lets-its-port-go.main", 28, 77}; t7 = port_after_timed_out_accept(t6); } t8 = HERO_STR_LIT(hero_str_558c5c0e); t9 = hero_int_to_str(t7); t13 = h2_own2; h2_own2 = t9; hero_str_decref(t13); t10 = hero_str_concat(t8, t9); t14 = h3_own3; h3_own3 = t10; hero_str_decref(t14); hero_print_str(t10); hero_print_end();
 #line 245 "fixedbugs2554aclosedlistenerletsitsportgo.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
@@ -345,7 +345,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1fbb109d62ac8723", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("499e30e20329326c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2554aclosedlistenerletsitsportgo\tfixedbugs-2554-a-closed-listener-lets-its-port-go\n");

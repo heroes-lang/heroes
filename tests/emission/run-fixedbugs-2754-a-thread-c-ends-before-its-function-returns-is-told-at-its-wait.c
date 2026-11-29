@@ -261,7 +261,7 @@ void h_fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait_main(voi
 #line 19 "tests/golden/run/fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.hero"
 int64_t h_fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait_worker(int64_t h0_n) { HeroStr h1_word = {0}; HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, t2, t3, t4, t5, t7, t8, t10, t12, t13, t14, t15, t16; HERO_NODEBUG int64_t t1, t9, t11; HERO_NODEBUG uint64_t t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = hero_int_to_str(t1); t12 = h2_own2; h2_own2 = t2; hero_str_decref(t12); t3 = HERO_STR_LIT(hero_str_23f33d70); t4 = hero_str_concat(t2, t3); t13 = h3_own3; h3_own3 = t4; hero_str_decref(t13); t5 = HERO_STR_LIT(hero_str_2e281c4b); t6 = ((__UINT64_TYPE__)100); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.hero", "fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.worker", 20, 26}; t7 = hero_str_repeat_at(t5, t6, &hero_here); } t14 = h4_own4; h4_own4 = t7; hero_str_decref(t14); t8 = hero_str_concat(t4, t7); t15 = h5_own5; h5_own5 = t8; hero_str_decref(t15); t16 = h1_word; hero_str_incref(t8); h1_word = t8; hero_str_decref(t16);
-    t9 = ((__INT64_TYPE__)100); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.hero", "fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.worker", 21, 5}; (void)te_end_after(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "te_end_after"); }
+    t9 = ((__INT64_TYPE__)100); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.hero", "fixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait.worker", 21, 5}; (void)te_end_after(t9); }
     t10 = h1_word; t11 = hero_str_len(t10);
 #line 267 "fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait.c"
     hero_str_release_at(&h1_word);
@@ -435,7 +435,7 @@ HERO_TU_LOCAL void h_0run_48ac9712(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("415fa6d21aaffb6f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6b42c7173b2ca6b7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait\tfixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait\n");

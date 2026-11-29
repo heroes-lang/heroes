@@ -233,7 +233,7 @@ void h_ffif32againstafloatheaderiscorrect_main(void);
 #line 42 "tests/golden/fixedbugs/ffi-f32-against-a-float-header-is-correct.hero"
 void h_ffif32againstafloatheaderiscorrect_main(void) { float h0_bigger; HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t5, t6, t10, t12, t15, t16; HERO_NODEBUG HeroStr h3_own3 = {0}, t14, t17; HERO_NODEBUG float t1, t2, t3, t4; HERO_NODEBUG int64_t t7, t8, t13; HERO_NODEBUG _Bool t9; HERO_NODEBUG HeroFailure t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
 #line 46
-    t1 = 0x1.cp+1; t2 = 0x1.cp+2; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-f32-against-a-float-header-is-correct.hero", "ffi-f32-against-a-float-header-is-correct.main", 46, 14}; t3 = fmaxf(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fmaxf"); } h0_bigger = t3;
+    t1 = 0x1.cp+1; t2 = 0x1.cp+2; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-f32-against-a-float-header-is-correct.hero", "ffi-f32-against-a-float-header-is-correct.main", 46, 14}; t3 = fmaxf(t1, t2); } h0_bigger = t3;
     t4 = h0_bigger; if (hero_f64_fits_int(hero_f32_to_f64(t4))) { t5 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_f64_to_int(hero_f32_to_f64(t4))}; } else { t5 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t15 = h2_own2; h2_own2 = t5; h_0opt_e201354_release(&t15); t16 = h1_f0; h_0opt_e201354_retain(&t5); h1_f0 = t5; h_0opt_e201354_release(&t16); t6 = h1_f0; t7 = t6.hero_tag; t8 = ((__INT64_TYPE__)0); t9 = t7 == t8; if (t9) goto hero_bb1; else goto hero_bb2; hero_bb1: t12 = h1_f0; t13 = t12.hero_as.hero_ok; t14 = hero_int_to_str(t13); t17 = h3_own3; h3_own3 = t14; hero_str_decref(t17); hero_print_str(t14); hero_print_end();
 #line 239 "ffif32againstafloatheaderiscorrect.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
@@ -344,7 +344,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("32705fed4930daad", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5c53803269ad85f5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffif32againstafloatheaderiscorrect\tffi-f32-against-a-float-header-is-correct\n");

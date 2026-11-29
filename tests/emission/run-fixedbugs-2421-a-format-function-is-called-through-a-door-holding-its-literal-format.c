@@ -238,8 +238,8 @@ void h_fixedbugs2421aformatfunctioniscalledthroughadoorholdingitsliteralformat_m
 
 #line 19 "tests/golden/run/fixedbugs-2421-a-format-function-is-called-through-a-door-holding-its-literal-format.hero"
 void h_fixedbugs2421aformatfunctioniscalledthroughadoorholdingitsliteralformat_main(void) { HERO_NODEBUG int64_t t1, t6; HERO_NODEBUG HeroStr t3; HERO_NODEBUG const char *t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)4294967338); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2421-a-format-function-is-called-through-a-door-holding-its-literal-format.hero", "fixedbugs-2421-a-format-function-is-called-through-a-door-holding-its-literal-format.main", 20, 9}; (void)say_count(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "say_count"); }
-    t3 = HERO_STR_LIT(hero_str_7b355a2f); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2421-a-format-function-is-called-through-a-door-holding-its-literal-format.hero", "fixedbugs-2421-a-format-function-is-called-through-a-door-holding-its-literal-format.main", 21, 21}; t4 = hero_str_lend_at(t3, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2421-a-format-function-is-called-through-a-door-holding-its-literal-format.hero", "fixedbugs-2421-a-format-function-is-called-through-a-door-holding-its-literal-format.main", 21, 9}; (void)say_text(hero_cstr_nonnull_at(t4, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "say_text"); }
+    t1 = ((__INT64_TYPE__)4294967338); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2421-a-format-function-is-called-through-a-door-holding-its-literal-format.hero", "fixedbugs-2421-a-format-function-is-called-through-a-door-holding-its-literal-format.main", 20, 9}; (void)say_count(t1); }
+    t3 = HERO_STR_LIT(hero_str_7b355a2f); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2421-a-format-function-is-called-through-a-door-holding-its-literal-format.hero", "fixedbugs-2421-a-format-function-is-called-through-a-door-holding-its-literal-format.main", 21, 21}; t4 = hero_str_lend_at(t3, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2421-a-format-function-is-called-through-a-door-holding-its-literal-format.hero", "fixedbugs-2421-a-format-function-is-called-through-a-door-holding-its-literal-format.main", 21, 9}; (void)say_text(hero_cstr_nonnull_at(t4, &hero_here)); }
     t6 = ((__INT64_TYPE__)7); hero_print_int(t6); hero_print_end(); return;
 #line 245 "fixedbugs2421aformatfunctioniscalledthroughadoorholdingitsliteralformat.c"
 }
@@ -340,7 +340,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5779d1b54806cf45", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("015cf1fb68837a8d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2421aformatfunctioniscalledthroughadoorholdingitsliteralformat\tfixedbugs-2421-a-format-function-is-called-through-a-door-holding-its-literal-format\n");

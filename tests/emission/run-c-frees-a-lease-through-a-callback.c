@@ -288,7 +288,7 @@ void h_cfreesaleasethroughacallback_main(void) { HeroStr h0_x = {0}; const char 
     t1 = HERO_STR_LIT(hero_str_35d9fe9b); t7 = h0_x; hero_str_incref(t1); h0_x = t1; hero_str_decref(t7);
     t2 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-through-a-callback.hero", "c-frees-a-lease-through-a-callback.main", 14, 16}; t3 = hero_str_held_at(t2, &hero_here); } h1_c = t3;
     t4 = ((__INT64_TYPE__)2); hero_print_int(t4); hero_print_end();
-    t5 = h1_c; t6 = hero_value_eat; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-through-a-callback.hero", "c-frees-a-lease-through-a-callback.main", 16, 5}; (void)hero_ccd_h_cfreesaleasethroughacallback_take_cb(hero_cstr_nonnull_at(t5, &hero_here), (h_0fn_2b4640ec)hero_callback_of((void (*)(void))t6)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "take_cb"); }
+    t5 = h1_c; t6 = hero_value_eat; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-through-a-callback.hero", "c-frees-a-lease-through-a-callback.main", 16, 5}; (void)hero_ccd_h_cfreesaleasethroughacallback_take_cb(hero_cstr_nonnull_at(t5, &hero_here), (h_0fn_2b4640ec)hero_callback_of((void (*)(void))t6)); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"c-frees-a-lease-through-a-callback.hero", "c-frees-a-lease-through-a-callback.main", 17, 5}; hero_held_release_at(&h1_c, &hero_here); }
 #line 294 "cfreesaleasethroughacallback.c"
     hero_str_release_at(&h0_x);
@@ -391,7 +391,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("142999615c68bfd9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3e0cb9a67ce56b21", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("cfreesaleasethroughacallback\tc-frees-a-lease-through-a-callback\n");

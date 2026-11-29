@@ -370,18 +370,18 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 103 "examples/raylib/main.hero"
 void h_main_main(void) { Color h0_red; Vector2 h1_mid; AutomationEvent h2_event; Rectangle h3_box; HERO_NODEBUG uint32_t t1, t28, t29; HERO_NODEBUG HeroStr t2, t26; HERO_NODEBUG int32_t t3, t4, t5, t12, t16, t30, t31, t32, t33, t37; HERO_NODEBUG uint8_t t6, t7, t8, t9; HERO_NODEBUG Color t10, t11, t13, t15; HERO_NODEBUG float t14, t17, t18, t20, t21, t23, t25, t27, t38, t39, t40, t41, t43, t44, t48, t49; HERO_NODEBUG Vector2 t19, t22, t24, t45, t50; HERO_NODEBUG AutomationEvent t35; HERO_NODEBUG int64_t t36; HERO_NODEBUG Rectangle t42, t46, t51; HERO_NODEBUG _Bool t47, t52; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__UINT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 104, 5}; (void)SetRandomSeed(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "SetRandomSeed"); }
-    t2 = HERO_STR_LIT(hero_str_106b1639); t3 = ((__INT64_TYPE__)1); t4 = ((__INT64_TYPE__)6); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 105, 31}; t5 = GetRandomValue(t3, t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "GetRandomValue"); } hero_print_str(t2); hero_print_int(t5); hero_print_end();
+    t1 = ((__UINT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 104, 5}; (void)SetRandomSeed(t1); }
+    t2 = HERO_STR_LIT(hero_str_106b1639); t3 = ((__INT64_TYPE__)1); t4 = ((__INT64_TYPE__)6); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 105, 31}; t5 = GetRandomValue(t3, t4); } hero_print_str(t2); hero_print_int(t5); hero_print_end();
 #line 107
     t6 = ((__UINT64_TYPE__)255); t7 = ((__UINT64_TYPE__)0); t8 = ((__UINT64_TYPE__)0); t9 = ((__UINT64_TYPE__)255); t10 = (Color){.r = t6, .g = t7, .b = t8, .a = t9}; h0_red = t10; hero_pad_fill(&h0_red, sizeof(Color), 1, hero_pad_g_0, hero_pad_n_0);
-    t11 = h0_red; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 108, 11}; t12 = ColorToInt(t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ColorToInt"); } hero_print_int(t12); hero_print_end();
-    t13 = h0_red; t14 = 0x1p-1; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 109, 22}; t15 = ColorAlpha(t13, t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ColorAlpha"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 109, 11}; t16 = ColorToInt(t15); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ColorToInt"); } hero_print_int(t16); hero_print_end();
+    t11 = h0_red; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 108, 11}; t12 = ColorToInt(t11); } hero_print_int(t12); hero_print_end();
+    t13 = h0_red; t14 = 0x1p-1; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 109, 22}; t15 = ColorAlpha(t13, t14); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 109, 11}; t16 = ColorToInt(t15); } hero_print_int(t16); hero_print_end();
 #line 112
     t17 = 0x0p+0; t18 = 0x0p+0; t19 = (Vector2){.x = t17, .y = t18};
     t20 = 0x1.4p+3; t21 = 0x1.4p+4; t22 = (Vector2){.x = t20, .y = t21};
     t23 = 0x1p-1;
 #line 111
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 111, 11}; t24 = GetSplinePointLinear(t19, t22, t23); if (hero_c_watched != 0) hero_c_returned(&hero_here, "GetSplinePointLinear"); } h1_mid = t24; hero_pad_fill(&h1_mid, sizeof(Vector2), 1, hero_pad_g_1, hero_pad_n_1);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 111, 11}; t24 = GetSplinePointLinear(t19, t22, t23); } h1_mid = t24; hero_pad_fill(&h1_mid, sizeof(Vector2), 1, hero_pad_g_1, hero_pad_n_1);
 #line 116
     t25 = h1_mid.x; t26 = HERO_STR_LIT(hero_str_20); t27 = h1_mid.y; hero_print_f32(t25); hero_print_str(t26); hero_print_f32(t27); hero_print_end();
 #line 120
@@ -389,8 +389,8 @@ void h_main_main(void) { Color h0_red; Vector2 h1_mid; AutomationEvent h2_event;
     t36 = ((__INT64_TYPE__)2); t37 = h2_event.params[((uint64_t)(t36) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "main.hero", "main.main", 121, 11), (int64_t)0) : (t36))]; hero_print_int(t37); hero_print_end();
 #line 123
     t38 = 0x0p+0; t39 = 0x0p+0; t40 = 0x1.4p+3; t41 = 0x1.4p+3; t42 = (Rectangle){.x = t38, .y = t39, .width = t40, .height = t41}; h3_box = t42; hero_pad_fill(&h3_box, sizeof(Rectangle), 1, hero_pad_g_2, hero_pad_n_2);
-    t43 = 0x1.4p+2; t44 = 0x1.4p+2; t45 = (Vector2){.x = t43, .y = t44}; t46 = h3_box; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 124, 11}; t47 = CheckCollisionPointRec(t45, t46); if (hero_c_watched != 0) hero_c_returned(&hero_here, "CheckCollisionPointRec"); } hero_print_bool(t47); hero_print_end();
-    t48 = 0x1.9p+5; t49 = 0x1.4p+2; t50 = (Vector2){.x = t48, .y = t49}; t51 = h3_box; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 125, 11}; t52 = CheckCollisionPointRec(t50, t51); if (hero_c_watched != 0) hero_c_returned(&hero_here, "CheckCollisionPointRec"); } hero_print_bool(t52); hero_print_end(); return;
+    t43 = 0x1.4p+2; t44 = 0x1.4p+2; t45 = (Vector2){.x = t43, .y = t44}; t46 = h3_box; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 124, 11}; t47 = CheckCollisionPointRec(t45, t46); } hero_print_bool(t47); hero_print_end();
+    t48 = 0x1.9p+5; t49 = 0x1.4p+2; t50 = (Vector2){.x = t48, .y = t49}; t51 = h3_box; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 125, 11}; t52 = CheckCollisionPointRec(t50, t51); } hero_print_bool(t52); hero_print_end(); return;
 #line 395 "main.c"
 }
 HERO_TU_LOCAL _Bool h_main_0Color_eq(const Color *hero_a, const Color *hero_b) {
@@ -559,7 +559,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0a140330080fa889", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("33f72375288c53d1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

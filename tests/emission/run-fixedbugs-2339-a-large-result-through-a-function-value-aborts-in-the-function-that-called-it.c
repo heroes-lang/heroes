@@ -390,7 +390,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("76e85e1a7126a4e8", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("20cb7e6011a35031", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2339alargeresultthroughafunctionvalueabortsinthefunctionthatcalledit\tfixedbugs-2339-a-large-result-through-a-function-value-aborts-in-the-function-that-called-it\n");

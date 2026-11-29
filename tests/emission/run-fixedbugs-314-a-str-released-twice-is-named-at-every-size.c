@@ -235,7 +235,7 @@ void h_fixedbugs314astrreleasedtwiceisnamedateverysize_main(void);
 void h_fixedbugs314astrreleasedtwiceisnamedateverysize_main(void) { HeroStr h0_word = {0}; HERO_NODEBUG HeroStr h1_own1 = {0}, t1, t3, t4, t6, t8, t9; HERO_NODEBUG uint64_t t2; HERO_NODEBUG int64_t t5; HERO_NODEBUG const char *t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_3205); t2 = ((__UINT64_TYPE__)32768); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-314-a-str-released-twice-is-named-at-every-size.hero", "fixedbugs-314-a-str-released-twice-is-named-at-every-size.main", 26, 12}; t3 = hero_str_repeat_at(t1, t2, &hero_here); } t8 = h1_own1; h1_own1 = t3; hero_str_decref(t8); t9 = h0_word; hero_str_incref(t3); h0_word = t3; hero_str_decref(t9);
     t4 = h0_word; t5 = hero_str_len(t4); hero_print_int(t5); hero_print_end();
-    t6 = h0_word; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-314-a-str-released-twice-is-named-at-every-size.hero", "fixedbugs-314-a-str-released-twice-is-named-at-every-size.main", 28, 23}; t7 = hero_str_lend_at(t6, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-314-a-str-released-twice-is-named-at-every-size.hero", "fixedbugs-314-a-str-released-twice-is-named-at-every-size.main", 28, 5}; (void)release_behind(hero_cstr_nonnull_at(t7, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "release_behind"); }
+    t6 = h0_word; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-314-a-str-released-twice-is-named-at-every-size.hero", "fixedbugs-314-a-str-released-twice-is-named-at-every-size.main", 28, 23}; t7 = hero_str_lend_at(t6, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-314-a-str-released-twice-is-named-at-every-size.hero", "fixedbugs-314-a-str-released-twice-is-named-at-every-size.main", 28, 5}; (void)release_behind(hero_cstr_nonnull_at(t7, &hero_here)); }
 #line 240 "fixedbugs314astrreleasedtwiceisnamedateverysize.c"
     hero_str_release_at(&h0_word);
     hero_str_release_at(&h1_own1);
@@ -338,7 +338,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1b4669913640a0a4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("452989d656bd4bec", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs314astrreleasedtwiceisnamedateverysize\tfixedbugs-314-a-str-released-twice-is-named-at-every-size\n");

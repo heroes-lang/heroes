@@ -265,7 +265,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 18 "tests/golden/run/fixedbugs-2106-a-variadic-function-is-called-through-a-prototype-of-ones-own.hero"
 void h_fixedbugs2106avariadicfunctioniscalledthroughaprototypeofonesown_main(void) { Pair h0_p; HERO_NODEBUG int32_t t1, t2, t6, t7, t8; HERO_NODEBUG Pair t3; HERO_NODEBUG HeroStr t4; HERO_NODEBUG const char *t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = (Pair){.a = t1, .b = t2}; h0_p = t3; hero_pad_fill(&h0_p, sizeof(Pair), 1, hero_pad_g_0, hero_pad_n_0);
-    t4 = HERO_STR_LIT(hero_str_10a31f64); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2106-a-variadic-function-is-called-through-a-prototype-of-ones-own.hero", "fixedbugs-2106-a-variadic-function-is-called-through-a-prototype-of-ones-own.main", 20, 26}; t5 = hero_str_lend_at(t4, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2106-a-variadic-function-is-called-through-a-prototype-of-ones-own.hero", "fixedbugs-2106-a-variadic-function-is-called-through-a-prototype-of-ones-own.main", 20, 11}; t6 = scan_int(hero_cstr_nonnull_at(t5, &hero_here), (void *)&h0_p.a); if (hero_c_watched != 0) hero_c_returned(&hero_here, "scan_int"); } hero_print_int(t6); hero_print_end();
+    t4 = HERO_STR_LIT(hero_str_10a31f64); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2106-a-variadic-function-is-called-through-a-prototype-of-ones-own.hero", "fixedbugs-2106-a-variadic-function-is-called-through-a-prototype-of-ones-own.main", 20, 26}; t5 = hero_str_lend_at(t4, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2106-a-variadic-function-is-called-through-a-prototype-of-ones-own.hero", "fixedbugs-2106-a-variadic-function-is-called-through-a-prototype-of-ones-own.main", 20, 11}; t6 = scan_int(hero_cstr_nonnull_at(t5, &hero_here), (void *)&h0_p.a); } hero_print_int(t6); hero_print_end();
     t7 = h0_p.a; hero_print_int(t7); hero_print_end();
     t8 = h0_p.b; hero_print_int(t8); hero_print_end(); return;
 #line 272 "fixedbugs2106avariadicfunctioniscalledthroughaprototypeofonesown.c"
@@ -381,7 +381,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("068c1d143e39b08f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("306f3d595eb65bd7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2106avariadicfunctioniscalledthroughaprototypeofonesown\tfixedbugs-2106-a-variadic-function-is-called-through-a-prototype-of-ones-own\n");

@@ -412,17 +412,20 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t
 int64_t h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice(int64_t h0_x);
 int64_t h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice(int64_t h0_x);
 void hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice);
 HeroStr h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout(HeroStr h0_word);
 HeroStr h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout(HeroStr h0_word);
 void hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout);
 int64_t h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill(HeroMail * h0_m);
 int64_t h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill(HeroMail * h0_m);
 void hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice, h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice);
-    if (hero_f == (void (*)(void))h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout, h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout);
-    if (hero_f == (void (*)(void))h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill, h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill);
+    if (hero_f == (void (*)(void))h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice, h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice, hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice);
+    if (hero_f == (void (*)(void))h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout, h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout, hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout);
+    if (hero_f == (void (*)(void))h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill, h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill, hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill);
     return hero_cb_value_given(hero_f);
 }
 
@@ -517,7 +520,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 42 "tests/golden/run/fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero"
 int64_t h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_MACRO_LIMIT(void) {
-#line 521 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 524 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     _Static_assert(HERO_RET_INT(MACRO_LIMIT), "heroes-ffi-return MACRO_LIMIT i64");
     _Static_assert(__builtin_constant_p(MACRO_LIMIT), "heroes-ffi-const MACRO_LIMIT");
 #pragma clang diagnostic push
@@ -529,7 +532,7 @@ int64_t h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_MACRO_
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 42 "tests/golden/run/fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero"
     return MACRO_LIMIT;
-#line 533 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 536 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -559,7 +562,7 @@ int64_t h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_area(h
     t16 = ((__INT64_TYPE__)0);
 #line 53
     h2_r0 = t16; goto hero_bb1;
-#line 563 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 566 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
 }
 
 #line 58 "tests/golden/run/fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero"
@@ -569,7 +572,7 @@ h_0opt_e201354 h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding
     t9 = h0_x; t10 = ((__INT64_TYPE__)2); if (t10 == 0) hero_panic_at("division by zero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.half", 61, 15); if (t9 == (-__INT64_MAX__ - 1) && t10 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.half", 61, 15); t11 = t9 / t10; t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t11}; t14 = h2_own2; h2_own2 = t12; h_0opt_e201354_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 60
     t6 = HERO_STR_LIT(hero_str_1d4477); t7 = HERO_STR_LIT(hero_str_52d4a3de); hero_str_incref(t6); hero_str_incref(t7); t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t6, .hero_msg = t7}}; t15 = h3_own3; h3_own3 = t8; h_0opt_e201354_release(&t15); h1_ret0 = t8; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 573 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 576 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     t13 = h1_ret0;
     h_0opt_e201354_retain(&t13);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -580,16 +583,17 @@ h_0opt_e201354 h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding
 #line 63 "tests/golden/run/fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero"
 int64_t h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice(int64_t h0_x) { hero_thread_guard("fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.twice"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.twice", 64, 12); return t3;
-#line 584 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 587 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice(int64_t h0_x) {
-    hero_callback_entered("fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.twice", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice);
+    HERO_CB_ENTERED("fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.twice", hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice);
     int64_t hero_result = h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice(h0_x);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice, hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice, h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice, "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.twice", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice, hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice, h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice, "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.twice", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice(int64_t h0_x) {
     return ((int64_t (*)(int64_t h0_x))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice, h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice))(h0_x);
 }
@@ -597,19 +601,20 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 66 "tests/golden/run/fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero"
 __attribute__((__no_sanitize__("address"))) HeroStr h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout(HeroStr h0_word) { hero_thread_guard("fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.shout"); HERO_NODEBUG HeroStr h1_own1 __attribute__((__cleanup__(hero_unwind_str))) = {0}, t1, t2, t3, t4; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_word; t2 = HERO_STR_LIT(hero_str_21); t3 = hero_str_concat(t1, t2); t4 = h1_own1; h1_own1 = t3; hero_str_decref(t4);
-#line 601 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 605 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_str_incref(t3);
     hero_str_release_at(&h1_own1);
     return t3;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static HeroStr h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout(HeroStr h0_word) {
-    hero_callback_entered("fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.shout", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout);
+    HERO_CB_ENTERED("fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.shout", hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout);
     HeroStr hero_result = h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout(h0_word);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout, hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout, h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout, "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.shout", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout, hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout, h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout, "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.shout", 1, HERO_CB_KIND(HeroStr), HERO_CB_KIND(HeroStr));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroStr h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout(HeroStr h0_word) {
     return ((HeroStr (*)(HeroStr h0_word))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout, h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout))(h0_word);
 }
@@ -620,13 +625,13 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugsaheadersmacrosove
     t12 = h0_m; t13 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.fill", 71, 5}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t12, h_0put_1b9a87, ((void *)0), (void *)&t13, &hero_here); t14 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t26 = h4_own4; h4_own4 = t14; h_0opt_a8ea2_release(&t26); t27 = h2_f1; h_0opt_a8ea2_retain(&t14); h2_f1 = t14; h_0opt_a8ea2_release(&t27); t15 = h2_f1; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 70
     t8 = h1_f0; t9 = t8.hero_as.hero_err;
-#line 624 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 629 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_must_at(t9, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.fill", 70, 5);
     hero_unreachable();
 hero_bb3:
 #line 72 "tests/golden/run/fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero"
     t23 = ((__INT64_TYPE__)2);
-#line 630 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 635 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h1_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h2_f1));
     h_0opt_a8ea2_release(hero_slot_escape(&h3_own3));
@@ -635,18 +640,19 @@ hero_bb3:
 hero_bb4:
 #line 71 "tests/golden/run/fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero"
     t19 = h2_f1; t20 = t19.hero_as.hero_err;
-#line 639 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 644 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_must_at(t20, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.fill", 71, 5);
     hero_unreachable();
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill(HeroMail * h0_m) {
-    hero_callback_entered("fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.fill", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill);
+    HERO_CB_ENTERED("fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.fill", hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill);
     int64_t hero_result = h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill(h0_m);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill, hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill, h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill, "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.fill", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill, hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill, h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill, "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.fill", 1, HERO_CB_KIND(HeroMail *), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill(HeroMail * h0_m) {
     return ((int64_t (*)(HeroMail * h0_m))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill, h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill))(h0_m);
 }
@@ -657,12 +663,12 @@ void h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_main(void
 #define h23_pair (*hero_lend_h23_pair)
 #line 74
     HERO_NODEBUG h_0opt_16d320dd h0_f0 = {0}, h5_f2 = {0}, h32_own32 = {0}, h36_own36 = {0}, t3, t4, t8, t10, t30, t31, t35, t37, t184, t185, t191, t192; int64_t h1_t; HERO_NODEBUG h_0opt_4ebb47c0 h2_f1 = {0}, h33_own33 = {0}, t16, t17, t21, t23, t186, t187; int64_t h3_w; HeroMail * h4_m = {0}; int64_t h6_f; HERO_NODEBUG h_0opt_e201354 h7_f3 = {0}, h9_f4 = {0}, h11_f5 = {0}, h13_f6 = {0}, h15_f7 = {0}, h16_s0 = {0}, h20_f8 = {0}, h22_f9 = {0}, h37_own37 = {0}, h38_own38 = {0}, h39_own39 = {0}, h40_own40 = {0}, h41_own41 = {0}, h42_own42 = {0}, h44_own44 = {0}, h45_own45 = {0}, t43, t44, t48, t50, t54, t55, t59, t61, t78, t79, t83, t89, t90, t94, t100, t101, t106, t107, t109, t112, t122, t123, t127, t134, t135, t193, t194, t195, t196, t197, t198, t199, t200, t201, t202, t203, t204, t207, t208, t210, t211; int64_t h8_a; int64_t h10_b; HERO_NODEBUG int64_t h12_r0, h14_r1, h21_r2, h30_i0, t2, t5, t6, t11, t12, t13, t18, t19, t24, t25, t32, t33, t38, t39, t40, t42, t45, t46, t51, t53, t56, t57, t62, t63, t64, t65, t66, t68, t69, t70, t72, t73, t75, t76, t77, t80, t81, t84, t85, t86, t88, t91, t92, t95, t96, t97, t99, t102, t103, t105, t108, t110, t111, t116, t118, t124, t125, t128, t129, t130, t136, t137, t139, t140, t141, t144, t145, t146, t147, t150, t152, t153, t154, t156, t157, t159, t160, t167, t169, t170, t172, t175, t176, t177, t178, t179, t180, t181, t182, t183; int64_t h17_v; HeroFailure h18_e = {0}; HeroMapHeader * h19_places = {0}; struct macro_pair *const hero_lend_h23_pair = (struct macro_pair *)hero_lend_local(sizeof(struct macro_pair), "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.main", "pair"); HeroArrayHeader * h24_xs = {0}; HeroArrayHeader * h25_ys = {0}; HERO_NODEBUG HeroArrayHeader *h26_assert0 = {0}, *h27_assert1 = {0}, *h29_xs0 = {0}, *h46_own46 = {0}, *h47_own47 = {0}, *t155, *t158, *t162, *t163, *t165, *t166, *t168, *t171, *t174, *t212, *t213, *t214, *t215, *t216, *t217, *t218; int64_t h28_total; int64_t h31_x; HERO_NODEBUG HeroStr h34_own34 = {0}, t15, t26, t87, t98, t114, t115, t117, t121, t131, t133, t142, t151, t161, t188; HERO_NODEBUG HeroMail *h35_own35 = {0}, *t27, *t29, *t41, *t52, *t189, *t190; HERO_NODEBUG HeroMapHeader *h43_own43 = {0}, *t119, *t120, *t132, *t205, *t206; HERO_NODEBUG h_0fn_48ac9712 t1, t143; HERO_NODEBUG _Bool t7, t20, t34, t47, t58, t82, t93, t104, t126, t138, t164, t173; HERO_NODEBUG HeroFailure t9, t22, t36, t49, t60, t113, t209; HERO_NODEBUG h_0fn_6f1dc5d7 t14; HERO_NODEBUG h_0fn_663c3019 t28; HERO_NODEBUG h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_Shape t67, t71, t74; HERO_NODEBUG struct macro_pair t148, t149; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 75, 22}; t2 = hero_ccd_h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_macro_seven(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "macro_seven"); hero_unwind_returned(__builtin_frame_address(0)); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 75, 9}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t1; hero_box->hero_fn = t1; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t2); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t3 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t3 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t184 = h32_own32; h32_own32 = t3; h_0opt_16d320dd_release(&t184); t185 = h0_f0; h_0opt_16d320dd_retain(&t3); h0_f0 = t3; h_0opt_16d320dd_release(&t185); t4 = h0_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h0_f0; t11 = t10.hero_as.hero_ok; h1_t = t11;
+    t1 = h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 75, 22}; t2 = hero_ccd_h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_macro_seven(); hero_unwind_returned(__builtin_frame_address(0)); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 75, 9}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t1; hero_box->hero_fn = t1; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t2); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t3 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t3 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t184 = h32_own32; h32_own32 = t3; h_0opt_16d320dd_release(&t184); t185 = h0_f0; h_0opt_16d320dd_retain(&t3); h0_f0 = t3; h_0opt_16d320dd_release(&t185); t4 = h0_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t10 = h0_f0; t11 = t10.hero_as.hero_ok; h1_t = t11;
     t12 = h1_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 76, 11}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t12, &hero_here); t13 = *(int64_t *)__builtin_memset(&t13, 0, sizeof t13); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t13); hero_thread_box_free(hero_box); } hero_print_int(t13); hero_print_end();
     t14 = h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_shout; t15 = HERO_STR_LIT(hero_str_b573dcf); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 77, 9}; HERO_NODEBUG h_0box_6f1dc5d7 *hero_box = (h_0box_6f1dc5d7 *)hero_thread_box_new((int64_t)sizeof(h_0box_6f1dc5d7)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_6f1dc5d7; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t14; hero_box->hero_fn = t14; hero_cross_put_str(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t15); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t16 = (h_0opt_4ebb47c0){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { { HERO_NODEBUG HeroStr hero_left; hero_cross_take_str(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &hero_left); hero_str_decref(hero_left); } hero_thread_box_free(&hero_box->hero_head); t16 = (h_0opt_4ebb47c0){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t186 = h33_own33; h33_own33 = t16; h_0opt_4ebb47c0_release(&t186); t187 = h2_f1; h_0opt_4ebb47c0_retain(&t16); h2_f1 = t16; h_0opt_4ebb47c0_release(&t187); t17 = h2_f1; t18 = t17.hero_tag; t19 = ((__INT64_TYPE__)0); t20 = t18 == t19; if (t20) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 75
     t8 = h0_f0; t9 = t8.hero_as.hero_err;
-#line 666 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 672 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_must_at(t9, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 75, 9);
     hero_unreachable();
 hero_bb3:
@@ -673,7 +679,7 @@ hero_bb3:
     t28 = h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill; t29 = h4_m; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 80, 9}; HERO_NODEBUG h_0box_663c3019 *hero_box = (h_0box_663c3019 *)hero_thread_box_new((int64_t)sizeof(h_0box_663c3019)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_663c3019; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t28; hero_box->hero_fn = t28; hero_cross_put_mail(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t29); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t30 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { { HERO_NODEBUG HeroMail * hero_left; hero_cross_take_mail(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &hero_left); hero_mail_decref(hero_left); } hero_thread_box_free(&hero_box->hero_head); t30 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t191 = h36_own36; h36_own36 = t30; h_0opt_16d320dd_release(&t191); t192 = h5_f2; h_0opt_16d320dd_retain(&t30); h5_f2 = t30; h_0opt_16d320dd_release(&t192); t31 = h5_f2; t32 = t31.hero_tag; t33 = ((__INT64_TYPE__)0); t34 = t32 == t33; if (t34) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 77
     t21 = h2_f1; t22 = t21.hero_as.hero_err;
-#line 677 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 683 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_must_at(t22, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 77, 9);
     hero_unreachable();
 hero_bb5:
@@ -683,7 +689,7 @@ hero_bb5:
     t41 = h4_m; t42 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 82, 9}; t43 = *(h_0opt_e201354 *)__builtin_memset(&t43, 0, sizeof t43); t43.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t41, &t43.hero_as.hero_ok, t42, &hero_here); if (hero_answer != 0) t43 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t193 = h37_own37; h37_own37 = t43; h_0opt_e201354_release(&t193); t194 = h7_f3; h_0opt_e201354_retain(&t43); h7_f3 = t43; h_0opt_e201354_release(&t194); t44 = h7_f3; t45 = t44.hero_tag; t46 = ((__INT64_TYPE__)0); t47 = t45 == t46; if (t47) goto hero_bb7; else goto hero_bb8; hero_bb6:
 #line 80
     t35 = h5_f2; t36 = t35.hero_as.hero_err;
-#line 687 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 693 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_must_at(t36, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 80, 9);
     hero_unreachable();
 hero_bb7:
@@ -692,7 +698,7 @@ hero_bb7:
     t52 = h4_m; t53 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 83, 9}; t54 = *(h_0opt_e201354 *)__builtin_memset(&t54, 0, sizeof t54); t54.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t52, &t54.hero_as.hero_ok, t53, &hero_here); if (hero_answer != 0) t54 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t195 = h38_own38; h38_own38 = t54; h_0opt_e201354_release(&t195); t196 = h9_f4; h_0opt_e201354_retain(&t54); h9_f4 = t54; h_0opt_e201354_release(&t196); t55 = h9_f4; t56 = t55.hero_tag; t57 = ((__INT64_TYPE__)0); t58 = t56 == t57; if (t58) goto hero_bb9; else goto hero_bb10; hero_bb8:
 #line 82
     t48 = h7_f3; t49 = t48.hero_as.hero_err;
-#line 696 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 702 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_must_at(t49, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 82, 9);
     hero_unreachable();
 hero_bb9:
@@ -703,7 +709,7 @@ hero_bb9:
     t77 = ((__INT64_TYPE__)10); t78 = h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_half(t77); t197 = h39_own39; h39_own39 = t78; h_0opt_e201354_release(&t197); t198 = h11_f5; h_0opt_e201354_retain(&t78); h11_f5 = t78; h_0opt_e201354_release(&t198); t79 = h11_f5; t80 = t79.hero_tag; t81 = ((__INT64_TYPE__)0); t82 = t80 == t81; if (t82) goto hero_bb11; else goto hero_bb12; hero_bb10:
 #line 83
     t59 = h9_f4; t60 = t59.hero_as.hero_err;
-#line 707 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 713 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_must_at(t60, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 83, 9);
     hero_unreachable();
 hero_bb11:
@@ -719,10 +725,10 @@ hero_bb11:
     t112 = h16_s0; t113 = t112.hero_as.hero_err; t209 = h18_e; hero_failure_retain(&t113); h18_e = t113; hero_failure_release(&t209); t114 = h18_e.hero_code; hero_print_str(t114); hero_print_end(); goto hero_bb17; hero_bb20:
 #line 93
     t127 = h20_f8; t128 = t127.hero_as.hero_ok; h21_r2 = t128; goto hero_bb22; hero_bb21: t129 = ((__INT64_TYPE__)-1); h21_r2 = t129; goto hero_bb22; hero_bb22: t130 = h21_r2; t131 = HERO_STR_LIT(hero_str_20); t132 = h19_places; t133 = HERO_STR_LIT(hero_str_edaa230); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 93, 44}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t132, &t133, &hero_here); if (hero_found == ((void *)0)) { t134 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t134 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t134.hero_as.hero_ok, hero_found); } } t210 = h45_own45; h45_own45 = t134; h_0opt_e201354_release(&t210); t211 = h22_f9; h_0opt_e201354_retain(&t134); h22_f9 = t134; h_0opt_e201354_release(&t211); t135 = h22_f9; t136 = t135.hero_tag; t137 = ((__INT64_TYPE__)1); t138 = t136 == t137; hero_print_int(t130); hero_print_str(t131); hero_print_bool(t138); hero_print_end();
-    t139 = ((__INT64_TYPE__)20); t140 = ((__INT64_TYPE__)22); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 94, 11}; t141 = hero_ccd_h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_macro_add(t139, t140); if (hero_c_watched != 0) hero_c_returned(&hero_here, "macro_add"); hero_unwind_returned(__builtin_frame_address(0)); } t142 = HERO_STR_LIT(hero_str_20); t143 = h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice; t144 = ((__INT64_TYPE__)21); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 94, 41}; t145 = hero_ccd_h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_macro_apply((h_0fn_48ac9712)hero_callback_of((void (*)(void))t143), t144); if (hero_c_watched != 0) hero_c_returned(&hero_here, "macro_apply"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t141); hero_print_str(t142); hero_print_int(t145); hero_print_end();
+    t139 = ((__INT64_TYPE__)20); t140 = ((__INT64_TYPE__)22); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 94, 11}; t141 = hero_ccd_h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_macro_add(t139, t140); hero_unwind_returned(__builtin_frame_address(0)); } t142 = HERO_STR_LIT(hero_str_20); t143 = h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_twice; t144 = ((__INT64_TYPE__)21); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 94, 41}; t145 = hero_ccd_h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_macro_apply((h_0fn_48ac9712)hero_callback_of((void (*)(void))t143), t144); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t141); hero_print_str(t142); hero_print_int(t145); hero_print_end();
     t146 = ((__INT64_TYPE__)3); t147 = ((__INT64_TYPE__)4); t148 = (struct macro_pair){.left = t146, .right = t147}; h23_pair = t148; hero_pad_fill(&h23_pair, sizeof(struct macro_pair), 1, hero_pad_g_3, hero_pad_n_3);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 96, 5}; hero_lend_local_name(hero_lend_h23_pair, "macro_grow", "pair"); hero_pad_fill(&h23_pair, sizeof(struct macro_pair), 1, hero_pad_g_3, hero_pad_n_3); (void)hero_ccd_h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_macro_grow(&h23_pair); if (hero_c_watched != 0) hero_c_returned(&hero_here, "macro_grow"); hero_unwind_returned(__builtin_frame_address(0)); }
-    t149 = h23_pair; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 97, 11}; t150 = hero_ccd_h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_macro_sum(t149); if (hero_c_watched != 0) hero_c_returned(&hero_here, "macro_sum"); hero_unwind_returned(__builtin_frame_address(0)); } t151 = HERO_STR_LIT(hero_str_20); t152 = h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_MACRO_LIMIT(); hero_print_int(t150); hero_print_str(t151); hero_print_int(t152); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 96, 5}; hero_lend_local_name(hero_lend_h23_pair, "macro_grow", "pair"); hero_pad_fill(&h23_pair, sizeof(struct macro_pair), 1, hero_pad_g_3, hero_pad_n_3); (void)hero_ccd_h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_macro_grow(&h23_pair); hero_unwind_returned(__builtin_frame_address(0)); }
+    t149 = h23_pair; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 97, 11}; t150 = hero_ccd_h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_macro_sum(t149); hero_unwind_returned(__builtin_frame_address(0)); } t151 = HERO_STR_LIT(hero_str_20); t152 = h_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_MACRO_LIMIT(); hero_print_int(t150); hero_print_str(t151); hero_print_int(t152); hero_print_end();
     t153 = ((__INT64_TYPE__)0); t154 = ((__INT64_TYPE__)5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 98, 10}; t155 = h_library_range(t153, t154, &hero_here); } t212 = h46_own46; h46_own46 = t155; hero_array_decref(t212); t213 = h24_xs; hero_array_incref(t155); h24_xs = t155; hero_array_decref(t213);
     t156 = ((__INT64_TYPE__)0); t157 = ((__INT64_TYPE__)5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 99, 18}; t158 = h_library_range(t156, t157, &hero_here); } t214 = h47_own47; h47_own47 = t158; hero_array_decref(t214); t215 = h25_ys; hero_array_incref(t158); h25_ys = t158; hero_array_decref(t215);
     t159 = ((__INT64_TYPE__)4); t160 = ((__INT64_TYPE__)4); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h25_ys); if (*hero_slot == ((void *)0) || t159 < 0 || t159 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t159, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 100, 5); hero_array_set(hero_slot, t159, &t160); }
@@ -732,7 +738,7 @@ hero_bb11:
     t168 = h24_xs; t218 = h29_xs0; hero_array_incref(t168); h29_xs0 = t168; hero_array_decref(t218); t169 = ((__INT64_TYPE__)0); h30_i0 = t169; goto hero_bb25; hero_bb24:
 #line 101
     t165 = h26_assert0; t166 = h27_assert1;
-#line 736 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 742 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_panic_assert_shown_at(t161, h_0show_4b7fe249, &t165, &t166, 1, "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 101, 12);
     hero_unreachable();
 hero_bb25:
@@ -743,7 +749,7 @@ hero_bb25:
     t180 = h30_i0; t181 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t180, t181, &t182)) hero_panic_overflow_at("fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.hero", "fixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building.main", 104, 9); h30_i0 = t182; goto hero_bb25; hero_bb28:
 #line 107
     t183 = h28_total; hero_print_int(t183); hero_print_end();
-#line 747 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 753 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     h_0opt_16d320dd_release(hero_slot_escape(&h0_f0));
     h_0opt_4ebb47c0_release(hero_slot_escape(&h2_f1));
     hero_mail_release_at(&h4_m);
@@ -792,7 +798,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 796 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
+#line 802 "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);
@@ -1100,7 +1106,7 @@ HERO_TU_LOCAL void h_0run_663c3019(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("421ab9fb2b36be60", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6bfdda404bb369a8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding\tfixedbugs-a-headers-macros-over-the-words-the-unit-writes-leave-it-building\n");

@@ -316,7 +316,7 @@ __attribute__((__noinline__)) void h_main_main(void) {
 
 #line 8 "tests/golden/run/fixedbugs-2286-an-extern-and-a-function-in-one-function-type-cross-to-c-from-another-module.case/caller.hero"
 int64_t h_caller_hand(h_0fn_1d97ba71 h0_cb, int64_t h1_n) { HERO_NODEBUG h_0fn_1d97ba71 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_cb; t2 = h1_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"caller.hero", "caller.hand", 9, 12}; t3 = hero_ccd_h_caller_fixedbugs_2286_call_ret((h_0fn_1d97ba71)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2286_call_ret"); } return t3;
+    t1 = h0_cb; t2 = h1_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"caller.hero", "caller.hand", 9, 12}; t3 = hero_ccd_h_caller_fixedbugs_2286_call_ret((h_0fn_1d97ba71)hero_callback_of((void (*)(void))t1), t2); } return t3;
 #line 321 "main.c"
 }
 
@@ -430,7 +430,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6f7615e50150e71f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1959362b21cd9267", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

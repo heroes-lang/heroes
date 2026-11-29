@@ -372,7 +372,7 @@ struct ocd h_ffithepaddingcreadsiszero_ocd_through(struct ocd h0_x) { HERO_NODEB
 
 #line 45 "tests/golden/run/ffi-the-padding-c-reads-is-zero.hero"
 int32_t h_ffithepaddingcreadsiszero_handed_on(struct cd *ph0_p) { HERO_NODEBUG int32_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.handed_on", 46, 12}; hero_lend_local_name(ph0_p, "cd_pad", "p"); hero_pad_fill(&(*ph0_p), sizeof(struct cd), 1, hero_pad_g_0, hero_pad_n_0); t1 = cd_pad(&(*ph0_p)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cd_pad"); } return t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.handed_on", 46, 12}; hero_lend_local_name(ph0_p, "cd_pad", "p"); hero_pad_fill(&(*ph0_p), sizeof(struct cd), 1, hero_pad_g_0, hero_pad_n_0); t1 = cd_pad(&(*ph0_p)); } return t1;
 #line 377 "ffithepaddingcreadsiszero.c"
 }
 
@@ -393,22 +393,22 @@ void h_ffithepaddingcreadsiszero_work(void) {
     t15 = (h_ffithepaddingcreadsiszero_Holder){.f_h = t5, .f_t = t9, .f_o = t14}; h1_held = t15;
 #line 55
     t16 = h0_a; t17 = h_ffithepaddingcreadsiszero_cd_through(t16); t18 = h0_a; t19 = h_ffithepaddingcreadsiszero_cd_through(t18); t20 = hero_array_new(&h_ffithepaddingcreadsiszero_0Cd_desc, 2); hero_array_push_owned(&t20, &t17); hero_array_push_owned(&t20, &t19); t39 = h5_own5; h5_own5 = t20; hero_array_decref(t39); t40 = h2_pairs; hero_array_incref(t20); h2_pairs = t20; hero_array_decref(t40);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.work", 56, 17}; t21 = cd_made(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cd_made"); } h3_made = t21; hero_pad_fill(&h3_made, sizeof(struct cd), 1, hero_pad_g_0, hero_pad_n_0);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.work", 56, 17}; t21 = cd_made(); } h3_made = t21; hero_pad_fill(&h3_made, sizeof(struct cd), 1, hero_pad_g_0, hero_pad_n_0);
     t22 = h0_a; t23 = h_ffithepaddingcreadsiszero_cd_through(t22); h4_handed = t23; hero_pad_fill(&h4_handed, sizeof(struct cd), 1, hero_pad_g_0, hero_pad_n_0);
 #line 59
     t24 = h1_held.f_h; t25 = h0_a; t26 = h_ffithepaddingcreadsiszero_0Cd_eq(&t24, &t25);
     t27 = HERO_STR_LIT(hero_str_20);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.work", 61, 9}; hero_pad_fill(&h1_held.f_h, sizeof(struct cd), 1, hero_pad_g_0, hero_pad_n_0); t28 = cd_pad(&h1_held.f_h); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cd_pad"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.work", 61, 9}; hero_pad_fill(&h1_held.f_h, sizeof(struct cd), 1, hero_pad_g_0, hero_pad_n_0); t28 = cd_pad(&h1_held.f_h); }
     t29 = HERO_STR_LIT(hero_str_20);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.work", 63, 9}; hero_pad_fill(&h1_held.f_t, sizeof(struct tp), 1, hero_pad_g_1, hero_pad_n_1); t30 = tp_pad(&h1_held.f_t); if (hero_c_watched != 0) hero_c_returned(&hero_here, "tp_pad"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.work", 63, 9}; hero_pad_fill(&h1_held.f_t, sizeof(struct tp), 1, hero_pad_g_1, hero_pad_n_1); t30 = tp_pad(&h1_held.f_t); }
     t31 = HERO_STR_LIT(hero_str_20);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.work", 65, 9}; hero_pad_fill(&h1_held.f_o, sizeof(struct ocd), 1, hero_pad_g_2, hero_pad_n_2); t32 = ocd_pad(&h1_held.f_o); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ocd_pad"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.work", 65, 9}; hero_pad_fill(&h1_held.f_o, sizeof(struct ocd), 1, hero_pad_g_2, hero_pad_n_2); t32 = ocd_pad(&h1_held.f_o); }
     t33 = HERO_STR_LIT(hero_str_20);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.work", 67, 9}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(const struct cd *)0), struct cd) && sizeof(struct cd) == sizeof(struct cd)), "heroes-ffi-buffer cds_pad p 1293 1294 Cd const struct cd *"); HERO_NODEBUG int64_t hero_lend_e21_0 = ((__INT64_TYPE__)2); HERO_NODEBUG void *hero_lend_b21_0 = hero_lend_take_at(h2_pairs, hero_lend_e21_0, "cds_pad", "p", &hero_here); hero_pad_fill(hero_lend_b21_0, sizeof(struct cd), (size_t)hero_lend_e21_0, hero_pad_g_0, hero_pad_n_0); t34 = cds_pad((void *)hero_lend_b21_0); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cds_pad"); h2_pairs = hero_lend_give_at(h2_pairs, hero_lend_b21_0, hero_lend_e21_0, &hero_here); } }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.work", 67, 9}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(const struct cd *)0), struct cd) && sizeof(struct cd) == sizeof(struct cd)), "heroes-ffi-buffer cds_pad p 1293 1294 Cd const struct cd *"); HERO_NODEBUG int64_t hero_lend_e21_0 = ((__INT64_TYPE__)2); HERO_NODEBUG void *hero_lend_b21_0 = hero_lend_take_at(h2_pairs, hero_lend_e21_0, "cds_pad", "p", &hero_here); hero_pad_fill(hero_lend_b21_0, sizeof(struct cd), (size_t)hero_lend_e21_0, hero_pad_g_0, hero_pad_n_0); t34 = cds_pad((void *)hero_lend_b21_0); h2_pairs = hero_lend_give_at(h2_pairs, hero_lend_b21_0, hero_lend_e21_0, &hero_here); } }
     t35 = HERO_STR_LIT(hero_str_20);
     t36 = h_ffithepaddingcreadsiszero_handed_on(&h4_handed);
     t37 = HERO_STR_LIT(hero_str_20);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.work", 71, 9}; hero_lend_local_name(hero_lend_h3_made, "cd_pad", "p"); hero_pad_fill(&h3_made, sizeof(struct cd), 1, hero_pad_g_0, hero_pad_n_0); t38 = cd_pad(&h3_made); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cd_pad"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.work", 71, 9}; hero_lend_local_name(hero_lend_h3_made, "cd_pad", "p"); hero_pad_fill(&h3_made, sizeof(struct cd), 1, hero_pad_g_0, hero_pad_n_0); t38 = cd_pad(&h3_made); }
 #line 58
     hero_print_bool(t26); hero_print_str(t27); hero_print_int(t28); hero_print_str(t29); hero_print_int(t30); hero_print_str(t31); hero_print_int(t32); hero_print_str(t33); hero_print_int(t34); hero_print_str(t35); hero_print_int(t36); hero_print_str(t37); hero_print_int(t38); hero_print_end();
 #line 415 "ffithepaddingcreadsiszero.c"
@@ -423,7 +423,7 @@ void h_ffithepaddingcreadsiszero_work(void) {
 
 #line 74 "tests/golden/run/ffi-the-padding-c-reads-is-zero.hero"
 void h_ffithepaddingcreadsiszero_main(void) { HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.main", 75, 5}; (void)dirty(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "dirty"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-the-padding-c-reads-is-zero.hero", "ffi-the-padding-c-reads-is-zero.main", 75, 5}; (void)dirty(); }
     h_ffithepaddingcreadsiszero_work(); return;
 #line 429 "ffithepaddingcreadsiszero.c"
 }
@@ -580,7 +580,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0cfe093a23e3fca3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("36e1297f4460a7eb", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffithepaddingcreadsiszero\tffi-the-padding-c-reads-is-zero\n");

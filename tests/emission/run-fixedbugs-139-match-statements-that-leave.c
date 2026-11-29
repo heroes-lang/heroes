@@ -573,7 +573,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("403ac18c1db4a68b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6a1de1d13e3151d3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs139matchstatementsthatleave\tfixedbugs-139-match-statements-that-leave\n");

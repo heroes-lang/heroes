@@ -289,13 +289,13 @@ void h_fixedbugs2364arecordafteranothermodulespragmapackreadsasitsown_main(void)
 
 #line 10 "tests/golden/run/fixedbugs2364/leaves_pack.hero"
 Pl h_fixedbugs2364leavespack_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Pl t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/leaves_pack.hero", "leaves_pack.make", 11, 12}; t2 = pl_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pl_make"); } return t2;
+    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/leaves_pack.hero", "leaves_pack.make", 11, 12}; t2 = pl_make(t1); } return t2;
 #line 294 "fixedbugs2364arecordafteranothermodulespragmapackreadsasitsown.c"
 }
 
 #line 10 "tests/golden/run/fixedbugs2364/rp.hero"
 Rp h_fixedbugs2364rp_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Rp t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rp.hero", "rp.make", 11, 12}; t2 = rp_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "rp_make"); } return t2;
+    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rp.hero", "rp.make", 11, 12}; t2 = rp_make(t1); } return t2;
 #line 300 "fixedbugs2364arecordafteranothermodulespragmapackreadsasitsown.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2364leavespack_0Pl_eq(const Pl *hero_a, const Pl *hero_b) {
@@ -421,7 +421,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("37ca514905663e1b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("61ad718e25e2e963", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2364arecordafteranothermodulespragmapackreadsasitsown\tfixedbugs-2364-a-record-after-another-module-s-pragma-pack-reads-as-its-own\nfixedbugs2364leavespack\tleaves_pack\nfixedbugs2364rp\trp\n");

@@ -248,13 +248,13 @@ void h_fixedbugs2258eqonahandlegivenbacknamesitsplace_main(void);
 
 #line 14 "tests/golden/run/fixedbugs-2258-eq-on-a-handle-given-back-names-its-place.hero"
 void h_fixedbugs2258eqonahandlegivenbacknamesitsplace_closed(outer * *ph0_x) { HERO_NODEBUG outer *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = (*ph0_x); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-eq-on-a-handle-given-back-names-its-place.hero", "fixedbugs-2258-eq-on-a-handle-given-back-names-its-place.closed", 15, 5}; { hero_handle_alive_at(t1, "the argument `o` of `release`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "release", ((void *)0), &hero_here); (void)release(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "release"); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_x) == t1) (*ph0_x) = hero_handle_dead(); } } return;
+    t1 = (*ph0_x); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-eq-on-a-handle-given-back-names-its-place.hero", "fixedbugs-2258-eq-on-a-handle-given-back-names-its-place.closed", 15, 5}; { hero_handle_alive_at(t1, "the argument `o` of `release`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t1, "release", ((void *)0), &hero_here); (void)release(t1); if (hero_handle_ended(t1, hero_life_0_0) && (*ph0_x) == t1) (*ph0_x) = hero_handle_dead(); } } return;
 #line 253 "fixedbugs2258eqonahandlegivenbacknamesitsplace.c"
 }
 
 #line 17 "tests/golden/run/fixedbugs-2258-eq-on-a-handle-given-back-names-its-place.hero"
 void h_fixedbugs2258eqonahandlegivenbacknamesitsplace_main(void) { outer * h0_a; outer * h1_kept; HERO_NODEBUG int64_t t1; HERO_NODEBUG outer *t2, *t3, *t5, *t6; HERO_NODEBUG HeroStr t4; HERO_NODEBUG _Bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-eq-on-a-handle-given-back-names-its-place.hero", "fixedbugs-2258-eq-on-a-handle-given-back-names-its-place.main", 18, 17}; t2 = make_at(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_at"); hero_handle_acquired_at(t2, "release", &hero_here); } h0_a = t2;
+    t1 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-eq-on-a-handle-given-back-names-its-place.hero", "fixedbugs-2258-eq-on-a-handle-given-back-names-its-place.main", 18, 17}; t2 = make_at(t1); hero_handle_acquired_at(t2, "release", &hero_here); } h0_a = t2;
     t3 = h0_a; h1_kept = t3;
     h_fixedbugs2258eqonahandlegivenbacknamesitsplace_closed(&h0_a);
     t4 = HERO_STR_LIT(hero_str_6da75841); t5 = h1_kept; t6 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2258-eq-on-a-handle-given-back-names-its-place.hero", "fixedbugs-2258-eq-on-a-handle-given-back-names-its-place.main", 21, 26}; t7 = hero_handle_eq_at(t5, t6, &hero_here); } hero_print_str(t4); hero_print_bool(t7); hero_print_end(); return;
@@ -368,7 +368,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3e207d130cd28132", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("68039d582d4f2c7a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2258eqonahandlegivenbacknamesitsplace\tfixedbugs-2258-eq-on-a-handle-given-back-names-its-place\n");

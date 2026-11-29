@@ -254,10 +254,10 @@ void h_ffiborrowsowesnothing_main(void);
 
 #line 24 "tests/golden/run/ffi-borrows-owes-nothing.hero"
 void h_ffiborrowsowesnothing_main(void) { Slot * h0_mine; Slot * h1_theirs; HERO_NODEBUG int64_t t1, t5, t7, t8; HERO_NODEBUG Slot *t2, *t3, *t4, *t6, *t9; HERO_NODEBUG HeroStr t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 25, 12}; t2 = slot_open(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_open"); hero_handle_acquired_at(t2, "slot_close", &hero_here); } h0_mine = t2;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 26, 14}; t3 = slot_peek(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_peek"); hero_handle_lent(t3); } h1_theirs = t3;
-    t4 = h0_mine; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 27, 11}; hero_handle_alive_at(t4, "the argument `s` of `slot_value`", &hero_here); t5 = slot_value(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_value"); } t6 = h1_theirs; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 27, 33}; hero_handle_alive_at(t6, "the argument `s` of `slot_value`", &hero_here); t7 = slot_value(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_value"); } if (__builtin_add_overflow(t5, t7, &t8)) hero_panic_overflow_at("ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 27, 11); hero_print_int(t8); hero_print_end();
-    t9 = h0_mine; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 28, 5}; { hero_handle_alive_at(t9, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t9, "slot_close", ((void *)0), &hero_here); (void)slot_close(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_close"); if (hero_handle_ended(t9, hero_life_0_0) && h0_mine == t9) h0_mine = hero_handle_dead(); } }
+    t1 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 25, 12}; t2 = slot_open(t1); hero_handle_acquired_at(t2, "slot_close", &hero_here); } h0_mine = t2;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 26, 14}; t3 = slot_peek(); hero_handle_lent(t3); } h1_theirs = t3;
+    t4 = h0_mine; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 27, 11}; hero_handle_alive_at(t4, "the argument `s` of `slot_value`", &hero_here); t5 = slot_value(t4); } t6 = h1_theirs; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 27, 33}; hero_handle_alive_at(t6, "the argument `s` of `slot_value`", &hero_here); t7 = slot_value(t6); } if (__builtin_add_overflow(t5, t7, &t8)) hero_panic_overflow_at("ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 27, 11); hero_print_int(t8); hero_print_end();
+    t9 = h0_mine; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-borrows-owes-nothing.hero", "ffi-borrows-owes-nothing.main", 28, 5}; { hero_handle_alive_at(t9, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t9, "slot_close", ((void *)0), &hero_here); (void)slot_close(t9); if (hero_handle_ended(t9, hero_life_0_0) && h0_mine == t9) h0_mine = hero_handle_dead(); } }
     t10 = HERO_STR_LIT(hero_str_2f69e1a4); hero_print_str(t10); hero_print_end(); return;
 #line 263 "ffiborrowsowesnothing.c"
 }
@@ -369,7 +369,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("311e1b1c09b290df", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5b013b612a2f3c27", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiborrowsowesnothing\tffi-borrows-owes-nothing\n");

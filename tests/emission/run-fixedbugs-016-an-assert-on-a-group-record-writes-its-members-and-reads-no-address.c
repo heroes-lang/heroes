@@ -274,8 +274,8 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 17 "tests/golden/run/fixedbugs-016-an-assert-on-a-group-record-writes-its-members-and-reads-no-address.hero"
 void h_fixedbugs016anassertonagrouprecordwritesitsmembersandreadsnoaddress_main(void) { Pair h0_a; Pair h1_b; HERO_NODEBUG int32_t t1, t3; HERO_NODEBUG Pair t2, t4, t6, t7; HERO_NODEBUG HeroStr t5; HERO_NODEBUG _Bool t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-016-an-assert-on-a-group-record-writes-its-members-and-reads-no-address.hero", "fixedbugs-016-an-assert-on-a-group-record-writes-its-members-and-reads-no-address.main", 18, 9}; t2 = pair_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pair_make"); } h0_a = t2; hero_pad_fill(&h0_a, sizeof(Pair), 1, hero_pad_g_0, hero_pad_n_0);
-    t3 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-016-an-assert-on-a-group-record-writes-its-members-and-reads-no-address.hero", "fixedbugs-016-an-assert-on-a-group-record-writes-its-members-and-reads-no-address.main", 19, 9}; t4 = pair_make(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pair_make"); } h1_b = t4; hero_pad_fill(&h1_b, sizeof(Pair), 1, hero_pad_g_0, hero_pad_n_0);
+    t1 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-016-an-assert-on-a-group-record-writes-its-members-and-reads-no-address.hero", "fixedbugs-016-an-assert-on-a-group-record-writes-its-members-and-reads-no-address.main", 18, 9}; t2 = pair_make(t1); } h0_a = t2; hero_pad_fill(&h0_a, sizeof(Pair), 1, hero_pad_g_0, hero_pad_n_0);
+    t3 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-016-an-assert-on-a-group-record-writes-its-members-and-reads-no-address.hero", "fixedbugs-016-an-assert-on-a-group-record-writes-its-members-and-reads-no-address.main", 19, 9}; t4 = pair_make(t3); } h1_b = t4; hero_pad_fill(&h1_b, sizeof(Pair), 1, hero_pad_g_0, hero_pad_n_0);
     t5 = HERO_STR_LIT(hero_str_713ef5c); t6 = h0_a; t7 = h1_b; t8 = h_fixedbugs016anassertonagrouprecordwritesitsmembersandreadsnoaddress_0Pair_eq(&t6, &t7); if (t8) goto hero_bb1; else goto hero_bb2; hero_bb1: return; hero_bb2:
 #line 281 "fixedbugs016anassertonagrouprecordwritesitsmembersandreadsnoaddress.c"
     hero_panic_assert_shown_at(t5, h_0show_35500b11, &t6, &t7, 1, "fixedbugs-016-an-assert-on-a-group-record-writes-its-members-and-reads-no-address.hero", "fixedbugs-016-an-assert-on-a-group-record-writes-its-members-and-reads-no-address.main", 20, 12);
@@ -413,7 +413,7 @@ HERO_TU_LOCAL void h_0show_35500b11(HeroShow *hero_o, const void *hero_p) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("54764f904488db15", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7e596fd56505865d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs016anassertonagrouprecordwritesitsmembersandreadsnoaddress\tfixedbugs-016-an-assert-on-a-group-record-writes-its-members-and-reads-no-address\n");

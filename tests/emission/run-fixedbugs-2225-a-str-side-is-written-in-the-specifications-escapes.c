@@ -222,7 +222,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6622615b016db63a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("100581a121ea6182", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2225astrsideiswritteninthespecificationsescapes\tfixedbugs-2225-a-str-side-is-written-in-the-specifications-escapes\n");

@@ -270,10 +270,10 @@ void h_fixedbugsatransferintoavaluethatendsitwronglyisstoppedbeforec_main(void);
 
 #line 16 "tests/golden/run/fixedbugs-a-transfer-into-a-value-that-ends-it-wrongly-is-stopped-before-c.hero"
 void h_fixedbugsatransferintoavaluethatendsitwronglyisstoppedbeforec_main(void) { st * h0_s; wr * h1_w; HERO_NODEBUG st *t1, *t3; HERO_NODEBUG HeroStr t2, t6; HERO_NODEBUG wr *t4, *t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-transfer-into-a-value-that-ends-it-wrongly-is-stopped-before-c.hero", "fixedbugs-a-transfer-into-a-value-that-ends-it-wrongly-is-stopped-before-c.main", 17, 9}; t1 = st_popen(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "st_popen"); hero_handle_acquired_at(t1, "st_pclose", &hero_here); } h0_s = t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-transfer-into-a-value-that-ends-it-wrongly-is-stopped-before-c.hero", "fixedbugs-a-transfer-into-a-value-that-ends-it-wrongly-is-stopped-before-c.main", 17, 9}; t1 = st_popen(); hero_handle_acquired_at(t1, "st_pclose", &hero_here); } h0_s = t1;
     t2 = HERO_STR_LIT(hero_str_4a02223e); hero_print_str(t2); hero_print_end();
-    t3 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-transfer-into-a-value-that-ends-it-wrongly-is-stopped-before-c.hero", "fixedbugs-a-transfer-into-a-value-that-ends-it-wrongly-is-stopped-before-c.main", 19, 9}; { hero_handle_alive_at(t3, "the argument `s` of `wr_new`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_transferring_at(t3, "st_fclose", &hero_here); t4 = wr_new(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wr_new"); if (t4 != ((void *)0)) { if (hero_handle_ended(t3, hero_life_0_0) && h0_s == t3) h0_s = hero_handle_dead(); } else { hero_handle_kept(t3, hero_life_0_0); } hero_handle_acquired_at(t4, "wr_free", &hero_here); } } h1_w = t4;
-    t5 = h1_w; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-transfer-into-a-value-that-ends-it-wrongly-is-stopped-before-c.hero", "fixedbugs-a-transfer-into-a-value-that-ends-it-wrongly-is-stopped-before-c.main", 20, 5}; { hero_handle_alive_at(t5, "the argument `w` of `wr_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t5, "wr_free", ((void *)0), &hero_here); (void)wr_free(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wr_free"); if (hero_handle_ended(t5, hero_life_0_0) && h1_w == t5) h1_w = hero_handle_dead(); } }
+    t3 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-transfer-into-a-value-that-ends-it-wrongly-is-stopped-before-c.hero", "fixedbugs-a-transfer-into-a-value-that-ends-it-wrongly-is-stopped-before-c.main", 19, 9}; { hero_handle_alive_at(t3, "the argument `s` of `wr_new`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_transferring_at(t3, "st_fclose", &hero_here); t4 = wr_new(t3); if (t4 != ((void *)0)) { if (hero_handle_ended(t3, hero_life_0_0) && h0_s == t3) h0_s = hero_handle_dead(); } else { hero_handle_kept(t3, hero_life_0_0); } hero_handle_acquired_at(t4, "wr_free", &hero_here); } } h1_w = t4;
+    t5 = h1_w; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-transfer-into-a-value-that-ends-it-wrongly-is-stopped-before-c.hero", "fixedbugs-a-transfer-into-a-value-that-ends-it-wrongly-is-stopped-before-c.main", 20, 5}; { hero_handle_alive_at(t5, "the argument `w` of `wr_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t5, "wr_free", ((void *)0), &hero_here); (void)wr_free(t5); if (hero_handle_ended(t5, hero_life_0_0) && h1_w == t5) h1_w = hero_handle_dead(); } }
     t6 = HERO_STR_LIT(hero_str_4414937d); hero_print_str(t6); hero_print_end(); return;
 #line 279 "fixedbugsatransferintoavaluethatendsitwronglyisstoppedbeforec.c"
 }
@@ -396,7 +396,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7202ebbc1817a9e7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1be60c023894552f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsatransferintoavaluethatendsitwronglyisstoppedbeforec\tfixedbugs-a-transfer-into-a-value-that-ends-it-wrongly-is-stopped-before-c\n");

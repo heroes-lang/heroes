@@ -253,11 +253,11 @@ void h_handleacopymadebeforetheendistheruntimes_main(void);
 
 #line 16 "tests/golden/run/handle-a-copy-made-before-the-end-is-the-runtime-s.hero"
 void h_handleacopymadebeforetheendistheruntimes_main(void) { node * h0_a; node * h1_keep; HERO_NODEBUG int64_t t1, t6; HERO_NODEBUG node *t2, *t3, *t5, *t7, *t8; HERO_NODEBUG HeroStr t4, t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-copy-made-before-the-end-is-the-runtime-s.hero", "handle-a-copy-made-before-the-end-is-the-runtime-s.main", 17, 9}; t2 = node_new(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_new"); hero_handle_acquired_at(t2, "node_free", &hero_here); } h0_a = t2;
+    t1 = ((__INT64_TYPE__)5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-copy-made-before-the-end-is-the-runtime-s.hero", "handle-a-copy-made-before-the-end-is-the-runtime-s.main", 17, 9}; t2 = node_new(t1); hero_handle_acquired_at(t2, "node_free", &hero_here); } h0_a = t2;
     t3 = h0_a; h1_keep = t3;
-    t4 = HERO_STR_LIT(hero_str_4f2b9c5e); t5 = h1_keep; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-copy-made-before-the-end-is-the-runtime-s.hero", "handle-a-copy-made-before-the-end-is-the-runtime-s.main", 19, 33}; hero_handle_alive_at(t5, "the argument `n` of `node_peek`", &hero_here); t6 = node_peek(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_peek"); } hero_print_str(t4); hero_print_int(t6); hero_print_end();
-    t7 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-copy-made-before-the-end-is-the-runtime-s.hero", "handle-a-copy-made-before-the-end-is-the-runtime-s.main", 20, 5}; { hero_handle_alive_at(t7, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t7, "node_free", ((void *)0), &hero_here); (void)node_free(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_free"); if (hero_handle_ended(t7, hero_life_0_0) && h0_a == t7) h0_a = hero_handle_dead(); } }
-    t8 = h1_keep; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-copy-made-before-the-end-is-the-runtime-s.hero", "handle-a-copy-made-before-the-end-is-the-runtime-s.main", 21, 5}; { hero_handle_alive_at(t8, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t8, "node_free", ((void *)0), &hero_here); (void)node_free(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_free"); if (hero_handle_ended(t8, hero_life_0_0) && h1_keep == t8) h1_keep = hero_handle_dead(); } }
+    t4 = HERO_STR_LIT(hero_str_4f2b9c5e); t5 = h1_keep; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-copy-made-before-the-end-is-the-runtime-s.hero", "handle-a-copy-made-before-the-end-is-the-runtime-s.main", 19, 33}; hero_handle_alive_at(t5, "the argument `n` of `node_peek`", &hero_here); t6 = node_peek(t5); } hero_print_str(t4); hero_print_int(t6); hero_print_end();
+    t7 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-copy-made-before-the-end-is-the-runtime-s.hero", "handle-a-copy-made-before-the-end-is-the-runtime-s.main", 20, 5}; { hero_handle_alive_at(t7, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t7, "node_free", ((void *)0), &hero_here); (void)node_free(t7); if (hero_handle_ended(t7, hero_life_0_0) && h0_a == t7) h0_a = hero_handle_dead(); } }
+    t8 = h1_keep; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-a-copy-made-before-the-end-is-the-runtime-s.hero", "handle-a-copy-made-before-the-end-is-the-runtime-s.main", 21, 5}; { hero_handle_alive_at(t8, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t8, "node_free", ((void *)0), &hero_here); (void)node_free(t8); if (hero_handle_ended(t8, hero_life_0_0) && h1_keep == t8) h1_keep = hero_handle_dead(); } }
     t9 = HERO_STR_LIT(hero_str_4414937d); hero_print_str(t9); hero_print_end(); return;
 #line 263 "handleacopymadebeforetheendistheruntimes.c"
 }
@@ -369,7 +369,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4344a97430defc03", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6d27c9b9515ba74b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("handleacopymadebeforetheendistheruntimes\thandle-a-copy-made-before-the-end-is-the-runtime-s\n");

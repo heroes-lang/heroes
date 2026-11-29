@@ -243,9 +243,10 @@ void h_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattod
 int64_t h_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker(int64_t h0_n);
 int64_t h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker, h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker);
+    if (hero_f == (void (*)(void))h_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker, h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker, hero_cbd_h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker);
     return hero_cb_value_given(hero_f);
 }
 
@@ -271,16 +272,17 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2492aheroesfuncti
 int64_t h_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker(int64_t h0_n) { hero_thread_guard("fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo.worker"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_5de6536f); t2 = h0_n; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_n; return t3;
-#line 275 "fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo.c"
+#line 276 "fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo.worker", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker);
+    HERO_CB_ENTERED("fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo.worker", hero_cbd_h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker);
     int64_t hero_result = h_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker, hero_cbd_h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker, h_0rcb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker, "fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo.worker", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker, hero_cbd_h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker, h_0rcb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker, "fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo.worker", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker, h_0rcb_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker))(h0_n);
 }
@@ -288,8 +290,8 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 19 "tests/golden/run/fixedbugs-2492-a-heroes-function-c-calls-on-a-thread-of-its-own-is-refused-naming-what-to-do.hero"
 void h_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_7dfe032b); hero_print_str(t1); hero_print_end();
-    t2 = h_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2492-a-heroes-function-c-calls-on-a-thread-of-its-own-is-refused-naming-what-to-do.hero", "fixedbugs-2492-a-heroes-function-c-calls-on-a-thread-of-its-own-is-refused-naming-what-to-do.main", 21, 11}; t3 = hero_ccd_h_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_foreign_call((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "foreign_call"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t3); hero_print_end(); return;
-#line 293 "fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo.c"
+    t2 = h_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_worker; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2492-a-heroes-function-c-calls-on-a-thread-of-its-own-is-refused-naming-what-to-do.hero", "fixedbugs-2492-a-heroes-function-c-calls-on-a-thread-of-its-own-is-refused-naming-what-to-do.main", 21, 11}; t3 = hero_ccd_h_fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo_foreign_call((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t3); hero_print_end(); return;
+#line 295 "fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -406,7 +408,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("684994b9344d355b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("122cb4ff54c9e0a3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2492aheroesfunctionccallsonathreadofitsownisrefusednamingwhattodo\tfixedbugs-2492-a-heroes-function-c-calls-on-a-thread-of-its-own-is-refused-naming-what-to-do\n");

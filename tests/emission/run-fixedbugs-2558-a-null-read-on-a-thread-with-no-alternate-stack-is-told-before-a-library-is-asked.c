@@ -235,9 +235,9 @@ void h_fixedbugs2558anullreadonathreadwithnoalternatestackistoldbeforealibraryis
 
 #line 19 "tests/golden/run/fixedbugs-2558-a-null-read-on-a-thread-with-no-alternate-stack-is-told-before-a-library-is-asked.hero"
 void h_fixedbugs2558anullreadonathreadwithnoalternatestackistoldbeforealibraryisasked_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2558-a-null-read-on-a-thread-with-no-alternate-stack-is-told-before-a-library-is-asked.hero", "fixedbugs-2558-a-null-read-on-a-thread-with-no-alternate-stack-is-told-before-a-library-is-asked.main", 20, 5}; (void)lib_ends_in_silence(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_ends_in_silence"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2558-a-null-read-on-a-thread-with-no-alternate-stack-is-told-before-a-library-is-asked.hero", "fixedbugs-2558-a-null-read-on-a-thread-with-no-alternate-stack-is-told-before-a-library-is-asked.main", 20, 5}; (void)lib_ends_in_silence(); }
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2558-a-null-read-on-a-thread-with-no-alternate-stack-is-told-before-a-library-is-asked.hero", "fixedbugs-2558-a-null-read-on-a-thread-with-no-alternate-stack-is-told-before-a-library-is-asked.main", 22, 11}; t2 = lib_read_on_plain_thread(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_read_on_plain_thread"); } hero_print_int(t2); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2558-a-null-read-on-a-thread-with-no-alternate-stack-is-told-before-a-library-is-asked.hero", "fixedbugs-2558-a-null-read-on-a-thread-with-no-alternate-stack-is-told-before-a-library-is-asked.main", 22, 11}; t2 = lib_read_on_plain_thread(); } hero_print_int(t2); hero_print_end(); return;
 #line 242 "fixedbugs2558anullreadonathreadwithnoalternatestackistoldbeforealibraryisasked.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -337,7 +337,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("00a36f53264e0793", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2a868f9846cab2db", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2558anullreadonathreadwithnoalternatestackistoldbeforealibraryisasked\tfixedbugs-2558-a-null-read-on-a-thread-with-no-alternate-stack-is-told-before-a-library-is-asked\n");

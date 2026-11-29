@@ -248,9 +248,10 @@ void h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_main
 int64_t h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk(int64_t h0_n);
 int64_t h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk, h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk);
+    if (hero_f == (void (*)(void))h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk, h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk, hero_cbd_h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk);
     return hero_cb_value_given(hero_f);
 }
 
@@ -329,16 +330,17 @@ int64_t h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_t
     t7 = h1_i; t8 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.talk", 23, 13); h1_i = t9; goto hero_bb1; hero_bb3:
 #line 25
     t10 = h0_n; return t10;
-#line 333 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
+#line 334 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk);
 __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.talk", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.talk", hero_cbd_h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk);
     int64_t hero_result = h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk, hero_cbd_h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk, h_0rcb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk, "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.talk", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk, hero_cbd_h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk, h_0rcb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk, "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.talk", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk, h_0rcb_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk))(h0_n);
 }
@@ -350,7 +352,7 @@ h_0opt_e201354 h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedpri
     t7 = h0_n; t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t7}; t10 = h2_own2; h2_own2 = t8; h_0opt_e201354_release(&t10); h1_ret0 = t8; goto hero_bb4; hero_bb2:
 #line 29
     t4 = HERO_STR_LIT(hero_str_4101b761); t5 = HERO_STR_LIT(hero_str_140cc54b); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t11 = h3_own3; h3_own3 = t6; h_0opt_e201354_release(&t11); h1_ret0 = t6; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 354 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
+#line 356 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
     t9 = h1_ret0;
     h_0opt_e201354_retain(&t9);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -360,20 +362,20 @@ h_0opt_e201354 h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedpri
 
 #line 32 "tests/golden/run/fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero"
 void h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_main(void) { int64_t h0_t; HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t10, t11, t15, t17, t21, t22; HERO_NODEBUG int64_t t1, t2, t5, t6, t9, t12, t13, t18, t19; HERO_NODEBUG _Bool t3, t14; HERO_NODEBUG h_0fn_48ac9712 t4; HERO_NODEBUG uint32_t t7; HERO_NODEBUG HeroFailure t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.main", 33, 8}; t1 = hero_ccd_h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_unread_stdout(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "unread_stdout"); } t2 = ((__INT64_TYPE__)1); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 365 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.main", 33, 8}; t1 = hero_ccd_h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_unread_stdout(); } t2 = ((__INT64_TYPE__)1); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 367 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
     return;
 hero_bb2:
 #line 34 "tests/golden/run/fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero"
-    t4 = h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk; t5 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.main", 34, 13}; t6 = hero_ccd_h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t4), t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_t = t6;
-    t7 = ((__UINT64_TYPE__)200000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.main", 35, 13}; (void)hero_ccd_h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_usleep(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "usleep"); }
+    t4 = h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_talk; t5 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.main", 34, 13}; t6 = hero_ccd_h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t4), t5); } h0_t = t6;
+    t7 = ((__UINT64_TYPE__)200000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.main", 35, 13}; (void)hero_ccd_h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_usleep(t7); }
     t9 = h0_t; t10 = h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_refused(t9); t21 = h2_own2; h2_own2 = t10; h_0opt_e201354_release(&t21); t22 = h1_f0; h_0opt_e201354_retain(&t10); h1_f0 = t10; h_0opt_e201354_release(&t22); t11 = h1_f0; t12 = t11.hero_tag; t13 = ((__INT64_TYPE__)0); t14 = t12 == t13; if (t14) goto hero_bb4; else goto hero_bb5; hero_bb3: goto hero_bb1; hero_bb4: t17 = h1_f0; t18 = t17.hero_as.hero_ok; hero_print_int(t18); hero_print_end();
-    t19 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.main", 37, 13}; (void)hero_ccd_h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_hero_thread_join(t19); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } goto hero_bb1; hero_bb5:
+    t19 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.main", 37, 13}; (void)hero_ccd_h_fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting_hero_thread_join(t19); } goto hero_bb1; hero_bb5:
 #line 36
     t15 = h1_f0; t16 = t15.hero_as.hero_err;
-#line 377 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
+#line 379 "fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting.c"
     hero_panic_must_at(t16, "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.main", 36, 15);
     hero_unreachable();
 }
@@ -474,7 +476,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3a28db2b75e05813", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("640bfb70165d035c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2587amustonanerroristoldatoncewhileathreadisblockedprinting\tfixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing\n");

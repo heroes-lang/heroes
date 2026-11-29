@@ -399,7 +399,7 @@ HERO_TU_LOCAL void h_0take_2468ffcc(HeroCross *hero_b, void *hero_p) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("44e0aded5f677e23", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6ec3ce327fe4296b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsasendtoaclosedmailboxfailsandclosingagaindoesnothing\tthreads-a-send-to-a-closed-mailbox-fails-and-closing-again-does-nothing\n");

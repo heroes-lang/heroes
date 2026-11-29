@@ -247,11 +247,11 @@ void h_fixedbugsadoublereleasebeforeanyacquisitionisstoppedbeforec_main(void);
 
 #line 25 "tests/golden/run/fixedbugs-a-double-release-before-any-acquisition-is-stopped-before-c.hero"
 void h_fixedbugsadoublereleasebeforeanyacquisitionisstoppedbeforec_main(void) { gg * h0_a; gg * h1_twice; HERO_NODEBUG gg *t1, *t3, *t4, *t5; HERO_NODEBUG HeroStr t2, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-double-release-before-any-acquisition-is-stopped-before-c.hero", "fixedbugs-a-double-release-before-any-acquisition-is-stopped-before-c.main", 26, 9}; t1 = g_open(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "g_open"); hero_handle_lent(t1); } h0_a = t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-double-release-before-any-acquisition-is-stopped-before-c.hero", "fixedbugs-a-double-release-before-any-acquisition-is-stopped-before-c.main", 26, 9}; t1 = g_open(); hero_handle_lent(t1); } h0_a = t1;
     t2 = HERO_STR_LIT(hero_str_4a02223e); hero_print_str(t2); hero_print_end();
     t3 = h0_a; h1_twice = t3;
-    t4 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-double-release-before-any-acquisition-is-stopped-before-c.hero", "fixedbugs-a-double-release-before-any-acquisition-is-stopped-before-c.main", 29, 5}; { hero_handle_alive_at(t4, "the argument `x` of `g_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t4, "g_close", ((void *)0), &hero_here); (void)g_close(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "g_close"); if (hero_handle_ended(t4, hero_life_0_0) && h0_a == t4) h0_a = hero_handle_dead(); } }
-    t5 = h1_twice; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-double-release-before-any-acquisition-is-stopped-before-c.hero", "fixedbugs-a-double-release-before-any-acquisition-is-stopped-before-c.main", 30, 5}; { hero_handle_alive_at(t5, "the argument `x` of `g_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t5, "g_close", ((void *)0), &hero_here); (void)g_close(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "g_close"); if (hero_handle_ended(t5, hero_life_0_0) && h1_twice == t5) h1_twice = hero_handle_dead(); } }
+    t4 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-double-release-before-any-acquisition-is-stopped-before-c.hero", "fixedbugs-a-double-release-before-any-acquisition-is-stopped-before-c.main", 29, 5}; { hero_handle_alive_at(t4, "the argument `x` of `g_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t4, "g_close", ((void *)0), &hero_here); (void)g_close(t4); if (hero_handle_ended(t4, hero_life_0_0) && h0_a == t4) h0_a = hero_handle_dead(); } }
+    t5 = h1_twice; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-double-release-before-any-acquisition-is-stopped-before-c.hero", "fixedbugs-a-double-release-before-any-acquisition-is-stopped-before-c.main", 30, 5}; { hero_handle_alive_at(t5, "the argument `x` of `g_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t5, "g_close", ((void *)0), &hero_here); (void)g_close(t5); if (hero_handle_ended(t5, hero_life_0_0) && h1_twice == t5) h1_twice = hero_handle_dead(); } }
     t6 = HERO_STR_LIT(hero_str_73bdf5b2); hero_print_str(t6); hero_print_end(); return;
 #line 257 "fixedbugsadoublereleasebeforeanyacquisitionisstoppedbeforec.c"
 }
@@ -363,7 +363,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("39a2a17f2d4afaf1", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6385c1c44dc7a639", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsadoublereleasebeforeanyacquisitionisstoppedbeforec\tfixedbugs-a-double-release-before-any-acquisition-is-stopped-before-c\n");

@@ -240,9 +240,9 @@ void h_fixedbugs171aloaderspointerssetthencalled_main(void);
 
 #line 15 "tests/golden/run/fixedbugs-171-a-loaders-pointers-set-then-called.hero"
 void h_fixedbugs171aloaderspointerssetthencalled_main(void) { HERO_NODEBUG int32_t t1, t2, t3, t4, t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-171-a-loaders-pointers-set-then-called.hero", "fixedbugs-171-a-loaders-pointers-set-then-called.main", 16, 5}; (void)load_all(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "load_all"); }
-    t1 = ((__INT64_TYPE__)2); t2 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-171-a-loaders-pointers-set-then-called.hero", "fixedbugs-171-a-loaders-pointers-set-then-called.main", 17, 11}; t3 = vkAdd(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "vkAdd"); } hero_print_int(t3); hero_print_end();
-    t4 = ((__INT64_TYPE__)4); t5 = ((__INT64_TYPE__)5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-171-a-loaders-pointers-set-then-called.hero", "fixedbugs-171-a-loaders-pointers-set-then-called.main", 18, 11}; t6 = glAdd(t4, t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "glAdd"); } hero_print_int(t6); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-171-a-loaders-pointers-set-then-called.hero", "fixedbugs-171-a-loaders-pointers-set-then-called.main", 16, 5}; (void)load_all(); }
+    t1 = ((__INT64_TYPE__)2); t2 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-171-a-loaders-pointers-set-then-called.hero", "fixedbugs-171-a-loaders-pointers-set-then-called.main", 17, 11}; t3 = vkAdd(t1, t2); } hero_print_int(t3); hero_print_end();
+    t4 = ((__INT64_TYPE__)4); t5 = ((__INT64_TYPE__)5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-171-a-loaders-pointers-set-then-called.hero", "fixedbugs-171-a-loaders-pointers-set-then-called.main", 18, 11}; t6 = glAdd(t4, t5); } hero_print_int(t6); hero_print_end(); return;
 #line 247 "fixedbugs171aloaderspointerssetthencalled.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -342,7 +342,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("075bb0074d8229f1", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("313ed04c6dfed539", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs171aloaderspointerssetthencalled\tfixedbugs-171-a-loaders-pointers-set-then-called\n");

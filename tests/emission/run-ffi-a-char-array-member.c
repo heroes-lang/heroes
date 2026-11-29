@@ -265,7 +265,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 void h_ffiachararraymember_main(void) { Tag h0_t; HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_f1 = {0}, h3_f2 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, t10, t11, t15, t17, t21, t22, t26, t28, t32, t33, t37, t39, t41, t42, t43, t44, t45, t46; HERO_NODEBUG int8_t t1, t2, t3, t4, t20; HERO_NODEBUG int32_t t6, t9, t31; HERO_NODEBUG Tag t7, t8; HERO_NODEBUG int64_t t12, t13, t18, t19, t23, t24, t29, t34, t35, t40; HERO_NODEBUG _Bool t14, t25, t36; HERO_NODEBUG HeroFailure t16, t27, t38; HERO_NODEBUG HeroStr t30; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
 #line 42
     t1 = ((__INT64_TYPE__)68); t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)0); t4 = ((__INT64_TYPE__)0); t6 = ((__INT64_TYPE__)7); t7 = (Tag){.name = {t1, t2, t3, t4}, .id = t6}; h0_t = t7; hero_pad_fill(&h0_t, sizeof(Tag), 1, hero_pad_g_0, hero_pad_n_0);
-    t8 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-char-array-member.hero", "ffi-a-char-array-member.main", 43, 11}; t9 = tag_first(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "tag_first"); } t10 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t9}; t41 = h4_own4; h4_own4 = t10; h_0opt_e201354_release(&t41); t42 = h1_f0; h_0opt_e201354_retain(&t10); h1_f0 = t10; h_0opt_e201354_release(&t42); t11 = h1_f0; t12 = t11.hero_tag; t13 = ((__INT64_TYPE__)0); t14 = t12 == t13; if (t14) goto hero_bb1; else goto hero_bb2; hero_bb1: t17 = h1_f0; t18 = t17.hero_as.hero_ok; hero_print_int(t18); hero_print_end();
+    t8 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-char-array-member.hero", "ffi-a-char-array-member.main", 43, 11}; t9 = tag_first(t8); } t10 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t9}; t41 = h4_own4; h4_own4 = t10; h_0opt_e201354_release(&t41); t42 = h1_f0; h_0opt_e201354_retain(&t10); h1_f0 = t10; h_0opt_e201354_release(&t42); t11 = h1_f0; t12 = t11.hero_tag; t13 = ((__INT64_TYPE__)0); t14 = t12 == t13; if (t14) goto hero_bb1; else goto hero_bb2; hero_bb1: t17 = h1_f0; t18 = t17.hero_as.hero_ok; hero_print_int(t18); hero_print_end();
     t19 = ((__INT64_TYPE__)0); t20 = h0_t.name[((uint64_t)(t19) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "ffi-a-char-array-member.hero", "ffi-a-char-array-member.main", 44, 11), (int64_t)0) : (t19))]; t21 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t20}; t43 = h5_own5; h5_own5 = t21; h_0opt_e201354_release(&t43); t44 = h2_f1; h_0opt_e201354_retain(&t21); h2_f1 = t21; h_0opt_e201354_release(&t44); t22 = h2_f1; t23 = t22.hero_tag; t24 = ((__INT64_TYPE__)0); t25 = t23 == t24; if (t25) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 43
     t15 = h1_f0; t16 = t15.hero_as.hero_err;
@@ -410,7 +410,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2f53261470ce7263", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("59364659114b1dac", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiachararraymember\tffi-a-char-array-member\n");

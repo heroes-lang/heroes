@@ -263,9 +263,10 @@ h_0fn_59857e3b h_vals_absolute(void);
 int32_t h_main_plus_one(int32_t h0_n);
 int32_t h_0cb_main_plus_one(int32_t h0_n);
 void hero_cbt_h_0cb_main_plus_one(void);
+HERO_CB_DESC(hero_cbd_h_0cb_main_plus_one);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_main_plus_one) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_main_plus_one, h_0cb_main_plus_one);
+    if (hero_f == (void (*)(void))h_main_plus_one) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_main_plus_one, h_0cb_main_plus_one, hero_cbd_h_0cb_main_plus_one);
     return hero_cb_value_given(hero_f);
 }
 
@@ -323,33 +324,34 @@ __attribute__((__unused__)) static int32_t hero_ccd_h_vals_abs(int32_t hero_a0) 
 int32_t h_main_plus_one(int32_t h0_n) { hero_thread_guard("main.plus_one"); h_0fn_59857e3b h1_f; HERO_NODEBUG h_0fn_59857e3b t1, t2; HERO_NODEBUG int32_t t3, t4, t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_vals_absolute(); h1_f = t1;
     t2 = h1_f; t3 = h0_n; t4 = t2(t3); t5 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("main.hero", "main.plus_one", 26, 12); return t6;
-#line 327 "main.c"
+#line 328 "main.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_main_plus_one);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int32_t h_0rcb_main_plus_one(int32_t h0_n) {
-    hero_callback_entered("main.plus_one", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_main_plus_one);
+    HERO_CB_ENTERED("main.plus_one", hero_cbd_h_0cb_main_plus_one); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_main_plus_one);
     int32_t hero_result = h_main_plus_one(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_plus_one, hero_cbd_h_0cb_main_plus_one, h_0rcb_main_plus_one, "main.plus_one", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_plus_one, hero_cbd_h_0cb_main_plus_one, h_0rcb_main_plus_one, "main.plus_one", 1, HERO_CB_KIND(int32_t), HERO_CB_KIND(int32_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int32_t h_0cb_main_plus_one(int32_t h0_n) {
     return ((int32_t (*)(int32_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_main_plus_one, h_0rcb_main_plus_one))(h0_n);
 }
 
 #line 28 "tests/golden/run/fixedbugs-2913-a-bound-function-made-a-value-in-one-module-is-the-function-c-compares-in-another.case/main.hero"
 void h_main_main(void) { h_0fn_59857e3b h0_f; HERO_NODEBUG h_0fn_59857e3b t1, t3, t4, t7; HERO_NODEBUG int32_t t2, t5, t6, t8, t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_vals_absolute(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 29, 11}; t2 = hero_ccd_h_main_is_abs2913((h_0fn_59857e3b)hero_callback_of((void (*)(void))t1)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "is_abs2913"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t2); hero_print_end();
+    t1 = h_vals_absolute(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 29, 11}; t2 = hero_ccd_h_main_is_abs2913((h_0fn_59857e3b)hero_callback_of((void (*)(void))t1)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t2); hero_print_end();
     t3 = h_vals_absolute(); h0_f = t3;
     t4 = h0_f; t5 = ((__INT64_TYPE__)-7); t6 = t4(t5); hero_print_int(t6); hero_print_end();
-    t7 = h_main_plus_one; t8 = ((__INT64_TYPE__)-7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 32, 11}; t9 = hero_ccd_h_main_call_back2913((h_0fn_59857e3b)hero_callback_of((void (*)(void))t7), t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "call_back2913"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t9); hero_print_end(); return;
-#line 347 "main.c"
+    t7 = h_main_plus_one; t8 = ((__INT64_TYPE__)-7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 32, 11}; t9 = hero_ccd_h_main_call_back2913((h_0fn_59857e3b)hero_callback_of((void (*)(void))t7), t8); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t9); hero_print_end(); return;
+#line 349 "main.c"
 }
 
 #line 8 "tests/golden/run/fixedbugs-2913-a-bound-function-made-a-value-in-one-module-is-the-function-c-compares-in-another.case/vals.hero"
 h_0fn_59857e3b h_vals_absolute(void) { HERO_NODEBUG h_0fn_59857e3b t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_value_abs; return t1;
-#line 353 "main.c"
+#line 355 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -466,7 +468,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("17878c834c2057e2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("416aacc86c9d032a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

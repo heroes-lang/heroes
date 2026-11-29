@@ -250,7 +250,7 @@ int64_t h_fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed_lend(void) {
 #line 35
     int64_t *const hero_lend_h0_n = (int64_t *)hero_lend_local(sizeof(int64_t), "fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed.lend", "n"); HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); h0_n = t1;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.lend", 37, 5}; hero_lend_local_name(hero_lend_h0_n, "cell_keep", "out"); (void)cell_keep((void *)&h0_n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cell_keep"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.lend", 37, 5}; hero_lend_local_name(hero_lend_h0_n, "cell_keep", "out"); (void)cell_keep((void *)&h0_n); }
     t2 = h0_n; hero_lend_local_give(hero_lend_h0_n); return t2;
 #line 256 "fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed.c"
 }
@@ -263,7 +263,7 @@ int64_t h_fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed_lend_again(voi
 #line 40
     int64_t *const hero_lend_h0_m = (int64_t *)hero_lend_local(sizeof(int64_t), "fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed.lend_again", "m"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); h0_m = t1;
-    t2 = ((__INT64_TYPE__)5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.lend_again", 42, 5}; hero_lend_local_name(hero_lend_h0_m, "put_one", "x"); (void)put_one((void *)&h0_m, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "put_one"); }
+    t2 = ((__INT64_TYPE__)5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.lend_again", 42, 5}; hero_lend_local_name(hero_lend_h0_m, "put_one", "x"); (void)put_one((void *)&h0_m, t2); }
     t3 = h0_m; hero_lend_local_give(hero_lend_h0_m); return t3;
 #line 269 "fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed.c"
 }
@@ -272,7 +272,7 @@ int64_t h_fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed_lend_again(voi
 #line 45 "tests/golden/run/fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.hero"
 void h_fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed_main(void) { HERO_NODEBUG int64_t t1, t2, t4; HERO_NODEBUG HeroStr t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed_lend(); hero_print_int(t1); hero_print_end();
-    t2 = ((__INT64_TYPE__)77); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.main", 47, 5}; (void)cell_write_later(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cell_write_later"); }
+    t2 = ((__INT64_TYPE__)77); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-is-named.main", 47, 5}; (void)cell_write_later(t2); }
     t3 = HERO_STR_LIT(hero_str_42bddec1); hero_print_str(t3); hero_print_end();
     t4 = h_fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed_lend_again(); hero_print_int(t4); hero_print_end(); return;
 #line 279 "fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed.c"
@@ -374,7 +374,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7e0fca584d659c21", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("27f2ea9e6de24769", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed\tfixedbugs-451-a-local-c-writes-after-its-function-returns-is-named\n");

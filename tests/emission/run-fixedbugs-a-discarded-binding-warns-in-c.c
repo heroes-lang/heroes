@@ -226,7 +226,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1399abb15efd5b8e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3d7ccbf67f7a06d6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsadiscardedbindingwarnsinc\tfixedbugs-a-discarded-binding-warns-in-c\n");

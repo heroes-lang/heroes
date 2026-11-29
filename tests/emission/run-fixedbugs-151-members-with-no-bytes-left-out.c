@@ -242,7 +242,7 @@ void h_fixedbugs151memberswithnobytesleftout_main(void);
 
 #line 28 "tests/golden/run/fixedbugs-151-members-with-no-bytes-left-out.hero"
 void h_fixedbugs151memberswithnobytesleftout_main(void) { HERO_NODEBUG ZE t1; HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-members-with-no-bytes-left-out.hero", "fixedbugs-151-members-with-no-bytes-left-out.main", 29, 11}; t1 = make_ze(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_ze"); } t2 = t1.x; hero_print_int(t2); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-members-with-no-bytes-left-out.hero", "fixedbugs-151-members-with-no-bytes-left-out.main", 29, 11}; t1 = make_ze(); } t2 = t1.x; hero_print_int(t2); hero_print_end(); return;
 #line 247 "fixedbugs151memberswithnobytesleftout.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs151memberswithnobytesleftout_0ZE_eq(const ZE *hero_a, const ZE *hero_b) {
@@ -354,7 +354,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("279e097777715a8b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("518129bc17ee05d4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs151memberswithnobytesleftout\tfixedbugs-151-members-with-no-bytes-left-out\n");

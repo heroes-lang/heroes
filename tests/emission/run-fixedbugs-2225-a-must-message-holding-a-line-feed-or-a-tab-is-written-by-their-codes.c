@@ -235,7 +235,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6feeacf423be0378", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("19d1cd3a443aaec0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2225amustmessageholdingalinefeedoratabiswrittenbytheircodes\tfixedbugs-2225-a-must-message-holding-a-line-feed-or-a-tab-is-written-by-their-codes\n");

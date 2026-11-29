@@ -429,7 +429,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6eac4be001b73f4b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("188f6c262233ea93", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs094aconstanttheheaderspellsasanexpressionstillbuilds\tfixedbugs-094-a-constant-the-header-spells-as-an-expression-still-builds\n");

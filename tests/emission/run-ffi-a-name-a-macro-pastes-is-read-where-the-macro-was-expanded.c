@@ -240,8 +240,8 @@ void h_main_main(void);
 
 #line 25 "tests/golden/run/ffi-a-name-a-macro-pastes-is-read-where-the-macro-was-expanded.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG float t1, t2, t3, t4, t5, t6, t7; HERO_NODEBUG _Bool t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = 0x1.4p+2; t2 = 0x1p+1; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 26, 11}; t3 = fdimf(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fdimf"); } hero_print_f32(t3); hero_print_end();
-    t4 = 0x1p+0; t5 = 0x1p+1; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 27, 11}; t6 = nextafterf(t4, t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "nextafterf"); } t7 = 0x1p+0; if (t6 != t6 || t7 != t7) hero_panic_at("a nan in `>`: it is neither less nor greater, so both arms would be false", "main.hero", "main.main", 27, 11); t8 = t6 > t7; hero_print_bool(t8); hero_print_end(); return;
+    t1 = 0x1.4p+2; t2 = 0x1p+1; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 26, 11}; t3 = fdimf(t1, t2); } hero_print_f32(t3); hero_print_end();
+    t4 = 0x1p+0; t5 = 0x1p+1; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 27, 11}; t6 = nextafterf(t4, t5); } t7 = 0x1p+0; if (t6 != t6 || t7 != t7) hero_panic_at("a nan in `>`: it is neither less nor greater, so both arms would be false", "main.hero", "main.main", 27, 11); t8 = t6 > t7; hero_print_bool(t8); hero_print_end(); return;
 #line 246 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -341,7 +341,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1589b58a350588f1", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3f6cd5cf55823439", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

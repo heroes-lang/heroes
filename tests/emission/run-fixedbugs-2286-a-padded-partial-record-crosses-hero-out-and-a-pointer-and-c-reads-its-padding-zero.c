@@ -293,7 +293,7 @@ __attribute__((__noinline__)) void h_fixedbugs2286apaddedpartialrecordcrossesher
 #define t4 (*hero_big_t4)
 #line 17
     HERO_NODEBUG int8_t t1, t3; HERO_NODEBUG int64_t t2; HERO_NODEBUG struct fixedbugs_2338_padded *const hero_big_t4 = (struct fixedbugs_2338_padded *)hero_frame_take(sizeof(struct fixedbugs_2338_padded)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.hero", "fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.make", 18, 5}; (void)fixedbugs_2338_scribble(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2338_scribble"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.hero", "fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.make", 18, 5}; (void)fixedbugs_2338_scribble(); }
     t1 = ((__INT64_TYPE__)1); t2 = h0_n; t3 = ((__INT64_TYPE__)2); t4 = *(struct fixedbugs_2338_padded *)__builtin_memset(&t4, 0, sizeof t4); __builtin_memset(&t4, 0, sizeof t4); t4.a = t1; t4.b = t2; t4.c = t3; if (hero_out != ((void *)0)) *hero_out = t4; hero_frame_give(hero_big_t4); return;
 #line 299 "fixedbugs2286apaddedpartialrecordcrossesherooutandapointerandcreadsitspaddingzero.c"
 }
@@ -310,8 +310,8 @@ int64_t h_fixedbugs2286apaddedpartialrecordcrossesherooutandapointerandcreadsits
 #define h0_p (*hero_in_h0_p)
 #line 21
     HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.hero", "fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.inspect", 22, 5}; (void)fixedbugs_2338_scribble(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2338_scribble"); }
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.hero", "fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.inspect", 23, 12}; hero_pad_fill(&(*(struct fixedbugs_2338_padded *)hero_in_h0_p), sizeof(struct fixedbugs_2338_padded), 1, hero_pad_g_0, hero_pad_n_0); t1 = fixedbugs_2338_dirty(&h0_p); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2338_dirty"); } return t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.hero", "fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.inspect", 22, 5}; (void)fixedbugs_2338_scribble(); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.hero", "fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.inspect", 23, 12}; hero_pad_fill(&(*(struct fixedbugs_2338_padded *)hero_in_h0_p), sizeof(struct fixedbugs_2338_padded), 1, hero_pad_g_0, hero_pad_n_0); t1 = fixedbugs_2338_dirty(&h0_p); } return t1;
 #line 316 "fixedbugs2286apaddedpartialrecordcrossesherooutandapointerandcreadsitspaddingzero.c"
 }
 #undef h0_p
@@ -329,9 +329,9 @@ __attribute__((__noinline__)) void h_fixedbugs2286apaddedpartialrecordcrossesher
 #define t4 (*hero_big_t4)
 #line 25
     struct fixedbugs_2338_padded *const hero_lend_h0_p = (struct fixedbugs_2338_padded *)hero_lend_local(sizeof(struct fixedbugs_2338_padded), "fixedbugs2286apaddedpartialrecordcrossesherooutandapointerandcreadsitspaddingzero.main", "p"); HERO_NODEBUG int64_t t1, t3, t5, t6; HERO_NODEBUG struct fixedbugs_2338_padded *const hero_big_t2 = (struct fixedbugs_2338_padded *)hero_frame_take(sizeof(struct fixedbugs_2338_padded)); HERO_NODEBUG struct fixedbugs_2338_padded *const hero_big_t4 = (struct fixedbugs_2338_padded *)hero_frame_take(sizeof(struct fixedbugs_2338_padded)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.hero", "fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.main", 26, 5}; (void)fixedbugs_2338_scribble(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2338_scribble"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.hero", "fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.main", 26, 5}; (void)fixedbugs_2338_scribble(); }
     t1 = ((__INT64_TYPE__)7); h_fixedbugs2286apaddedpartialrecordcrossesherooutandapointerandcreadsitspaddingzero_make(&t2, t1); h0_p = t2; hero_pad_fill(&h0_p, sizeof(struct fixedbugs_2338_padded), 1, hero_pad_g_0, hero_pad_n_0);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.hero", "fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.main", 28, 11}; hero_lend_local_name(hero_lend_h0_p, "fixedbugs_2338_dirty", "p"); hero_pad_fill(&h0_p, sizeof(struct fixedbugs_2338_padded), 1, hero_pad_g_0, hero_pad_n_0); t3 = fixedbugs_2338_dirty(&h0_p); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2338_dirty"); } hero_print_int(t3); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.hero", "fixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero.main", 28, 11}; hero_lend_local_name(hero_lend_h0_p, "fixedbugs_2338_dirty", "p"); hero_pad_fill(&h0_p, sizeof(struct fixedbugs_2338_padded), 1, hero_pad_g_0, hero_pad_n_0); t3 = fixedbugs_2338_dirty(&h0_p); } hero_print_int(t3); hero_print_end();
     t4 = h0_p; t5 = h_fixedbugs2286apaddedpartialrecordcrossesherooutandapointerandcreadsitspaddingzero_inspect(&t4); hero_print_int(t5); hero_print_end();
     t6 = h0_p.b; hero_print_int(t6); hero_print_end(); hero_lend_local_give(hero_lend_h0_p); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t2); return;
 #line 338 "fixedbugs2286apaddedpartialrecordcrossesherooutandapointerandcreadsitspaddingzero.c"
@@ -444,7 +444,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("08aa11372e602cec", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("328d317c4edcd834", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2286apaddedpartialrecordcrossesherooutandapointerandcreadsitspaddingzero\tfixedbugs-2286-a-padded-partial-record-crosses-hero-out-and-a-pointer-and-c-reads-its-padding-zero\n");

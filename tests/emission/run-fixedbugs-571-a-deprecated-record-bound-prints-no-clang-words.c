@@ -244,7 +244,7 @@ void h_fixedbugs571adeprecatedrecordboundprintsnoclangwords_main(void);
 
 #line 17 "tests/golden/run/fixedbugs-571-a-deprecated-record-bound-prints-no-clang-words.hero"
 void h_fixedbugs571adeprecatedrecordboundprintsnoclangwords_main(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-571-a-deprecated-record-bound-prints-no-clang-words.hero", "fixedbugs-571-a-deprecated-record-bound-prints-no-clang-words.main", 18, 11}; t1 = one(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "one"); } hero_print_int(t1); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-571-a-deprecated-record-bound-prints-no-clang-words.hero", "fixedbugs-571-a-deprecated-record-bound-prints-no-clang-words.main", 18, 11}; t1 = one(); } hero_print_int(t1); hero_print_end(); return;
 #line 249 "fixedbugs571adeprecatedrecordboundprintsnoclangwords.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs571adeprecatedrecordboundprintsnoclangwords_0OldPair_eq(const struct old_pair *hero_a, const struct old_pair *hero_b) {
@@ -356,7 +356,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6b66a3381bf07467", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1549c37e3c6d1faf", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs571adeprecatedrecordboundprintsnoclangwords\tfixedbugs-571-a-deprecated-record-bound-prints-no-clang-words\n");

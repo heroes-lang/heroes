@@ -231,7 +231,7 @@ void h_fixedbugs2696astrangersdatagramneverstopsawait_main(void);
 
 #line 15 "tests/golden/run/fixedbugs-2696-a-strangers-datagram-never-stops-a-wait.hero"
 void h_fixedbugs2696astrangersdatagramneverstopsawait_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, t2, t3, t4, t5, t6; HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2696-a-strangers-datagram-never-stops-a-wait.hero", "fixedbugs-2696-a-strangers-datagram-never-stops-a-wait.main", 16, 91}; t1 = strangers_leave_the_wait(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strangers_leave_the_wait"); } t2 = HERO_STR_LIT(hero_str_155d5934); t3 = hero_int_to_str(t1); t5 = h0_own0; h0_own0 = t3; hero_str_decref(t5); t4 = hero_str_concat(t2, t3); t6 = h1_own1; h1_own1 = t4; hero_str_decref(t6); hero_print_str(t4); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2696-a-strangers-datagram-never-stops-a-wait.hero", "fixedbugs-2696-a-strangers-datagram-never-stops-a-wait.main", 16, 91}; t1 = strangers_leave_the_wait(); } t2 = HERO_STR_LIT(hero_str_155d5934); t3 = hero_int_to_str(t1); t5 = h0_own0; h0_own0 = t3; hero_str_decref(t5); t4 = hero_str_concat(t2, t3); t6 = h1_own1; h1_own1 = t4; hero_str_decref(t6); hero_print_str(t4); hero_print_end();
 #line 236 "fixedbugs2696astrangersdatagramneverstopsawait.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("47800c613cd0ee83", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("71632ca65d4d99cb", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2696astrangersdatagramneverstopsawait\tfixedbugs-2696-a-strangers-datagram-never-stops-a-wait\n");

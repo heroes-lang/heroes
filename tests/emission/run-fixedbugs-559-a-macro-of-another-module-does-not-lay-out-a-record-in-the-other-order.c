@@ -272,13 +272,13 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 void h_fixedbugs559amacroofanothermoduledoesnotlayoutarecordintheotherorder_main(void) { S h0_s; HERO_NODEBUG int32_t t1, t2, t7; HERO_NODEBUG S t3, t6; HERO_NODEBUG int64_t t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = (S){.a = t1, .b = t2}; h0_s = t3; hero_pad_fill(&h0_s, sizeof(S), 1, hero_pad_g_0, hero_pad_n_0);
     t4 = ((__INT64_TYPE__)3); t5 = h_fixedbugs559wide_doubled(t4); hero_print_int(t5); hero_print_end();
-    t6 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-559-a-macro-of-another-module-does-not-lay-out-a-record-in-the-other-order.hero", "fixedbugs-559-a-macro-of-another-module-does-not-lay-out-a-record-in-the-other-order.main", 20, 11}; t7 = sget(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sget"); } hero_print_int(t7); hero_print_end(); return;
+    t6 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-559-a-macro-of-another-module-does-not-lay-out-a-record-in-the-other-order.hero", "fixedbugs-559-a-macro-of-another-module-does-not-lay-out-a-record-in-the-other-order.main", 20, 11}; t7 = sget(t6); } hero_print_int(t7); hero_print_end(); return;
 #line 277 "fixedbugs559amacroofanothermoduledoesnotlayoutarecordintheotherorder.c"
 }
 
 #line 7 "tests/golden/run/fixedbugs559/wide.hero"
 int64_t h_fixedbugs559wide_doubled(int64_t h0_x) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs559/wide.hero", "wide.doubled", 8, 12}; t2 = twice(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "twice"); } return t2;
+    t1 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs559/wide.hero", "wide.doubled", 8, 12}; t2 = twice(t1); } return t2;
 #line 283 "fixedbugs559amacroofanothermoduledoesnotlayoutarecordintheotherorder.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs559amacroofanothermoduledoesnotlayoutarecordintheotherorder_0S_eq(const S *hero_a, const S *hero_b) {
@@ -392,7 +392,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("63dc21c274c307e6", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0dbf4208153fb32f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs559amacroofanothermoduledoesnotlayoutarecordintheotherorder\tfixedbugs-559-a-macro-of-another-module-does-not-lay-out-a-record-in-the-other-order\nfixedbugs559wide\twide\n");

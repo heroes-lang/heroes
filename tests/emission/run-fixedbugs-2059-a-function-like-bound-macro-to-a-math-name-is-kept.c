@@ -235,7 +235,7 @@ void h_fixedbugs2059afunctionlikeboundmacrotoamathnameiskept_main(void);
 
 #line 12 "tests/golden/run/fixedbugs-2059-a-function-like-bound-macro-to-a-math-name-is-kept.hero"
 void h_fixedbugs2059afunctionlikeboundmacrotoamathnameiskept_main(void) { HERO_NODEBUG double t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = 0x1.8p+1; t2 = -t1; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2059-a-function-like-bound-macro-to-a-math-name-is-kept.hero", "fixedbugs-2059-a-function-like-bound-macro-to-a-math-name-is-kept.main", 13, 11}; t3 = absval(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "absval"); } hero_print_f64(t3); hero_print_end(); return;
+    t1 = 0x1.8p+1; t2 = -t1; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2059-a-function-like-bound-macro-to-a-math-name-is-kept.hero", "fixedbugs-2059-a-function-like-bound-macro-to-a-math-name-is-kept.main", 13, 11}; t3 = absval(t2); } hero_print_f64(t3); hero_print_end(); return;
 #line 240 "fixedbugs2059afunctionlikeboundmacrotoamathnameiskept.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -335,7 +335,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7f85c9214d63875b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2968e9676de032a3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2059afunctionlikeboundmacrotoamathnameiskept\tfixedbugs-2059-a-function-like-bound-macro-to-a-math-name-is-kept\n");

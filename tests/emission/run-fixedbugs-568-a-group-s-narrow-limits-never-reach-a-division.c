@@ -237,7 +237,7 @@ void h_fixedbugs568agroupsnarrowlimitsneverreachadivision_main(void) { int8_t h0
     t8 = h2_c; t9 = h3_d; if (t9 == 0) hero_panic_at("division by zero", "fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.hero", "fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.main", 25, 11); if (t8 == (-__INT16_MAX__ - 1) && t9 == ((__INT16_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.hero", "fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.main", 25, 11); t10 = t8 / t9; hero_print_int(t10); hero_print_end();
     t11 = ((__INT64_TYPE__)0); h4_e = t11;
     t12 = ((__INT64_TYPE__)-1); h5_f = t12;
-    t13 = h4_e; t14 = h5_f; if (t14 == 0) hero_panic_at("division by zero", "fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.hero", "fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.main", 28, 11); if (t13 == (-__INT32_MAX__ - 1) && t14 == ((__INT32_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.hero", "fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.main", 28, 11); t15 = t13 / t14; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.hero", "fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.main", 28, 18}; t16 = narrow_limits_answer(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "narrow_limits_answer"); } hero_print_int(t15); hero_print_int(t16); hero_print_end();
+    t13 = h4_e; t14 = h5_f; if (t14 == 0) hero_panic_at("division by zero", "fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.hero", "fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.main", 28, 11); if (t13 == (-__INT32_MAX__ - 1) && t14 == ((__INT32_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.hero", "fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.main", 28, 11); t15 = t13 / t14; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.hero", "fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.main", 28, 18}; t16 = narrow_limits_answer(); } hero_print_int(t15); hero_print_int(t16); hero_print_end();
     t17 = ((__INT64_TYPE__)-2147483648); h6_x = t17;
     t18 = h6_x; t19 = h5_f; if (t19 == 0) hero_panic_at("division by zero", "fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.hero", "fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.main", 30, 11); if (t18 == (-__INT32_MAX__ - 1) && t19 == ((__INT32_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.hero", "fixedbugs-568-a-group-s-narrow-limits-never-reach-a-division.main", 30, 11); t20 = t18 / t19; hero_print_int(t20); hero_print_end(); return;
 #line 244 "fixedbugs568agroupsnarrowlimitsneverreachadivision.c"
@@ -339,7 +339,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5305c07d7513fc76", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7ce8e0c21590a7bf", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs568agroupsnarrowlimitsneverreachadivision\tfixedbugs-568-a-group-s-narrow-limits-never-reach-a-division\n");

@@ -288,13 +288,13 @@ void h_fixedbugs2364twoothermodulesrecordsarereadastheirownmodulesreadthemtheoth
 
 #line 10 "tests/golden/run/fixedbugs2364/rs.hero"
 Rs h_fixedbugs2364rs_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Rs t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rs.hero", "rs.make", 11, 12}; t2 = rs_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "rs_make"); } return t2;
+    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rs.hero", "rs.make", 11, 12}; t2 = rs_make(t1); } return t2;
 #line 293 "fixedbugs2364twoothermodulesrecordsarereadastheirownmodulesreadthemtheotherway.c"
 }
 
 #line 9 "tests/golden/run/fixedbugs2364/then_wide.hero"
 Pw h_fixedbugs2364thenwide_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Pw t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/then_wide.hero", "then_wide.make", 10, 12}; t2 = pw_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pw_make"); } return t2;
+    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/then_wide.hero", "then_wide.make", 10, 12}; t2 = pw_make(t1); } return t2;
 #line 299 "fixedbugs2364twoothermodulesrecordsarereadastheirownmodulesreadthemtheotherway.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2364rs_0Rs_eq(const Rs *hero_a, const Rs *hero_b) {
@@ -420,7 +420,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("45860db142c2a65b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6f692df6633f51a3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2364twoothermodulesrecordsarereadastheirownmodulesreadthemtheotherway\tfixedbugs-2364-two-other-modules-records-are-read-as-their-own-modules-read-them-the-other-way\nfixedbugs2364rs\trs\nfixedbugs2364thenwide\tthen_wide\n");

@@ -231,7 +231,7 @@ void h_aprogramtakingthecryptomemberlinksateverylevel_main(void);
 
 #line 11 "tests/golden/run/a-program-taking-the-crypto-member-links-at-every-level.hero"
 void h_aprogramtakingthecryptomemberlinksateverylevel_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, t2, t3, t4, t5, t6; HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-program-taking-the-crypto-member-links-at-every-level.hero", "a-program-taking-the-crypto-member-links-at-every-level.main", 12, 22}; t1 = hero_crypto_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_crypto_last_error"); } t2 = HERO_STR_LIT(hero_str_44e84961); t3 = hero_int_to_str(t1); t5 = h0_own0; h0_own0 = t3; hero_str_decref(t5); t4 = hero_str_concat(t2, t3); t6 = h1_own1; h1_own1 = t4; hero_str_decref(t6); hero_print_str(t4); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-program-taking-the-crypto-member-links-at-every-level.hero", "a-program-taking-the-crypto-member-links-at-every-level.main", 12, 22}; t1 = hero_crypto_last_error(); } t2 = HERO_STR_LIT(hero_str_44e84961); t3 = hero_int_to_str(t1); t5 = h0_own0; h0_own0 = t3; hero_str_decref(t5); t4 = hero_str_concat(t2, t3); t6 = h1_own1; h1_own1 = t4; hero_str_decref(t6); hero_print_str(t4); hero_print_end();
 #line 236 "aprogramtakingthecryptomemberlinksateverylevel.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("559b6b5a0bc304a9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7f7e8b9f2c3faff1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("aprogramtakingthecryptomemberlinksateverylevel\ta-program-taking-the-crypto-member-links-at-every-level\n");

@@ -124,9 +124,10 @@ void h_astrthreadthesystemrefusesisanswerednotpanicked_main(void);
 HeroStr h_astrthreadthesystemrefusesisanswerednotpanicked_shout(HeroStr h0_word);
 HeroStr h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout(HeroStr h0_word);
 void hero_cbt_h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout(void);
+HERO_CB_DESC(hero_cbd_h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_astrthreadthesystemrefusesisanswerednotpanicked_shout) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout, h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout);
+    if (hero_f == (void (*)(void))h_astrthreadthesystemrefusesisanswerednotpanicked_shout) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout, h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout, hero_cbd_h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout);
     return hero_cb_value_given(hero_f);
 }
 
@@ -167,19 +168,20 @@ __attribute__((__unused__)) static HeroStr hero_ccd_h_astrthreadthesystemrefuses
 #line 13 "tests/golden/run/a-str-thread-the-system-refuses-is-answered-not-panicked.hero"
 HeroStr h_astrthreadthesystemrefusesisanswerednotpanicked_shout(HeroStr h0_word) { hero_thread_guard("astrthreadthesystemrefusesisanswerednotpanicked.shout"); HERO_NODEBUG HeroStr h1_own1 = {0}, t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_word; t2 = HERO_STR_LIT(hero_str_21); t3 = hero_str_concat(t1, t2); t4 = h1_own1; h1_own1 = t3; hero_str_decref(t4);
-#line 171 "astrthreadthesystemrefusesisanswerednotpanicked.c"
+#line 172 "astrthreadthesystemrefusesisanswerednotpanicked.c"
     hero_str_incref(t3);
     hero_str_release_at(&h1_own1);
     return t3;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout);
 __attribute__((__noinline__)) static HeroStr h_0rcb_astrthreadthesystemrefusesisanswerednotpanicked_shout(HeroStr h0_word) {
-    hero_callback_entered("astrthreadthesystemrefusesisanswerednotpanicked.shout", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("astrthreadthesystemrefusesisanswerednotpanicked.shout", hero_cbd_h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout);
     HeroStr hero_result = h_astrthreadthesystemrefusesisanswerednotpanicked_shout(h0_word);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout, hero_cbd_h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout, h_0rcb_astrthreadthesystemrefusesisanswerednotpanicked_shout, "astrthreadthesystemrefusesisanswerednotpanicked.shout", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout, hero_cbd_h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout, h_0rcb_astrthreadthesystemrefusesisanswerednotpanicked_shout, "astrthreadthesystemrefusesisanswerednotpanicked.shout", 1, HERO_CB_KIND(HeroStr), HERO_CB_KIND(HeroStr));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroStr h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout(HeroStr h0_word) {
     return ((HeroStr (*)(HeroStr h0_word))HERO_CB_IN(hero_cbt_h_0cb_astrthreadthesystemrefusesisanswerednotpanicked_shout, h_0rcb_astrthreadthesystemrefusesisanswerednotpanicked_shout))(h0_word);
 }
@@ -191,14 +193,14 @@ void h_astrthreadthesystemrefusesisanswerednotpanicked_main(void) {
 #line 16
     int64_t *const hero_lend_h0_why = (int64_t *)hero_lend_local(sizeof(int64_t), "astrthreadthesystemrefusesisanswerednotpanicked.main", "why"); int64_t h1_refused; int64_t h2_floor; int64_t h3_two; HERO_NODEBUG HeroStr h4_own4 = {0}, h5_own5 = {0}, t3, t6, t8, t14, t17, t19, t20, t25, t28, t30, t31, t32; HERO_NODEBUG int64_t t1, t4, t5, t7, t9, t10, t12, t15, t16, t18, t21, t22, t26, t27, t29; HERO_NODEBUG h_0fn_6f1dc5d7 t2, t13, t24; HERO_NODEBUG _Bool t11, t23; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); h0_why = t1;
-    t2 = h_astrthreadthesystemrefusesisanswerednotpanicked_shout; t3 = HERO_STR_LIT(hero_str_188c0f4b); t4 = ((__INT64_TYPE__)4611686018427387904); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-thread-the-system-refuses-is-answered-not-panicked.hero", "a-str-thread-the-system-refuses-is-answered-not-panicked.main", 18, 15}; hero_lend_local_name(hero_lend_h0_why, "hero_thread_spawn_str_sized", "why"); t5 = hero_ccd_h_astrthreadthesystemrefusesisanswerednotpanicked_hero_thread_spawn_str_sized((h_0fn_6f1dc5d7)hero_callback_of((void (*)(void))t2), t3, t4, (void *)&h0_why); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn_str_sized"); } h1_refused = t5;
+    t2 = h_astrthreadthesystemrefusesisanswerednotpanicked_shout; t3 = HERO_STR_LIT(hero_str_188c0f4b); t4 = ((__INT64_TYPE__)4611686018427387904); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-thread-the-system-refuses-is-answered-not-panicked.hero", "a-str-thread-the-system-refuses-is-answered-not-panicked.main", 18, 15}; hero_lend_local_name(hero_lend_h0_why, "hero_thread_spawn_str_sized", "why"); t5 = hero_ccd_h_astrthreadthesystemrefusesisanswerednotpanicked_hero_thread_spawn_str_sized((h_0fn_6f1dc5d7)hero_callback_of((void (*)(void))t2), t3, t4, (void *)&h0_why); } h1_refused = t5;
     t6 = HERO_STR_LIT(hero_str_150cb8f3); t7 = h1_refused; t8 = HERO_STR_LIT(hero_str_bafd19a); t9 = h0_why; t10 = ((__INT64_TYPE__)0); t11 = t9 != t10; hero_print_str(t6); hero_print_int(t7); hero_print_str(t8); hero_print_bool(t11); hero_print_end();
     t12 = ((__INT64_TYPE__)0); h0_why = t12;
-    t13 = h_astrthreadthesystemrefusesisanswerednotpanicked_shout; t14 = HERO_STR_LIT(hero_str_2f372e9c); t15 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-thread-the-system-refuses-is-answered-not-panicked.hero", "a-str-thread-the-system-refuses-is-answered-not-panicked.main", 21, 13}; hero_lend_local_name(hero_lend_h0_why, "hero_thread_spawn_str_sized", "why"); t16 = hero_ccd_h_astrthreadthesystemrefusesisanswerednotpanicked_hero_thread_spawn_str_sized((h_0fn_6f1dc5d7)hero_callback_of((void (*)(void))t13), t14, t15, (void *)&h0_why); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn_str_sized"); } h2_floor = t16;
-    t17 = HERO_STR_LIT(hero_str_659c59c9); t18 = h2_floor; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-thread-the-system-refuses-is-answered-not-panicked.hero", "a-str-thread-the-system-refuses-is-answered-not-panicked.main", 22, 40}; t19 = hero_ccd_h_astrthreadthesystemrefusesisanswerednotpanicked_hero_thread_join_str(t18); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join_str"); } t31 = h4_own4; h4_own4 = t19; hero_str_decref(t31); t20 = HERO_STR_LIT(hero_str_d04a1b1); t21 = h0_why; t22 = ((__INT64_TYPE__)0); t23 = t21 == t22; hero_print_str(t17); hero_print_str(t19); hero_print_str(t20); hero_print_bool(t23); hero_print_end();
-    t24 = h_astrthreadthesystemrefusesisanswerednotpanicked_shout; t25 = HERO_STR_LIT(hero_str_237248a4); t26 = ((__INT64_TYPE__)2097152); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-thread-the-system-refuses-is-answered-not-panicked.hero", "a-str-thread-the-system-refuses-is-answered-not-panicked.main", 23, 11}; hero_lend_local_name(hero_lend_h0_why, "hero_thread_spawn_str_sized", "why"); t27 = hero_ccd_h_astrthreadthesystemrefusesisanswerednotpanicked_hero_thread_spawn_str_sized((h_0fn_6f1dc5d7)hero_callback_of((void (*)(void))t24), t25, t26, (void *)&h0_why); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn_str_sized"); } h3_two = t27;
-    t28 = HERO_STR_LIT(hero_str_50515cd2); t29 = h3_two; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-thread-the-system-refuses-is-answered-not-panicked.hero", "a-str-thread-the-system-refuses-is-answered-not-panicked.main", 24, 30}; t30 = hero_ccd_h_astrthreadthesystemrefusesisanswerednotpanicked_hero_thread_join_str(t29); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join_str"); } t32 = h5_own5; h5_own5 = t30; hero_str_decref(t32); hero_print_str(t28); hero_print_str(t30); hero_print_end();
-#line 202 "astrthreadthesystemrefusesisanswerednotpanicked.c"
+    t13 = h_astrthreadthesystemrefusesisanswerednotpanicked_shout; t14 = HERO_STR_LIT(hero_str_2f372e9c); t15 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-thread-the-system-refuses-is-answered-not-panicked.hero", "a-str-thread-the-system-refuses-is-answered-not-panicked.main", 21, 13}; hero_lend_local_name(hero_lend_h0_why, "hero_thread_spawn_str_sized", "why"); t16 = hero_ccd_h_astrthreadthesystemrefusesisanswerednotpanicked_hero_thread_spawn_str_sized((h_0fn_6f1dc5d7)hero_callback_of((void (*)(void))t13), t14, t15, (void *)&h0_why); } h2_floor = t16;
+    t17 = HERO_STR_LIT(hero_str_659c59c9); t18 = h2_floor; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-thread-the-system-refuses-is-answered-not-panicked.hero", "a-str-thread-the-system-refuses-is-answered-not-panicked.main", 22, 40}; t19 = hero_ccd_h_astrthreadthesystemrefusesisanswerednotpanicked_hero_thread_join_str(t18); } t31 = h4_own4; h4_own4 = t19; hero_str_decref(t31); t20 = HERO_STR_LIT(hero_str_d04a1b1); t21 = h0_why; t22 = ((__INT64_TYPE__)0); t23 = t21 == t22; hero_print_str(t17); hero_print_str(t19); hero_print_str(t20); hero_print_bool(t23); hero_print_end();
+    t24 = h_astrthreadthesystemrefusesisanswerednotpanicked_shout; t25 = HERO_STR_LIT(hero_str_237248a4); t26 = ((__INT64_TYPE__)2097152); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-thread-the-system-refuses-is-answered-not-panicked.hero", "a-str-thread-the-system-refuses-is-answered-not-panicked.main", 23, 11}; hero_lend_local_name(hero_lend_h0_why, "hero_thread_spawn_str_sized", "why"); t27 = hero_ccd_h_astrthreadthesystemrefusesisanswerednotpanicked_hero_thread_spawn_str_sized((h_0fn_6f1dc5d7)hero_callback_of((void (*)(void))t24), t25, t26, (void *)&h0_why); } h3_two = t27;
+    t28 = HERO_STR_LIT(hero_str_50515cd2); t29 = h3_two; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-thread-the-system-refuses-is-answered-not-panicked.hero", "a-str-thread-the-system-refuses-is-answered-not-panicked.main", 24, 30}; t30 = hero_ccd_h_astrthreadthesystemrefusesisanswerednotpanicked_hero_thread_join_str(t29); } t32 = h5_own5; h5_own5 = t30; hero_str_decref(t32); hero_print_str(t28); hero_print_str(t30); hero_print_end();
+#line 204 "astrthreadthesystemrefusesisanswerednotpanicked.c"
     hero_str_release_at(&h4_own4);
     hero_str_release_at(&h5_own5);
     hero_lend_local_give(hero_lend_h0_why);
@@ -302,7 +304,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("080c3b0c791375f0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("31ef5b5119902139", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("astrthreadthesystemrefusesisanswerednotpanicked\ta-str-thread-the-system-refuses-is-answered-not-panicked\n");

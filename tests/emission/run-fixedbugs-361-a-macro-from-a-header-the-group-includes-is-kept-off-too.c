@@ -233,8 +233,8 @@ void h_fixedbugs361amacrofromaheaderthegroupincludesiskeptofftoo_main(void);
 
 #line 15 "tests/golden/run/fixedbugs-361-a-macro-from-a-header-the-group-includes-is-kept-off-too.hero"
 void h_fixedbugs361amacrofromaheaderthegroupincludesiskeptofftoo_main(void) { _Bool h0_flag; HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_NODEBUG _Bool t6, t7; HERO_NODEBUG HeroStr t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)14); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-361-a-macro-from-a-header-the-group-includes-is-kept-off-too.hero", "fixedbugs-361-a-macro-from-a-header-the-group-includes-is-kept-off-too.main", 16, 11}; t2 = thrice(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "thrice"); } hero_print_int(t2); hero_print_end();
-    t3 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-361-a-macro-from-a-header-the-group-includes-is-kept-off-too.hero", "fixedbugs-361-a-macro-from-a-header-the-group-includes-is-kept-off-too.main", 17, 18}; t4 = thrice(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "thrice"); } t5 = ((__INT64_TYPE__)2); t6 = t4 > t5; h0_flag = t6;
+    t1 = ((__INT64_TYPE__)14); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-361-a-macro-from-a-header-the-group-includes-is-kept-off-too.hero", "fixedbugs-361-a-macro-from-a-header-the-group-includes-is-kept-off-too.main", 16, 11}; t2 = thrice(t1); } hero_print_int(t2); hero_print_end();
+    t3 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-361-a-macro-from-a-header-the-group-includes-is-kept-off-too.hero", "fixedbugs-361-a-macro-from-a-header-the-group-includes-is-kept-off-too.main", 17, 18}; t4 = thrice(t3); } t5 = ((__INT64_TYPE__)2); t6 = t4 > t5; h0_flag = t6;
     t7 = h0_flag; hero_print_bool(t7); hero_print_end();
     t8 = HERO_STR_LIT(hero_str_fa5daa5); hero_print_str(t8); hero_print_end(); return;
 #line 241 "fixedbugs361amacrofromaheaderthegroupincludesiskeptofftoo.c"
@@ -336,7 +336,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4f3bb35727f7485a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("791ed39c4873f3a2", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs361amacrofromaheaderthegroupincludesiskeptofftoo\tfixedbugs-361-a-macro-from-a-header-the-group-includes-is-kept-off-too\n");

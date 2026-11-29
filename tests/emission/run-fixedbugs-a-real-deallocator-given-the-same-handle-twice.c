@@ -250,11 +250,11 @@ void h_fixedbugsarealdeallocatorgiventhesamehandletwice_main(void);
 
 #line 67 "tests/golden/run/fixedbugs-a-real-deallocator-given-the-same-handle-twice.hero"
 void h_fixedbugsarealdeallocatorgiventhesamehandletwice_main(void) { blk * h0_a; blk * h1_twice; HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG blk *t2, *t3, *t5, *t6, *t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-real-deallocator-given-the-same-handle-twice.hero", "fixedbugs-a-real-deallocator-given-the-same-handle-twice.main", 68, 9}; t2 = blk_open(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "blk_open"); hero_handle_acquired_at(t2, "blk_close", &hero_here); } h0_a = t2;
-    t3 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-real-deallocator-given-the-same-handle-twice.hero", "fixedbugs-a-real-deallocator-given-the-same-handle-twice.main", 69, 11}; hero_handle_alive_at(t3, "the argument `b` of `blk_value`", &hero_here); t4 = blk_value(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "blk_value"); } hero_print_int(t4); hero_print_end();
+    t1 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-real-deallocator-given-the-same-handle-twice.hero", "fixedbugs-a-real-deallocator-given-the-same-handle-twice.main", 68, 9}; t2 = blk_open(t1); hero_handle_acquired_at(t2, "blk_close", &hero_here); } h0_a = t2;
+    t3 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-real-deallocator-given-the-same-handle-twice.hero", "fixedbugs-a-real-deallocator-given-the-same-handle-twice.main", 69, 11}; hero_handle_alive_at(t3, "the argument `b` of `blk_value`", &hero_here); t4 = blk_value(t3); } hero_print_int(t4); hero_print_end();
     t5 = h0_a; h1_twice = t5;
-    t6 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-real-deallocator-given-the-same-handle-twice.hero", "fixedbugs-a-real-deallocator-given-the-same-handle-twice.main", 71, 5}; { hero_handle_alive_at(t6, "the argument `b` of `blk_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t6, "blk_close", ((void *)0), &hero_here); (void)blk_close(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "blk_close"); if (hero_handle_ended(t6, hero_life_0_0) && h0_a == t6) h0_a = hero_handle_dead(); } }
-    t7 = h1_twice; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-real-deallocator-given-the-same-handle-twice.hero", "fixedbugs-a-real-deallocator-given-the-same-handle-twice.main", 72, 5}; { hero_handle_alive_at(t7, "the argument `b` of `blk_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t7, "blk_close", ((void *)0), &hero_here); (void)blk_close(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "blk_close"); if (hero_handle_ended(t7, hero_life_0_0) && h1_twice == t7) h1_twice = hero_handle_dead(); } } return;
+    t6 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-real-deallocator-given-the-same-handle-twice.hero", "fixedbugs-a-real-deallocator-given-the-same-handle-twice.main", 71, 5}; { hero_handle_alive_at(t6, "the argument `b` of `blk_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t6, "blk_close", ((void *)0), &hero_here); (void)blk_close(t6); if (hero_handle_ended(t6, hero_life_0_0) && h0_a == t6) h0_a = hero_handle_dead(); } }
+    t7 = h1_twice; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-real-deallocator-given-the-same-handle-twice.hero", "fixedbugs-a-real-deallocator-given-the-same-handle-twice.main", 72, 5}; { hero_handle_alive_at(t7, "the argument `b` of `blk_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t7, "blk_close", ((void *)0), &hero_here); (void)blk_close(t7); if (hero_handle_ended(t7, hero_life_0_0) && h1_twice == t7) h1_twice = hero_handle_dead(); } } return;
 #line 259 "fixedbugsarealdeallocatorgiventhesamehandletwice.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsarealdeallocatorgiventhesamehandletwice_0Blk_eq(blk * const *hero_a, blk * const *hero_b) {
@@ -365,7 +365,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("739ff06a7ed53b0b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1d8310b01f51e654", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsarealdeallocatorgiventhesamehandletwice\tfixedbugs-a-real-deallocator-given-the-same-handle-twice\n");

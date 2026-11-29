@@ -260,9 +260,9 @@ void h_placeahandleanoutcellacquirednamesthecallthatwroteit_main(void) {
 #define h0_a (*hero_lend_h0_a)
 #line 14
     node * *const hero_lend_h0_a = (node * *)hero_lend_local(sizeof(node *), "placeahandleanoutcellacquirednamesthecallthatwroteit.main", "a"); HERO_NODEBUG node *t1, *t2, *t4; HERO_NODEBUG HeroStr t3; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-handle-an-out-cell-acquired-names-the-call-that-wrote-it.hero", "place-a-handle-an-out-cell-acquired-names-the-call-that-wrote-it.main", 15, 16}; t1 = node_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_new"); hero_handle_acquired_at(t1, "node_free", &hero_here); } h0_a = t1;
-    t2 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-handle-an-out-cell-acquired-names-the-call-that-wrote-it.hero", "place-a-handle-an-out-cell-acquired-names-the-call-that-wrote-it.main", 16, 5}; hero_lend_local_name(hero_lend_h0_a, "node_swap", "out"); { hero_handle_alive_at(t2, "the argument `n` of `node_swap`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t2, "node_swap", "node_free", &hero_here); (void)node_swap(t2, &h0_a); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_swap"); hero_handle_ended(t2, hero_life_0_0); hero_handle_acquired_at(h0_a, "node_free", &hero_here); } }
-    t3 = HERO_STR_LIT(hero_str_c10bd3d); t4 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-handle-an-out-cell-acquired-names-the-call-that-wrote-it.hero", "place-a-handle-an-out-cell-acquired-names-the-call-that-wrote-it.main", 17, 31}; hero_handle_alive_at(t4, "the argument `n` of `node_value`", &hero_here); t5 = node_value(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_value"); } hero_print_str(t3); hero_print_int(t5); hero_print_end(); hero_lend_local_give(hero_lend_h0_a); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-handle-an-out-cell-acquired-names-the-call-that-wrote-it.hero", "place-a-handle-an-out-cell-acquired-names-the-call-that-wrote-it.main", 15, 16}; t1 = node_new(); hero_handle_acquired_at(t1, "node_free", &hero_here); } h0_a = t1;
+    t2 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-handle-an-out-cell-acquired-names-the-call-that-wrote-it.hero", "place-a-handle-an-out-cell-acquired-names-the-call-that-wrote-it.main", 16, 5}; hero_lend_local_name(hero_lend_h0_a, "node_swap", "out"); { hero_handle_alive_at(t2, "the argument `n` of `node_swap`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t2, "node_swap", "node_free", &hero_here); (void)node_swap(t2, &h0_a); hero_handle_ended(t2, hero_life_0_0); hero_handle_acquired_at(h0_a, "node_free", &hero_here); } }
+    t3 = HERO_STR_LIT(hero_str_c10bd3d); t4 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-handle-an-out-cell-acquired-names-the-call-that-wrote-it.hero", "place-a-handle-an-out-cell-acquired-names-the-call-that-wrote-it.main", 17, 31}; hero_handle_alive_at(t4, "the argument `n` of `node_value`", &hero_here); t5 = node_value(t4); } hero_print_str(t3); hero_print_int(t5); hero_print_end(); hero_lend_local_give(hero_lend_h0_a); return;
 #line 267 "placeahandleanoutcellacquirednamesthecallthatwroteit.c"
 }
 #undef h0_a
@@ -374,7 +374,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("06d1c00820a8a0a5", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("30b4e04d41254bed", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("placeahandleanoutcellacquirednamesthecallthatwroteit\tplace-a-handle-an-out-cell-acquired-names-the-call-that-wrote-it\n");

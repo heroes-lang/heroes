@@ -245,9 +245,9 @@ __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const 
 #line 52 "examples/sdl/main.hero"
 void h_main_main(void) { HERO_NODEBUG h_0opt_f87774a h0_f0 = {0}, h2_own2 = {0}, t3, t4, t8, t19, t20; HERO_NODEBUG HeroStr h1_r0 = {0}, t1, t9, t10, t11, t15, t21, t22; HERO_NODEBUG const char *t2; HERO_NODEBUG int64_t t5, t6, t12, t13; HERO_NODEBUG _Bool t7, t14, t18; HERO_NODEBUG int32_t t16, t17; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
 #line 56
-    t1 = HERO_STR_LIT(hero_str_32e30c02); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 56, 54}; t2 = (const char *)SDL_GetRevision(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "SDL_GetRevision"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 56, 41}; t3 = h_library_validated(t2, &hero_here); } t19 = h2_own2; h2_own2 = t3; h_0opt_f87774a_release(&t19); t20 = h0_f0; h_0opt_f87774a_retain(&t3); h0_f0 = t3; h_0opt_f87774a_release(&t20); t4 = h0_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t8 = h0_f0; t9 = t8.hero_as.hero_ok; t21 = h1_r0; hero_str_incref(t9); h1_r0 = t9; hero_str_decref(t21); goto hero_bb3; hero_bb2: t10 = HERO_STR_LIT(hero_str_0); t22 = h1_r0; hero_str_incref(t10); h1_r0 = t10; hero_str_decref(t22); goto hero_bb3; hero_bb3: t11 = h1_r0; t12 = hero_str_len(t11); t13 = ((__INT64_TYPE__)0); t14 = t12 > t13; hero_print_str(t1); hero_print_bool(t14); hero_print_end();
+    t1 = HERO_STR_LIT(hero_str_32e30c02); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 56, 54}; t2 = (const char *)SDL_GetRevision(); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 56, 41}; t3 = h_library_validated(t2, &hero_here); } t19 = h2_own2; h2_own2 = t3; h_0opt_f87774a_release(&t19); t20 = h0_f0; h_0opt_f87774a_retain(&t3); h0_f0 = t3; h_0opt_f87774a_release(&t20); t4 = h0_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t8 = h0_f0; t9 = t8.hero_as.hero_ok; t21 = h1_r0; hero_str_incref(t9); h1_r0 = t9; hero_str_decref(t21); goto hero_bb3; hero_bb2: t10 = HERO_STR_LIT(hero_str_0); t22 = h1_r0; hero_str_incref(t10); h1_r0 = t10; hero_str_decref(t22); goto hero_bb3; hero_bb3: t11 = h1_r0; t12 = hero_str_len(t11); t13 = ((__INT64_TYPE__)0); t14 = t12 > t13; hero_print_str(t1); hero_print_bool(t14); hero_print_end();
 #line 61
-    t15 = HERO_STR_LIT(hero_str_43f12da5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 61, 41}; t16 = SDL_GetNumVideoDrivers(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "SDL_GetNumVideoDrivers"); } t17 = ((__INT64_TYPE__)0); t18 = t16 > t17; hero_print_str(t15); hero_print_bool(t18); hero_print_end();
+    t15 = HERO_STR_LIT(hero_str_43f12da5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 61, 41}; t16 = SDL_GetNumVideoDrivers(); } t17 = ((__INT64_TYPE__)0); t18 = t16 > t17; hero_print_str(t15); hero_print_bool(t18); hero_print_end();
 #line 252 "main.c"
     h_0opt_f87774a_release(hero_slot_escape(&h0_f0));
     hero_str_release_at(&h1_r0);
@@ -269,7 +269,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t1 = h0_c; t2 = ((void *)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 155
     t7 = ((__INT64_TYPE__)0); h1_status = t7;
-    t8 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_status, "hero_str_try_from_cstr", "status"); t9 = hero_str_try_from_cstr(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h1_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr"); } t19 = h4_own4; h4_own4 = t9; hero_str_decref(t19); t20 = h2_text; hero_str_incref(t9); h2_text = t9; hero_str_decref(t20);
+    t8 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_status, "hero_str_try_from_cstr", "status"); t9 = hero_str_try_from_cstr(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h1_status); } t19 = h4_own4; h4_own4 = t9; hero_str_decref(t19); t20 = h2_text; hero_str_incref(t9); h2_text = t9; hero_str_decref(t20);
     t10 = h1_status; t11 = h_library_HERO_STR_OK(); t12 = t10 == t11; if (t12) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 154
     t4 = HERO_STR_LIT(hero_str_4a05a740); t5 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t21 = h5_own5; h5_own5 = t6; h_0opt_f87774a_release(&t21); h3_ret0 = t6; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
@@ -390,7 +390,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0f844d2f3b44cf6a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("39676d745bc17ab2", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

@@ -269,7 +269,7 @@ void h_main_main(void) { struct pt_point h0_p; HERO_NODEBUG int64_t t1, t2, t4, 
 
 #line 10 "tests/golden/run/fixedbugs-2357-a-program-holds-a-fetched-packages-record-by-value.case/heroes.packages/pt@1.0.0-a3ae65015eed2dcb/pt.hero"
 struct pt_point h_1ptpt_make(int64_t h0_x, int64_t h1_y) { HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG struct pt_point t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_x; t2 = h1_y; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pt>/pt.hero", "pt.make", 11, 12}; t3 = pt_make(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pt_make"); } return t3;
+    t1 = h0_x; t2 = h1_y; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<pt>/pt.hero", "pt.make", 11, 12}; t3 = pt_make(t1, t2); } return t3;
 #line 274 "main.c"
 }
 
@@ -390,7 +390,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("10c3fb961af49019", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3aa71bdb3b713b61", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("1ptpt\tpt\ngeoshape\tshape\n");

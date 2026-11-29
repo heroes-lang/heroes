@@ -217,7 +217,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4bfe1e9f388fde97", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("75e13ee4590c89df", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("placeanoverflownameswhereitsexpressionbegins\tplace-an-overflow-names-where-its-expression-begins\n");

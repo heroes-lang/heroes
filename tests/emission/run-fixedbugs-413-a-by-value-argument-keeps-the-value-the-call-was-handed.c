@@ -342,7 +342,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3c33c21e2da74e94", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6616e2634e23f9dc", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs413abyvalueargumentkeepsthevaluethecallwashanded\tfixedbugs-413-a-by-value-argument-keeps-the-value-the-call-was-handed\n");

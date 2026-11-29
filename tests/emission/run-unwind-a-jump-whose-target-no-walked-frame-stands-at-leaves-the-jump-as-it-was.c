@@ -251,9 +251,10 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t
 int64_t h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body(int64_t h0_n);
 int64_t h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body(int64_t h0_n);
 void hero_cbt_h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body(void);
+HERO_CB_DESC(hero_cbd_h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body, h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body);
+    if (hero_f == (void (*)(void))h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body, h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body, hero_cbd_h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body);
     return hero_cb_value_given(hero_f);
 }
 
@@ -294,9 +295,9 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_unwindajumpwhosetargetnowa
 __attribute__((__no_sanitize__("address"))) int64_t h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body(int64_t h0_n) { hero_thread_guard("unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.body"); HeroStr h1_held __attribute__((__cleanup__(hero_unwind_str))) = {0}; HeroArrayHeader * h2_words __attribute__((__cleanup__(hero_unwind_array))) = {0}; HERO_NODEBUG HeroStr h3_own3 __attribute__((__cleanup__(hero_unwind_str))) = {0}, h4_own4 __attribute__((__cleanup__(hero_unwind_str))) = {0}, t2, t3, t4, t5, t6, t10, t11, t12; HERO_NODEBUG HeroArrayHeader *h5_own5 __attribute__((__cleanup__(hero_unwind_array))) = {0}, *t7, *t8, *t13, *t14; HERO_NODEBUG int64_t t1, t9; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = HERO_STR_LIT(hero_str_3ec4b3a8); t3 = hero_int_to_str(t1); t10 = h3_own3; h3_own3 = t3; hero_str_decref(t10); t4 = hero_str_concat(t2, t3); t11 = h4_own4; h4_own4 = t4; hero_str_decref(t11); t12 = h1_held; hero_str_incref(t4); h1_held = t4; hero_str_decref(t12);
     t5 = h1_held; t6 = HERO_STR_LIT(hero_str_446cba7c); t7 = hero_array_new(&hero_desc_str, 2); hero_array_push_owned(&t7, &t5); hero_array_push_owned(&t7, &t6); t13 = h5_own5; h5_own5 = t7; hero_array_decref(t13); t14 = h2_words; hero_array_incref(t7); h2_words = t7; hero_array_decref(t14);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.body", 25, 5}; (void)hero_ccd_h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_uw_throw(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uw_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.body", 25, 5}; (void)hero_ccd_h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_uw_throw(); hero_unwind_returned(__builtin_frame_address(0)); }
     t8 = h2_words; t9 = ((void)(t8 == ((void *)0) ? ((void)hero_array_len(t8), hero_unreachable()) : (void)0), t8->len);
-#line 300 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
+#line 301 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
     hero_str_release_at(&h1_held);
     hero_array_release_at(&h2_words);
     hero_str_release_at(&h3_own3);
@@ -305,13 +306,14 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindajumpwhosetargetnowa
     return t9;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body(int64_t h0_n) {
-    hero_callback_entered("unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.body", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body);
+    HERO_CB_ENTERED("unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.body", hero_cbd_h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body);
     int64_t hero_result = h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body, hero_cbd_h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body, h_0rcb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body, "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.body", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body, hero_cbd_h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body, h_0rcb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body, "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body, h_0rcb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body))(h0_n);
 }
@@ -321,12 +323,12 @@ void h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_main(void
     t1 = ((__INT64_TYPE__)0); h0_jumped = t1;
 #line 31
     t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)1000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.main", 31, 18}; t4 = h_library_range(t2, t3, &hero_here); } t27 = h4_own4; h4_own4 = t4; hero_array_decref(t27); t28 = h1_xs0; hero_array_incref(t4); h1_xs0 = t4; hero_array_decref(t28); t5 = ((__INT64_TYPE__)0); h2_i0 = t5; goto hero_bb1; hero_bb1: t6 = h2_i0; t7 = h1_xs0; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); t9 = t6 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2: t10 = h1_xs0; t11 = h2_i0; t12 = ((void)((t10 == ((void *)0) || t11 < 0 || t11 >= t10->len) ? hero_panic_index_at(t10, t11, "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.main", 31, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t10) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t10 + 1))[t11]); h3_round = t12;
-    t13 = h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body; t14 = h3_round; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.main", 32, 12}; t15 = hero_ccd_h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_uw_guard_moved((h_0fn_48ac9712)hero_callback_of((void (*)(void))t13), t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uw_guard_moved"); hero_unwind_returned(__builtin_frame_address(0)); } t16 = ((__INT64_TYPE__)-1); t17 = t15 == t16; if (t17) goto hero_bb6; else goto hero_bb7; hero_bb3:
+    t13 = h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body; t14 = h3_round; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.main", 32, 12}; t15 = hero_ccd_h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_uw_guard_moved((h_0fn_48ac9712)hero_callback_of((void (*)(void))t13), t14); hero_unwind_returned(__builtin_frame_address(0)); } t16 = ((__INT64_TYPE__)-1); t17 = t15 == t16; if (t17) goto hero_bb6; else goto hero_bb7; hero_bb3:
 #line 31
     t21 = h2_i0; t22 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t21, t22, &t23)) hero_panic_overflow_at("unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.main", 31, 9); h2_i0 = t23; goto hero_bb1; hero_bb4:
 #line 35
     t24 = HERO_STR_LIT(hero_str_5d0cf573); t25 = h0_jumped; t26 = HERO_STR_LIT(hero_str_62cf2eeb); hero_print_str(t24); hero_print_int(t25); hero_print_str(t26); hero_print_end();
-#line 330 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
+#line 332 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
     hero_array_release_at(&h1_xs0);
     hero_array_release_at(&h4_own4);
     return;
@@ -335,7 +337,7 @@ hero_bb5:
 hero_bb6:
 #line 33 "tests/golden/run/unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero"
     t18 = h0_jumped; t19 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t18, t19, &t20)) hero_panic_overflow_at("unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.main", 33, 22); h0_jumped = t20; goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 339 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
+#line 341 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
 }
 
 #line 26 "<heroes library>"
@@ -346,7 +348,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 350 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
+#line 352 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);
@@ -471,7 +473,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("66cda3ed54ffe00c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("10b0c433757c8b54", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas\tunwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was\n");

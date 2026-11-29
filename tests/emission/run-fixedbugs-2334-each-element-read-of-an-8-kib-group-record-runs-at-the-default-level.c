@@ -11540,7 +11540,7 @@ __attribute__((__noinline__)) void h_fixedbugs2334eachelementreadofan8kibgroupre
 #define t2 (*hero_big_t2)
 #line 1043
     struct fixedbugs_2334_big *const hero_big_h0_b = (struct fixedbugs_2334_big *)hero_frame_take(sizeof(struct fixedbugs_2334_big)); HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t6, t7, t11, t13, t15, t16; HERO_NODEBUG struct fixedbugs_2334_big *const hero_big_t1 = (struct fixedbugs_2334_big *)hero_frame_take(sizeof(struct fixedbugs_2334_big)); HERO_NODEBUG struct fixedbugs_2334_big *const hero_big_t2 = (struct fixedbugs_2334_big *)hero_frame_take(sizeof(struct fixedbugs_2334_big)); HERO_NODEBUG int64_t t3, t4, t8, t9, t14; HERO_NODEBUG uint8_t t5; HERO_NODEBUG _Bool t10; HERO_NODEBUG HeroFailure t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2334-each-element-read-of-an-8-kib-group-record-runs-at-the-default-level.hero", "fixedbugs-2334-each-element-read-of-an-8-kib-group-record-runs-at-the-default-level.main", 1044, 9}; t1 = fixedbugs_2334_make(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2334_make"); } h0_b = t1; hero_pad_fill(&h0_b, sizeof(struct fixedbugs_2334_big), 1, hero_pad_g_0, hero_pad_n_0);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2334-each-element-read-of-an-8-kib-group-record-runs-at-the-default-level.hero", "fixedbugs-2334-each-element-read-of-an-8-kib-group-record-runs-at-the-default-level.main", 1044, 9}; t1 = fixedbugs_2334_make(); } h0_b = t1; hero_pad_fill(&h0_b, sizeof(struct fixedbugs_2334_big), 1, hero_pad_g_0, hero_pad_n_0);
     t2 = h0_b; t3 = h_fixedbugs2334eachelementreadofan8kibgrouprecordrunsatthedefaultlevel_total(&t2); hero_print_int(t3); hero_print_end();
     t4 = ((__INT64_TYPE__)8191); t5 = h0_b.f0[((uint64_t)(t4) >= ((__UINT64_TYPE__)8192) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-2334-each-element-read-of-an-8-kib-group-record-runs-at-the-default-level.hero", "fixedbugs-2334-each-element-read-of-an-8-kib-group-record-runs-at-the-default-level.main", 1046, 11), (int64_t)0) : (t4))]; t6 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t5}; t15 = h2_own2; h2_own2 = t6; h_0opt_e201354_release(&t15); t16 = h1_f0; h_0opt_e201354_retain(&t6); h1_f0 = t6; h_0opt_e201354_release(&t16); t7 = h1_f0; t8 = t7.hero_tag; t9 = ((__INT64_TYPE__)0); t10 = t8 == t9; if (t10) goto hero_bb1; else goto hero_bb2; hero_bb1: t13 = h1_f0; t14 = t13.hero_as.hero_ok; hero_print_int(t14); hero_print_end();
 #line 11547 "fixedbugs2334eachelementreadofan8kibgrouprecordrunsatthedefaultlevel.c"
@@ -19860,7 +19860,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1b60d4ba3a38e07b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4543f4ff5ab58bc3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2334eachelementreadofan8kibgrouprecordrunsatthedefaultlevel\tfixedbugs-2334-each-element-read-of-an-8-kib-group-record-runs-at-the-default-level\n");

@@ -240,8 +240,8 @@ void h_fixedbugs2056aheadersownmacroofanameitbindsstands_main(void);
 
 #line 16 "tests/golden/run/fixedbugs-2056-a-header-s-own-macro-of-a-name-it-binds-stands.hero"
 void h_fixedbugs2056aheadersownmacroofanameitbindsstands_main(void) { HERO_NODEBUG double t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = 0x1.8p+1; t2 = -t1; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2056-a-header-s-own-macro-of-a-name-it-binds-stands.hero", "fixedbugs-2056-a-header-s-own-macro-of-a-name-it-binds-stands.main", 17, 11}; t3 = fabs(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fabs"); } hero_print_f64(t3); hero_print_end();
-    t4 = 0x1p+2; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2056-a-header-s-own-macro-of-a-name-it-binds-stands.hero", "fixedbugs-2056-a-header-s-own-macro-of-a-name-it-binds-stands.main", 18, 11}; t5 = sqrt(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqrt"); } hero_print_f64(t5); hero_print_end(); return;
+    t1 = 0x1.8p+1; t2 = -t1; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2056-a-header-s-own-macro-of-a-name-it-binds-stands.hero", "fixedbugs-2056-a-header-s-own-macro-of-a-name-it-binds-stands.main", 17, 11}; t3 = fabs(t2); } hero_print_f64(t3); hero_print_end();
+    t4 = 0x1p+2; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2056-a-header-s-own-macro-of-a-name-it-binds-stands.hero", "fixedbugs-2056-a-header-s-own-macro-of-a-name-it-binds-stands.main", 18, 11}; t5 = sqrt(t4); } hero_print_f64(t5); hero_print_end(); return;
 #line 246 "fixedbugs2056aheadersownmacroofanameitbindsstands.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -341,7 +341,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4e3eeea356bcbe18", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("78220ee877396960", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2056aheadersownmacroofanameitbindsstands\tfixedbugs-2056-a-header-s-own-macro-of-a-name-it-binds-stands\n");

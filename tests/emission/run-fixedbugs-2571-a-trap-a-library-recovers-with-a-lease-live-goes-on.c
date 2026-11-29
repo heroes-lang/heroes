@@ -240,8 +240,8 @@ void h_fixedbugs2571atrapalibraryrecoverswithaleaselivegoeson_main(void);
 void h_fixedbugs2571atrapalibraryrecoverswithaleaselivegoeson_main(void) { HeroStr h0_word = {0}; __attribute__((__unused__)) const char * h1_held; HERO_NODEBUG HeroStr h2_own2 = {0}, t1, t3, t4, t6, t8, t10, t11, t12; HERO_NODEBUG uint64_t t2; HERO_NODEBUG const char *t5; HERO_NODEBUG int64_t t7, t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_3205); t2 = ((__UINT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-recovers-with-a-lease-live-goes-on.hero", "fixedbugs-2571-a-trap-a-library-recovers-with-a-lease-live-goes-on.main", 15, 12}; t3 = hero_str_repeat_at(t1, t2, &hero_here); } t11 = h2_own2; h2_own2 = t3; hero_str_decref(t11); t12 = h0_word; hero_str_incref(t3); h0_word = t3; hero_str_decref(t12);
     t4 = h0_word; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-recovers-with-a-lease-live-goes-on.hero", "fixedbugs-2571-a-trap-a-library-recovers-with-a-lease-live-goes-on.main", 16, 19}; t5 = hero_str_held_at(t4, &hero_here); } h1_held = t5;
-    t6 = HERO_STR_LIT(hero_str_31d1dc59); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-recovers-with-a-lease-live-goes-on.hero", "fixedbugs-2571-a-trap-a-library-recovers-with-a-lease-live-goes-on.main", 17, 32}; t7 = lib_trap_answered(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_trap_answered"); } hero_print_str(t6); hero_print_int(t7); hero_print_end();
-    t8 = HERO_STR_LIT(hero_str_6f039a03); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-recovers-with-a-lease-live-goes-on.hero", "fixedbugs-2571-a-trap-a-library-recovers-with-a-lease-live-goes-on.main", 18, 52}; t9 = lib_illegal_stepped(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_illegal_stepped"); } hero_print_str(t8); hero_print_int(t9); hero_print_end();
+    t6 = HERO_STR_LIT(hero_str_31d1dc59); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-recovers-with-a-lease-live-goes-on.hero", "fixedbugs-2571-a-trap-a-library-recovers-with-a-lease-live-goes-on.main", 17, 32}; t7 = lib_trap_answered(); } hero_print_str(t6); hero_print_int(t7); hero_print_end();
+    t8 = HERO_STR_LIT(hero_str_6f039a03); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-recovers-with-a-lease-live-goes-on.hero", "fixedbugs-2571-a-trap-a-library-recovers-with-a-lease-live-goes-on.main", 18, 52}; t9 = lib_illegal_stepped(); } hero_print_str(t8); hero_print_int(t9); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2571-a-trap-a-library-recovers-with-a-lease-live-goes-on.hero", "fixedbugs-2571-a-trap-a-library-recovers-with-a-lease-live-goes-on.main", 19, 5}; hero_held_release_at(&h1_held, &hero_here); }
     t10 = HERO_STR_LIT(hero_str_143c72a7); hero_print_str(t10); hero_print_end();
 #line 248 "fixedbugs2571atrapalibraryrecoverswithaleaselivegoeson.c"
@@ -346,7 +346,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6e89feb9660929d2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("186d1eff0685d51b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2571atrapalibraryrecoverswithaleaselivegoeson\tfixedbugs-2571-a-trap-a-library-recovers-with-a-lease-live-goes-on\n");

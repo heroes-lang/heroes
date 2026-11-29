@@ -229,7 +229,7 @@ void h_fixedbugseverynametheruntimedefinesinplaceoftheclibrarysisansweredbyevery
 
 #line 23 "tests/golden/run/fixedbugs-every-name-the-runtime-defines-in-place-of-the-c-librarys-is-answered-by-every-door.hero"
 void h_fixedbugseverynametheruntimedefinesinplaceoftheclibrarysisansweredbyeverydoor_main(void) { HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-every-name-the-runtime-defines-in-place-of-the-c-librarys-is-answered-by-every-door.hero", "fixedbugs-every-name-the-runtime-defines-in-place-of-the-c-librarys-is-answered-by-every-door.main", 24, 5}; (void)every_door(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "every_door"); } return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-every-name-the-runtime-defines-in-place-of-the-c-librarys-is-answered-by-every-door.hero", "fixedbugs-every-name-the-runtime-defines-in-place-of-the-c-librarys-is-answered-by-every-door.main", 24, 5}; (void)every_door(); } return;
 #line 234 "fixedbugseverynametheruntimedefinesinplaceoftheclibrarysisansweredbyeverydoor.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -329,7 +329,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("182e1057557d27b2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4211309c75f9d2fa", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugseverynametheruntimedefinesinplaceoftheclibrarysisansweredbyeverydoor\tfixedbugs-every-name-the-runtime-defines-in-place-of-the-c-librarys-is-answered-by-every-door\n");

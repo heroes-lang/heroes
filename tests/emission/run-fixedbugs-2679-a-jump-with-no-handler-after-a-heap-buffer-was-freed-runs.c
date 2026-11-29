@@ -231,7 +231,7 @@ void h_fixedbugs2679ajumpwithnohandlerafteraheapbufferwasfreedruns_main(void);
 
 #line 18 "tests/golden/run/fixedbugs-2679-a-jump-with-no-handler-after-a-heap-buffer-was-freed-runs.hero"
 void h_fixedbugs2679ajumpwithnohandlerafteraheapbufferwasfreedruns_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, t1, t3, t4, t5, t6; HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_5cbc7cbb); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2679-a-jump-with-no-handler-after-a-heap-buffer-was-freed-runs.hero", "fixedbugs-2679-a-jump-with-no-handler-after-a-heap-buffer-was-freed-runs.main", 19, 28}; t2 = shape_plain_heap(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "shape_plain_heap"); } t3 = hero_int_to_str(t2); t5 = h0_own0; h0_own0 = t3; hero_str_decref(t5); t4 = hero_str_concat(t1, t3); t6 = h1_own1; h1_own1 = t4; hero_str_decref(t6); hero_print_str(t4); hero_print_end();
+    t1 = HERO_STR_LIT(hero_str_5cbc7cbb); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2679-a-jump-with-no-handler-after-a-heap-buffer-was-freed-runs.hero", "fixedbugs-2679-a-jump-with-no-handler-after-a-heap-buffer-was-freed-runs.main", 19, 28}; t2 = shape_plain_heap(); } t3 = hero_int_to_str(t2); t5 = h0_own0; h0_own0 = t3; hero_str_decref(t5); t4 = hero_str_concat(t1, t3); t6 = h1_own1; h1_own1 = t4; hero_str_decref(t6); hero_print_str(t4); hero_print_end();
 #line 236 "fixedbugs2679ajumpwithnohandlerafteraheapbufferwasfreedruns.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7210fbc06337ce23", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1bf41c0603b4796c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2679ajumpwithnohandlerafteraheapbufferwasfreedruns\tfixedbugs-2679-a-jump-with-no-handler-after-a-heap-buffer-was-freed-runs\n");

@@ -323,7 +323,7 @@ HERO_TU_LOCAL void h_0run_663c3019(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6290cd7324a1e05f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0c73edb9451e8ba7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsastartpasttheruntimes256failslimit\tthreads-a-start-past-the-runtimes-256-fails-limit\n");

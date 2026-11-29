@@ -231,7 +231,7 @@ void h_ffivariadicatafixedarity_main(void);
 
 #line 16 "tests/golden/run/ffi-variadic-at-a-fixed-arity.hero"
 void h_ffivariadicatafixedarity_main(void) { HERO_NODEBUG int64_t t1, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)42); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-variadic-at-a-fixed-arity.hero", "ffi-variadic-at-a-fixed-arity.main", 17, 9}; (void)print_count(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "print_count"); }
+    t1 = ((__INT64_TYPE__)42); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-variadic-at-a-fixed-arity.hero", "ffi-variadic-at-a-fixed-arity.main", 17, 9}; (void)print_count(t1); }
     t3 = ((__INT64_TYPE__)7); hero_print_int(t3); hero_print_end(); return;
 #line 237 "ffivariadicatafixedarity.c"
 }
@@ -332,7 +332,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("719e3b295f01c9e4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1b815b6f7f7e752c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffivariadicatafixedarity\tffi-variadic-at-a-fixed-arity\n");

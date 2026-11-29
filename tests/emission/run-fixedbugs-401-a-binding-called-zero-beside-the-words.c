@@ -294,7 +294,7 @@ struct pair h_fixedbugs401abindingcalledzerobesidethewords_named(int32_t h0_zero
 
 #line 25 "tests/golden/run/fixedbugs-401-a-binding-called-zero-beside-the-words.hero"
 void h_fixedbugs401abindingcalledzerobesidethewords_main(void) { struct pair h0_p; struct pair h1_q; HERO_NODEBUG struct pair t1, t3; HERO_NODEBUG int32_t t2, t4, t6, t8, t10, t12, t14; HERO_NODEBUG HeroStr t5, t7, t9, t11, t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-401-a-binding-called-zero-beside-the-words.hero", "fixedbugs-401-a-binding-called-zero-beside-the-words.main", 26, 5}; (void)dirty(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "dirty"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-401-a-binding-called-zero-beside-the-words.hero", "fixedbugs-401-a-binding-called-zero-beside-the-words.main", 26, 5}; (void)dirty(); }
     t1 = h_fixedbugs401abindingcalledzerobesidethewords_beside(); h0_p = t1; hero_pad_fill(&h0_p, sizeof(struct pair), 1, hero_pad_g_0, hero_pad_n_0);
     t2 = ((__INT64_TYPE__)7); t3 = h_fixedbugs401abindingcalledzerobesidethewords_named(t2); h1_q = t3; hero_pad_fill(&h1_q, sizeof(struct pair), 1, hero_pad_g_0, hero_pad_n_0);
     t4 = h0_p.a; t5 = HERO_STR_LIT(hero_str_20); t6 = h0_p.b; t7 = HERO_STR_LIT(hero_str_20); t8 = h0_p.zero; t9 = HERO_STR_LIT(hero_str_20); t10 = h1_q.a; t11 = HERO_STR_LIT(hero_str_20); t12 = h1_q.b; t13 = HERO_STR_LIT(hero_str_20); t14 = h1_q.zero; hero_print_int(t4); hero_print_str(t5); hero_print_int(t6); hero_print_str(t7); hero_print_int(t8); hero_print_str(t9); hero_print_int(t10); hero_print_str(t11); hero_print_int(t12); hero_print_str(t13); hero_print_int(t14); hero_print_end(); return;
@@ -413,7 +413,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5c840acc0d6e25f5", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("06672b122dead13d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs401abindingcalledzerobesidethewords\tfixedbugs-401-a-binding-called-zero-beside-the-words\n");

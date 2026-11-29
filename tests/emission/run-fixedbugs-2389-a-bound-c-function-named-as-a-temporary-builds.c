@@ -239,13 +239,13 @@ void h_fixedbugs2389aboundcfunctionnamedasatemporarybuilds_main(void);
 
 #line 17 "tests/golden/run/fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.hero"
 void h_fixedbugs2389aboundcfunctionnamedasatemporarybuilds_main(void) { int64_t h0_a; int64_t h1_b; int64_t h2_c; int64_t h3_d; int64_t h4_e; HERO_NODEBUG int64_t t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)41); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.main", 18, 11}; t2 = (*hero_bound_t1())(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "t1"); } hero_print_int(t2); hero_print_end();
+    t1 = ((__INT64_TYPE__)41); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.main", 18, 11}; t2 = (*hero_bound_t1())(t1); } hero_print_int(t2); hero_print_end();
     t3 = ((__INT64_TYPE__)1); h0_a = t3;
     t4 = h0_a; t5 = ((__INT64_TYPE__)2); if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.main", 20, 9); h1_b = t6;
     t7 = h1_b; t8 = ((__INT64_TYPE__)3); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.main", 21, 9); h2_c = t9;
     t10 = h2_c; t11 = ((__INT64_TYPE__)4); if (__builtin_add_overflow(t10, t11, &t12)) hero_panic_overflow_at("fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.main", 22, 9); h3_d = t12;
     t13 = h3_d; t14 = ((__INT64_TYPE__)5); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.main", 23, 9); h4_e = t15;
-    t16 = h4_e; t17 = ((__INT64_TYPE__)15); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.main", 24, 18); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.main", 24, 11}; t19 = (*hero_bound_t12())(t18); if (hero_c_watched != 0) hero_c_returned(&hero_here, "t12"); } hero_print_int(t19); hero_print_end(); return;
+    t16 = h4_e; t17 = ((__INT64_TYPE__)15); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.main", 24, 18); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds.main", 24, 11}; t19 = (*hero_bound_t12())(t18); } hero_print_int(t19); hero_print_end(); return;
 #line 250 "fixedbugs2389aboundcfunctionnamedasatemporarybuilds.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -345,7 +345,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("16f261e94fc04b76", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("40d5822e703cf6be", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2389aboundcfunctionnamedasatemporarybuilds\tfixedbugs-2389-a-bound-c-function-named-as-a-temporary-builds\n");

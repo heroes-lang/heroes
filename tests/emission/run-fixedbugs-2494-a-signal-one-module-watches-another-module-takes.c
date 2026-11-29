@@ -282,11 +282,11 @@ int32_t h_main_SIGUSR1(void) {
 
 #line 22 "tests/golden/run/fixedbugs-2494-a-signal-one-module-watches-another-module-takes.case/main.hero"
 void h_main_main(void) { int64_t h0_sent; HERO_NODEBUG HeroStr t1, t14, t16; HERO_NODEBUG int32_t t2, t8, t9; HERO_NODEBUG int64_t t3, t4, t5, t6, t11, t12, t13, t15, t17; HERO_NODEBUG _Bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_24a1a3db); t2 = h_main_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 23, 38}; t3 = hero_signal_watch(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_signal_watch"); } hero_print_str(t1); hero_print_int(t3); hero_print_end();
+    t1 = HERO_STR_LIT(hero_str_24a1a3db); t2 = h_main_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 23, 38}; t3 = hero_signal_watch(t2); } hero_print_str(t1); hero_print_int(t3); hero_print_end();
     t4 = ((__INT64_TYPE__)0); h0_sent = t4; goto hero_bb1; hero_bb1:
 #line 26
     t5 = h0_sent; t6 = ((__INT64_TYPE__)3); t7 = t5 < t6; if (t7) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 27, 23}; t8 = getpid(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "getpid"); } t9 = h_main_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 27, 13}; (void)kill(t8, t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "kill"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 27, 23}; t8 = getpid(); } t9 = h_main_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 27, 13}; (void)kill(t8, t9); }
     t11 = h0_sent; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("main.hero", "main.main", 28, 16); h0_sent = t13; goto hero_bb1; hero_bb3:
 #line 30
     t14 = HERO_STR_LIT(hero_str_704e8df3); t15 = h0_sent; t16 = HERO_STR_LIT(hero_str_2a441536); t17 = h_counter_taken(); hero_print_str(t14); hero_print_int(t15); hero_print_str(t16); hero_print_int(t17); hero_print_end(); return;
@@ -325,7 +325,7 @@ int32_t h_counter_SIGUSR1(void) {
 
 #line 10 "tests/golden/run/fixedbugs-2494-a-signal-one-module-watches-another-module-takes.case/counter.hero"
 int64_t h_counter_taken(void) { HERO_NODEBUG int32_t t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_counter_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"counter.hero", "counter.taken", 11, 12}; t2 = hero_signal_take(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_signal_take"); } return t2;
+    t1 = h_counter_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"counter.hero", "counter.taken", 11, 12}; t2 = hero_signal_take(t1); } return t2;
 #line 330 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -425,7 +425,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("054eb4211d197d5c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2f31d4663d9628a4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

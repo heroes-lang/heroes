@@ -244,7 +244,7 @@ void h_fixedbugs563arecordonlygroupisincludedwhereitiswritten_main(void);
 
 #line 18 "tests/golden/run/fixedbugs-563-a-record-only-group-is-included-where-it-is-written.hero"
 void h_fixedbugs563arecordonlygroupisincludedwhereitiswritten_main(void) { HERO_NODEBUG int32_t t1, t3; HERO_NODEBUG Need t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)7); t2 = (Need){.v = t1}; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-563-a-record-only-group-is-included-where-it-is-written.hero", "fixedbugs-563-a-record-only-group-is-included-where-it-is-written.main", 19, 11}; t3 = need_v(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "need_v"); } hero_print_int(t3); hero_print_end(); return;
+    t1 = ((__INT64_TYPE__)7); t2 = (Need){.v = t1}; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-563-a-record-only-group-is-included-where-it-is-written.hero", "fixedbugs-563-a-record-only-group-is-included-where-it-is-written.main", 19, 11}; t3 = need_v(t2); } hero_print_int(t3); hero_print_end(); return;
 #line 249 "fixedbugs563arecordonlygroupisincludedwhereitiswritten.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs563arecordonlygroupisincludedwhereitiswritten_0Need_eq(const Need *hero_a, const Need *hero_b) {
@@ -356,7 +356,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("47c67a9573eb4c65", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("71a99ada1467f7ae", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs563arecordonlygroupisincludedwhereitiswritten\tfixedbugs-563-a-record-only-group-is-included-where-it-is-written\n");

@@ -239,8 +239,8 @@ void h_fixedbugs2395anamelibmdefinesboundwithnolinkbesidelinkmbuildssanitised_ma
 
 #line 20 "tests/golden/run/fixedbugs-2395-a-name-libm-defines-bound-with-no-link-beside-link-m-builds-sanitised.hero"
 void h_fixedbugs2395anamelibmdefinesboundwithnolinkbesidelinkmbuildssanitised_main(void) { HERO_NODEBUG double t1, t2, t3, t4, t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = 0x1p+1; t2 = 0x1.8p+1; t3 = 0x1p+0; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2395-a-name-libm-defines-bound-with-no-link-beside-link-m-builds-sanitised.hero", "fixedbugs-2395-a-name-libm-defines-bound-with-no-link-beside-link-m-builds-sanitised.main", 21, 11}; t4 = fma(t1, t2, t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fma"); } hero_print_f64(t4); hero_print_end();
-    t5 = 0x1p+4; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2395-a-name-libm-defines-bound-with-no-link-beside-link-m-builds-sanitised.hero", "fixedbugs-2395-a-name-libm-defines-bound-with-no-link-beside-link-m-builds-sanitised.main", 22, 11}; t6 = sqrt(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqrt"); } hero_print_f64(t6); hero_print_end(); return;
+    t1 = 0x1p+1; t2 = 0x1.8p+1; t3 = 0x1p+0; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2395-a-name-libm-defines-bound-with-no-link-beside-link-m-builds-sanitised.hero", "fixedbugs-2395-a-name-libm-defines-bound-with-no-link-beside-link-m-builds-sanitised.main", 21, 11}; t4 = fma(t1, t2, t3); } hero_print_f64(t4); hero_print_end();
+    t5 = 0x1p+4; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2395-a-name-libm-defines-bound-with-no-link-beside-link-m-builds-sanitised.hero", "fixedbugs-2395-a-name-libm-defines-bound-with-no-link-beside-link-m-builds-sanitised.main", 22, 11}; t6 = sqrt(t5); } hero_print_f64(t6); hero_print_end(); return;
 #line 245 "fixedbugs2395anamelibmdefinesboundwithnolinkbesidelinkmbuildssanitised.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -340,7 +340,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1ed109682b41a40a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("48b429ad4bbe4f52", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2395anamelibmdefinesboundwithnolinkbesidelinkmbuildssanitised\tfixedbugs-2395-a-name-libm-defines-bound-with-no-link-beside-link-m-builds-sanitised\n");

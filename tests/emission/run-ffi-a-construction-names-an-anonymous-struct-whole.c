@@ -287,8 +287,8 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 20 "tests/golden/run/ffi-a-construction-names-an-anonymous-struct-whole.hero"
 void h_ffiaconstructionnamesananonymousstructwhole_main(void) { SB h0_b; SB h1_c; HERO_NODEBUG int32_t t1, t6, t8, t9, t10; HERO_NODEBUG int16_t t2, t3, t12, t13; HERO_NODEBUG SB t4, t5, t7, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = ((__INT64_TYPE__)3); t4 = (SB){.kind = t1, .lo = t2, .hi = t3}; h0_b = t4; hero_pad_fill(&h0_b, sizeof(SB), 1, hero_pad_g_0, hero_pad_n_0);
-    t5 = h0_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-an-anonymous-struct-whole.hero", "ffi-a-construction-names-an-anonymous-struct-whole.main", 22, 11}; t6 = sb_i(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sb_i"); } hero_print_int(t6); hero_print_end();
-    t7 = h0_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-an-anonymous-struct-whole.hero", "ffi-a-construction-names-an-anonymous-struct-whole.main", 23, 11}; t8 = sb_kind(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sb_kind"); } hero_print_int(t8); hero_print_end();
+    t5 = h0_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-an-anonymous-struct-whole.hero", "ffi-a-construction-names-an-anonymous-struct-whole.main", 22, 11}; t6 = sb_i(t5); } hero_print_int(t6); hero_print_end();
+    t7 = h0_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-an-anonymous-struct-whole.hero", "ffi-a-construction-names-an-anonymous-struct-whole.main", 23, 11}; t8 = sb_kind(t7); } hero_print_int(t8); hero_print_end();
     t9 = ((__INT64_TYPE__)1); t10 = ((__INT64_TYPE__)196610); t11 = (SB){.kind = t9, .i = t10}; h1_c = t11; hero_pad_fill(&h1_c, sizeof(SB), 1, hero_pad_g_0, hero_pad_n_0);
     t12 = h1_c.lo; hero_print_int(t12); hero_print_end();
     t13 = h1_c.hi; hero_print_int(t13); hero_print_end(); return;
@@ -409,7 +409,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5fc4f2ca74186fc5", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("09a8131014951b0e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiaconstructionnamesananonymousstructwhole\tffi-a-construction-names-an-anonymous-struct-whole\n");

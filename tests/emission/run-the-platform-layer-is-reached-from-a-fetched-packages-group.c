@@ -236,8 +236,8 @@ void h_main_main(void) { HERO_NODEBUG _Bool t1; HERO_ENTRY_STOP; goto hero_bb0; 
 
 #line 8 "tests/golden/run/the-platform-layer-is-reached-from-a-fetched-packages-group.case/heroes.packages/stopwatch@1.0.0-d8fed57d88d9e7c5/stopwatch.hero"
 _Bool h_1stopwatchstopwatch_forward(void) { int64_t h0_a; int64_t h1_b; HERO_NODEBUG _Bool h2_b0, t5, t8, t9; HERO_NODEBUG int64_t t1, t2, t3, t4, t6, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<stopwatch>/stopwatch.hero", "stopwatch.forward", 9, 9}; t1 = hero_time_monotonic_ns(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_time_monotonic_ns"); } h0_a = t1;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<stopwatch>/stopwatch.hero", "stopwatch.forward", 10, 9}; t2 = hero_time_monotonic_ns(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_time_monotonic_ns"); } h1_b = t2;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<stopwatch>/stopwatch.hero", "stopwatch.forward", 9, 9}; t1 = hero_time_monotonic_ns(); } h0_a = t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"<stopwatch>/stopwatch.hero", "stopwatch.forward", 10, 9}; t2 = hero_time_monotonic_ns(); } h1_b = t2;
     t3 = h0_a; t4 = ((__INT64_TYPE__)0); t5 = t3 >= t4; h2_b0 = t5; if (t5) goto hero_bb1; else goto hero_bb2; hero_bb1: t6 = h1_b; t7 = h0_a; t8 = t6 >= t7; h2_b0 = t8; goto hero_bb2; hero_bb2: t9 = h2_b0; return t9;
 #line 243 "main.c"
 }
@@ -338,7 +338,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("11a58bfa3db8b332", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3b88ac3f5e355e7a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("1stopwatchstopwatch\tstopwatch\n");

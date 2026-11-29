@@ -152,12 +152,12 @@ _Bool h_achildisfoundthroughtheparentspath_found(HeroStr h0_program) {
 #define h2_status (*hero_lend_h2_status)
 #line 23
     HeroStr h1_discard = {0}; int64_t *const hero_lend_h2_status = (int64_t *)hero_lend_local(sizeof(int64_t), "achildisfoundthroughtheparentspath.found", "status"); HERO_NODEBUG HeroStr h3_own3 = {0}, t1, t2, t3, t4, t6, t8, t10, t12, t14, t20, t21; HERO_NODEBUG int64_t t5, t7, t17, t18; HERO_NODEBUG const char *t9, *t11, *t13, *t15; HERO_NODEBUG _Bool t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 24, 5}; (void)hero_run_reset(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_reset"); }
-    t1 = HERO_STR_LIT(hero_str_ac970fd); t2 = HERO_STR_LIT(hero_str_3f1e6ba8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 25, 5}; (void)hero_run_env(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_env"); }
-    t3 = h0_program; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 26, 5}; (void)hero_run_arg(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_arg"); }
-    t4 = HERO_STR_LIT(hero_str_383cce72); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 27, 5}; (void)hero_run_arg(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_arg"); }
-    t5 = ((__INT64_TYPE__)60); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 28, 5}; (void)hero_run_limit(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_limit"); }
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 29, 15}; t6 = hero_run_discard_path(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_discard_path"); } t20 = h3_own3; h3_own3 = t6; hero_str_decref(t20); t21 = h1_discard; hero_str_incref(t6); h1_discard = t6; hero_str_decref(t21);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 24, 5}; (void)hero_run_reset(); }
+    t1 = HERO_STR_LIT(hero_str_ac970fd); t2 = HERO_STR_LIT(hero_str_3f1e6ba8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 25, 5}; (void)hero_run_env(t1, t2); }
+    t3 = h0_program; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 26, 5}; (void)hero_run_arg(t3); }
+    t4 = HERO_STR_LIT(hero_str_383cce72); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 27, 5}; (void)hero_run_arg(t4); }
+    t5 = ((__INT64_TYPE__)60); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 28, 5}; (void)hero_run_limit(t5); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 29, 15}; t6 = hero_run_discard_path(); } t20 = h3_own3; h3_own3 = t6; hero_str_decref(t20); t21 = h1_discard; hero_str_incref(t6); h1_discard = t6; hero_str_decref(t21);
     t7 = ((__INT64_TYPE__)0); h2_status = t7;
 #line 32
     t8 = h0_program; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 32, 18}; t9 = hero_str_lend_at(t8, &hero_here); }
@@ -165,9 +165,9 @@ _Bool h_achildisfoundthroughtheparentspath_found(HeroStr h0_program) {
     t12 = h1_discard; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 34, 19}; t13 = hero_str_lend_at(t12, &hero_here); }
     t14 = h1_discard; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 35, 19}; t15 = hero_str_lend_at(t14, &hero_here); }
 #line 31
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 31, 9}; hero_lend_local_name(hero_lend_h2_status, "hero_run_go", "status"); (void)hero_run_go(hero_cstr_nonnull_at(t9, &hero_here), hero_cstr_nonnull_at(t11, &hero_here), hero_cstr_nonnull_at(t13, &hero_here), hero_cstr_nonnull_at(t15, &hero_here), (void *)&h2_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_go"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 31, 9}; hero_lend_local_name(hero_lend_h2_status, "hero_run_go", "status"); (void)hero_run_go(hero_cstr_nonnull_at(t9, &hero_here), hero_cstr_nonnull_at(t11, &hero_here), hero_cstr_nonnull_at(t13, &hero_here), hero_cstr_nonnull_at(t15, &hero_here), (void *)&h2_status); }
 #line 38
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 38, 5}; (void)hero_run_reset(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_reset"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-child-is-found-through-the-parents-path.hero", "a-child-is-found-through-the-parents-path.found", 38, 5}; (void)hero_run_reset(); }
     t17 = h2_status; t18 = h_achildisfoundthroughtheparentspath_HERO_OS_OK(); t19 = t17 == t18;
 #line 173 "achildisfoundthroughtheparentspath.c"
     hero_str_release_at(&h1_discard);
@@ -280,7 +280,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3c9e051b5be931f9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("668125607c65dd41", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("achildisfoundthroughtheparentspath\ta-child-is-found-through-the-parents-path\n");

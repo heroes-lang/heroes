@@ -277,9 +277,9 @@ void h_ffilentonanoutparameter_main(void) {
 #line 13
     int32_t *const hero_lend_h0_e = (int32_t *)hero_lend_local(sizeof(int32_t), "ffilentonanoutparameter.main", "e"); struct span *const hero_lend_h1_s = (struct span *)hero_lend_local(sizeof(struct span), "ffilentonanoutparameter.main", "s"); HERO_NODEBUG int32_t t1, t5; HERO_NODEBUG double t2, t3; HERO_NODEBUG HeroStr t4, t10; HERO_NODEBUG int64_t t6, t7, t9, t11; HERO_NODEBUG struct span t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); h0_e = t1;
-    t2 = 0x1.8p+1; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-lent-on-an-out-parameter.hero", "ffi-lent-on-an-out-parameter.main", 15, 11}; hero_lend_local_name(hero_lend_h0_e, "halve", "e"); t3 = halve(t2, (void *)&h0_e); if (hero_c_watched != 0) hero_c_returned(&hero_here, "halve"); } t4 = HERO_STR_LIT(hero_str_20); t5 = h0_e; hero_print_f64(t3); hero_print_str(t4); hero_print_int(t5); hero_print_end();
+    t2 = 0x1.8p+1; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-lent-on-an-out-parameter.hero", "ffi-lent-on-an-out-parameter.main", 15, 11}; hero_lend_local_name(hero_lend_h0_e, "halve", "e"); t3 = halve(t2, (void *)&h0_e); } t4 = HERO_STR_LIT(hero_str_20); t5 = h0_e; hero_print_f64(t3); hero_print_str(t4); hero_print_int(t5); hero_print_end();
     t6 = ((__INT64_TYPE__)10); t7 = ((__INT64_TYPE__)20); t8 = (struct span){.lo = t6, .hi = t7}; h1_s = t8; hero_pad_fill(&h1_s, sizeof(struct span), 1, hero_pad_g_0, hero_pad_n_0);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-lent-on-an-out-parameter.hero", "ffi-lent-on-an-out-parameter.main", 17, 5}; hero_lend_local_name(hero_lend_h1_s, "widen", "s"); hero_pad_fill(&h1_s, sizeof(struct span), 1, hero_pad_g_0, hero_pad_n_0); (void)widen(&h1_s); if (hero_c_watched != 0) hero_c_returned(&hero_here, "widen"); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-lent-on-an-out-parameter.hero", "ffi-lent-on-an-out-parameter.main", 17, 5}; hero_lend_local_name(hero_lend_h1_s, "widen", "s"); hero_pad_fill(&h1_s, sizeof(struct span), 1, hero_pad_g_0, hero_pad_n_0); (void)widen(&h1_s); }
     t9 = h1_s.lo; t10 = HERO_STR_LIT(hero_str_20); t11 = h1_s.hi; hero_print_int(t9); hero_print_str(t10); hero_print_int(t11); hero_print_end(); hero_lend_local_give(hero_lend_h1_s); hero_lend_local_give(hero_lend_h0_e); return;
 #line 285 "ffilentonanoutparameter.c"
 }
@@ -396,7 +396,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5490e37a4ff268ee", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7e7403bf706f1436", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffilentonanoutparameter\tffi-lent-on-an-out-parameter\n");

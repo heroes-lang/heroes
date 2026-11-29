@@ -233,7 +233,7 @@ void h_fixedbugs2502aclosewakesawaitingcallatonce_main(void);
 
 #line 15 "tests/golden/run/fixedbugs-2502-a-close-wakes-a-waiting-call-at-once.hero"
 void h_fixedbugs2502aclosewakesawaitingcallatonce_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, t3, t4, t5, t6, t7; HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2502-a-close-wakes-a-waiting-call-at-once.hero", "fixedbugs-2502-a-close-wakes-a-waiting-call-at-once.main", 16, 73}; t2 = close_wakes_at_once(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "close_wakes_at_once"); } t3 = HERO_STR_LIT(hero_str_6c2ee293); t4 = hero_int_to_str(t2); t6 = h0_own0; h0_own0 = t4; hero_str_decref(t6); t5 = hero_str_concat(t3, t4); t7 = h1_own1; h1_own1 = t5; hero_str_decref(t7); hero_print_str(t5); hero_print_end();
+    t1 = ((__INT64_TYPE__)20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2502-a-close-wakes-a-waiting-call-at-once.hero", "fixedbugs-2502-a-close-wakes-a-waiting-call-at-once.main", 16, 73}; t2 = close_wakes_at_once(t1); } t3 = HERO_STR_LIT(hero_str_6c2ee293); t4 = hero_int_to_str(t2); t6 = h0_own0; h0_own0 = t4; hero_str_decref(t6); t5 = hero_str_concat(t3, t4); t7 = h1_own1; h1_own1 = t5; hero_str_decref(t7); hero_print_str(t5); hero_print_end();
 #line 238 "fixedbugs2502aclosewakesawaitingcallatonce.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
@@ -336,7 +336,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7d40acd34f6f77c2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2723cd196fec230a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2502aclosewakesawaitingcallatonce\tfixedbugs-2502-a-close-wakes-a-waiting-call-at-once\n");

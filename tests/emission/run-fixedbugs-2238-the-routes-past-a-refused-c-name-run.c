@@ -357,7 +357,7 @@ void h_fixedbugs2238theroutespastarefusedcnamerun_main(void) { kw_match h0_m; c_
     t18 = h3_l.x; hero_print_int(t18); hero_print_end();
     t19 = h4_p.kw_in; hero_print_int(t19); hero_print_end();
     t20 = h4_p.c_def; hero_print_int(t20); hero_print_end();
-    t21 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2238-the-routes-past-a-refused-c-name-run.hero", "fixedbugs-2238-the-routes-past-a-refused-c-name-run.main", 38, 11}; t22 = c_func(t21); if (hero_c_watched != 0) hero_c_returned(&hero_here, "c_func"); } hero_print_int(t22); hero_print_end();
+    t21 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2238-the-routes-past-a-refused-c-name-run.hero", "fixedbugs-2238-the-routes-past-a-refused-c-name-run.main", 38, 11}; t22 = c_func(t21); } hero_print_int(t22); hero_print_end();
     t23 = h_fixedbugs2238theroutespastarefusedcnamerun_c_nil(); hero_print_int(t23); hero_print_end(); return;
 #line 363 "fixedbugs2238theroutespastarefusedcnamerun.c"
 }
@@ -520,7 +520,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("55dd27687a8c40c7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7fc047ad1b08ec10", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2238theroutespastarefusedcnamerun\tfixedbugs-2238-the-routes-past-a-refused-c-name-run\n");
