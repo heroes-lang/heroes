@@ -532,6 +532,7 @@ static bool hero_sig_push(HeroSignalStack *own, uintptr_t at, uintptr_t alt_lo, 
     e->held = 0;
     e->unsure = unsure;
     e->saved = 0;
+    e->kept = 0;
     e->dead = 0;
     e->cut_from = 0;
     e->cut_to = 0;
@@ -751,8 +752,8 @@ static void hero_sig_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump) {
          * handler's frames: it does not leave them, and the entry stands. An
          * entry a landing pushed (`unsure` 2) stands at that landing, not at a
          * wrapper's frame, and its handler runs on above it. */
-        bool above = ranged && e->at >= lo && e->at < hi && e->at <= t &&
-                     !(e->unsure != 2 && here >= e->at && here < hi);
+        bool above_all = ranged && e->at >= lo && e->at < hi && e->at <= t;
+        bool above = above_all && !(e->unsure != 2 && here >= e->at && here < hi);
         bool left_alt = by_jump && e->alt_hi > e->alt_lo && !hero_sig_holds(e->alt_lo, e->alt_hi, t) &&
                         here >= e->alt_lo && here < e->alt_hi;
         int off = by_jump ? hero_sig_off_stack(own, e, here, t) : 0;
@@ -769,6 +770,20 @@ static void hero_sig_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump) {
             e->unsure = 5;
         } else if (off == 6 && e->unsure == 0) {
             e->unsure = 6;
+        }
+        /* Why the entry still stands with no mark, for the refusal's words
+         * alone (STANDING's, rewritten by panel 264's R5): the jump was made
+         * off the handler's frames, from where a switch this runtime cannot
+         * see took the thread, (e) above; or it landed on a stack this
+         * runtime was never handed, which it cannot place against them. */
+        if (by_jump && !e->dead && e->unsure == 0) {
+            uintptr_t ul = 0, uh = 0;
+            bool alt_all = e->alt_hi > e->alt_lo && !(hero_sig_holds(e->alt_lo, e->alt_hi, t));
+            if ((above_all && !above) || (alt_all && !(here >= e->alt_lo && here < e->alt_hi))) {
+                e->kept = HERO_SIG_KEPT_AWAY;
+            } else if (!ranged && !hero_cb_bounds_of(t - 1, &ul, &uh)) {
+                e->kept = HERO_SIG_KEPT_UNPLACED;
+            }
         }
     }
 }
@@ -875,7 +890,10 @@ static int hero_sig_inside(HeroSignalStack *own) {
                    : e->unsure == 6 ? HERO_SIG_OFFSTACK
                                     : HERO_SIG_UNSURE;
         }
-        return hero_sig_pinned(e) ? HERO_SIG_SWITCHED : HERO_SIG_INSIDE;
+        if (hero_sig_pinned(e)) return HERO_SIG_SWITCHED;
+        return e->kept == HERO_SIG_KEPT_AWAY       ? HERO_SIG_AWAY
+               : e->kept == HERO_SIG_KEPT_UNPLACED ? HERO_SIG_UNPLACED
+                                                   : HERO_SIG_INSIDE;
     }
     return HERO_SIG_INSIDE;
 }

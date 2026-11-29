@@ -430,8 +430,11 @@ void hero_signal_learn(void) {
  * a jump made inside its frames with no save point seen there landed off the
  * stack they lie on, not back into the call its signal interrupted (panel
  * 264's R1, defect 2919: a save point this runtime cannot see may switch back);
- * whether such a save point was made (`saved`); and whether it is gone, one
- * store, so a nested signal never sees an entry half moved. */
+ * whether such a save point was made (`saved`); `kept`, why a jump this
+ * runtime followed and judged left the entry standing with none of those marks
+ * (`HERO_SIG_KEPT_UNPLACED`, `HERO_SIG_KEPT_AWAY`), for the refusal's words
+ * alone; and whether it is gone, one store, so a nested signal never sees an
+ * entry half moved. */
 typedef struct {
     uintptr_t at;
     uint64_t serial;
@@ -442,6 +445,7 @@ typedef struct {
     int held;
     int unsure;
     int saved;
+    int kept;
     int dead;
     /* Where the signal interrupted a switch of contexts this thread was
      * making, the contexts that switch saves into and loads (defect 2871);
@@ -568,7 +572,9 @@ static _Thread_local HeroSignalStack hero_signal_stack;
  * one a jump off the coroutine's stack it runs on left with a save point inside
  * its frames (PARKED); or one a jump off the stack it runs on, with no save
  * point seen inside its frames, left for anywhere but back into the call its
- * signal interrupted (OFFSTACK, panel 264's R1). */
+ * signal interrupted (OFFSTACK, panel 264's R1); or one a jump left standing
+ * that landed on a stack this runtime was never handed (UNPLACED), or that
+ * was made off the handler's frames after a switch it cannot see (AWAY). */
 #define HERO_SIG_OUTSIDE 0
 #define HERO_SIG_INSIDE 1
 #define HERO_SIG_UNSURE 2
@@ -578,6 +584,16 @@ static _Thread_local HeroSignalStack hero_signal_stack;
 #define HERO_SIG_HELD 6
 #define HERO_SIG_PARKED 7
 #define HERO_SIG_OFFSTACK 8
+#define HERO_SIG_UNPLACED 9
+#define HERO_SIG_AWAY 10
+
+/* Why a jump this runtime followed left an entry standing with no mark
+ * (`kept`): its landing lay on a stack the runtime was never handed, so it
+ * could not place it against the handler's frames (UNPLACED); or it was made
+ * off the handler's frames, from where a switch the runtime cannot see had
+ * taken the thread (AWAY, the ffi-pragmatist's (e) of panel 264). */
+#define HERO_SIG_KEPT_UNPLACED 1
+#define HERO_SIG_KEPT_AWAY 2
 
 #if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
 /* A HANDLER THAT SWITCHES CONTEXTS INSIDE A SWITCH IT INTERRUPTED (defect
@@ -898,6 +914,8 @@ static void hero_signal_measure(void) {
 #define HERO_SIGNAL_HELD 7
 #define HERO_SIGNAL_PARKED 8
 #define HERO_SIGNAL_OFFSTACK 9
+#define HERO_SIGNAL_UNPLACED 10
+#define HERO_SIGNAL_AWAY 11
 
 /* EVERY REFUSAL THE FOURTH QUESTION MAKES SAYS WHAT THE RUNTIME KNOWS, never
  * more (the author's ruling B of 2026-11-20 on defect 2522's rows 1 and 2).
@@ -916,6 +934,28 @@ static void hero_signal_measure(void) {
  * C++ exception leaves no event either. R1's words stay for the exact test,
  * ONSTACK and the walk, which find the delivery's own frame live beneath the
  * function, so are true.
+ *
+ * And since panel 264's R5 (defect 2919) STANDING's examples begin with a
+ * library's own context switch, which leaves no event either: a handler that
+ * switched away by Boost.Context's `jump_fcontext` and waits there while C
+ * calls the program elsewhere was refused in words naming three causes it had
+ * none of (the sitting's critic, its §§ 7 and 8).
+ *
+ * HERO_SIGNAL_UNPLACED: a jump this runtime followed (`longjmp`,
+ * `siglongjmp`, `_longjmp` or `setcontext`) left the handler standing because
+ * it landed on a stack the runtime was never handed (one a library's own
+ * switch or the program's own assembly runs on, not `makecontext`'s), which
+ * it cannot place against the handler's frames (panel 262's R1, *unless this
+ * runtime cannot tell*: the sitting's `un_0`, the ffi-pragmatist's
+ * `ljback_own`). STANDING's words named three causes those programs have none
+ * of, and no jump the runtime followed.
+ *
+ * HERO_SIGNAL_AWAY: a jump this runtime followed was made off the handler's
+ * frames, from where a switch it cannot see had taken the thread (a library's
+ * own context switch, or one written in assembly), so it left the handler
+ * standing (the ffi-pragmatist's (e) of panel 264): 2919's shapes over
+ * Boost.Context, whose handler's point Boost's own assembly keeps while the
+ * jump runs elsewhere and the program is called there.
  *
  * HERO_SIGNAL_SWITCHED: the handler switched to another context (`swapcontext`
  * or `setcontext` into a context `makecontext` made) and this runtime has not
@@ -1016,10 +1056,25 @@ static _Noreturn void hero_signal_refuse(const char *what, int how) {
               "runtime's memory nor the C library's is safe to use. "
         : how == HERO_SIGNAL_STANDING
             ? " was called while a signal handler of C's that this runtime saw begin had not been seen "
-              "to end: either C called it from inside that handler, or C left the handler in a way this "
-              "runtime does not follow (an inline `__builtin_longjmp`, a C++ exception, a jump inside a "
-              "system library). A handler not seen to end is held to be running, where neither this "
+              "to end: either C called it from inside that handler, or C left the handler, or switched "
+              "away from it, in a way this runtime does not follow (a library's own context switch, an "
+              "inline `__builtin_longjmp`, a C++ exception, a jump inside a system library). A handler "
+              "not seen to end is held to be running, where neither this runtime's memory nor the C "
+              "library's is safe to use. "
+        : how == HERO_SIGNAL_UNPLACED
+            ? " was called after C, inside a signal handler, jumped (`longjmp`, `siglongjmp`, `_longjmp` "
+              "or `setcontext`) onto a stack this runtime was never handed (one a library's own context "
+              "switch or the program's own assembly runs on, not `makecontext`'s), where it followed the "
+              "jump and could not place where it landed against the handler's frames, so the handler "
+              "was not seen to end: a handler not seen to end is held to be running, where neither this "
               "runtime's memory nor the C library's is safe to use. "
+        : how == HERO_SIGNAL_AWAY
+            ? " was called after C switched away from a signal handler's frames by a switch this "
+              "runtime cannot see (a library's own context switch, or one written in assembly) and then "
+              "jumped (`longjmp`, `siglongjmp`, `_longjmp` or `setcontext`) from where that switch had "
+              "taken it, off those frames, so the jump did not leave them and the handler was not seen "
+              "to end: a handler not seen to end is held to be running, where neither this runtime's "
+              "memory nor the C library's is safe to use. "
         : how == HERO_SIGNAL_SWITCHED
             ? " was called while a signal handler of C's that this runtime saw begin had switched to "
               "another context (`swapcontext`, or `setcontext` into a context `makecontext` made) and "
@@ -1116,6 +1171,8 @@ static void hero_callback_asked(const char *what, void *ret, void *frame) {
                                  : inside == HERO_SIG_HELD       ? HERO_SIGNAL_HELD
                                  : inside == HERO_SIG_PARKED     ? HERO_SIGNAL_PARKED
                                  : inside == HERO_SIG_OFFSTACK   ? HERO_SIGNAL_OFFSTACK
+                                 : inside == HERO_SIG_UNPLACED   ? HERO_SIGNAL_UNPLACED
+                                 : inside == HERO_SIG_AWAY       ? HERO_SIGNAL_AWAY
                                                                  : HERO_SIGNAL_STANDING);
     }
     if (plain == 0 || own == NULL) return;
