@@ -1,0 +1,225 @@
+diff -ru ../264-compiler-engineer/runtime/parts/cbstack.c rt-a2/parts/cbstack.c
+--- ../264-compiler-engineer/runtime/parts/cbstack.c	2026-11-28 18:53:21
++++ rt-a2/parts/cbstack.c	2026-11-28 19:27:25
+@@ -810,6 +810,21 @@
+ 
+ /* The runtime stack holding `at`, its range, for a walk of frames on it (the
+  * abort's calls, `parts/calls.c`). */
++/* Panel 264's (a'): whether a landing at `t` lies back in the C call that
++ * entered the callback the signal interrupted, across its door: on C's known
++ * stack, at or above the lowest byte that C had in use when it called the
++ * program, for the callback the thread runs now and each it is nested under.
++ * False where C's stack is not known. */
++__attribute__((unused)) static bool hero_cb_back_across(uintptr_t int_sp, uintptr_t t) {
++    const HeroCbEntry *e = (const HeroCbEntry *)hero_cb_current;
++    if (e == NULL || e->stack == NULL || int_sp < e->stack->lo || int_sp >= e->stack->hi) return false;
++    for (int depth = 0; e != NULL && depth < 256; depth += 1) {
++        if (e->c_hi > e->c_lo && t >= e->c_sp && t < e->c_hi) return true;
++        e = e->under != NULL ? e->under->owner : NULL;
++    }
++    return false;
++}
++
+ __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
+     for (int i = 0; i < HERO_CB_REGISTRY; i += 1) {
+         uintptr_t l = atomic_load_explicit(&hero_cb_registry_lo[i], memory_order_relaxed);
+@@ -2428,6 +2443,12 @@
+     (void)sp;
+     (void)lo;
+     (void)hi;
++    return false;
++}
++
++__attribute__((unused)) static bool hero_cb_back_across(uintptr_t int_sp, uintptr_t t) {
++    (void)int_sp;
++    (void)t;
+     return false;
+ }
+ 
+diff -ru ../264-compiler-engineer/runtime/parts/rebind_entries.c rt-a2/parts/rebind_entries.c
+--- ../264-compiler-engineer/runtime/parts/rebind_entries.c	2026-11-28 18:53:21
++++ rt-a2/parts/rebind_entries.c	2026-11-28 19:27:25
+@@ -547,6 +547,9 @@
+  * handler on a coroutine's stack landing off it (defect 2872, `ck`), and its
+  * mirror, a handler on the thread's own stack landing on a coroutine's (lane
+  * sig-family-3, `as_0`). A handler on an alternate stack is rule 6's. */
++static bool hero_rebind_back_into(const HeroSignalStack *own, const HeroRebindEntry *e, uintptr_t t);
++/* Panel 264's route (a): with no save seen, a jump off the handler's stack
++ * parks it (6) unless it lands back into the call the signal interrupted. */
+ static int hero_rebind_off_stack(const HeroSignalStack *own, const HeroRebindEntry *e, uintptr_t here, uintptr_t t) {
+     uintptr_t lo = 0, hi = 0, clo = 0, chi = 0;
+     if (e->alt_hi > e->alt_lo) return 0;
+@@ -565,14 +568,19 @@
+         return 0;
+     }
+     if (here < lo || here >= e->at) return 0;
+-    return e->saved ? 2 : 1;
++    if (e->saved) return 2;
++    return hero_rebind_back_into(own, e, t) ? 1 : 6;
+ }
+ 
+ /* Whether a jump to `t` lands back in the call the signal of `e` interrupted,
+  * as on Linux (`parts/sigentries.c`, `hero_sig_back_into`). */
++static bool hero_cb_back_across(uintptr_t int_sp, uintptr_t t);
+ static bool hero_rebind_back_into(const HeroSignalStack *own, const HeroRebindEntry *e, uintptr_t t) {
+-    uintptr_t lo = 0, hi = 0;
+-    if (e->int_sp == 0 || t < e->int_sp) return false;
++    uintptr_t lo = 0, hi = 0, clo = 0, chi = 0;
++    if (e->int_sp == 0) return false;
++    if (hero_cb_back_across(e->int_sp, t)) return true;
++    if (t < e->int_sp) return false;
++    if (hero_rebind_live_range(t, &clo, &chi) && !(e->int_sp - 1 >= clo && e->int_sp - 1 < chi)) return false;
+     if (!hero_rebind_target_range(own, e->int_sp, &lo, &hi) && !hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) {
+         return false;
+     }
+@@ -583,7 +591,7 @@
+  * 2918), as on Linux (`parts/sigentries.c`, `hero_sig_parked_off_alt`). */
+ static bool hero_rebind_parked_off_alt(const HeroSignalStack *own, const HeroRebindEntry *e, uintptr_t here,
+                                        uintptr_t t) {
+-    if (!e->saved || here < e->alt_lo || here >= e->at) return false;
++    if (here < e->alt_lo || here >= e->at) return false;
+     return !hero_rebind_back_into(own, e, t);
+ }
+ 
+@@ -604,7 +612,7 @@
+         int off = by_jump ? hero_rebind_off_stack(own, e, here, t) : 0;
+         if (left_alt && hero_rebind_parked_off_alt(own, e, here, t)) {
+             left_alt = false;
+-            off = 2;
++            off = e->saved ? 2 : 6;
+         }
+         if (above || left_alt || off == 1) {
+             hero_rebind_left_by_jump(own, e, here);
+@@ -613,6 +621,8 @@
+             e->unsure = life == HERO_REBIND_RANGE_ENTERED ? 3 : 4;
+         } else if (off == 2 && e->unsure == 0) {
+             e->unsure = 5;
++        } else if (off == 6 && e->unsure == 0) {
++            e->unsure = 6;
+         }
+     }
+ }
+@@ -739,6 +749,7 @@
+                    : e->unsure == 3 ? HERO_SIG_ONSTACK
+                    : e->unsure == 4 ? HERO_SIG_HELD
+                    : e->unsure == 5 ? HERO_SIG_PARKED
++                   : e->unsure == 6 ? HERO_SIG_OFFSTACK
+                                     : HERO_SIG_UNSURE;
+         }
+         return hero_rebind_pinned(e) ? HERO_SIG_SWITCHED : HERO_SIG_INSIDE;
+diff -ru ../264-compiler-engineer/runtime/parts/sigentries.c rt-a2/parts/sigentries.c
+--- ../264-compiler-engineer/runtime/parts/sigentries.c	2026-11-28 18:53:21
++++ rt-a2/parts/sigentries.c	2026-11-28 19:27:25
+@@ -614,6 +614,9 @@
+  * was refused in ONSTACK's words though its handler saved nothing a switch
+  * could come back through). A handler on an alternate stack is rule 6's: a
+  * jump leaving that stack leaves it. */
++static bool hero_sig_back_into(const HeroSignalStack *own, const HeroSigEntry *e, uintptr_t t);
++/* Panel 264's route (a): with no save seen, a jump off the handler's stack
++ * parks it (6) unless it lands back into the call the signal interrupted. */
+ static int hero_sig_off_stack(const HeroSignalStack *own, const HeroSigEntry *e, uintptr_t here, uintptr_t t) {
+     uintptr_t lo = 0, hi = 0, clo = 0, chi = 0;
+     if (e->alt_hi > e->alt_lo) return 0;
+@@ -632,7 +635,8 @@
+         return 0;
+     }
+     if (here < lo || here >= e->at) return 0;
+-    return e->saved ? 2 : 1;
++    if (e->saved) return 2;
++    return hero_sig_back_into(own, e, t) ? 1 : 6;
+ }
+ 
+ /* Whether a jump to `t` lands back in the call the signal of `e` interrupted:
+@@ -640,9 +644,13 @@
+  * (panel 262's R1: a handler ends where C jumps out of it back into a call
+  * the signal interrupted). False where that stack pointer was not read or
+  * its stack is not known. */
++static bool hero_cb_back_across(uintptr_t int_sp, uintptr_t t);
+ static bool hero_sig_back_into(const HeroSignalStack *own, const HeroSigEntry *e, uintptr_t t) {
+-    uintptr_t lo = 0, hi = 0;
+-    if (e->int_sp == 0 || t < e->int_sp) return false;
++    uintptr_t lo = 0, hi = 0, clo = 0, chi = 0;
++    if (e->int_sp == 0) return false;
++    if (hero_cb_back_across(e->int_sp, t)) return true;
++    if (t < e->int_sp) return false;
++    if (hero_sig_live_range(t, &clo, &chi) && !hero_sig_holds(clo, chi, e->int_sp)) return false;
+     if (!hero_sig_target_range(own, e->int_sp, &lo, &hi) && !hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) return false;
+     return hero_sig_holds(lo, hi, t);
+ }
+@@ -659,7 +667,7 @@
+  * back into after the coroutine called the program's function had that
+  * function run while it stood (`mx_3` in Linux arm64, lane sig-family-3). */
+ static bool hero_sig_parked_off_alt(const HeroSignalStack *own, const HeroSigEntry *e, uintptr_t here, uintptr_t t) {
+-    if (!e->saved || here < e->alt_lo || here >= e->at) return false;
++    if (here < e->alt_lo || here >= e->at) return false;
+     return !hero_sig_back_into(own, e, t);
+ }
+ 
+@@ -681,7 +689,7 @@
+         int off = by_jump ? hero_sig_off_stack(own, e, here, t) : 0;
+         if (left_alt && hero_sig_parked_off_alt(own, e, here, t)) {
+             left_alt = false;
+-            off = 2;
++            off = e->saved ? 2 : 6;
+         }
+         if (above || left_alt || off == 1) {
+             hero_sig_left_by_jump(own, e, here);
+@@ -690,6 +698,8 @@
+             e->unsure = life == HERO_SIG_RANGE_ENTERED ? 3 : 4;
+         } else if (off == 2 && e->unsure == 0) {
+             e->unsure = 5;
++        } else if (off == 6 && e->unsure == 0) {
++            e->unsure = 6;
+         }
+     }
+ }
+@@ -771,6 +781,7 @@
+                    : e->unsure == 3 ? HERO_SIG_ONSTACK
+                    : e->unsure == 4 ? HERO_SIG_HELD
+                    : e->unsure == 5 ? HERO_SIG_PARKED
++                   : e->unsure == 6 ? HERO_SIG_OFFSTACK
+                                     : HERO_SIG_UNSURE;
+         }
+         return hero_sig_pinned(e) ? HERO_SIG_SWITCHED : HERO_SIG_INSIDE;
+diff -ru ../264-compiler-engineer/runtime/parts/sigguard.c rt-a2/parts/sigguard.c
+--- ../264-compiler-engineer/runtime/parts/sigguard.c	2026-11-28 18:53:21
++++ rt-a2/parts/sigguard.c	2026-11-28 19:27:25
+@@ -552,6 +552,7 @@
+ #define HERO_SIG_ONSTACK 5
+ #define HERO_SIG_HELD 6
+ #define HERO_SIG_PARKED 7
++#define HERO_SIG_OFFSTACK 8
+ 
+ #if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
+ /* A HANDLER THAT SWITCHES CONTEXTS INSIDE A SWITCH IT INTERRUPTED (defect
+@@ -871,6 +872,7 @@
+ #define HERO_SIGNAL_ONSTACK 6
+ #define HERO_SIGNAL_HELD 7
+ #define HERO_SIGNAL_PARKED 8
++#define HERO_SIGNAL_OFFSTACK 9
+ 
+ /* EVERY REFUSAL THE FOURTH QUESTION MAKES SAYS WHAT THE RUNTIME KNOWS, never
+  * more (the author's ruling B of 2026-11-20 on defect 2522's rows 1 and 2).
+@@ -1012,6 +1014,14 @@
+               "(`setjmp`, `getcontext`, `swapcontext`) that can switch back into them, so the handler was not "
+               "seen to end: a handler not seen to end is held to be running, where neither this runtime's "
+               "memory nor the C library's is safe to use. "
++        : how == HERO_SIGNAL_OFFSTACK
++            ? " was called after C, inside a signal handler, jumped off the stack the handler ran on (a "
++              "coroutine's, `makecontext`'s, a stack of this runtime's, the thread's own, or an alternate "
++              "stack) to anywhere but back into the call the signal interrupted, leaving the handler's "
++              "frames there, where a save point this runtime cannot see (one written in assembly, or a "
++              "library's own context switch) may switch back into them, so the handler was not seen to "
++              "end: a handler not seen to end is held to be running, where neither this runtime's memory "
++              "nor the C library's is safe to use. "
+         : how == HERO_SIGNAL_UNFOLLOWED
+             ? " was called after C, inside a signal handler, jumped to a buffer this runtime holds no "
+               "record of as it now stands (copied with `memcpy`, refilled where the runtime does not "
+@@ -1068,6 +1078,7 @@
+                                  : inside == HERO_SIG_ONSTACK    ? HERO_SIGNAL_ONSTACK
+                                  : inside == HERO_SIG_HELD       ? HERO_SIGNAL_HELD
+                                  : inside == HERO_SIG_PARKED     ? HERO_SIGNAL_PARKED
++                                 : inside == HERO_SIG_OFFSTACK       ? HERO_SIGNAL_OFFSTACK
+                                                                  : HERO_SIGNAL_STANDING);
+     }
+     if (plain == 0 || own == NULL) return;

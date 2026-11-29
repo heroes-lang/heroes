@@ -1,0 +1,105 @@
+diff -ru ../264-compiler-engineer/runtime/parts/rebind_entries.c rt-dp/parts/rebind_entries.c
+--- ../264-compiler-engineer/runtime/parts/rebind_entries.c	2026-11-28 18:53:21
++++ rt-dp/parts/rebind_entries.c	2026-11-28 20:02:02
+@@ -665,6 +665,14 @@
+ 
+ /* Every standing entry marked as one a jump this file could not follow may
+  * have left: the refusal then says so. */
++/* Panel 264's R-d: the handler of `mine` returned through its wrapper. */
++static void hero_rebind_returned(const HeroSignalStack *own, uint64_t mine) {
++    for (int i = own->depth - 1; i >= 0; i -= 1) {
++        if (!own->entries[i].dead && own->entries[i].serial == mine) return;
++    }
++    hero_signal_returned_refuse();
++}
++
+ static void hero_rebind_mark_unsure(HeroSignalStack *own) {
+     for (int i = 0; i < own->depth; i += 1) {
+         if (!own->entries[i].dead && own->entries[i].unsure == 0) own->entries[i].unsure = 1;
+@@ -708,7 +716,9 @@
+         hero_signal_mark_cut(own, mine, cut);
+         hero_signal_mark_from(own, mine, context);
+     }
++    uint64_t through = own != NULL ? own->let_through : 0;
+     catcher(sig, info, context);
++    if (own != NULL && mine != 0 && own->let_through != through) hero_rebind_returned(own, mine);
+     if (own != NULL) {
+         if (mine != 0) {
+             for (int i = own->depth - 1; i >= 0; i -= 1) {
+diff -ru ../264-compiler-engineer/runtime/parts/sigentries.c rt-dp/parts/sigentries.c
+--- ../264-compiler-engineer/runtime/parts/sigentries.c	2026-11-28 18:53:21
++++ rt-dp/parts/sigentries.c	2026-11-28 20:02:02
+@@ -742,6 +742,14 @@
+ 
+ /* Every standing entry marked as one a jump this file could not follow may
+  * have left: the refusal then says so. */
++/* Panel 264's R-d: the handler of `mine` returned through its wrapper. */
++static void hero_sig_returned(const HeroSignalStack *own, uint64_t mine) {
++    for (int i = own->depth - 1; i >= 0; i -= 1) {
++        if (!own->entries[i].dead && own->entries[i].serial == mine) return;
++    }
++    hero_signal_returned_refuse();
++}
++
+ static void hero_sig_mark_unsure(HeroSignalStack *own) {
+     for (int i = 0; i < own->depth; i += 1) {
+         if (!own->entries[i].dead && own->entries[i].unsure == 0) own->entries[i].unsure = 1;
+diff -ru ../264-compiler-engineer/runtime/parts/sigguard.c rt-dp/parts/sigguard.c
+--- ../264-compiler-engineer/runtime/parts/sigguard.c	2026-11-28 18:53:21
++++ rt-dp/parts/sigguard.c	2026-11-28 20:02:02
+@@ -143,6 +143,21 @@
+  * second signal cannot run a second refusal on the thread already making the
+  * first, which would wait on the latch for ever; SIGABRT alone is let through
+  * again to end the process. */
++static _Noreturn void hero_signal_stop(const char *const *parts, size_t count);
++/* Panel 264's R-d: a handler that returns through its wrapper ran in its own
++ * frames, so where its entry no longer stands this runtime judged it left by a
++ * jump and was wrong: a save it cannot see brought it back. */
++__attribute__((unused)) static _Noreturn void hero_signal_returned_refuse(void) {
++    const char *const said[] = {
++        "panic: a signal handler of C's returned after this runtime had judged it left by a jump out of "
++        "it: C brought the handler back by a save point this runtime cannot see (one written in "
++        "assembly, or a library's own context switch), so a function of the program may have run "
++        "while the handler was still to run again, where neither this runtime's memory nor the C "
++        "library's is safe to use. ",
++        HERO_SIGNAL_REMEDY,
++    };
++    hero_signal_stop(said, sizeof said / sizeof said[0]);
++}
+ static _Noreturn void hero_signal_stop(const char *const *parts, size_t count) {
+ #if !defined(_WIN32)
+     sigset_t all;
+@@ -530,6 +545,8 @@
+      * jump, on that frame's stack, is held a re-entry too, as before 2855. */
+     int left_lost;
+ #endif
++    /* Panel 264's R-d': callbacks this thread's question let through. */
++    uint64_t let_through;
+ } HeroSignalStack;
+ 
+ static _Thread_local HeroSignalStack hero_signal_stack;
+@@ -1070,6 +1087,7 @@
+                                  : inside == HERO_SIG_PARKED     ? HERO_SIGNAL_PARKED
+                                                                  : HERO_SIGNAL_STANDING);
+     }
++    if (own != NULL) own->let_through += 1;
+     if (plain == 0 || own == NULL) return;
+     uintptr_t lo = own->lo;
+     uintptr_t hi = own->hi;
+diff -ru ../264-compiler-engineer/runtime/parts/siginstall.c rt-dp/parts/siginstall.c
+--- ../264-compiler-engineer/runtime/parts/siginstall.c	2026-11-28 18:53:21
++++ rt-dp/parts/siginstall.c	2026-11-28 20:02:02
+@@ -176,11 +176,13 @@
+         hero_signal_mark_cut(own, mine, cut);
+         hero_signal_mark_from(own, mine, context);
+     }
++    uint64_t through = own != NULL ? own->let_through : 0;
+     if ((flags & SA_SIGINFO) != 0) {
+         ((hero_sig_info_fn)h)(sig, info, context);
+     } else {
+         ((hero_sig_handler_fn)h)(sig);
+     }
++    if (own != NULL && mine != 0 && own->let_through != through) hero_sig_returned(own, mine);
+     if (own != NULL) {
+         if (mine != 0) {
+             for (int i = own->depth - 1; i >= 0; i -= 1) {
