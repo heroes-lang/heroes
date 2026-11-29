@@ -1,0 +1,1 @@
+!panic: fixedbugs2913acallbackcsuspendsononethreadandresumesonanotherisrefused.body, which C called back on one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's stacks with the thread that entered it, and cannot run it on another

@@ -1,0 +1,23 @@
+# Added 2026-11-29, defect 2913, panel 263's R16 (its R13 item 12, E), lane r23-goldens: the critic's fourth
+# reading's `xr.hero`. C calls `body` back on a coroutine entered from the main thread, `body` calls C, and C
+# suspends there, back on the main thread; then a thread of C's own resumes the coroutine, so the C call returns into
+# `body` on that thread.
+# Symptom: on `main` before route (b'') the program printed `answer: 15` at exit 0 at every build, the sanitized ones
+# silent, with the runtime not seeing the move: its count of callbacks not returned was false by one a round (lldb at
+# the exit audit, the critic's fifth reading § 3.2), the count the leak gate and the room's abort then trust, and the
+# program's code ran on a thread the program did not start, which panel 114's R4 refuses on entry.
+# Cause: a callback's stacks and doors under the route are the entering thread's, kept without a lock.
+# Fix: refused in words where it is first seen, the return of the C call on the other thread, before anything is
+# touched (`runtime/parts/cbstack.c`, `hero_cb_moved`; R16: *told* meets *right or told*). POSIX's contexts alone, so
+# skipped by name on Windows (`tests/harness/platform_skips.hero`).
+extern "fixedbugs-2913-a-callback-resumed-on-another-thread.h"
+    function xr_run(f: (function(i64) -> i64)) -> i64
+    function xr_yield()
+
+function body(k: i64) -> i64
+    before = k * 2
+    xr_yield()
+    return before + 1
+
+function main()
+    print("answer: ", xr_run(f: body))

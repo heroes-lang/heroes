@@ -1,0 +1,26 @@
+# Added 2026-11-29, defect 2913, panel 263's R13 item 11 (`held.hero`, told in the stacks' words; R23 item 12), lane
+# r23-goldens, beside `fixedbugs-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-their-stacks-back`:
+# C starts 300 coroutines, each on a 4 MiB stack of its own, and C calls `pause` back on each; `pause` calls C, which
+# suspends it there, and no coroutine is ever resumed. A correct C program: before route (b'') `main` ran the critic's
+# 64 KiB shape to `held 100000` at both plain levels (the critic's fourth reading); this one is unrun there.
+# Under route (b'') each callback runs on a stack this runtime gives it, sized as the room C's stack gave it (here the
+# coroutine's range, `makecontext`'s), and a callback suspended for good holds its stack for good, counted against the
+# room at its usable size and its record's page (panel 263's R11, `runtime/parts/cbstack.c`): spec section 13 says
+# what such callbacks hold stays held, and the stacks are the price `spec-w1` adds there (provisional, not yet in the
+# spec). So the room is full when 255 stacks are held, 4 MiB and a page each, and the
+# 256th callback's take is refused: the abort names the stacks and how many callbacks have not returned, and nothing
+# runs on below a stack. The count is the same on this Mac (16 KiB pages) and in Linux arm64 (4 KiB): 1 GiB over
+# 4 MiB and a page is 255 for either page; the bytes the stacks hold, which a page moves, are left out of the pin.
+# At the critic's 64 KiB the counts part, 13,107 here and 15,420 in Linux arm64, and at 8 MiB they meet again, 127 on
+# both (each run here at `-O2` on 2026-11-29). POSIX's contexts alone, so skipped by name on Windows
+# (`tests/harness/platform_skips.hero`).
+extern "fixedbugs-2913-coroutines-c-never-resumes.h"
+    function held_run(cb: (function(i64) -> i64), n: i64) -> i64
+    function held_yield()
+
+function pause(k: i64) -> i64
+    held_yield()
+    return k
+
+function main()
+    print("held ", held_run(cb: pause, n: 300))

@@ -1,0 +1,26 @@
+# Added 2026-11-29, defect 2913, panel 263's R16 (its R13 item 12, E), lane r23-goldens: the critic's fourth
+# reading's `xr2.hero`, the shape beside `xr`'s: `body` makes values before C suspends it on the main thread, and a
+# thread of C's own resumes it, so the C call returns into `body` there and the values are used on both sides of the
+# move; a second round, so the runtime's per-thread state would be used again after it.
+# Symptom: on `main` before route (b'') the program printed `answer: 32` and `again: 32` at exit 0 at every build,
+# silent, its count of callbacks not returned 2 at the exit audit where none stood (lldb, the critic's fifth reading
+# § 3.2), and values made on the main thread were used on a thread the program did not start, which no `spawn`,
+# `wait` or mailbox carried.
+# Cause: a callback's stacks and doors under the route are the entering thread's, kept without a lock.
+# Fix: refused in words at the first round, where the C call returns on the other thread, before anything is touched
+# (`runtime/parts/cbstack.c`, `hero_cb_moved`), so the second round is never reached and nothing is printed.
+# POSIX's contexts alone, so skipped by name on Windows (`tests/harness/platform_skips.hero`).
+extern "fixedbugs-2913-a-callback-resumed-on-another-thread.h"
+    function xr_run(f: (function(i64) -> i64)) -> i64
+    function xr_yield()
+
+function body(k: i64) -> i64
+    words: [str] @= [f"before {k}", f"held {k}"]
+    xr_yield()
+    words @ words.push(f"after {k}")
+    joined = words.join(", ")
+    return joined.len() + k
+
+function main()
+    print("answer: ", xr_run(f: body))
+    print("again: ", xr_run(f: body))

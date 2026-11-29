@@ -1,0 +1,29 @@
+# Added 2026-11-29, defect 2913, panel 263's D (the compiler-engineer's class; R23 item 8), lane r23-goldens: the
+# sitting's `helper.hero`. C calls `enter` back on a `makecontext` coroutine whose stack is 256 KiB C took from
+# `malloc`, with nothing of no access below it, and `enter` calls `walk`, a function whose address is never taken,
+# which recurses 100,000 deep; the 256 KiB below the stack are the counting canary.
+# Symptom: on `main` before route (b'') the recursion wrote on below the stack and returned, n 10,000 on this Mac:
+# 57,937 bytes below at exit 0 at `-O2`, 232,187 at `--sanitize -O0` (the critic's fourth reading, `out/canary-mac.txt`);
+# a route checking the address-taken functions alone (c1) left `walk` unchecked, 57,921 bytes below at `-O2` (the
+# compiler-engineer's § 1.3). Under (b'') at x86-64 `-O2` it ended `exit 139` with nothing said, n 9,000 to 100,000,
+# under Rosetta, where a C program with no runtime dies the same way (the critic's fifth reading § 2): whether native
+# x86-64 tells it is this case's question to the CI's Linux x86-64 leg, its verdict there (panel 263's R23 item 8).
+# Cause: no fault stops a write below a stack with nothing of no access below it, and the callback's frames, `walk`'s
+# among them, ran on that stack.
+# Fix: route (b''): every frame of the callback, a helper's as its own, runs on a stack of the runtime's with a guard
+# below it, so running out of it is a fault the stack guard tells, in `walk`'s name, with nothing written below C's
+# stack: the canary judges the told end (`raise` and `abort` count first, and a count above 0 is exit 99).
+extern "fixedbugs-2913-counting-canary.h"
+    function canary_run(kind: i64, cb: (function(i64) -> i64), n: i64, leave: i64) -> i64
+
+function walk(n: i64) -> i64
+    if n == 0
+        return 1
+    r = walk(n - 1)
+    return r * 3 % 1000003 + n % 7
+
+function enter(n: i64) -> i64
+    return walk(n)
+
+function main()
+    print("depth reached: ", canary_run(kind: 4, cb: enter, n: 100000, leave: 0))
