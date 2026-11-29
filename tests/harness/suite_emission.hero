@@ -32,6 +32,23 @@
 # another file. `seed/heroes.c` already pays this price at 21 MB for one
 # program, and it pays it for the same reason.
 #
+# **EVERY BYTE BUT THE TWO ABOUT THE COMPILER** (the author's decision of
+# 2026-11-29, route (a), lane emitstamp). A unit's first line, the stamp,
+# names the compiling compiler's release, and its sources line beside `main`
+# the key of the program's modules, the library and the runtime (panel 222's
+# R4): the first moved every file at every release, the second at every
+# change of `runtime/`, 1,333 of the 1,338 files lane route-int's blessing
+# moved (`15678e9f2`). So a blessed file holds `{\version}` and `{\sources}`
+# in their place, its BLESSED FORM, and the comparison renders it with the
+# release `--version` names, read once a run, and the key the compiler wrote
+# for that program at the line the file holds it, then compares the whole
+# file byte for byte. A stamp or a sources line missing, moved, doubled, out
+# of its form or naming another release fails in its own words, and so does
+# an emission or a blessed file holding a placeholder's spelling anywhere
+# else. `emission_template.hero` is the form's home: the spellings, why no C
+# the emitter writes holds them, and why a key's value has no witness but the
+# compiler (panel 222's R2).
+#
 # BLESSING IS DELIBERATE, and it is typed:
 #
 #     UPDATE_EMISSION=1 heroes run tests/harness/main.hero -- <compiler> emission
@@ -39,6 +56,9 @@
 # or for the programs whose label holds a third word alone, `emission
 # run/loop`, which is how a program with nothing blessed is told to be
 # blessed (defect 2341): what is not named is neither compared nor written.
+# It writes the blessed form, the placeholders and never the compiler's two
+# values, and refuses an emission whose stamp names another release than
+# `--version`'s or whose two lines are not each in their form.
 #
 # CLAUDE.md §9 follows the bytes: a regeneration that turns red green has
 # its diff read and quoted in the commit body. This is the one suite in the
@@ -77,13 +97,15 @@
 # **AND A PLATFORM NOBODY BLESSES ON HANDS ITS BYTES BACK** (the author's
 # decision 1a of 2026-11-28): the CI's legs run on platforms no machine of
 # this project's is, so where a comparing run finds nothing blessed for its
-# platform, or other bytes, it writes what it emitted under `HANDED_BACK`, and
-# the leg uploads that folder as an artifact of its run. The leg stays red;
-# the file is read, compared with the other platforms' bytes, and committed as
-# the blessing. Never a blessing inside the run, never a skip.
+# platform, or other bytes, it writes what it emitted under `HANDED_BACK`, in
+# the blessed form a blessing writes, and the leg uploads that folder as an
+# artifact of its run. The leg stays red; the file is read, compared with the
+# other platforms' bytes, and committed as the blessing as it stands. Never a
+# blessing inside the run, never a skip.
 
 use absence
 use cases
+use emission_template
 use floors
 use placed_trees
 use platform_name
@@ -101,7 +123,9 @@ constant STORE: str
 # is blessed on its platform, and the CI's legs run where nobody blesses: the
 # runner's Xcode SDK, Ubuntu's headers, Windows'. So where a comparing run
 # finds nothing blessed for its platform, or other bytes, it writes what it
-# emitted here, under the store's own name for it, `<stem>@<platform>.c`, and
+# emitted here, under the store's own name for it, `<stem>@<platform>.c`, in
+# the blessed form (`emission_template.template_of`, lane emitstamp), so the
+# file is copied into the store as it stands, and
 # each net job of `.github/workflows/ci.yml` uploads this folder as an
 # artifact of its run, which is the one way such bytes reach a blessing. The
 # leg stays red: whoever reads the artifact compares each file with the other
@@ -288,6 +312,10 @@ function run_all(scratch: str, compiler: str, only: str) -> report.Report?
     programs = collect(scratch)?
     r: report.Report @= report.empty()
 
+    # The release every stamp is rendered with and must name, read once a
+    # run from the compiler that runs (`emission_template.hero`).
+    version = emission_template.version_of(scratch: scratch, compiler: compiler)?
+
     # **The floor is checked from both sides HERE and not inside `sweep`**, and
     # the seam is deliberate: `sweep` takes its floor as a parameter and the
     # cases below hand it 1 or 2 over a two-file tree, so a decay check in there
@@ -303,7 +331,7 @@ function run_all(scratch: str, compiler: str, only: str) -> report.Report?
             floor: LEAST_REFUSED,
             what: "programs with nothing blessed, each one `--emit-c` must refuse"
         )
-    swept = sweep(scratch: scratch, compiler: compiler, store: STORE, programs: programs, update: blessing(), least: LEAST, only: only)?
+    swept = sweep(scratch: scratch, compiler: compiler, store: STORE, programs: programs, update: blessing(), least: LEAST, only: only, version: version)?
 
     # Every blessed emission compiled, after the sweep and apart from it, so
     # the sweep's own tests, which run it over stub trees, judge bytes alone.
@@ -492,15 +520,15 @@ function narrowed(programs: [Program], only: str) -> [Program]
 
     return kept
 
-# The sweep itself, with the store, the program list, the floor and the third
-# word as parameters, so the tests at the bottom can run it over a tree of
-# their own instead of over the repository.
+# The sweep itself, with the store, the program list, the floor, the third
+# word and the compiler's release as parameters, so the tests at the bottom can
+# run it over a tree of their own instead of over the repository.
 #
 # A narrowed sweep walks the programs `only` names and asks no floor and no
 # orphan, the whole suite's questions (defect 2341): every blessed file of a
 # program it does not walk would read as an orphan, and its count as short. A
 # shard asks both, since it reads every program's claim (below, 2026-11-25).
-function sweep(scratch: str, compiler: str, store: str, programs: [Program], update: bool, least: i64, only: str) -> report.Report?
+function sweep(scratch: str, compiler: str, store: str, programs: [Program], update: bool, least: i64, only: str, version: str) -> report.Report?
     r: report.Report @= report.empty()
     blessed = blessed_among(programs)
 
@@ -671,7 +699,7 @@ function sweep(scratch: str, compiler: str, store: str, programs: [Program], upd
                     blame @ blame + "  not skipped for a missing library: " + why + "\n"
                 report.keep_failure(@r, label: "emission/" + one.label, detail: blame + said.must().err)
             continue
-        judge(@r, one: one, emitted: said.must().out, update: update)
+        judge(@r, one: one, emitted: said.must().out, update: update, version: version)
 
         # The same fresh bytes, asked the descriptor invariant. This is
         # the only place in the harness holding a FRESH emission of every
@@ -700,9 +728,10 @@ function sweep(scratch: str, compiler: str, store: str, programs: [Program], upd
         )
     return ok(r)
 
-# One program's emission against its blessed bytes — or, under
-# `UPDATE_EMISSION`, in place of them.
-function judge(@r: report.Report, one: Program, emitted: str, update: bool)
+# One program's emission against its blessed file, rendered with the release
+# `version` and the key the emission writes (`emission_template.compare`) —
+# or, under `UPDATE_EMISSION`, its blessed form in place of the file.
+function judge(@r: report.Report, one: Program, emitted: str, update: bool, version: str)
     if update
         if !is_a_capture(emitted: emitted, of: one.source)
             report.keep_failure(
@@ -711,7 +740,16 @@ function judge(@r: report.Report, one: Program, emitted: str, update: bool)
                 detail: "  refused to bless " + one.stored + ": the capture does not open with the emitter's header line for " + one.source + " — a blessing writes whatever stood on stdout, and the blessed files are the one instrument whose source of truth no longer exists"
             )
             return
-        wrote = write_file(path: one.stored, text: emitted)
+        form = emission_template.template_of(emitted: emitted, version: version)
+
+        if form.is_err()
+            report.keep_failure(
+                @r,
+                label: "emission/" + one.label,
+                detail: "  refused to bless " + one.stored + ": " + emission_template.text_reason(form) + " — a blessing writes a placeholder in place of the compiler's own two lines, so it refuses an emission whose two lines are not each in their form"
+            )
+            return
+        wrote = write_file(path: one.stored, text: form.must())
 
         if wrote.is_err()
             report.keep_failure(@r, label: "emission/" + one.label, detail: "  cannot write " + one.stored)
@@ -721,39 +759,59 @@ function judge(@r: report.Report, one: Program, emitted: str, update: bool)
     blessed = read_file(one.stored)
 
     if blessed.is_err()
-        back = hand_back(one: one, emitted: emitted)
+        back = hand_back(one: one, emitted: emitted, version: version)
         report.keep_failure(@r, label: "emission/" + one.label, detail: nothing_blessed(one) + back)
         return
+    compared = emission_template.compare(template: blessed.must(), emitted: emitted, version: version)
 
-    if blessed.must() != emitted
-        back = hand_back(one: one, emitted: emitted)
+    if compared.said != ""
+        back = hand_back(one: one, emitted: emitted, version: version)
+        mend: str @= ""
+
+        if compared.in_blessed
+            mend @ "\n  a blessed file holds `" + emission_template.VERSION_SLOT + "` and `" + emission_template.SOURCES_SLOT + "` in place of the compiler's own two lines; the blessing writes them:\n    UPDATE_EMISSION=1 heroes run tests/harness/main.hero -- <compiler> emission " + one.label
         report.keep_failure(
             @r,
             label: "emission/" + one.label,
-            detail: "  " + one.source + " no longer emits what it was blessed to emit" + on_platform(one) + " — " + one.stored + "\n" + differences(blessed: blessed.must(), emitted: emitted) + back
+            detail: "  " + one.source + " against " + one.stored + on_platform(one) + ": " + compared.said + mend + back
+        )
+        return
+
+    if compared.rendered != emitted
+        back = hand_back(one: one, emitted: emitted, version: version)
+        report.keep_failure(
+            @r,
+            label: "emission/" + one.label,
+            detail: "  " + one.source + " no longer emits what it was blessed to emit" + on_platform(one) + " — " + one.stored + "\n" + differences(blessed: compared.rendered, emitted: emitted) + back
         )
         return
     report.keep_pass(@r)
 
 # **Hands back what this platform emitted** of a platform's own emission it
 # has nothing blessed for, or other bytes (the author's decision 1a of
-# 2026-11-28, defect 2925): writes it whole at `one.handed`, the folder made
-# by this first write, and returns the words the failure carries after its
-# own, the file, the artifact and where a blessing places it. "" for one
-# text, which no platform blesses for another, so a change to it is a defect
-# to read and never bytes to carry home. A capture that is not this program's
-# is handed back no more than it is blessed (`is_a_capture`), since the file
+# 2026-11-28, defect 2925): writes it whole at `one.handed`, in the blessed
+# form a blessing writes (lane emitstamp), the folder made by this first
+# write, and returns the words the failure carries after its own, the file,
+# the artifact and where a blessing places it. "" for one text, which no
+# platform blesses for another, so a change to it is a defect to read and
+# never bytes to carry home. A capture that is not this program's, or whose
+# two lines are not each in their form, is handed back no more than it is
+# blessed (`is_a_capture`, `emission_template.template_of`), since the file
 # is committed as it stands.
-function hand_back(one: Program, emitted: str) -> str
+function hand_back(one: Program, emitted: str, version: str) -> str
     if one.handed == ""
         return ""
 
     if !is_a_capture(emitted: emitted, of: one.source)
         return "\n  not handed back: the capture does not open with the emitter's header line for " + one.source + ", and a file handed back is blessed as it stands"
+    form = emission_template.template_of(emitted: emitted, version: version)
 
-    if shell.mkdir_all(directory_of(one.handed)).is_err() || write_file(path: one.handed, text: emitted).is_err()
+    if form.is_err()
+        return "\n  not handed back: " + emission_template.text_reason(form) + ", and a file handed back is blessed as it stands"
+
+    if shell.mkdir_all(directory_of(one.handed)).is_err() || write_file(path: one.handed, text: form.must()).is_err()
         return "\n  not handed back: cannot write " + one.handed
-    return "\n  handed back at " + one.handed + ", which a CI leg uploads as an artifact of its run, `emission-` and its runner and part (`.github/workflows/ci.yml`; the author's decision 1a of 2026-11-28): read it, compare it with the other platforms' bytes where the two compare, and bless it by placing it at " + one.stored
+    return "\n  handed back at " + one.handed + ", in the blessed form, which a CI leg uploads as an artifact of its run, `emission-` and its runner and part (`.github/workflows/ci.yml`; the author's decision 1a of 2026-11-28): read it, compare it with the other platforms' bytes where the two compare, and bless it by placing it at " + one.stored
 
 # What a program with nothing blessed at `stored` is told: the blessing that
 # writes it, and for a platform's own emission, which platform has none, why
@@ -797,7 +855,11 @@ function on_platform(one: Program) -> str
 # the two routes are the generator's oracle 4, the task's other half. Its
 # captures and listings go under the run's own `scratch`, which the harness
 # removes as it ends: until defect 2305 they went under the net's own tests'
-# directory, one left behind by every run of this suite.
+# directory, one left behind by every run of this suite. **A blessed file is
+# asked as it stands, in its blessed form** (lane emitstamp): its two
+# placeholders sit in a comment and inside a string literal, where they move
+# no verdict of `-fsyntax-only`, the literal's `\s` an escape clang warns of
+# and `-w` silences (`emission_template.hero`).
 function compiles(@r: report.Report, scratch: str, one: Program)
     words: [str] @= [
         "clang"
@@ -1045,11 +1107,13 @@ function labels_of(programs: [Program]) -> [str]
 
 # The version the STUB writes into its header, and it is not the compiler's
 # on purpose: these cases drive a shell script that prints fixed text
-# (`emitter`, above) and never `./heroes`, and `is_a_capture` reads the
-# header's shape, prefix and source path, not its number. The fixtures said
-# `0.0.1` until 2026-09-07, when the real number moved for the first time
-# (CLAUDE.md §14, release tags) and six copies of it here would have had to
-# move with it. A number no release will ever print pins nothing.
+# (`emitter`, above) and never `./heroes`, and hand `sweep` this number as the
+# release the compiler that runs names, which `run_all` reads from `--version`
+# (lane emitstamp; `emission_template.version_of` holds that reading to a
+# stub of its own). The fixtures said `0.0.1` until 2026-09-07, when the real
+# number moved for the first time (CLAUDE.md §14, release tags) and six copies
+# of it here would have had to move with it. A number no release will ever
+# print pins nothing.
 constant STUB_VERSION: str
     "0.0.0-stub"
 
@@ -1057,9 +1121,18 @@ constant STUB_VERSION: str
 function stub_header(of: str) -> str
     return "/* Generated by heroes " + STUB_VERSION + " from " + of + ". Do not edit. */\n"
 
-# The one-program store's blessed bytes: the header, then a body.
+# The one-program store's emission: the header, then a body.
 function emitted_fixture() -> str
     return stub_header(of: "x.hero") + "int main(void) { return 0; }\n"
+
+# The blessed form of what the stub emits, as a blessing writes it
+# (`emission_template.hero`): a test writes it where a blessed file stands.
+function blessed_of(emitted: str) -> str
+    return emission_template.template_of(emitted: emitted, version: STUB_VERSION).must()
+
+# The one-program store's blessed file.
+function blessed_fixture() -> str
+    return blessed_of(emitted_fixture())
 
 test "an emission that matches its blessed bytes passes, and a changed one fails by line"
     # POSIX is this case's subject, and this machine answers for itself
@@ -1069,7 +1142,7 @@ test "an emission that matches its blessed bytes passes, and a changed one fails
     scratch = shell.own_scratch()
     one = one_program_tree(scratch: scratch, name: "emission-match")
     assert !one.is_err()
-    assert !write_file(path: one.must().stored, text: emitted_fixture()).is_err()
+    assert !write_file(path: one.must().stored, text: blessed_fixture()).is_err()
     programs: [Program] = [one.must()]
 
     same = emitter(scratch: scratch, name: "stub-emit-same.sh", says: emitted_fixture())
@@ -1081,7 +1154,8 @@ test "an emission that matches its blessed bytes passes, and a changed one fails
         programs: programs,
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     )
     assert !green.is_err()
 
@@ -1113,7 +1187,8 @@ test "an emission that matches its blessed bytes passes, and a changed one fails
         programs: programs,
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     )
     assert !red.is_err()
     assert red.must().failed == 1
@@ -1146,7 +1221,8 @@ test "a program with nothing blessed says how to bless it, and blessing writes t
         programs: programs,
         update: false,
         least: 0,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     )
     assert !red.is_err()
     assert red.must().failed == 1
@@ -1163,11 +1239,12 @@ test "a program with nothing blessed says how to bless it, and blessing writes t
         programs: programs,
         update: true,
         least: 0,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     )
     assert !blessed.is_err()
     assert blessed.must().failed == 0
-    assert read_file(one.must().stored).default("") == proper
+    assert read_file(one.must().stored).default("") == blessed_of(proper)
     assert !shell.remove_tree(scratch).is_err()
 
 test "a blessed file no program claims is reported, and so is a collision and a short list"
@@ -1178,7 +1255,7 @@ test "a blessed file no program claims is reported, and so is a collision and a 
     scratch = shell.own_scratch()
     one = one_program_tree(scratch: scratch, name: "emission-orphan")
     assert !one.is_err()
-    assert !write_file(path: one.must().stored, text: emitted_fixture()).is_err()
+    assert !write_file(path: one.must().stored, text: blessed_fixture()).is_err()
     store = scratch + "/emission-orphan"
     assert !write_file(path: store + "/gone.c", text: "/* the emission of a program that was renamed */\n").is_err()
     stub = emitter(scratch: scratch, name: "stub-emit-orphan.sh", says: emitted_fixture())
@@ -1192,7 +1269,8 @@ test "a blessed file no program claims is reported, and so is a collision and a 
         programs: programs,
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     )
     assert !got.is_err()
     assert got.must().failed == 1
@@ -1211,7 +1289,8 @@ test "a blessed file no program claims is reported, and so is a collision and a 
         programs: twice,
         update: false,
         least: 3,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     )
     assert !clash.is_err()
     assert strings.contains(
@@ -1232,7 +1311,7 @@ test "fixedbugs: the floor counts the emissions blessed, and a refusal is read a
     scratch = shell.own_scratch()
     one = one_program_tree(scratch: scratch, name: "emission-341")
     assert !one.is_err()
-    assert !write_file(path: one.must().stored, text: emitted_fixture()).is_err()
+    assert !write_file(path: one.must().stored, text: blessed_fixture()).is_err()
     tree = scratch + "/emission-341"
     assert !write_file(path: tree + "/refused.hero", text: "function main()\n    print(1)\n").is_err()
     refused = one_text(source: tree + "/refused.hero", stored: tree + "/refused.c", label: "one/refused")
@@ -1242,19 +1321,170 @@ test "fixedbugs: the floor counts the emissions blessed, and a refusal is read a
     assert !shell.run(scratch: scratch, program: "chmod", words: ["chmod", "+x", path]).is_err()
     programs: [Program] = [one.must(), refused]
     assert blessed_among(programs) == 1
-    met = sweep(scratch: scratch, compiler: path, store: tree, programs: programs, update: false, least: 1, only: "")
+    met = sweep(
+        scratch: scratch,
+        compiler: path,
+        store: tree,
+        programs: programs,
+        update: false,
+        least: 1,
+        only: "",
+        version: STUB_VERSION
+    )
     assert !met.is_err()
 
     # The blessed one twice (its bytes, its descriptors), the refusal once, and
     # the store: four, and nothing failed.
     assert met.must().passed == 4
     assert met.must().failed == 0
-    short = sweep(scratch: scratch, compiler: path, store: tree, programs: programs, update: false, least: 2, only: "")
+    short = sweep(
+        scratch: scratch,
+        compiler: path,
+        store: tree,
+        programs: programs,
+        update: false,
+        least: 2,
+        only: "",
+        version: STUB_VERSION
+    )
     assert !short.is_err()
     assert short.must().failed == 1
     assert strings.contains(
         s: short.must().failures[0],
         substr: "1 programs whose emission is blessed, and there were 2"
+    )
+    assert !shell.remove_tree(scratch).is_err()
+
+# THE BLESSED FORM, held as a test of the sweep (lane emitstamp, the author's
+# decision of 2026-11-29): a blessed file holds the placeholders in place of
+# the compiler's two lines, so another release's stamp and another key over
+# the same program pass; and a stamp naming another release than the one the
+# sweep is handed, a sources line moved, and a blessed file still holding a
+# compiler's values each fail in their own words, never as a line of a diff.
+# The blessing writes the placeholders, and refuses an emission whose stamp
+# names another release.
+test "a blessed file holds the placeholders, and the two lines fail in their own words"
+    if !shell.can_run_scripts()
+        return
+    scratch = shell.own_scratch()
+    one = one_program_tree(scratch: scratch, name: "emission-form")
+    assert !one.is_err()
+    store = scratch + "/emission-form"
+    head = "/* Generated by heroes 4.5.6 from " + one.must().source + ". Do not edit. */\n"
+    body = "int x;\nHeroStr hero_program_sources(void) { return hero_str_from_bytes(\"0123456789abcdef\", 16); }\nint main(void) { return 0; }\n"
+    emitted = head + body
+    stub = emitter(scratch: scratch, name: "stub-emit-form.sh", says: emitted)
+    assert !stub.is_err()
+    programs: [Program] = [one.must()]
+    blessed = sweep(
+        scratch: scratch,
+        compiler: stub.must(),
+        store: store,
+        programs: programs,
+        update: true,
+        least: 0,
+        only: "",
+        version: "4.5.6"
+    )
+    assert blessed.must().failed == 0
+    form = read_file(one.must().stored).must()
+    assert strings.has_prefix(s: form, prefix: "/* Generated by heroes {\\version} from ")
+    assert strings.contains(s: form, substr: "hero_str_from_bytes(\"{\\sources}\", 16)")
+    assert !strings.contains(s: form, substr: "4.5.6") && !strings.contains(s: form, substr: "0123456789abcdef")
+
+    # Another release and another key: the file does not move, and passes.
+    moved_on = emitter(
+        scratch: scratch,
+        name: "stub-emit-form-next.sh",
+        says: "/* Generated by heroes 4.5.7 from " + one.must().source + ". Do not edit. */\nint x;\nHeroStr hero_program_sources(void) { return hero_str_from_bytes(\"fedcba9876543210\", 16); }\nint main(void) { return 0; }\n"
+    )
+    assert !moved_on.is_err()
+    green = sweep(
+        scratch: scratch,
+        compiler: moved_on.must(),
+        store: store,
+        programs: programs,
+        update: false,
+        least: 1,
+        only: "",
+        version: "4.5.7"
+    )
+    assert green.must().failed == 0
+    assert green.must().passed == 3
+
+    # The release the sweep is handed is not the stamp's.
+    wrong = sweep(
+        scratch: scratch,
+        compiler: stub.must(),
+        store: store,
+        programs: programs,
+        update: false,
+        least: 1,
+        only: "",
+        version: "4.5.7"
+    )
+    assert wrong.must().failed == 1
+    assert strings.contains(
+        s: wrong.must().failures[0],
+        substr: "the stamp names `heroes 4.5.6`, and the compiler that runs is `heroes 4.5.7` by its `--version`"
+    )
+    refused = sweep(
+        scratch: scratch,
+        compiler: stub.must(),
+        store: store,
+        programs: programs,
+        update: true,
+        least: 1,
+        only: "",
+        version: "4.5.7"
+    )
+    assert refused.must().failed == 1
+    assert strings.contains(
+        s: refused.must().failures[0],
+        substr: "refused to bless " + one.must().stored + ": the stamp names `heroes 4.5.6`"
+    )
+    assert read_file(one.must().stored).must() == form
+
+    # The sources line one line later.
+    later = emitter(scratch: scratch, name: "stub-emit-form-later.sh", says: head + "int y;\n" + body)
+    assert !later.is_err()
+    shifted = sweep(
+        scratch: scratch,
+        compiler: later.must(),
+        store: store,
+        programs: programs,
+        update: false,
+        least: 1,
+        only: "",
+        version: "4.5.6"
+    )
+    assert shifted.must().failed == 1
+    assert strings.contains(
+        s: shifted.must().failures[0],
+        substr: "the sources line moved: blessed at line 3, written at line 4"
+    )
+
+    # A blessed file in the form before the placeholders, the compiler's
+    # values in it: told, and the blessing that mends it named.
+    assert !write_file(path: one.must().stored, text: emitted).is_err()
+    old = sweep(
+        scratch: scratch,
+        compiler: stub.must(),
+        store: store,
+        programs: programs,
+        update: false,
+        least: 1,
+        only: "",
+        version: "4.5.6"
+    )
+    assert old.must().failed == 1
+    assert strings.contains(
+        s: old.must().failures[0],
+        substr: "the blessed file is not in the blessed form: its stamp names `heroes 4.5.6`"
+    )
+    assert strings.contains(
+        s: old.must().failures[0],
+        substr: "UPDATE_EMISSION=1 heroes run tests/harness/main.hero -- <compiler> emission one/x"
     )
     assert !shell.remove_tree(scratch).is_err()
 
@@ -1305,7 +1535,8 @@ test "a blessing refuses a capture that does not open with the emitter's header,
         programs: programs,
         update: true,
         least: 0,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     )
     assert !refused.is_err()
     assert refused.must().failed == 1
@@ -1322,11 +1553,12 @@ test "a blessing refuses a capture that does not open with the emitter's header,
         programs: programs,
         update: true,
         least: 0,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     )
     assert !blessed.is_err()
     assert blessed.must().failed == 0
-    assert read_file(one.must().stored).must() == proper
+    assert read_file(one.must().stored).must() == blessed_of(proper)
 
     # A header naming ANOTHER program is the race itself, and is refused.
     assert !is_a_capture(emitted: stub_header(of: "other.hero"), of: "x.hero")
@@ -1363,7 +1595,8 @@ test "fixedbugs: a program that cannot emit is skipped only where the machine la
         programs: [one_text(source: has.must(), stored: blessed, label: "has")],
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     )
     assert !refuted.is_err()
     assert refuted.must().failed == 1
@@ -1382,7 +1615,8 @@ test "fixedbugs: a program that cannot emit is skipped only where the machine la
         programs: [one_text(source: lacks.must(), stored: tree + "/store-lacks/lacks.c", label: "lacks")],
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     )
     assert !excused.is_err()
     assert excused.must().skips.len() == 1
@@ -1412,7 +1646,8 @@ test "fixedbugs: a program Windows cannot build is skipped there before its buil
         programs: [one],
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     )
     assert !swept.is_err()
 
@@ -1510,7 +1745,7 @@ test "fixedbugs: a folder program is compared, counted, claimed and collides as 
     store = root + STORE
 
     for name in ["/run-flat.c", "/run-pkg.c"]
-        assert !write_file(path: store + name, text: emitted_fixture()).is_err()
+        assert !write_file(path: store + name, text: blessed_fixture()).is_err()
 
     stub = emitter(scratch: scratch, name: "stub-emit-guards.sh", says: emitted_fixture())
     assert !stub.is_err()
@@ -1524,7 +1759,8 @@ test "fixedbugs: a folder program is compared, counted, claimed and collides as 
         programs: two.must(),
         update: false,
         least: 2,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     )
     assert !green.is_err()
 
@@ -1541,7 +1777,8 @@ test "fixedbugs: a folder program is compared, counted, claimed and collides as 
         programs: one.must(),
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     )
     assert !gone.is_err()
     assert gone.must().failed == 1
@@ -1561,7 +1798,8 @@ test "fixedbugs: a folder program is compared, counted, claimed and collides as 
         programs: three.must(),
         update: false,
         least: 2,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     )
     assert !clash.is_err()
     assert clash.must().failed == 1
@@ -1599,11 +1837,12 @@ test "a narrowed sweep compares and blesses only the programs whose label holds 
         programs: two.must(),
         update: true,
         least: 9,
-        only: "run/pkg"
+        only: "run/pkg",
+        version: STUB_VERSION
     )
     assert !blessed.is_err()
     assert blessed.must().failed == 0
-    assert read_file(pkg.stored).default("") == proper
+    assert read_file(pkg.stored).default("") == blessed_of(proper)
     assert read_file(two.must()[0].stored).is_err()
     compared = sweep(
         scratch: scratch,
@@ -1612,7 +1851,8 @@ test "a narrowed sweep compares and blesses only the programs whose label holds 
         programs: two.must(),
         update: false,
         least: 9,
-        only: "pkg"
+        only: "pkg",
+        version: STUB_VERSION
     )
     assert !compared.is_err()
 
@@ -1626,7 +1866,8 @@ test "a narrowed sweep compares and blesses only the programs whose label holds 
         programs: two.must(),
         update: false,
         least: 9,
-        only: "zzz"
+        only: "zzz",
+        version: STUB_VERSION
     )
     assert !nothing.is_err()
     assert nothing.must().passed + nothing.must().failed + nothing.must().skips.len() == 0
@@ -1648,12 +1889,12 @@ test "the shards of a sweep compare every program once, tell a doubly claimed fi
     three = collected(scratch: scratch, root: root, platform: "here")
     assert !three.is_err()
     assert three.must().len() == 3
-    proper = "int main(void) { return 0; }\n"
+    proper = emitted_fixture()
     stub = emitter(scratch: scratch, name: "stub-emit-sharded.sh", says: proper)
     assert !stub.is_err()
 
     for one in three.must()
-        assert !write_file(path: one.stored, text: proper).is_err()
+        assert !write_file(path: one.stored, text: blessed_fixture()).is_err()
 
     assert !write_file(path: store + "/run-gone.c", text: proper).is_err()
     first = three.must()[0]
@@ -1667,7 +1908,8 @@ test "the shards of a sweep compare every program once, tell a doubly claimed fi
         programs: programs,
         update: false,
         least: 3,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     )
     assert !whole.is_err()
     assert whole.must().passed == 6
@@ -1682,7 +1924,8 @@ test "the shards of a sweep compare every program once, tell a doubly claimed fi
             programs: programs,
             update: false,
             least: 3,
-            only: word
+            only: word,
+            version: STUB_VERSION
         )
         assert !part.is_err()
         passed @ passed + part.must().passed
@@ -1757,8 +2000,8 @@ test "fixedbugs: a platform's own emission is compared against this platform's b
     assert !shell.mkdir_all(store).is_err()
     mine = stub_header(of: store + "/x.hero") + "int main(void) { return 0; }\n"
     theirs = stub_header(of: store + "/x.hero") + "int main(void) { return 1; }\n"
-    assert !write_file(path: store + "/run-x@here-p.c", text: mine).is_err()
-    assert !write_file(path: store + "/run-x@there-p.c", text: theirs).is_err()
+    assert !write_file(path: store + "/run-x@here-p.c", text: blessed_of(mine)).is_err()
+    assert !write_file(path: store + "/run-x@there-p.c", text: blessed_of(theirs)).is_err()
     stub = emitter(scratch: scratch, name: "stub-emit-own.sh", says: mine)
     assert !stub.is_err()
     both: [str] = ["here-p", "there-p"]
@@ -1769,7 +2012,8 @@ test "fixedbugs: a platform's own emission is compared against this platform's b
         programs: [owned(store: store, platform: "here-p", platforms: both)],
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     ).must()
 
     # Its bytes, its descriptors and the store: three. The other platform's
@@ -1785,7 +2029,8 @@ test "fixedbugs: a platform's own emission is compared against this platform's b
         programs: [third],
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     ).must()
     assert red.failed == 1
     assert red.skips.len() == 0
@@ -1804,10 +2049,11 @@ test "fixedbugs: a platform's own emission is compared against this platform's b
         programs: [third],
         update: true,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     ).must()
     assert blessed.failed == 0
-    assert read_file(store + "/run-x@third-p.c").default("") == mine
+    assert read_file(store + "/run-x@third-p.c").default("") == blessed_of(mine)
     assert read_file(store + "/run-x.c").is_err()
 
     # A platform's own bytes that changed are told on that platform, by name;
@@ -1821,7 +2067,8 @@ test "fixedbugs: a platform's own emission is compared against this platform's b
         programs: [changed],
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     ).must()
     assert moved.failed == 1
     assert strings.contains(
@@ -1841,8 +2088,8 @@ test "fixedbugs: one text beside a platform's own bytes is told, and a platform'
     assert !shell.remove_tree(store).is_err()
     assert !shell.mkdir_all(store).is_err()
     mine = stub_header(of: store + "/x.hero") + "int main(void) { return 0; }\n"
-    assert !write_file(path: store + "/run-x@here-p.c", text: mine).is_err()
-    assert !write_file(path: store + "/run-x.c", text: mine).is_err()
+    assert !write_file(path: store + "/run-x@here-p.c", text: blessed_of(mine)).is_err()
+    assert !write_file(path: store + "/run-x.c", text: blessed_of(mine)).is_err()
     stub = emitter(scratch: scratch, name: "stub-emit-beside.sh", says: mine)
     assert !stub.is_err()
     here: [str] = ["here-p"]
@@ -1853,7 +2100,8 @@ test "fixedbugs: one text beside a platform's own bytes is told, and a platform'
         programs: [owned(store: store, platform: "here-p", platforms: here)],
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     ).must()
 
     # Its own bytes compared all the same: bytes, descriptors and the store.
@@ -1869,7 +2117,8 @@ test "fixedbugs: one text beside a platform's own bytes is told, and a platform'
         programs: [text],
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     ).must()
     assert orphaned.failed == 1
     assert strings.contains(s: orphaned.failures[0], substr: "    " + store + "/run-x@here-p.c")
@@ -1908,21 +2157,22 @@ test "fixedbugs: a platform's own emission with nothing blessed or other bytes i
         programs: [owned(store: store, platform: "here-p", platforms: none)],
         update: false,
         least: 0,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     ).must()
     assert missing.failed == 1
-    assert read_file(handed).default("") == mine
+    assert read_file(handed).default("") == blessed_of(mine)
     assert read_file(stored).is_err()
     assert strings.contains(s: missing.failures[0], substr: "nothing blessed at " + stored)
     assert strings.contains(
         s: missing.failures[0],
-        substr: "handed back at " + handed + ", which a CI leg uploads as an artifact of its run, `emission-`"
+        substr: "handed back at " + handed + ", in the blessed form, which a CI leg uploads as an artifact of its run, `emission-`"
     )
     assert strings.contains(s: missing.failures[0], substr: "bless it by placing it at " + stored)
 
     # Other bytes blessed for it: red, the store as it was, and this
     # platform's bytes handed back, never the blessed ones.
-    assert !write_file(path: stored, text: theirs).is_err()
+    assert !write_file(path: stored, text: blessed_of(theirs)).is_err()
     differing = sweep(
         scratch: scratch,
         compiler: stub.must(),
@@ -1930,17 +2180,18 @@ test "fixedbugs: a platform's own emission with nothing blessed or other bytes i
         programs: [owned(store: store, platform: "here-p", platforms: here)],
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     ).must()
     assert differing.failed == 1
     assert strings.contains(s: differing.failures[0], substr: "no longer emits what it was blessed to emit on here-p")
     assert strings.contains(s: differing.failures[0], substr: "handed back at " + handed)
-    assert read_file(handed).default("") == mine
-    assert read_file(stored).default("") == theirs
+    assert read_file(handed).default("") == blessed_of(mine)
+    assert read_file(stored).default("") == blessed_of(theirs)
 
     # Its own bytes blessed: green, and the earlier run's file taken away;
     # and over a tree with none, no folder made.
-    assert !write_file(path: stored, text: mine).is_err()
+    assert !write_file(path: stored, text: blessed_of(mine)).is_err()
     matching = sweep(
         scratch: scratch,
         compiler: stub.must(),
@@ -1948,7 +2199,8 @@ test "fixedbugs: a platform's own emission with nothing blessed or other bytes i
         programs: [owned(store: store, platform: "here-p", platforms: here)],
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     ).must()
     assert matching.failed == 0
     assert !shell.exists(handed)
@@ -1960,7 +2212,8 @@ test "fixedbugs: a platform's own emission with nothing blessed or other bytes i
         programs: [owned(store: store, platform: "here-p", platforms: here)],
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     ).must()
     assert again.failed == 0
     assert !shell.exists(back)
@@ -1976,7 +2229,8 @@ test "fixedbugs: a platform's own emission with nothing blessed or other bytes i
         programs: [owned(store: store, platform: "here-p", platforms: none)],
         update: false,
         least: 0,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     ).must()
     assert refused.failed == 1
     assert strings.contains(
@@ -1987,7 +2241,7 @@ test "fixedbugs: a platform's own emission with nothing blessed or other bytes i
 
     # A program of one text whose bytes moved: red, and nothing handed back.
     text = one_text(source: store + "/x.hero", stored: store + "/run-x.c", label: "run/x")
-    assert !write_file(path: text.stored, text: theirs).is_err()
+    assert !write_file(path: text.stored, text: blessed_of(theirs)).is_err()
     moved = sweep(
         scratch: scratch,
         compiler: stub.must(),
@@ -1995,7 +2249,8 @@ test "fixedbugs: a platform's own emission with nothing blessed or other bytes i
         programs: [text],
         update: false,
         least: 1,
-        only: ""
+        only: "",
+        version: STUB_VERSION
     ).must()
     assert moved.failed == 1
     assert strings.contains(s: moved.failures[0], substr: "no longer emits what it was blessed to emit — ")

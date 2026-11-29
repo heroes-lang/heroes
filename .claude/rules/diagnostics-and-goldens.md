@@ -87,6 +87,17 @@ annotation shows where the span points without opening a second file. It is
 what turns the convention into an invariant: a regenerator can rewrite
 `x.expected`, but it cannot invent an annotation in `x.hero`.
 
+**The emitted C is blessed in its blessed form** (the author's decision of
+2026-11-29, lane emitstamp): every file under `tests/emission/`, each
+platform's `<stem>@<platform>.c` included, and every `.expected` of
+`tests/golden/emit/`, holds every byte the compiler wrote but the two it writes
+about itself, the stamp's release and the sources line's key, each a
+placeholder, `{\version}` and `{\sources}`. The comparison renders them with
+the release `--version` names and the key the emission writes, then compares
+the whole file byte for byte; the blessing and the CI's hand-back write the
+placeholders and never the values. The form's home is
+`tests/harness/emission_template.hero`.
+
 A **fixed defect gets a case named after it**, carrying symptom, cause and date
 (Go's `test/fixedbugs`). Every **verifier check has a test that makes it fire**
 (LLVM's `test/Verifier`). An invariant that must hold on every accepted program

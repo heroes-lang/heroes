@@ -183,3 +183,11 @@ class of exception that belongs to the author's own `extern`:
 **The double-emit determinism test stays green at all times.** It is the
 `determinism` suite of the net, and a byte of difference between two emissions
 of the same input is a failure whatever else passes.
+
+**The blessed emissions pin every byte but the unit's two lines about the
+compiler** (lane emitstamp, 2026-11-29): the stamp's release and the sources
+line's key are placeholders in `tests/emission/` and `tests/golden/emit/`,
+rendered with the compiler's `--version` and the key its emission writes
+before the whole file is compared, so a release or a change of `runtime/`
+moves no blessed file; a stamp or sources line missing, moved or out of its
+form is a failure of its own. Home: `tests/harness/emission_template.hero`.
