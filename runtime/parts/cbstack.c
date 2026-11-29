@@ -825,6 +825,16 @@ typedef struct HeroCbThread {
 #if !defined(__aarch64__)
     void *pending; /* the record of the door opened last, which its switch finds its arguments by (x86-64) */
 #endif
+    /* This thread's own `hero_cb_current` and, outside Windows, its own stack's record (`parts/sigguard.c`'s
+     * `hero_signal_stack`), their addresses taken by the claim (`hero_cb_claimed`; lane costcut, step 238c), so
+     * an entry's decision and its end reach both through the record they already hold: on Darwin each
+     * thread-local this file names is a call to `_tlv_get_addr`, and a callback's decision made three and its
+     * end two. Read only through a thread's own record, which a decision is made on only once the thread is
+     * claimed. */
+    void **current_at;
+#if !defined(_WIN32)
+    const HeroSignalStack *own;
+#endif
 } HeroCbThread;
 
 static _Thread_local HeroCbThread hero_cb_thread;
@@ -1163,6 +1173,24 @@ __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *l
  * handed holding `at` (a coroutine's, a carved one's), else the thread's own
  * stack where it holds `at`, else none. Every word a walk reads lies between
  * a live frame and the top of the stack it stands on, so it is mapped. */
+#if !defined(_WIN32)
+/* `own` is this thread's own stack's record, as a decision reaches it
+ * (`HeroCbThread.own`). */
+static bool hero_cb_c_range_in(const HeroSignalStack *own, uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
+#if defined(HERO_SIG_WRAPS)
+    if (hero_sig_known_range(at, lo, hi)) return true;
+#elif defined(HERO_SIG_REBIND)
+    if (hero_rebind_known_range(at, lo, hi)) return true;
+#endif
+    if (own->hi > own->lo && at >= own->lo && at < own->hi) {
+        *lo = own->lo;
+        *hi = own->hi;
+        return true;
+    }
+    return false;
+}
+#endif
+
 static bool hero_cb_c_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
 #if defined(_WIN32)
     /* WINDOWS: the stack the thread information block named when the
@@ -1176,19 +1204,8 @@ static bool hero_cb_c_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
         return true;
     }
     return false;
-#endif
-#if defined(HERO_SIG_WRAPS)
-    if (hero_sig_known_range(at, lo, hi)) return true;
-#elif defined(HERO_SIG_REBIND)
-    if (hero_rebind_known_range(at, lo, hi)) return true;
-#endif
-#if !defined(_WIN32)
-    if (hero_signal_stack.hi > hero_signal_stack.lo && at >= hero_signal_stack.lo && at < hero_signal_stack.hi) {
-        *lo = hero_signal_stack.lo;
-        *hi = hero_signal_stack.hi;
-        return true;
-    }
-    return false;
+#else
+    return hero_cb_c_range_in(&hero_signal_stack, at, lo, hi);
 #endif
 }
 
@@ -1452,8 +1469,10 @@ static void WINAPI hero_cb_decide_gone(void *top) {
 }
 
 /* `parts/thread.c`'s claim: this thread's decision stack, in the system's
- * shape (`HERO_CB_WIN_LOW`), committed whole. */
+ * shape (`HERO_CB_WIN_LOW`), committed whole, and the address its decisions
+ * read the thread's current callback by (`HeroCbThread.current_at`). */
 static void hero_cb_claimed(void) {
+    hero_cb_thread.current_at = &hero_cb_current;
     DWORD at = atomic_load(&hero_cb_fls);
     if (at == 0) {
         DWORD made = FlsAlloc(hero_cb_decide_gone);
@@ -1545,8 +1564,11 @@ static void hero_cb_dkey_make(void) {
     hero_cb_dkey = key;
 }
 
-/* `parts/thread.c`'s claim: this thread's decision stack. */
+/* `parts/thread.c`'s claim: this thread's decision stack, and the addresses
+ * its decisions read its own records by (`HeroCbThread.current_at`). */
 static void hero_cb_claimed(void) {
+    hero_cb_thread.current_at = &hero_cb_current;
+    hero_cb_thread.own = &hero_signal_stack;
     pthread_once(&hero_cb_dkey_once, hero_cb_dkey_make);
     if (pthread_getspecific(hero_cb_dkey) != NULL) return;
     size_t page = hero_cb_page();
@@ -1636,10 +1658,11 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
      * keeps its own value in rbp, so neither its return address nor its frame
      * is read from it, and no signal's delivery calls one. */
     HeroCbThread *t = &hero_cb_thread;
+    void **current = t->current_at; /* `hero_cb_current` */
     t->seen = b->c_tib;
     void *frame = (void *)b->c_sp;
     void *ret = (void *)b->lr;
-    if (t->in_place || hero_cb_current != NULL) {
+    if (t->in_place || *current != NULL) {
         t->in_place = false;
         return NULL;
     }
@@ -1675,6 +1698,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
         return NULL;
     }
     HeroCbThread *t = &hero_cb_thread;
+    void **current = t->current_at; /* `hero_cb_current` */
     if (t->in_place) {
         t->in_place = false;
         return NULL;
@@ -1689,10 +1713,10 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
      * C's live frames there. Then nothing of this runtime's runs: the left
      * callback is no longer current, its stack held as an abandoned one is,
      * and the new one takes a stack of its own. */
-    const HeroCbEntry *cur = (const HeroCbEntry *)hero_cb_current;
+    const HeroCbEntry *cur = (const HeroCbEntry *)*current;
     if (cur != NULL) {
         if (b->c_sp >= cur->stack->lo && b->c_sp < cur->stack->hi) return NULL;
-        hero_cb_current = NULL;
+        *current = NULL;
     }
 #endif
     if (t->retired != NULL) hero_cb_unmap_retired(t);
@@ -1710,7 +1734,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
 #if defined(_WIN32)
     bool known = hero_cb_c_range(here, &lo, &hi);
 #else
-    bool known = hero_cb_c_range((uintptr_t)frame + 2 * sizeof(uintptr_t), &lo, &hi);
+    bool known = hero_cb_c_range_in(t->own, (uintptr_t)frame + 2 * sizeof(uintptr_t), &lo, &hi);
 #endif
     /* Nested under a door whose entry knew C's range, a thunk standing in that
      * range, or just below it, is on it: C's call under the door runs there. */
@@ -1790,7 +1814,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     e->c_sp = here;
     e->c_lo = known ? lo : 0;
     e->c_hi = known ? hi : 0;
-    e->prev_current = hero_cb_current;
+    e->prev_current = *current;
 #if defined(HERO_CB_ASAN)
     e->c_bottom = b->c_bottom;
     e->c_size = b->c_size;
@@ -1799,7 +1823,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     /* The entry whole, then current, then its stack no longer the decision's
      * alone: a jump from here on finds it by its record or its decision. */
     HERO_CB_ORDER();
-    hero_cb_current = e;
+    *current = e;
     HERO_CB_ORDER();
     t->taking = NULL;
     if (under != NULL) under->occupant = e;
@@ -1837,16 +1861,17 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
 static _Noreturn void hero_cb_moved(const char *who);
 
 __attribute__((used, noinline, visibility("hidden"))) void hero_cb_left(HeroCbEntry *e) {
-    if (e->thread != &hero_cb_thread) hero_cb_moved(e->who);
+    HeroCbThread *t = e->thread;
+    if (t != &hero_cb_thread) hero_cb_moved(e->who);
     /* Its stack given back while it is still current, so a jump out of a
      * handler taken here finds it current and gives back nothing twice. */
     if (e->under != NULL) {
         if (e->under->occupant == e) e->under->occupant = NULL;
     } else {
-        hero_cb_give(e->thread, e->stack);
+        hero_cb_give(t, e->stack);
     }
     HERO_CB_ORDER();
-    hero_cb_current = e->prev_current;
+    *t->current_at = e->prev_current; /* `hero_cb_current`: `t` is this thread's own record */
 #if defined(HERO_CB_ASAN)
     hero_cb_asan_to(NULL, e->c_bottom, e->c_size, e->fake_c, NULL, NULL);
 #endif
