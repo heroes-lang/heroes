@@ -250,8 +250,13 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env) {
         uintptr_t t = hero_rebind_jmp_sp(env);
         judged = t;
         hero_signal_switch_left(own, t);
-        if (standing) hero_rebind_landing(own, t);
-        if (standing) hero_rebind_prune_to(own, t, true, false);
+        if (standing) {
+            sigset_t was;
+            hero_signal_hold_all(&was);
+            hero_rebind_landing(own, t);
+            hero_rebind_prune_to(own, t, true, false);
+            pthread_sigmask(SIG_SETMASK, &was, NULL);
+        }
         hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
         hero_rebind_reenter(own, t);
     } else {
@@ -260,8 +265,13 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env) {
         if (hero_rebind_target(own, env, &t, &back)) {
             judged = t;
             hero_signal_switch_left(own, t);
-            if (standing) hero_rebind_landing(own, t);
-            if (standing) hero_rebind_prune_to(own, t, true, true);
+            if (standing) {
+                sigset_t was;
+                hero_signal_hold_all(&was);
+                hero_rebind_landing(own, t);
+                hero_rebind_prune_to(own, t, true, true);
+                pthread_sigmask(SIG_SETMASK, &was, NULL);
+            }
             hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
             hero_rebind_landed(own, t, back);
         } else {
@@ -319,6 +329,8 @@ __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
     /* The handlers judged first, then the records given back, as at a jump
      * of the setjmp family (`hero_rebind_jump`, panel 264's R1). */
     if (standing) {
+        sigset_t was;
+        hero_signal_hold_all(&was);
         hero_rebind_landing(own, t);
         uintptr_t lo = 0, hi = 0;
         if (hero_rebind_known_range(t, &lo, &hi)) {
@@ -329,6 +341,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
         } else {
             hero_rebind_prune_to(own, t, true, !route_c);
         }
+        pthread_sigmask(SIG_SETMASK, &was, NULL);
     }
     if (gives_back) hero_cb_jumped(t, here);
     if (route_c) {

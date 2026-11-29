@@ -172,6 +172,30 @@ static _Noreturn void hero_signal_stop(const char *const *parts, size_t count) {
     _exit(134);
 }
 
+#if !defined(_WIN32)
+/* Every signal but a fault's held on this thread, the mask it had kept in
+ * `was`: the jump hooks judge the handlers a jump passes over with it held
+ * (`parts/sigjump_save.c`, `parts/rebind_jump.c`), so a handler installed
+ * with `SA_NODEFER`, whose next signal lands inside that judgement, runs
+ * after it rather than inside it. Asked since panel 264's R1 made the
+ * judgement ask every older handler standing: a watchdog whose alarm repeats
+ * every 100 microseconds, its handler jumping again from inside the judging
+ * of its own last jump, nested on one stack until it overflowed, under Guard
+ * Malloc on this Mac 3 runs of 6 at -O0 (lane r264's gate,
+ * `fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-
+ * records-back`, the stack lldb read 40 frames deep in that judgement). */
+static void hero_signal_hold_all(sigset_t *was) {
+    sigset_t every;
+    sigfillset(&every);
+    sigdelset(&every, SIGSEGV);
+    sigdelset(&every, SIGBUS);
+    sigdelset(&every, SIGILL);
+    sigdelset(&every, SIGFPE);
+    sigdelset(&every, SIGTRAP);
+    pthread_sigmask(SIG_SETMASK, &every, was);
+}
+#endif
+
 /* A HANDLER OF C'S RETURNED THAT THIS RUNTIME HAD SEEN A JUMP LEAVE (panel
  * 264's R1, defect 2919; `sigentries.c`'s `hero_sig_returned`, Darwin's
  * `hero_rebind_returned`): a handler that returns through its wrapper ran in

@@ -130,8 +130,11 @@ static uintptr_t hero_jmp_jump(const void *env) {
         judged = t;
         hero_signal_switch_left(own, t);
         if (standing) {
+            sigset_t was;
+            hero_signal_hold_all(&was);
             hero_sig_landing(own, t);
             hero_sig_prune_to(own, t, true, false);
+            pthread_sigmask(SIG_SETMASK, &was, NULL);
         }
         hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
         hero_sig_reenter(own, t);
@@ -142,8 +145,11 @@ static uintptr_t hero_jmp_jump(const void *env) {
             judged = t;
             hero_signal_switch_left(own, t);
             if (standing) {
+                sigset_t was;
+                hero_signal_hold_all(&was);
                 hero_sig_landing(own, t);
                 hero_sig_prune_to(own, t, true, true);
+                pthread_sigmask(SIG_SETMASK, &was, NULL);
             }
             hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
             hero_jmp_landed(own, t, back);
@@ -201,6 +207,8 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
     /* The handlers judged first, then the records given back, as at a jump
      * of the setjmp family (`hero_jmp_jump`, panel 264's R1). */
     if (standing) {
+        sigset_t was;
+        hero_signal_hold_all(&was);
         hero_sig_landing(own, t);
         uintptr_t lo = 0, hi = 0;
         if (hero_sig_known_range(t, &lo, &hi)) {
@@ -211,6 +219,7 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
         } else {
             hero_sig_prune_to(own, t, true, !route_c);
         }
+        pthread_sigmask(SIG_SETMASK, &was, NULL);
     }
     if (gives_back) hero_cb_jumped(t, here);
     if (route_c) {
