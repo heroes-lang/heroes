@@ -1,0 +1,25 @@
+# Fixed 2026-11-29, defect 2919, lane r264 (panel 264's R1).
+# Panel 264's compiler-engineer's `as_4`: as the case `...-on-a-coroutines-
+# stack-that-saved-by-its-own-assembly-then-jumped-to-the-runner-is-refused`,
+# the save kept in a `malloc`'d buffer.
+# Symptom: before, the function ran (exit 0) while the handler was still to
+# run again, on this Mac and in Linux arm64.
+# Cause: a jump made inside a handler's frames that lands off their stack
+# left the handler wherever no save point the runtime sees was made inside
+# them since it began, and a save written in the program's own assembly is
+# none it sees.
+# Fix (panel 264's R1, R-d'' with (a4), (e) and (f)): such a jump, with no
+# save point seen, leaves the handler only where it lands back in the call the
+# signal interrupted (across a callback's door too) or where the runtime cannot
+# tell; where it surely does not, the handler is parked, and the function is
+# refused before it runs, in words that claim no save the runtime did not see.
+# MUST BE REFUSED before `answer` runs.
+extern "fixedbugs-2919-a-handler-that-saved-by-its-own-assembly.h"
+    function as_run(shape: i32, cb: (function(i64) -> i64)) -> i64
+
+function answer(n: i64) -> i64
+    print("answer ran for ", n)
+    return n * 10
+
+function main()
+    print("as_4: ", as_run(shape: 4, cb: answer))

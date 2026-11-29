@@ -1,0 +1,27 @@
+# Fixed 2026-11-29, defect 2919, lane r264 (panel 264's R1): panel 264's
+# compiler-engineer's `as_6`. A handler on the thread's own stack saves its
+# point by the program's own assembly, leaves its frames by `siglongjmp` into
+# a coroutine on a heap stack, which calls nothing of the program and brings
+# the handler back by that save; the handler returns.
+# Symptom: before, it ran, and nothing told the program that a save this
+# runtime cannot see had brought a handler back that it had judged left; the
+# same shape with the program's function called inside is 2919's.
+# Cause: the jump left the handler for want of a save the runtime saw.
+# Fix (R-d'', the one point left where the runtime can tell): the handler's
+# return through the runtime's wrapper, where its entry stands parked with no
+# save seen or no longer stands, stops the program saying a save it cannot see
+# brought the handler back. Nothing of Heroes ran inside the signal here; the
+# runtime cannot tell this program from 2919's at the wrapper (the sitting's
+# `as_6` and `as_8`), and the one that can be made to crash decides
+# (design.md §1.12). Panel 264's R2 words say the program may abort there.
+# MUST BE STOPPED when the handler returns, before `as_run` returns.
+extern "fixedbugs-2919-a-handler-that-saved-by-its-own-assembly.h"
+    function as_run(shape: i32, cb: (function(i64) -> i64)) -> i64
+
+function answer(n: i64) -> i64
+    print("answer ran for ", n)
+    return n * 10
+
+function main()
+    print("as_6: ", as_run(shape: 6, cb: answer))
+    print("after: ", answer(9))

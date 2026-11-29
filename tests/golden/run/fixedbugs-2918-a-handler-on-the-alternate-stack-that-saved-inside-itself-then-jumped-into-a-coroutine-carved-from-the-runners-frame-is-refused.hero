@@ -1,0 +1,26 @@
+# Fixed 2026-11-29, defect 2918, lane r264 (panel 264's R1 and R4): panel
+# 264's compiler-engineer's `c2918`, the case `fixedbugs-2918-a-handler-on-the-
+# alternate-stack-that-saved-inside-itself-then-jumped-into-a-coroutine-is-
+# refused` with the coroutine's stack carved from the runner's own frame,
+# above the call the signal interrupts (defect 2705's geometry).
+# Symptom: before, the function ran (`answer ran for 7`, exit 0) while the
+# handler was still to run again, on this Mac and in Linux arm64: the class
+# defect 2918 closed, reopened by where the coroutine's stack lies.
+# Cause: 2918's repair asked whether the landing was back in the call the
+# signal interrupted by one stack's addresses, the thread's own at or above
+# the interrupted stack pointer, and a coroutine carved there reads as that
+# call.
+# Fix (panel 264's R1, its (a4)): a landing on a coroutine's live range that
+# does not hold the interrupted stack pointer is not back into that call, so
+# the handler stays parked by its save and the function is refused before it
+# runs.
+# MUST BE REFUSED before `answer` runs.
+extern "fixedbugs-2918-a-handler-on-the-alternate-stack-that-saved-inside-itself-on-a-carved-stack.h"
+    function al_run(back: i32, cb: (function(i64) -> i64)) -> i64
+
+function answer(n: i64) -> i64
+    print("answer ran for ", n)
+    return n * 10
+
+function main()
+    print("al_2: ", al_run(back: 2, cb: answer))

@@ -606,17 +606,80 @@ static void hero_sig_saved_at(HeroSignalStack *own, uintptr_t frame) {
 static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
 static bool hero_cb_own_stack_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi);
 
+/* `parts/cbstack.c`, included later: whether a landing at `t` lies back in
+ * the C call that entered the callback the signal interrupted, across its
+ * door: 1 where it does, 0 where it does not, -1 where C's stack is not known
+ * for every callback of the chain. */
+static int hero_cb_back_across(uintptr_t int_sp, uintptr_t t);
+
+/* WHETHER A JUMP TO `t` LANDS BACK IN THE CALL THE SIGNAL OF `e` INTERRUPTED
+ * (panel 262's R1: a handler ends where C jumps out of it back into a call the
+ * signal interrupted), three answers (panel 264's R1): 1 where it does, on
+ * the stack holding the stack pointer the signal interrupted, at or above it,
+ * or back across a callback's door into the C call that entered the callback
+ * it interrupted; 0 where it does not; -1 where this runtime cannot tell,
+ * the interrupted stack pointer not read, its stack not known, or the signal
+ * one that interrupted an older handler on the alternate stack (below). Until
+ * panel 264 the question had two answers, *cannot tell* read as *not back*,
+ * and asked one stack's addresses, so a jump back across a door read as a
+ * jump elsewhere. */
+static int hero_sig_back_into_one(const HeroSignalStack *own, const HeroSigEntry *e, uintptr_t t) {
+    uintptr_t lo = 0, hi = 0, clo = 0, chi = 0;
+    if (e->int_sp == 0) return -1;
+    /* The ffi-pragmatist's (f) (panel 264): a signal that interrupted code on
+     * the alternate stack above this handler's own frames interrupted an older
+     * handler there, standing or being left by a jump still in flight (a
+     * second tick landing inside the first handler's `siglongjmp`, after it
+     * unblocked the signal and before it left that stack); this entry alone
+     * cannot tell where that handler's signal came from. */
+    if (e->alt_hi > e->alt_lo && e->int_sp > e->at && e->int_sp < e->alt_hi) return -1;
+    int across = hero_cb_back_across(e->int_sp, t);
+    if (across != 0) return across;
+    if (!hero_sig_target_range(own, e->int_sp, &lo, &hi) && !hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) return -1;
+    if (hero_sig_live_range(t, &clo, &chi) && !hero_sig_holds(clo, chi, e->int_sp)) return 0;
+    return t >= e->int_sp && hero_sig_holds(lo, hi, t) ? 1 : 0;
+}
+
+/* The question for the handler of `e`: its own answer, or 1 where the
+ * landing lies back in a call an older handler still standing interrupted
+ * (panel 264's (a4)): the inner of two nested handlers jumping to a buffer
+ * the runner saved before either began leaves both, an end by R1's words,
+ * since the inner signal interrupted the outer handler's call and with it the
+ * call the outer signal interrupted (`fixedbugs-2745-a-nested-handler-...`).
+ * -1 where no answer is 1 and one cannot tell. */
+static int hero_sig_back_into(const HeroSignalStack *own, const HeroSigEntry *e, uintptr_t t) {
+    int mine = hero_sig_back_into_one(own, e, t);
+    if (mine == 1) return 1;
+    int unknown = mine < 0;
+    for (int i = 0; i < own->depth; i += 1) {
+        const HeroSigEntry *o = &own->entries[i];
+        if (o->dead || o == e || o->serial >= e->serial) continue;
+        int b = hero_sig_back_into_one(own, o, t);
+        if (b == 1) return 1;
+        if (b < 0) unknown = 1;
+    }
+    return unknown ? -1 : 0;
+}
+
 /* Whether a jump from `here` to `t` leaves the handler of `e` by leaving the
- * stack its frames lie on: 1 where the jump is made inside the handler's
- * frames and lands on another stack, no save point having been made inside
- * those frames since the handler began, so nothing can switch back into them
- * but a landing its left span catches (rule 6); 2 where one was, which can;
- * 0 otherwise. Two shapes, one case: a handler on a coroutine's stack landing
+ * stack its frames lie on, where the jump is made inside the handler's frames
+ * and lands on another stack: 2 where a save point was made inside those
+ * frames since the handler began, which can switch back into them; else 1
+ * where the landing is back in the call the signal interrupted, or where this
+ * runtime cannot tell (the handler left, as before panel 264: its return
+ * through the wrapper, `hero_sig_returned`, answers a wrong reading), and 6
+ * where it is not (panel 264's R1: parked, a save point this runtime cannot
+ * see, the program's own assembly or a library's own context switch, may
+ * bring the handler back, so the next callback is refused, OFFSTACK); 0
+ * otherwise. Two shapes, one case: a handler on a coroutine's stack landing
  * off it (defect 2872, `ck`), and its mirror, a handler on the thread's own
- * stack landing on a coroutine's (lane sig-family-3: `as_0`, panel 257's cost,
- * was refused in ONSTACK's words though its handler saved nothing a switch
- * could come back through). A handler on an alternate stack is rule 6's: a
- * jump leaving that stack leaves it. */
+ * stack landing on a coroutine's (lane sig-family-3: `as_0`, panel 257's
+ * cost, was refused in ONSTACK's words though its handler saved nothing a
+ * switch could come back through). A handler on an alternate stack is rule
+ * 6's: a jump leaving that stack leaves it, or parks it
+ * (`hero_sig_parked_off_alt`). Until panel 264 every such jump with no save
+ * seen left the handler, and a save the runtime cannot see brought it back
+ * after the program's function had run (defect 2919). */
 static int hero_sig_off_stack(const HeroSignalStack *own, const HeroSigEntry *e, uintptr_t here, uintptr_t t) {
     uintptr_t lo = 0, hi = 0, clo = 0, chi = 0;
     if (e->alt_hi > e->alt_lo) return 0;
@@ -643,19 +706,8 @@ static int hero_sig_off_stack(const HeroSignalStack *own, const HeroSigEntry *e,
         return 0;
     }
     if (here < lo || here >= e->at) return 0;
-    return e->saved ? 2 : 1;
-}
-
-/* Whether a jump to `t` lands back in the call the signal of `e` interrupted:
- * on the stack holding the stack pointer it interrupted, at or above it
- * (panel 262's R1: a handler ends where C jumps out of it back into a call
- * the signal interrupted). False where that stack pointer was not read or
- * its stack is not known. */
-static bool hero_sig_back_into(const HeroSignalStack *own, const HeroSigEntry *e, uintptr_t t) {
-    uintptr_t lo = 0, hi = 0;
-    if (e->int_sp == 0 || t < e->int_sp) return false;
-    if (!hero_sig_target_range(own, e->int_sp, &lo, &hi) && !hero_cb_bounds_of(e->int_sp - 1, &lo, &hi)) return false;
-    return hero_sig_holds(lo, hi, t);
+    if (e->saved) return 2;
+    return hero_sig_back_into(own, e, t) == 0 ? 6 : 1;
 }
 
 /* A HANDLER ON THE ALTERNATE STACK, LEFT BY A JUMP OFF IT (rule 6, defect
@@ -668,10 +720,15 @@ static bool hero_sig_back_into(const HeroSignalStack *own, const HeroSigEntry *e
  * every jump off the alternate stack left its handler, and a handler that
  * saved by `sigsetjmp` inside itself, jumped into a coroutine, and was jumped
  * back into after the coroutine called the program's function had that
- * function run while it stood (`mx_3` in Linux arm64, lane sig-family-3). */
+ * function run while it stood (`mx_3` in Linux arm64, lane sig-family-3).
+ * And with no save seen, it parks the handler where the landing is surely not
+ * back in that call (panel 264's R1, defect 2919: a save point this runtime
+ * cannot see may switch back into those frames), told OFFSTACK; where it
+ * cannot tell, it leaves it, as before. */
 static bool hero_sig_parked_off_alt(const HeroSignalStack *own, const HeroSigEntry *e, uintptr_t here, uintptr_t t) {
-    if (!e->saved || here < e->alt_lo || here >= e->at) return false;
-    return !hero_sig_back_into(own, e, t);
+    if (here < e->alt_lo || here >= e->at) return false;
+    int b = hero_sig_back_into(own, e, t);
+    return e->saved ? b != 1 : b == 0;
 }
 
 static void hero_sig_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump) {
@@ -687,12 +744,21 @@ static void hero_sig_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump) {
     for (int i = own->depth - 1; i >= 0; i -= 1) {
         HeroSigEntry *e = &own->entries[i];
         if (e->dead || hero_sig_pinned(e)) continue;
-        bool above = ranged && e->at >= lo && e->at < hi && e->at <= t;
-        bool left_alt = by_jump && e->alt_hi > e->alt_lo && !hero_sig_holds(e->alt_lo, e->alt_hi, t);
+        /* Panel 264, the ffi-pragmatist's (e): a jump made in frames at or
+         * above a standing entry on its own range, or off the alternate stack
+         * an entry stands on, is made where an unseen switch (a library's own,
+         * Boost.Context's `jump_fcontext`) took the thread away from that
+         * handler's frames: it does not leave them, and the entry stands. An
+         * entry a landing pushed (`unsure` 2) stands at that landing, not at a
+         * wrapper's frame, and its handler runs on above it. */
+        bool above = ranged && e->at >= lo && e->at < hi && e->at <= t &&
+                     !(e->unsure != 2 && here >= e->at && here < hi);
+        bool left_alt = by_jump && e->alt_hi > e->alt_lo && !hero_sig_holds(e->alt_lo, e->alt_hi, t) &&
+                        here >= e->alt_lo && here < e->alt_hi;
         int off = by_jump ? hero_sig_off_stack(own, e, here, t) : 0;
         if (left_alt && hero_sig_parked_off_alt(own, e, here, t)) {
             left_alt = false;
-            off = 2;
+            off = e->saved ? 2 : 6;
         }
         if (above || left_alt || off == 1) {
             hero_sig_left_by_jump(own, e, here);
@@ -701,6 +767,8 @@ static void hero_sig_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump) {
             e->unsure = life == HERO_SIG_RANGE_ENTERED ? 3 : 4;
         } else if (off == 2 && e->unsure == 0) {
             e->unsure = 5;
+        } else if (off == 6 && e->unsure == 0) {
+            e->unsure = 6;
         }
     }
 }
@@ -751,6 +819,28 @@ static void hero_sig_reentered(HeroSignalStack *own, uintptr_t t, bool below, ui
     if (!hero_sig_push(own, t, alt ? al : 0, alt ? ah : 0, 2, &serial)) own->lost += 1;
 }
 
+/* THE HANDLER OF `mine` RETURNED THROUGH ITS WRAPPER (`parts/siginstall.c`),
+ * which this runtime always sees (panel 264's R1, its R-d''): a handler that
+ * returns ran in its own frames, so where its entry no longer stands this
+ * runtime judged it left by a jump and was wrong, and where it stands parked
+ * by a jump with no save point seen (`unsure` 3, 4 or 6), something brought
+ * it back that this runtime cannot see, the program's own assembly or a
+ * library's own context switch: either way the program may have run while the
+ * handler was still to run again, and it is stopped here, at the one point
+ * left where the runtime can tell (defect 2919's shapes the jump could not be
+ * placed for, and `as_8`'s, where C returns to the program with no callback
+ * at all). */
+static void hero_sig_returned(const HeroSignalStack *own, uint64_t mine) {
+    for (int i = own->depth - 1; i >= 0; i -= 1) {
+        if (!own->entries[i].dead && own->entries[i].serial == mine) {
+            int u = own->entries[i].unsure;
+            if ((u == 3 || u == 4 || u == 6) && !own->entries[i].saved) break;
+            return;
+        }
+    }
+    hero_signal_returned_refuse();
+}
+
 /* Every standing entry marked as one a jump this file could not follow may
  * have left: the refusal then says so. */
 static void hero_sig_mark_unsure(HeroSignalStack *own) {
@@ -782,6 +872,7 @@ static int hero_sig_inside(HeroSignalStack *own) {
                    : e->unsure == 3 ? HERO_SIG_ONSTACK
                    : e->unsure == 4 ? HERO_SIG_HELD
                    : e->unsure == 5 ? HERO_SIG_PARKED
+                   : e->unsure == 6 ? HERO_SIG_OFFSTACK
                                     : HERO_SIG_UNSURE;
         }
         return hero_sig_pinned(e) ? HERO_SIG_SWITCHED : HERO_SIG_INSIDE;
