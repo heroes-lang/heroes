@@ -1,5 +1,6 @@
 # Fixed 2026-11-29, defect d-lane-route-sig-1, lane route-sig2 (step 240a): a
-# watchdog on `main` whose alarm repeats every 100 microseconds
+# watchdog on `main` whose alarm repeats every 100 microseconds (1
+# millisecond under Linux's sanitizer, whose jumps take longer)
 # `siglongjmp`s out of a loop of C calling a Heroes function back, 3,000
 # times, beside two threads the program started holding SIGALRM, one running
 # C alone and one calling a Heroes function back from C: on the thread's own

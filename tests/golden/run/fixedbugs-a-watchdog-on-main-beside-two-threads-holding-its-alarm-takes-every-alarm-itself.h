@@ -1,5 +1,6 @@
 /* Defect d-lane-route-sig-1 (lane route-sig2): the watchdog of d-lane-sig5-1's
- * case on `main`, its alarm repeating every 100 microseconds and each
+ * case on `main`, its alarm repeating every 100 microseconds (1 millisecond
+ * under Linux's sanitizer, below) and each
  * `siglongjmp`ing out of whatever it interrupted back to the head of a loop of
  * C calling a Heroes function back, beside two threads the program started
  * holding SIGALRM, one running C alone and one calling a Heroes function back
@@ -21,6 +22,23 @@
 #include <string.h>
 #include <sys/time.h>
 #include <unistd.h>
+/* The alarm's period: 100 microseconds, and 1 millisecond in Linux under
+ * AddressSanitizer, where a jump from the handler's `siglongjmp` to its
+ * landing took 47 to 334 microseconds on average a thread (lane route-sig2's
+ * probe, Linux arm64, 2,000 jumps a thread; about 1 plain): on an alternate
+ * stack the sanitizer's `__asan_handle_no_return` clears the shadow of the
+ * thread's whole stack and, on `main`, reads `/proc/self/maps` through
+ * `pthread_getattr_np` (lldb's backtrace of a run that never ended), so with
+ * the shorter period every jump took the next alarm before it landed and the
+ * round never ended. */
+#if defined(__linux__) && defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define WDT_PERIOD_US 1000
+#endif
+#endif
+#ifndef WDT_PERIOD_US
+#define WDT_PERIOD_US 100
+#endif
 typedef int64_t (*wdt_cb_t)(int64_t);
 static sigjmp_buf wdt_env;
 static jmp_buf wdt_plain;
@@ -110,22 +128,27 @@ static inline int64_t wdt_run(wdt_cb_t cb, int64_t want, int64_t how) {
     }
     struct itimerval t;
     memset(&t, 0, sizeof t);
-    t.it_value.tv_usec = 100;
-    t.it_interval.tv_usec = 100;
+    t.it_value.tv_usec = WDT_PERIOD_US;
+    t.it_interval.tv_usec = WDT_PERIOD_US;
     jumps = 0;
     if (how & 2) {
         setjmp(wdt_plain);
     } else {
         sigsetjmp(wdt_env, 1);
     }
-    jumps = jumps + 1;
-    if (jumps == 1 && setitimer(ITIMER_REAL, &t, NULL) != 0) return -3;
-    if (jumps > want) {
+    /* Asked before it is counted: `want` landings counted, the next ends the
+     * round, and an alarm taken before the timer is stopped and the signal
+     * held lands here again and ends it the same way, counting nothing.
+     * Counted first, such an alarm made the round read one jump more (Linux
+     * arm64, `--sanitize`, 3001 for 3000). */
+    if (jumps >= want) {
         memset(&t, 0, sizeof t);
         setitimer(ITIMER_REAL, &t, NULL);
         pthread_sigmask(SIG_BLOCK, &alarm, NULL);
         if (how & 1) sigaltstack(&before, NULL);
-        return jumps - 1;
+        return jumps;
     }
+    jumps = jumps + 1;
+    if (jumps == 1 && setitimer(ITIMER_REAL, &t, NULL) != 0) return -3;
     for (;;) sum = sum + (uint64_t)cb(jumps);
 }

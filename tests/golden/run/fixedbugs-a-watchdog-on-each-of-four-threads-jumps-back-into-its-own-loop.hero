@@ -1,6 +1,7 @@
 # Fixed 2026-11-29, defect d-lane-route-sig-1, lane route-sig2 (step 240a):
 # four threads, `main` and three it started, each its own watchdog: one
-# timer of the process's, every 100 microseconds, and on whichever thread
+# timer of the process's, every 100 microseconds (1 millisecond under
+# Linux's sanitizer, whose jumps take longer), and on whichever thread
 # takes the alarm its handler `siglongjmp`s back to the head of that thread's
 # own loop of C calling a Heroes function back, 2,000 times each, by a buffer
 # of the thread's own; then the same with each thread's handler on an
