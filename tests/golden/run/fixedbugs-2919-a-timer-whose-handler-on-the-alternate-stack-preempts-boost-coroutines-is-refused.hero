@@ -9,6 +9,10 @@
 # causes the program has none of). A machine with no Boost.Context lacks the
 # library the group links, and the case is skipped there; Windows by name
 # (`ucontext.h`, `sigaction`).
+# Judged where the machine has no Boost.Context by its twin over the
+# library's switch transcribed into a header of the program's own (lane
+# r264, 2026-11-29; `cases.twin_of`):
+# twin: run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-transcribed-boost-coroutines-is-refused
 extern "fixedbugs-2919-shapes-over-boost-contexts-own-switch.h" link "boost_context"
     function bk_run(shape: i32, cb: (function(i64) -> i64)) -> i64
 

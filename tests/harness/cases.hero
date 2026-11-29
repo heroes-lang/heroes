@@ -51,6 +51,33 @@ function shown(path: str) -> Shown?
         return fail(code: "unreadable", msg: "cannot read " + path)
     return ok(Shown(text: got.slice(from: marks, to: got.len()), is_text: status == HERO_OS_OK))
 
+# **A case skipped for a library the machine lacks is judged by its twin**
+# (lane r264, 2026-11-29, at the coordinator's word): a case whose shape is
+# one library's own code (Boost.Context's switch) names, in a line of its own
+# source, `# twin: run/<name>`, the case that holds the same shape over a header
+# of the program's own, so it compiles wherever the library is missing. Where
+# the case is skipped for the library and that twin ran in the same selection
+# and passed, the shape was judged there, and the skip does not count against a
+# third (`starved_words`); a skipped case naming no twin, or one whose twin did
+# not pass or was not run, still does. Until then a filter selecting such cases
+# read red on every machine without the library though each shape had run.
+constant TWIN_OPENS: str
+    "# twin: "
+
+# The twin a case's source names, its label as a suite's lines say it
+# (`run/<name>`), or an error where it names none.
+function twin_of(source: str) -> str?
+    for row in strings.lines(source)
+        if strings.has_prefix(s: row, prefix: TWIN_OPENS)
+            return ok(strings.trimmed(row.slice(from: TWIN_OPENS.len(), to: row.len())))
+
+    return fail(code: "none", msg: "the case names no twin")
+
+test "a case names its twin in a line of its own, and a case naming none has none"
+    assert twin_of("# A case.\n# twin: run/the-other\nfunction main()\n").must() == "run/the-other"
+    assert twin_of("# twin is a word here, not the line\nfunction main()\n").is_err()
+    assert twin_of("").is_err()
+
 # One golden case: its source, its expectation, and the name a failure
 # message says. The expectation is "" where `programs` found none beside the
 # source: `collect` refuses that, and a suite whose cases carry none reads it.

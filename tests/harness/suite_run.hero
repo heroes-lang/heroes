@@ -106,6 +106,13 @@ function run_dir(scratch: str, compiler: str, dir: str, least: i64, only: str) -
 
     skipped: i64 @= 0
 
+    # Which cases passed, and which a missing library skipped with the twin
+    # each names (`cases.twin_of`), so a skip whose twin passed in this same
+    # selection is counted judged (lane r264).
+    passed_here: [str] @= []
+    lacked: [str] @= []
+    twins: [str] @= []
+
     for item in found
         text = read_file(item.expected)
 
@@ -121,6 +128,8 @@ function run_dir(scratch: str, compiler: str, dir: str, least: i64, only: str) -
                     detail: "  " + item.expected + " is not a readable expectation — an ending must be `!panic: <message>` or `!exit: <code>`, and a sanitiser line before it must be `!sanitizer: <text it must say>`"
                 )
             else
+                failed_before = r.failed
+                skips_before = r.skips.len()
                 took = one_case(
                     scratch: scratch,
                     compiler: compiler,
@@ -131,7 +140,29 @@ function run_dir(scratch: str, compiler: str, dir: str, least: i64, only: str) -
                 )
 
                 if took
-                    skipped @ skipped + 1
+                    lacked @ lacked.push("run/" + item.name)
+                    source = read_file(item.source)
+                    twin: str @= ""
+
+                    if !source.is_err()
+                        twin @ cases.twin_of(source.must()).default("")
+                    twins @ twins.push(twin)
+                else
+                    if r.failed == failed_before && r.skips.len() == skips_before
+                        passed_here @ passed_here.push("run/" + item.name)
+
+    at: i64 @= 0
+
+    while at < lacked.len()
+        if twins[at] != "" && listed(names: passed_here, name: twins[at])
+            report.keep_skip(
+                @r,
+                label: lacked[at],
+                detail: "  judged by its twin over the program's own header, " + twins[at] + ", which ran and passed here"
+            )
+        else
+            skipped @ skipped + 1
+        at @ at + 1
 
     # A skip is not a pass — the same floor the unsupported leg carries. It is
     # asked of the cases walked: the whole suite's, a filter's as it always
@@ -151,6 +182,14 @@ function run_dir(scratch: str, compiler: str, dir: str, least: i64, only: str) -
             detail: cases.starved_words(skipped: skipped, count: found.len(), noun: "cases", only: only, whole: "running the corpus")
         )
     return ok(r)
+
+# Whether `name` is one of `names`.
+function listed(names: [str], name: str) -> bool
+    for one in names
+        if one == name
+            return true
+
+    return false
 
 # One case through every configuration. Answers whether it was
 # SKIPPED, so the caller can floor the skips; a failure is recorded on
