@@ -446,4 +446,8 @@ test "a Heroes call names the copy, an extern stays bare with its cstr guarded"
     # crossing is guarded with it (panel 230's R1).
     place = "    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {\"t.hero\", \"t.main\", 1, 1};\n"
     guarded = "    t5 = (const char *)strstr(hero_cstr_nonnull_at(t3, &hero_here), hero_cstr_nonnull_at(t4, &hero_here));\n"
-    assert got == "    t2 = h_t_double_it(t1);\n" + place + guarded + "    }\n"
+
+    # And the return from C asks, before anything after the call (panel 264's
+    # R3, `emit/c_returned.hero`), naming the call's place and the C name.
+    returned = "    if (hero_c_watched != 0) hero_c_returned(&hero_here, \"strstr\");\n"
+    assert got == "    t2 = h_t_double_it(t1);\n" + place + guarded + returned + "    }\n"
