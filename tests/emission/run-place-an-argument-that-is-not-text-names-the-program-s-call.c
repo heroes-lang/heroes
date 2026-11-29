@@ -533,7 +533,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4704c8403964c75a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5894df0c65924b6b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("placeanargumentthatisnottextnamestheprogramscall\tplace-an-argument-that-is-not-text-names-the-program-s-call\n");

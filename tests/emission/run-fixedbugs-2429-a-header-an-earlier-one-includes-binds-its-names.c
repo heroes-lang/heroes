@@ -409,7 +409,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("08c619fa05a9c8d7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1a5630c631d74ce8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2429aheaderanearlieroneincludesbindsitsnames\tfixedbugs-2429-a-header-an-earlier-one-includes-binds-its-names\n");

@@ -368,7 +368,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3dc0f71266c70c97", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4f510dde12f490a9", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2258neonahandlegivenbacknamesitsplace\tfixedbugs-2258-ne-on-a-handle-given-back-names-its-place\n");

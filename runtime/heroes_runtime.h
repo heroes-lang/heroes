@@ -129,26 +129,38 @@ void hero_thread_guard(const char *what);
  * line began (`parts/callback.c`, defect 2704): a thunk C jumped over never
  * reaches it, and the end of the program reads what stayed counted. */
 void hero_callback_entered(const char *what, void *, void *);
+/* And the same question where C was handed the callback's trampoline itself
+ * (`HERO_CB_DIRECT`): no frame of a thunk's stands on C's stack, so the
+ * runner hands over the stub's record, which names C's own frame pointer, its
+ * return address and its stack pointer where it called (`HERO_CB_ENTERED`). */
+void hero_callback_entered_c(const char *what, const void *);
 void hero_callback_left(void);
-/* PANEL 263'S ROUTE (b'') (`parts/cbstack.c`). A function C is handed is its
- * THUNK, which calls the RUNNER, the program's side, through a TRAMPOLINE that
- * names the callback's descriptor (`HERO_CB_DOOR_IN(...);`, a declaration
- * wherever it expands): the arguments travel
- * in the registers C's convention gave them, and C's stack keeps the thunk's
- * frame alone, while the runtime's stub decides, on a stack of the thread's
- * own, where the runner runs, and runs it on a stack of this runtime's
- * (`hero_cb_enter_s`). The runner asks the question with the thunk's return
- * address and frame, `HERO_CB_UP` frames above its own (the stub's record
- * stands between). The switch is written for AArch64 outside Windows and for
- * x86-64, System V and Windows; where none is written the thunk calls the
- * runner itself, one frame above. A door per extern, where `hero_cb_current` says its
- * caller stands on a runtime stack, opens (`hero_cb_door_open`), makes the C
- * call through `hero_cb_door_switch` on the stack C entered the callback on,
- * and closes. */
+/* PANEL 263'S ROUTE (b'') (`parts/cbstack.c`). C is handed the callback's
+ * TRAMPOLINE, which names its descriptor (`HERO_CB_DOOR_IN(...);`, a
+ * declaration wherever it expands) and branches to the runtime's stub, or,
+ * where C may pass the callback arguments in memory, its THUNK, a C function
+ * of the callback's own type that calls the trampoline (`HERO_CB_DIRECT`): the
+ * arguments travel in the registers C's convention gave them, those C passed
+ * in memory copied out of the thunk's frame, while the stub decides, on a
+ * stack of the thread's own, where the RUNNER, the program's side, runs, and
+ * runs it on a stack of this runtime's (`hero_cb_enter_s`). So C's stack keeps
+ * of a callback while it runs its call's return address alone (none on
+ * AArch64, whose call leaves it in a register), or the thunk's frame. The
+ * runner asks the question (`HERO_CB_ENTERED`) with the stub's record, which
+ * stands above its own frame and names where C called. The switch is written
+ * for AArch64 outside Windows and for x86-64, System V and Windows; where none
+ * is written C is handed the thunk, which calls the runner itself, one frame
+ * above. A door per extern, where `hero_cb_current` says its caller stands on
+ * a runtime stack, opens (`hero_cb_door_open`), makes the C call through
+ * `hero_cb_door_switch` on the stack C entered the callback on, and closes.
+ * `hero_direct` is whether C is handed the trampoline, which the stub's
+ * decision reads to know whose frame pointer and return address it was
+ * handed: C's own, or the thunk's. */
 typedef struct HeroCbDesc {
     void (*hero_run)(void);
     const char *hero_who;
     uintptr_t hero_args;
+    uintptr_t hero_direct;
 } HeroCbDesc;
 /* The bytes of outgoing stack arguments a callback of `n` parameters can be
  * handed, at most, which is what the stub copies of the thunk's frame: under
@@ -210,36 +222,99 @@ typedef struct HeroCbDesc {
     __asm__(".text\n.p2align 4\n.globl " #t "\n.def " #t "\n.scl 2\n.type 32\n.endef\n" #t ":\nleaq " #d          \
             "(%rip), %r11\njmp hero_cb_enter_s\n")
 #endif
+/* WHETHER C IS HANDED THE TRAMPOLINE ITSELF (panel 263's item C; lane
+ * cposix), asked of the callback's C type, by clang. Where C passes every
+ * argument in a register, the stub, handed C's own stack pointer, has nothing
+ * to copy and C's stack keeps nothing of the callback's; where C may pass one
+ * in memory, C is handed the thunk, whose frame holds what C passed and
+ * bounds the stub's copy (`HERO_CB_ARGS`): the bytes C passes in memory are
+ * known to no question this header can ask of a C type, and a bound past them
+ * would read above C's stack pointer what may be no stack. `HERO_CB_KIND` of
+ * a parameter's type counts it one integer register (`__builtin_classify_type`'s
+ * integer, char, enumeral, boolean and pointer classes, at most 8 bytes), one
+ * floating point register (its real class, at most 8 bytes), or neither, a
+ * record among them; `HERO_CB_DIRECT` reads their sum and the result's kind
+ * (the emitter writes 0 for none): AAPCS64 passes eight of each in registers
+ * whatever the result (x8 names a result returned in memory), System V six
+ * integers and eight floating point numbers, a result returned in memory
+ * taking the first integer register for its address, counted here for every
+ * result that is no scalar. Windows x64 hands the trampoline for every
+ * callback: each parameter there takes one slot, and the stub copies those
+ * past the fourth (`HERO_CB_ARGS`; lane bpp-win). Where no switch is written,
+ * the thunk. */
+#define HERO_CB_KIND(type)                                                                                       \
+    ((__builtin_classify_type(*(__typeof__(type) *)0) >= 1 && __builtin_classify_type(*(__typeof__(type) *)0) <= 5 && \
+      sizeof(type) <= 8)                                                                                         \
+         ? (__UINT64_TYPE__)1                                                                                    \
+     : (__builtin_classify_type(*(__typeof__(type) *)0) == 8 && sizeof(type) <= 8) ? (__UINT64_TYPE__)1 << 20    \
+                                                                                    : (__UINT64_TYPE__)1 << 40)
+#if defined(__aarch64__) && !defined(_WIN32)
+#define HERO_CB_DIRECT(hero_params, hero_result)                                                                 \
+    ((__UINT64_TYPE__)(hero_params) >> 40 == 0 && ((__UINT64_TYPE__)(hero_params) & 0xFFFFF) <= 8 &&              \
+     ((__UINT64_TYPE__)(hero_params) >> 20 & 0xFFFFF) <= 8)
+#endif
+#if defined(__x86_64__) && !defined(_WIN32)
+#define HERO_CB_DIRECT(hero_params, hero_result)                                                                 \
+    ((__UINT64_TYPE__)(hero_params) >> 40 == 0 &&                                                                \
+     ((__UINT64_TYPE__)(hero_params) & 0xFFFFF) + ((__UINT64_TYPE__)(hero_result) >> 40 != 0) <= 6 &&             \
+     ((__UINT64_TYPE__)(hero_params) >> 20 & 0xFFFFF) <= 8)
+#endif
+#if defined(__x86_64__) && defined(_WIN32)
+#define HERO_CB_DIRECT(hero_params, hero_result) 1
+#endif
+#if !defined(HERO_CB_SWITCHED)
+#define HERO_CB_DIRECT(hero_params, hero_result) 0
+#endif
+/* What the stub copies of C's stack for the runner (`HeroCbDesc.hero_args`):
+ * on AArch64 and System V nothing where C is handed the trampoline, and the
+ * thunk's outgoing arguments, bounded, where it is handed the thunk; on
+ * Windows x64 C's own slots past the fourth. */
+#if defined(HERO_CB_SWITCHED) && !defined(_WIN32)
+#define HERO_CB_COPIED(n, hero_direct) ((hero_direct) ? (__UINTPTR_TYPE__)0 : HERO_CB_ARGS(n))
+#else
+#define HERO_CB_COPIED(n, hero_direct) HERO_CB_ARGS(n)
+#endif
+/* The descriptor, declared where a table or a runner names it before the
+ * thunk's text defines it; a global of the program, so a table in another
+ * unit reads whether C is handed the trampoline (`HERO_CB_HANDED`). */
+#define HERO_CB_DESC(desc) extern const HeroCbDesc desc
 #if defined(HERO_CB_SWITCHED)
 #define HERO_CB_UP 2
 #define HERO_CB_IN(trampoline, runner) trampoline
-#define HERO_CB_DOOR_IN(trampoline, desc, runner, who, n) \
-    HERO_CB_TRAMPOLINE(trampoline, desc);                 \
-    void trampoline(void);                                \
-    __attribute__((__used__)) static const HeroCbDesc desc = {(void (*)(void))runner, who, HERO_CB_ARGS(n)}
+#define HERO_CB_DOOR_IN(trampoline, desc, runner, who, n, hero_params, hero_result)                                     \
+    HERO_CB_TRAMPOLINE(trampoline, desc);                                                                    \
+    void trampoline(void);                                                                                   \
+    __attribute__((__used__)) const HeroCbDesc desc = {(void (*)(void))runner, who,                          \
+                                                       HERO_CB_COPIED(n, HERO_CB_DIRECT(hero_params, hero_result)),     \
+                                                       HERO_CB_DIRECT(hero_params, hero_result)}
 #endif
 #if !defined(HERO_CB_SWITCHED)
 #define HERO_CB_UP 1
 #define HERO_CB_IN(trampoline, runner) runner
-#define HERO_CB_DOOR_IN(trampoline, desc, runner, who, n) \
-    __attribute__((__unused__)) static const HeroCbDesc desc = {(void (*)(void))runner, who, HERO_CB_ARGS(n)}
+#define HERO_CB_DOOR_IN(trampoline, desc, runner, who, n, hero_params, hero_result) \
+    const HeroCbDesc desc = {(void (*)(void))runner, who, HERO_CB_ARGS(n), 0}
 #endif
-/* WHAT C IS HANDED FOR A FUNCTION (every table's `hero_callback_of`): on
- * Windows x64 the trampoline itself, which leaves C's stack as C's call left
- * it, so C's stack holds of a callback its call's return address alone, as a
- * thunk of no frame would (one that jumps cannot be written in C for every
- * signature: a record of no register's size is passed by its address, and a
- * jump through `musttail` passed the address of a copy in the frame it had
- * left, and a `naked` thunk taking such a record crashed the compiler at
- * `-O0`, Apple clang 21 for the Windows target, lane bpp-win's `-S`, run);
- * elsewhere the thunk, whose frame record the
- * AArch64 and System V stubs read. The thunk is written on every target, so
- * its type is checked against the function's (`callback_thunk.hero`) and it
- * stays what C is handed where the stub reads it. */
+/* WHAT C IS HANDED FOR A FUNCTION (every table's `hero_callback_of`): the
+ * trampoline itself where `HERO_CB_DIRECT` says so (on Windows x64 for every
+ * callback), which leaves C's stack as C's call left it, so C's stack holds
+ * of a callback its call's return address alone, as a thunk of no frame would
+ * (one that jumps cannot be written in C for every signature: a record of no
+ * register's size is passed by its address, and a jump through `musttail`
+ * passed the address of a copy in the frame it had left, and a `naked` thunk
+ * taking such a record crashed the compiler at `-O0`, Apple clang 21 for the
+ * Windows target, lane bpp-win's `-S`, run); elsewhere the thunk, whose frame
+ * record the AArch64 and System V stubs read. The thunk is written on every
+ * target, so its type is checked against the function's
+ * (`callback_thunk.hero`). */
 #if defined(__x86_64__) && defined(_WIN32)
-#define HERO_CB_HANDED(trampoline, thunk) trampoline
-#else
-#define HERO_CB_HANDED(trampoline, thunk) thunk
+#define HERO_CB_HANDED(trampoline, thunk, desc) trampoline
+#endif
+#if defined(HERO_CB_SWITCHED) && !defined(_WIN32)
+#define HERO_CB_HANDED(trampoline, thunk, desc) \
+    ((desc).hero_direct ? (void (*)(void))trampoline : (void (*)(void))thunk)
+#endif
+#if !defined(HERO_CB_SWITCHED)
+#define HERO_CB_HANDED(trampoline, thunk, desc) thunk
 #endif
 /* The thunk's frame record and its return address into C, read by the runner
  * from `HERO_CB_UP` frame records above its own: AArch64's and x86-64's records
@@ -261,6 +336,29 @@ typedef struct HeroCbDesc {
 #if defined(_WIN32) && defined(HERO_CB_SWITCHED)
 #define HERO_CB_FRAME(hero_fp) ((void *)(hero_fp))
 #define HERO_CB_RET(hero_fp) ((void *)(hero_fp))
+#endif
+/* THE RUNNER'S FIRST LINE, the question (`hero_callback_entered`), asked of
+ * where C called. Where C was handed the trampoline on AArch64 or System V,
+ * the stub's record, the frame record above the runner's own, holds C's own
+ * frame pointer and return address in its first two words and C's stack
+ * pointer where it called in its word `HERO_CB_RECORD_SP` (`parts/cbstack.c`,
+ * `HeroCbDecided`), and the runtime reads the three there
+ * (`hero_callback_entered_c`); where it was handed the thunk, the thunk's frame
+ * record and return address, as above. `desc` is the callback's descriptor,
+ * whose `hero_direct` says which, a constant of the unit. */
+#if defined(HERO_CB_SWITCHED) && !defined(_WIN32)
+#if defined(__aarch64__)
+#define HERO_CB_RECORD_SP 2
+#else
+#define HERO_CB_RECORD_SP 4
+#endif
+#define HERO_CB_ENTERED(who, desc)                                                                                \
+    ((desc).hero_direct ? hero_callback_entered_c(who, *(void *const *)__builtin_frame_address(0))                \
+                        : hero_callback_entered(who, HERO_CB_RET(__builtin_frame_address(0)),                     \
+                                                HERO_CB_FRAME(__builtin_frame_address(0))))
+#else
+#define HERO_CB_ENTERED(who, desc) \
+    hero_callback_entered(who, HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)))
 #endif
 /* A door's record, in its own frame on the runtime stack: on Windows x64 it
  * also keeps the registers the runtime's code keeps while the door's C call

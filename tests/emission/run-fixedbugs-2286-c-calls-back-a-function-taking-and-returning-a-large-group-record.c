@@ -281,14 +281,16 @@ int64_t h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fi
 __attribute__((__unused__)) int64_t hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first(struct fixedbugs_2286_held h0_h);
 int64_t h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first(struct fixedbugs_2286_held h0_h);
 void hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first(void);
+HERO_CB_DESC(hero_cbd_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first);
 void h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make(struct fixedbugs_2286_held *hero_out, int64_t h0_n);
 __attribute__((__unused__)) struct fixedbugs_2286_held hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make(int64_t h0_n);
 struct fixedbugs_2286_held h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make(int64_t h0_n);
 void hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make(void);
+HERO_CB_DESC(hero_cbd_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first, h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first);
-    if (hero_f == (void (*)(void))hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make, h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make);
+    if (hero_f == (void (*)(void))hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first, h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first, hero_cbd_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first);
+    if (hero_f == (void (*)(void))hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make, h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make, hero_cbd_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make);
     return hero_cb_value_given(hero_f);
 }
 
@@ -349,17 +351,18 @@ int64_t h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_fi
 #line 16
     hero_thread_guard("fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.first"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_h.first; t2 = ((__INT64_TYPE__)100); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero", "fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.first", 17, 12); return t3;
-#line 353 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
+#line 355 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
 }
 #undef h0_h
 
+HERO_CB_DESC(hero_cbd_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first(struct fixedbugs_2286_held h0_h) {
-    hero_callback_entered("fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.first", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first);
+    HERO_CB_ENTERED("fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.first", hero_cbd_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first);
     int64_t hero_result = hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first(h0_h);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first, hero_cbd_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first, h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first, "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.first", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first, hero_cbd_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first, h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first, "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.first", 1, HERO_CB_KIND(struct fixedbugs_2286_held), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first(struct fixedbugs_2286_held h0_h) {
     return ((int64_t (*)(struct fixedbugs_2286_held h0_h))HERO_CB_IN(hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first, h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first))(h0_h);
 }
@@ -375,17 +378,18 @@ __attribute__((__noinline__)) void h_fixedbugs2286ccallsbackafunctiontakingandre
 #line 19
     hero_thread_guard("fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.make"); HERO_NODEBUG int64_t t1, t2, t3; HERO_NODEBUG struct fixedbugs_2286_held *const hero_big_t4 = (struct fixedbugs_2286_held *)hero_frame_take(sizeof(struct fixedbugs_2286_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)1000); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.hero", "fixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record.make", 20, 24); t4 = *(struct fixedbugs_2286_held *)__builtin_memset(&t4, 0, sizeof t4); __builtin_memset(&t4, 0, sizeof t4); t4.first = t3; if (hero_out != ((void *)0)) *hero_out = t4; hero_frame_give(hero_big_t4); return;
-#line 379 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
+#line 382 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
 }
 #undef t4
 
+HERO_CB_DESC(hero_cbd_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static struct fixedbugs_2286_held h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.make", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make);
+    HERO_CB_ENTERED("fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.make", hero_cbd_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make);
     struct fixedbugs_2286_held hero_result = hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make, hero_cbd_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make, h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make, "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.make", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make, hero_cbd_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make, h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make, "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.make", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(struct fixedbugs_2286_held));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) struct fixedbugs_2286_held h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make(int64_t h0_n) {
     return ((struct fixedbugs_2286_held (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make, h_0rcb_ro_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make))(h0_n);
 }
@@ -403,7 +407,7 @@ h_0fn_a161227 h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprec
     t5 = hero_value_h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_make; h1_ret0 = t5; goto hero_bb4; hero_bb2:
 #line 24
     t4 = hero_value_fixedbugs_2286_held_make; h1_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 407 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
+#line 411 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
     t6 = h1_ret0;
     return t6;
 }
@@ -427,7 +431,7 @@ __attribute__((__noinline__)) void h_fixedbugs2286ccallsbackafunctiontakingandre
     t17 = h0_f; t18 = ((__INT64_TYPE__)5); t19 = t17(t18); t20 = t19.first; hero_print_int(t20); hero_print_end();
     t21 = h1_g; t22 = ((__INT64_TYPE__)6); t23 = t21(t22); t24 = t23.first; hero_print_int(t24); hero_print_end();
     t25 = h1_g; t26 = ((__INT64_TYPE__)7); t27 = t25(t26); t28 = h_fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord_first(&t27); hero_print_int(t28); hero_print_end(); hero_frame_give(hero_big_t27); hero_frame_give(hero_big_t23); hero_frame_give(hero_big_t19); return;
-#line 431 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
+#line 435 "fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord.c"
 }
 #undef t19
 #undef t23
@@ -555,7 +559,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5d43bae74de74e7e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6ed3d1b37a14d28f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2286ccallsbackafunctiontakingandreturningalargegrouprecord\tfixedbugs-2286-c-calls-back-a-function-taking-and-returning-a-large-group-record\n");

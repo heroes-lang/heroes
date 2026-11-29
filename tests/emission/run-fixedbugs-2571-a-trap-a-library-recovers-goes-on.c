@@ -349,7 +349,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5c7be1ac3a81dcf6", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6e0bf87866af6107", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2571atrapalibraryrecoversgoeson\tfixedbugs-2571-a-trap-a-library-recovers-goes-on\n");

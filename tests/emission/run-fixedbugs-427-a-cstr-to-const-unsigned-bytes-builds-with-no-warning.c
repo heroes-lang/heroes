@@ -387,7 +387,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("65c8793e49fd43f0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7758900a762ac801", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs427acstrtoconstunsignedbytesbuildswithnowarning\tfixedbugs-427-a-cstr-to-const-unsigned-bytes-builds-with-no-warning\n");

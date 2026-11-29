@@ -125,9 +125,10 @@ void h_main_main(void);
 int64_t h_main_band(int64_t h0_index);
 int64_t h_0cb_main_band(int64_t h0_index);
 void hero_cbt_h_0cb_main_band(void);
+HERO_CB_DESC(hero_cbd_h_0cb_main_band);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_main_band) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_main_band, h_0cb_main_band);
+    if (hero_f == (void (*)(void))h_main_band) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_main_band, h_0cb_main_band, hero_cbd_h_0cb_main_band);
     return hero_cb_value_given(hero_f);
 }
 
@@ -168,25 +169,25 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_main_hero_thread_join(int6
 #line 20 "examples/matmul/main.hero"
 int64_t h_main_SIZE(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)48); return t1;
-#line 172 "main.c"
+#line 173 "main.c"
 }
 
 #line 23 "examples/matmul/main.hero"
 int64_t h_main_BANDS(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)6); return t1;
-#line 178 "main.c"
+#line 179 "main.c"
 }
 
 #line 27 "examples/matmul/main.hero"
 int64_t h_main_left_at(int64_t h0_row, int64_t h1_col) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5, t6, t7, t8, t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_row; t2 = ((__INT64_TYPE__)7); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("main.hero", "main.left_at", 28, 13); t4 = h1_col; t5 = ((__INT64_TYPE__)3); if (__builtin_mul_overflow(t4, t5, &t6)) hero_panic_overflow_at("main.hero", "main.left_at", 28, 23); if (__builtin_add_overflow(t3, t6, &t7)) hero_panic_overflow_at("main.hero", "main.left_at", 28, 13); t8 = ((__INT64_TYPE__)11); if (t8 == 0) hero_panic_at("division by zero", "main.hero", "main.left_at", 28, 12); if (t7 == (-__INT64_MAX__ - 1) && t8 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "main.hero", "main.left_at", 28, 12); t9 = t7 % t8; return t9;
-#line 184 "main.c"
+#line 185 "main.c"
 }
 
 #line 30 "examples/matmul/main.hero"
 int64_t h_main_right_at(int64_t h0_row, int64_t h1_col) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5, t6, t7, t8, t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_row; t2 = ((__INT64_TYPE__)5); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("main.hero", "main.right_at", 31, 13); t4 = h1_col; t5 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t4, t5, &t6)) hero_panic_overflow_at("main.hero", "main.right_at", 31, 23); if (__builtin_add_overflow(t3, t6, &t7)) hero_panic_overflow_at("main.hero", "main.right_at", 31, 13); t8 = ((__INT64_TYPE__)13); if (t8 == 0) hero_panic_at("division by zero", "main.hero", "main.right_at", 31, 12); if (t7 == (-__INT64_MAX__ - 1) && t8 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "main.hero", "main.right_at", 31, 12); t9 = t7 % t8; return t9;
-#line 190 "main.c"
+#line 191 "main.c"
 }
 
 #line 34 "examples/matmul/main.hero"
@@ -199,7 +200,7 @@ HeroArrayHeader * h_main_product_row(int64_t h0_row) { HeroArrayHeader * h1_out 
     t7 = ((__INT64_TYPE__)0); h4_k = t7; goto hero_bb4; hero_bb3:
 #line 49
     t29 = h1_out;
-#line 203 "main.c"
+#line 204 "main.c"
     hero_array_incref(t29);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h5_own5);
@@ -212,7 +213,7 @@ hero_bb4:
 #line 46
     t24 = h3_total; hero_array_push_owned(&h1_out, &t24);
     t26 = h2_col; t27 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t26, t27, &t28)) hero_panic_overflow_at("main.hero", "main.product_row", 47, 15); h2_col = t28; goto hero_bb1;
-#line 216 "main.c"
+#line 217 "main.c"
 }
 
 #line 53 "examples/matmul/main.hero"
@@ -232,7 +233,7 @@ int64_t h_main_band(int64_t h0_index) { hero_thread_guard("main.band"); HeroArra
     t50 = h5_i0; t51 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t50, t51, &t52)) hero_panic_overflow_at("main.hero", "main.band", 63, 9); h5_i0 = t52; goto hero_bb4; hero_bb7:
 #line 67
     t53 = h3_total;
-#line 236 "main.c"
+#line 237 "main.c"
     hero_array_release_at(&h1_rows);
     hero_array_release_at(&h4_xs0);
     hero_array_release_at(&h6_r);
@@ -246,16 +247,17 @@ hero_bb8:
     t44 = h3_total; t45 = h9_v; if (__builtin_add_overflow(t44, t45, &t46)) hero_panic_overflow_at("main.hero", "main.band", 65, 21); h3_total = t46; goto hero_bb10; hero_bb10:
 #line 64
     t47 = h8_i1; t48 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t47, t48, &t49)) hero_panic_overflow_at("main.hero", "main.band", 64, 13); h8_i1 = t49; goto hero_bb8; hero_bb11: goto hero_bb6;
-#line 250 "main.c"
+#line 251 "main.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_main_band);
 __attribute__((__noinline__)) static int64_t h_0rcb_main_band(int64_t h0_index) {
-    hero_callback_entered("main.band", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("main.band", hero_cbd_h_0cb_main_band);
     int64_t hero_result = h_main_band(h0_index);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_band, hero_cbd_h_0cb_main_band, h_0rcb_main_band, "main.band", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_band, hero_cbd_h_0cb_main_band, h_0rcb_main_band, "main.band", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_main_band(int64_t h0_index) {
     return ((int64_t (*)(int64_t h0_index))HERO_CB_IN(hero_cbt_h_0cb_main_band, h_0rcb_main_band))(h0_index);
 }
@@ -277,7 +279,7 @@ int64_t h_main_together(void) { HeroArrayHeader * h0_handles = {0}; int64_t h1_i
     t28 = h4_i0; t29 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("main.hero", "main.together", 79, 9); h4_i0 = t30; goto hero_bb4; hero_bb7:
 #line 82
     t31 = h2_total;
-#line 281 "main.c"
+#line 283 "main.c"
     hero_array_release_at(&h0_handles);
     hero_array_release_at(&h3_xs0);
     hero_array_release_at(&h6_own6);
@@ -293,7 +295,7 @@ int64_t h_main_alone(void) { int64_t h0_total; int64_t h1_row; HERO_NODEBUG Hero
     t6 = h1_row; t7 = h_main_product_row(t6); t26 = h5_own5; h5_own5 = t7; hero_array_decref(t26); t27 = h2_xs0; hero_array_incref(t7); h2_xs0 = t7; hero_array_decref(t27); t8 = ((__INT64_TYPE__)0); h3_i0 = t8; goto hero_bb4; hero_bb3:
 #line 94
     t25 = h0_total;
-#line 297 "main.c"
+#line 299 "main.c"
     hero_array_release_at(&h2_xs0);
     hero_array_release_at(&h5_own5);
     return t25;
@@ -305,13 +307,13 @@ hero_bb4:
     t19 = h3_i0; t20 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("main.hero", "main.alone", 89, 13); h3_i0 = t21; goto hero_bb4; hero_bb7:
 #line 92
     t22 = h1_row; t23 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t22, t23, &t24)) hero_panic_overflow_at("main.hero", "main.alone", 92, 15); h1_row = t24; goto hero_bb1;
-#line 309 "main.c"
+#line 311 "main.c"
 }
 
 #line 96 "examples/matmul/main.hero"
 void h_main_main(void) { HERO_NODEBUG HeroStr t1, t3, t5; HERO_NODEBUG int64_t t2, t4, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_75fe0b7e); t2 = h_main_SIZE(); t3 = HERO_STR_LIT(hero_str_4639add); t4 = h_main_SIZE(); t5 = HERO_STR_LIT(hero_str_44de89c8); t6 = h_main_together(); hero_print_str(t1); hero_print_int(t2); hero_print_str(t3); hero_print_int(t4); hero_print_str(t5); hero_print_int(t6); hero_print_end(); return;
-#line 315 "main.c"
+#line 317 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -410,7 +412,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7766815759810ee6", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("08f6982405ae92f8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

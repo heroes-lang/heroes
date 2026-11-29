@@ -362,7 +362,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7358179877c2162d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("04e82e6523ef9a3f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("aborthandlegivenbacktwice\tabort-handle-given-back-twice\n");

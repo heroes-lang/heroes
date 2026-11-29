@@ -241,9 +241,10 @@ void h_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilen
 int64_t h_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy(int64_t h0_n);
 int64_t h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy, h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy);
+    if (hero_f == (void (*)(void))h_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy, h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy, hero_cbd_h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy);
     return hero_cb_value_given(hero_f);
 }
 
@@ -286,16 +287,17 @@ int64_t h_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsi
     t1 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-holding-no-block-when-main-returns-is-told-never-passed-in-silence.hero", "fixedbugs-2552-a-thread-holding-no-block-when-main-returns-is-told-never-passed-in-silence.busy", 17, 9}; (void)hero_ccd_h_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_usleep(t1); }
     t3 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-holding-no-block-when-main-returns-is-told-never-passed-in-silence.hero", "fixedbugs-2552-a-thread-holding-no-block-when-main-returns-is-told-never-passed-in-silence.busy", 18, 9}; (void)hero_ccd_h_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_usleep(t3); }
     t5 = h0_n; t6 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-2552-a-thread-holding-no-block-when-main-returns-is-told-never-passed-in-silence.hero", "fixedbugs-2552-a-thread-holding-no-block-when-main-returns-is-told-never-passed-in-silence.busy", 19, 12); return t7;
-#line 290 "fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence.c"
+#line 291 "fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy);
 __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence.busy", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence.busy", hero_cbd_h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy);
     int64_t hero_result = h_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy, hero_cbd_h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy, h_0rcb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy, "fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence.busy", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy, hero_cbd_h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy, h_0rcb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy, "fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence.busy", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy, h_0rcb_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy))(h0_n);
 }
@@ -305,7 +307,7 @@ void h_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilen
     t1 = h_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_busy; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-holding-no-block-when-main-returns-is-told-never-passed-in-silence.hero", "fixedbugs-2552-a-thread-holding-no-block-when-main-returns-is-told-never-passed-in-silence.main", 22, 14}; t3 = hero_ccd_h_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_handle = t3;
     t4 = ((__UINT64_TYPE__)200000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-holding-no-block-when-main-returns-is-told-never-passed-in-silence.hero", "fixedbugs-2552-a-thread-holding-no-block-when-main-returns-is-told-never-passed-in-silence.main", 23, 9}; (void)hero_ccd_h_fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence_usleep(t4); }
     t6 = HERO_STR_LIT(hero_str_33a6a804); t7 = h0_handle; t8 = HERO_STR_LIT(hero_str_59d4f707); hero_print_str(t6); hero_print_int(t7); hero_print_str(t8); hero_print_end(); return;
-#line 309 "fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence.c"
+#line 311 "fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -404,7 +406,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("63755a0d58478a4a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("750570d904750e5c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2552athreadholdingnoblockwhenmainreturnsistoldneverpassedinsilence\tfixedbugs-2552-a-thread-holding-no-block-when-main-returns-is-told-never-passed-in-silence\n");

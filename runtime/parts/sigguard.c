@@ -1107,19 +1107,44 @@ static _Noreturn void hero_signal_refuse(const char *what, int how) {
  * otherwise does not return. `ret` and `frame` are the thunk's own
  * `__builtin_return_address(0)` and `__builtin_frame_address(0)`. Each read
  * of the walk is a word between the thunk's frame and the top of its thread's
- * stack, above the stack pointer, so it reads memory the thread has used. */
-static void hero_callback_asked(const char *what, void *ret, void *frame);
+ * stack, above the stack pointer, so it reads memory the thread has used.
+ * WHERE C WAS HANDED THE TRAMPOLINE ITSELF (`direct`; panel 263's item C,
+ * lane cposix) no thunk's frame record stands on C's stack: `ret` is C's own
+ * return address, `at` C's stack pointer where it called, and `link` C's own
+ * frame pointer then, the first record the walk reads, which stands at or
+ * above `at`; otherwise `at` is the thunk's frame record and `link` is read
+ * from its first word, above it. Inlined into each of its two callers, so
+ * the question costs a callback what it cost when it had one: called from
+ * both, it took a frame of its own, 7 instructions a callback more by lldb's
+ * count on this Mac at `-O2` (503 against the route's 499; 496 inlined). */
+static inline __attribute__((always_inline)) void hero_callback_asked(const char *what, void *ret, uintptr_t at,
+                                                                     uintptr_t link, bool direct);
 
 /* The thunk's first line: the question, then the count (`parts/callback.c`):
  * the count is begun only for a call the question let through, which the
  * thunk's own last line then ends. Nothing is judged given back by the
  * thunk's address (panel 259's R1, `parts/frame.c`). */
 void hero_callback_entered(const char *what, void *ret, void *frame) {
-    hero_callback_asked(what, ret, frame);
+    hero_callback_asked(what, ret, (uintptr_t)frame, 0, false);
     hero_callback_in();
 }
 
-static void hero_callback_asked(const char *what, void *ret, void *frame) {
+/* And where C was handed the trampoline: the stub's record names C's frame
+ * pointer, its return address and its stack pointer (`HERO_CB_ENTERED`,
+ * `heroes_runtime.h`). Where no switch is written C is never handed one and
+ * no runner names this; it reads the record as a frame record then. */
+void hero_callback_entered_c(const char *what, const void *record) {
+    const uintptr_t *r = (const uintptr_t *)record;
+#if defined(HERO_CB_RECORD_SP)
+    hero_callback_asked(what, (void *)r[1], r[HERO_CB_RECORD_SP], r[0], true);
+#else
+    hero_callback_asked(what, (void *)r[1], (uintptr_t)record, 0, false);
+#endif
+    hero_callback_in();
+}
+
+static inline __attribute__((always_inline)) void hero_callback_asked(const char *what, void *ret, uintptr_t at,
+                                                                     uintptr_t link, bool direct) {
     uintptr_t plain = atomic_load_explicit(&hero_signal_returns[0], memory_order_acquire);
     uintptr_t info = atomic_load_explicit(&hero_signal_returns[1], memory_order_relaxed);
     uintptr_t wrapped = atomic_load_explicit(&hero_signal_returns[2], memory_order_relaxed);
@@ -1151,8 +1176,7 @@ static void hero_callback_asked(const char *what, void *ret, void *frame) {
     if (plain == 0 || own == NULL) return;
     uintptr_t lo = own->lo;
     uintptr_t hi = own->hi;
-    uintptr_t fp = (uintptr_t)frame;
-    if (fp < lo || fp >= hi) {
+    if (at < lo || at >= hi) {
         stack_t now;
         if (sigaltstack(NULL, &now) == 0 && (now.ss_flags & SS_ONSTACK) != 0) hero_signal_refuse(what, HERO_SIGNAL_CALLED);
         return;
@@ -1171,9 +1195,9 @@ static void hero_callback_asked(const char *what, void *ret, void *frame) {
     uintptr_t top = hi - 2 * sizeof(uintptr_t);
     uintptr_t coroutine = 0;
 #if defined(HERO_SIG_WRAPS)
-    bool on_coroutine = hero_sig_coroutine_top(fp, &coroutine);
+    bool on_coroutine = hero_sig_coroutine_top(at, &coroutine);
 #else
-    bool on_coroutine = hero_rebind_coroutine_top(fp, &coroutine);
+    bool on_coroutine = hero_rebind_coroutine_top(at, &coroutine);
 #endif
     if (on_coroutine && coroutine - 2 * sizeof(uintptr_t) < top) top = coroutine - 2 * sizeof(uintptr_t);
     /* And it looks for the kernel's own delivery alone (defect
@@ -1184,14 +1208,20 @@ static void hero_callback_asked(const char *what, void *ret, void *frame) {
      * the route's trampoline is the only delivery learned, so no walk is
      * made. */
 #if defined(HERO_SIG_REBIND)
+    (void)link;
+    (void)direct;
     return;
 #endif
+    /* The first record C's own may be the one at its stack pointer, so the
+     * climb starts one byte below it; a thunk's names the next above it. */
+    uintptr_t fp = direct ? at - 1 : at;
+    uintptr_t next = direct ? link : ((const uintptr_t *)at)[0];
     for (int up = 0; up < HERO_SIGNAL_WALK; up += 1) {
-        uintptr_t next = ((const uintptr_t *)fp)[0];
         if (next <= fp || next > top || (next & (sizeof(uintptr_t) - 1)) != 0) return;
         uintptr_t above = ((const uintptr_t *)next)[1] ^ HERO_SIGNAL_MASK;
         if (above == plain || above == info) hero_signal_refuse(what, HERO_SIGNAL_CALLED);
         fp = next;
+        next = ((const uintptr_t *)fp)[0];
     }
 }
 
@@ -1208,6 +1238,12 @@ void hero_callback_entered(const char *what, void *ret, void *frame) {
     (void)what;
     (void)ret;
     (void)frame;
+    hero_callback_in();
+}
+
+void hero_callback_entered_c(const char *what, const void *record) {
+    (void)what;
+    (void)record;
     hero_callback_in();
 }
 

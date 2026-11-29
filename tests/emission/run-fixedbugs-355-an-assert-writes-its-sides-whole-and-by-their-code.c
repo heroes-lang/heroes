@@ -233,7 +233,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("41da66dd4dd02b23", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("536a7da979fdaf34", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs355anassertwritesitssideswholeandbytheircode\tfixedbugs-355-an-assert-writes-its-sides-whole-and-by-their-code\n");

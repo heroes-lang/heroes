@@ -469,7 +469,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0d8f5db110e22de7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1f1f747d3d0fb1f8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs582aheadersclangsectionleavestheprogramsfunctionsintheirown\tfixedbugs-582-a-header-s-clang-section-leaves-the-program-s-functions-in-their-own\nfixedbugs582pair\tpair\n");

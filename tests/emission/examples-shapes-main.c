@@ -386,7 +386,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1054030f22d72ac7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("21e419db4f04aed8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("geomarea\tarea\ngeompoint\tpoint\nrenderascii\tascii\nrenderscale\tscale\n");

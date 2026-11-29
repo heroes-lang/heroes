@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("739b88ed2a0c9e82", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("052b9fba563a2293", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffianullfunctionpointersaysso\tffi-a-null-function-pointer-says-so\n");

@@ -329,7 +329,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("777d892d4f7dc6ab", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("090d9ffa7bab4abc", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2044aheaderthatdeclaresint64tagainascdoesbuilds\tfixedbugs-2044-a-header-that-declares-int64-t-again-as-c-does-builds\n");

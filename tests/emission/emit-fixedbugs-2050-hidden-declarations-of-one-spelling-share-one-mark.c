@@ -249,7 +249,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7860eb3174a70d8f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("09f101fe20d491a1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2050hiddendeclarationsofonespellingshareonemark\tfixedbugs-2050-hidden-declarations-of-one-spelling-share-one-mark\n");

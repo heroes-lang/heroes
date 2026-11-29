@@ -345,7 +345,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7b6a05bc45d169d4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0cfa1c8971feede5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade\tthe-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made\n");

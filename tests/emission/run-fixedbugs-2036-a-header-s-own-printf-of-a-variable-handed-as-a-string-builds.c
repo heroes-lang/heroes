@@ -329,7 +329,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("47dcd1c95473a6b7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("596ce89500a12ac9", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2036aheadersownprintfofavariablehandedasastringbuilds\tfixedbugs-2036-a-header-s-own-printf-of-a-variable-handed-as-a-string-builds\n");
