@@ -1,0 +1,2 @@
+before
+!panic: a program was started as `clang` with `-std=gnu11` as its first word, which is the name it is handed and the one Windows starts: push the program's own name first

@@ -430,13 +430,31 @@ test "the runtime compiles without a word from clang down every path its preproc
     assert !process.mkdir_all("build/selftest-runtime-paths").is_err()
     said = "build/selftest-runtime-paths/said.txt"
 
+    # **The line opens with `clang`** (defect of 2026-11-29, the CI's Windows
+    # leg at a1d66991d): a run's first word is the program's own name, its
+    # argv[0]. The line opened with `flags()`'s `-std=gnu11`, so Windows,
+    # which starts a line's first word, looked for a program of that name and
+    # started none, and POSIX, which starts `program`, handed clang that word
+    # as its argv[0] and so compiled the runtime without it. A red names the
+    # line, whether clang started and why not, its exit and its words, since
+    # an assertion alone told a reader of the CI's log none of them.
     for path in paths
         for sanitize in [false, true]
-            words: [str] @= strings.with_all(list: flags.level_words(level: "-O0", sanitize: sanitize), more: path)
+            words: [str] @= strings.with_all(list: ["clang"], more: flags.level_words(level: "-O0", sanitize: sanitize))
+            words @ strings.with_all(list: words, more: path)
             words @ strings.with_all(list: words, more: ["-I", t.runtime, "-fsyntax-only", t.runtime + "/runtime.c"])
-            ran = process.run(program: "clang", words: words, out: process.discard(), err: said)
+            assert !process.remove_file(said).is_err()
+            ran = process.run(program: words[0], words: words, out: process.discard(), err: said)
+            heard = read_file(said).default("(no words: " + said + " was not written)")
+
+            if !ran.started || ran.code != 0 || heard != ""
+                io.eprint(text: "the runtime's compile: " + words.join(" "))
+                io.eprint(
+                    text: "  started " + ran.started.to_str() + ", why " + ran.why.to_str() + ", exit " + ran.code.to_str() + ", clang said:"
+                )
+                io.eprint(text: heard)
             assert ran.started && ran.code == 0
-            assert read_file(said).must() == ""
+            assert heard == ""
 
 test "the runtime's object is named by what it read, beside the record that names it, and nothing private is left (defect 134)"
     t: Toolchain @= locate_toolchain(hint: "", fingerprint: "port-test").must()

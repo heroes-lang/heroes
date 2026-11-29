@@ -1,0 +1,29 @@
+# 2026-11-29, the CI's Windows leg at a1d66991d: a launch whose first word is
+# not its program is stopped by name before anything starts, on every system.
+# POSIX starts `program` and hands it the words as its argv; Windows starts
+# the command line's first word and reads no `program`. So this launch, the
+# shape of the compiler's own test of the runtime's paths that day, started
+# clang under the name `-std=gnu11` on Darwin and Linux, the word lost, and
+# no program at all on Windows.
+extern "hero_os.h"
+    function hero_run_reset()
+    function hero_run_arg(word: str)
+    function hero_run_discard_path() -> str
+    function hero_run_go(program: cstr lent, in_path: cstr lent, out_path: cstr lent, err_path: cstr lent, @status: i64) -> i64
+
+function main()
+    print("before")
+    discard = hero_run_discard_path()
+    hero_run_reset()
+    hero_run_arg(word: "-std=gnu11")
+    hero_run_arg(word: "--version")
+    status: i64 @= 0
+    code = hero_run_go(
+        program: "clang".cstr(),
+        in_path: "".cstr(),
+        out_path: discard.cstr(),
+        err_path: discard.cstr(),
+        @status
+    )
+    hero_run_reset()
+    print("unreachable ", code, " ", status)
