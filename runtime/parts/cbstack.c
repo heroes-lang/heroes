@@ -3056,7 +3056,26 @@ __attribute__((noinline)) static HeroCbDoor *hero_cb_reached_win(HeroCbThread *t
  * abandoned with it, and the callback's own runtime stack given back where it
  * took one, or its place under the door it was nested in freed; the thread's
  * Heroes code is where it was when C called the callback. The jump lands on
- * C's stack, which the block already names (`hero_cb_door_switch`). */
+ * C's stack, which the block already names (`hero_cb_door_switch`).
+ *
+ * AND THE FRAMES IT ABANDONED ON THE RUNTIME STACK UNPOISONED, a nested
+ * callback's as a callback's own stack (the sanitizer alone; defect
+ * d-lane-ci13-triage-1, lane winsan). The sanitizer clears, at the jump, the
+ * stack it names, C's (`__asan_handle_no_return` before C's `longjmp`): the
+ * frames the callback left on the runtime stack, the door's own side
+ * (`hero_ccd_*`, its record among its locals) under the callback's, never
+ * returned, so their redzones stood poisoned there. Where the callback had a
+ * stack of its own the whole stack was cleared before it was given back;
+ * nested under an older door, on that door's caller's stack, nothing was, and
+ * the caller, going on once its C call returned, put its next frames over
+ * them: at `--sanitize -O0` on the box, `deeper`'s first line read 16 bytes
+ * reported against `hero_ccd_..._uw_throw`'s right redzone, 0x02840535f408
+ * between the nested entry (0x02840535f730) and the door's record
+ * (0x02840535f280), the runtime stack `[0x0284013600000, ...)`, where C's stack
+ * was `[0xb448200000, 0xb44c200000)`. Cleared from the stack's lowest byte to
+ * the entry's end, as POSIX's jump hook clears a nested callback it abandons
+ * (`hero_cb_abandon_entry`): nothing below the entry outlives it, the frames
+ * of callbacks nested under its own doors included. */
 __attribute__((used)) EXCEPTION_DISPOSITION hero_cb_door_unwound(EXCEPTION_RECORD *rec, void *frame, CONTEXT *ctx,
                                                                  void *dispatch) {
     (void)ctx;
@@ -3071,6 +3090,7 @@ __attribute__((used)) EXCEPTION_DISPOSITION hero_cb_door_unwound(EXCEPTION_RECOR
     hero_cb_current = e->prev_current;
     if (e->under != NULL) {
         if (e->under->occupant == e) e->under->occupant = NULL;
+        hero_cb_unpoison(e->stack->lo, (uintptr_t)e + sizeof *e);
     } else {
         hero_cb_unpoison(e->stack->lo, e->stack->hi);
         hero_cb_give(t, e->stack);
