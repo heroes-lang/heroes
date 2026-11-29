@@ -1,0 +1,131 @@
+# Every walk of route (b'')'s lists ends, proven live, asked of the compiler
+# by `suite_special.hero` (lane route-sig2, 2026-11-29; `runtime/parts/cbstack.c`,
+# EVERY WALK OF THESE LISTS ENDS).
+#
+# **What it proves.** The hook a jump out of a signal's handler runs gives back
+# what the jump abandoned by walking the thread's lists of open doors and
+# spare stacks, with every signal but a fault's held; each walk now counts its
+# steps against what the records can hold and stops the program in words that
+# name the walk. A bound no test reaches is a sentence, so each program here
+# makes one list meet itself through the runtime's tests' hook,
+# `hero_cb_test_cycle`, then raises a signal whose handler jumps out of the
+# callbacks: the run must end at exit 134 in the walk's words, inside its
+# bound, never hang. Measured the day it was written, on the runtime before
+# the bound, each program built with the hook ran until the bound killed it.
+#
+# **How the hook is built, and only here.** The hook exists only where the
+# runtime is compiled with `HERO_CB_TEST_HOOKS` defined, so no program's runtime
+# carries it: this module copies `runtime/` into its scratch, puts the define at
+# the head of the copy's `runtime.c`, and builds the fixtures with
+# `HEROES_RUNTIME` naming the copy, given to the compiler alone at its spawn.
+# The runtime's object is keyed by its contents, so the copy's object is its
+# own. A program built against the project's runtime cannot link the hook.
+#
+# **Where it is asked.** Every target whose callbacks switch stacks and whose
+# jumps a hook sees: POSIX on AArch64 and x86-64. Windows steps aside, where a
+# C jump over callbacks is seen by the doors' unwind handler and no hook walks
+# these lists, and the tests' hook is not built.
+
+use apply_tree
+use report
+use shell
+use strings
+
+constant FIXTURE: str
+    "tests/golden/surface-fixtures/walks"
+
+# What a run gets before it is called hung: the bound's walk takes
+# milliseconds, and a build's own time is the build's.
+constant BOUND_SECONDS: i64
+    60
+
+record Walk
+    program: str
+    says: str
+
+function walks() -> [Walk]
+    return [
+        Walk(program: "doors", says: "panic: internal error: this runtime's walk of this thread's open doors went past the ")
+        Walk(program: "spares", says: "panic: internal error: this runtime's walk of this thread's spare stacks went past the ")
+    ]
+
+function the_walks_of_the_callbacks_lists_end(@r: report.Report, scratch: str, compiler: str)
+    if shell.exe_suffix() == ".exe"
+        return
+    copy = scratch + "/walks-runtime"
+
+    made = refused_copy(scratch: scratch, copy: copy)
+
+    if made != ""
+        report.keep_failure(
+            @r,
+            label: "special/walks end",
+            detail: "  the runtime's copy with the tests' hook could not be made: " + made
+        )
+        return
+    wrong: [str] @= []
+
+    for one in walks()
+        said = walk_said(scratch: scratch, compiler: compiler, copy: copy, one: one)
+
+        if said != ""
+            wrong @ wrong.push(one.program + ": " + said)
+
+    if wrong.len() > 0
+        report.keep_failure(@r, label: "special/walks end", detail: "  " + wrong.join("\n  "))
+        return
+    report.keep_pass(@r)
+
+# `runtime/` copied whole into `copy`, its `runtime.c` opening with the
+# tests' define.
+function hooked_runtime(scratch: str, copy: str) -> ()?
+    apply_tree.copy_tree(scratch: scratch, from: "runtime", to: copy)?
+    text = read_file("runtime/runtime.c")?
+    write_file(path: copy + "/runtime.c", text: "#define HERO_CB_TEST_HOOKS 1\n" + text)?
+    return ok()
+
+# "" where the copy was made, else why not.
+function refused_copy(scratch: str, copy: str) -> str
+    match hooked_runtime(scratch: scratch, copy: copy)
+        .ok _  => return ""
+        .err e => return e.msg
+
+# "" where `one` builds against the copy and its run ends at exit 134 in its
+# walk's words; else how the build or the run went.
+function walk_said(scratch: str, compiler: str, copy: str, one: Walk) -> str
+    binary = scratch + "/walks-" + one.program + shell.exe_suffix()
+    words = [compiler, "build", FIXTURE + "/" + one.program + ".hero", "-o", binary]
+    built = shell.run_given(
+        scratch: scratch,
+        program: compiler,
+        words: words,
+        given: [shell.Variable(name: "HEROES_RUNTIME", value: copy)]
+    )
+
+    if built.is_err() || built.must().code != 0
+        return "the build against the hooked runtime ended " + shell.ending(built) + said_of(built)
+    ran = shell.run_bounded(
+        scratch: scratch,
+        program: binary,
+        words: [binary],
+        seconds: BOUND_SECONDS,
+        bytes: 0,
+        stdin_path: ""
+    )
+
+    if ran.is_err()
+        return "the binary did not run: " + shell.refusal(ran)
+
+    if ran.must().code != 134 || !strings.contains(s: ran.must().err, substr: one.says)
+        return "wanted exit 134 and `" + one.says + "...` on stderr within " + BOUND_SECONDS.to_str() + " s (a run cut by its bound is a walk that did not end); it ended " + shell.ending(ran) + said_of(ran)
+    return ""
+
+function said_of(got: shell.Run?) -> str
+    if got.is_err()
+        return ""
+    return ", stderr: " + strings.trimmed(got.must().err)
+
+test "each walk is named by the words its bound stops in"
+    for one in walks()
+        assert strings.has_prefix(s: one.says, prefix: "panic: internal error: this runtime's walk of this thread's ")
+        assert strings.has_suffix(s: one.says, suffix: " went past the ")

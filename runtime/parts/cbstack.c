@@ -836,6 +836,8 @@ typedef struct HeroCbDoor {
 #endif
 } HeroCbDoor;
 _Static_assert(sizeof(HeroCbDoor) <= sizeof(HeroCbDoorSpace), "a door's record fits the space its door gives it");
+/* The bound of a walk of entries is the doors' (`hero_cb_most`): every entry lies on a runtime stack too. */
+_Static_assert(sizeof(HeroCbEntry) >= sizeof(HeroCbDoorSpace), "an entry takes at least a door's space");
 #if defined(HERO_CB_ASAN) && !defined(_WIN32)
 _Static_assert(__builtin_offsetof(HeroCbDoor, mask) == HERO_CB_DOOR_MASK, "the door's switch reads its mask here");
 #endif
@@ -938,6 +940,53 @@ static bool hero_cb_room_try(size_t bytes) {
     }
     return true;
 }
+
+/* EVERY WALK OF THESE LISTS ENDS (lane route-sig's question, lane route-sig2).
+ * The thread's lists are walked by the hook a jump runs (`hero_cb_jumped`)
+ * with every signal but a fault's held, by a door's end and a decision with
+ * every signal held under the sanitizer, and by an entry's end: the open doors
+ * by `older`, the spare and the retired stacks by `next_spare`, the doors a
+ * landing passes over by their entries' `under`. A list a defect left in a
+ * cycle made such a walk spin for ever, deaf to SIGTERM and to every signal it
+ * held, which `timeout` without `-k` then waited out (the shape lane route-sig
+ * suspected of `nest-CA`'s 7 h 37 min). So each walk counts its steps against
+ * what the records can hold, read when it begins: an open door's record lies
+ * in its door's frame on a runtime stack (`hero_cb_door_open` links no other),
+ * and every runtime stack's bytes are the room's (`hero_cb_room_bytes`), so the
+ * thread's open doors are at most those bytes over a door's space; a spare or a
+ * retired stack is a stack mapped, counted in `hero_cb_stacks_mapped`. A walk
+ * past its bound has met a record twice, and stops the program in words that
+ * name the walk, through the one stop every refusal of a signal ends by: never
+ * a hang. The walks bounded by construction stay as they were: the frame
+ * records climbed upward inside one range (`hero_cb_reached_in`,
+ * `hero_cb_from`) and the doors asked or kept by a fixed count
+ * (`HERO_CB_DOORS_ASKED`, `HERO_CB_CROSSINGS`); an abort's own walk across the
+ * stacks (`hero_cb_walk_crosses`) ends at its bound and crosses nothing more,
+ * since the program is already stopping. */
+#define HERO_CB_WALK_DOORS 1
+#define HERO_CB_WALK_STACKS 2
+static uint64_t hero_cb_most(int kind) {
+    if (kind == HERO_CB_WALK_STACKS) return (uint64_t)hero_cb_room_stacks();
+    return (uint64_t)(hero_cb_room_held() / sizeof(HeroCbDoorSpace));
+}
+
+static _Noreturn void hero_cb_walked_past(const char *what, int kind, uint64_t most) {
+    char count[25];
+    count[hero_calls_decimal(most, count)] = '\0';
+    const char *const said[] = {"panic: internal error: this runtime's walk of ", what, " went past the ", count,
+                                kind == HERO_CB_WALK_STACKS
+                                    ? " stacks it has mapped for callbacks C called: the list meets itself, and "
+                                      "the walk, made with signals held, would never have ended"
+                                    : " open doors the stacks it gave callbacks C called can hold: the list meets "
+                                      "itself, and the walk, made with signals held, would never have ended"};
+    hero_signal_stop(said, sizeof said / sizeof said[0]);
+}
+
+/* One step of a walk of `what` that began with bound `most`, counted in `*steps`. */
+#define HERO_CB_STEP(steps, most, what, kind)                                                                     \
+    do {                                                                                                          \
+        if (++(steps) > (most)) hero_cb_walked_past((what), (kind), (most));                                      \
+    } while (0)
 
 static void hero_cb_register(HeroCbStack *s) {
     s->registry_at = -1;
@@ -1097,7 +1146,9 @@ static void hero_cb_hold_all(sigset_t *was) {
  * the decision's (`HeroCbThread.taking`) before it leaves the spares, so a
  * jump out of the decision from here on gives it back (`hero_cb_taken_back`). */
 static HeroCbStack *hero_cb_take(HeroCbThread *t, size_t size) {
+    uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
     for (HeroCbStack **at = &t->spares; *at != NULL; at = &(*at)->next_spare) {
+        HERO_CB_STEP(steps, most, "this thread's spare stacks", HERO_CB_WALK_STACKS);
         HeroCbStack *s = *at;
         if (s->hi - s->lo < size) continue;
         t->taking = s;
@@ -1127,10 +1178,14 @@ static HeroCbStack *hero_cb_take(HeroCbThread *t, size_t size) {
  * the alternation at `-O0`, the guard's handler then faulting in its walk,
  * hung). The next entry unmaps the retired ones from C's stack. */
 static void hero_cb_give(HeroCbThread *t, HeroCbStack *s) {
+    uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
     for (const HeroCbStack *k = t->spares; k != NULL; k = k->next_spare) {
+        HERO_CB_STEP(steps, most, "this thread's spare stacks", HERO_CB_WALK_STACKS);
         if (k == s) return;
     }
+    steps = 0;
     for (const HeroCbStack *k = t->retired; k != NULL; k = k->next_spare) {
+        HERO_CB_STEP(steps, most, "this thread's stacks waiting to be unmapped", HERO_CB_WALK_STACKS);
         if (k == s) return;
     }
     if (t->spare_count < HERO_CB_SPARES) {
@@ -1150,7 +1205,9 @@ __attribute__((noinline)) static void hero_cb_unmap_retired(HeroCbThread *t) {
     sigset_t was;
     hero_cb_hold_all(&was);
 #endif
+    uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
     while (t->retired != NULL) {
+        HERO_CB_STEP(steps, most, "this thread's stacks waiting to be unmapped", HERO_CB_WALK_STACKS);
         HeroCbStack *s = t->retired;
         t->retired = s->next_spare;
         size_t whole = s->map_size;
@@ -1457,9 +1514,13 @@ static void hero_cb_abandon_under(HeroCbDoor *d) {
 #endif
     HeroCbThread *t = d->thread;
     HeroCbDoor *at = t->newest;
+    uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
     while (at != NULL && at != d) {
+        HERO_CB_STEP(steps, most, "this thread's open doors", HERO_CB_WALK_DOORS);
         HeroCbDoor *older = at->older;
+        uint64_t nested = 0;
         for (HeroCbEntry *e = at->owner; e != NULL; e = e->under != NULL ? e->under->owner : NULL) {
+            HERO_CB_STEP(nested, most + 1, "the doors a callback is nested under", HERO_CB_WALK_DOORS);
             if (e == gone) {
                 at->occupant = NULL;
                 hero_cb_unlink(at);
@@ -1508,7 +1569,14 @@ static void hero_cb_abandon_under(HeroCbDoor *d) {
 __attribute__((used)) static _Thread_local uintptr_t hero_cb_dtop = 0;
 static _Atomic DWORD hero_cb_fls = 0; /* `FlsAlloc`'s index plus one, 0 until made */
 #else
-static pthread_key_t hero_cb_dkey = 0; /* read by the stub on Darwin, by name */
+/* Read by the stub on Darwin, by name, so kept as an object whatever clang
+ * makes of the C that reads it: unmarked, `-O3` removed it and the stub's
+ * reference was undefined at the link (defect d-lane-route-sig2-1). The
+ * attribute is spelled after `static`, where `tests/harness/suite_runtime.hero`'s
+ * Rule 3 reads a row as an object (d-lane-route-sig2-2: one opening with the
+ * attribute is never read). */
+#define HERO_CB_NAMED_BY_ASM __attribute__((used))
+static HERO_CB_NAMED_BY_ASM pthread_key_t hero_cb_dkey = 0;
 static pthread_once_t hero_cb_dkey_once = PTHREAD_ONCE_INIT;
 #endif
 #if !defined(__APPLE__) && !defined(_WIN32)
@@ -3128,11 +3196,13 @@ static bool hero_cb_entry_crossing(const HeroCbEntry *e, uintptr_t fp, uintptr_t
 
 __attribute__((unused)) static bool hero_cb_walk_crosses(uintptr_t fp, uintptr_t next, uintptr_t tlo, uintptr_t thi,
                                                          uintptr_t *lo, uintptr_t *hi) {
-    for (const HeroCbEntry *e = (const HeroCbEntry *)hero_cb_current; e != NULL;
+    uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
+    for (const HeroCbEntry *e = (const HeroCbEntry *)hero_cb_current; e != NULL && steps++ < most;
          e = (const HeroCbEntry *)e->prev_current) {
         if (hero_cb_entry_crossing(e, fp, next, tlo, thi, lo, hi)) return true;
     }
-    for (const HeroCbDoor *d = hero_cb_thread.newest; d != NULL; d = d->older) {
+    steps = 0;
+    for (const HeroCbDoor *d = hero_cb_thread.newest; d != NULL && steps++ < most; d = d->older) {
         const HeroCbEntry *o = d->owner;
         if (next == *d->rec_at && next >= o->stack->lo && next < o->stack->hi) {
             *lo = o->stack->lo;
@@ -3154,7 +3224,9 @@ static void hero_cb_abandon_entry(HeroCbThread *t, HeroCbEntry *e) {
     HeroCbStack *s = e->stack;
     uintptr_t lo = s->lo;
     uintptr_t hi = e->under == NULL ? s->hi : (uintptr_t)e + sizeof *e;
+    uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
     for (HeroCbDoor *d = t->newest; d != NULL;) {
+        HERO_CB_STEP(steps, most, "this thread's open doors", HERO_CB_WALK_DOORS);
         HeroCbDoor *older = d->older;
         if ((uintptr_t)d >= lo && (uintptr_t)d < hi) {
             d->occupant = NULL;
@@ -3364,7 +3436,9 @@ static int hero_cb_decision_back(uintptr_t int_sp, uintptr_t t, bool bound) {
  * above that door's C call, the C call and the callback that made it are
  * abandoned, and every one nested above them the landing passes over. */
 static void hero_cb_passed(HeroCbThread *t, HeroCbDoor *d, uintptr_t target, uintptr_t lo, uintptr_t hi) {
+    uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
     while (d != NULL && d->c_top <= target) {
+        HERO_CB_STEP(steps, most, "the doors a jump passes over", HERO_CB_WALK_DOORS);
         HeroCbEntry *e = d->owner;
         d->occupant = NULL;
         hero_cb_unlink(d);
@@ -3495,10 +3569,39 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
     }
     hero_cb_taken_back(t);
     int spares = 0;
-    for (const HeroCbStack *k = t->spares; k != NULL; k = k->next_spare) spares += 1;
+    uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
+    for (const HeroCbStack *k = t->spares; k != NULL; k = k->next_spare) {
+        HERO_CB_STEP(steps, most, "this thread's spare stacks", HERO_CB_WALK_STACKS);
+        spares += 1;
+    }
     t->spare_count = spares;
     pthread_sigmask(SIG_SETMASK, &was, NULL);
 }
+#if defined(HERO_CB_TEST_HOOKS)
+/* THE TESTS' HOOK, built only where the build defines `HERO_CB_TEST_HOOKS`
+ * (the `special` suite's copy of the runtime, `tests/harness/special_walks.hero`),
+ * never in a program's own runtime: this thread's list `which` made to meet
+ * itself, as a defect might leave it, so a test proves the walks' bounds
+ * live. 1: the oldest open door's `older` names that door; 2: the first spare
+ * stack's `next_spare` names that stack. 1 where the list had a record to
+ * corrupt, 0 where it had none. */
+int64_t hero_cb_test_cycle(int64_t which);
+int64_t hero_cb_test_cycle(int64_t which) {
+    HeroCbThread *t = &hero_cb_thread;
+    if (which == 1) {
+        HeroCbDoor *d = t->newest;
+        for (int i = 0; d != NULL && d->older != NULL && i < HERO_CB_DOORS_ASKED; i += 1) d = d->older;
+        if (d == NULL || d->older != NULL) return 0;
+        d->older = d;
+        return 1;
+    }
+    if (which == 2 && t->spares != NULL) {
+        t->spares->next_spare = t->spares;
+        return 1;
+    }
+    return 0;
+}
+#endif
 #else
 /* Windows: no jump hook calls these; a C jump over callbacks is seen by the
  * doors' handler above. */

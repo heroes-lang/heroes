@@ -341,6 +341,63 @@ __attribute__((no_sanitize("address"))) static void hero_rebind_learn_start(void
     atomic_store_explicit(&hero_rebind_ctx_start, start, memory_order_release);
 }
 
+/* THE MASK A SAVE KEEPS, AND WHERE (defect d-lane-route-sig-1). Darwin arm64's
+ * `setjmp` writes the thread's mask at byte 0xb0 of its buffer (as
+ * `sigprocmask` reads it back) and the flags `sigaltstack` reports at 0xbc;
+ * `sigsetjmp` writes its second argument at 0xb8 and is `setjmp` where that is
+ * not 0, `_setjmp` where it is; `longjmp` gives the mask at 0xb0 back by
+ * `sigprocmask`, then the thread's on-the-alternate-stack flag by
+ * `_sigunaltstack` (`__sigreturn(NULL, 0x40000000 or 0x80000000, 0)` as 0xbc's
+ * bit `SS_ONSTACK` stands or not), then jumps by `_longjmp`; `siglongjmp` is
+ * `longjmp` where 0xb8 holds not 0, `_longjmp` where it holds 0
+ * (libsystem_platform and the two stubs' targets, read in lldb's disassembly on
+ * this Mac, 2026-11-29). The three words are checked here before `main`, with a
+ * mask no program starts with, as every other word a save writes is; where one
+ * does not read so, the jumps stay the C library's own (`rebind_jump.c`, the
+ * mask given back to its own thread). */
+#define HERO_REBIND_JMP_MASK 0xb0
+#define HERO_REBIND_JMP_SAVED 0xb8
+#define HERO_REBIND_JMP_ONSTACK 0xbc
+static _Atomic int hero_rebind_mask_read = 0;
+
+static uint32_t hero_rebind_word32(const unsigned char *buf, size_t at) {
+    uint32_t w = 0;
+    memcpy(&w, buf + at, sizeof w);
+    return w;
+}
+
+__attribute__((noinline, no_sanitize("address"))) static void hero_rebind_cal_mask(void) {
+    _Alignas(16) unsigned char buf[1024];
+    hero_rebind_save_fn save = atomic_load(&hero_rebind_real_setjmp);
+    hero_rebind_sigsave_fn sigsave = atomic_load(&hero_rebind_real_sigsetjmp);
+    if (save == NULL || sigsave == NULL || atomic_load(&hero_rebind_real__longjmp) == NULL) return;
+    sigset_t odd, was, now;
+    sigemptyset(&odd);
+    sigaddset(&odd, SIGWINCH);
+    sigaddset(&odd, SIGUSR2);
+    sigaddset(&odd, SIGXCPU);
+    if (pthread_sigmask(SIG_BLOCK, &odd, &was) != 0) return;
+    stack_t alt;
+    bool ok = pthread_sigmask(SIG_BLOCK, NULL, &now) == 0 && sigaltstack(NULL, &alt) == 0 &&
+              sizeof(sigset_t) == sizeof(uint32_t);
+    for (int i = 0; i < 3 && ok; i += 1) {
+        memset(buf, 0xA5, sizeof buf);
+        if (i == 0) {
+            (void)save((int *)(void *)buf);
+        } else {
+            (void)sigsave((int *)(void *)buf, i == 1);
+        }
+        uint32_t mask = hero_rebind_word32(buf, HERO_REBIND_JMP_MASK);
+        if (i < 2 && (memcmp(&mask, &now, sizeof mask) != 0 ||
+                      hero_rebind_word32(buf, HERO_REBIND_JMP_ONSTACK) != (uint32_t)alt.ss_flags)) {
+            ok = false;
+        }
+        if (i > 0 && hero_rebind_word32(buf, HERO_REBIND_JMP_SAVED) != (i == 1 ? 1u : 0u)) ok = false;
+    }
+    pthread_sigmask(SIG_SETMASK, &was, NULL);
+    if (ok) atomic_store_explicit(&hero_rebind_mask_read, 1, memory_order_release);
+}
+
 /* `k` from one `_setjmp` at a known stack pointer, then every save checked at
  * this frame, 1 MiB deeper and on a second, `mmap`ed stack; a family that
  * fails any check, or that the build forces to fail, stays on route A. */
@@ -364,12 +421,23 @@ __attribute__((no_sanitize("address"))) static void hero_rebind_calibrate(void) 
 #endif
     atomic_store_explicit(&hero_rebind_decodes, (HERO_REBIND_JMP | HERO_REBIND_CTX) & ~bad, memory_order_release);
     if ((bad & HERO_REBIND_CTX) == 0) hero_rebind_learn_start();
+    hero_rebind_cal_mask();
 }
 #else
 /* Darwin x86-64: no decode is read here (no machine to calibrate it on), so
- * both families stay on route A, by construction. */
+ * both families stay on route A, by construction, and no buffer's mask is
+ * read: its jumps are the C library's own. */
 static inline uintptr_t hero_rebind_strip_d(uintptr_t p) { return p; }
 static void hero_rebind_calibrate(void) {}
+#define HERO_REBIND_JMP_MASK 0
+#define HERO_REBIND_JMP_SAVED 0
+#define HERO_REBIND_JMP_ONSTACK 0
+static _Atomic int hero_rebind_mask_read = 0;
+static uint32_t hero_rebind_word32(const unsigned char *buf, size_t at) {
+    (void)buf;
+    (void)at;
+    return 0;
+}
 #endif
 
 #endif

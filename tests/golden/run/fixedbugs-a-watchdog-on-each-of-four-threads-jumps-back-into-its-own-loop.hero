@@ -1,0 +1,43 @@
+# Fixed 2026-11-29, defect d-lane-route-sig-1, lane route-sig2 (step 240a):
+# four threads, `main` and three it started, each its own watchdog: one
+# timer of the process's, every 100 microseconds (1 millisecond under
+# Linux's sanitizer, whose jumps take longer), and on whichever thread
+# takes the alarm its handler `siglongjmp`s back to the head of that thread's
+# own loop of C calling a Heroes function back, 2,000 times each, by a buffer
+# of the thread's own; then the same with each thread's handler on an
+# alternate stack of its own. Correct C, by spec section 13: every jump lands
+# back in the loop's function, which the signal interrupted on its own thread,
+# and the function never allocates.
+# Symptom: on this Mac, at every build form, AddressSanitizer's *starting
+# fiber switch while in fiber switch*, its warning of a stack it ignores, a
+# hang, or a fault with nothing said (exit 132), every run.
+# Cause: d-lane-route-sig-1's: each thread's jump gave its own mask back by
+# Darwin's `sigprocmask`, which sets every thread's, so it let the alarm
+# through on a thread inside its own handler, or inside a switch of stacks
+# this runtime holds every signal across, and a handler ran where none may.
+# Fix: the runtime's jumps on Darwin give a buffer's mask back to the jumping
+# thread alone.
+# MUST RUN, the counts printed.
+extern "fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop.h"
+    function wde_run(cb: (function(i64) -> i64), want: i64, onstack: i64) -> i64
+    function wde_touch(n: i64) -> i64
+    function wde_start(onstack: i64) -> i64
+    function wde_stop() -> i64
+
+function touched(n: i64) -> i64
+    return wde_touch(n: n) + 1
+
+function watching(onstack: i64) -> i64
+    return wde_run(cb: touched, want: 2000, onstack: onstack)
+
+function round(onstack: i64) -> str
+    started = wde_start(onstack: onstack)
+    a = spawn(watching, onstack).must()
+    b = spawn(watching, onstack).must()
+    c = spawn(watching, onstack).must()
+    mine = watching(onstack: onstack)
+    return mine.to_str() + " " + a.wait().to_str() + " " + b.wait().to_str() + " " + c.wait().to_str() + " " + started.to_str() + " " + wde_stop().to_str()
+
+function main()
+    print("on each thread's own stack ", round(onstack: 0))
+    print("on an alternate stack of each thread's own ", round(onstack: 1))

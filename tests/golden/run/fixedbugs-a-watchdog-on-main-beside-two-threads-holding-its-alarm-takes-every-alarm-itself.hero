@@ -1,0 +1,67 @@
+# Fixed 2026-11-29, defect d-lane-route-sig-1, lane route-sig2 (step 240a): a
+# watchdog on `main` whose alarm repeats every 100 microseconds (1
+# millisecond under Linux's sanitizer, whose jumps take longer)
+# `siglongjmp`s out of a loop of C calling a Heroes function back, 3,000
+# times, beside two threads the program started holding SIGALRM, one running
+# C alone and one calling a Heroes function back from C: on the thread's own
+# stack, on an alternate stack, by `setjmp` and `longjmp` (its handler
+# `SA_NODEFER`, since glibc's pair keeps no mask), and armed by
+# `sigprocmask`. Correct C, by spec section 13: every jump lands back in the
+# loop's function, which the signal interrupted on `main`, and the function
+# never allocates; a handler run on another thread would count itself a stray
+# and return.
+# Symptom: on this Mac, at every build form, the watchdog with a second thread
+# was refused as calling a Heroes function inside a handler not seen to end,
+# or died by a null read, AddressSanitizer's deadly signal or a hang, 3 runs
+# of 3; with the stray handler returning, the strays counted.
+# Cause: Darwin's `longjmp`, and `siglongjmp` of a buffer saved with its
+# mask, give the mask back by `sigprocmask`, which Darwin applies to every
+# thread of the process (measured: `main`'s `sigprocmask`, `sigsetjmp` and
+# `siglongjmp`, `setjmp` and `longjmp` each let a second thread's held
+# SIGALRM through, where `pthread_sigmask` did not); so the first jump gave
+# every thread `main`'s mask, the second thread took the next alarm, and its
+# handler jumped to `main`'s buffer from there: two threads on one stack.
+# Fix: the runtime's jumps on Darwin give a buffer's mask back to the jumping
+# thread alone, then its alternate-stack flag, then jump by `_longjmp`, the
+# words checked before `main`; and an image's `sigprocmask` is the calling
+# thread's, as POSIX's `pthread_sigmask` and Linux's are.
+# MUST RUN, the counts printed and no stray.
+extern "fixedbugs-a-watchdog-on-main-beside-two-threads-holding-its-alarm-takes-every-alarm-itself.h"
+    function wdt_run(cb: (function(i64) -> i64), want: i64, how: i64) -> i64
+    function wdt_touch(n: i64) -> i64
+    function wdt_hold() -> i64
+    function wdt_beside(cb: (function(i64) -> i64), back: i64) -> i64
+    function wdt_wait_ready(n: i64) -> i64
+    function wdt_stop() -> i64
+    function wdt_strays() -> i64
+
+function touched(n: i64) -> i64
+    return wdt_touch(n: n) + 1
+
+function beside(back: i64) -> i64
+    return wdt_beside(cb: touched, back: back)
+
+function main()
+    held = wdt_hold()
+    alone = spawn(beside, 0).must()
+    back = spawn(beside, 1).must()
+    ready = wdt_wait_ready(n: 2)
+    print("on the thread's own stack ", wdt_run(cb: touched, want: 3000, how: 0))
+    print("on an alternate stack ", wdt_run(cb: touched, want: 3000, how: 1))
+    print("by setjmp and longjmp ", wdt_run(cb: touched, want: 3000, how: 2))
+    print("armed by sigprocmask ", wdt_run(cb: touched, want: 3000, how: 4))
+    stopped = wdt_stop()
+    print(
+        "beside ",
+        alone.wait() > 0,
+        " ",
+        back.wait() > 0,
+        " strays ",
+        wdt_strays(),
+        " ",
+        held,
+        " ",
+        ready,
+        " ",
+        stopped
+    )

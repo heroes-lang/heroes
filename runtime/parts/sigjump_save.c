@@ -105,6 +105,16 @@ hero_jmp_go(hero_jmp_jump_fn real, struct __jmp_buf_tag *env, int val, uintptr_t
 }
 
 
+/* A LANDING ON ANOTHER THREAD'S OWN STACK (defect d-lane-route-sig-1), refused
+ * before anything of the jump is judged or made (`parts/sigguard.c`,
+ * `hero_signal_jumped_across`); a landing on a coroutine's range is not asked,
+ * since a coroutine may be resumed from any thread. */
+static void hero_jmp_across(const HeroSignalStack *own, uintptr_t t) {
+    uintptr_t lo = 0, hi = 0;
+    if (t == 0 || hero_sig_known_range(t - 1, &lo, &hi)) return;
+    if (hero_signal_on_another(own, t - 1)) hero_signal_jumped_across();
+}
+
 /* A jump of the setjmp family to `env`: its target decoded at every jump,
  * inside a handler or not (one word of a buffer the C library reads next), so
  * a landing in frames already left is seen wherever it happens. Where the
@@ -127,6 +137,7 @@ static uintptr_t hero_jmp_jump(const void *env) {
     bool standing = hero_sig_standing(own);
     if (!hero_jmp_recording()) {
         uintptr_t t = hero_jmp_sp_of((const struct __jmp_buf_tag *)env);
+        hero_jmp_across(own, t);
         judged = t;
         hero_signal_switch_left(own, t);
         if (standing) {
@@ -142,6 +153,7 @@ static uintptr_t hero_jmp_jump(const void *env) {
         uintptr_t t = 0;
         bool back = false;
         if (hero_jmp_recorded(own, env, standing, &t, &back)) {
+            hero_jmp_across(own, t);
             judged = t;
             hero_signal_switch_left(own, t);
             if (standing) {
@@ -201,6 +213,7 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
      * where the frames' order alone was asked (lane bpp-hmc's `carved` shape).
      * A target on no coroutine's stack is asked as before, `hero_cb_jumped`
      * then giving back only what stands on the stack the switch is made from. */
+    hero_jmp_across(own, t);
     uintptr_t here = (uintptr_t)__builtin_frame_address(0), cb_lo = 0, cb_hi = 0, at_lo = 0, at_hi = 0;
     bool gives_back = !hero_sig_known_range(t, &cb_lo, &cb_hi) ||
                       (hero_sig_known_range(here, &at_lo, &at_hi) && at_lo == cb_lo && at_hi == cb_hi);

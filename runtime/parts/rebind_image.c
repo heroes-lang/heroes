@@ -48,6 +48,7 @@ static const struct {
     {"_bsd_signal", (void *)hero_rebind_bsd_signal, 0},
     {"_sigvec", (void *)hero_rebind_sigvec, 0},
     {"_siginterrupt", (void *)hero_rebind_siginterrupt, 0},
+    {"_sigprocmask", (void *)hero_rebind_sigprocmask, 0},
     {"_dlsym", (void *)hero_rebind_dlsym, 0},
     {"_NSAddressOfSymbol", (void *)hero_rebind_ns_address, 0},
     {"__dyld_lookup_and_bind", (void *)hero_rebind_lookup_and_bind, 0},

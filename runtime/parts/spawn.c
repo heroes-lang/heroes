@@ -553,6 +553,11 @@ static void hero_spawn_leave(HeroSpawnSlot *slot) {
      * themselves are the process's (panel 259's R1, `parts/lend_aside.c`). */
     hero_lend_thread_leave();
     hero_stack_guard_leave();
+#if !defined(_WIN32)
+    /* And its own stack is no longer a claimed thread's, which a jump landing
+     * on it from another thread is refused by (`parts/sigguard.c`). */
+    hero_signal_thread_ended();
+#endif
 }
 
 #if defined(_WIN32)

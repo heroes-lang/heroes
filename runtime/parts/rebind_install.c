@@ -113,4 +113,27 @@ static int hero_rebind_siginterrupt(int sig, int flag) {
     return answer;
 }
 
+/* `sigprocmask`, THE CALLING THREAD'S MASK ALONE (defect d-lane-route-sig-1).
+ * Darwin's sets the mask of every thread of the process (measured on this Mac:
+ * `main`'s `sigprocmask(SIG_SETMASK, ...)` let a second thread's held SIGALRM
+ * through, where `pthread_sigmask` did not), so one thread's call lifted what
+ * another held: the program's own, a thread it told to hold a watchdog's alarm
+ * then taking it and its handler jumping to `main`'s buffer, and this
+ * runtime's, which holds every signal on a thread while it changes a record a
+ * handler reads. POSIX leaves `sigprocmask` unspecified in a process of more
+ * than one thread and names `pthread_sigmask` the thread's own; Linux's is the
+ * calling thread's. So an image's call is the calling thread's, `pthread_sigmask`
+ * answered in `sigprocmask`'s words (-1 and `errno`). The C library's own
+ * calls of it inside the shared cache are not reached (its `setcontext`, which
+ * loads a context's mask so, among them; `rebind_jump.c` says what the jumps
+ * do instead). */
+static int hero_rebind_sigprocmask(int how, const sigset_t *set, sigset_t *old) {
+    int answer = pthread_sigmask(how, set, old);
+    if (answer != 0) {
+        errno = answer;
+        return -1;
+    }
+    return 0;
+}
+
 #endif

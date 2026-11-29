@@ -1,0 +1,28 @@
+# Lane route-sig2 (step 240b), beside defect d-lane-route-sig-1: a buffer saved
+# on `main` by `sigsetjmp`, then, while `main` waits for it, a thread the
+# program started raises SIGUSR1 on itself, and its handler `siglongjmp`s to
+# `main`'s buffer. C allows a jump only back into the thread that saved the
+# buffer; made, the second thread would run on `main`'s stack over its live
+# frames, two threads on one stack.
+# Symptom: before this step nothing told it; the defect's own shape, a
+# watchdog's handler on a second thread jumping to `main`'s buffer, read as
+# false refusals, a null read, AddressSanitizer's deadly signal or a hang.
+# Fix: every claimed thread's own stack is kept while it stands, and a jump
+# of the setjmp family or a `setcontext` landing on another thread's, on no
+# stack of the jumping thread's and no coroutine's, is refused before it is
+# made, in words that say how a program keeps a handler's jump on its thread.
+# MUST BE REFUSED: the jump is never made.
+extern "fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.h"
+    function xj_run(cb: (function(i64) -> i64)) -> i64
+    function xj_raise(n: i64) -> i64
+
+function across(n: i64) -> i64
+    return xj_raise(n: n)
+
+function starting(n: i64) -> i64
+    beside = spawn(across, n).must()
+    return beside.wait()
+
+function main()
+    print("saving on main")
+    print("result ", xj_run(cb: starting))

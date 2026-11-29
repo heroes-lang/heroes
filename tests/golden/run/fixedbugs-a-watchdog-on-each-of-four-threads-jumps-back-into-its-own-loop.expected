@@ -1,0 +1,2 @@
+on each thread's own stack 2000 2000 2000 2000 1 1
+on an alternate stack of each thread's own 2000 2000 2000 2000 1 1
