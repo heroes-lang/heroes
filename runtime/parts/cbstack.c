@@ -1420,7 +1420,10 @@ static void hero_cb_abandon_under(HeroCbDoor *d) {
 __attribute__((used)) static _Thread_local uintptr_t hero_cb_dtop = 0;
 static _Atomic DWORD hero_cb_fls = 0; /* `FlsAlloc`'s index plus one, 0 until made */
 #else
-static pthread_key_t hero_cb_dkey = 0; /* read by the stub on Darwin, by name */
+/* Read by the stub on Darwin, by name, so kept as an object whatever clang
+ * makes of the C that reads it: unmarked, `-O3` removed it and the stub's
+ * reference was undefined at the link (defect d-lane-route-sig2-1). */
+__attribute__((used)) static pthread_key_t hero_cb_dkey = 0;
 static pthread_once_t hero_cb_dkey_once = PTHREAD_ONCE_INIT;
 #endif
 #if !defined(__APPLE__) && !defined(_WIN32)
