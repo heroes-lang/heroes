@@ -1808,15 +1808,19 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     }
     HeroCbEntry *e = (HeroCbEntry *)((top - sizeof(HeroCbEntry)) & ~(uintptr_t)15);
 #if defined(_WIN32)
-    /* The block names the runtime stack before the entry is written there:
-     * nested deep, the entry lies below the stack's committed part, on its
-     * PAGE_GUARD page, which the system commits as the stack's growth only
-     * where the block names that stack; written while it named the decision
-     * stack, the touch was an unhandled STATUS_GUARD_PAGE_VIOLATION (this
-     * lane's first alternation on the box, `-O2` past 335 levels, exit
-     * 0x80000001 with nothing said). */
+    /* The block names the runtime stack before an entry nested under a door
+     * is written there: nested deep, the entry lies below the stack's
+     * committed part, on its PAGE_GUARD page, which the system commits as the
+     * stack's growth only where the block names that stack; written while it
+     * named the decision stack, the touch was an unhandled
+     * STATUS_GUARD_PAGE_VIOLATION (this lane's first alternation on the box,
+     * `-O2` past 335 levels, exit 0x80000001 with nothing said). An entry that
+     * takes a stack is written at its top, which the stack's mapping committed
+     * and nothing decommits (`hero_cb_map`), so no PAGE_GUARD page lies under
+     * it and the block goes on naming the decision stack, where the decision
+     * runs (lane costcut, step 238e). */
     HeroCbTib r_tib = under != NULL ? under->owner->r_tib : hero_cb_stack_tib(s);
-    hero_cb_tib_set(r_tib);
+    if (under != NULL) hero_cb_tib_set(r_tib);
 #endif
     e->who = who;
     e->ret = ret;
@@ -1852,9 +1856,10 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     k[HERO_CB_WIN_KEPT_RSP / 8] = b->c_sp;
     e->c_tib = t->seen;
     e->r_tib = r_tib;
-    /* And the decision stack named again for what the stub does there
-     * before it moves to the runtime stack, which it names as it moves. */
-    hero_cb_tib_set(hero_cb_decide_tib(b));
+    /* And the decision stack named again where a nested entry named another,
+     * for what the stub does there before it moves to the runtime stack,
+     * which it names as it moves. */
+    if (under != NULL) hero_cb_tib_set(hero_cb_decide_tib(b));
 #endif
     return e;
 }
