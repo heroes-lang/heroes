@@ -1,0 +1,31 @@
+# Fixed 2026-11-29, defect d-lane-route-1, lane route-sig (step 232c): a
+# watchdog whose alarm repeats every 100 microseconds `siglongjmp`s out of a
+# loop of C calling a Heroes function back, 10,000 times from a loop on the
+# thread's own stack and 10,000 from one on a coroutine's stack. Correct C, by
+# spec section 13: every jump lands back in the loop's function, which the
+# signal interrupted, and the function never allocates.
+# Symptom: under `--sanitize`, *WARNING: ASan is ignoring requested
+# __asan_handle_no_return: stack type: default ... False positive error
+# reports may follow* in the program's stderr, Linux arm64 10 runs of 10 and
+# this Mac 7 of 10 once the jumps gave the callbacks' stacks back.
+# Cause: the runtime told the sanitizer the stack a jump lands on before the
+# C library's `siglongjmp`, which gives the saved mask back and only then
+# moves the stack pointer; the alarm held since the handler began ran its
+# handler between the two, on the callback's stack, and that handler's own
+# `__asan_handle_no_return` was read against the stack told.
+# Fix: where a jump lands on another stack the runtime knows, it holds every
+# signal, moves the stack pointer below the landing there, tells the
+# sanitizer that stack, gives the mask back and makes the C library's jump
+# from there, so a signal taken anywhere in it runs where the sanitizer was
+# told.
+# MUST RUN, the counts printed.
+extern "fixedbugs-a-watchdog-jumping-off-a-callbacks-stack-lands-where-the-sanitizer-was-told.h"
+    function jst_run(cb: (function(i64) -> i64), want: i64) -> i64
+    function jst_run_on_coroutine(cb: (function(i64) -> i64), want: i64) -> i64
+
+function next(n: i64) -> i64
+    return n + 1
+
+function main()
+    print("from a loop on the thread's own stack ", jst_run(cb: next, want: 10000))
+    print("from a loop on a coroutine's stack ", jst_run_on_coroutine(cb: next, want: 10000))

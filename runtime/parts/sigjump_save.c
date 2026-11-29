@@ -87,15 +87,16 @@ __attribute__((noinline)) static void hero_jmp_leaving(void) {
  * caller's own frame, once a switch has come back to it (defect 2896). */
 static void hero_fiber_jump(uintptr_t t);
 static void hero_fiber_here(void);
+typedef void (*hero_fiber_real_fn)(void *, int);
+static _Noreturn void hero_fiber_leap(hero_fiber_real_fn real, void *env, int val, uintptr_t t);
 
 /* The jump itself: what it leaves cleared on the stack it leaves, then the
- * stack it lands on, `t`, told to the sanitizer, then the C library's own. */
+ * C library's own, made where the stack it lands on, `t`, is told to the
+ * sanitizer (`hero_fiber_leap`, defect d-lane-route-1). */
 __attribute__((no_sanitize("address"))) static _Noreturn void
 hero_jmp_go(hero_jmp_jump_fn real, struct __jmp_buf_tag *env, int val, uintptr_t t) {
     hero_jmp_leaving();
-    hero_fiber_jump(t);
-    real(env, val);
-    __builtin_unreachable();
+    hero_fiber_leap((hero_fiber_real_fn)real, env, val, t);
 }
 
 /* `parts/cbstack.c`, included later: what a jump abandons of route (b''). */

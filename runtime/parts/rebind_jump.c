@@ -80,6 +80,8 @@ __attribute__((noinline)) static void hero_rebind_leaving(void) {
  * caller's own frame, once a switch has come back to it (defect 2896). */
 static void hero_fiber_jump(uintptr_t t);
 static void hero_fiber_here(void);
+typedef void (*hero_fiber_real_fn)(void *, int);
+static _Noreturn void hero_fiber_leap(hero_fiber_real_fn real, void *env, int val, uintptr_t t);
 
 static uintptr_t hero_rebind_jmp_sp(const void *env) {
     return hero_rebind_strip_d(hero_rebind_word((const unsigned char *)env, HERO_REBIND_SP_WORD * 8) ^
@@ -453,15 +455,13 @@ static void hero_unwind_clear(void) { hero_rebind_leaving(); }
  * shadow of what it leaves is cleared, as every wrapper below does. */
 __attribute__((no_sanitize("address"))) static _Noreturn void hero_unwind_go(int kind, void *env, int value) {
     hero_rebind_leaving();
-    hero_fiber_jump(hero_rebind_jmp_sp(env));
+    hero_rebind_jump_fn real = atomic_load_explicit(&hero_rebind_real_longjmp, memory_order_relaxed);
     if (kind == HERO_UNWIND_SIGLONGJMP) {
-        atomic_load_explicit(&hero_rebind_real_siglongjmp, memory_order_relaxed)((int *)env, value);
+        real = atomic_load_explicit(&hero_rebind_real_siglongjmp, memory_order_relaxed);
     } else if (kind == HERO_UNWIND__LONGJMP) {
-        atomic_load_explicit(&hero_rebind_real__longjmp, memory_order_relaxed)((int *)env, value);
-    } else {
-        atomic_load_explicit(&hero_rebind_real_longjmp, memory_order_relaxed)((int *)env, value);
+        real = atomic_load_explicit(&hero_rebind_real__longjmp, memory_order_relaxed);
     }
-    __builtin_unreachable();
+    hero_fiber_leap((hero_fiber_real_fn)real, env, value, hero_rebind_jmp_sp(env));
 }
 
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_siglongjmp(int *env, int value) {
@@ -470,9 +470,8 @@ __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_siglon
     uintptr_t t = hero_rebind_jump(env);
     if (unwinds != 0) hero_unwind_jump(env, value, HERO_UNWIND_SIGLONGJMP, unwinds, lo, hi);
     hero_rebind_leaving();
-    hero_fiber_jump(t);
-    atomic_load_explicit(&hero_rebind_real_siglongjmp, memory_order_relaxed)(env, value);
-    __builtin_unreachable();
+    hero_fiber_leap((hero_fiber_real_fn)atomic_load_explicit(&hero_rebind_real_siglongjmp, memory_order_relaxed), env, value,
+                    t);
 }
 
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_longjmp(int *env, int value) {
@@ -481,9 +480,8 @@ __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_longjm
     uintptr_t t = hero_rebind_jump(env);
     if (unwinds != 0) hero_unwind_jump(env, value, HERO_UNWIND_LONGJMP, unwinds, lo, hi);
     hero_rebind_leaving();
-    hero_fiber_jump(t);
-    atomic_load_explicit(&hero_rebind_real_longjmp, memory_order_relaxed)(env, value);
-    __builtin_unreachable();
+    hero_fiber_leap((hero_fiber_real_fn)atomic_load_explicit(&hero_rebind_real_longjmp, memory_order_relaxed), env, value,
+                    t);
 }
 
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind__longjmp(int *env, int value) {
@@ -492,9 +490,8 @@ __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind__longj
     uintptr_t t = hero_rebind_jump(env);
     if (unwinds != 0) hero_unwind_jump(env, value, HERO_UNWIND__LONGJMP, unwinds, lo, hi);
     hero_rebind_leaving();
-    hero_fiber_jump(t);
-    atomic_load_explicit(&hero_rebind_real__longjmp, memory_order_relaxed)(env, value);
-    __builtin_unreachable();
+    hero_fiber_leap((hero_fiber_real_fn)atomic_load_explicit(&hero_rebind_real__longjmp, memory_order_relaxed), env, value,
+                    t);
 }
 
 /* A context `makecontext` made, that nothing has run, has its function called

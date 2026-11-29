@@ -176,28 +176,156 @@ static void hero_fiber_tell_own(HeroSignalStack *own) {
  * registry is 8,192 slots, and asked first at every switch it cost a coroutine
  * ping-pong under `--sanitize` 187 s for 1,000,000 round trips and as many
  * jumps where the runtime before this file took 21 s, Linux arm64, measured). */
+static bool hero_fiber_aim(HeroSignalStack *own, uintptr_t t, uintptr_t *lo, uintptr_t *hi) {
+    if (own == NULL || own->fiber_open) return false;
+    if (t != 0 && own->fiber_hi > own->fiber_lo && t - 1 >= own->fiber_lo && t - 1 < own->fiber_hi) return false;
+    if (t != 0 && HERO_FIBER_STACK(own, t, lo, hi)) {
+        if (*lo != own->lo || *hi != own->hi) return true;
+    } else if (t != 0 && hero_cb_bounds_of(t - 1, lo, hi)) {
+        return true;
+    }
+    /* The thread's own, as the sanitizer knew it; nothing where no switch was
+     * ever told on this thread, the sanitizer holding it still. */
+    if (!own->fiber_known) return false;
+    *lo = own->fiber_own_lo;
+    *hi = own->fiber_own_hi;
+    return true;
+}
+
 static void hero_fiber_jump(uintptr_t t) {
     HeroSignalStack *own = HERO_FIBER_OWN();
-    if (own == NULL || own->fiber_open) return;
-    if (t != 0 && own->fiber_hi > own->fiber_lo && t - 1 >= own->fiber_lo && t - 1 < own->fiber_hi) return;
     uintptr_t lo = 0, hi = 0;
-    if (t != 0 && HERO_FIBER_STACK(own, t, &lo, &hi)) {
-        if (lo == own->lo && hi == own->hi) {
-            hero_fiber_tell_own(own);
-        } else {
-            hero_fiber_tell(own, lo, hi);
-        }
-    } else if (t != 0 && hero_cb_bounds_of(t - 1, &lo, &hi)) {
-        hero_fiber_tell(own, lo, hi);
-    } else {
-        hero_fiber_tell_own(own);
-    }
+    if (hero_fiber_aim(own, t, &lo, &hi)) hero_fiber_tell(own, lo, hi);
 }
 
 /* The stack the caller's frame lies on told: a wrapper whose switch has come
  * back to it, which a switch this runtime never saw may have made. */
 __attribute__((noinline)) static void hero_fiber_here(void) {
     hero_fiber_jump((uintptr_t)__builtin_frame_address(0) + 1);
+}
+
+/* A JUMP OF THE SETJMP FAMILY MADE FROM THE STACK IT LANDS ON (defect
+ * d-lane-route-1). The C library's `siglongjmp` gives the thread its saved
+ * mask back and then moves the stack pointer, so a signal held since its
+ * handler began (the watchdog's next alarm) is taken between the two, its
+ * handler running on the stack the jump leaves; told the stack it lands on
+ * before the jump, as a jump was until then, the sanitizer read that
+ * handler's own `__asan_handle_no_return` against the other stack, *ASan is
+ * ignoring requested __asan_handle_no_return ... stack type: default*, in a
+ * correct program's stderr (lane route-sig's instrument, Linux arm64
+ * `--sanitize`: the handler on a callback's runtime stack, the sanitizer told
+ * the thread's own, the signal taken at `pthread_sigmask` inside the C
+ * library's jump, the warning's `bottom` that handler's page). And a handler
+ * taken there nests below the one jumping: from an alternate stack, where the
+ * sanitizer's clearing made each jump outlast the alarm's period, every jump
+ * took the next alarm there, the handlers nested to the alternate stack's
+ * lowest byte and past it (the instrument again: the kernel reading the last
+ * handler's stack pointer below the stack, *stack type: default*). So where the
+ * landing is on another stack this runtime knows, the jump leaves first: every
+ * signal but a fault's held, the stack pointer moved onto the stack it lands
+ * on, below the landing, where nothing lives once the jump is made (its shadow
+ * cleared, as a jump's leaving is), the stack told there where the sanitizer
+ * names another, the mask given back, and the C library's own jump made from
+ * there; a signal taken anywhere in it runs on the stack the jump lands on,
+ * where the sanitizer was told, the stack it left abandoned whole. Where the
+ * jump is made from that stack already it is told and made as before, and so
+ * where too little of it lies below the landing. Not reached,
+ * said: a `setcontext` or a `swapcontext`, whose context the C library loads
+ * the same way (its mask, then its stack pointer) and whose saving half a
+ * move cannot make; unrun. */
+typedef void (*hero_fiber_real_fn)(void *, int);
+#define HERO_FIBER_GAP ((uintptr_t)256)
+#define HERO_FIBER_ROOM ((uintptr_t)32 << 10)
+#define HERO_FIBER_CLEAR ((uintptr_t)64 << 10)
+#define HERO_FIBER_FRAME ((uintptr_t)2048)
+typedef struct {
+    HeroSignalStack *own;
+    hero_fiber_real_fn real;
+    void *env;
+    int val;
+    bool tell;
+    uintptr_t lo;
+    uintptr_t hi;
+    sigset_t was;
+} HeroFiberLeap;
+
+/* `fn(arg)` called with the stack pointer at `sp`, no frame record above it;
+ * `fn` never returns. */
+void hero_fiber_on(uintptr_t sp, HeroFiberLeap *arg, void (*fn)(HeroFiberLeap *));
+#if defined(__APPLE__)
+#define HERO_FIBER_SYM "_hero_fiber_on"
+#else
+#define HERO_FIBER_SYM "hero_fiber_on"
+#endif
+#if defined(__APPLE__)
+#define HERO_FIBER_HIDE ".private_extern " HERO_FIBER_SYM "\n"
+#else
+#define HERO_FIBER_HIDE ".hidden " HERO_FIBER_SYM "\n"
+#endif
+#if defined(__aarch64__)
+__asm__(".text\n.p2align 2\n.globl " HERO_FIBER_SYM "\n" HERO_FIBER_HIDE HERO_FIBER_SYM ":\n"
+        "mov sp, x0\n"
+        "mov x29, xzr\n"
+        "mov x30, xzr\n"
+        "mov x0, x1\n"
+        "br x2\n");
+#elif defined(__x86_64__)
+__asm__(".text\n.p2align 4\n.globl " HERO_FIBER_SYM "\n" HERO_FIBER_HIDE HERO_FIBER_SYM ":\n"
+        "movq %rdi, %rsp\n"
+        "xorl %ebp, %ebp\n"
+        "movq %rsi, %rdi\n"
+        "pushq $0\n"
+        "jmpq *%rdx\n");
+#else
+#error "a jump is moved onto the stack it lands on on AArch64 and x86-64 alone"
+#endif
+
+__attribute__((noreturn, no_sanitize("address"))) static void hero_fiber_landed(HeroFiberLeap *l) {
+    if (l->tell) hero_fiber_tell(l->own, l->lo, l->hi);
+    pthread_sigmask(SIG_SETMASK, &l->was, NULL);
+    l->real(l->env, l->val);
+    __builtin_unreachable();
+}
+
+__attribute__((noreturn, noinline, no_sanitize("address"))) static void hero_fiber_leap(hero_fiber_real_fn real,
+                                                                                       void *env, int val,
+                                                                                       uintptr_t t) {
+    HeroFiberLeap l;
+    sigset_t all;
+    /* This frame is not instrumented, and the C library's mask calls, which
+     * the sanitizer reads, write its bytes: the shadow of its frame and below
+     * cleared, whatever a frame left there. */
+    uintptr_t here = (uintptr_t)__builtin_frame_address(0);
+    __asan_unpoison_memory_region((const void *)(here - HERO_FIBER_FRAME), (size_t)HERO_FIBER_FRAME);
+    l.own = HERO_FIBER_OWN();
+    l.real = real;
+    l.env = env;
+    l.val = val;
+    l.lo = 0;
+    l.hi = 0;
+    l.tell = hero_fiber_aim(l.own, t, &l.lo, &l.hi);
+    if (!l.tell && (l.own == NULL || l.own->fiber_open || t == 0 ||
+                    (!HERO_FIBER_STACK(l.own, t, &l.lo, &l.hi) && !hero_cb_bounds_of(t - 1, &l.lo, &l.hi)))) {
+        real(env, val);
+        __builtin_unreachable();
+    }
+    uintptr_t at = (t - HERO_FIBER_GAP) & ~(uintptr_t)15;
+    if ((here >= l.lo && here < l.hi) || t - 1 < l.lo || t > l.hi || at < l.lo || at - l.lo < HERO_FIBER_ROOM) {
+        if (l.tell) hero_fiber_tell(l.own, l.lo, l.hi);
+        real(env, val);
+        __builtin_unreachable();
+    }
+    sigfillset(&all);
+    sigdelset(&all, SIGSEGV);
+    sigdelset(&all, SIGBUS);
+    sigdelset(&all, SIGILL);
+    sigdelset(&all, SIGFPE);
+    sigdelset(&all, SIGTRAP);
+    pthread_sigmask(SIG_SETMASK, &all, &l.was);
+    uintptr_t from = at - l.lo > HERO_FIBER_CLEAR ? at - HERO_FIBER_CLEAR : l.lo;
+    __asan_unpoison_memory_region((const void *)from, (size_t)(t - from));
+    hero_fiber_on(at, &l, hero_fiber_landed);
+    __builtin_unreachable();
 }
 
 /* THE PROGRAM'S TWO, which the link (Linux) or the rewritten slots (Darwin)
@@ -255,6 +383,12 @@ __attribute__((constructor)) static void hero_fiber_arm(void) { atexit(hero_fibe
 
 static void hero_fiber_jump(uintptr_t t) { (void)t; }
 static void hero_fiber_here(void) {}
+typedef void (*hero_fiber_real_fn)(void *, int);
+static _Noreturn void hero_fiber_leap(hero_fiber_real_fn real, void *env, int val, uintptr_t t) {
+    (void)t;
+    real(env, val);
+    __builtin_unreachable();
+}
 
 #endif
 
