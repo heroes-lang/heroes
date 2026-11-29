@@ -1145,13 +1145,19 @@ __attribute__((unused)) static bool hero_cb_guard_hit(uintptr_t addr, uintptr_t 
  * current callback runs on and the landing off it, 1 where the landing lies on
  * C's known stack at or above the lowest byte C had in use when it called the
  * program, for that callback or one it is nested under through a door; -1
- * where none does and C's stack is not known for one of them; 0 otherwise,
- * and wherever the signal did not interrupt the current callback's stack.
+ * where none does and C's stack is not known for one of them, or where `t` is
+ * route A's bound (`bound`: a frame just below the target's stack pointer,
+ * `sigjump_record.c`) and lies on C's known stack below that byte, where the
+ * true target may lie at or above it; 0 otherwise, and wherever the signal
+ * did not interrupt the current callback's stack. Until route A was asked
+ * (panel 264's R5), a watchdog jumping back to C's loop across a door read as
+ * a jump elsewhere there, its handler parked and the next callback refused
+ * (the sitting's `wd_0` and `wd_1` under route A's simulation).
  * Under route (b'') a callback's frames and the C call that entered it lie on
  * two stacks, so the one-stack question read a watchdog's jump back to C's
  * loop as a jump elsewhere (panel 262's R1 end, `wd_0` and `wd_1`). Plain
  * reads of this thread's own records alone: inside a signal. */
-__attribute__((unused)) static int hero_cb_back_across(uintptr_t int_sp, uintptr_t t) {
+__attribute__((unused)) static int hero_cb_back_across(uintptr_t int_sp, uintptr_t t, bool bound) {
     const HeroCbEntry *e = (const HeroCbEntry *)hero_cb_current;
     if (e == NULL || e->stack == NULL || int_sp < e->stack->lo || int_sp >= e->stack->hi) return 0;
     if (t >= e->stack->lo && t < e->stack->hi) return 0;
@@ -1159,12 +1165,28 @@ __attribute__((unused)) static int hero_cb_back_across(uintptr_t int_sp, uintptr
     for (int depth = 0; e != NULL && depth < 256; depth += 1) {
         if (e->c_hi > e->c_lo) {
             if (t >= e->c_sp && t < e->c_hi) return 1;
+            if (bound && t >= e->c_lo && t < e->c_sp) unknown = 1;
         } else {
             unknown = 1;
         }
         e = e->under != NULL ? e->under->owner : NULL;
     }
     return unknown ? -1 : 0;
+}
+
+/* Whether `t` lies on the runtime stack of the callback the thread runs or of
+ * one it is nested under through a door (`sigentries.c`'s words for a jump it
+ * cannot place, panel 264's R5): the chain's own records, never the
+ * registry's 8,192 slots, which a jump out of a handler does not read since
+ * defect d-lane-sig4-3 (read at every jump, that cost let a watchdog's
+ * handlers nest past their stack). */
+__attribute__((unused)) static bool hero_cb_chain_holds(uintptr_t t) {
+    const HeroCbEntry *e = (const HeroCbEntry *)hero_cb_current;
+    for (int depth = 0; e != NULL && depth < 256; depth += 1) {
+        if (e->stack != NULL && t > e->stack->lo && t <= e->stack->hi) return true;
+        e = e->under != NULL ? e->under->owner : NULL;
+    }
+    return false;
 }
 
 /* The runtime stack holding `at`, its range, for a walk of frames on it (the
@@ -3297,10 +3319,16 @@ __attribute__((unused)) static bool hero_cb_guard_hit(uintptr_t addr, uintptr_t 
     return false;
 }
 
-__attribute__((unused)) static int hero_cb_back_across(uintptr_t int_sp, uintptr_t t) {
+__attribute__((unused)) static int hero_cb_back_across(uintptr_t int_sp, uintptr_t t, bool bound) {
     (void)int_sp;
     (void)t;
+    (void)bound;
     return 0;
+}
+
+__attribute__((unused)) static bool hero_cb_chain_holds(uintptr_t t) {
+    (void)t;
+    return false;
 }
 
 __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {

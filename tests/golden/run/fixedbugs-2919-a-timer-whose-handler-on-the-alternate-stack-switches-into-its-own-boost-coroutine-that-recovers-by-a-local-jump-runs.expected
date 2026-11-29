@@ -1,0 +1,4 @@
+bk: shape swback_alt_lj
+bk: coroutines' iterations 16000 of 16000, calls 252 of 252, bad bytes 0, coroutines' calls sum 4999680, scheduler's calls sum 630000, checks true
+bk: the handler's own coroutine ran and switched back: true
+bk: 630000
