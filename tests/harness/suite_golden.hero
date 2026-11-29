@@ -533,10 +533,14 @@ function verdict(@r: report.Report, shape: Shape, item: cases.Case, expected: st
         compared = emission_template.compare(template: expected, emitted: actual, version: version)
 
         if compared.said != ""
+            shown: str @= ""
+
+            if compared.rendered != ""
+                shown @ "\n" + report.mismatch(what: item.source, expected: compared.rendered, actual: actual)
             report.keep_failure(
                 @r,
                 label: label,
-                detail: "  " + item.source + " against " + item.expected + ": " + compared.said
+                detail: "  " + item.source + " against " + item.expected + ": " + compared.said + shown
             )
             return
         wanted @ compared.rendered

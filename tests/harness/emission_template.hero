@@ -59,7 +59,9 @@
 # the emission's two lines read in theirs (`identity_of`), the two placed
 # alike, then the blessed file rendered with the emission's own two values
 # (`render`) and compared whole, byte for byte, by the caller. Each way the
-# two lines go wrong fails in its own words, never as a line of a diff.
+# two lines go wrong fails in its own words, never as a line of a diff alone;
+# a sources line moved shows the first lines that differ after them, since a
+# line written or left out above it is what moved it.
 
 use shell
 use strings
@@ -147,7 +149,13 @@ function render(template: str, version: str, key: str) -> str?
 # compare: `said` "" and `rendered` the blessed file rendered with the
 # emission's own two values, which the caller compares whole; or `said` the
 # words of what is wrong with the two lines, `in_blessed` where it is the
-# blessed file that is not in its form, and nothing rendered.
+# blessed file that is not in its form, and nothing rendered but where the
+# sources line moved: a line written or left out above it is what moves it,
+# so the file is rendered there too, with the emission's own key at the line
+# the blessed file holds it, for the caller to show the first lines that
+# differ, the cause beside the line it moved (lane emitstamp's gate: the
+# trunk's `emit/ffi-lent-emits-nothing` read *moved* over a `#pragma` its
+# expectation lacked).
 record Compared
     said: str
     in_blessed: bool
@@ -180,8 +188,10 @@ function compare(template: str, emitted: str, version: str) -> Compared
         )
 
     if blessed != written
-        return wrong(
-            "the sources line moved: blessed at line " + (blessed + 1).to_str() + ", written at line " + (written + 1).to_str()
+        return Compared(
+            said: "the sources line moved: blessed at line " + (blessed + 1).to_str() + ", written at line " + (written + 1).to_str(),
+            in_blessed: false,
+            rendered: render(template: template, version: version, key: found.must().key).must()
         )
     return Compared(
         said: "",
@@ -411,7 +421,11 @@ test "a wrong key fails in its words: a blessed file holding one, and an emissio
 test "a moved, a missing and a doubled sources line, and a missing stamp, each fail in their words"
     template = template_of(emitted: unit(version: "9.8.7", key: KEY), version: "9.8.7").must()
     moved = STAMP_HEAD + "9.8.7" + STAMP_FROM + "t.hero" + STAMP_TAIL + "\n#include \"heroes_unit.h\"\nvoid h_t_main(void) { }\nint y;\n" + SOURCES_HEAD + KEY + SOURCES_TAIL + "\n"
-    assert compare(template: template, emitted: moved, version: "9.8.7").said == "the sources line moved: blessed at line 4, written at line 5"
+    shifted = compare(template: template, emitted: moved, version: "9.8.7")
+    assert shifted.said == "the sources line moved: blessed at line 4, written at line 5"
+
+    # Rendered all the same, so the line that moved it can be shown.
+    assert shifted.rendered == unit(version: "9.8.7", key: KEY)
     none = STAMP_HEAD + "9.8.7" + STAMP_FROM + "t.hero" + STAMP_TAIL + "\nint y;\n"
     assert compare(template: template, emitted: none, version: "9.8.7").said == "the sources line is missing: blessed at line 4, and the emission writes none"
     assert compare(template: template_of(emitted: none, version: "9.8.7").must(), emitted: moved, version: "9.8.7").said == "the emission writes a sources line at line 5, and the blessed file holds none"

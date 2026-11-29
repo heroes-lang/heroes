@@ -768,6 +768,9 @@ function judge(@r: report.Report, one: Program, emitted: str, update: bool, vers
         back = hand_back(one: one, emitted: emitted, version: version)
         mend: str @= ""
 
+        if compared.rendered != ""
+            mend @ "\n" + differences(blessed: compared.rendered, emitted: emitted)
+
         if compared.in_blessed
             mend @ "\n  a blessed file holds `" + emission_template.VERSION_SLOT + "` and `" + emission_template.SOURCES_SLOT + "` in place of the compiler's own two lines; the blessing writes them:\n    UPDATE_EMISSION=1 heroes run tests/harness/main.hero -- <compiler> emission " + one.label
         report.keep_failure(
@@ -1360,7 +1363,8 @@ test "fixedbugs: the floor counts the emissions blessed, and a refusal is read a
 # the compiler's two lines, so another release's stamp and another key over
 # the same program pass; and a stamp naming another release than the one the
 # sweep is handed, a sources line moved, and a blessed file still holding a
-# compiler's values each fail in their own words, never as a line of a diff.
+# compiler's values each fail in their own words, never as a line of a diff
+# alone; a sources line moved shows, after them, the line that moved it.
 # The blessing writes the placeholders, and refuses an emission whose stamp
 # names another release.
 test "a blessed file holds the placeholders, and the two lines fail in their own words"
@@ -1462,6 +1466,12 @@ test "a blessed file holds the placeholders, and the two lines fail in their own
     assert strings.contains(
         s: shifted.must().failures[0],
         substr: "the sources line moved: blessed at line 3, written at line 4"
+    )
+
+    # And the line written above it, which is what moved it.
+    assert strings.contains(
+        s: shifted.must().failures[0],
+        substr: "  line 2:\n    blessed: int x;\n    now:     int y;"
     )
 
     # A blessed file in the form before the placeholders, the compiler's
