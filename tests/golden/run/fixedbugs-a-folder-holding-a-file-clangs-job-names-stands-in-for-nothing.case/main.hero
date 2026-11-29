@@ -1,0 +1,24 @@
+# A folder holding a file clang's job names itself stands in for nothing
+# (lane winshadow, 2026-11-29; the draft d-lane-bpp-win-1). Bulk regression
+# case, a correct program.
+#
+# clang's job names files it adds to every listing by a path it chose:
+# `-fsanitize-system-ignorelist=`, its resource directory's
+# `asan_ignorelist.txt`, under `--sanitize`, and on Darwin
+# `-fdepfile-entry=`, the SDK's `SDKSettings.json`, in every compile; and
+# beside `-M`, `-H` enters each as a file read. The refusal of a file
+# standing in for a header judged both whole, so a folder the build named
+# that holds either was told as standing in for the system's header of its
+# path there: `--include C:/` on Windows, and here `C_INCLUDE_PATH=/`,
+# refused on Darwin at every level and in Linux arm64 under `--sanitize`,
+# measured at `d3deb6292`. On the Windows box a program like this one, built
+# `--sanitize` from its own folder, was refused so until step 220a, `.` then
+# holding a drive's path. Now neither file is judged, and the program builds
+# and runs everywhere; on Windows `/` holds no path a drive roots, so it ran
+# there before too.
+
+extern "twice.h"
+    function twice_of(x: i32) -> i32
+
+function main()
+    print(twice_of(x: 21))

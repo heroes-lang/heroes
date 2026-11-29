@@ -1,0 +1,5 @@
+# `/`, a folder holding clang's resource directory and the SDK, named for
+# every clang the build runs: the job names clang's `asan_ignorelist.txt`
+# under `--sanitize` and, on Darwin, the SDK's `SDKSettings.json` in every
+# compile, and `/` holds both.
+C_INCLUDE_PATH=/

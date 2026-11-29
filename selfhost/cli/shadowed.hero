@@ -24,11 +24,12 @@
 # directory is one the program or a package named stands in for a header of
 # the library, at any depth. Which directory found it is the longest of the
 # search's that holds it: the runtime's, clang's own and the platform's, which
-# the same run prints (`listed`, `others_of`), or one the program or a package
-# named, a tie going to the platform's, so a folder that holds the system's
-# directories shadows nothing it did not find. A listing clang could not make,
-# or a search it did not print, is no verdict: the build goes on and clang
-# says what it says.
+# the same run prints (`cli/shadowed_listing.hero`, which keeps no file
+# clang's job names itself), or one the program or a package named, a tie
+# going to the platform's, so a folder that holds the system's directories
+# shadows nothing it did not find. A listing clang could not make, or a search
+# it did not print, is no verdict: the build goes on and clang says what it
+# says.
 #
 # **The environment's folders and words are named too** (panel 237's R2,
 # defect 2344): a folder clang searches before the platform's that this
@@ -59,8 +60,6 @@ use cli/clang_added
 use cli/clang_jobs
 use cli/compile
 use cli/compiling
-use cli/deps
-use cli/digest
 use cli/flags
 use cli/header_stands
 use cli/include_stands
@@ -68,12 +67,10 @@ use cli/named_folders
 use cli/order_trial
 use cli/package_reads
 use cli/process
-use cli/publish
-use cli/read_back
-use cli/response_file
 use cli/search_room
 use cli/settled
 use cli/shadowed_library
+use cli/shadowed_listing
 use cli/shadowed_tree
 use cli/shadowed_words
 use cli/stand_in
@@ -81,7 +78,6 @@ use cli/strings
 use cli/toolchain
 use diag
 use emit/externs as emit_externs
-use module/reading as file_reading
 use source
 
 # The build stopped, its refusals told, where the environment hands a clang
@@ -140,10 +136,10 @@ function told(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str],
     opening = order_trial.opening([], question: "")
     words = compiling.probe_words(under)
     tree: bool @= groups.len() > 0
-    got: Listing? @= fail(code: "unread", msg: "not asked")
+    got: shadowed_listing.Listing? @= fail(code: "unread", msg: "not asked")
 
     if tree
-        got @ listed(
+        got @ shadowed_listing.listed(
             build: t.build,
             words: strings.with_all(list: words, more: shadowed_tree.WORDS),
             text: shadowed_tree.text(groups)
@@ -151,7 +147,7 @@ function told(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str],
 
     if got.is_err()
         tree @ false
-        got @ listed(build: t.build, words: words, text: opening)
+        got @ shadowed_listing.listed(build: t.build, words: words, text: opening)
 
     if got.is_err()
         return out
@@ -182,7 +178,7 @@ function told(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str],
     others: [str] @= [first[0]]
     others @ strings.with_all(
         list: others,
-        more: clangs_own(searched: named_folders.unnamed(got.must().searched, origins: environment), first: first)
+        more: shadowed_listing.clangs_own(searched: named_folders.unnamed(got.must().searched, origins: environment), first: first)
     )
     compilers = named_folders.of_compiler(under, pkgconfigs: pkgconfigs)
 
@@ -255,84 +251,6 @@ function words_told(edits: clang_added.Edits, before: clang_added.Edits) -> [dia
 
     return out
 
-# What the runtime's opening reads under a unit's words: every path of the
-# listing but the opening's own file, and the directories clang searched for
-# `<...>`, in its order, read lexically.
-record Listing
-    paths: [str]
-    searched: [str]
-    # What clang said, its `-v` job among it.
-    said: str
-
-# **One `clang -v -M` over `text`**, which writes the listing and prints the
-# search beside it, so a build pays one process and hashes no file for this
-# question. Measured 2026-11-08 on this Mac, a warm build of a two-line
-# program, the best of the runs against the compiler before defect 2333's
-# 0.16 s: 0.18 s so, 0.22 s with the listing's files digested and `clang -E
-# -v` asked apart. Absent where clang did not start, the opening did not
-# preprocess or no directory was printed.
-function listed(build: str, words: [str], text: str) -> Listing?
-    dir = build + "/shadowed"
-    process.mkdir_all(dir)?
-    unit = dir + "/opening-" + digest.digest(text) + ".c"
-    publish.write_whole(path: unit, text: text, keyed: true)?
-    depfile = publish.private_name(dir + "/opening.d")
-    err = publish.private_name(dir + "/said.txt")
-    line = response_file.carried(line: strings.with_all(list: ["clang", "-v"], more: words), dir: dir)
-    ran = process.run(
-        program: "clang",
-        words: strings.with_all(list: line, more: ["-M", "-MT", "dep", "-MF", depfile, unit]),
-        out: process.discard(),
-        err: err
-    )
-    said = read_back.words(err)
-    listing = file_reading.source_text(depfile)
-    publish.discard(err)
-    publish.discard(depfile)
-
-    if !ran.started || ran.code != 0 || said.is_err() || listing.is_err()
-        return fail(code: "unread", msg: "clang did not list what the runtime's opening reads")
-    searched = package_reads.own_of(said.must()).dirs
-
-    if searched.len() == 0
-        return fail(code: "unread", msg: "clang printed no directory it searches for `<...>`")
-    either = process.exe_suffix() == ".exe"
-    paths: [str] @= []
-
-    for path in deps.paths_of(listing.must().text)
-        if !deps.under(path: path, prefix: dir + "/", either: either)
-            paths @ paths.push(path)
-
-    return ok(Listing(paths: paths, searched: searched, said: said.must()))
-
-# **The directories of `searched`, clang's `<...>` search as it printed it,
-# that are clang's own**: clang prints every `-I` and `-F` it kept, in the
-# order of the words (`first`), before its own, and drops one it cannot find
-# or one naming a directory it searches on its own (`ignoring duplicate
-# directory`, measured 2026-11-08 on this Mac with the SDK's `usr/include`
-# named). So each printed directory is matched to the next of `first` it
-# names, and the first that names none opens clang's own, a named folder
-# printed among them included, which a tie in `shadows` gives to them.
-function clangs_own(searched: [str], first: [str]) -> [str]
-    out: [str] @= []
-    at: i64 @= 0
-    own: bool @= false
-
-    for dir in searched
-        if !own
-            next: i64 @= at
-
-            while next < first.len() && first[next] != dir
-                next @ next + 1
-
-            if next < first.len()
-                at @ next + 1
-                continue
-            own @ true
-        out @ out.push(dir)
-
-    return out
-
 ## Tests
 
 # **The environment's words are told once, and its folders are the ones that
@@ -352,18 +270,7 @@ test "the environment's words are told once, and its folders are neither the pla
     assert sort(keys(origins)) == ["/env", "/pre"]
     searched = named_folders.unnamed(["/pre", "runtime", ".", "/env", "/sdk"], origins: origins)
     assert searched == ["runtime", ".", "/sdk"]
-    assert clangs_own(searched: searched, first: ["runtime", "."]) == ["/sdk"]
-
-# **Clang's own directories are the ones it printed after every `-I` it
-# kept**: a folder the words name that clang could not find is skipped, and
-# one dropped from the `-I` because clang searches it on its own is printed
-# among clang's, even the first of them, and is theirs.
-test "clang's own directories are the ones it printed after the -I it kept, a named one among them"
-    first = ["rt", "/missing", "/clang/include", "inc", "."]
-    searched = ["rt", "inc", ".", "/clang/include", "/sdk/usr/include", "/sdk/Frameworks"]
-    assert clangs_own(searched: searched, first: first) == ["/clang/include", "/sdk/usr/include", "/sdk/Frameworks"]
-    assert clangs_own(searched: ["rt", ".", "/usr/include"], first: ["rt", "."]) == ["/usr/include"]
-    assert clangs_own(searched: ["rt", "."], first: ["rt", "."]).len() == 0
+    assert shadowed_listing.clangs_own(searched: searched, first: ["runtime", "."]) == ["/sdk"]
 
 # **Asked of clang, every file a named folder stands in with is told, and a
 # folder holding only the program's own headers is told nothing**: the
@@ -426,12 +333,12 @@ test "each file of a named folder the runtime's opening reads in the library's p
 
     # And every directory clang searches on its own named by `--include` as
     # well: each is printed among clang's, so nothing is told.
-    seen = listed(
+    seen = shadowed_listing.listed(
         build: t.build,
         words: compiling.probe_words(plain),
         text: order_trial.opening([], question: "")
     ).must()
-    clangs = clangs_own(searched: seen.searched, first: named_folders.searched_first(plain))
+    clangs = shadowed_listing.clangs_own(searched: seen.searched, first: named_folders.searched_first(plain))
     assert clangs.len() > 0
     everything = compiling.Compiling(
         level: "-O0",
@@ -490,4 +397,43 @@ test "a header a group's header reaches is told by who included it, and a group'
         source_dir: root + "/evil"
     )
     assert told(t, under: own, groups: ["stdio.h"], pkgconfigs: {}, places: {}).len() == 0
+    assert !process.remove_tree(root).is_err()
+
+# **Asked of clang, a folder holding a file clang's job names itself is told
+# nothing** (the draft d-lane-bpp-win-1): under `--sanitize` the job names
+# clang's own `asan_ignorelist.txt`, on this Mac the SDK's `SDKSettings.json`
+# too, and `--include` naming the folder of each, or the folder above it,
+# clang's resource directory among them, was refused as standing in for
+# `<asan_ignorelist.txt>`, with a group's header read and with none.
+test "a folder holding a file clang's job names itself is told nothing (the draft d-lane-bpp-win-1)"
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    root = "build/selftest-shadowed-own"
+    assert !process.remove_tree(root).is_err()
+    assert !process.mkdir_all(root).is_err()
+    assert !write_file(path: root + "/own.h", text: "#define HERO_OWN 1\n").is_err()
+    plain = compiling.Compiling(
+        level: "-O0",
+        sanitize: true,
+        search_include: [],
+        pkgconfig_flags: [],
+        runtime: t.runtime,
+        source_dir: root
+    )
+    own = package_reads.toolchain_own(t.build, words: compiling.probe_words(plain)).must()
+    assert own.files.len() > 0
+
+    for file in own.files
+        for dir in [package_reads.lexical(file + "/.."), package_reads.lexical(file + "/../..")]
+            holding = compiling.Compiling(
+                level: "-O0",
+                sanitize: true,
+                search_include: [dir],
+                pkgconfig_flags: [],
+                runtime: t.runtime,
+                source_dir: root
+            )
+
+            for groups in [[], ["own.h"]]
+                assert told(t, under: holding, groups: groups, pkgconfigs: {}, places: {}).len() == 0
+
     assert !process.remove_tree(root).is_err()

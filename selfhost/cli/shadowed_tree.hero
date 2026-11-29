@@ -145,11 +145,17 @@ record Search
     libraries: [str]
 
 # **Each file of a named folder the tree reads in another header's place**,
-# by the rule above.
+# by the rule above. `paths` holds none of the files clang's job names itself
+# (`shadowed_listing.listed`), and neither does what `-H` entered as this
+# reads it: beside `-M`, clang writes each of those as an entry at depth 1,
+# its `asan_ignorelist.txt` under `--sanitize` and this Mac's
+# `SDKSettings.json` (measured with Windows' clang 23.1.1 and this Mac's
+# Apple clang 21), which no folder found (the draft d-lane-bpp-win-1).
 function shadows(said: str, paths: [str], search: Search) -> [stand_in.Shadow]
     named = search.named
     others = search.others
     out: [stand_in.Shadow] @= []
+    own = package_reads.own_of(said).files
 
     # Every file `-H` listed, which the `-M` pass below leaves to it, and every
     # file told, once: each include of a file is judged, since its first may
@@ -173,6 +179,9 @@ function shadows(said: str, paths: [str], search: Search) -> [stand_in.Shadow]
         reader = chain[chain.len() - 1]
         chain @ chain.push(one.path)
         path = package_reads.lexical(one.path)
+
+        if shadowed_library.held(own, item: path)
+            continue
         folder = stand_in.finder(path: path, named: named, others: others)
 
         if listed[path].is_err()
@@ -560,3 +569,17 @@ test "a file only asked after is judged by the questions that find it, the progr
     unasked = shadows(said: ". " + root + "/src/plain.h\n", paths: cfg, search: search)
     assert unasked.len() == 1 && unasked[0].asked && unasked[0].reader == ""
     assert !process.remove_tree(root).is_err()
+
+# **A file clang's job names itself is judged nowhere, though `-H` enters it**
+# (the draft d-lane-bpp-win-1): beside `-M`, Windows' clang 23 and this Mac's
+# write the ignorelist `--sanitize` names as an entry at depth 1, so a named
+# folder holding clang's resource directory told it as standing in for
+# `<share/asan_ignorelist.txt>`; the same entry where no job named it is still
+# a file of that folder.
+test "a file clang's job names itself is judged nowhere, though -H enters it (the draft d-lane-bpp-win-1)"
+    job = " \"/x/clang\" \"-cc1\" \"-fsanitize-system-ignorelist=/llvm/share/asan_ignorelist.txt\" \"-E\"\n"
+    entered = ". /llvm/share/asan_ignorelist.txt\n"
+    search = Search(groups: ["own.h"], named: ["/llvm"], others: ["/rt", "/llvm/include"], libraries: [])
+    assert shadows(said: job + entered, paths: [], search: search).len() == 0
+    told = shadows(said: entered, paths: [], search: search)
+    assert told.len() == 1 && told[0].folder == "/llvm" && told[0].named == "share/asan_ignorelist.txt"
