@@ -76,7 +76,10 @@ static inline int64_t wdt_stop(void) {
 static inline int64_t wdt_strays(void) { return wdt_stray; }
 /* `want` jumps; `how`: 1 on an alternate stack (the thread's own given back
  * after), 2 by `setjmp` and `longjmp`, 4 the alarm let through by
- * `sigprocmask`. */
+ * `sigprocmask`. With 2 the handler is installed `SA_NODEFER`: glibc's
+ * `setjmp` keeps no mask and its `longjmp` gives none back, so a handler that
+ * held its own signal would leave it held after the jump, and the loop would
+ * wait for an alarm that never comes (Linux arm64, this case's first run). */
 static inline int64_t wdt_run(wdt_cb_t cb, int64_t want, int64_t how) {
     static volatile int64_t jumps;
     static volatile uint64_t sum;
@@ -94,7 +97,7 @@ static inline int64_t wdt_run(wdt_cb_t cb, int64_t want, int64_t how) {
     struct sigaction sa;
     memset(&sa, 0, sizeof sa);
     sa.sa_handler = wdt_alarm;
-    sa.sa_flags = (how & 1) ? SA_ONSTACK : 0;
+    sa.sa_flags = ((how & 1) ? SA_ONSTACK : 0) | ((how & 2) ? SA_NODEFER : 0);
     sigemptyset(&sa.sa_mask);
     if (sigaction(SIGALRM, &sa, NULL) != 0) return -2;
     sigset_t alarm;

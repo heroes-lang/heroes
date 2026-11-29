@@ -3,7 +3,8 @@
 # `siglongjmp`s out of a loop of C calling a Heroes function back, 3,000
 # times, beside two threads the program started holding SIGALRM, one running
 # C alone and one calling a Heroes function back from C: on the thread's own
-# stack, on an alternate stack, by `setjmp` and `longjmp`, and armed by
+# stack, on an alternate stack, by `setjmp` and `longjmp` (its handler
+# `SA_NODEFER`, since glibc's pair keeps no mask), and armed by
 # `sigprocmask`. Correct C, by spec section 13: every jump lands back in the
 # loop's function, which the signal interrupted on `main`, and the function
 # never allocates; a handler run on another thread would count itself a stray
