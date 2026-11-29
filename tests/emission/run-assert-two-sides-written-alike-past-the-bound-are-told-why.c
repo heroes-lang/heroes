@@ -252,7 +252,7 @@ HERO_TU_LOCAL void h_0show_4b7fe249(HeroShow *hero_o, const void *hero_p) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3efc6ed83c8d87c4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7469b151266e1498", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("asserttwosideswrittenalikepasttheboundaretoldwhy\tassert-two-sides-written-alike-past-the-bound-are-told-why\n");

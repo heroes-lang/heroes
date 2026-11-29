@@ -768,7 +768,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("024eefec23707c51", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("37bc32650d510925", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitbackonwindows\tfixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back-on-windows\n");

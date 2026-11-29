@@ -405,7 +405,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5cb99cb2209a25d1", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1226df2c0a7ab2a5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheownstackruns\tfixedbugs-a-coroutine-that-yields-by-saving-into-another-context-on-the-own-stack-runs\n");

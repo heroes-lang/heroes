@@ -410,7 +410,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("170695bf7c7867c1", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4c73d8386658f495", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2850asiglongjmpoutofahandlerontoframesthatreuseauclinkstartedcoroutinesendedstackruns\tfixedbugs-2850-a-siglongjmp-out-of-a-handler-onto-frames-that-reuse-a-uc-link-started-coroutines-ended-stack-runs\n");

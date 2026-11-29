@@ -817,7 +817,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("30c50e7910d81d75", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("663250f27ab8aa48", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayerstopsaserveronarequesttoend\tthe-platform-layer-stops-a-server-on-a-request-to-end\n");

@@ -613,7 +613,7 @@ HERO_TU_LOCAL void h_0run_67322346(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("530bf7c23b5417c3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("08793a3c2534a497", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsachandlesentisheldbythethreadthatreceivesit\tthreads-a-c-handle-sent-is-held-by-the-thread-that-receives-it\n");

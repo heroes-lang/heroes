@@ -520,7 +520,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5f4ab2f77ea27020", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("14b7f5716882fcf4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname\tfixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name\n");
