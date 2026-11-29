@@ -37,6 +37,7 @@
 use absence
 use case_setting
 use cases
+use emission_template
 use floors
 use platform_skips
 use report
@@ -61,6 +62,14 @@ record Shape
     watched: bool
     silent_stdout: bool
     library_skip: bool
+
+    # **Whether its expectations are in the blessed form of an emission**
+    # (`emission_template.hero`, lane emitstamp): the `emit` form's alone,
+    # whose `.expected` hold a placeholder in place of the compiler's release
+    # and of the program's key, rendered with the release `--version` names,
+    # read once a run, and the key the emission writes before the whole file
+    # is compared.
+    templated: bool
 
 # The floors are the case counts, so a case that stops running is a red harness
 # rather than a smaller green one. golden.rs floored only three of the four, and
@@ -123,7 +132,8 @@ function shape_check() -> Shape
         least: 802,
         watched: true,
         silent_stdout: false,
-        library_skip: false
+        library_skip: false,
+        templated: false
     )
 
 # **`ir` 23 -> 29 in lane lane-readonly-lend, 2026-10-18**: M-readonly-lend's
@@ -140,9 +150,16 @@ function shape_ir() -> Shape
         least: 29,
         watched: true,
         silent_stdout: false,
-        library_skip: false
+        library_skip: false,
+        templated: false
     )
 
+# **Its expectations are in the blessed form since lane emitstamp**
+# (2026-11-29, `emission_template.hero`): the compiler's release and the
+# program's key each a placeholder, so a release or a change of `runtime/`
+# moves none of them. No bless writes them, as none writes any golden here:
+# one is the `emission` suite's blessed file of the same program, `cp`'d.
+#
 # **`emit` 6 -> 8 in lane b12-ir12, 2026-10-06**: defect 382's
 # `fixedbugs-382-an-array-literal-is-one-block` took the directory to 8 cases,
 # past its floor of 6 by more than a quarter, and the suite asked for 8.
@@ -159,7 +176,8 @@ function shape_emit() -> Shape
         least: 11,
         watched: true,
         silent_stdout: false,
-        library_skip: false
+        library_skip: false,
+        templated: true
     )
 
 # `unsupported/` runs a plain `build`: the case is a program the backend
@@ -214,7 +232,8 @@ function shape_unsupported() -> Shape
         least: 482,
         watched: true,
         silent_stdout: true,
-        library_skip: true
+        library_skip: true,
+        templated: false
     )
 
 constant NO_FLAGS: [str]
@@ -261,7 +280,8 @@ function shape_full() -> Shape
         least: 71,
         watched: true,
         silent_stdout: false,
-        library_skip: false
+        library_skip: false,
+        templated: false
     )
 
 # `permissive/` is `check/` asked of Part 11's control arm: the same verb and
@@ -296,7 +316,8 @@ function shape_permissive() -> Shape
         least: 20,
         watched: true,
         silent_stdout: false,
-        library_skip: false
+        library_skip: false,
+        templated: false
     )
 
 # `doc/` is `heroes doc`'s reference of a module that checks and whose
@@ -319,7 +340,8 @@ function shape_doc() -> Shape
         least: 9,
         watched: true,
         silent_stdout: false,
-        library_skip: false
+        library_skip: false,
+        templated: false
     )
 
 # `doc_refused/` is what `heroes doc` refuses (R2): a comment whose parameter
@@ -339,7 +361,8 @@ function shape_doc_refused() -> Shape
         least: 6,
         watched: true,
         silent_stdout: true,
-        library_skip: false
+        library_skip: false,
+        templated: false
     )
 
 # `only` narrows the form to the cases whose name holds it, or to a shard of
@@ -362,6 +385,13 @@ function run_all(scratch: str, compiler: str, shape: Shape, only: str) -> report
         )
     skipped: i64 @= 0
     root: str @= ""
+
+    # The release a blessed form's stamp is rendered with and must name, read
+    # once a run of a templated form, of the compiler that runs.
+    version: str @= ""
+
+    if shape.templated && found.len() > 0
+        version @ emission_template.version_of(scratch: scratch, compiler: compiler)?
 
     for item in found
         expectation = read_file(item.expected)
@@ -410,7 +440,15 @@ function run_all(scratch: str, compiler: str, shape: Shape, only: str) -> report
                     said: said.must()
                 )
             else
-                verdict(@r, shape: shape, item: item, expected: expectation.must(), said: said.must(), refused: "")
+                verdict(
+                    @r,
+                    shape: shape,
+                    item: item,
+                    expected: expectation.must(),
+                    said: said.must(),
+                    refused: "",
+                    version: version
+                )
 
     # The skip ratio is asked of the cases walked: the whole form's, a
     # filter's as it always was, and a shard's own since task 2505, where a
@@ -467,7 +505,7 @@ function judged_or_skipped(@r: report.Report, @skipped: i64, scratch: str, shape
     here = absence.quoted_here(scratch: scratch, expected: expected)
 
     if said.err == here
-        verdict(@r, shape: shape, item: item, expected: here, said: said, refused: "")
+        verdict(@r, shape: shape, item: item, expected: here, said: said, refused: "", version: "")
         return
     lacks = absence.machine_lacks(scratch: scratch, path: item.source, expected: here, said: said.err)
 
@@ -475,20 +513,40 @@ function judged_or_skipped(@r: report.Report, @skipped: i64, scratch: str, shape
         skipped @ skipped + 1
         report.keep_skip(@r, label: shape.name + "/" + item.name, detail: "  " + lacks.must())
         return
-    verdict(@r, shape: shape, item: item, expected: here, said: said, refused: absence.refused(lacks))
+    verdict(@r, shape: shape, item: item, expected: here, said: said, refused: absence.refused(lacks), version: "")
 
 # One case's questions, in the order a reader wants them: what it
 # printed, whether it wrote an artifact it should not have, then how it
 # ended. `refused` is why the case was not skipped, where a skip was asked.
-function verdict(@r: report.Report, shape: Shape, item: cases.Case, expected: str, said: shell.Run, refused: str)
+# `version` is the release a templated form's expectation is rendered with,
+# "" for every other form: its two lines about the compiler are asked first,
+# each failing in its own words, then the rendering is compared whole.
+function verdict(@r: report.Report, shape: Shape, item: cases.Case, expected: str, said: shell.Run, refused: str, version: str)
     label = shape.name + "/" + item.name
     actual: str @= said.out
+    wanted: str @= expected
 
     if shape.on_stderr
         actual @ said.err
 
-    if actual != expected
-        detail: str @= report.mismatch(what: item.source, expected: expected, actual: actual)
+    if shape.templated
+        compared = emission_template.compare(template: expected, emitted: actual, version: version)
+
+        if compared.said != ""
+            shown: str @= ""
+
+            if compared.rendered != ""
+                shown @ "\n" + report.mismatch(what: item.source, expected: compared.rendered, actual: actual)
+            report.keep_failure(
+                @r,
+                label: label,
+                detail: "  " + item.source + " against " + item.expected + ": " + compared.said + shown
+            )
+            return
+        wanted @ compared.rendered
+
+    if actual != wanted
+        detail: str @= report.mismatch(what: item.source, expected: wanted, actual: actual)
 
         if refused.len() > 0
             detail @ detail + "\n  not skipped for a missing library: " + refused
@@ -562,7 +620,8 @@ test "a diagnostics suite passes on a match and fails on either half"
         least: 1,
         watched: false,
         silent_stdout: false,
-        library_skip: false
+        library_skip: false,
+        templated: false
     )
 
     right = stub(scratch: scratch, name: "stub-right.sh", says: SAID, on_stderr: true, ends: 1)
@@ -612,7 +671,8 @@ test "an artifact suite reads stdout, and a diagnostic on stderr does not save i
         least: 1,
         watched: false,
         silent_stdout: false,
-        library_skip: false
+        library_skip: false,
+        templated: false
     )
 
     right = stub(scratch: scratch, name: "stub-dump.sh", says: "fn main:\n  bb0:\n", on_stderr: false, ends: 0)
@@ -628,6 +688,56 @@ test "an artifact suite reads stdout, and a diagnostic on stderr does not save i
     red = run_all(scratch: scratch, compiler: misplaced.must(), shape: form, only: "")
     assert !red.is_err()
     assert red.must().failed == 1
+    assert !shell.remove_tree(scratch).is_err()
+
+# The `emit` form's expectations are in the blessed form (lane emitstamp): a
+# stand-in whose `--version` names a release and whose emission writes that
+# release and a key passes over an expectation holding the placeholders, and
+# fails in its own words where the stamp names another release than
+# `--version`, before any diff.
+test "the emit form renders its expectation with the release `--version` names and the key the emission writes"
+    if !shell.can_run_scripts()
+        return
+    scratch = shell.own_scratch()
+    emitted = "/* Generated by heroes 4.5.6 from x.hero. Do not edit. */\nHeroStr hero_program_sources(void) { return hero_str_from_bytes(\"0123456789abcdef\", 16); }\n"
+    tree = one_case_tree(
+        scratch: scratch,
+        name: "emit",
+        expectation: emission_template.template_of(emitted: emitted, version: "4.5.6").must()
+    )
+    assert !tree.is_err()
+    form = Shape(
+        name: "emit",
+        dir: tree.must(),
+        verb: "build",
+        flags: ["--emit-c"],
+        on_stderr: false,
+        want_code: 0,
+        least: 1,
+        watched: false,
+        silent_stdout: false,
+        library_skip: false,
+        templated: true
+    )
+    path = scratch + "/stub-emit-versioned.sh"
+
+    for release in ["4.5.6", "4.5.7"]
+        script = "#!/bin/sh\nif [ \"$1\" = --version ]; then printf 'heroes " + release + "\\nsources 0000000000000000\\n'; exit 0; fi\nprintf '%s' " + inside_a_script(emitted) + "\nexit 0\n"
+        assert !write_file(path: path, text: script).is_err()
+        assert !shell.run(scratch: scratch, program: "chmod", words: ["chmod", "+x", path]).is_err()
+        got = run_all(scratch: scratch, compiler: path, shape: form, only: "").must()
+
+        if release == "4.5.6"
+            assert got.passed == 1
+            assert got.failed == 0
+        else
+            assert got.failed == 1
+            assert strings.contains(
+                s: got.failures[0],
+                substr: "the stamp names `heroes 4.5.6`, and the compiler that runs is `heroes 4.5.7` by its `--version`"
+            )
+            assert !strings.contains(s: got.failures[0], substr: "--- expected ---")
+
     assert !shell.remove_tree(scratch).is_err()
 
 # Defect 211: the control arm's form is `check` with `--brief` and
@@ -741,7 +851,8 @@ test "a refusal that writes an artifact fails, and so does a suite below its flo
         least: 1,
         watched: false,
         silent_stdout: true,
-        library_skip: true
+        library_skip: true,
+        templated: false
     )
 
     # Says the right refusal on stderr, exits 1 — and leaves a byte on
@@ -765,7 +876,8 @@ test "a refusal that writes an artifact fails, and so does a suite below its flo
         least: 2,
         watched: false,
         silent_stdout: true,
-        library_skip: true
+        library_skip: true,
+        templated: false
     )
     right = stub(scratch: scratch, name: "stub-refuse.sh", says: SAID, on_stderr: true, ends: 1)
     assert !right.is_err()
@@ -1086,7 +1198,8 @@ function refusing(dir: str) -> Shape
         least: 1,
         watched: false,
         silent_stdout: true,
-        library_skip: true
+        library_skip: true,
+        templated: false
     )
 
 # A case's source: one group binding `header`.

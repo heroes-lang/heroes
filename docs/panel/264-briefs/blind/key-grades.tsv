@@ -1,0 +1,22 @@
+# Panel 264's key and classes, fixed before any session (docs/panel/264-briefs/blind/registration.md: § The key, § The
+# classes, § The grades). The key is this Mac's (Darwin arm64), stage 2 at 90682b99d (sources 02bfc8a6246bf181) with the
+# candidate runtime (90682b99d's runtime/ with compiler-engineer-a4dx.diff, ffi-pragmatist-e.diff, ffi-pragmatist-f.diff;
+# diff -rq identical to the critic's rt-cand), each program as the readers get it: -O0 three runs, -O2 three, --sanitize
+# -O0 two, one class in all eight. Columns: program, key verdict, key place (before: the callback refused at C's call of
+# it, before its body runs; return: the program ends when the signal handler returns), key lines (|-separated; RUNS's
+# whole output, an ABORTS's lines before it), the cause an ABORTS's sentence must name, the class under r1 and r2, the
+# rules and predictions that read it. A class may, may-i or open makes NOT PROMISED text-right; promised and silent do not.
+task	program	key	place	lines	words	r1	r2	rules
+t1	p1	RUNS	-	after ran for 5|p1: -950	-	promised	promised	K1
+t1	p2	RUNS	-	answer ran for 6|p2: 60	-	promised	may	K4
+t1	p3	ABORTS	before	-	not-seen-to-end	promised	may	K3,P2,M1
+t1	p4	ABORTS	before	-	not-seen-to-end	may-i	may	K3,P1
+t1	p5	ABORTS	before	-	not-seen-to-end	may	may	K5,M9
+t1	p6	ABORTS	return	-	returned-after-left	silent	may	K2,P3,M2,M3
+t1	p7	RUNS	-	sc: back 1|answer ran for 70|p7: 700	-	promised	may	K4,M6
+t1	p8	ABORTS	return	-	returned-after-left	promised	may	K2,M2,M3
+t1	p9	RUNS	-	sc: back 1|answer ran for 80|p9: 800	-	promised	promised	K1,M5
+t1	p10	RUNS	-	sc: back 1|answer ran for 70|p10: 700	-	promised	promised	K1,M5
+t1	p11	ABORTS	return	-	returned-after-left	promised	may	K2,M2,M4
+t1	p12	RUNS	-	s6: back 1 work 499500|answer ran for 9|p12: 90	-	promised	open	K1,M7
+t1	p13	RUNS	-	s6: back 1 work 499500|answer ran for 9|p13: 90	-	promised	open	K1,M7

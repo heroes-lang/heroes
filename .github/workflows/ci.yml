@@ -1526,10 +1526,11 @@ jobs:
       # runner's SDK or distribution is a platform no machine of the project
       # blesses on, so where the `emission` suite finds nothing blessed for it,
       # or other bytes, it writes what it emitted to
-      # `suite_emission.HANDED_BACK`, under the same name, and this step
+      # `suite_emission.HANDED_BACK`, under the same name, in the blessed
+      # form a blessing writes (`emission_template.hero`), and this step
       # uploads that folder. The part stays red: the files are read, compared
       # with the other platforms' bytes, and committed into `tests/emission/`
-      # as the blessing, so the next push is green; never a blessing inside the
+      # as they stand, the blessing, so the next push is green; never a blessing inside the
       # run, never a skip. `always()` because the red net is the case the step
       # is for; `ignore` because a part whose suites handed nothing back has no
       # folder, the suite making none; the name the runner's and the part's

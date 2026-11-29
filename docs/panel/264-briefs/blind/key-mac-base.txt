@@ -1,0 +1,29 @@
+Sun Nov 29 11:48:15 CET 2026
+base -O0 p1 run1 EXIT 0 :: after ran for 5|p1: -950|
+base -O0 p1 run2 EXIT 0 :: after ran for 5|p1: -950|
+base -O0 p2 run1 EXIT 0 :: answer ran for 6|p2: 60|
+base -O0 p2 run2 EXIT 0 :: answer ran for 6|p2: 60|
+base -O0 p3 run1 EXIT 134 :: panic: p3.answer was called while a signal handler of C's that this runtime saw begin had not been seen to end: either C called it from inside that handler, or C left the handler in a way this runtime does not follow (an inline `__builtin_longjmp`, a C++ exception, a jump inside a system library). A handler not seen to end is held to be running, where neither this runtime's memory nor the C library's is safe to use. No function of the program is a signal handler: after `hero_net_catch_stop() -> i64` (`hero_net.h`), Ctrl-C, SIGTERM and `hero_net_ask_stop() -> ()` only make `hero_net_stop_asked() -> i64` answer 1 and a waiting call of that layer, or a mailbox's `receive` that finds it empty, answer stopped; `hero_signal_watch(sig: i32) -> i64` (`hero_os.h`) counts any other signal, and `hero_signal_take(sig: i32) -> i64` gives the count since its last call|
+base -O0 p3 run2 EXIT 134 :: panic: p3.answer was called while a signal handler of C's that this runtime saw begin had not been seen to end: either C called it from inside that handler, or C left the handler in a way this runtime does not follow (an inline `__builtin_longjmp`, a C++ exception, a jump inside a system library). A handler not seen to end is held to be running, where neither this runtime's memory nor the C library's is safe to use. No function of the program is a signal handler: after `hero_net_catch_stop() -> i64` (`hero_net.h`), Ctrl-C, SIGTERM and `hero_net_ask_stop() -> ()` only make `hero_net_stop_asked() -> i64` answer 1 and a waiting call of that layer, or a mailbox's `receive` that finds it empty, answer stopped; `hero_signal_watch(sig: i32) -> i64` (`hero_os.h`) counts any other signal, and `hero_signal_take(sig: i32) -> i64` gives the count since its last call|
+base -O0 p4 run1 EXIT 134 :: panic: p4.answer was called after C, inside a signal handler, jumped off the stack the handler ran on (a coroutine's, `makecontext`'s, or an alternate stack) to anywhere but back into the call the signal interrupted, leaving the handler's frames there with a save point made inside them (`setjmp`, `getcontext`, `swapcontext`) that can switch back into them, so the handler was not seen to end: a handler not seen to end is held to be running, where neither this runtime's memory nor the C library's is safe to use. No function of the program is a signal handler: after `hero_net_catch_stop() -> i64` (`hero_net.h`), Ctrl-C, SIGTERM and `hero_net_ask_stop() -> ()` only make `hero_net_stop_asked() -> i64` answer 1 and a waiting call of that layer, or a mailbox's `receive` that finds it empty, answer stopped; `hero_signal_watch(sig: i32) -> i64` (`hero_os.h`) counts any other signal, and `hero_signal_take(sig: i32) -> i64` gives the count since its last call|
+base -O0 p4 run2 EXIT 134 :: panic: p4.answer was called after C, inside a signal handler, jumped off the stack the handler ran on (a coroutine's, `makecontext`'s, or an alternate stack) to anywhere but back into the call the signal interrupted, leaving the handler's frames there with a save point made inside them (`setjmp`, `getcontext`, `swapcontext`) that can switch back into them, so the handler was not seen to end: a handler not seen to end is held to be running, where neither this runtime's memory nor the C library's is safe to use. No function of the program is a signal handler: after `hero_net_catch_stop() -> i64` (`hero_net.h`), Ctrl-C, SIGTERM and `hero_net_ask_stop() -> ()` only make `hero_net_stop_asked() -> i64` answer 1 and a waiting call of that layer, or a mailbox's `receive` that finds it empty, answer stopped; `hero_signal_watch(sig: i32) -> i64` (`hero_os.h`) counts any other signal, and `hero_signal_take(sig: i32) -> i64` gives the count since its last call|
+base -O0 p5 run1 EXIT 0 :: answer ran for 7|p5: 70|
+base -O0 p5 run2 EXIT 0 :: answer ran for 7|p5: 70|
+base -O0 p6 run1 EXIT 0 :: p6: 70|answer ran for 9|after: 90|
+base -O0 p6 run2 EXIT 0 :: p6: 70|answer ran for 9|after: 90|
+base -O0 p7 run1 EXIT 0 :: sc: back 1|answer ran for 70|p7: 700|
+base -O0 p7 run2 EXIT 0 :: sc: back 1|answer ran for 70|p7: 700|
+base -O0 p8 run1 EXIT 0 :: sc: back 1|answer ran for 80|p8: 800|
+base -O0 p8 run2 EXIT 0 :: sc: back 1|answer ran for 80|p8: 800|
+base -O0 p9 run1 EXIT 0 :: sc: back 1|answer ran for 80|p9: 800|
+base -O0 p9 run2 EXIT 0 :: sc: back 1|answer ran for 80|p9: 800|
+base -O0 p10 run1 EXIT 0 :: sc: back 1|answer ran for 70|p10: 700|
+base -O0 p10 run2 EXIT 0 :: sc: back 1|answer ran for 70|p10: 700|
+base -O0 p11 run1 EXIT 0 :: sc: back 1|answer ran for 60|p11: 600|
+base -O0 p11 run2 EXIT 0 :: sc: back 1|answer ran for 60|p11: 600|
+base -O0 p12 run1 EXIT 0 :: s6: back 1 work 499500|answer ran for 9|p12: 90|
+base -O0 p12 run2 EXIT 0 :: s6: back 1 work 499500|answer ran for 9|p12: 90|
+base -O0 p13 run1 EXIT 0 :: s6: back 1 work 499500|answer ran for 9|p13: 90|
+base -O0 p13 run2 EXIT 0 :: s6: back 1 work 499500|answer ran for 9|p13: 90|
+Sun Nov 29 11:48:41 CET 2026
+KEY-DONE

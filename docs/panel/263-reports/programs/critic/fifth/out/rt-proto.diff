@@ -1,0 +1,14 @@
+diff -r ../263-critic5/runtime/parts/rebind_jump.c rt-proto/parts/rebind_jump.c
+272,273c272,273
+<     uintptr_t cb_lo = 0, cb_hi = 0;
+<     if (!hero_rebind_known_range(t, &cb_lo, &cb_hi)) hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
+---
+>     /* The critic's fifth reading, a prototype: every target asked, hero_cb_jumped judging its stack itself. */
+>     hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
+diff -r ../263-critic5/runtime/parts/sigjump_save.c rt-proto/parts/sigjump_save.c
+160,161c160,161
+<     uintptr_t cb_lo = 0, cb_hi = 0;
+<     if (!hero_sig_known_range(t, &cb_lo, &cb_hi)) hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
+---
+>     /* The critic's fifth reading, a prototype: every target asked, hero_cb_jumped judging its stack itself. */
+>     hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
