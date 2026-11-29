@@ -228,6 +228,16 @@ static void hero_rebind_switch_begins(HeroSignalStack *own, const char *call, ui
     hero_signal_switch_begin(own, call, &next);
 }
 
+/* A LANDING ON ANOTHER THREAD'S OWN STACK (defect d-lane-route-sig-1), refused
+ * before anything of the jump is judged or made (`parts/sigguard.c`,
+ * `hero_signal_jumped_across`); a landing on a coroutine's range is not asked,
+ * since a coroutine may be resumed from any thread. */
+static void hero_rebind_across(const HeroSignalStack *own, uintptr_t t) {
+    uintptr_t lo = 0, hi = 0;
+    if (t == 0 || hero_rebind_known_range(t - 1, &lo, &hi)) return;
+    if (hero_signal_on_another(own, t - 1)) hero_signal_jumped_across();
+}
+
 /* A jump of the setjmp family to `env`: its target decoded at every jump,
  * inside a handler or not (one word of a buffer the C library reads next), so
  * a landing in frames already left is seen wherever it happens. Where the
@@ -246,6 +256,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env) {
     bool standing = hero_rebind_standing(own);
     if (hero_rebind_decoding(HERO_REBIND_JMP)) {
         uintptr_t t = hero_rebind_jmp_sp(env);
+        hero_rebind_across(own, t);
         judged = t;
         hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
         hero_signal_switch_left(own, t);
@@ -256,6 +267,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env) {
         uintptr_t t = 0;
         bool back = false;
         if (hero_rebind_target(own, env, &t, &back)) {
+            hero_rebind_across(own, t);
             judged = t;
             hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
             hero_signal_switch_left(own, t);
@@ -311,6 +323,7 @@ __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
      * where the frames' order alone was asked (lane bpp-hmc's `carved` shape).
      * A target on no coroutine's stack is asked as before, `hero_cb_jumped`
      * then giving back only what stands on the stack the switch is made from. */
+    hero_rebind_across(own, t);
     uintptr_t here = (uintptr_t)__builtin_frame_address(0), cb_lo = 0, cb_hi = 0, at_lo = 0, at_hi = 0;
     if (!hero_rebind_known_range(t, &cb_lo, &cb_hi) ||
         (hero_rebind_known_range(here, &at_lo, &at_hi) && at_lo == cb_lo && at_hi == cb_hi)) {

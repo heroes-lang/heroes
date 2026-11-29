@@ -449,6 +449,8 @@ typedef HeroSigEntry HeroRebindEntry;
 typedef struct {
     uintptr_t lo;
     uintptr_t hi;
+    /* This thread's slot in the claimed threads' stacks (`hero_signal_threads_lo`) plus one, 0 where it holds none. */
+    int thread_at;
 #if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
     /* The switch of contexts this thread has begun and not yet been seen to
      * end (defect 2871). */
@@ -830,6 +832,81 @@ static _Atomic int hero_signal_keyed = 0;
 /* 2492's refusal (`parts/thread.c`), async-signal-safe. */
 static _Noreturn void hero_thread_refuse(const char *what);
 
+/* EVERY CLAIMED THREAD'S OWN STACK, FOR A JUMP THAT LANDS ON ANOTHER'S
+ * (defect d-lane-route-sig-1). A signal the program did not hold on a thread is
+ * delivered there, wherever the buffer its handler jumps to was saved: on
+ * Darwin a watchdog's jump on `main` gave every thread `main`'s mask until
+ * this defect (`rebind_jump.c`), and on any system a thread the program never
+ * told to hold the alarm may take it. Its handler's jump to a save point
+ * another thread made then runs the jumping thread on that thread's stack, over
+ * its live frames: two threads on one stack, which C leaves undefined and which
+ * read as this runtime's false refusals, a sanitizer's deadly signal, a null
+ * read or a hang. So each claimed thread's own stack is kept here while the
+ * thread stands, a slot taken at its claim and given back at its end
+ * (`parts/spawn.c`), and a jump of the setjmp family or a `setcontext`
+ * landing on another's, on no stack of the jumping thread's own and no
+ * coroutine's, is refused before it is made (`hero_signal_jumped_across`,
+ * asked by each route's jumps, `rebind_jump.c` and `sigjump_save.c`). A slot
+ * is read inside a signal: atomic loads alone, `lo` written after `hi` and
+ * cleared before it.
+ * The runtime starts 256 threads at most at once (`parts/spawn.c`), and with
+ * `main` they take 257 of these slots; a thread that finds none keeps none,
+ * and a jump onto its stack is judged as before. */
+#define HERO_SIGNAL_THREADS 512
+static _Atomic uintptr_t hero_signal_threads_lo[HERO_SIGNAL_THREADS];
+static _Atomic uintptr_t hero_signal_threads_hi[HERO_SIGNAL_THREADS];
+static _Atomic int hero_signal_threads_taken[HERO_SIGNAL_THREADS];
+
+static void hero_signal_thread_kept(HeroSignalStack *own) {
+    own->thread_at = 0;
+    if (own->hi <= own->lo) return;
+    for (int i = 0; i < HERO_SIGNAL_THREADS; i += 1) {
+        int none = 0;
+        if (atomic_compare_exchange_strong(&hero_signal_threads_taken[i], &none, 1)) {
+            atomic_store(&hero_signal_threads_hi[i], own->hi);
+            atomic_store(&hero_signal_threads_lo[i], own->lo);
+            own->thread_at = i + 1;
+            return;
+        }
+    }
+}
+
+/* At the thread's end, its slot given back. */
+static void hero_signal_thread_ended(void) {
+    int i = hero_signal_stack.thread_at - 1;
+    if (i < 0 || i >= HERO_SIGNAL_THREADS) return;
+    hero_signal_stack.thread_at = 0;
+    atomic_store(&hero_signal_threads_lo[i], 0);
+    atomic_store(&hero_signal_threads_hi[i], 0);
+    atomic_store(&hero_signal_threads_taken[i], 0);
+}
+
+/* Whether `at` lies on the own stack of a claimed thread other than the one
+ * whose record is `own`. Inside a signal. */
+__attribute__((unused)) static bool hero_signal_on_another(const HeroSignalStack *own, uintptr_t at) {
+    if (at >= own->lo && at < own->hi) return false;
+    for (int i = 0; i < HERO_SIGNAL_THREADS; i += 1) {
+        if (i == own->thread_at - 1) continue;
+        uintptr_t lo = atomic_load_explicit(&hero_signal_threads_lo[i], memory_order_relaxed);
+        if (lo == 0 || at < lo) continue;
+        uintptr_t hi = atomic_load_explicit(&hero_signal_threads_hi[i], memory_order_relaxed);
+        if (at < hi) return true;
+    }
+    return false;
+}
+
+/* The refusal, said as every refusal of a signal is (async-signal-safe). */
+__attribute__((unused)) static _Noreturn void hero_signal_jumped_across(void) {
+    const char *const said[] = {
+        "panic: a jump (`longjmp`, `siglongjmp`, `_longjmp` or `setcontext`) made on one thread of this program "
+        "lands on another thread's own stack, at a save point that thread made: C allows a jump only back into the "
+        "thread that saved the buffer, and made, the jump would run two threads on one stack. A signal's handler runs "
+        "on whichever thread takes the signal, so where a handler jumps, every thread but the one whose buffer it "
+        "jumps to holds that signal (`pthread_sigmask` before the thread starts, which a thread it starts inherits), "
+        "or the buffer is the taking thread's own (`_Thread_local`)"};
+    hero_signal_stop(said, 1);
+}
+
 static void hero_signal_measure(void) {
 #if defined(__APPLE__)
     pthread_t self = pthread_self();
@@ -859,6 +936,7 @@ static void hero_signal_measure(void) {
     if (pthread_setspecific(atomic_load_explicit(&hero_signal_key, memory_order_relaxed), &hero_signal_stack) != 0) {
         hero_panic("the system refused this runtime a thread key's slot");
     }
+    hero_signal_thread_kept(&hero_signal_stack);
 }
 
 /* How a refusal was reached, which its first words say. */
