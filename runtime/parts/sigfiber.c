@@ -66,7 +66,9 @@
  *
  * WHAT IT DOES NOT REACH, said: a switch or a jump the runtime never sees (an
  * inline `__builtin_longjmp`, the program's own assembly), after which the
- * sanitizer keeps the stack told last until the next one it sees; on Linux,
+ * sanitizer keeps the stack told last until the next one it sees, or the
+ * next callback C calls, whose entry tells the stack C called it on
+ * (`parts/cbstack.c`'s `hero_cb_d_landed`, defect d-lane-sigdoor-1); on Linux,
  * a shared library's own call of the two, which binds the sanitizer's
  * definition in the executable directly, a call through a pointer `dlsym`
  * gave (`parts/siglookup.c` answers the C library's names alone), and a link

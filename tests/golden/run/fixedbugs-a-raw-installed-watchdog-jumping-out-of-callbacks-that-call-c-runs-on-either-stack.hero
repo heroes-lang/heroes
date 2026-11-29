@@ -1,0 +1,52 @@
+# Fixed 2026-11-29, defect d-lane-sigdoor-1, lane route-sig (step 232b): a
+# watchdog whose alarm repeats every 100 microseconds `siglongjmp`s out of a
+# loop of C calling a Heroes function back that calls C through its door,
+# 10,000 times, its handler installed by a raw system call, so no route of the
+# runtime sees it begin; then the same with the handler on an alternate
+# stack. Correct C, by spec section 13: every jump lands back in the loop's
+# function, which the signal interrupted, and the function never allocates.
+# And the shape beside it, one alarm whose handler leaves by a jump of the
+# program's own, which this runtime never sees, while a callback spins, then
+# a thousand callbacks calling C through their doors: spec section 13 lets
+# such a program abort, saying a handler was not seen to end, and never
+# crash.
+# Symptom: without the sanitizer, in Linux arm64 *a null pointer was read
+# through ... called from ...main* 10 runs of 10, and on this Mac a false
+# *was resumed by C on another thread* on a program of one thread; on the
+# alternate stack a hang or a null pointer's panic, this Mac and Linux arm64.
+# Cause: d-lane-sig5-1's, repaired at step 232b: a jump out of a handler
+# that interrupted a callback's own frames gave back nothing, the callback
+# stayed the thread's current one, a later callback ran in place, and its
+# door made its C call where the abandoned one had stood, over C's live
+# frames. Beside it, a jump the runtime never sees leaves a callback current
+# the same way, and nothing gives it back: 2 runs of 3 on this Mac panicked
+# so, reading a null pointer.
+# Fix: a callback is run in place only on the current callback's own stack,
+# and a door makes its C call where its callback stood only from that
+# callback's stack; the jump's hook climbs the alternate stack too; and under
+# the sanitizer the next callback's entry tells it the stack C called from.
+# MUST RUN, the counts printed.
+extern "fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.h"
+    function jrs_run(cb: (function(i64) -> i64), want: i64, onstack: i64) -> i64
+    function jrs_touch(n: i64) -> i64
+    function jrs_unseen_run(spin: (function(i64) -> i64), after: (function(i64) -> i64), calls: i64) -> i64
+
+function touched(n: i64) -> i64
+    return jrs_touch(n: n) + 1
+
+function spin(n: i64) -> i64
+    x @= n | 1
+    i @= 0
+
+    while i < 100000
+        x @ x ^ x << 13
+        x @ x ^ x >> 7
+        x @ x ^ x << 17
+        i @ i + 1
+
+    return x & 255
+
+function main()
+    print("on the thread's own stack ", jrs_run(cb: touched, want: 10000, onstack: 0))
+    print("on an alternate stack ", jrs_run(cb: touched, want: 10000, onstack: 1))
+    print("after a jump this runtime never sees ", jrs_unseen_run(spin: spin, after: touched, calls: 1000))

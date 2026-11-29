@@ -620,6 +620,10 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
  * switch, told on the runtime stack. Measured by the frames of the doors'
  * C sides at each build (this lane's `otool -tV`, the head of each
  * `hero_ccr_*`). */
+/* How far below a door's own frame its C call begins where it is made where
+ * the door is (`hero_cb_door_open`): past the frame its switch makes there,
+ * 32 bytes on AArch64 and 64 on x86-64, with room to spare. */
+#define HERO_CB_DOOR_HERE ((uintptr_t)1024)
 #define HERO_CB_DOOR_ROOM_SANITIZED 64
 #define HERO_CB_DOOR_ROOM_O0 48
 #if defined(_WIN32)
@@ -1659,9 +1663,24 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
         return NULL;
     }
     HeroCbThread *t = &hero_cb_thread;
-    if (t->in_place || hero_cb_current != NULL) {
+    if (t->in_place) {
         t->in_place = false;
         return NULL;
+    }
+    /* IN PLACE ONLY WHERE THE CURRENT CALLBACK RUNS (defect d-lane-sigdoor-1).
+     * An entry made while a callback is current runs in place, on that
+     * callback's runtime stack, where C its code called is running; a thunk C
+     * called on any other stack shows the current callback was left by a jump
+     * or a switch this runtime never saw (an inline jump out of a handler that
+     * interrupted it, a `swapcontext` away from one), and run in place the new
+     * callback's doors made their C calls where the left one had stood, over
+     * C's live frames there. Then nothing of this runtime's runs: the left
+     * callback is no longer current, its stack held as an abandoned one is,
+     * and the new one takes a stack of its own. */
+    const HeroCbEntry *cur = (const HeroCbEntry *)hero_cb_current;
+    if (cur != NULL) {
+        if (b->c_sp >= cur->stack->lo && b->c_sp < cur->stack->hi) return NULL;
+        hero_cb_current = NULL;
     }
 #endif
     if (t->retired != NULL) hero_cb_unmap_retired(t);
@@ -1833,6 +1852,22 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_d_landed(Hero
     uintptr_t top = (uintptr_t)b + HERO_CB_DECIDED_BYTES;
     size_t size = hero_cb_thread.decide_size;
     hero_cb_asan_to(&b->fake_c, (const void *)(top - size), size, NULL, &b->c_bottom, &b->c_size);
+#if !defined(_WIN32)
+    /* C'S STACK AS IT IS, WHERE THE SANITIZER NAMED ANOTHER (defect
+     * d-lane-sigdoor-1). After a jump this runtime never saw (the program's
+     * own, out of a handler that interrupted a callback), the sanitizer still
+     * names the stack told last, the callback's, and the entry's way back and
+     * its doors told it that one again as C's: every later handler's
+     * `__asan_handle_no_return` on C's stack was read against it. Where the
+     * stack the sanitizer named does not hold the thunk's stack pointer, the
+     * range C's stack is known by is told instead, so the next callback C
+     * calls puts the sanitizer right again. */
+    uintptr_t sp = b->c_sp, lo = 0, hi = 0;
+    if ((sp < (uintptr_t)b->c_bottom || sp - (uintptr_t)b->c_bottom >= b->c_size) && hero_cb_c_range(sp, &lo, &hi)) {
+        b->c_bottom = (const void *)lo;
+        b->c_size = (size_t)(hi - lo);
+    }
+#endif
 }
 
 __attribute__((used, noinline, visibility("hidden"))) void hero_cb_d_leaving(HeroCbDecided *b) {
@@ -2533,6 +2568,37 @@ void *hero_cb_door_open(HeroCbDoorSpace *space, void *x) {
      * on C's stack (`HERO_CB_HOLD`'s comment), the door half open meanwhile. */
     hero_cb_sigs(&hero_cb_every_signal, &d->mask);
 #endif
+#if !defined(_WIN32)
+    /* A DOOR OPENS ONLY WHERE ITS CALLBACK RUNS (defect d-lane-sigdoor-1). The
+     * thread's current callback is the one whose code calls, and that code
+     * runs on its runtime stack; a door called from any other stack shows the
+     * current callback was left by a jump this runtime never saw, made while
+     * nothing decided where the caller runs (a decision a jump out of a
+     * handler abandoned leaves no stack to decide on until the next jump it
+     * sees). Its C call made where the left callback had stood would run over
+     * C's live frames there: so it is made where the door is, below the frame
+     * its switch is about to make, as a call from C's own stack is, and the left
+     * callback is current no longer. */
+    uintptr_t here = (uintptr_t)__builtin_frame_address(0);
+    if (here < e->stack->lo || here >= e->stack->hi) {
+        hero_cb_current = NULL;
+        d->owner = NULL;
+        d->occupant = NULL;
+        d->thread = t;
+        d->newer = NULL;
+        d->older = NULL;
+        d->rec_at = (const uintptr_t *)x;
+#if defined(HERO_CB_ASAN)
+        *(uintptr_t *)x = (uintptr_t)d;
+#else
+        *(uintptr_t *)x = 0;
+#endif
+#if !defined(__aarch64__)
+        t->pending = x;
+#endif
+        return (void *)((here - HERO_CB_DOOR_HERE) & ~(uintptr_t)15);
+    }
+#endif
     uintptr_t c_top = e->c_sp & ~(uintptr_t)15;
     uintptr_t room = HERO_CB_DOOR_ROOM;
     if (e->c_lo != 0 && (c_top < e->c_lo || c_top - e->c_lo < room)) {
@@ -2589,7 +2655,14 @@ static _Noreturn void hero_cb_moved(const char *who) {
 
 void hero_cb_door_close(HeroCbDoorSpace *space) {
     HeroCbDoor *d = (HeroCbDoor *)space;
-    if (d->thread != &hero_cb_thread) hero_cb_moved(d->owner->who);
+    if (d->thread != &hero_cb_thread) hero_cb_moved(d->owner != NULL ? d->owner->who : NULL);
+    if (d->owner == NULL) {
+        /* Made where the door is (`hero_cb_door_open`): nothing to close. */
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+        hero_cb_sigs(&d->mask, NULL);
+#endif
+        return;
+    }
 
 #if defined(HERO_CB_ASAN)
     HeroCbEntry *e = d->owner;
@@ -2872,8 +2945,8 @@ __attribute__((unused)) static void hero_cb_saving(uintptr_t at) {
 /* WHERE A JUMP IS MADE FROM, BY THE RECORDS' IDENTITY (defect d-lane-sig5-1).
  * The frame records above the jump's own are climbed, across the frame a
  * signal's delivery left (a handler's chain reaches the frame it interrupted,
- * measured on this Mac and in Linux arm64), until the first that is one of
- * this runtime's: an open
+ * on the thread's stack and on an alternate stack alike, measured on this Mac
+ * and in Linux arm64), until the first that is one of this runtime's: an open
  * door's record, which C's frames under the door and the door's switch link to
  * (the jump is made from inside that door's C call); the stub's frame on the
  * thread's decision stack (from a decision); or a callback's record below its
@@ -2902,7 +2975,11 @@ typedef struct {
 } HeroCbFrom;
 
 /* The stack holding `at` among those a walk may read: the decision stack, a
- * runtime stack a standing callback holds, or C's (`hero_cb_c_range`). */
+ * runtime stack a standing callback holds, C's (`hero_cb_c_range`), or the
+ * alternate stack registered now, where a handler installed with `SA_ONSTACK`
+ * runs (defect d-lane-sigdoor-1: read nowhere, a jump out of such a handler
+ * that interrupted a callback's door found nothing, and the door's next C call
+ * ran over C's live frames, this Mac and Linux arm64 at `-O0`). */
 static bool hero_cb_walk_stack(HeroCbThread *t, HeroCbEntry *const *who, int n, uintptr_t at, uintptr_t *lo,
                                uintptr_t *hi) {
     if (t->decide_top != 0 && at < t->decide_top && at >= t->decide_top - t->decide_size) {
@@ -2918,7 +2995,14 @@ static bool hero_cb_walk_stack(HeroCbThread *t, HeroCbEntry *const *who, int n, 
             return true;
         }
     }
-    return hero_cb_c_range(at, lo, hi);
+    if (hero_cb_c_range(at, lo, hi)) return true;
+#if defined(HERO_SIG_WRAPS)
+    return hero_sig_alt_now(lo, hi) && at >= *lo && at < *hi;
+#elif defined(HERO_SIG_REBIND)
+    return hero_rebind_alt_now(lo, hi) && at >= *lo && at < *hi;
+#else
+    return false;
+#endif
 }
 
 static HeroCbFrom hero_cb_from(HeroCbThread *t, uintptr_t fp) {

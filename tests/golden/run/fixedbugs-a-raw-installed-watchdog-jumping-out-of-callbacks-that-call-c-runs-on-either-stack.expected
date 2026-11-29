@@ -1,0 +1,3 @@
+on the thread's own stack 10000
+on an alternate stack 10000
+after a jump this runtime never sees 1000
