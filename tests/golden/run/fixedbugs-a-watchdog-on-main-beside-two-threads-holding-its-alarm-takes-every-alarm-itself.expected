@@ -1,0 +1,5 @@
+on the thread's own stack 3000
+on an alternate stack 3000
+by setjmp and longjmp 3000
+armed by sigprocmask 3000
+beside true true strays 0 0 2 1

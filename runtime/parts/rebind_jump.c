@@ -453,6 +453,67 @@ static bool hero_unwind_peek(uintptr_t at, void *into, size_t size) {
            got == size;
 }
 
+/* THE MASK A JUMP GIVES BACK IS ITS OWN THREAD'S ALONE (defect
+ * d-lane-route-sig-1). Darwin's `longjmp`, and `siglongjmp` of a buffer saved
+ * with its mask, give the mask back by `sigprocmask`, which Darwin applies to
+ * every thread of the process, never the calling one alone, where Linux's is
+ * the calling thread's and POSIX's `pthread_sigmask` names that thread
+ * (measured on this Mac: `main`'s `sigprocmask(SIG_SETMASK, ...)`, its
+ * `sigsetjmp(env, 1)` and `siglongjmp`, and its `setjmp` and `longjmp` each
+ * let a second thread's held SIGALRM through; its `pthread_sigmask` did not).
+ * So a watchdog's first jump on `main` gave every thread `main`'s mask, a
+ * thread the program had told to hold the alarm took the next one, and its
+ * handler jumped to `main`'s buffer from that thread: two threads on one
+ * stack, refused in false words, a sanitizer's deadly signal, a null read or a
+ * hang, at every build form (the draft's shapes, 3 of 3 each). And a mask set
+ * on one thread so lifts what this runtime holds on another, where it holds
+ * every signal while it changes a record a handler reads.
+ *
+ * So each jump here gives the mask its buffer keeps to the jumping thread
+ * alone, as `pthread_sigmask` does, then the thread's on-the-alternate-stack
+ * flag as the C library's `_sigunaltstack` does, then jumps by the C library's
+ * own `_longjmp`, which touches no mask: the C library's `longjmp` in that
+ * order, with the one call that reached every thread made the calling
+ * thread's. Only where the words were read before `main`
+ * (`hero_rebind_mask_read`, `rebind_decode.c`); elsewhere, and on Darwin
+ * x86-64, the C library's own jump, as before this defect. */
+#define HERO_REBIND_SET_ALT_STACK 0x40000000
+#define HERO_REBIND_RESET_ALT_STACK ((int)0x80000000u)
+
+__attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_masked(void *env, int value) {
+    const unsigned char *buf = (const unsigned char *)env;
+    uint32_t mask = hero_rebind_word32(buf, HERO_REBIND_JMP_MASK);
+    sigset_t set;
+    memcpy(&set, &mask, sizeof set < sizeof mask ? sizeof set : sizeof mask);
+    pthread_sigmask(SIG_SETMASK, &set, NULL);
+    (void)__sigreturn(NULL,
+                      (hero_rebind_word32(buf, HERO_REBIND_JMP_ONSTACK) & SS_ONSTACK) != 0 ? HERO_REBIND_SET_ALT_STACK
+                                                                                          : HERO_REBIND_RESET_ALT_STACK,
+                      0);
+    atomic_load_explicit(&hero_rebind_real__longjmp, memory_order_relaxed)((int *)env, value);
+    __builtin_unreachable();
+}
+
+/* The jump a wrapper makes for `kind` once it has judged it: the masked one
+ * above where a mask is given back and its words were read, the C library's
+ * `_longjmp` where none is, the C library's own jump where the words were not
+ * read. */
+static hero_fiber_real_fn hero_rebind_jump_of(int kind, const void *env) {
+    bool read = atomic_load_explicit(&hero_rebind_mask_read, memory_order_acquire) != 0;
+    hero_rebind_jump_fn real = atomic_load_explicit(&hero_rebind_real__longjmp, memory_order_relaxed);
+    if (kind == HERO_UNWIND_SIGLONGJMP) {
+        if (!read) {
+            real = atomic_load_explicit(&hero_rebind_real_siglongjmp, memory_order_relaxed);
+        } else if (hero_rebind_word32((const unsigned char *)env, HERO_REBIND_JMP_SAVED) != 0) {
+            return hero_rebind_masked;
+        }
+    } else if (kind == HERO_UNWIND_LONGJMP) {
+        if (read) return hero_rebind_masked;
+        real = atomic_load_explicit(&hero_rebind_real_longjmp, memory_order_relaxed);
+    }
+    return (hero_fiber_real_fn)real;
+}
+
 /* The shadow `parts/unwind.c` clears before its unwind, as a jump's is. */
 static void hero_unwind_clear(void) { hero_rebind_leaving(); }
 
@@ -460,13 +521,7 @@ static void hero_unwind_clear(void) { hero_rebind_leaving(); }
  * shadow of what it leaves is cleared, as every wrapper below does. */
 __attribute__((no_sanitize("address"))) static _Noreturn void hero_unwind_go(int kind, void *env, int value) {
     hero_rebind_leaving();
-    hero_rebind_jump_fn real = atomic_load_explicit(&hero_rebind_real_longjmp, memory_order_relaxed);
-    if (kind == HERO_UNWIND_SIGLONGJMP) {
-        real = atomic_load_explicit(&hero_rebind_real_siglongjmp, memory_order_relaxed);
-    } else if (kind == HERO_UNWIND__LONGJMP) {
-        real = atomic_load_explicit(&hero_rebind_real__longjmp, memory_order_relaxed);
-    }
-    hero_fiber_leap((hero_fiber_real_fn)real, env, value, hero_rebind_jmp_sp(env));
+    hero_fiber_leap(hero_rebind_jump_of(kind, env), env, value, hero_rebind_jmp_sp(env));
 }
 
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_siglongjmp(int *env, int value) {
@@ -475,8 +530,7 @@ __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_siglon
     uintptr_t t = hero_rebind_jump(env);
     if (unwinds != 0) hero_unwind_jump(env, value, HERO_UNWIND_SIGLONGJMP, unwinds, lo, hi);
     hero_rebind_leaving();
-    hero_fiber_leap((hero_fiber_real_fn)atomic_load_explicit(&hero_rebind_real_siglongjmp, memory_order_relaxed), env, value,
-                    t);
+    hero_fiber_leap(hero_rebind_jump_of(HERO_UNWIND_SIGLONGJMP, env), env, value, t);
 }
 
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_longjmp(int *env, int value) {
@@ -485,8 +539,7 @@ __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_longjm
     uintptr_t t = hero_rebind_jump(env);
     if (unwinds != 0) hero_unwind_jump(env, value, HERO_UNWIND_LONGJMP, unwinds, lo, hi);
     hero_rebind_leaving();
-    hero_fiber_leap((hero_fiber_real_fn)atomic_load_explicit(&hero_rebind_real_longjmp, memory_order_relaxed), env, value,
-                    t);
+    hero_fiber_leap(hero_rebind_jump_of(HERO_UNWIND_LONGJMP, env), env, value, t);
 }
 
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind__longjmp(int *env, int value) {
