@@ -10,6 +10,16 @@ reads these bytes, the argument for storing the whole C rather than a hash, and
 the four guards that keep the oracle from quietly stopping are all in
 `tests/harness/suite_emission.hero`'s module doc — its only home.
 
+**Every byte but the two the compiler writes about itself** (2026-11-29, lane
+emitstamp): each file holds `{\version}` where its first line, the stamp,
+names the compiler's release, and `{\sources}` where its sources line beside
+`main` holds the program's key, so neither a release nor a change of
+`runtime/` moves a file here. The comparison renders the two with the release
+`heroes --version` names and the key the compiler writes, and compares the
+whole file byte for byte; the blessing below writes the placeholders, never
+the values. The form, its spellings and why no C the emitter writes holds them
+are `tests/harness/emission_template.hero`'s.
+
     heroes run tests/harness/main.hero -- <compiler> emission
 
 To re-bless, deliberately, after an emitter change that is *meant* to change

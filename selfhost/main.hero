@@ -63,8 +63,9 @@ use source
 # and this constant agree on every leg. Moving it costs a seed regenerated
 # one generation further than usual, because the stamp is the EMITTING
 # compiler's and the first generation after a move still carries the old
-# number, and the first line rewritten in every blessed file under
-# tests/emission/ and every `.expected` under tests/golden/emit/.
+# number. No blessed file moves with it: every file under tests/emission/
+# and every `.expected` under tests/golden/emit/ holds a placeholder where the
+# stamp names the release (tests/harness/emission_template.hero).
 constant VERSION: str
     "0.6.0"
 
