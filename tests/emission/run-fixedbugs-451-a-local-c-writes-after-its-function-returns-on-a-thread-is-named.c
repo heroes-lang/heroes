@@ -246,9 +246,10 @@ void h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_main(voi
 int64_t h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker(int64_t h0_arg);
 int64_t h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker(int64_t h0_arg);
 void hero_cbt_h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker, h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker);
+    if (hero_f == (void (*)(void))h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker, h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker, hero_cbd_h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker);
     return hero_cb_value_given(hero_f);
 }
 
@@ -325,7 +326,7 @@ int64_t h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_lend(
     t1 = ((__INT64_TYPE__)0); h0_n = t1;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.lend", 21, 5}; hero_lend_local_name(hero_lend_h0_n, "cell_keep", "out"); (void)hero_ccd_h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_cell_keep((void *)&h0_n); }
     t2 = h0_n; hero_lend_local_give(hero_lend_h0_n); return t2;
-#line 329 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
+#line 330 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
 }
 #undef h0_n
 
@@ -334,16 +335,17 @@ int64_t h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worke
     t1 = h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_lend(); h1_got = t1;
     t2 = h0_arg; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.worker", 26, 5}; (void)hero_ccd_h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_cell_write_later(t2); }
     t3 = h1_got; return t3;
-#line 338 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
+#line 339 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker);
 __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker(int64_t h0_arg) {
-    hero_callback_entered("fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.worker", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.worker", hero_cbd_h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker);
     int64_t hero_result = h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker(h0_arg);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker, hero_cbd_h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker, h_0rcb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker, "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.worker", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker, hero_cbd_h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker, h_0rcb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker, "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.worker", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker(int64_t h0_arg) {
     return ((int64_t (*)(int64_t h0_arg))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker, h_0rcb_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker))(h0_arg);
 }
@@ -353,7 +355,7 @@ void h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_main(voi
     t1 = HERO_STR_LIT(hero_str_210c7913); hero_print_str(t1); hero_print_end();
     t2 = h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_worker; t3 = ((__INT64_TYPE__)77); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.main", 31, 9}; t4 = hero_ccd_h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); } h0_t = t4;
     t5 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.hero", "fixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named.main", 32, 11}; t6 = hero_ccd_h_fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed_hero_thread_join(t5); } hero_print_int(t6); hero_print_end(); return;
-#line 357 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
+#line 359 "fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -452,7 +454,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1f51de330e1a413b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("30e1f4ff3a47c54c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs451alocalcwritesafteritsfunctionreturnsonathreadisnamed\tfixedbugs-451-a-local-c-writes-after-its-function-returns-on-a-thread-is-named\n");

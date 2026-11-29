@@ -1678,7 +1678,7 @@ HERO_TU_LOCAL void h_0run_47d100e5(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("63221fcd324996ae", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("74b236995e771abf", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadseveryanswerareceiveorawaitgivesiswrittenwhole\tthreads-every-answer-a-receive-or-a-wait-gives-is-written-whole\n");

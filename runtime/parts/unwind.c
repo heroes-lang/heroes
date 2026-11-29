@@ -98,6 +98,10 @@
 /* `parts/cbstack.c`, later in this unit: whether a frame record is one of
  * the crossings of route (b'')'s stacks the jump to `target` kept. */
 static bool hero_cb_crosses(uintptr_t target, uintptr_t fp, uintptr_t next, uintptr_t *lo, uintptr_t *hi);
+/* And whether the frame whose frame pointer is `fp` is an open door's switch
+ * the jump to `target` kept: its own stack pointer at its call is where its C
+ * call begins, which may be the target itself (`hero_cb_door_frame`). */
+static bool hero_cb_door_frame(uintptr_t target, uintptr_t fp);
 
 /* `parts/alloc.c`, later in this unit: the one `malloc` neither counter
  * weighs, so the list's own memory is no block of the program's. */
@@ -606,6 +610,28 @@ static _Unwind_Reason_Code hero_unwind_walked(struct _Unwind_Context *ctx, void 
     } else if (!hero_unwind_on_stretch_stack(walk, sp)) {
         return _URC_NORMAL_STOP;
     }
+    /* A door's switch is never the frame the jump lands in, though its own
+     * stack pointer at its call is on the target's stack and may be the
+     * target exactly: its C call begins where C called the callback that
+     * opened it, and where C was handed the trampoline and called the
+     * callback from the frame that saved the jump's target, that is the
+     * target (panel 263's item C, lane cposix: `uwx` on the thread's own
+     * stack kept 11,000 values at every build, the forced unwind stopped at
+     * the switch below every frame of the callback it abandoned). Its frame
+     * is passed over as one below the target, counted among them, so the
+     * stop meets the target's frame at its place (`hero_unwind_stop`), and
+     * kept as no stack pointer: a group that landed at the target is not one
+     * this jump abandons (`hero_unwind_adopt`). */
+    bool door = on_target_stack && sp == walk->target && hero_cb_door_frame(walk->target, fp);
+    if (!walk->found && door) {
+        if (walk->left_n < HERO_UNWIND_LEFT) walk->left[walk->left_n] = 0;
+        walk->left_n += 1;
+        if (fp == walk->limit || !hero_unwind_read(walk, fp)) {
+            walk->stopped = true;
+            return _URC_NORMAL_STOP;
+        }
+        return _URC_NO_REASON;
+    }
     if (!walk->found) {
         if (on_target_stack && sp == walk->target) {
             walk->found = true;
@@ -731,7 +757,9 @@ __attribute__((no_sanitize("address"))) static _Unwind_Reason_Code hero_unwind_s
      * callback runs on, that order stopped an unwind at its first frame (panel
      * 263's compiler-engineer, `fu/fu.c`, 0 of 3 slots released). */
     me->seen += 1;
-    if ((actions & _UA_END_OF_STACK) != 0 || (uintptr_t)_Unwind_GetCFA(ctx) == me->target || me->seen > me->below) {
+    uintptr_t cfa = (uintptr_t)_Unwind_GetCFA(ctx);
+    bool there = cfa == me->target && !hero_cb_door_frame(me->target, (uintptr_t)_Unwind_GetGR(ctx, HERO_UNWIND_FP));
+    if ((actions & _UA_END_OF_STACK) != 0 || there || me->seen > me->below) {
         int jump = me->kind;
         void *env = me->env;
         int value = me->value;

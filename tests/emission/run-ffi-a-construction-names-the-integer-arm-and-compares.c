@@ -411,7 +411,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("018345ef5b8f1d98", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("13135cbb07bca1aa", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiaconstructionnamestheintegerarmandcompares\tffi-a-construction-names-the-integer-arm-and-compares\n");

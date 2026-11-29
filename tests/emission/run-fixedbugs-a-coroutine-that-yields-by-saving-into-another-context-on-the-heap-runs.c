@@ -243,9 +243,10 @@ void h_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_main
 int64_t h_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer(int64_t h0_n);
 int64_t h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer, h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer);
+    if (hero_f == (void (*)(void))h_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer, h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer, hero_cbd_h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer);
     return hero_cb_value_given(hero_f);
 }
 
@@ -271,16 +272,17 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsacoroutinethatyie
 int64_t h_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer(int64_t h0_n) { hero_thread_guard("fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns.answer"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_68c6c2a6); t2 = h0_n; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_n; t4 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-a-coroutine-that-yields-by-saving-into-another-context-on-the-heap-runs.hero", "fixedbugs-a-coroutine-that-yields-by-saving-into-another-context-on-the-heap-runs.answer", 26, 12); return t5;
-#line 275 "fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns.c"
+#line 276 "fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer(int64_t h0_n) {
-    hero_callback_entered("fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns.answer", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer);
+    HERO_CB_ENTERED("fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns.answer", hero_cbd_h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer);
     int64_t hero_result = h_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer, hero_cbd_h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer, h_0rcb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer, "fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns.answer", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer, hero_cbd_h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer, h_0rcb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer, "fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns.answer", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer, h_0rcb_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer))(h0_n);
 }
@@ -288,7 +290,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 28 "tests/golden/run/fixedbugs-a-coroutine-that-yields-by-saving-into-another-context-on-the-heap-runs.hero"
 void h_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int32_t t2; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_NODEBUG int64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_5b385ee7); t2 = ((__INT64_TYPE__)1); t3 = h_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-that-yields-by-saving-into-another-context-on-the-heap-runs.hero", "fixedbugs-a-coroutine-that-yields-by-saving-into-another-context-on-the-heap-runs.main", 29, 21}; t4 = hero_ccd_h_fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns_ye_run(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 292 "fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns.c"
+#line 294 "fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -405,7 +407,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4ce2da8470f96e61", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5e72f1501d26f273", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsacoroutinethatyieldsbysavingintoanothercontextontheheapruns\tfixedbugs-a-coroutine-that-yields-by-saving-into-another-context-on-the-heap-runs\n");

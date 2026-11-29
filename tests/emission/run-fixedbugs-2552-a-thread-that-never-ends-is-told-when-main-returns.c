@@ -241,9 +241,10 @@ void h_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_main(void);
 int64_t h_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever(int64_t h0_n);
 int64_t h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever, h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever);
+    if (hero_f == (void (*)(void))h_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever, h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever, hero_cbd_h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever);
     return hero_cb_value_given(hero_f);
 }
 
@@ -288,16 +289,17 @@ int64_t h_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever(int64_t
     t2 = true; if (t2) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t3 = ((__UINT64_TYPE__)100000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-never-ends-is-told-when-main-returns.hero", "fixedbugs-2552-a-thread-that-never-ends-is-told-when-main-returns.forever", 18, 13}; (void)hero_ccd_h_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_usleep(t3); }
     t5 = h1_count; t6 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-2552-a-thread-that-never-ends-is-told-when-main-returns.hero", "fixedbugs-2552-a-thread-that-never-ends-is-told-when-main-returns.forever", 19, 17); h1_count = t7; goto hero_bb1; hero_bb3: hero_unreachable();
-#line 292 "fixedbugs2552athreadthatneverendsistoldwhenmainreturns.c"
+#line 293 "fixedbugs2552athreadthatneverendsistoldwhenmainreturns.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever);
 __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2552athreadthatneverendsistoldwhenmainreturns.forever", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("fixedbugs2552athreadthatneverendsistoldwhenmainreturns.forever", hero_cbd_h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever);
     int64_t hero_result = h_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever, hero_cbd_h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever, h_0rcb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever, "fixedbugs2552athreadthatneverendsistoldwhenmainreturns.forever", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever, hero_cbd_h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever, h_0rcb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever, "fixedbugs2552athreadthatneverendsistoldwhenmainreturns.forever", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever, h_0rcb_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever))(h0_n);
 }
@@ -306,7 +308,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_main(void) { int64_t h0_handle; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t5; HERO_NODEBUG HeroStr t4, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_forever; t2 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-never-ends-is-told-when-main-returns.hero", "fixedbugs-2552-a-thread-that-never-ends-is-told-when-main-returns.main", 22, 14}; t3 = hero_ccd_h_fixedbugs2552athreadthatneverendsistoldwhenmainreturns_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_handle = t3;
     t4 = HERO_STR_LIT(hero_str_53a97d9); t5 = h0_handle; t6 = HERO_STR_LIT(hero_str_253df7af); hero_print_str(t4); hero_print_int(t5); hero_print_str(t6); hero_print_end(); return;
-#line 310 "fixedbugs2552athreadthatneverendsistoldwhenmainreturns.c"
+#line 312 "fixedbugs2552athreadthatneverendsistoldwhenmainreturns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -405,7 +407,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("04dd0f627e76d24a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("166d262e2aa4565c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2552athreadthatneverendsistoldwhenmainreturns\tfixedbugs-2552-a-thread-that-never-ends-is-told-when-main-returns\n");

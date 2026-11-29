@@ -389,7 +389,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0331ead77fd21803", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("14c201a32bff9c15", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2253alineprintedbeforeaframelargerthaneverystackiskept\tfixedbugs-2253-a-line-printed-before-a-frame-larger-than-every-stack-is-kept\nfixedbugs2253held\theld\n");

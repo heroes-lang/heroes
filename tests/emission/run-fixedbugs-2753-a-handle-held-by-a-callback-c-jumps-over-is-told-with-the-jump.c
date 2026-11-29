@@ -267,9 +267,10 @@ void h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_main(void)
 int64_t h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(int64_t h0_n);
 int64_t h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body);
+    if (hero_f == (void (*)(void))h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, hero_cbd_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body);
     return hero_cb_value_given(hero_f);
 }
 
@@ -360,16 +361,17 @@ int64_t h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(in
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.body", 27, 5}; (void)hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_throw(); hero_unwind_returned(__builtin_frame_address(0)); }
     t5 = h1_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.body", 28, 5}; { hero_handle_alive_at(t5, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t5, "slot_close", ((void *)0), &hero_here); (void)hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_close(t5); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t5, hero_life_0_0) && h1_a == t5) h1_a = hero_handle_dead(); } }
     t6 = h2_v; return t6;
-#line 364 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
+#line 365 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.body", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body);
+    HERO_CB_ENTERED("fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.body", hero_cbd_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body);
     int64_t hero_result = h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, hero_cbd_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, h_0rcb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.body", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, hero_cbd_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, h_0rcb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, h_0rcb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body))(h0_n);
 }
@@ -377,7 +379,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 31 "tests/golden/run/fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero"
 void h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_25322baa); t2 = h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.main", 32, 22}; t3 = hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
-#line 381 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
+#line 383 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_0Slot_eq(Slot * const *hero_a, Slot * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
@@ -505,7 +507,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1231bfe117c9fba8", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("23c1d6ad43f77fb9", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump\tfixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump\n");

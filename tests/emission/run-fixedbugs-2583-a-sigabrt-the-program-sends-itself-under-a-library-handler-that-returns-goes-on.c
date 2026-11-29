@@ -339,7 +339,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("24aed0e460b34311", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("363ee7b00ce0c723", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2583asigabrttheprogramsendsitselfunderalibraryhandlerthatreturnsgoeson\tfixedbugs-2583-a-sigabrt-the-program-sends-itself-under-a-library-handler-that-returns-goes-on\n");

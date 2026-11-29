@@ -365,7 +365,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0bf2f9e473246242", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1d8310b01f51e654", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsarealdeallocatorgiventhesamehandletwice\tfixedbugs-a-real-deallocator-given-the-same-handle-twice\n");

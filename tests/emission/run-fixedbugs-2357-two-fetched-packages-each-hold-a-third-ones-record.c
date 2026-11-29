@@ -397,7 +397,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("41c898e71270a83f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5358afb33e9e2c50", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("1asum\tsum\n1cproduct\tproduct\n1ptpt\tpt\n");

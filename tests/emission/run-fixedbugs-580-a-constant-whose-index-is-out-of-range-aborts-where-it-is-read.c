@@ -219,7 +219,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("248887f14ce99af0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("36189ebd79171f01", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs580aconstantwhoseindexisoutofrangeabortswhereitisread\tfixedbugs-580-a-constant-whose-index-is-out-of-range-aborts-where-it-is-read\n");

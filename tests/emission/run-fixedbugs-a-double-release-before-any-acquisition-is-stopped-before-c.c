@@ -363,7 +363,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("51f5aaf8219a2228", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6385c1c44dc7a639", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsadoublereleasebeforeanyacquisitionisstoppedbeforec\tfixedbugs-a-double-release-before-any-acquisition-is-stopped-before-c\n");

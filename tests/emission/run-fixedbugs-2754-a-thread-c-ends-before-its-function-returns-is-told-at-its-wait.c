@@ -435,7 +435,7 @@ HERO_TU_LOCAL void h_0run_48ac9712(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("59b2b04b0eff22a6", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6b42c7173b2ca6b7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2754athreadcendsbeforeitsfunctionreturnsistoldatitswait\tfixedbugs-2754-a-thread-c-ends-before-its-function-returns-is-told-at-its-wait\n");

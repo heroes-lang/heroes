@@ -254,9 +254,10 @@ void h_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_main(vo
 int64_t h_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer(int64_t h0_sig);
 int64_t h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer(int64_t h0_sig);
 void hero_cbt_h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer, h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer);
+    if (hero_f == (void (*)(void))h_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer, h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer, hero_cbd_h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer);
     return hero_cb_value_given(hero_f);
 }
 
@@ -314,16 +315,17 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2494aheroesfuncti
 int64_t h_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer(int64_t h0_sig) { hero_thread_guard("fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused.answer"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_7b0df5c2); t2 = h0_sig; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_sig; t4 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2494-a-heroes-function-a-c-handler-calls-on-a-thread-c-made-is-refused.hero", "fixedbugs-2494-a-heroes-function-a-c-handler-calls-on-a-thread-c-made-is-refused.answer", 33, 12); return t5;
-#line 318 "fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused.c"
+#line 319 "fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer(int64_t h0_sig) {
-    hero_callback_entered("fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused.answer", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer);
+    HERO_CB_ENTERED("fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused.answer", hero_cbd_h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer);
     int64_t hero_result = h_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer(h0_sig);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer, hero_cbd_h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer, h_0rcb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer, "fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused.answer", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer, hero_cbd_h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer, h_0rcb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer, "fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused.answer", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer(int64_t h0_sig) {
     return ((int64_t (*)(int64_t h0_sig))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer, h_0rcb_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_answer))(h0_sig);
 }
@@ -339,7 +341,7 @@ void h_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_main(vo
     t11 = HERO_STR_LIT(hero_str_16233ff4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-function-a-c-handler-calls-on-a-thread-c-made-is-refused.hero", "fixedbugs-2494-a-heroes-function-a-c-handler-calls-on-a-thread-c-made-is-refused.main", 42, 33}; t12 = hero_ccd_h_fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused_made_wait(); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t11); hero_print_int(t12); hero_print_end(); return; hero_bb2:
 #line 41
     t9 = HERO_STR_LIT(hero_str_1b1bc257); t10 = h0_sent; hero_print_str(t9); hero_print_int(t10); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 343 "fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused.c"
+#line 345 "fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -456,7 +458,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7777ed1e3293519e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("090803eb5ec0d5af", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2494aheroesfunctionachandlercallsonathreadcmadeisrefused\tfixedbugs-2494-a-heroes-function-a-c-handler-calls-on-a-thread-c-made-is-refused\n");
