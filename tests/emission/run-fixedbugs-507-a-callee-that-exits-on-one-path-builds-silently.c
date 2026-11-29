@@ -262,7 +262,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3b2677d0709a96fe", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7093ba495a7b23d2", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs507acalleethatexitsononepathbuildssilently\tfixedbugs-507-a-callee-that-exits-on-one-path-builds-silently\n");

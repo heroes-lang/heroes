@@ -366,7 +366,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("10096f9d4b07ed5d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4576b21634e87a31", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsatransferthatfailedandnobodyendedisowedatexit\tfixedbugs-a-transfer-that-failed-and-nobody-ended-is-owed-at-exit\n");

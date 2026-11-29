@@ -507,7 +507,7 @@ HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("33a52b9642382247", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("69126e0f2c18af1b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2254mustdefaultandiserrwrittenascallsprintwhatthedottedonesprint\tfixedbugs-2254-must-default-and-is-err-written-as-calls-print-what-the-dotted-ones-print\n");

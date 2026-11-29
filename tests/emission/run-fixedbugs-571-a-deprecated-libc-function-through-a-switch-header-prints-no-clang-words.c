@@ -331,7 +331,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4e1599207735e4e7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0382db9a611671bb", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs571adeprecatedlibcfunctionthroughaswitchheaderprintsnoclangwords\tfixedbugs-571-a-deprecated-libc-function-through-a-switch-header-prints-no-clang-words\n");

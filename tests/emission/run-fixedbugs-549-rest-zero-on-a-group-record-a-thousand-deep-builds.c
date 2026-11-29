@@ -19369,7 +19369,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6fcc62c4787e1aad", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2539a53e625ea781", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs549restzeroonagrouprecordathousanddeepbuilds\tfixedbugs-549-rest-zero-on-a-group-record-a-thousand-deep-builds\n");

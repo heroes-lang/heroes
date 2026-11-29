@@ -368,7 +368,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6a2101563f3b953e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1f8e43d0291c2212", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2876amembersnameoftheruntimesbindsafunctionoftheprogramsown\tfixedbugs-2876-a-members-name-of-the-runtimes-binds-a-function-of-the-programs-own\n");

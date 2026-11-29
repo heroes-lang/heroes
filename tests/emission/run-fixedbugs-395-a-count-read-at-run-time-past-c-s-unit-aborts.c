@@ -402,7 +402,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5890991337e1719b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0dfddb8d21c1fe6f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs395acountreadatruntimepastcsunitaborts\tfixedbugs-395-a-count-read-at-run-time-past-c-s-unit-aborts\n");

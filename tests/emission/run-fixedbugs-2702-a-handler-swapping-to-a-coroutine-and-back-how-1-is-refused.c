@@ -405,7 +405,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("406df122505e41aa", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("75db339b3a3ece7e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2702ahandlerswappingtoacoroutineandbackhow1isrefused\tfixedbugs-2702-a-handler-swapping-to-a-coroutine-and-back-how-1-is-refused\n");

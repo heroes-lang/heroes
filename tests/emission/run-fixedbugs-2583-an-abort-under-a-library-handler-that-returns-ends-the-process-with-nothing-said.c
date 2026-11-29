@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7e23748905fe5c59", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3390b7036fdee92c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2583anabortunderalibraryhandlerthatreturnsendstheprocesswithnothingsaid\tfixedbugs-2583-an-abort-under-a-library-handler-that-returns-ends-the-process-with-nothing-said\n");
