@@ -14,6 +14,7 @@ use check/table
 use checker
 use emit/builtins
 use emit/bytes_text
+use emit/c_returned
 use emit/call_spelling
 use emit/callback_door
 use emit/callback_thunk
@@ -33,7 +34,6 @@ use emit/lend_extent
 use emit/lend_local
 use emit/lend_type
 use emit/mangle
-use emit/nodebug
 use emit/padding
 use emit/printing
 use emit/shadowed
@@ -289,15 +289,12 @@ function call(@w: writer.Writer, p: instances.Held, f: containers.Function, site
             invocation = callback_door.through(p, c, names, s, decls, decl: e.decl, held: buffered, plain: plain)
             result_name: str? @= target
 
-            if keeps && assign.len() == 0
-                writer.line(@w, text: "    {")
-                writer.line(
-                    @w,
-                    text: "    " + nodebug.MARK + "__typeof__(" + invocation + ") hero_when = " + invocation + ";"
-                )
+            # The call, then a return's question (panel 264's R3, `emit/c_returned.hero`).
+            in_when = keeps && assign.len() == 0
+
+            if in_when
                 result_name @ ok("hero_when")
-            else
-                writer.line(@w, text: "    " + assign + cast + invocation + ";")
+            c_returned.call(@w, kept: in_when, assign: assign + cast, invocation: invocation, name: extern_name)
 
             if !declared.is_err()
                 unwind_scope.after_call(@w, s, decls, names, callee: p.program.functions[declared.must()])

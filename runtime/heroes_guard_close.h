@@ -306,6 +306,8 @@
 #pragma pop_macro("hero_array_unshare")
 #pragma pop_macro("hero_body")
 #pragma pop_macro("hero_bool_to_str")
+#pragma pop_macro("hero_c_returned")
+#pragma pop_macro("hero_c_watched")
 #pragma pop_macro("hero_callback_entered")
 #pragma pop_macro("hero_callback_left")
 #pragma pop_macro("hero_cb_current")
