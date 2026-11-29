@@ -703,13 +703,20 @@ static void hero_cb_tib_set(HeroCbTib t) {
     *(volatile uintptr_t *)(teb + HERO_CB_TEB_BASE) = t.base;
 }
 /* WHAT A DOOR'S C CALL RUNS WITH, kept once per callback in its entry on
- * the runtime stack (`HeroCbEntry.kept`, 16-aligned, written by the
- * decision): the registers C keeps as the stub found them where C called the
- * callback, rbx, rbp, rsi, rdi and r12 to r15 from 0 and xmm6 to xmm15 from
- * 64, which the door's switch loads before its C call; and the return address
- * into C at 224 and C's stack pointer at 232, which it writes in the machine
- * frame above `top` the door's return is unwound by. The switch names these
- * offsets from the entry as numbers (`hero_cb_door_switch`). */
+ * the runtime stack (`HeroCbEntry.kept`, 16-aligned): the registers C keeps
+ * as they were where C called the callback, rbx, rbp, rsi, rdi and r12 to r15
+ * from 0 and xmm6 to xmm15 from 64, which the door's switch loads before its
+ * C call; and the return address into C at 224 and C's stack pointer at 232,
+ * which it writes in the machine frame above `top` the door's return is
+ * unwound by. The decision writes rbp, the return address and the stack
+ * pointer, which the stub moved; the stub writes the rest straight from the
+ * registers once the decision returns the entry, the decision having kept
+ * them as C's convention bids (lane costcut, step 238d: copied by the
+ * decision from the stub's frame, xmm6 to xmm15 by a call to `memcpy`, they
+ * took 38 instructions in `memcpy` and 17 more of the decision's and the
+ * stub's a callback on the box, 445 in all where 390 are now). The switch
+ * and the stub name these offsets from the entry as numbers
+ * (`hero_cb_door_switch`, `hero_cb_enter_body`). */
 #define HERO_CB_WIN_KEPT 128
 #define HERO_CB_WIN_KEPT_BYTES 240
 #define HERO_CB_WIN_KEPT_XMM 64
@@ -774,6 +781,9 @@ _Static_assert(__builtin_offsetof(HeroCbEntry, kept) == HERO_CB_WIN_KEPT, "the d
 _Static_assert(HERO_CB_WIN_KEPT % 16 == 0 && HERO_CB_WIN_KEPT_XMM % 16 == 0, "the switch loads xmm6 to xmm15 aligned");
 _Static_assert(HERO_CB_WIN_KEPT + HERO_CB_WIN_KEPT_RIP == 352 && HERO_CB_WIN_KEPT + HERO_CB_WIN_KEPT_RSP == 360,
                "the door's switch reads C's return address and stack pointer here");
+_Static_assert(HERO_CB_WIN_KEPT == 128 && HERO_CB_WIN_KEPT_XMM == 64,
+               "the stub writes rbx at 128, rsi, rdi and r12 to r15 from 144 and xmm6 to xmm15 from 192 in "
+               "the entry");
 #endif
 
 /* One C call made from a runtime stack, in its door's frame there
@@ -1373,7 +1383,7 @@ static void hero_cb_abandon_under(HeroCbDoor *d) {
 #if defined(__aarch64__)
 #define HERO_CB_DECIDED_BYTES 288
 #elif defined(_WIN32)
-#define HERO_CB_DECIDED_BYTES 464
+#define HERO_CB_DECIDED_BYTES 304
 #else
 #define HERO_CB_DECIDED_BYTES 272
 #endif
@@ -1421,7 +1431,12 @@ _Static_assert(__builtin_offsetof(HeroCbDecided, mask) == 280, "the stub holds t
  * Windows record keeps C's stack's bounds by, C's stack pointer where the
  * thunk's call left it, the slot (Darwin: the key), the descriptor, then the
  * argument registers (System V: rdi, rsi, rdx, rcx, r8, r9; Windows: rcx,
- * rdx, r8, r9) and xmm0 to xmm7 (Windows: to xmm3). */
+ * rdx, r8, r9, with rbx and rsi in `x`'s last two words and rdi and r12 to
+ * r15 in `q`'s fifth and sixth, the nesting walk's, `hero_cb_reached_win`)
+ * and xmm0 to xmm7 (Windows: to xmm3). Windows' xmm6 to xmm15, which a door's
+ * C call runs with too, are kept nowhere here: the decision keeps them as C's
+ * convention bids, and the stub writes them where the entry keeps them
+ * (`HERO_CB_WIN_KEPT`). */
 typedef struct {
     uintptr_t fp;
     uintptr_t lr;
@@ -1438,15 +1453,13 @@ typedef struct {
     void *fake_c;
     uint64_t mask; /* under the sanitizer, the signals held before the stub's switches were told (System V) */
 #if defined(_WIN32)
-    unsigned char xmm[10][16]; /* xmm6 to xmm15 as C held them, which the convention keeps */
-    HeroCbTib c_tib;           /* the block's stack fields as C left them, the stub naming its own stack */
+    HeroCbTib c_tib; /* the block's stack fields as C left them, the stub naming its own stack */
     uintptr_t pad_tib;
 #endif
 } HeroCbDecided;
 _Static_assert(__builtin_offsetof(HeroCbDecided, c_sp) == 32, "the record's stack pointer, read by the CFI");
 #if defined(_WIN32)
-_Static_assert(__builtin_offsetof(HeroCbDecided, xmm) == 272, "the stub's offsets");
-_Static_assert(__builtin_offsetof(HeroCbDecided, c_tib) == 432, "the stub's offsets");
+_Static_assert(__builtin_offsetof(HeroCbDecided, c_tib) == 272, "the stub's offsets");
 _Static_assert(HERO_CB_DECIDE_SIZE == 131072 && HERO_CB_WIN_LOW == 262144, "the stub names the decision stack by these");
 #endif
 _Static_assert(__builtin_offsetof(HeroCbDecided, q) == 112, "the stub's offsets");
@@ -1828,21 +1841,13 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     t->taking = NULL;
     if (under != NULL) under->occupant = e;
 #if defined(_WIN32)
-    /* The registers C keeps, as the stub found them where C called the
-     * callback, its return address and its stack pointer, kept once for
-     * every door the callback opens (`HERO_CB_WIN_KEPT`); the block's fields
-     * for both stacks, and the runtime stack's named from here on. */
-    const uintptr_t *w = (const uintptr_t *)b;
+    /* Of what a door's C call runs with (`HERO_CB_WIN_KEPT`), what the stub
+     * moved: C's rbp, its return address and its stack pointer, kept once for
+     * every door the callback opens; the stub writes the registers C keeps
+     * that nothing moved once this returns. The block's fields for both
+     * stacks, and the runtime stack's named from here on. */
     uintptr_t *k = e->kept;
-    k[0] = w[12];
     k[1] = b->fp;
-    k[2] = w[13];
-    k[3] = w[22];
-    k[4] = w[23];
-    k[5] = w[24];
-    k[6] = w[25];
-    k[7] = w[26];
-    memcpy(&k[HERO_CB_WIN_KEPT_XMM / 8], b->xmm, sizeof b->xmm);
     k[HERO_CB_WIN_KEPT_RIP / 8] = b->lr;
     k[HERO_CB_WIN_KEPT_RSP / 8] = b->c_sp;
     e->c_tib = t->seen;
@@ -2386,9 +2391,13 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
  * no thunk of a frame between (`HERO_CB_HANDED`, `heroes_runtime.h`), so C's
  * stack holds of the callback the call's return address alone. The decision
  * stack's slot is this image's thread-local `hero_cb_dtop`, read with no
- * call. The registers C keeps, rbx, rsi, rdi, r12 to r15 and xmm6 to xmm15,
- * are saved beside the arguments for the doors' C calls (`HERO_CB_WIN_KEPT`),
- * with rbp in the record's first word, and the block's stack fields as C
+ * call. The registers C keeps go where a door's C call reads them
+ * (`HERO_CB_WIN_KEPT`): rbp in the record's first word; rbx, rsi, rdi and r12
+ * to r15 beside the arguments too, for the nesting walk the decision may make
+ * (`hero_cb_reached_win`); and, once the decision returns an entry, all of
+ * them but rbp straight into the entry, xmm6 to xmm15 with them, none moved
+ * by the stub and each kept by the decision as the convention bids. Then the
+ * block's stack fields as C
  * left them, the block naming the decision stack before the stub's first
  * call there (`hero_cb_decide`), the runtime stack as the stub moves there,
  * and C's again as it moves back to run an entry in place.
@@ -2441,7 +2450,7 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
     "movaps 144(%r10), %xmm2\n"                                                                       \
     "movaps 160(%r10), %xmm3\n"                                                                       \
     "movq 40(%r10), %rax\n"                                                                           \
-    "leaq 464(%r10), %r10\n"                                                                          \
+    "leaq 304(%r10), %r10\n"                                                                          \
     "movq %r10, (%rax)\n"
 
 /* Back to the thunk: its rbp and return address written just below C's
@@ -2467,7 +2476,7 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "testq %rax, %rax\n"
         "jz " HERO_CB_SYM(hero_cb_enter_bare) "\n"
         "movq $0, (%r10)\n"
-        "leaq -464(%rax), %rax\n"
+        "leaq -304(%rax), %rax\n"
         "movq %rbp, 0(%rax)\n"
         "movq %r11, 48(%rax)\n"
         "movq %r10, 40(%rax)\n"
@@ -2490,23 +2499,13 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "movq %r13, 192(%rax)\n"
         "movq %r14, 200(%rax)\n"
         "movq %r15, 208(%rax)\n"
-        "movaps %xmm6, 272(%rax)\n"
-        "movaps %xmm7, 288(%rax)\n"
-        "movaps %xmm8, 304(%rax)\n"
-        "movaps %xmm9, 320(%rax)\n"
-        "movaps %xmm10, 336(%rax)\n"
-        "movaps %xmm11, 352(%rax)\n"
-        "movaps %xmm12, 368(%rax)\n"
-        "movaps %xmm13, 384(%rax)\n"
-        "movaps %xmm14, 400(%rax)\n"
-        "movaps %xmm15, 416(%rax)\n"
         "movq %gs:0x8, %r10\n"
-        "movq %r10, 432(%rax)\n"
+        "movq %r10, 272(%rax)\n"
         "movq %gs:0x10, %r10\n"
-        "movq %r10, 440(%rax)\n"
+        "movq %r10, 280(%rax)\n"
         "movq %gs:0x1478, %r10\n"
-        "movq %r10, 448(%rax)\n"
-        "leaq 464(%rax), %r10\n"
+        "movq %r10, 288(%rax)\n"
+        "leaq 304(%rax), %r10\n"
         "movq %r10, %gs:0x8\n"
         "subq $131072, %r10\n"
         "movq %r10, %gs:0x10\n"
@@ -2534,6 +2533,27 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "movq %r10, %gs:0x1478\n"
         "movq 104(%rax), %r10\n"
         "movq %r10, %gs:0x8\n"
+        /* what a door's C call runs with, the registers C keeps that nothing
+         * moved, C's still: the stub touches none of them and the decision
+         * and the sanitizer's call keep them (`HERO_CB_WIN_KEPT`, from 128 in
+         * the entry); written with the block naming the runtime stack */
+        "movq %rbx, 128(%rax)\n"
+        "movq %rsi, 144(%rax)\n"
+        "movq %rdi, 152(%rax)\n"
+        "movq %r12, 160(%rax)\n"
+        "movq %r13, 168(%rax)\n"
+        "movq %r14, 176(%rax)\n"
+        "movq %r15, 184(%rax)\n"
+        "movaps %xmm6, 192(%rax)\n"
+        "movaps %xmm7, 208(%rax)\n"
+        "movaps %xmm8, 224(%rax)\n"
+        "movaps %xmm9, 240(%rax)\n"
+        "movaps %xmm10, 256(%rax)\n"
+        "movaps %xmm11, 272(%rax)\n"
+        "movaps %xmm12, 288(%rax)\n"
+        "movaps %xmm13, 304(%rax)\n"
+        "movaps %xmm14, 320(%rax)\n"
+        "movaps %xmm15, 336(%rax)\n"
         "leaq -48(%rax), %r10\n"
         HERO_CB_W_RECORD("%rax")
         HERO_CB_W_RESTORE
@@ -2548,11 +2568,11 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         HERO_CB_W_BACK
         "8:\n"
         HERO_CB_ASAN_AT("movq %rbp, %rcx\ncallq " HERO_CB_SYM(hero_cb_d_leaving) "\n")
-        "movq 440(%rbp), %r10\n"
+        "movq 280(%rbp), %r10\n"
         "movq %r10, %gs:0x10\n"
-        "movq 448(%rbp), %r10\n"
+        "movq 288(%rbp), %r10\n"
         "movq %r10, %gs:0x1478\n"
-        "movq 432(%rbp), %r10\n"
+        "movq 272(%rbp), %r10\n"
         "movq %r10, %gs:0x8\n"
         "movq 32(%rbp), %r10\n"
         "subq $64, %r10\n"
