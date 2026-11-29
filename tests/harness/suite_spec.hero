@@ -66,6 +66,7 @@ use placed_trees
 use report
 use shell
 use spec_refusals
+use spec_return_stops
 use spec_switch_stop
 use spec_text
 use strings
@@ -417,6 +418,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     design_copy(@r, spec: text.must())
     refusal_words(@r, spec: text.must())
     switch_stop_words(@r, spec: text.must())
+    return_stop_words(@r, spec: text.must())
     registered(@r, scratch: scratch, compiler: compiler)
     inventory(@r, spec: text.must())
     shape(@r, spec: text.must())
@@ -1668,6 +1670,41 @@ function switch_stop_words(@r: report.Report, spec: str)
         report.keep_failure(@r, label: "spec/switch-stop", detail: said)
         return
     report.keep_pass(@r)
+
+# Panels 264's R2 and R3 and 263's R16: spec § 13 says the program may abort
+# when a handler of C's returns, saying so, that a call of C's returning into
+# the program before the handler ends may abort as it returns, and that a
+# callback C resumes on another thread aborts there, saying so; the three
+# stops the runtime prints there, and the golden of defect 2919 that prints
+# the first, are held to it (`spec_return_stops.hero` says what is read).
+function return_stop_words(@r: report.Report, spec: str)
+    c = read_file(REFUSAL_SOURCE)
+    cb = read_file(CALLBACK_SOURCE)
+
+    if c.is_err() || cb.is_err()
+        report.keep_failure(
+            @r,
+            label: "spec/return-stops",
+            detail: "  cannot read " + REFUSAL_SOURCE + " or " + CALLBACK_SOURCE
+        )
+        return
+    said = [
+        spec_return_stops.verdict(spec: spec, c: c.must(), cases: spec_return_stops.cases_in_tree())
+        spec_return_stops.moved_verdict(spec: spec, cb: cb.must())
+    ]
+    told: [str] @= []
+
+    for one in said
+        if one.len() > 0
+            told @ told.push(one)
+
+    if told.len() > 0
+        report.keep_failure(@r, label: "spec/return-stops", detail: told.join("\n"))
+        return
+    report.keep_pass(@r)
+
+constant CALLBACK_SOURCE: str
+    "runtime/parts/cbstack.c"
 
 constant REFUSAL_SOURCE: str
     "runtime/parts/sigguard.c"

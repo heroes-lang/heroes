@@ -1,0 +1,618 @@
+# The words of the three stops spec § 13 says may come at a return, held to
+# what its sentences say of them (panel 264's R2 and R3, panel 263's R16;
+# design.md §1.12 and §4.17).
+#
+# Spec § 13's sentence on when a signal handler of C's ends says two things
+# of a return. Where C jumps back into a handler's frames by a save this
+# runtime cannot see after a jump left them, *the program may abort when the
+# handler returns, saying so* (panel 264's R2, its D narrowed, step 236c):
+# that stop is `hero_signal_returned_refuse` in `runtime/parts/sigguard.c`
+# (panel 264's R1), whose words say the handler *returned* and that *a save
+# point this runtime cannot see* brought it back, and one `run` golden of
+# defect 2919 prints them. And a call of C's returning into the program on
+# that thread before the handler ends may abort *as it returns* (panel 264's
+# R3, step 242a), saying, as a callback there does, that the handler was not
+# seen to end: that stop is `hero_c_returned_refuse`, one arm for each state
+# the handler's entry stands in, and every arm's message, its opening and
+# the words after the arms joined to it, keeps *seen to end*.
+#
+# The next sentence ends saying that a callback C suspends inside a call it
+# made and resumes on another thread *aborts there, saying so* (panel 263's
+# second amendment, its R16, step 242a): that stop is `hero_cb_moved` in
+# `runtime/parts/cbstack.c`, asked at the return of the C call the callback
+# was suspended in or at its own, whose words say it *was resumed by C on
+# another thread*. No golden prints them yet (that amendment's R23 item 2
+# owes `xr` and `xr2`), so its words are held to the sentence alone.
+#
+# No other check reads these stops: `spec_refusals.hero` reads
+# `hero_signal_refuse`'s arms and `spec_switch_stop.hero` the switch's stop,
+# and step 236c's ledger row said that nothing held *saying so* to the stop
+# at the handler's return. So this reads the sentences, the three stops and
+# the golden.
+#
+# BOTH TEXTS ARE READ AND NEITHER IS PINNED, as in `spec_refusals.hero`: a
+# claim is a phrase each side spells its own way, and a sentence or a stop
+# re-worded past one is told, naming the phrase it lost. The golden is named:
+# one renamed or removed is told, never skipped.
+
+use expectation
+use spec_refusals
+use strings
+
+# Where the sentence opens in spec § 13, the one `spec_refusals.hero` reads;
+# it ends at the first full stop.
+constant SENTENCE_OPENS: str
+    "A signal handler of C's ends, for the callbacks of its thread"
+
+# What the sentence claims of the stop at the handler's return (D narrowed):
+# that a save this runtime cannot see is the cause, and that the program may
+# stop at that moment, saying so.
+constant RETURNED_CLAIMS: [str]
+    [
+        "by a save this runtime cannot see"
+        "may abort when the handler returns, saying so"
+    ]
+
+# What that stop says, each the side of a claim above: the moment, the
+# handler having returned, and the cause.
+constant RETURNED_SAYS: [str]
+    [
+        "a signal handler of C's returned after"
+        "by a save point this runtime cannot see"
+    ]
+
+# What the sentence claims of the stop at C's return into the program
+# (panel 264's R3).
+constant C_RETURN_CLAIMS: [str]
+    [
+        "returning into the program"
+        "as it returns"
+    ]
+
+# What that stop opens with, and the claim every state's message keeps, the
+# one `spec_refusals.hero` holds a callback's refusals to.
+constant C_RETURN_OPENS: str
+    "panic: C returned into the program from `"
+
+constant C_RETURN_KEEPS: str
+    "seen to end"
+
+# Where the sentence on a callback resumed on another thread opens in spec
+# § 13, which ends at its first full stop, what it claims of the stop, and
+# what the stop, `hero_cb_moved`, says; the function's head is its
+# definition's, since a declaration of it stands above.
+constant MOVED_OPENS: str
+    "Where C jumps out of a signal handler whose signal interrupted this runtime's allocator"
+
+constant MOVED_CLAIM: str
+    "resumes on another thread aborts there, saying so"
+
+constant MOVED_SAYS: str
+    "was resumed by C on another thread"
+
+constant MOVED_STOP: str
+    "static _Noreturn void hero_cb_moved(const char *who) {"
+
+# The two functions whose words are the stops, and the line that opens their
+# words; a stop's words end at the runtime's own sentence (`RETURNED`'s) or at
+# the `};` that closes them.
+constant RETURNED_STOP: str
+    "static _Noreturn void hero_signal_returned_refuse("
+
+constant C_RETURN_STOP: str
+    "static _Noreturn void hero_c_returned_refuse("
+
+constant WORDS_OPEN: str
+    "const char *const said[] = {"
+
+constant REMEDY_PART: str
+    "HERO_SIGNAL_REMEDY,"
+
+# `hero_c_returned_refuse` has ten arms, nine states and the default; fewer
+# read means the extractor stopped reading the shape, and the check would
+# pass without looking.
+constant LEAST_ARMS: i64
+    6
+
+# The golden of defect 2919 whose program a save the runtime cannot see
+# brings back into its handler, which then returns: the stop's case.
+constant GOLDENS: str
+    "tests/golden/run/"
+
+constant CASES: [str]
+    [
+        "fixedbugs-2919-a-handler-brought-back-by-its-own-assembly-after-a-coroutine-that-called-nothing-is-stopped-at-its-return"
+    ]
+
+constant LEAST_CASES: i64
+    1
+
+# One golden as read: its name, its `.expected`, and whether its program is
+# there to run.
+record Case
+    name: str
+    expected: str?
+    runs: bool
+
+# What is wrong, one line each, or empty where the sentence makes the four
+# claims, both stops say their side and the golden pins the stop's words.
+function verdict(spec: str, c: str, cases: [Case]) -> str
+    wrong: [str] @= []
+
+    match sentence_of(spec)
+        .err lost =>
+            wrong @ wrong.push("  " + lost.msg)
+        .ok sentence =>
+            for claim in RETURNED_CLAIMS
+                if !strings.contains(s: sentence, substr: claim)
+                    wrong @ wrong.push(
+                        "  spec § 13's sentence on when a signal handler of C's ends no longer says `" + claim + "`, which the stop at the handler's return is held to (panel 264's R2)"
+                    )
+
+            for claim in C_RETURN_CLAIMS
+                if !strings.contains(s: sentence, substr: claim)
+                    wrong @ wrong.push(
+                        "  spec § 13's sentence on when a signal handler of C's ends no longer says `" + claim + "`, which the stop at C's return into the program is held to (panel 264's R3)"
+                    )
+
+    match returned_words(c)
+        .err unread =>
+            wrong @ wrong.push("  " + unread.msg)
+        .ok words =>
+            for said in RETURNED_SAYS
+                if !strings.contains(s: words, substr: said)
+                    wrong @ wrong.push(
+                        "  `hero_signal_returned_refuse`'s stop no longer says `" + said + "`, the side of spec § 13's `saying so` (panel 264's R2): " + words
+                    )
+
+            for one in cases
+                said = pinned(one, words: words)
+
+                if said.len() > 0
+                    wrong @ wrong.push(said)
+
+    if cases.len() < LEAST_CASES
+        wrong @ wrong.push(
+            "  read " + cases.len().to_str() + " of the stop's cases, fewer than " + LEAST_CASES.to_str() + ": its words would be held to no program that prints them"
+        )
+
+    match c_return_arms(c)
+        .err unread =>
+            wrong @ wrong.push("  " + unread.msg)
+        .ok arms =>
+            if arms.len() < LEAST_ARMS
+                wrong @ wrong.push(
+                    "  read " + arms.len().to_str() + " arms of `hero_c_returned_refuse`, fewer than " + LEAST_ARMS.to_str() + ": the extractor reads nothing and this check would pass vacuously"
+                )
+
+            for arm in arms
+                if !strings.has_prefix(s: arm.words, prefix: C_RETURN_OPENS)
+                    wrong @ wrong.push(
+                        "  `hero_c_returned_refuse`'s arm for HERO_SIG_" + arm.kind + " no longer opens `" + C_RETURN_OPENS + "`, the stop spec § 13's `returning into the program` names (panel 264's R3): " + arm.words
+                    )
+
+                if !strings.contains(s: arm.words, substr: C_RETURN_KEEPS)
+                    wrong @ wrong.push(
+                        "  `hero_c_returned_refuse`'s arm for HERO_SIG_" + arm.kind + " says no `" + C_RETURN_KEEPS + "`, so it tells a program less than spec § 13 promises at C's return (panel 264's R3): " + arm.words
+                    )
+
+    return wrong.join("\n")
+
+# What is wrong of the stop for a callback resumed on another thread, one
+# line each, or empty where the sentence makes its claim and the stop in
+# `cb`, `runtime/parts/cbstack.c`'s text, says its side.
+function moved_verdict(spec: str, cb: str) -> str
+    wrong: [str] @= []
+
+    match sentence_from(spec: spec, opens: MOVED_OPENS)
+        .err lost =>
+            wrong @ wrong.push("  " + lost.msg)
+        .ok sentence =>
+            if !strings.contains(s: sentence, substr: MOVED_CLAIM)
+                wrong @ wrong.push(
+                    "  spec § 13's sentence opening `" + MOVED_OPENS + "` no longer says `" + MOVED_CLAIM + "`, which `hero_cb_moved`'s stop is held to (panel 263's R16)"
+                )
+
+    match moved_words(cb)
+        .err unread =>
+            wrong @ wrong.push("  " + unread.msg)
+        .ok words =>
+            if !strings.contains(s: words, substr: MOVED_SAYS)
+                wrong @ wrong.push(
+                    "  `hero_cb_moved`'s stop no longer says `" + MOVED_SAYS + "`, the side of spec § 13's `saying so` for a callback resumed on another thread (panel 263's R16): " + words
+                )
+
+    return wrong.join("\n")
+
+# The words of `hero_cb_moved`'s stop: every string literal from its
+# definition's head to the `}` alone on its line that ends it, joined in
+# order, the name of the callback, which is no literal, read as nothing.
+function moved_words(cb: str) -> str?
+    start = strings.index_of(text: cb, needle: MOVED_STOP)
+
+    if start.is_err()
+        return fail(
+            code: "no_stop",
+            msg: "`runtime/parts/cbstack.c` holds no `" + MOVED_STOP + "`, the function whose stop spec § 13's sentence on a callback resumed on another thread describes"
+        )
+    words: str @= ""
+
+    for row in strings.lines(cb.slice(from: start.must(), to: cb.len()))
+        if row == "}"
+            return ok(words)
+        words @ words + all_literals(row)
+
+    return fail(code: "no_end", msg: "`hero_cb_moved` has no `}` alone on its line, so its words were not read")
+
+# Every string literal of `row`, joined in order, each between a double quote
+# and the next one no backslash escapes.
+function all_literals(row: str) -> str
+    out: str @= ""
+    at: i64 @= 0
+    inside: bool @= false
+
+    while at < row.len()
+        byte = row[at]
+
+        if inside && byte == 92 && at + 1 < row.len()
+            out @ out + row.slice(from: at, to: at + 2)
+            at @ at + 2
+            continue
+
+        if byte == 34
+            inside @ !inside
+        else if inside
+            out @ out + row.slice(from: at, to: at + 1)
+        at @ at + 1
+
+    return out
+
+# Empty where `one` is there to run, ends in an abort, and pins the stop's own
+# words; else what is wrong, in one line.
+function pinned(one: Case, words: str) -> str
+    where = GOLDENS + one.name
+
+    if !one.runs
+        return "  " + where + ".hero is gone, so " + where + ".expected pins a stop nothing runs"
+
+    match one.expected
+        .err _ =>
+            return "  cannot read " + where + ".expected, the case that runs the stop at the handler's return (panel 264's R2)"
+        .ok text =>
+            match expectation.split(text)
+                .err bad =>
+                    return "  " + where + ".expected: " + bad.msg
+                .ok want =>
+                    match want.ending
+                        .panics p =>
+                            if strings.has_prefix(s: "panic: " + p.message, prefix: words)
+                                return ""
+                            return "  " + where + ".expected pins words the stop at the handler's return does not say: " + p.message
+                        .silent | .exits _ =>
+                            return "  " + where + ".expected no longer ends in an abort, so its program no longer stops at the handler's return"
+
+# The sentence of spec § 13 that opens `SENTENCE_OPENS`, to its first full
+# stop.
+function sentence_of(spec: str) -> str?
+    return sentence_from(spec: spec, opens: SENTENCE_OPENS)
+
+# The sentence of spec § 13 that opens `opens`, to its first full stop.
+function sentence_from(spec: str, opens: str) -> str?
+    at = strings.index_of(text: spec, needle: opens)
+
+    if at.is_err()
+        return fail(
+            code: "no_sentence",
+            msg: "spec § 13 holds no sentence opening `" + opens + "`, where panels 263 and 264 say what the stops at a return do"
+        )
+    rest = spec.slice(from: at.must(), to: spec.len())
+    ends = strings.index_of(text: rest, needle: ". ")
+
+    if ends.is_err()
+        return fail(code: "no_full_stop", msg: "spec § 13's sentence opening `" + opens + "` has no full stop")
+    return ok(rest.slice(from: 0, to: ends.must()))
+
+# The rows of a stop's words: from the line `WORDS_OPEN` after `stop` to the
+# `};` that closes it, inside that function, whose end is a `}` alone on its
+# line.
+function words_rows(c: str, stop: str) -> [str]?
+    start = strings.index_of(text: c, needle: stop)
+
+    if start.is_err()
+        return fail(
+            code: "no_stop",
+            msg: "`runtime/parts/sigguard.c` holds no `" + stop + "`, a function whose stop spec § 13's sentence on when a signal handler of C's ends describes"
+        )
+    rows: [str] @= []
+    opened: bool @= false
+
+    for row in strings.lines(c.slice(from: start.must(), to: c.len()))
+        if row == "}"
+            break
+        head = strings.trimmed(row)
+
+        if !opened
+            opened @ head == WORDS_OPEN
+            continue
+
+        if head == "};"
+            return ok(rows)
+        rows @ rows.push(row)
+
+    return fail(
+        code: "no_words",
+        msg: "`" + stop + "...)` holds no `" + WORDS_OPEN + "` closed by `};`, so the stop's words were not read"
+    )
+
+# The words of the stop at the handler's return, its literals joined as the C
+# compiler joins them, to the runtime's own sentence that ends every signal
+# refusal. A part that is neither is told, never skipped, since the words read
+# would then be fewer than the words printed.
+function returned_words(c: str) -> str?
+    match words_rows(c: c, stop: RETURNED_STOP)
+        .err e =>
+            return fail(code: e.code, msg: e.msg)
+        .ok rows =>
+            words: str @= ""
+
+            for row in rows
+                head = strings.trimmed(row)
+
+                if head == REMEDY_PART
+                    return ok(words)
+                literal = spec_refusals.literals_of(row)
+
+                if literal.len() == 0
+                    return fail(
+                        code: "unread",
+                        msg: "`hero_signal_returned_refuse`'s stop holds a part this check cannot read, `" + head + "`: it reads string literals and the runtime's own sentence alone"
+                    )
+                words @ words + literal
+
+            return fail(
+                code: "no_remedy",
+                msg: "`hero_signal_returned_refuse`'s stop no longer ends at `" + REMEDY_PART + "`, spec § 13's own sentence that ends every signal refusal"
+            )
+
+# The arms of the stop at C's return into the program, each the whole message
+# a program in that state reads: the literals before the arms, the arm's own,
+# and those after the arms, the call's name and its place read as nothing. An
+# arm opens on the line whose text starts `inside == HERO_SIG_NAME` or `:
+# inside == HERO_SIG_NAME`, or, for the last, `: "` (the ternary's final
+# branch); the arms end at the first literal line that ends `",`, the one that
+# closes the ternary.
+function c_return_arms(c: str) -> [spec_refusals.Refusal]?
+    match words_rows(c: c, stop: C_RETURN_STOP)
+        .err e =>
+            return fail(code: e.code, msg: e.msg)
+        .ok rows =>
+            opening: str @= ""
+            after: str @= ""
+            kinds: [str] @= []
+            own: [str] @= []
+            closed: bool @= false
+
+            for row in rows
+                head = strings.trimmed(row)
+                opened = arm_name(head)
+
+                if !closed && opened.len() > 0
+                    kinds @ kinds.push(opened)
+                    own @ own.push("")
+                literal = spec_refusals.literals_of(row)
+
+                if closed
+                    after @ after + literal
+                else if kinds.len() == 0
+                    opening @ opening + literal
+                else
+                    own[own.len() - 1] @ own[own.len() - 1] + literal
+                    closed @ literal.len() > 0 && strings.has_suffix(s: head, suffix: "\",")
+
+            out: [spec_refusals.Refusal] @= []
+
+            for at in range(from: 0, to: kinds.len())
+                out @ out.push(spec_refusals.Refusal(kind: kinds[at], words: opening + own[at] + after))
+
+            return ok(out)
+
+# The name an arm's opening line answers, `PARKED` for a line that opens `:
+# inside == HERO_SIG_PARKED`, `default` for the branch that opens `: "`, and
+# empty for every other line.
+function arm_name(head: str) -> str
+    for opener in ["inside == HERO_SIG_", ": inside == HERO_SIG_"]
+        if strings.has_prefix(s: head, prefix: opener)
+            return spec_refusals.upper_word(head.slice(from: opener.len(), to: head.len()))
+
+    if strings.has_prefix(s: head, prefix: ": \"")
+        return "default"
+    return ""
+
+# The golden as the tree holds it, read from the repository's root.
+function cases_in_tree() -> [Case]
+    out: [Case] @= []
+
+    for name in CASES
+        out @ out.push(
+            Case(name: name, expected: read_file(GOLDENS + name + ".expected"), runs: !read_file(GOLDENS + name + ".hero").is_err())
+        )
+
+    return out
+
+# A stop at the handler's return as the runtime writes it, and one at C's
+# return with the first `arms` of `FIXTURE_ARMS` before the default, each
+# arm's words its own name, for the tests below.
+constant FIXTURE_ARMS: [str]
+    [
+        "ONE"
+        "TWO"
+        "THREE"
+        "FOUR"
+        "FIVE"
+    ]
+
+function returned_fixture() -> str
+    return "static _Noreturn void hero_signal_returned_refuse(void) {\n    const char *const said[] = {\n        \"panic: a signal handler of C's returned after a jump \"\n        \"by a save point this runtime cannot see. \",\n        HERO_SIGNAL_REMEDY,\n    };\n    hero_signal_stop(said, 2);\n}\n"
+
+function c_return_fixture(arms: i64) -> str
+    rows: str @= "static _Noreturn void hero_c_returned_refuse(const HeroPlace *here, const char *name, int inside) {\n    const char *const said[] = {\n        \"panic: C returned into the program from `\",\n        name,\n        \"` while a handler \",\n"
+
+    for at in range(from: 0, to: arms)
+        lead: str @= ": "
+
+        if at == 0
+            lead @ ""
+        rows @ rows + "        " + lead + "inside == HERO_SIG_" + FIXTURE_ARMS[at] + "\n            ? \"was \"\n              \"" + FIXTURE_ARMS[at] + "\"\n"
+
+    rows @ rows + "            : \"began\",\n        \", so the handler was not seen to end.\\n  at \",\n        here->path,\n        \":\",\n    };\n    hero_signal_stop(said, 9);\n}\n"
+    return rows
+
+test "the stop at the handler's return is read to the runtime's sentence, and a part that is no literal or no sentence is told"
+    c = returned_fixture()
+    assert returned_words(c).must() == "panic: a signal handler of C's returned after a jump by a save point this runtime cannot see. "
+
+    # A part that is neither a literal nor the runtime's sentence is told,
+    # never skipped; words that never reach the sentence are told too.
+    odd = strings.split_text(text: c, separator: "        HERO_SIGNAL_REMEDY,\n").join(
+        "        what,\n        HERO_SIGNAL_REMEDY,\n"
+    )
+
+    match returned_words(odd)
+        .ok _ =>
+            assert false
+        .err e =>
+            assert strings.contains(s: e.msg, substr: "cannot read, `what,`")
+
+    match returned_words(strings.split_text(text: c, separator: "        HERO_SIGNAL_REMEDY,\n").join(""))
+        .ok _ =>
+            assert false
+        .err e =>
+            assert strings.contains(s: e.msg, substr: "no longer ends at `HERO_SIGNAL_REMEDY,`")
+
+    # A file with no such function, or one whose words never open, reads none.
+    assert returned_words("int main(void) { return 0; }\n").is_err()
+    assert returned_words("static _Noreturn void hero_signal_returned_refuse(void) {\n    return;\n}\n").is_err()
+
+test "the arms of the stop at C's return are read whole, the opening and the words after the arms joined to each"
+    got = c_return_arms(c_return_fixture(2)).must()
+    assert got.len() == 3
+    assert got[0].kind == "ONE"
+    assert got[0].words == "panic: C returned into the program from `` while a handler was ONE, so the handler was not seen to end.\\n  at :"
+    assert got[1].kind == "TWO"
+    assert got[1].words == "panic: C returned into the program from `` while a handler was TWO, so the handler was not seen to end.\\n  at :"
+    assert got[2].kind == "default"
+    assert got[2].words == "panic: C returned into the program from `` while a handler began, so the handler was not seen to end.\\n  at :"
+
+    # A file with no such function reads none.
+    assert c_return_arms("int main(void) { return 0; }\n").is_err()
+
+test "a sentence that loses a claim, a stop re-worded past its side, an arm that loses its claim and a case pinning other words are each told"
+    spec = "text. " + SENTENCE_OPENS + " when it returns, and where C does so by a save this runtime cannot see, the program may abort when the handler returns, saying so; a callback may abort, saying the handler was not seen to end, and so may a call of C's returning into the program, as it returns. No function.\n"
+    c = returned_fixture() + c_return_fixture(5)
+    good = Case(
+        name: "good",
+        expected: ok("1\n!panic: a signal handler of C's returned after a jump by a save point this runtime cannot see. No function.\n"),
+        runs: true
+    )
+    assert verdict(spec: spec, c: c, cases: [good]) == ""
+
+    # The sentence without one of its four claims, or not there at all.
+    for claim in ["by a save this runtime cannot see", "may abort when the handler returns, saying so", "returning into the program", "as it returns"]
+        assert strings.contains(
+            s: verdict(spec: strings.split_text(text: spec, separator: claim).join("quietly"), c: c, cases: [good]),
+            substr: "no longer says `" + claim + "`"
+        )
+
+    assert strings.contains(s: verdict(spec: "nothing here", c: c, cases: [good]), substr: "holds no sentence opening")
+
+    # The stop at the handler's return re-worded past its cause or its moment.
+    assert strings.contains(
+        s: verdict(spec: spec, c: strings.split_text(text: c, separator: "cannot see").join("does not follow"), cases: [good]),
+        substr: "no longer says `by a save point this runtime cannot see`"
+    )
+    assert strings.contains(
+        s: verdict(spec: spec, c: strings.split_text(text: c, separator: "C's returned after").join("C's was left by"), cases: [good]),
+        substr: "no longer says `a signal handler of C's returned after`"
+    )
+
+    # The stop at C's return: words after the arms that lose the claim are told
+    # once for every arm, an opening re-worded once for every arm, and too few
+    # arms read as the vacuity it is.
+    lost = verdict(
+        spec: spec,
+        c: strings.split_text(text: c, separator: "not seen to end").join("still running"),
+        cases: [good]
+    )
+    assert strings.contains(s: lost, substr: "arm for HERO_SIG_ONE says no `seen to end`")
+    assert strings.contains(s: lost, substr: "arm for HERO_SIG_default says no `seen to end`")
+    assert strings.contains(
+        s: verdict(spec: spec, c: strings.split_text(text: c, separator: "C returned into").join("C came back into"), cases: [good]),
+        substr: "arm for HERO_SIG_FIVE no longer opens"
+    )
+    assert strings.contains(
+        s: verdict(spec: spec, c: returned_fixture() + c_return_fixture(2), cases: [good]),
+        substr: "read 3 arms of `hero_c_returned_refuse`"
+    )
+
+    # A case pinning words the stop does not say; one that no longer aborts;
+    # one whose program is gone; one that cannot be read; none at all.
+    other = Case(name: "other", expected: ok("!panic: a signal handler of C's returned too late\n"), runs: true)
+    quiet = Case(name: "quiet", expected: ok("1\n"), runs: true)
+    gone = Case(name: "gone", expected: good.expected, runs: false)
+    unread = Case(name: "unread", expected: fail(code: "file_not_found", msg: "no such file"), runs: true)
+    told = verdict(spec: spec, c: c, cases: [other, quiet, gone, unread, good])
+    assert strings.contains(s: told, substr: "other.expected pins words the stop at the handler's return does not say")
+    assert strings.contains(s: told, substr: "quiet.expected no longer ends in an abort")
+    assert strings.contains(s: told, substr: "gone.hero is gone")
+    assert strings.contains(s: told, substr: "cannot read tests/golden/run/unread.expected")
+    assert !strings.contains(s: told, substr: "run/good")
+    assert strings.contains(s: verdict(spec: spec, c: c, cases: []), substr: "read 0 of the stop's cases")
+
+# A declaration of the stop for a callback resumed on another thread, and its
+# definition as the runtime writes it, the callback's name no literal.
+function moved_fixture() -> str
+    return "static _Noreturn void hero_cb_moved(const char *who);\nint x;\nstatic _Noreturn void hero_cb_moved(const char *who) {\n    const char *const said[] = {\"panic: \", who != NULL ? who : \"a function\",\n                                \", which C suspended, was resumed \"\n                                \"by C on another thread\"};\n    hero_signal_stop(said, 3);\n}\n"
+
+test "the stop for a callback resumed on another thread is read from its definition, and a sentence or a stop that loses its side is told"
+    cb = moved_fixture()
+    assert moved_words(cb).must() == "panic: a function, which C suspended, was resumed by C on another thread"
+    spec = "text. " + MOVED_OPENS + ", the program aborts; and a callback C calls on a thread of its own aborts, saying it ran on a thread this program did not start, and one C suspends inside a call it made and resumes on another thread aborts there, saying so. Where a.\n"
+    assert moved_verdict(spec: spec, cb: cb) == ""
+
+    # The sentence without its claim, or not there at all.
+    assert strings.contains(
+        s: moved_verdict(spec: strings.split_text(text: spec, separator: "aborts there, saying so").join("aborts"), cb: cb),
+        substr: "no longer says `resumes on another thread aborts there, saying so`"
+    )
+    assert strings.contains(s: moved_verdict(spec: "nothing here", cb: cb), substr: "holds no sentence opening")
+
+    # The stop re-worded past its side, or present only as a declaration.
+    assert strings.contains(
+        s: moved_verdict(spec: spec, cb: strings.split_text(text: cb, separator: "another thread").join("its own thread")),
+        substr: "no longer says `was resumed by C on another thread`"
+    )
+    assert strings.contains(
+        s: moved_verdict(spec: spec, cb: "static _Noreturn void hero_cb_moved(const char *who);\n"),
+        substr: "holds no `static _Noreturn void hero_cb_moved(const char *who) {`"
+    )
+
+    # A literal holding an escaped quote is read whole, and code between two
+    # literals is not.
+    assert all_literals("    \"a \\\"b\\\" c\", x, \"d\"") == "a \\\"b\\\" cd"
+
+# Panels 264's R2 and R3 and 263's R16 on the tree: the sentences spec § 13
+# holds, the three stops the runtime prints and the golden that runs the first
+# agree, and the stop at C's return has the arms its states give it.
+test "the sentence, both stops and the golden as the tree holds them agree"
+    c = read_file("runtime/parts/sigguard.c").must()
+    kinds: [str] @= []
+
+    for arm in c_return_arms(c).must()
+        kinds @ kinds.push(arm.kind)
+
+    assert kinds.join(" ") == "UNSURE SWITCHED REENTERED ONSTACK HELD PARKED OFFSTACK UNPLACED AWAY default"
+    got = cases_in_tree()
+    assert got.len() == 1
+    spec = read_file("spec/heroes-spec.md").must()
+    assert verdict(spec: spec, c: c, cases: got) == ""
+    assert moved_verdict(spec: spec, cb: read_file("runtime/parts/cbstack.c").must()) == ""
