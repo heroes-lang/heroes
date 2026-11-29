@@ -1194,8 +1194,15 @@ static bool hero_cb_c_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
  * first frame under a door links to it whether or not the C between keeps
  * frame records, since the switch hands C x29 naming it. A walk that leaves
  * the range or goes down answers none, the safe direction: the callback takes
- * a runtime stack of its own. */
-__attribute__((unused)) static HeroCbDoor *hero_cb_reached_in(HeroCbThread *t, uintptr_t fp, uintptr_t lo, uintptr_t hi) {
+ * a runtime stack of its own.
+ *
+ * Never inlined (lane costcut, step 238a): asked only where a door is open,
+ * its array of the doors asked made every decision a frame the stack
+ * protector guards where the C compiler guards one by default (Darwin's), the
+ * guard's word written and checked on every callback C called with no door
+ * open. */
+__attribute__((unused, noinline)) static HeroCbDoor *hero_cb_reached_in(HeroCbThread *t, uintptr_t fp, uintptr_t lo,
+                                                                        uintptr_t hi) {
     HeroCbDoor *asked[HERO_CB_DOORS_ASKED];
     int n = 0;
     for (HeroCbDoor *d = t->newest; d != NULL && n < HERO_CB_DOORS_ASKED; d = d->older) asked[n++] = d;
@@ -2690,10 +2697,16 @@ void hero_cb_door_close(HeroCbDoorSpace *space) {
  * identity. Bounded by C's known range, read upward
  * from the callback's caller, and by a count of frames; a walk that leaves
  * the range, finds no unwind data where a return address should be, or runs
- * out answers none, the safe direction. */
+ * out answers none, the safe direction. Never inlined, as POSIX's walk is not
+ * (`hero_cb_reached_in`; lane costcut, step 238a): asked only where a door is
+ * open, its context of 1,232 bytes and its calls into the system's unwinder
+ * made every decision a frame of 1,496 bytes, 56 without it, though the
+ * decision still keeps eight registers and gained one instruction alone
+ * on the box. */
 #define HERO_CB_WIN_WALK 32
 void hero_cb_door_back(void);
-static HeroCbDoor *hero_cb_reached_win(HeroCbThread *t, const HeroCbDecided *b, uintptr_t hi) {
+__attribute__((noinline)) static HeroCbDoor *hero_cb_reached_win(HeroCbThread *t, const HeroCbDecided *b,
+                                                                 uintptr_t hi) {
     HeroCbDoor *asked[HERO_CB_DOORS_ASKED];
     int n = 0;
     for (HeroCbDoor *d = t->newest; d != NULL && n < HERO_CB_DOORS_ASKED; d = d->older) asked[n++] = d;
