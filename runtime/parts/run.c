@@ -2025,6 +2025,30 @@ int64_t hero_run_go(const char *program, const char *in_path,
     }
     hero_run_words[hero_run_count] = NULL;
 
+    /* **THE FIRST WORD IS THE PROGRAM, OR NOTHING RUNS ON ANY SYSTEM**
+     * (2026-11-29, the CI's Windows leg at a1d66991d). The two arms below
+     * start different things: POSIX starts `program` and hands the words as
+     * its argv, Windows starts the command line's first word and reads no
+     * `program` at all (`CreateProcessW` with no application name, below). A
+     * launch whose first word is not its program therefore ran two programs
+     * on two systems, and the compiler's own test of the runtime's paths was
+     * one: its words opened with `-std=gnu11`, so Windows looked for a
+     * program of that name and started none, while Darwin and Linux started
+     * clang, gave it `-std=gnu11` as its own name, and compiled the runtime
+     * without that word, green. Every launch this tree makes names its
+     * program twice, as `program` and as its first word (read that day over
+     * `selfhost/`, `tests/harness/` and the `run` cases), so the two
+     * disagreeing is the caller's mistake and stops it here, by name, on
+     * every system, as a malformed word or variable does above. */
+    if (strcmp(hero_run_words[0], program) != 0) {
+        char said[640];
+        snprintf(said, sizeof said,
+                 "a program was started as `%.200s` with `%.200s` as its first word, which is the name it is "
+                 "handed and the one Windows starts: push the program's own name first",
+                 program, hero_run_words[0]);
+        hero_panic(said);
+    }
+
 #if defined(_WIN32)
     /* Windows has no argv at the operating-system level: `CreateProcess` takes
      * one command-line STRING which the child's C runtime parses back. So the

@@ -316,7 +316,9 @@ int64_t hero_fs_set_flag(const char *path);
  * and a NUL-packed string is `error[unknown_escape]`, so there is no Heroes
  * value that can carry an argument list (panel 098). Push the words, run, reset.
  * `hero_run_words[0]` is argv[0] by convention, so the program's own name is
- * pushed first like every other word.
+ * pushed first like every other word. **A first word that is not `program` is
+ * a panic, on every system** (2026-11-29): POSIX starts `program` and Windows
+ * the first word, so the two disagreeing started different programs.
  *
  * An empty `out_path` or `err_path` INHERITS that stream, so the child writes
  * where this process writes — the right default for `heroes run`, whose whole
