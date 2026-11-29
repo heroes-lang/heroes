@@ -473,7 +473,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("653baa8b75fa7d3e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2c3903d10c088e24", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs582aheadersunclosedpackpushleavestwomodulesonerecordlayout\tfixedbugs-582-a-header-s-unclosed-pack-push-leaves-two-modules-one-record-layout\nfixedbugs582pair\tpair\n");

@@ -149,25 +149,30 @@ void h_astrcrossesintoathreadandbackcopiedeachway_main(void);
 HeroStr h_astrcrossesintoathreadandbackcopiedeachway_grown(HeroStr h0_word);
 HeroStr h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown(HeroStr h0_word);
 void hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown(void);
+HERO_CB_DESC(hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown);
 HeroStr h_astrcrossesintoathreadandbackcopiedeachway_same(HeroStr h0_word);
 HeroStr h_0cb_astrcrossesintoathreadandbackcopiedeachway_same(HeroStr h0_word);
 void hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_same(void);
+HERO_CB_DESC(hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_same);
 HeroStr h_astrcrossesintoathreadandbackcopiedeachway_literal(HeroStr h0_word);
 HeroStr h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal(HeroStr h0_word);
 void hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal(void);
+HERO_CB_DESC(hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal);
 HeroStr h_astrcrossesintoathreadandbackcopiedeachway_nested(HeroStr h0_word);
 HeroStr h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested(HeroStr h0_word);
 void hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested(void);
+HERO_CB_DESC(hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested);
 int64_t h_astrcrossesintoathreadandbackcopiedeachway_twice(int64_t h0_n);
 int64_t h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice(int64_t h0_n);
 void hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice(void);
+HERO_CB_DESC(hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_astrcrossesintoathreadandbackcopiedeachway_grown) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown, h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown);
-    if (hero_f == (void (*)(void))h_astrcrossesintoathreadandbackcopiedeachway_same) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_same, h_0cb_astrcrossesintoathreadandbackcopiedeachway_same);
-    if (hero_f == (void (*)(void))h_astrcrossesintoathreadandbackcopiedeachway_literal) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal, h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal);
-    if (hero_f == (void (*)(void))h_astrcrossesintoathreadandbackcopiedeachway_nested) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested, h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested);
-    if (hero_f == (void (*)(void))h_astrcrossesintoathreadandbackcopiedeachway_twice) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice, h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice);
+    if (hero_f == (void (*)(void))h_astrcrossesintoathreadandbackcopiedeachway_grown) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown, h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown, hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown);
+    if (hero_f == (void (*)(void))h_astrcrossesintoathreadandbackcopiedeachway_same) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_same, h_0cb_astrcrossesintoathreadandbackcopiedeachway_same, hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_same);
+    if (hero_f == (void (*)(void))h_astrcrossesintoathreadandbackcopiedeachway_literal) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal, h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal, hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal);
+    if (hero_f == (void (*)(void))h_astrcrossesintoathreadandbackcopiedeachway_nested) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested, h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested, hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested);
+    if (hero_f == (void (*)(void))h_astrcrossesintoathreadandbackcopiedeachway_twice) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice, h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice, hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice);
     return hero_cb_value_given(hero_f);
 }
 
@@ -247,7 +252,7 @@ HeroStr h_astrcrossesintoathreadandbackcopiedeachway_grown(HeroStr h0_word) { he
     t9 = h2_n; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("a-str-crosses-into-a-thread-and-back-copied-each-way.hero", "a-str-crosses-into-a-thread-and-back-copied-each-way.grown", 27, 13); h2_n = t11; goto hero_bb1; hero_bb3:
 #line 29
     t12 = h1_out; t13 = HERO_STR_LIT(hero_str_7c); t14 = hero_str_concat(t12, t13); t20 = h4_own4; h4_own4 = t14; hero_str_decref(t20); t15 = h0_word; t16 = hero_str_concat(t14, t15); t21 = h5_own5; h5_own5 = t16; hero_str_decref(t21);
-#line 251 "astrcrossesintoathreadandbackcopiedeachway.c"
+#line 256 "astrcrossesintoathreadandbackcopiedeachway.c"
     hero_str_incref(t16);
     hero_str_release_at(&h1_out);
     hero_str_release_at(&h3_own3);
@@ -256,13 +261,14 @@ HeroStr h_astrcrossesintoathreadandbackcopiedeachway_grown(HeroStr h0_word) { he
     return t16;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown);
 __attribute__((__noinline__)) static HeroStr h_0rcb_astrcrossesintoathreadandbackcopiedeachway_grown(HeroStr h0_word) {
-    hero_callback_entered("astrcrossesintoathreadandbackcopiedeachway.grown", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("astrcrossesintoathreadandbackcopiedeachway.grown", hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown);
     HeroStr hero_result = h_astrcrossesintoathreadandbackcopiedeachway_grown(h0_word);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown, hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown, h_0rcb_astrcrossesintoathreadandbackcopiedeachway_grown, "astrcrossesintoathreadandbackcopiedeachway.grown", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown, hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown, h_0rcb_astrcrossesintoathreadandbackcopiedeachway_grown, "astrcrossesintoathreadandbackcopiedeachway.grown", 1, HERO_CB_KIND(HeroStr), HERO_CB_KIND(HeroStr));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroStr h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown(HeroStr h0_word) {
     return ((HeroStr (*)(HeroStr h0_word))HERO_CB_IN(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_grown, h_0rcb_astrcrossesintoathreadandbackcopiedeachway_grown))(h0_word);
 }
@@ -270,18 +276,19 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroSt
 #line 31 "tests/golden/run/a-str-crosses-into-a-thread-and-back-copied-each-way.hero"
 HeroStr h_astrcrossesintoathreadandbackcopiedeachway_same(HeroStr h0_word) { hero_thread_guard("astrcrossesintoathreadandbackcopiedeachway.same"); HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_word;
-#line 274 "astrcrossesintoathreadandbackcopiedeachway.c"
+#line 280 "astrcrossesintoathreadandbackcopiedeachway.c"
     hero_str_incref(t1);
     return t1;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_same);
 __attribute__((__noinline__)) static HeroStr h_0rcb_astrcrossesintoathreadandbackcopiedeachway_same(HeroStr h0_word) {
-    hero_callback_entered("astrcrossesintoathreadandbackcopiedeachway.same", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("astrcrossesintoathreadandbackcopiedeachway.same", hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_same);
     HeroStr hero_result = h_astrcrossesintoathreadandbackcopiedeachway_same(h0_word);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_same, hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_same, h_0rcb_astrcrossesintoathreadandbackcopiedeachway_same, "astrcrossesintoathreadandbackcopiedeachway.same", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_same, hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_same, h_0rcb_astrcrossesintoathreadandbackcopiedeachway_same, "astrcrossesintoathreadandbackcopiedeachway.same", 1, HERO_CB_KIND(HeroStr), HERO_CB_KIND(HeroStr));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroStr h_0cb_astrcrossesintoathreadandbackcopiedeachway_same(HeroStr h0_word) {
     return ((HeroStr (*)(HeroStr h0_word))HERO_CB_IN(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_same, h_0rcb_astrcrossesintoathreadandbackcopiedeachway_same))(h0_word);
 }
@@ -293,19 +300,20 @@ HeroStr h_astrcrossesintoathreadandbackcopiedeachway_literal(HeroStr h0_word) { 
     t6 = HERO_STR_LIT(hero_str_7e47ff29); h1_ret0 = t6; goto hero_bb4; hero_bb2:
 #line 36
     t5 = HERO_STR_LIT(hero_str_7aa55c92); h1_ret0 = t5; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 297 "astrcrossesintoathreadandbackcopiedeachway.c"
+#line 304 "astrcrossesintoathreadandbackcopiedeachway.c"
     t7 = h1_ret0;
     hero_str_incref(t7);
     return t7;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal);
 __attribute__((__noinline__)) static HeroStr h_0rcb_astrcrossesintoathreadandbackcopiedeachway_literal(HeroStr h0_word) {
-    hero_callback_entered("astrcrossesintoathreadandbackcopiedeachway.literal", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("astrcrossesintoathreadandbackcopiedeachway.literal", hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal);
     HeroStr hero_result = h_astrcrossesintoathreadandbackcopiedeachway_literal(h0_word);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal, hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal, h_0rcb_astrcrossesintoathreadandbackcopiedeachway_literal, "astrcrossesintoathreadandbackcopiedeachway.literal", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal, hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal, h_0rcb_astrcrossesintoathreadandbackcopiedeachway_literal, "astrcrossesintoathreadandbackcopiedeachway.literal", 1, HERO_CB_KIND(HeroStr), HERO_CB_KIND(HeroStr));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroStr h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal(HeroStr h0_word) {
     return ((HeroStr (*)(HeroStr h0_word))HERO_CB_IN(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_literal, h_0rcb_astrcrossesintoathreadandbackcopiedeachway_literal))(h0_word);
 }
@@ -314,7 +322,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroSt
 HeroStr h_astrcrossesintoathreadandbackcopiedeachway_nested(HeroStr h0_word) { hero_thread_guard("astrcrossesintoathreadandbackcopiedeachway.nested"); int64_t h1_inner; HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, t2, t3, t4, t7, t8, t9, t10, t11, t12; HERO_NODEBUG h_0fn_6f1dc5d7 t1; HERO_NODEBUG int64_t t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_astrcrossesintoathreadandbackcopiedeachway_grown; t2 = h0_word; t3 = HERO_STR_LIT(hero_str_783b683f); t4 = hero_str_concat(t2, t3); t10 = h2_own2; h2_own2 = t4; hero_str_decref(t10); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-crosses-into-a-thread-and-back-copied-each-way.hero", "a-str-crosses-into-a-thread-and-back-copied-each-way.nested", 41, 13}; t5 = hero_ccd_h_astrcrossesintoathreadandbackcopiedeachway_hero_thread_spawn_str((h_0fn_6f1dc5d7)hero_callback_of((void (*)(void))t1), t4); } h1_inner = t5;
     t6 = h1_inner; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-crosses-into-a-thread-and-back-copied-each-way.hero", "a-str-crosses-into-a-thread-and-back-copied-each-way.nested", 42, 12}; t7 = hero_ccd_h_astrcrossesintoathreadandbackcopiedeachway_hero_thread_join_str(t6); } t11 = h3_own3; h3_own3 = t7; hero_str_decref(t11); t8 = HERO_STR_LIT(hero_str_627f5f99); t9 = hero_str_concat(t7, t8); t12 = h4_own4; h4_own4 = t9; hero_str_decref(t12);
-#line 318 "astrcrossesintoathreadandbackcopiedeachway.c"
+#line 326 "astrcrossesintoathreadandbackcopiedeachway.c"
     hero_str_incref(t9);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -322,13 +330,14 @@ HeroStr h_astrcrossesintoathreadandbackcopiedeachway_nested(HeroStr h0_word) { h
     return t9;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested);
 __attribute__((__noinline__)) static HeroStr h_0rcb_astrcrossesintoathreadandbackcopiedeachway_nested(HeroStr h0_word) {
-    hero_callback_entered("astrcrossesintoathreadandbackcopiedeachway.nested", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("astrcrossesintoathreadandbackcopiedeachway.nested", hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested);
     HeroStr hero_result = h_astrcrossesintoathreadandbackcopiedeachway_nested(h0_word);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested, hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested, h_0rcb_astrcrossesintoathreadandbackcopiedeachway_nested, "astrcrossesintoathreadandbackcopiedeachway.nested", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested, hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested, h_0rcb_astrcrossesintoathreadandbackcopiedeachway_nested, "astrcrossesintoathreadandbackcopiedeachway.nested", 1, HERO_CB_KIND(HeroStr), HERO_CB_KIND(HeroStr));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroStr h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested(HeroStr h0_word) {
     return ((HeroStr (*)(HeroStr h0_word))HERO_CB_IN(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_nested, h_0rcb_astrcrossesintoathreadandbackcopiedeachway_nested))(h0_word);
 }
@@ -336,16 +345,17 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroSt
 #line 44 "tests/golden/run/a-str-crosses-into-a-thread-and-back-copied-each-way.hero"
 int64_t h_astrcrossesintoathreadandbackcopiedeachway_twice(int64_t h0_n) { hero_thread_guard("astrcrossesintoathreadandbackcopiedeachway.twice"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("a-str-crosses-into-a-thread-and-back-copied-each-way.hero", "a-str-crosses-into-a-thread-and-back-copied-each-way.twice", 45, 12); return t3;
-#line 340 "astrcrossesintoathreadandbackcopiedeachway.c"
+#line 349 "astrcrossesintoathreadandbackcopiedeachway.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice);
 __attribute__((__noinline__)) static int64_t h_0rcb_astrcrossesintoathreadandbackcopiedeachway_twice(int64_t h0_n) {
-    hero_callback_entered("astrcrossesintoathreadandbackcopiedeachway.twice", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("astrcrossesintoathreadandbackcopiedeachway.twice", hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice);
     int64_t hero_result = h_astrcrossesintoathreadandbackcopiedeachway_twice(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice, hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice, h_0rcb_astrcrossesintoathreadandbackcopiedeachway_twice, "astrcrossesintoathreadandbackcopiedeachway.twice", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice, hero_cbd_h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice, h_0rcb_astrcrossesintoathreadandbackcopiedeachway_twice, "astrcrossesintoathreadandbackcopiedeachway.twice", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_astrcrossesintoathreadandbackcopiedeachway_twice, h_0rcb_astrcrossesintoathreadandbackcopiedeachway_twice))(h0_n);
 }
@@ -353,7 +363,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 48 "tests/golden/run/a-str-crosses-into-a-thread-and-back-copied-each-way.hero"
 HeroStr h_astrcrossesintoathreadandbackcopiedeachway_across(h_0fn_6f1dc5d7 h0_body, HeroStr h1_word) { HERO_NODEBUG HeroStr h2_own2 = {0}, t2, t4, t5; HERO_NODEBUG h_0fn_6f1dc5d7 t1; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_body; t2 = h1_word; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-crosses-into-a-thread-and-back-copied-each-way.hero", "a-str-crosses-into-a-thread-and-back-copied-each-way.across", 49, 41}; t3 = hero_ccd_h_astrcrossesintoathreadandbackcopiedeachway_hero_thread_spawn_str((h_0fn_6f1dc5d7)hero_callback_of((void (*)(void))t1), t2); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-crosses-into-a-thread-and-back-copied-each-way.hero", "a-str-crosses-into-a-thread-and-back-copied-each-way.across", 49, 12}; t4 = hero_ccd_h_astrcrossesintoathreadandbackcopiedeachway_hero_thread_join_str(t3); } t5 = h2_own2; h2_own2 = t4; hero_str_decref(t5);
-#line 357 "astrcrossesintoathreadandbackcopiedeachway.c"
+#line 367 "astrcrossesintoathreadandbackcopiedeachway.c"
     hero_str_incref(t4);
     hero_str_release_at(&h2_own2);
     return t4;
@@ -400,7 +410,7 @@ void h_astrcrossesintoathreadandbackcopiedeachway_main(void) { HeroStr h0_text =
     hero_print_str(t88); hero_print_int(t90); hero_print_str(t91); hero_print_str(t99); hero_print_end();
 #line 88
     t100 = HERO_STR_LIT(hero_str_4c910279); t101 = h_astrcrossesintoathreadandbackcopiedeachway_twice; t102 = ((__INT64_TYPE__)21); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-crosses-into-a-thread-and-back-copied-each-way.hero", "a-str-crosses-into-a-thread-and-back-copied-each-way.main", 88, 64}; t103 = hero_ccd_h_astrcrossesintoathreadandbackcopiedeachway_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t101), t102); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-str-crosses-into-a-thread-and-back-copied-each-way.hero", "a-str-crosses-into-a-thread-and-back-copied-each-way.main", 88, 39}; t104 = hero_ccd_h_astrcrossesintoathreadandbackcopiedeachway_hero_thread_join(t103); } hero_print_str(t100); hero_print_int(t104); hero_print_end();
-#line 404 "astrcrossesintoathreadandbackcopiedeachway.c"
+#line 414 "astrcrossesintoathreadandbackcopiedeachway.c"
     hero_str_release_at(&h0_text);
     hero_array_release_at(&h1_handles);
     hero_array_release_at(&h5_xs0);
@@ -428,7 +438,7 @@ hero_bb8:
     t50 = h2_k; t51 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t50, t51, &t52)) hero_panic_overflow_at("a-str-crosses-into-a-thread-and-back-copied-each-way.hero", "a-str-crosses-into-a-thread-and-back-copied-each-way.main", 72, 13); h2_k = t52; goto hero_bb6; hero_bb9:
 #line 71
     t47 = h3_right; t48 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t47, t48, &t49)) hero_panic_overflow_at("a-str-crosses-into-a-thread-and-back-copied-each-way.hero", "a-str-crosses-into-a-thread-and-back-copied-each-way.main", 71, 21); h3_right = t49; goto hero_bb8; hero_bb10: goto hero_bb8;
-#line 432 "astrcrossesintoathreadandbackcopiedeachway.c"
+#line 442 "astrcrossesintoathreadandbackcopiedeachway.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -527,7 +537,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5522a04008e9b311", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1c1ff9861ef7c3f6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("astrcrossesintoathreadandbackcopiedeachway\ta-str-crosses-into-a-thread-and-back-copied-each-way\n");

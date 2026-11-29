@@ -462,7 +462,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("017b28d263651381", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4878821779732466", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2364afieldafteraunionanothermodulesmacrowouldwidenreadsasitsown\tfixedbugs-2364-a-field-after-a-union-another-module-s-macro-would-widen-reads-as-its-own\nfixedbugs2364defineswide\tdefines_wide\nfixedbugs2364rbox\trbox\n");

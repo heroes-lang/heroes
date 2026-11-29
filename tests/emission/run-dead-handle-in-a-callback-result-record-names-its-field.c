@@ -290,9 +290,10 @@ void h_deadhandleinacallbackresultrecordnamesitsfield_main(void);
 struct pair h_deadhandleinacallbackresultrecordnamesitsfield_give(int32_t h0_k);
 struct pair h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give(int32_t h0_k);
 void hero_cbt_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give(void);
+HERO_CB_DESC(hero_cbd_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_deadhandleinacallbackresultrecordnamesitsfield_give) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give, h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give);
+    if (hero_f == (void (*)(void))h_deadhandleinacallbackresultrecordnamesitsfield_give) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give, h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give, hero_cbd_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give);
     return hero_cb_value_given(hero_f);
 }
 
@@ -376,31 +377,32 @@ __attribute__((__no_sanitize__("address"))) struct pair h_deadhandleinacallbackr
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-in-a-callback-result-record-names-its-field.hero", "dead-handle-in-a-callback-result-record-names-its-field.give", 22, 8}; t4 = hero_ccd_h_deadhandleinacallbackresultrecordnamesitsfield_one(); hero_unwind_returned(__builtin_frame_address(0)); } t5 = h0_k; t6 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t5}; t18 = h3_own3; h3_own3 = t6; h_0opt_e201354_release(&t18); t19 = h2_f0; h_0opt_e201354_retain(&t6); h2_f0 = t6; h_0opt_e201354_release(&t19); t7 = h2_f0; t8 = t7.hero_tag; t9 = ((__INT64_TYPE__)0); t10 = t8 == t9; if (t10) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 24
     t17 = h1_p;
-#line 380 "deadhandleinacallbackresultrecordnamesitsfield.c"
+#line 381 "deadhandleinacallbackresultrecordnamesitsfield.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
     h_0opt_e201354_release(hero_slot_escape(&h3_own3));
     return t17;
 hero_bb2:
 #line 22 "tests/golden/run/dead-handle-in-a-callback-result-record-names-its-field.hero"
     t13 = h2_f0; t14 = t13.hero_as.hero_ok; t15 = t4 == t14; if (t15) goto hero_bb4; else goto hero_bb5; hero_bb3: t11 = h2_f0; t12 = t11.hero_as.hero_err;
-#line 387 "deadhandleinacallbackresultrecordnamesitsfield.c"
+#line 388 "deadhandleinacallbackresultrecordnamesitsfield.c"
     hero_panic_must_at(t12, "dead-handle-in-a-callback-result-record-names-its-field.hero", "dead-handle-in-a-callback-result-record-names-its-field.give", 22, 17);
     hero_unreachable();
 hero_bb4:
 #line 23 "tests/golden/run/dead-handle-in-a-callback-result-record-names-its-field.hero"
     t16 = h1_p.b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-in-a-callback-result-record-names-its-field.hero", "dead-handle-in-a-callback-result-record-names-its-field.give", 23, 9}; { hero_handle_alive_at(t16, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t16, "node_free", ((void *)0), &hero_here); (void)hero_ccd_h_deadhandleinacallbackresultrecordnamesitsfield_node_free(t16); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t16, hero_life_0_0) && h1_p.b == t16) h1_p.b = hero_handle_dead(); } } goto hero_bb1; hero_bb5: goto hero_bb1;
-#line 393 "deadhandleinacallbackresultrecordnamesitsfield.c"
+#line 394 "deadhandleinacallbackresultrecordnamesitsfield.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static struct pair h_0rcb_deadhandleinacallbackresultrecordnamesitsfield_give(int32_t h0_k) {
-    hero_callback_entered("deadhandleinacallbackresultrecordnamesitsfield.give", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_deadhandleinacallbackresultrecordnamesitsfield_give);
+    HERO_CB_ENTERED("deadhandleinacallbackresultrecordnamesitsfield.give", hero_cbd_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_deadhandleinacallbackresultrecordnamesitsfield_give);
     struct pair hero_result = h_deadhandleinacallbackresultrecordnamesitsfield_give(h0_k);
     hero_callback_left();
     hero_handle_alive(hero_result.a, "the result of the callback `deadhandleinacallbackresultrecordnamesitsfield.give`, at `.a`");
     hero_handle_alive(hero_result.b, "the result of the callback `deadhandleinacallbackresultrecordnamesitsfield.give`, at `.b`");
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give, hero_cbd_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give, h_0rcb_deadhandleinacallbackresultrecordnamesitsfield_give, "deadhandleinacallbackresultrecordnamesitsfield.give", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give, hero_cbd_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give, h_0rcb_deadhandleinacallbackresultrecordnamesitsfield_give, "deadhandleinacallbackresultrecordnamesitsfield.give", 1, HERO_CB_KIND(int32_t), HERO_CB_KIND(struct pair));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) struct pair h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give(int32_t h0_k) {
     return ((struct pair (*)(int32_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give, h_0rcb_deadhandleinacallbackresultrecordnamesitsfield_give))(h0_k);
 }
@@ -408,7 +410,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) struct
 #line 26 "tests/golden/run/dead-handle-in-a-callback-result-record-names-its-field.hero"
 void h_deadhandleinacallbackresultrecordnamesitsfield_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_22e3cba1 t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_21c9984d); t2 = h_deadhandleinacallbackresultrecordnamesitsfield_give; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-in-a-callback-result-record-names-its-field.hero", "dead-handle-in-a-callback-result-record-names-its-field.main", 27, 23}; t3 = hero_ccd_h_deadhandleinacallbackresultrecordnamesitsfield_ask_pair((h_0fn_22e3cba1)hero_callback_of((void (*)(void))t2)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
-#line 412 "deadhandleinacallbackresultrecordnamesitsfield.c"
+#line 414 "deadhandleinacallbackresultrecordnamesitsfield.c"
 }
 HERO_TU_LOCAL _Bool h_deadhandleinacallbackresultrecordnamesitsfield_0Node_eq(node * const *hero_a, node * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
@@ -550,7 +552,7 @@ HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("739780935817d6eb", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3a94d9d96e25e7d0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("deadhandleinacallbackresultrecordnamesitsfield\tdead-handle-in-a-callback-result-record-names-its-field\n");

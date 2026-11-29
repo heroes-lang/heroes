@@ -377,7 +377,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("43cc9d545a39cc98", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0ac9f69a7047dd7d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2256athirdpartysheronameandheroosnamesbindasbefore\tfixedbugs-2256-a-third-partys-hero-name-and-hero-os-names-bind-as-before\n");

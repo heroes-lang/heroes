@@ -396,7 +396,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5dca6541269549d9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("24c7be873ca35abe", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2354arecordbelowthestackwithabitfieldkeepsitsbits\tfixedbugs-2354-a-record-below-the-stack-with-a-bit-field-keeps-its-bits\n");

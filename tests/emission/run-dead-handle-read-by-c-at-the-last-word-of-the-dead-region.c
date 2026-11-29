@@ -387,7 +387,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0f589e961d7d8a66", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5655f7db338b9b4b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("deadhandlereadbycatthelastwordofthedeadregion\tdead-handle-read-by-c-at-the-last-word-of-the-dead-region\n");

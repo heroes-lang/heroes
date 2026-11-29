@@ -242,9 +242,10 @@ void h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_main(void
 int64_t h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy(int64_t h0_n);
 int64_t h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy, h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy);
+    if (hero_f == (void (*)(void))h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy, h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy, hero_cbd_h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy);
     return hero_cb_value_given(hero_f);
 }
 
@@ -288,16 +289,17 @@ int64_t h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy(i
     t3 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.hero", "fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.busy", 18, 9}; (void)hero_ccd_h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_usleep(t3); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.hero", "fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.busy", 19, 5}; hero_held_release_at(&h1_x, &hero_here); }
     t5 = h0_n; return t5;
-#line 292 "fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.c"
+#line 293 "fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy);
 __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.busy", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.busy", hero_cbd_h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy);
     int64_t hero_result = h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy, hero_cbd_h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy, h_0rcb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy, "fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.busy", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy, hero_cbd_h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy, h_0rcb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy, "fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.busy", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy, h_0rcb_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy))(h0_n);
 }
@@ -307,7 +309,7 @@ void h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_main(void
     t1 = h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_busy; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.hero", "fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.main", 23, 14}; t3 = hero_ccd_h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_handle = t3;
     t4 = ((__UINT64_TYPE__)200000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.hero", "fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.main", 24, 9}; (void)hero_ccd_h_fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread_usleep(t4); }
     t6 = HERO_STR_LIT(hero_str_33a6a804); t7 = h0_handle; t8 = HERO_STR_LIT(hero_str_59d4f707); hero_print_str(t6); hero_print_int(t7); hero_print_str(t8); hero_print_end(); return;
-#line 311 "fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.c"
+#line 313 "fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -406,7 +408,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("36f587136ca76b51", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7df2e05802b57c37", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2552athreadholdingaleasewhenmainreturnsistoldasathread\tfixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread\n");

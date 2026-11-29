@@ -367,7 +367,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("391eef602f701836", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("001c48a6457e291b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs387afieldoranelementreadbeforeawritekeepsitsvalue\tfixedbugs-387-a-field-or-an-element-read-before-a-write-keeps-its-value\n");

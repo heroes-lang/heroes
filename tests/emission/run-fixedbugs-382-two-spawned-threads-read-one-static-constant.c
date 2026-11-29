@@ -117,9 +117,10 @@ void h_fixedbugs382twospawnedthreadsreadonestaticconstant_main(void);
 int64_t h_fixedbugs382twospawnedthreadsreadonestaticconstant_worker(int64_t h0_n);
 int64_t h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs382twospawnedthreadsreadonestaticconstant_worker) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker, h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker);
+    if (hero_f == (void (*)(void))h_fixedbugs382twospawnedthreadsreadonestaticconstant_worker) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker, h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker, hero_cbd_h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker);
     return hero_cb_value_given(hero_f);
 }
 
@@ -160,14 +161,14 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs382twospawnedthre
 #if HERO_STATIC_CONSTANTS
 #line 11 "tests/golden/run/fixedbugs-382-two-spawned-threads-read-one-static-constant.hero"
 HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382twospawnedthreadsreadonestaticconstant_K_33, int64_t, &hero_desc_int, 32, ((__INT64_TYPE__)3), ((__INT64_TYPE__)1), ((__INT64_TYPE__)4), ((__INT64_TYPE__)1), ((__INT64_TYPE__)5), ((__INT64_TYPE__)9), ((__INT64_TYPE__)2), ((__INT64_TYPE__)6), ((__INT64_TYPE__)5), ((__INT64_TYPE__)3), ((__INT64_TYPE__)5), ((__INT64_TYPE__)8), ((__INT64_TYPE__)9), ((__INT64_TYPE__)7), ((__INT64_TYPE__)9), ((__INT64_TYPE__)3), ((__INT64_TYPE__)2), ((__INT64_TYPE__)3), ((__INT64_TYPE__)8), ((__INT64_TYPE__)4), ((__INT64_TYPE__)6), ((__INT64_TYPE__)2), ((__INT64_TYPE__)6), ((__INT64_TYPE__)4), ((__INT64_TYPE__)3), ((__INT64_TYPE__)3), ((__INT64_TYPE__)8), ((__INT64_TYPE__)3), ((__INT64_TYPE__)2), ((__INT64_TYPE__)7), ((__INT64_TYPE__)9), ((__INT64_TYPE__)5)); HeroArrayHeader * h_fixedbugs382twospawnedthreadsreadonestaticconstant_K(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382twospawnedthreadsreadonestaticconstant_K_33);
-#line 164 "fixedbugs382twospawnedthreadsreadonestaticconstant.c"
+#line 165 "fixedbugs382twospawnedthreadsreadonestaticconstant.c"
 }
 #else
 
 #line 11 "tests/golden/run/fixedbugs-382-two-spawned-threads-read-one-static-constant.hero"
 HeroArrayHeader * h_fixedbugs382twospawnedthreadsreadonestaticconstant_K(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t33, *t34; HERO_NODEBUG int64_t t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26, t27, t28, t29, t30, t31, t32; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)3); t2 = ((__INT64_TYPE__)1); t3 = ((__INT64_TYPE__)4); t4 = ((__INT64_TYPE__)1); t5 = ((__INT64_TYPE__)5); t6 = ((__INT64_TYPE__)9); t7 = ((__INT64_TYPE__)2); t8 = ((__INT64_TYPE__)6); t9 = ((__INT64_TYPE__)5); t10 = ((__INT64_TYPE__)3); t11 = ((__INT64_TYPE__)5); t12 = ((__INT64_TYPE__)8); t13 = ((__INT64_TYPE__)9); t14 = ((__INT64_TYPE__)7); t15 = ((__INT64_TYPE__)9); t16 = ((__INT64_TYPE__)3); t17 = ((__INT64_TYPE__)2); t18 = ((__INT64_TYPE__)3); t19 = ((__INT64_TYPE__)8); t20 = ((__INT64_TYPE__)4); t21 = ((__INT64_TYPE__)6); t22 = ((__INT64_TYPE__)2); t23 = ((__INT64_TYPE__)6); t24 = ((__INT64_TYPE__)4); t25 = ((__INT64_TYPE__)3); t26 = ((__INT64_TYPE__)3); t27 = ((__INT64_TYPE__)8); t28 = ((__INT64_TYPE__)3); t29 = ((__INT64_TYPE__)2); t30 = ((__INT64_TYPE__)7); t31 = ((__INT64_TYPE__)9); t32 = ((__INT64_TYPE__)5); t33 = hero_array_new(&hero_desc_int, 32); hero_array_push_owned(&t33, &t1); hero_array_push_owned(&t33, &t2); hero_array_push_owned(&t33, &t3); hero_array_push_owned(&t33, &t4); hero_array_push_owned(&t33, &t5); hero_array_push_owned(&t33, &t6); hero_array_push_owned(&t33, &t7); hero_array_push_owned(&t33, &t8); hero_array_push_owned(&t33, &t9); hero_array_push_owned(&t33, &t10); hero_array_push_owned(&t33, &t11); hero_array_push_owned(&t33, &t12); hero_array_push_owned(&t33, &t13); hero_array_push_owned(&t33, &t14); hero_array_push_owned(&t33, &t15); hero_array_push_owned(&t33, &t16); hero_array_push_owned(&t33, &t17); hero_array_push_owned(&t33, &t18); hero_array_push_owned(&t33, &t19); hero_array_push_owned(&t33, &t20); hero_array_push_owned(&t33, &t21); hero_array_push_owned(&t33, &t22); hero_array_push_owned(&t33, &t23); hero_array_push_owned(&t33, &t24); hero_array_push_owned(&t33, &t25); hero_array_push_owned(&t33, &t26); hero_array_push_owned(&t33, &t27); hero_array_push_owned(&t33, &t28); hero_array_push_owned(&t33, &t29); hero_array_push_owned(&t33, &t30); hero_array_push_owned(&t33, &t31); hero_array_push_owned(&t33, &t32); t34 = h0_own0; h0_own0 = t33; hero_array_decref(t34);
-#line 171 "fixedbugs382twospawnedthreadsreadonestaticconstant.c"
+#line 172 "fixedbugs382twospawnedthreadsreadonestaticconstant.c"
     hero_array_incref(t33);
     hero_array_release_at(&h0_own0);
     return t33;
@@ -184,18 +185,19 @@ int64_t h_fixedbugs382twospawnedthreadsreadonestaticconstant_worker(int64_t h0_n
     t13 = h2_at; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("fixedbugs-382-two-spawned-threads-read-one-static-constant.hero", "fixedbugs-382-two-spawned-threads-read-one-static-constant.worker", 20, 14); h2_at = t15; goto hero_bb1; hero_bb3:
 #line 22
     t16 = h1_sum;
-#line 188 "fixedbugs382twospawnedthreadsreadonestaticconstant.c"
+#line 189 "fixedbugs382twospawnedthreadsreadonestaticconstant.c"
     hero_array_release_at(&h3_own3);
     return t16;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker);
 __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker(int64_t h0_n) {
-    hero_callback_entered("fixedbugs382twospawnedthreadsreadonestaticconstant.worker", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("fixedbugs382twospawnedthreadsreadonestaticconstant.worker", hero_cbd_h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker);
     int64_t hero_result = h_fixedbugs382twospawnedthreadsreadonestaticconstant_worker(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker, hero_cbd_h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker, h_0rcb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker, "fixedbugs382twospawnedthreadsreadonestaticconstant.worker", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker, hero_cbd_h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker, h_0rcb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker, "fixedbugs382twospawnedthreadsreadonestaticconstant.worker", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker, h_0rcb_fixedbugs382twospawnedthreadsreadonestaticconstant_worker))(h0_n);
 }
@@ -206,7 +208,7 @@ void h_fixedbugs382twospawnedthreadsreadonestaticconstant_main(void) { int64_t h
     t4 = h_fixedbugs382twospawnedthreadsreadonestaticconstant_worker; t5 = ((__INT64_TYPE__)20000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-382-two-spawned-threads-read-one-static-constant.hero", "fixedbugs-382-two-spawned-threads-read-one-static-constant.main", 26, 9}; t6 = hero_ccd_h_fixedbugs382twospawnedthreadsreadonestaticconstant_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t4), t5); } h1_b = t6;
     t7 = ((__INT64_TYPE__)20000); t8 = h_fixedbugs382twospawnedthreadsreadonestaticconstant_worker(t7); h2_here = t8;
     t9 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-382-two-spawned-threads-read-one-static-constant.hero", "fixedbugs-382-two-spawned-threads-read-one-static-constant.main", 28, 11}; t10 = hero_ccd_h_fixedbugs382twospawnedthreadsreadonestaticconstant_hero_thread_join(t9); } t11 = HERO_STR_LIT(hero_str_20); t12 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-382-two-spawned-threads-read-one-static-constant.hero", "fixedbugs-382-two-spawned-threads-read-one-static-constant.main", 28, 45}; t13 = hero_ccd_h_fixedbugs382twospawnedthreadsreadonestaticconstant_hero_thread_join(t12); } t14 = HERO_STR_LIT(hero_str_20); t15 = h2_here; hero_print_int(t10); hero_print_str(t11); hero_print_int(t13); hero_print_str(t14); hero_print_int(t15); hero_print_end(); return;
-#line 210 "fixedbugs382twospawnedthreadsreadonestaticconstant.c"
+#line 212 "fixedbugs382twospawnedthreadsreadonestaticconstant.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -305,7 +307,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("135918820b822b69", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5a5671c721903c4e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs382twospawnedthreadsreadonestaticconstant\tfixedbugs-382-two-spawned-threads-read-one-static-constant\n");

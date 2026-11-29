@@ -606,7 +606,7 @@ HERO_TU_LOCAL void h_0run_47d100e5(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0648946f6e6c3855", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4d45edb4047a493b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2695agenerichandsoverahandleandcopiesanumber\tfixedbugs-2695-a-generic-hands-over-a-handle-and-copies-a-number\n");

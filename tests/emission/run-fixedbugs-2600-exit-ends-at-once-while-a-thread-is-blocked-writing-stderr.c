@@ -250,9 +250,10 @@ __attribute__((__unused__)) void hero_value_h_library_exit(int64_t h0_code);
 int64_t h_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk(int64_t h0_n);
 int64_t h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk, h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk);
+    if (hero_f == (void (*)(void))h_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk, h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk, hero_cbd_h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk);
     return hero_cb_value_given(hero_f);
 }
 
@@ -345,20 +346,21 @@ int64_t h_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk(int
     t11 = h1_i; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("fixedbugs-2600-exit-ends-at-once-while-a-thread-is-blocked-writing-stderr.hero", "fixedbugs-2600-exit-ends-at-once-while-a-thread-is-blocked-writing-stderr.talk", 28, 13); h1_i = t13; goto hero_bb1; hero_bb3:
 #line 30
     t14 = h0_n;
-#line 349 "fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr.c"
+#line 350 "fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr.c"
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
     return t14;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk);
 __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr.talk", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr.talk", hero_cbd_h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk);
     int64_t hero_result = h_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk, hero_cbd_h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk, h_0rcb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk, "fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr.talk", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk, hero_cbd_h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk, h_0rcb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk, "fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr.talk", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk, h_0rcb_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk))(h0_n);
 }
@@ -369,7 +371,7 @@ void h_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_main(void) 
     t4 = h_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_talk; t5 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2600-exit-ends-at-once-while-a-thread-is-blocked-writing-stderr.hero", "fixedbugs-2600-exit-ends-at-once-while-a-thread-is-blocked-writing-stderr.main", 34, 13}; (void)hero_ccd_h_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t4), t5); }
     t7 = ((__UINT64_TYPE__)300000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2600-exit-ends-at-once-while-a-thread-is-blocked-writing-stderr.hero", "fixedbugs-2600-exit-ends-at-once-while-a-thread-is-blocked-writing-stderr.main", 35, 13}; (void)hero_ccd_h_fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr_usleep(t7); }
     t9 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2600-exit-ends-at-once-while-a-thread-is-blocked-writing-stderr.hero", "fixedbugs-2600-exit-ends-at-once-while-a-thread-is-blocked-writing-stderr.main", 36, 9}; h_library_exit(t9, &hero_here); } hero_unreachable(); goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 373 "fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr.c"
+#line 375 "fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr.c"
 }
 
 #line 231 "<heroes library>"
@@ -377,7 +379,7 @@ void h_library_exit(int64_t h0_code, const HeroPlace *hero_caller) { HERO_NODEBU
     t1 = h0_code; t2 = ((__INT64_TYPE__)0); t3 = t1 < t2; h1_b0 = t3; if (t3) goto hero_bb3; else goto hero_bb2; hero_bb1:
 #line 235
     t23 = h0_code; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_ccd_h_library_hero_exit(t23); }
-#line 381 "fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr.c"
+#line 383 "fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_status));
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
     hero_str_release_at(&h4_own4);
@@ -389,7 +391,7 @@ hero_bb2:
     t4 = h0_code; t5 = ((__INT64_TYPE__)255); t6 = t4 > t5; h1_b0 = t6; goto hero_bb3; hero_bb3: t7 = h1_b0; if (t7) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t8 = HERO_STR_LIT(hero_str_2633b9f3); t9 = HERO_STR_LIT(hero_str_1744a71f); t10 = h0_code; t11 = hero_int_to_str(t10); t24 = h4_own4; h4_own4 = t11; hero_str_decref(t24); t12 = hero_str_concat(t9, t11); t25 = h5_own5; h5_own5 = t12; hero_str_decref(t25); hero_str_incref(t8); hero_str_incref(t12); t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t8, .hero_msg = t12}}; t26 = h6_own6; h6_own6 = t13; h_0opt_e201354_release(&t26); t27 = h2_status; h_0opt_e201354_retain(&t13); h2_status = t13; h_0opt_e201354_release(&t27);
     t14 = h2_status; t28 = h3_f0; h_0opt_e201354_retain(&t14); h3_f0 = t14; h_0opt_e201354_release(&t28); t15 = h3_f0; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb6; else goto hero_bb7; hero_bb5: goto hero_bb1; hero_bb6: goto hero_bb1; hero_bb7: t19 = h3_f0; t20 = t19.hero_as.hero_err;
-#line 393 "fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr.c"
+#line 395 "fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr.c"
     hero_panic_library_at(t20, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }
@@ -494,7 +496,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("748a288f60375b8a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3b8781d576456c6f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2600exitendsatoncewhileathreadisblockedwritingstderr\tfixedbugs-2600-exit-ends-at-once-while-a-thread-is-blocked-writing-stderr\n");

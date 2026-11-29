@@ -335,7 +335,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("06d3319a6480f6f4", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4dd08adf7a8f07d9", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs563twodefaultsmeanwhattheirwrittenordersays\tfixedbugs-563-two-defaults-mean-what-their-written-order-says\n");

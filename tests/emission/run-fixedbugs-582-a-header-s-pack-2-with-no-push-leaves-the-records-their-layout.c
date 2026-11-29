@@ -473,7 +473,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6a5b24dc6ad12f2e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("31587e2200df4014", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs582aheaderspack2withnopushleavestherecordstheirlayout\tfixedbugs-582-a-header-s-pack-2-with-no-push-leaves-the-records-their-layout\nfixedbugs582pair\tpair\n");

@@ -235,7 +235,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2bf62a474f82a0b6", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("72f3838c6590b19b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("lentaparameterreadonlyisnamedinthedump\tlent-a-parameter-read-only-is-named-in-the-dump\n");

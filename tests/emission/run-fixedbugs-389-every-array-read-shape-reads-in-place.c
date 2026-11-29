@@ -314,7 +314,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2dada3384ae48b00", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("74aafc7d60f29be5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs389everyarrayreadshapereadsinplace\tfixedbugs-389-every-array-read-shape-reads-in-place\n");

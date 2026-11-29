@@ -463,7 +463,7 @@ HERO_TU_LOCAL void h_0run_3d1a8bc9(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2640deff0accd45d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6d3e384420dae542", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsapoolrefillstheslotofwhicheverworkerendedfirst\tthreads-a-pool-refills-the-slot-of-whichever-worker-ended-first\n");

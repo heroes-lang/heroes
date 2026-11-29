@@ -317,9 +317,10 @@ void h_theplatformlayerendsatasecondrequesttoend_main(void);
 int64_t h_theplatformlayerendsatasecondrequesttoend_serve(int64_t h0_port);
 int64_t h_0cb_theplatformlayerendsatasecondrequesttoend_serve(int64_t h0_port);
 void hero_cbt_h_0cb_theplatformlayerendsatasecondrequesttoend_serve(void);
+HERO_CB_DESC(hero_cbd_h_0cb_theplatformlayerendsatasecondrequesttoend_serve);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_theplatformlayerendsatasecondrequesttoend_serve) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_theplatformlayerendsatasecondrequesttoend_serve, h_0cb_theplatformlayerendsatasecondrequesttoend_serve);
+    if (hero_f == (void (*)(void))h_theplatformlayerendsatasecondrequesttoend_serve) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_theplatformlayerendsatasecondrequesttoend_serve, h_0cb_theplatformlayerendsatasecondrequesttoend_serve, hero_cbd_h_0cb_theplatformlayerendsatasecondrequesttoend_serve);
     return hero_cb_value_given(hero_f);
 }
 
@@ -548,7 +549,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_theplatformlayerendsatasec
 
 #line 13 "tests/golden/run/the-platform-layer-ends-at-a-second-request-to-end.hero"
 int64_t h_theplatformlayerendsatasecondrequesttoend_HERO_NET_STOPPED(void) {
-#line 552 "theplatformlayerendsatasecondrequesttoend.c"
+#line 553 "theplatformlayerendsatasecondrequesttoend.c"
     _Static_assert(HERO_RET_INT(HERO_NET_STOPPED), "heroes-ffi-return HERO_NET_STOPPED i64");
     _Static_assert(__builtin_constant_p(HERO_NET_STOPPED), "heroes-ffi-const HERO_NET_STOPPED");
 #pragma clang diagnostic push
@@ -560,7 +561,7 @@ int64_t h_theplatformlayerendsatasecondrequesttoend_HERO_NET_STOPPED(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 13 "tests/golden/run/the-platform-layer-ends-at-a-second-request-to-end.hero"
     return HERO_NET_STOPPED;
-#line 564 "theplatformlayerendsatasecondrequesttoend.c"
+#line 565 "theplatformlayerendsatasecondrequesttoend.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -578,7 +579,7 @@ int64_t h_theplatformlayerendsatasecondrequesttoend_HERO_NET_STOPPED(void) {
 
 #line 26 "tests/golden/run/the-platform-layer-ends-at-a-second-request-to-end.hero"
 int64_t h_theplatformlayerendsatasecondrequesttoend_STOP_REQUEST(void) {
-#line 582 "theplatformlayerendsatasecondrequesttoend.c"
+#line 583 "theplatformlayerendsatasecondrequesttoend.c"
     _Static_assert(HERO_RET_INT(STOP_REQUEST), "heroes-ffi-return STOP_REQUEST i64");
     _Static_assert(__builtin_constant_p(STOP_REQUEST), "heroes-ffi-const STOP_REQUEST");
 #pragma clang diagnostic push
@@ -590,7 +591,7 @@ int64_t h_theplatformlayerendsatasecondrequesttoend_STOP_REQUEST(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 26 "tests/golden/run/the-platform-layer-ends-at-a-second-request-to-end.hero"
     return STOP_REQUEST;
-#line 594 "theplatformlayerendsatasecondrequesttoend.c"
+#line 595 "theplatformlayerendsatasecondrequesttoend.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -627,18 +628,19 @@ int64_t h_theplatformlayerendsatasecondrequesttoend_serve(int64_t h0_port) { her
     t17 = h2_accepted; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-request-to-end.hero", "the-platform-layer-ends-at-a-second-request-to-end.serve", 48, 13}; { hero_handle_alive_at(t17, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t17, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerendsatasecondrequesttoend_hero_net_close(t17); if (hero_handle_ended(t17, hero_life_0_0) && h2_accepted == t17) h2_accepted = hero_handle_dead(); } }
     t19 = h1_listener; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-request-to-end.hero", "the-platform-layer-ends-at-a-second-request-to-end.serve", 49, 13}; { hero_handle_alive_at(t19, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t19, "hero_net_close", ((void *)0), &hero_here); (void)hero_ccd_h_theplatformlayerendsatasecondrequesttoend_hero_net_close(t19); if (hero_handle_ended(t19, hero_life_0_0) && h1_listener == t19) h1_listener = hero_handle_dead(); } }
     t21 = ((__INT64_TYPE__)-1); h4_ret0 = t21; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 631 "theplatformlayerendsatasecondrequesttoend.c"
+#line 632 "theplatformlayerendsatasecondrequesttoend.c"
     t25 = h4_ret0;
     return t25;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_theplatformlayerendsatasecondrequesttoend_serve);
 __attribute__((__noinline__)) static int64_t h_0rcb_theplatformlayerendsatasecondrequesttoend_serve(int64_t h0_port) {
-    hero_callback_entered("theplatformlayerendsatasecondrequesttoend.serve", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0)));
+    HERO_CB_ENTERED("theplatformlayerendsatasecondrequesttoend.serve", hero_cbd_h_0cb_theplatformlayerendsatasecondrequesttoend_serve);
     int64_t hero_result = h_theplatformlayerendsatasecondrequesttoend_serve(h0_port);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_theplatformlayerendsatasecondrequesttoend_serve, hero_cbd_h_0cb_theplatformlayerendsatasecondrequesttoend_serve, h_0rcb_theplatformlayerendsatasecondrequesttoend_serve, "theplatformlayerendsatasecondrequesttoend.serve", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_theplatformlayerendsatasecondrequesttoend_serve, hero_cbd_h_0cb_theplatformlayerendsatasecondrequesttoend_serve, h_0rcb_theplatformlayerendsatasecondrequesttoend_serve, "theplatformlayerendsatasecondrequesttoend.serve", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_theplatformlayerendsatasecondrequesttoend_serve(int64_t h0_port) {
     return ((int64_t (*)(int64_t h0_port))HERO_CB_IN(hero_cbt_h_0cb_theplatformlayerendsatasecondrequesttoend_serve, h_0rcb_theplatformlayerendsatasecondrequesttoend_serve))(h0_port);
 }
@@ -654,7 +656,7 @@ void h_theplatformlayerendsatasecondrequesttoend_main(void) { int64_t h0_worker;
     t27 = HERO_STR_LIT(hero_str_d2175ef); hero_print_str(t27); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-request-to-end.hero", "the-platform-layer-ends-at-a-second-request-to-end.main", 62, 5}; (void)hero_ccd_h_theplatformlayerendsatasecondrequesttoend_stop_flush(); }
     t28 = h_theplatformlayerendsatasecondrequesttoend_STOP_REQUEST(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-request-to-end.hero", "the-platform-layer-ends-at-a-second-request-to-end.main", 63, 54}; t29 = hero_ccd_h_theplatformlayerendsatasecondrequesttoend_stop_send_now(t28); } t30 = HERO_STR_LIT(hero_str_fd9d5ba); t31 = hero_int_to_str(t29); t41 = h10_own10; h10_own10 = t31; hero_str_decref(t41); t32 = hero_str_concat(t30, t31); t42 = h11_own11; h11_own11 = t32; hero_str_decref(t42); hero_print_str(t32); hero_print_end();
-#line 658 "theplatformlayerendsatasecondrequesttoend.c"
+#line 660 "theplatformlayerendsatasecondrequesttoend.c"
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
@@ -775,7 +777,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3b77de9670da9dc5", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("027537dc06e8aeab", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayerendsatasecondrequesttoend\tthe-platform-layer-ends-at-a-second-request-to-end\n");

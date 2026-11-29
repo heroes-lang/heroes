@@ -280,9 +280,10 @@ void h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_main(void);
 int64_t h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter(int64_t h0_n);
 int64_t h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter, h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter);
+    if (hero_f == (void (*)(void))h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter, h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter, hero_cbd_h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter);
     return hero_cb_value_given(hero_f);
 }
 
@@ -355,16 +356,17 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2913crecursingund
 #line 21 "tests/golden/run/fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero"
 int64_t h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter(int64_t h0_n) { hero_thread_guard("fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.enter"); HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero", "fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.enter", 22, 12}; t2 = hero_ccd_h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_canary_c_deep(t1); hero_unwind_returned(__builtin_frame_address(0)); } return t2;
-#line 359 "fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.c"
+#line 360 "fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.enter", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter);
+    HERO_CB_ENTERED("fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.enter", hero_cbd_h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter);
     int64_t hero_result = h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter, hero_cbd_h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter, h_0rcb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter, "fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.enter", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter, hero_cbd_h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter, h_0rcb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter, "fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.enter", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter, h_0rcb_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_enter))(h0_n);
 }
@@ -382,7 +384,7 @@ void h_fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites_main(void) { 
     t17 = h1_reach; t18 = ((__INT64_TYPE__)0); t19 = t17 > t18; h2_b0 = t19; if (t19) goto hero_bb2; else goto hero_bb1; hero_bb1: t20 = h0_under; t21 = ((__INT64_TYPE__)2600); t22 = t20 != t21; h2_b0 = t22; goto hero_bb2; hero_bb2: t23 = h2_b0;
 #line 27
     hero_print_str(t7); hero_print_bool(t10); hero_print_str(t11); hero_print_bool(t15); hero_print_str(t16); hero_print_bool(t23); hero_print_end(); return;
-#line 386 "fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.c"
+#line 388 "fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -499,7 +501,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6f0a4b756daeabbf", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3607a4bb03bcbca5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2913crecursingunderacallbackwriteswhatcalonewrites\tfixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes\n");

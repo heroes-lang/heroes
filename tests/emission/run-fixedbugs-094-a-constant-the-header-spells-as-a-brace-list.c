@@ -410,7 +410,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("006b2efc57946ba9", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("476888416da27c8e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs094aconstanttheheaderspellsasabracelist\tfixedbugs-094-a-constant-the-header-spells-as-a-brace-list\n");

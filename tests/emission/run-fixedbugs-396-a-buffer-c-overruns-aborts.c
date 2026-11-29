@@ -340,7 +340,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2340708333631563", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6a3dc9c849712648", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs396abuffercoverrunsaborts\tfixedbugs-396-a-buffer-c-overruns-aborts\n");

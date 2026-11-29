@@ -432,7 +432,7 @@ HERO_TU_LOCAL void h_0sent_1f81d359(void *hero_cell) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7df2381570f79caa", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("44ef915b0705ad90", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsacellasendemptiedistoldatitsnextuse\tthreads-a-cell-a-send-emptied-is-told-at-its-next-use\n");

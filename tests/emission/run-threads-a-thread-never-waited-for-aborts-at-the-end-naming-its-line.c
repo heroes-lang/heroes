@@ -302,7 +302,7 @@ HERO_TU_LOCAL void h_0run_663c3019(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5510194538b95af8", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1c0d728b4ec76bdd", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("threadsathreadneverwaitedforabortsattheendnamingitsline\tthreads-a-thread-never-waited-for-aborts-at-the-end-naming-its-line\n");

@@ -240,7 +240,7 @@ HERO_TU_LOCAL void h_0show_5df176b8(HeroShow *hero_o, const void *hero_p) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("30efd8301fbe1169", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("77ed317535cc224e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs016anassertonnestedarrayswritesboth\tfixedbugs-016-an-assert-on-nested-arrays-writes-both\n");

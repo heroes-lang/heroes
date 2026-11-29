@@ -374,7 +374,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("60f5915857d43684", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("27f2ea9e6de24769", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs451alocalcwritesafteritsfunctionreturnsisnamed\tfixedbugs-451-a-local-c-writes-after-its-function-returns-is-named\n");

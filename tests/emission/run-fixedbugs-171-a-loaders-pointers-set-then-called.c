@@ -342,7 +342,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6a41770657f0c454", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("313ed04c6dfed539", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs171aloaderspointerssetthencalled\tfixedbugs-171-a-loaders-pointers-set-then-called\n");

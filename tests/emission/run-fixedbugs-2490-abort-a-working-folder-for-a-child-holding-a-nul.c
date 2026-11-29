@@ -480,7 +480,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0877e411324cbd3a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4f753d56485ace1f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2490abortaworkingfolderforachildholdinganul\tfixedbugs-2490-abort-a-working-folder-for-a-child-holding-a-nul\n");

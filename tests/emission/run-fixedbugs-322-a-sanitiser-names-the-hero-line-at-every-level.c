@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("57871c80587f7b5e", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1e8475c66e8d8c43", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs322asanitisernamestheherolineateverylevel\tfixedbugs-322-a-sanitiser-names-the-hero-line-at-every-level\n");

@@ -19860,7 +19860,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7e469bb944a77ade", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4543f4ff5ab58bc3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2334eachelementreadofan8kibgrouprecordrunsatthedefaultlevel\tfixedbugs-2334-each-element-read-of-an-8-kib-group-record-runs-at-the-default-level\n");

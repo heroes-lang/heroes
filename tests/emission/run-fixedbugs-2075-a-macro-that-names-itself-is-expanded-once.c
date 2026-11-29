@@ -394,7 +394,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("40617ecc705d0cf0", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("075ed812066b1dd6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2075amacrothatnamesitselfisexpandedonce\tfixedbugs-2075-a-macro-that-names-itself-is-expanded-once\n");

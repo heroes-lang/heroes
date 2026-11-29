@@ -428,7 +428,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("43d1a10a7736a876", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0acefa500d44b95c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2354bitfieldsinanarrayofrecordspasteverystackarekept\tfixedbugs-2354-bit-fields-in-an-array-of-records-past-every-stack-are-kept\n");

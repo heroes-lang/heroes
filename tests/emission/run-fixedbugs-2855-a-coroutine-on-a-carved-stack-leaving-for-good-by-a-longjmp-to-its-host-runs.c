@@ -275,17 +275,20 @@ void h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostrun
 int64_t h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run(int64_t h0_k);
 int64_t h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run(int64_t h0_k);
 void hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run);
 int64_t h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice(int64_t h0_n);
 int64_t h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice);
 int64_t h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body(int64_t h0_n);
 int64_t h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run, h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run);
-    if (hero_f == (void (*)(void))h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice, h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice);
-    if (hero_f == (void (*)(void))h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body, h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body);
+    if (hero_f == (void (*)(void))h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run, h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run, hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run);
+    if (hero_f == (void (*)(void))h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice, h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice, hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice);
+    if (hero_f == (void (*)(void))h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body, h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body, hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body);
     return hero_cb_value_given(hero_f);
 }
 
@@ -389,16 +392,17 @@ int64_t h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshost
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-by-a-longjmp-to-its-host-runs.hero", "fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-by-a-longjmp-to-its-host-runs.run", 25, 5}; (void)hero_ccd_h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_ow_yield(); hero_unwind_returned(__builtin_frame_address(0)); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-by-a-longjmp-to-its-host-runs.hero", "fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-by-a-longjmp-to-its-host-runs.run", 26, 5}; (void)hero_ccd_h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_es_escape(); hero_unwind_returned(__builtin_frame_address(0)); }
     t1 = h0_k; return t1;
-#line 393 "fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.c"
+#line 396 "fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run(int64_t h0_k) {
-    hero_callback_entered("fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.run", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run);
+    HERO_CB_ENTERED("fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.run", hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run);
     int64_t hero_result = h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run(h0_k);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run, hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run, h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run, "fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.run", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run, hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run, h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run, "fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.run", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run, h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_run))(h0_k);
 }
@@ -406,16 +410,17 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 29 "tests/golden/run/fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-by-a-longjmp-to-its-host-runs.hero"
 int64_t h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice(int64_t h0_n) { hero_thread_guard("fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.twice"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-by-a-longjmp-to-its-host-runs.hero", "fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-by-a-longjmp-to-its-host-runs.twice", 30, 12); return t3;
-#line 410 "fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.c"
+#line 414 "fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.twice", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice);
+    HERO_CB_ENTERED("fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.twice", hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice);
     int64_t hero_result = h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice, hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice, h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice, "fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.twice", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice, hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice, h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice, "fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.twice", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice, h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice))(h0_n);
 }
@@ -427,16 +432,17 @@ int64_t h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshost
     t5 = h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_twice; t6 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-by-a-longjmp-to-its-host-runs.hero", "fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-by-a-longjmp-to-its-host-runs.body", 35, 9}; t7 = hero_ccd_h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_es_call((h_0fn_48ac9712)hero_callback_of((void (*)(void))t5), t6); hero_unwind_returned(__builtin_frame_address(0)); } h2_b = t7;
     t8 = HERO_STR_LIT(hero_str_659d9f09); t9 = h1_a; t10 = HERO_STR_LIT(hero_str_72ca3f51); t11 = h2_b; hero_print_str(t8); hero_print_int(t9); hero_print_str(t10); hero_print_int(t11); hero_print_end();
     t12 = h2_b; return t12;
-#line 431 "fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.c"
+#line 436 "fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.body", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body);
+    HERO_CB_ENTERED("fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.body", hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body);
     int64_t hero_result = h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body, hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body, h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body, "fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.body", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body, hero_cbd_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body, h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body, "fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body, h_0rcb_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body))(h0_n);
 }
@@ -444,7 +450,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 39 "tests/golden/run/fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-by-a-longjmp-to-its-host-runs.hero"
 void h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_4bba1b7c); t2 = h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_body; t3 = ((__INT64_TYPE__)21); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-by-a-longjmp-to-its-host-runs.hero", "fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-by-a-longjmp-to-its-host-runs.main", 40, 23}; t4 = hero_ccd_h_fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns_ow_host((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 448 "fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.c"
+#line 454 "fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -561,7 +567,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1062a250673d8ad2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("575ffb957d4b9bb7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2855acoroutineonacarvedstackleavingforgoodbyalongjmptoitshostruns\tfixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-by-a-longjmp-to-its-host-runs\n");

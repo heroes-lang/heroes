@@ -544,7 +544,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3b41266a3036d757", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("023e7fb04644e83c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs245acharactercarriesthenul\tfixedbugs-245-a-character-carries-the-nul\n");

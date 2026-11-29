@@ -365,7 +365,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("39fb6f707f144c61", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("00f8c8b615225d47", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsafieldstoredbehindanindex\tfixedbugs-a-field-stored-behind-an-index\n");

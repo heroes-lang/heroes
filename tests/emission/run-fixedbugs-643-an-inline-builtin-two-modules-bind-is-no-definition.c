@@ -342,7 +342,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("68e17f143e948d33", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2fded85a54a29e18", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs643aninlinebuiltintwomodulesbindisnodefinition\tfixedbugs-643-an-inline-builtin-two-modules-bind-is-no-definition\nfixedbugs643other\tother\n");

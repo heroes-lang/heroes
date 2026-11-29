@@ -252,9 +252,10 @@ void h_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacal
 int64_t h_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body(int64_t h0_k);
 int64_t h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body(int64_t h0_k);
 void hero_cbt_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body);
+    if (hero_f == (void (*)(void))h_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, hero_cbd_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body);
     return hero_cb_value_given(hero_f);
 }
 
@@ -320,18 +321,19 @@ int64_t h_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsidea
     t15 = h3_later; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-2913-shared-stack-coroutines-measuring-and-copying-their-stack-inside-a-callback-run-right.hero", "fixedbugs-2913-shared-stack-coroutines-measuring-and-copying-their-stack-inside-a-callback-run-right.body", 28, 12); h4_ret0 = t17; goto hero_bb4; hero_bb2:
 #line 27
     t14 = ((__INT64_TYPE__)0); h4_ret0 = t14; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 324 "fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright.c"
+#line 325 "fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright.c"
     t18 = h4_ret0;
     return t18;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body(int64_t h0_k) {
-    hero_callback_entered("fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright.body", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body);
+    HERO_CB_ENTERED("fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright.body", hero_cbd_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body);
     int64_t hero_result = h_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body(h0_k);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, hero_cbd_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, h_0rcb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, "fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright.body", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, hero_cbd_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, h_0rcb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, "fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, h_0rcb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body))(h0_k);
 }
@@ -339,7 +341,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 30 "tests/golden/run/fixedbugs-2913-shared-stack-coroutines-measuring-and-copying-their-stack-inside-a-callback-run-right.hero"
 void h_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_74bd79c6); t2 = h_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-shared-stack-coroutines-measuring-and-copying-their-stack-inside-a-callback-run-right.hero", "fixedbugs-2913-shared-stack-coroutines-measuring-and-copying-their-stack-inside-a-callback-run-right.main", 31, 21}; t3 = hero_ccd_h_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_csh_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
-#line 343 "fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright.c"
+#line 345 "fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -456,7 +458,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("69868a345543cead", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3083e37a6b51df92", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright\tfixedbugs-2913-shared-stack-coroutines-measuring-and-copying-their-stack-inside-a-callback-run-right\n");

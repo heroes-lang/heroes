@@ -331,7 +331,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("45f9a6e770fbf648", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("0cf7002d070a072e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs590afpevalmethodinaheaderthegroupsheaderincludes\tfixedbugs-590-a-fp-eval-method-in-a-header-the-group-s-header-includes\n");

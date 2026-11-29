@@ -501,7 +501,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4c06b01673eb6561", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1304095c09f97647", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself\tfixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself\n");

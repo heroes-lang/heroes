@@ -354,17 +354,20 @@ void h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevalue
 int64_t h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run(int64_t h0_k);
 int64_t h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run(int64_t h0_k);
 void hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run);
 int64_t h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body(int64_t h0_n);
 int64_t h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body);
 int64_t h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve(int64_t h0_n);
 int64_t h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run, h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run);
-    if (hero_f == (void (*)(void))h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body, h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body);
-    if (hero_f == (void (*)(void))h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve, h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve);
+    if (hero_f == (void (*)(void))h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run, h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run, hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run);
+    if (hero_f == (void (*)(void))h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body, h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body, hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body);
+    if (hero_f == (void (*)(void))h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve, h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve, hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve);
     return hero_cb_value_given(hero_f);
 }
 
@@ -443,7 +446,7 @@ __attribute__((__noinline__)) void h_fixedbugscoroutinesonstackscarvedfromaspawn
     t12 = h2_v1; t13 = h2_v1; t14 = h2_v1; t15 = h2_v1; t16 = h2_v1; t17 = h2_v1; t18 = h2_v1; t19 = h2_v1; t20 = (h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E2){.f_a = t12, .f_b = t13, .f_c = t14, .f_d = t15, .f_e = t16, .f_f = t17, .f_g = t18, .f_h = t19}; h3_v2 = t20;
     t21 = h3_v2; t22 = h3_v2; t23 = h3_v2; t24 = h3_v2; t25 = h3_v2; t26 = h3_v2; t27 = h3_v2; t28 = h3_v2; t29 = (h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E3){.f_a = t21, .f_b = t22, .f_c = t23, .f_d = t24, .f_e = t25, .f_f = t26, .f_g = t27, .f_h = t28}; h4_v3 = t29;
     t30 = h4_v3; t31 = h4_v3; t32 = h4_v3; t33 = h4_v3; t34 = h4_v3; t35 = h4_v3; t36 = h4_v3; t37 = h4_v3; t38 = *(h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *)__builtin_memset(&t38, 0, sizeof t38); t38.f_a = t30; t38.f_b = t31; t38.f_c = t32; t38.f_d = t33; t38.f_e = t34; t38.f_f = t35; t38.f_g = t36; t38.f_h = t37; if (hero_out != ((void *)0)) *hero_out = t38; hero_frame_give(hero_big_t38); return;
-#line 447 "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.c"
+#line 450 "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.c"
 }
 #undef t38
 
@@ -475,7 +478,7 @@ __attribute__((__noinline__)) void h_fixedbugscoroutinesonstackscarvedfromaspawn
     h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *const hero_big_h1_v4 = (h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4)); HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *const hero_big_t2 = (h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4)); HERO_NODEBUG h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *const hero_big_t3 = (h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4)); HERO_NODEBUG h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *const hero_big_t4 = (h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4)); HERO_NODEBUG h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *const hero_big_t5 = (h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4)); HERO_NODEBUG h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *const hero_big_t6 = (h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4)); HERO_NODEBUG h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *const hero_big_t7 = (h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4)); HERO_NODEBUG h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *const hero_big_t8 = (h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4)); HERO_NODEBUG h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *const hero_big_t9 = (h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4)); HERO_NODEBUG h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *const hero_big_t10 = (h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E4)); HERO_NODEBUG h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E5 *const hero_big_t11 = (h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E5 *)hero_frame_take(sizeof(h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_e4(&t2, t1); h1_v4 = t2;
     t3 = h1_v4; t4 = h1_v4; t5 = h1_v4; t6 = h1_v4; t7 = h1_v4; t8 = h1_v4; t9 = h1_v4; t10 = h1_v4; t11 = *(h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_E5 *)__builtin_memset(&t11, 0, sizeof t11); t11.f_a = t3; t11.f_b = t4; t11.f_c = t5; t11.f_d = t6; t11.f_e = t7; t11.f_f = t8; t11.f_g = t9; t11.f_h = t10; if (hero_out != ((void *)0)) *hero_out = t11; hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t9); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v4); return;
-#line 479 "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.c"
+#line 482 "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.c"
 }
 #undef h1_v4
 #undef t2
@@ -505,20 +508,21 @@ __attribute__((__noinline__)) int64_t h_fixedbugscoroutinesonstackscarvedfromasp
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.hero", "fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.run", 87, 5}; (void)hero_ccd_h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_ow_yield(); hero_unwind_returned(__builtin_frame_address(0)); }
     t5 = h0_k; t6 = ((__INT64_TYPE__)20); if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.hero", "fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.run", 88, 12); h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_e5(&t8, t7); h2_w = t8;
     t9 = h1_v.f_a.f_a.f_a.f_a.f_a.f_x; t10 = h2_w.f_b.f_b.f_b.f_b.f_b.f_x; if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.hero", "fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.run", 89, 12); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_h2_w); hero_frame_give(hero_big_h1_v); return t11;
-#line 509 "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.c"
+#line 512 "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.c"
 }
 #undef h1_v
 #undef h2_w
 #undef t4
 #undef t8
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run(int64_t h0_k) {
-    hero_callback_entered("fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.run", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run);
+    HERO_CB_ENTERED("fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.run", hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run);
     int64_t hero_result = h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run(h0_k);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run, hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run, h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run, "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.run", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run, hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run, h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run, "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.run", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run, h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_run))(h0_k);
 }
@@ -540,18 +544,19 @@ __attribute__((__noinline__)) int64_t h_fixedbugscoroutinesonstackscarvedfromasp
     t13 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.hero", "fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.body", 98, 9}; t14 = hero_ccd_h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_ow_resume(t13); hero_unwind_returned(__builtin_frame_address(0)); } h3_a = t14;
     t15 = HERO_STR_LIT(hero_str_55ad8127); t16 = h1_mine.f_a.f_a.f_a.f_a.f_a.f_x; t17 = HERO_STR_LIT(hero_str_615dce4b); t18 = h3_a; t19 = HERO_STR_LIT(hero_str_20); t20 = h2_b; hero_print_str(t15); hero_print_int(t16); hero_print_str(t17); hero_print_int(t18); hero_print_str(t19); hero_print_int(t20); hero_print_end();
     t21 = h1_mine.f_h.f_h.f_h.f_h.f_h.f_x; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_mine); return t21;
-#line 544 "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.c"
+#line 548 "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.c"
 }
 #undef h1_mine
 #undef t2
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body(int64_t h0_n) {
-    hero_callback_entered("fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.body", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body);
+    HERO_CB_ENTERED("fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.body", hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body);
     int64_t hero_result = h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body, hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body, h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body, "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.body", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body, hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body, h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body, "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body, h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body))(h0_n);
 }
@@ -559,16 +564,17 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 102 "tests/golden/run/fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.hero"
 int64_t h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve(int64_t h0_n) { hero_thread_guard("fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.carve"); HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_body; t2 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.hero", "fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.carve", 103, 12}; t3 = hero_ccd_h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_ow_host((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); hero_unwind_returned(__builtin_frame_address(0)); } return t3;
-#line 563 "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.c"
+#line 568 "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.c"
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve(int64_t h0_n) {
-    hero_callback_entered("fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.carve", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve);
+    HERO_CB_ENTERED("fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.carve", hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve);
     int64_t hero_result = h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve, hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve, h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve, "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.carve", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve, hero_cbd_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve, h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve, "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.carve", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve, h_0rcb_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve))(h0_n);
 }
@@ -577,14 +583,14 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_main(void) { HERO_NODEBUG h_0opt_16d320dd h0_f0 = {0}, h2_own2 = {0}, t4, t5, t9, t11, t16, t17; int64_t h1_t; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t6, t7, t12, t14, t15; HERO_NODEBUG _Bool t8; HERO_NODEBUG HeroFailure t10; HERO_NODEBUG HeroStr t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone_carve; t2 = ((__INT64_TYPE__)7); t3 = ((__INT64_TYPE__)16777216); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.hero", "fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.main", 106, 9}; HERO_NODEBUG h_0box_48ac9712 *hero_box = (h_0box_48ac9712 *)hero_thread_box_new((int64_t)sizeof(h_0box_48ac9712)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_48ac9712; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t1; hero_box->hero_fn = t1; h_0put_1b9a87(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t2); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, t3, &hero_why, &hero_here); if (hero_thread >= 0) { t4 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { hero_thread_box_free(&hero_box->hero_head); t4 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t16 = h2_own2; h2_own2 = t4; h_0opt_16d320dd_release(&t16); t17 = h0_f0; h_0opt_16d320dd_retain(&t4); h0_f0 = t4; h_0opt_16d320dd_release(&t17); t5 = h0_f0; t6 = t5.hero_tag; t7 = ((__INT64_TYPE__)0); t8 = t6 == t7; if (t8) goto hero_bb1; else goto hero_bb2; hero_bb1: t11 = h0_f0; t12 = t11.hero_as.hero_ok; h1_t = t12;
     t13 = HERO_STR_LIT(hero_str_527d20af); t14 = h1_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.hero", "fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.main", 107, 43}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t14, &hero_here); t15 = *(int64_t *)__builtin_memset(&t15, 0, sizeof t15); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t15); hero_thread_box_free(hero_box); } hero_print_str(t13); hero_print_int(t15); hero_print_end();
-#line 581 "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.c"
+#line 587 "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.c"
     h_0opt_16d320dd_release(hero_slot_escape(&h0_f0));
     h_0opt_16d320dd_release(hero_slot_escape(&h2_own2));
     return;
 hero_bb2:
 #line 106 "tests/golden/run/fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.hero"
     t9 = h0_f0; t10 = t9.hero_as.hero_err;
-#line 588 "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.c"
+#line 594 "fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone.c"
     hero_panic_must_at(t10, "fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.hero", "fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.main", 106, 9);
     hero_unreachable();
 }
@@ -901,7 +907,7 @@ HERO_TU_LOCAL void h_0run_48ac9712(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7865587f127f3b20", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3f62b1c5288d4c05", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscoroutinesonstackscarvedfromaspawnedthreadsownleaveitslargevaluealone\tfixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone\n");
