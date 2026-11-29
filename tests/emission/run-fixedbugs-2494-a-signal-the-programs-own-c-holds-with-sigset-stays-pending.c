@@ -268,7 +268,7 @@ int32_t h_fixedbugs2494asignaltheprogramsowncholdswithsigsetstayspending_SIGUSR1
 
 #line 17 "tests/golden/run/fixedbugs-2494-a-signal-the-programs-own-c-holds-with-sigset-stays-pending.hero"
 void h_fixedbugs2494asignaltheprogramsowncholdswithsigsetstayspending_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int32_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_dd86ab9); t2 = h_fixedbugs2494asignaltheprogramsowncholdswithsigsetstayspending_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-signal-the-programs-own-c-holds-with-sigset-stays-pending.hero", "fixedbugs-2494-a-signal-the-programs-own-c-holds-with-sigset-stays-pending.main", 18, 39}; t3 = held_then_raised(t2); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
+    t1 = HERO_STR_LIT(hero_str_dd86ab9); t2 = h_fixedbugs2494asignaltheprogramsowncholdswithsigsetstayspending_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-signal-the-programs-own-c-holds-with-sigset-stays-pending.hero", "fixedbugs-2494-a-signal-the-programs-own-c-holds-with-sigset-stays-pending.main", 18, 39}; t3 = held_then_raised(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "held_then_raised"); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
 #line 273 "fixedbugs2494asignaltheprogramsowncholdswithsigsetstayspending.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -368,7 +368,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("75fdbe6331833036", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1031c0912941332b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2494asignaltheprogramsowncholdswithsigsetstayspending\tfixedbugs-2494-a-signal-the-programs-own-c-holds-with-sigset-stays-pending\n");

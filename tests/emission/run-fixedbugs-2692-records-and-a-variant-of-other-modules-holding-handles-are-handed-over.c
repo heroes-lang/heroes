@@ -539,14 +539,14 @@ hero_bb6:
 
 #line 9 "tests/golden/run/fixedbugs-2692-records-and-a-variant-of-other-modules-holding-handles-are-handed-over.case/counters.hero"
 counter * h_counters_made(int64_t h0_n) { HERO_NODEBUG int64_t t1; HERO_NODEBUG counter *t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"counters.hero", "counters.made", 10, 12}; t2 = counter_new(t1); hero_handle_acquired_at(t2, "counter_free", &hero_here); } return t2;
+    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"counters.hero", "counters.made", 10, 12}; t2 = counter_new(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_new"); hero_handle_acquired_at(t2, "counter_free", &hero_here); } return t2;
 #line 544 "main.c"
 }
 
 #line 13 "tests/golden/run/fixedbugs-2692-records-and-a-variant-of-other-modules-holding-handles-are-handed-over.case/counters.hero"
 int64_t h_counters_finish(counter * *ph0_c, int64_t h1_by) { int64_t h2_n; HERO_NODEBUG counter *t1, *t4; HERO_NODEBUG int64_t t2, t3, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = (*ph0_c); t2 = h1_by; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"counters.hero", "counters.finish", 14, 9}; hero_handle_alive_at(t1, "the argument `c` of `counter_add`", &hero_here); t3 = counter_add(t1, t2); } h2_n = t3;
-    t4 = (*ph0_c); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"counters.hero", "counters.finish", 15, 5}; { hero_handle_alive_at(t4, "the argument `c` of `counter_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t4, "counter_free", ((void *)0), &hero_here); (void)counter_free(t4); if (hero_handle_ended(t4, hero_life_0_0) && (*ph0_c) == t4) (*ph0_c) = hero_handle_dead(); } }
+    t1 = (*ph0_c); t2 = h1_by; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"counters.hero", "counters.finish", 14, 9}; hero_handle_alive_at(t1, "the argument `c` of `counter_add`", &hero_here); t3 = counter_add(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_add"); } h2_n = t3;
+    t4 = (*ph0_c); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"counters.hero", "counters.finish", 15, 5}; { hero_handle_alive_at(t4, "the argument `c` of `counter_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t4, "counter_free", ((void *)0), &hero_here); (void)counter_free(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_free"); if (hero_handle_ended(t4, hero_life_0_0) && (*ph0_c) == t4) (*ph0_c) = hero_handle_dead(); } }
     t5 = h2_n; return t5;
 #line 552 "main.c"
 }
@@ -984,7 +984,7 @@ HERO_TU_LOCAL void h_0run_7bb4f405(HeroThreadBox *hero_head) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4899193175f2af42", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("62cd1b5e6db0b237", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

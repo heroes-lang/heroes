@@ -312,7 +312,7 @@ __attribute__((__noinline__)) void h_fixedbugs2364afieldafteraunionanothermodule
 
 #line 9 "tests/golden/run/fixedbugs2364/defines_wide.hero"
 Pw h_fixedbugs2364defineswide_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Pw t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/defines_wide.hero", "defines_wide.make", 10, 12}; t2 = pw_make(t1); } return t2;
+    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/defines_wide.hero", "defines_wide.make", 10, 12}; t2 = pw_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pw_make"); } return t2;
 #line 317 "fixedbugs2364afieldafteraunionanothermodulesmacrowouldwidenreadsasitsown.c"
 }
 
@@ -322,7 +322,7 @@ __attribute__((__noinline__)) void h_fixedbugs2364rbox_make(Box *hero_out, int32
 #define t2 (*hero_big_t2)
 #line 12
     HERO_NODEBUG int32_t t1; HERO_NODEBUG Box *const hero_big_t2 = (Box *)hero_frame_take(sizeof(Box)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rbox.hero", "rbox.make", 13, 12}; t2 = box_make(t1); } if (hero_out != ((void *)0)) *hero_out = t2; hero_frame_give(hero_big_t2); return;
+    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rbox.hero", "rbox.make", 13, 12}; t2 = box_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "box_make"); } if (hero_out != ((void *)0)) *hero_out = t2; hero_frame_give(hero_big_t2); return;
 #line 327 "fixedbugs2364afieldafteraunionanothermodulesmacrowouldwidenreadsasitsown.c"
 }
 #undef t2
@@ -462,7 +462,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4878821779732466", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("62ac84447131275b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2364afieldafteraunionanothermodulesmacrowouldwidenreadsasitsown\tfixedbugs-2364-a-field-after-a-union-another-module-s-macro-would-widen-reads-as-its-own\nfixedbugs2364defineswide\tdefines_wide\nfixedbugs2364rbox\trbox\n");

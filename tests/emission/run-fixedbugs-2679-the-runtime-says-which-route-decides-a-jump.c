@@ -231,7 +231,7 @@ void h_fixedbugs2679theruntimesayswhichroutedecidesajump_main(void);
 
 #line 18 "tests/golden/run/fixedbugs-2679-the-runtime-says-which-route-decides-a-jump.hero"
 void h_fixedbugs2679theruntimesayswhichroutedecidesajump_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_2d27ba1e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2679-the-runtime-says-which-route-decides-a-jump.hero", "fixedbugs-2679-the-runtime-says-which-route-decides-a-jump.main", 19, 21}; t2 = route_now(); } hero_print_str(t1); hero_print_int(t2); hero_print_end(); return;
+    t1 = HERO_STR_LIT(hero_str_2d27ba1e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2679-the-runtime-says-which-route-decides-a-jump.hero", "fixedbugs-2679-the-runtime-says-which-route-decides-a-jump.main", 19, 21}; t2 = route_now(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "route_now"); } hero_print_str(t1); hero_print_int(t2); hero_print_end(); return;
 #line 236 "fixedbugs2679theruntimesayswhichroutedecidesajump.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -331,7 +331,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7b42882c6917e7ef", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("15768a5a60d5eae4", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2679theruntimesayswhichroutedecidesajump\tfixedbugs-2679-the-runtime-says-which-route-decides-a-jump\n");

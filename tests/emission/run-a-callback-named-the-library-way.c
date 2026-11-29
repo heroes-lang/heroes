@@ -323,7 +323,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3bb5d0d34d6c411d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("55e9d300452a4412", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("acallbacknamedthelibraryway\ta-callback-named-the-library-way\n");

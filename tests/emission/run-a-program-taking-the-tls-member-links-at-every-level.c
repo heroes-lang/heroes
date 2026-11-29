@@ -231,7 +231,7 @@ void h_aprogramtakingthetlsmemberlinksateverylevel_main(void);
 
 #line 11 "tests/golden/run/a-program-taking-the-tls-member-links-at-every-level.hero"
 void h_aprogramtakingthetlsmemberlinksateverylevel_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, t4, t5, t6, t7, t8; HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-program-taking-the-tls-member-links-at-every-level.hero", "a-program-taking-the-tls-member-links-at-every-level.main", 12, 19}; t1 = hero_tls_available(); } t2 = ((__INT64_TYPE__)0); t3 = t1 >= t2; t4 = HERO_STR_LIT(hero_str_2cd9501); t5 = hero_bool_to_str(t3); t7 = h0_own0; h0_own0 = t5; hero_str_decref(t7); t6 = hero_str_concat(t4, t5); t8 = h1_own1; h1_own1 = t6; hero_str_decref(t8); hero_print_str(t6); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-program-taking-the-tls-member-links-at-every-level.hero", "a-program-taking-the-tls-member-links-at-every-level.main", 12, 19}; t1 = hero_tls_available(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_tls_available"); } t2 = ((__INT64_TYPE__)0); t3 = t1 >= t2; t4 = HERO_STR_LIT(hero_str_2cd9501); t5 = hero_bool_to_str(t3); t7 = h0_own0; h0_own0 = t5; hero_str_decref(t7); t6 = hero_str_concat(t4, t5); t8 = h1_own1; h1_own1 = t6; hero_str_decref(t8); hero_print_str(t6); hero_print_end();
 #line 236 "aprogramtakingthetlsmemberlinksateverylevel.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0999db9c4fc88ac1", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("23cdddc947868db6", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("aprogramtakingthetlsmemberlinksateverylevel\ta-program-taking-the-tls-member-links-at-every-level\n");

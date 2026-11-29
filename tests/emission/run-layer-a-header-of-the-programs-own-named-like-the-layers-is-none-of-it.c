@@ -229,7 +229,7 @@ void h_main_main(void);
 
 #line 11 "tests/golden/run/layer-a-header-of-the-programs-own-named-like-the-layers-is-none-of-it.case/main.hero"
 void h_main_main(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 12, 11}; t1 = util_answer(); } hero_print_int(t1); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 12, 11}; t1 = util_answer(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "util_answer"); } hero_print_int(t1); hero_print_end(); return;
 #line 234 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -329,7 +329,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6b7c0670783111be", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("05b0089e6fef14b3", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     h_main_main();

@@ -236,7 +236,7 @@ void h_fixedbugsctrapswithaleaseliveoneveryarchitecture_main(void);
 void h_fixedbugsctrapswithaleaseliveoneveryarchitecture_main(void) { HeroStr h0_word = {0}; const char * h1_held; HERO_NODEBUG HeroStr h2_own2 = {0}, t1, t3, t4, t7, t8, t9; HERO_NODEBUG uint64_t t2; HERO_NODEBUG const char *t5, *t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_3205); t2 = ((__UINT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-traps-with-a-lease-live-on-every-architecture.hero", "fixedbugs-c-traps-with-a-lease-live-on-every-architecture.main", 15, 12}; t3 = hero_str_repeat_at(t1, t2, &hero_here); } t8 = h2_own2; h2_own2 = t3; hero_str_decref(t8); t9 = h0_word; hero_str_incref(t3); h0_word = t3; hero_str_decref(t9);
     t4 = h0_word; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-traps-with-a-lease-live-on-every-architecture.hero", "fixedbugs-c-traps-with-a-lease-live-on-every-architecture.main", 16, 19}; t5 = hero_str_held_at(t4, &hero_here); } h1_held = t5;
-    t6 = h1_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-traps-with-a-lease-live-on-every-architecture.hero", "fixedbugs-c-traps-with-a-lease-live-on-every-architecture.main", 17, 5}; (void)c_trap(hero_cstr_nonnull_at(t6, &hero_here)); }
+    t6 = h1_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-traps-with-a-lease-live-on-every-architecture.hero", "fixedbugs-c-traps-with-a-lease-live-on-every-architecture.main", 17, 5}; (void)c_trap(hero_cstr_nonnull_at(t6, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "c_trap"); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-traps-with-a-lease-live-on-every-architecture.hero", "fixedbugs-c-traps-with-a-lease-live-on-every-architecture.main", 18, 5}; hero_held_release_at(&h1_held, &hero_here); }
     t7 = HERO_STR_LIT(hero_str_4414937d); hero_print_str(t7); hero_print_end();
 #line 243 "fixedbugsctrapswithaleaseliveoneveryarchitecture.c"
@@ -341,7 +341,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("52027e2c55dafb88", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6c3680594d98fe7d", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsctrapswithaleaseliveoneveryarchitecture\tfixedbugs-c-traps-with-a-lease-live-on-every-architecture\n");

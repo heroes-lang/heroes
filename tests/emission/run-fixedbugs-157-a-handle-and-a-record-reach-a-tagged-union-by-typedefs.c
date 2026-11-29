@@ -260,8 +260,8 @@ void h_fixedbugs157ahandleandarecordreachataggedunionbytypedefs_main(void);
 
 #line 16 "tests/golden/run/fixedbugs-157-a-handle-and-a-record-reach-a-tagged-union-by-typedefs.hero"
 void h_fixedbugs157ahandleandarecordreachataggedunionbytypedefs_main(void) { HERO_NODEBUG UH_t *t1; HERO_NODEBUG int32_t t2, t4; HERO_NODEBUG utag t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-handle-and-a-record-reach-a-tagged-union-by-typedefs.hero", "fixedbugs-157-a-handle-and-a-record-reach-a-tagged-union-by-typedefs.main", 17, 21}; t1 = new_u(); hero_handle_lent(t1); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-handle-and-a-record-reach-a-tagged-union-by-typedefs.hero", "fixedbugs-157-a-handle-and-a-record-reach-a-tagged-union-by-typedefs.main", 17, 11}; hero_handle_alive_at(t1, "the argument `p` of `read_u`", &hero_here); t2 = read_u(t1); } hero_print_int(t2); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-handle-and-a-record-reach-a-tagged-union-by-typedefs.hero", "fixedbugs-157-a-handle-and-a-record-reach-a-tagged-union-by-typedefs.main", 18, 11}; t3 = make_u(); } t4 = t3.i; hero_print_int(t4); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-handle-and-a-record-reach-a-tagged-union-by-typedefs.hero", "fixedbugs-157-a-handle-and-a-record-reach-a-tagged-union-by-typedefs.main", 17, 21}; t1 = new_u(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "new_u"); hero_handle_lent(t1); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-handle-and-a-record-reach-a-tagged-union-by-typedefs.hero", "fixedbugs-157-a-handle-and-a-record-reach-a-tagged-union-by-typedefs.main", 17, 11}; hero_handle_alive_at(t1, "the argument `p` of `read_u`", &hero_here); t2 = read_u(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "read_u"); } hero_print_int(t2); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-157-a-handle-and-a-record-reach-a-tagged-union-by-typedefs.hero", "fixedbugs-157-a-handle-and-a-record-reach-a-tagged-union-by-typedefs.main", 18, 11}; t3 = make_u(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_u"); } t4 = t3.i; hero_print_int(t4); hero_print_end(); return;
 #line 266 "fixedbugs157ahandleandarecordreachataggedunionbytypedefs.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs157ahandleandarecordreachataggedunionbytypedefs_0UH_eq(UH_t * const *hero_a, UH_t * const *hero_b) {
@@ -384,7 +384,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("19777e656a55dd57", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("33ab80926213e04c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs157ahandleandarecordreachataggedunionbytypedefs\tfixedbugs-157-a-handle-and-a-record-reach-a-tagged-union-by-typedefs\n");

@@ -236,7 +236,7 @@ void h_fixedbugs462astrreadafteritslastreleasestopsattheread_main(void);
 void h_fixedbugs462astrreadafteritslastreleasestopsattheread_main(void) { HeroStr h0_word = {0}; HERO_NODEBUG HeroStr h1_own1 = {0}, h2_own2 = {0}, t1, t3, t4, t5, t7, t9, t12, t13, t14, t15; HERO_NODEBUG uint64_t t2; HERO_NODEBUG const char *t6; HERO_NODEBUG int64_t t8, t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_3205); t2 = ((__UINT64_TYPE__)32768); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-462-a-str-read-after-its-last-release-stops-at-the-read.hero", "fixedbugs-462-a-str-read-after-its-last-release-stops-at-the-read.main", 23, 12}; t3 = hero_str_repeat_at(t1, t2, &hero_here); } t13 = h1_own1; h1_own1 = t3; hero_str_decref(t13); t14 = h0_word; hero_str_incref(t3); h0_word = t3; hero_str_decref(t14);
     t4 = HERO_STR_LIT(hero_str_88572c6); hero_print_str(t4); hero_print_end();
-    t5 = h0_word; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-462-a-str-read-after-its-last-release-stops-at-the-read.hero", "fixedbugs-462-a-str-read-after-its-last-release-stops-at-the-read.main", 25, 20}; t6 = hero_str_lend_at(t5, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-462-a-str-read-after-its-last-release-stops-at-the-read.hero", "fixedbugs-462-a-str-read-after-its-last-release-stops-at-the-read.main", 25, 5}; (void)release_all(hero_cstr_nonnull_at(t6, &hero_here)); }
+    t5 = h0_word; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-462-a-str-read-after-its-last-release-stops-at-the-read.hero", "fixedbugs-462-a-str-read-after-its-last-release-stops-at-the-read.main", 25, 20}; t6 = hero_str_lend_at(t5, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-462-a-str-read-after-its-last-release-stops-at-the-read.hero", "fixedbugs-462-a-str-read-after-its-last-release-stops-at-the-read.main", 25, 5}; (void)release_all(hero_cstr_nonnull_at(t6, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "release_all"); }
     t7 = h0_word; t8 = hero_str_len(t7); hero_print_int(t8); hero_print_end();
     t9 = h0_word; t10 = ((__INT64_TYPE__)0); t11 = ((__INT64_TYPE__)8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-462-a-str-read-after-its-last-release-stops-at-the-read.hero", "fixedbugs-462-a-str-read-after-its-last-release-stops-at-the-read.main", 27, 11}; t12 = hero_str_slice_at(t9, t10, t11, &hero_here); } t15 = h2_own2; h2_own2 = t12; hero_str_decref(t15); hero_print_str(t12); hero_print_end();
 #line 243 "fixedbugs462astrreadafteritslastreleasestopsattheread.c"
@@ -342,7 +342,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("20f64afb5c94235a", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3b2a4d285452264f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs462astrreadafteritslastreleasestopsattheread\tfixedbugs-462-a-str-read-after-its-last-release-stops-at-the-read\n");

@@ -230,7 +230,7 @@ void h_fixedbugs568thefirstgroupsheaderisreadbeforetheclibrary_main(void);
 
 #line 20 "tests/golden/run/fixedbugs-568-the-first-group-s-header-is-read-before-the-c-library.hero"
 void h_fixedbugs568thefirstgroupsheaderisreadbeforetheclibrary_main(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-568-the-first-group-s-header-is-read-before-the-c-library.hero", "fixedbugs-568-the-first-group-s-header-is-read-before-the-c-library.main", 21, 11}; t1 = answer(); } hero_print_int(t1); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-568-the-first-group-s-header-is-read-before-the-c-library.hero", "fixedbugs-568-the-first-group-s-header-is-read-before-the-c-library.main", 21, 11}; t1 = answer(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "answer"); } hero_print_int(t1); hero_print_end(); return;
 #line 235 "fixedbugs568thefirstgroupsheaderisreadbeforetheclibrary.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -330,7 +330,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("54ccdbae735a078d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6f00dddb6b180a82", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs568thefirstgroupsheaderisreadbeforetheclibrary\tfixedbugs-568-the-first-group-s-header-is-read-before-the-c-library\n");

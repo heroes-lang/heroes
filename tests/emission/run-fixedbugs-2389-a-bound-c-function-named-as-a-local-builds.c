@@ -234,7 +234,7 @@ void h_fixedbugs2389aboundcfunctionnamedasalocalbuilds_main(void);
 #line 12 "tests/golden/run/fixedbugs-2389-a-bound-c-function-named-as-a-local-builds.hero"
 void h_fixedbugs2389aboundcfunctionnamedasalocalbuilds_main(void) { int64_t h0_p; HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)40); h0_p = t1;
-    t2 = h0_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-c-function-named-as-a-local-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-local-builds.main", 14, 11}; t3 = (*hero_bound_h0_p())(t2); } hero_print_int(t3); hero_print_end(); return;
+    t2 = h0_p; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-c-function-named-as-a-local-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-local-builds.main", 14, 11}; t3 = (*hero_bound_h0_p())(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "h0_p"); } hero_print_int(t3); hero_print_end(); return;
 #line 239 "fixedbugs2389aboundcfunctionnamedasalocalbuilds.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -334,7 +334,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("58957df3371587f3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("72c980202ed38ae8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2389aboundcfunctionnamedasalocalbuilds\tfixedbugs-2389-a-bound-c-function-named-as-a-local-builds\n");

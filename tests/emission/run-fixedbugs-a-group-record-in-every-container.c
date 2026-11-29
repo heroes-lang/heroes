@@ -328,7 +328,7 @@ hero_bb3:
     t62 = h2_c; t63 = (h_0opt_31fbd75){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t62}; t81 = h15_own15; h15_own15 = t63; h_0opt_31fbd75_release(&t81); t82 = h8_maybe; h_0opt_31fbd75_retain(&t63); h8_maybe = t63; h_0opt_31fbd75_release(&t82);
     t64 = h8_maybe; t83 = h9_f2; h_0opt_31fbd75_retain(&t64); h9_f2 = t64; h_0opt_31fbd75_release(&t83); t65 = h9_f2; t66 = t65.hero_tag; t67 = ((__INT64_TYPE__)1); t68 = t66 == t67; hero_print_bool(t68); hero_print_end();
 #line 68
-    t69 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-group-record-in-every-container.hero", "fixedbugs-a-group-record-in-every-container.main", 68, 11}; t70 = ColorToInt(t69); } hero_print_int(t70); hero_print_end();
+    t69 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-group-record-in-every-container.hero", "fixedbugs-a-group-record-in-every-container.main", 68, 11}; t70 = ColorToInt(t69); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ColorToInt"); } hero_print_int(t70); hero_print_end();
 #line 333 "fixedbugsagrouprecordineverycontainer.c"
     hero_array_release_at(&h3_xs);
     hero_map_release_at(&h4_m);
@@ -498,7 +498,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("797d958f3274db50", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("13b197bd2a32de45", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsagrouprecordineverycontainer\tfixedbugs-a-group-record-in-every-container\n");

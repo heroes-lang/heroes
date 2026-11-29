@@ -246,7 +246,7 @@ void h_fixedbugsadiscardedacquisitionisowedatexit_main(void);
 
 #line 9 "tests/golden/run/fixedbugs-a-discarded-acquisition-is-owed-at-exit.hero"
 void h_fixedbugsadiscardedacquisitionisowedatexit_main(void) { HERO_NODEBUG HeroStr t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-discarded-acquisition-is-owed-at-exit.hero", "fixedbugs-a-discarded-acquisition-is-owed-at-exit.main", 10, 9}; { HERO_NODEBUG __typeof__(ob_new()) hero_when = ob_new(); hero_handle_acquired_at(hero_when, "ob_put", &hero_here); } }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-discarded-acquisition-is-owed-at-exit.hero", "fixedbugs-a-discarded-acquisition-is-owed-at-exit.main", 10, 9}; { HERO_NODEBUG __typeof__(ob_new()) hero_when = ob_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ob_new"); hero_handle_acquired_at(hero_when, "ob_put", &hero_here); } }
     t2 = HERO_STR_LIT(hero_str_4c173d0e); hero_print_str(t2); hero_print_end(); return;
 #line 252 "fixedbugsadiscardedacquisitionisowedatexit.c"
 }
@@ -358,7 +358,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("6d0c116a06284f6b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("074013987de6525f", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsadiscardedacquisitionisowedatexit\tfixedbugs-a-discarded-acquisition-is-owed-at-exit\n");

@@ -236,7 +236,7 @@ void h_fixedbugs584adeprecatedfunctionboundandnotcalledbuildssilent_main(void);
 
 #line 17 "tests/golden/run/fixedbugs-584-a-deprecated-function-bound-and-not-called-builds-silent.hero"
 void h_fixedbugs584adeprecatedfunctionboundandnotcalledbuildssilent_main(void) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)14); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-584-a-deprecated-function-bound-and-not-called-builds-silent.hero", "fixedbugs-584-a-deprecated-function-bound-and-not-called-builds-silent.main", 18, 11}; t2 = thrice(t1); } hero_print_int(t2); hero_print_end(); return;
+    t1 = ((__INT64_TYPE__)14); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-584-a-deprecated-function-bound-and-not-called-builds-silent.hero", "fixedbugs-584-a-deprecated-function-bound-and-not-called-builds-silent.main", 18, 11}; t2 = thrice(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "thrice"); } hero_print_int(t2); hero_print_end(); return;
 #line 241 "fixedbugs584adeprecatedfunctionboundandnotcalledbuildssilent.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -336,7 +336,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("604454c83f7adda7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7a7856f53738e09c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs584adeprecatedfunctionboundandnotcalledbuildssilent\tfixedbugs-584-a-deprecated-function-bound-and-not-called-builds-silent\n");

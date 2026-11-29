@@ -210,7 +210,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("011e2ca872a33f15", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1b522ed56a61420a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs567aconstantdivisorofminusoneati8aborts\tfixedbugs-567-a-constant-divisor-of-minus-one-at-i8-aborts\n");

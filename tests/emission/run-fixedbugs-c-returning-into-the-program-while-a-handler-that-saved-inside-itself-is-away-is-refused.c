@@ -362,7 +362,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3d537d6101357ad3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("016a9fd419702910", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscreturningintotheprogramwhileahandlerthatsavedinsideitselfisawayisrefused\tfixedbugs-c-returning-into-the-program-while-a-handler-that-saved-inside-itself-is-away-is-refused\n");

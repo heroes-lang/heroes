@@ -425,10 +425,10 @@ void h_ffiacarraymember_main(void) { VrDeviceInfo h0_device; VrStereoConfig h1_c
 #line 95
     t20 = ((__INT64_TYPE__)1); t21 = h0_device.lensDistortionValues[((uint64_t)(t20) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 95, 11), (int64_t)0) : (t20))]; hero_print_f32(t21); hero_print_end();
 #line 98
-    t22 = h0_device; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 98, 14}; t23 = LoadVrStereoConfig(t22); } h1_config = t23; hero_pad_fill(&h1_config, sizeof(VrStereoConfig), 1, hero_pad_g_1, hero_pad_n_1); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h1_config) + hero_pad_k0 * sizeof(VrStereoConfig) + __builtin_offsetof(VrStereoConfig, projection), sizeof(Matrix), sizeof(((VrStereoConfig *)0)->projection) / sizeof(Matrix), hero_pad_g_0, hero_pad_n_0); } for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h1_config) + hero_pad_k0 * sizeof(VrStereoConfig) + __builtin_offsetof(VrStereoConfig, viewOffset), sizeof(Matrix), sizeof(((VrStereoConfig *)0)->viewOffset) / sizeof(Matrix), hero_pad_g_0, hero_pad_n_0); }
+    t22 = h0_device; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 98, 14}; t23 = LoadVrStereoConfig(t22); if (hero_c_watched != 0) hero_c_returned(&hero_here, "LoadVrStereoConfig"); } h1_config = t23; hero_pad_fill(&h1_config, sizeof(VrStereoConfig), 1, hero_pad_g_1, hero_pad_n_1); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h1_config) + hero_pad_k0 * sizeof(VrStereoConfig) + __builtin_offsetof(VrStereoConfig, projection), sizeof(Matrix), sizeof(((VrStereoConfig *)0)->projection) / sizeof(Matrix), hero_pad_g_0, hero_pad_n_0); } for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h1_config) + hero_pad_k0 * sizeof(VrStereoConfig) + __builtin_offsetof(VrStereoConfig, viewOffset), sizeof(Matrix), sizeof(((VrStereoConfig *)0)->viewOffset) / sizeof(Matrix), hero_pad_g_0, hero_pad_n_0); }
     t24 = ((__INT64_TYPE__)0); t25 = h1_config.scale[((uint64_t)(t24) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 99, 11), (int64_t)0) : (t24))]; t26 = 0x0p+0; if (t25 != t25 || t26 != t26) hero_panic_at("a nan in `>`: it is neither less nor greater, so both arms would be false", "ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 99, 11); t27 = t25 > t26; hero_print_bool(t27); hero_print_end();
     t28 = ((__INT64_TYPE__)1); t29 = h1_config.leftScreenCenter[((uint64_t)(t28) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 100, 11), (int64_t)0) : (t28))]; t30 = 0x0p+0; if (t29 != t29 || t30 != t30) hero_panic_at("a nan in `>`: it is neither less nor greater, so both arms would be false", "ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 100, 11); t31 = t29 > t30; hero_print_bool(t31); hero_print_end();
-    t32 = h1_config; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 101, 5}; (void)UnloadVrStereoConfig(t32); } return;
+    t32 = h1_config; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-c-array-member.hero", "ffi-a-c-array-member.main", 101, 5}; (void)UnloadVrStereoConfig(t32); if (hero_c_watched != 0) hero_c_returned(&hero_here, "UnloadVrStereoConfig"); } return;
 #line 433 "ffiacarraymember.c"
 }
 HERO_TU_LOCAL _Bool h_ffiacarraymember_0Matrix_eq(const Matrix *hero_a, const Matrix *hero_b) {
@@ -638,7 +638,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2ff34220007b41d1", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4a27444d783944c5", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiacarraymember\tffi-a-c-array-member\n");

@@ -234,7 +234,7 @@ void h_fixedbugsanignoredsignalstaysignored_main(void);
 void h_fixedbugsanignoredsignalstaysignored_main(void) { HeroStr h0_word = {0}; __attribute__((__unused__)) const char * h1_held; HERO_NODEBUG HeroStr h2_own2 = {0}, t1, t3, t4, t6, t8, t9; HERO_NODEBUG uint64_t t2; HERO_NODEBUG const char *t5; HERO_NODEBUG int32_t t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_3205); t2 = ((__UINT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-an-ignored-signal-stays-ignored.hero", "fixedbugs-an-ignored-signal-stays-ignored.main", 16, 12}; t3 = hero_str_repeat_at(t1, t2, &hero_here); } t8 = h2_own2; h2_own2 = t3; hero_str_decref(t8); t9 = h0_word; hero_str_incref(t3); h0_word = t3; hero_str_decref(t9);
     t4 = h0_word; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-an-ignored-signal-stays-ignored.hero", "fixedbugs-an-ignored-signal-stays-ignored.main", 17, 19}; t5 = hero_str_held_at(t4, &hero_here); } h1_held = t5;
-    t6 = HERO_STR_LIT(hero_str_628aec41); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-an-ignored-signal-stays-ignored.hero", "fixedbugs-an-ignored-signal-stays-ignored.main", 18, 24}; t7 = raise_ignored(); } hero_print_str(t6); hero_print_int(t7); hero_print_end();
+    t6 = HERO_STR_LIT(hero_str_628aec41); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-an-ignored-signal-stays-ignored.hero", "fixedbugs-an-ignored-signal-stays-ignored.main", 18, 24}; t7 = raise_ignored(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "raise_ignored"); } hero_print_str(t6); hero_print_int(t7); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-an-ignored-signal-stays-ignored.hero", "fixedbugs-an-ignored-signal-stays-ignored.main", 19, 5}; hero_held_release_at(&h1_held, &hero_here); }
 #line 240 "fixedbugsanignoredsignalstaysignored.c"
     hero_str_release_at(&h0_word);
@@ -338,7 +338,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("265406f14759c627", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4088091e3f17c91c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsanignoredsignalstaysignored\tfixedbugs-an-ignored-signal-stays-ignored\n");

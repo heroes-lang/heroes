@@ -289,7 +289,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 
 #line 16 "tests/golden/run/fixedbugs-2706-a-siglongjmp-out-of-a-handler-onto-the-frames-that-reuse-a-stack-given-to-makecontext-and-never-switched-to-runs.hero"
 void h_fixedbugs2706asiglongjmpoutofahandlerontotheframesthatreuseastackgiventomakecontextandneverswitchedtoruns_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t6; HERO_NODEBUG h_0fn_48ac9712 t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_25322baa); t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)5); t4 = ((__INT64_TYPE__)150); t5 = h_fixedbugs2706asiglongjmpoutofahandlerontotheframesthatreuseastackgiventomakecontextandneverswitchedtoruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2706-a-siglongjmp-out-of-a-handler-onto-the-frames-that-reuse-a-stack-given-to-makecontext-and-never-switched-to-runs.hero", "fixedbugs-2706-a-siglongjmp-out-of-a-handler-onto-the-frames-that-reuse-a-stack-given-to-makecontext-and-never-switched-to-runs.main", 17, 22}; t6 = hero_ccd_h_fixedbugs2706asiglongjmpoutofahandlerontotheframesthatreuseastackgiventomakecontextandneverswitchedtoruns_rs_case(t2, t3, t4, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t5)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t6); hero_print_end(); return;
+    t1 = HERO_STR_LIT(hero_str_25322baa); t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)5); t4 = ((__INT64_TYPE__)150); t5 = h_fixedbugs2706asiglongjmpoutofahandlerontotheframesthatreuseastackgiventomakecontextandneverswitchedtoruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2706-a-siglongjmp-out-of-a-handler-onto-the-frames-that-reuse-a-stack-given-to-makecontext-and-never-switched-to-runs.hero", "fixedbugs-2706-a-siglongjmp-out-of-a-handler-onto-the-frames-that-reuse-a-stack-given-to-makecontext-and-never-switched-to-runs.main", 17, 22}; t6 = hero_ccd_h_fixedbugs2706asiglongjmpoutofahandlerontotheframesthatreuseastackgiventomakecontextandneverswitchedtoruns_rs_case(t2, t3, t4, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t5)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "rs_case"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t6); hero_print_end(); return;
 #line 294 "fixedbugs2706asiglongjmpoutofahandlerontotheframesthatreuseastackgiventomakecontextandneverswitchedtoruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -407,7 +407,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("63d1f59961dff546", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("7e05f7c6599df83b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2706asiglongjmpoutofahandlerontotheframesthatreuseastackgiventomakecontextandneverswitchedtoruns\tfixedbugs-2706-a-siglongjmp-out-of-a-handler-onto-the-frames-that-reuse-a-stack-given-to-makecontext-and-never-switched-to-runs\n");

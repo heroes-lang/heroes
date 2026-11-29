@@ -362,7 +362,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("28c58f0c59acc70f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6cdcb17e71e7754c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscreturningintotheprogramwhileahandlerleftforgoodonanabandonedcoroutinestandsisrefused\tfixedbugs-c-returning-into-the-program-while-a-handler-left-for-good-on-an-abandoned-coroutine-stands-is-refused\n");

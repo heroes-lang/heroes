@@ -311,7 +311,7 @@ void h_fixedbugs559arecordanothermodulereachesisreadbyitsunit_main(void) { Pt h0
 
 #line 13 "tests/golden/run/fixedbugs559/holder.hero"
 int64_t h_fixedbugs559holder_get(Pt h0_p) { HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h2_own2 = {0}, t4, t5, t9, t11, t14, t15; HERO_NODEBUG int32_t t1, t2, t3; HERO_NODEBUG int64_t t6, t7, t12, t13; HERO_NODEBUG _Bool t8; HERO_NODEBUG HeroFailure t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_p.v; t2 = h0_p.w; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs559/holder.hero", "holder.get", 14, 28); t4 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t3}; t14 = h2_own2; h2_own2 = t4; h_0opt_e201354_release(&t14); t15 = h1_f0; h_0opt_e201354_retain(&t4); h1_f0 = t4; h_0opt_e201354_release(&t15); t5 = h1_f0; t6 = t5.hero_tag; t7 = ((__INT64_TYPE__)0); t8 = t6 == t7; if (t8) goto hero_bb1; else goto hero_bb2; hero_bb1: t11 = h1_f0; t12 = t11.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs559/holder.hero", "holder.get", 14, 12}; t13 = twice(t12); }
+    t1 = h0_p.v; t2 = h0_p.w; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs559/holder.hero", "holder.get", 14, 28); t4 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t3}; t14 = h2_own2; h2_own2 = t4; h_0opt_e201354_release(&t14); t15 = h1_f0; h_0opt_e201354_retain(&t4); h1_f0 = t4; h_0opt_e201354_release(&t15); t5 = h1_f0; t6 = t5.hero_tag; t7 = ((__INT64_TYPE__)0); t8 = t6 == t7; if (t8) goto hero_bb1; else goto hero_bb2; hero_bb1: t11 = h1_f0; t12 = t11.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs559/holder.hero", "holder.get", 14, 12}; t13 = twice(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "twice"); }
 #line 316 "fixedbugs559arecordanothermodulereachesisreadbyitsunit.c"
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -332,7 +332,7 @@ h_fixedbugs559holder_Holder h_fixedbugs559holder_hold(Pt h0_p) { HERO_NODEBUG Pt
 
 #line 10 "tests/golden/run/fixedbugs559/points.hero"
 Pt h_fixedbugs559points_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Pt t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs559/points.hero", "points.make", 11, 12}; t2 = pt_make(t1); } return t2;
+    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs559/points.hero", "points.make", 11, 12}; t2 = pt_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pt_make"); } return t2;
 #line 337 "fixedbugs559arecordanothermodulereachesisreadbyitsunit.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs559points_0Pt_eq(const Pt *hero_a, const Pt *hero_b) {
@@ -460,7 +460,7 @@ HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("45c9ad535145f984", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5ffdaf804903fc79", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs559arecordanothermodulereachesisreadbyitsunit\tfixedbugs-559-a-record-another-module-reaches-is-read-by-its-unit\nfixedbugs559holder\tholder\nfixedbugs559points\tpoints\n");

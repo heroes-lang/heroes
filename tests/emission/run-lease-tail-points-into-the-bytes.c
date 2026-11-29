@@ -241,7 +241,7 @@ void h_leasetailpointsintothebytes_main(void);
 
 #line 18 "tests/golden/run/lease-tail-points-into-the-bytes.hero"
 void h_leasetailpointsintothebytes_tail_of(const char * h0_s, const char * *ph1_out) { HERO_NODEBUG const char *t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lease-tail-points-into-the-bytes.hero", "lease-tail-points-into-the-bytes.tail_of", 19, 5}; hero_lend_local_name(ph1_out, "after_dash", "tail"); (void)after_dash(hero_cstr_nonnull_at(t1, &hero_here), &(*ph1_out)); } return;
+    t1 = h0_s; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lease-tail-points-into-the-bytes.hero", "lease-tail-points-into-the-bytes.tail_of", 19, 5}; hero_lend_local_name(ph1_out, "after_dash", "tail"); (void)after_dash(hero_cstr_nonnull_at(t1, &hero_here), &(*ph1_out)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "after_dash"); } return;
 #line 246 "leasetailpointsintothebytes.c"
 }
 
@@ -254,7 +254,7 @@ void h_leasetailpointsintothebytes_main(void) {
     t1 = HERO_STR_LIT(hero_str_c4fd56d); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lease-tail-points-into-the-bytes.hero", "lease-tail-points-into-the-bytes.main", 22, 20}; t2 = hero_str_held_at(t1, &hero_here); } h0_label = t2;
     t3 = ((void *)0); h1_tail = t3;
     t4 = h0_label; h_leasetailpointsintothebytes_tail_of(t4, &h1_tail);
-    t5 = h1_tail; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lease-tail-points-into-the-bytes.hero", "lease-tail-points-into-the-bytes.main", 25, 11}; t6 = strlen(hero_cstr_nonnull_at(t5, &hero_here)); } hero_print_uint(t6); hero_print_end();
+    t5 = h1_tail; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lease-tail-points-into-the-bytes.hero", "lease-tail-points-into-the-bytes.main", 25, 11}; t6 = strlen(hero_cstr_nonnull_at(t5, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strlen"); } hero_print_uint(t6); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lease-tail-points-into-the-bytes.hero", "lease-tail-points-into-the-bytes.main", 26, 5}; hero_held_release_at(&h0_label, &hero_here); } hero_lend_local_give(hero_lend_h1_tail); return;
 #line 260 "leasetailpointsintothebytes.c"
 }
@@ -356,7 +356,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("16cc8b5c5c00a975", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("31008d8953beac6a", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("leasetailpointsintothebytes\tlease-tail-points-into-the-bytes\n");

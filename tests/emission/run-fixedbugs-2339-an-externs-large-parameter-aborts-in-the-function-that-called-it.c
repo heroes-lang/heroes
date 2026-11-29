@@ -271,7 +271,7 @@ __attribute__((__noinline__)) void h_fixedbugs2339anexternslargeparameterabortsi
 #line 14
     struct heroes_held *const hero_big_h0_h = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG int64_t t1, t4; HERO_NODEBUG struct heroes_held *const hero_big_t2 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_NODEBUG struct heroes_held *const hero_big_t3 = (struct heroes_held *)hero_frame_take(sizeof(struct heroes_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); t2 = *(struct heroes_held *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; h0_h = t2; hero_pad_fill(&h0_h, sizeof(struct heroes_held), 1, hero_pad_g_0, hero_pad_n_0);
-    t3 = h0_h; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2339-an-externs-large-parameter-aborts-in-the-function-that-called-it.hero", "fixedbugs-2339-an-externs-large-parameter-aborts-in-the-function-that-called-it.go", 16, 11}; t4 = heroes_held_first(t3); } hero_print_int(t4); hero_print_end(); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_h); return;
+    t3 = h0_h; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2339-an-externs-large-parameter-aborts-in-the-function-that-called-it.hero", "fixedbugs-2339-an-externs-large-parameter-aborts-in-the-function-that-called-it.go", 16, 11}; t4 = heroes_held_first(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "heroes_held_first"); } hero_print_int(t4); hero_print_end(); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_h); return;
 #line 276 "fixedbugs2339anexternslargeparameterabortsinthefunctionthatcalledit.c"
 }
 #undef h0_h
@@ -389,7 +389,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("181abd8c50d37bdc", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("324ebfb948917ed1", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2339anexternslargeparameterabortsinthefunctionthatcalledit\tfixedbugs-2339-an-externs-large-parameter-aborts-in-the-function-that-called-it\n");

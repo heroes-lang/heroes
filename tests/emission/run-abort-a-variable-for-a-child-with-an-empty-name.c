@@ -116,7 +116,7 @@ void h_abortavariableforachildwithanemptyname_main(void);
 #line 6 "tests/golden/run/abort-a-variable-for-a-child-with-an-empty-name.hero"
 void h_abortavariableforachildwithanemptyname_main(void) { HERO_NODEBUG HeroStr t1, t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
-    t2 = HERO_STR_LIT(hero_str_0); t3 = HERO_STR_LIT(hero_str_31); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-a-variable-for-a-child-with-an-empty-name.hero", "abort-a-variable-for-a-child-with-an-empty-name.main", 8, 5}; (void)hero_run_env(t2, t3); }
+    t2 = HERO_STR_LIT(hero_str_0); t3 = HERO_STR_LIT(hero_str_31); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-a-variable-for-a-child-with-an-empty-name.hero", "abort-a-variable-for-a-child-with-an-empty-name.main", 8, 5}; (void)hero_run_env(t2, t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_env"); }
     t4 = HERO_STR_LIT(hero_str_187ae0ee); hero_print_str(t4); hero_print_end(); return;
 #line 122 "abortavariableforachildwithanemptyname.c"
 }
@@ -217,7 +217,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5532ed7964777849", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6f66efa65c357b3e", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("abortavariableforachildwithanemptyname\tabort-a-variable-for-a-child-with-an-empty-name\n");

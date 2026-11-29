@@ -237,7 +237,7 @@ void h_lendinsidealoop_main(void) { int64_t h0_at; uint64_t h1_total; HERO_NODEB
     t2 = ((__UINT64_TYPE__)0); h1_total = t2; goto hero_bb1; hero_bb1:
 #line 16
     t3 = h0_at; t4 = ((__INT64_TYPE__)5); t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t6 = h1_total; t7 = HERO_STR_LIT(hero_str_f63dcff); t8 = h0_at; t9 = hero_int_to_str(t8); t18 = h2_own2; h2_own2 = t9; hero_str_decref(t18); t10 = hero_str_concat(t7, t9); t19 = h3_own3; h3_own3 = t10; hero_str_decref(t19); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lend-inside-a-loop.hero", "lend-inside-a-loop.main", 17, 35}; t11 = hero_str_lend_at(t10, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lend-inside-a-loop.hero", "lend-inside-a-loop.main", 17, 25}; t12 = strlen(hero_cstr_nonnull_at(t11, &hero_here)); } if (__builtin_add_overflow(t6, t12, &t13)) hero_panic_overflow_at("lend-inside-a-loop.hero", "lend-inside-a-loop.main", 17, 17); h1_total = t13;
+    t6 = h1_total; t7 = HERO_STR_LIT(hero_str_f63dcff); t8 = h0_at; t9 = hero_int_to_str(t8); t18 = h2_own2; h2_own2 = t9; hero_str_decref(t18); t10 = hero_str_concat(t7, t9); t19 = h3_own3; h3_own3 = t10; hero_str_decref(t19); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lend-inside-a-loop.hero", "lend-inside-a-loop.main", 17, 35}; t11 = hero_str_lend_at(t10, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lend-inside-a-loop.hero", "lend-inside-a-loop.main", 17, 25}; t12 = strlen(hero_cstr_nonnull_at(t11, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strlen"); } if (__builtin_add_overflow(t6, t12, &t13)) hero_panic_overflow_at("lend-inside-a-loop.hero", "lend-inside-a-loop.main", 17, 17); h1_total = t13;
     t14 = h0_at; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("lend-inside-a-loop.hero", "lend-inside-a-loop.main", 18, 14); h0_at = t16; goto hero_bb1; hero_bb3:
 #line 20
     t17 = h1_total; hero_print_uint(t17); hero_print_end();
@@ -343,7 +343,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("4178226770ea8432", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5bac249468a88727", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("lendinsidealoop\tlend-inside-a-loop\n");

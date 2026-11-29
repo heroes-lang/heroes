@@ -242,9 +242,10 @@ void h_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwh
 int64_t h_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer(int64_t h0_n);
 int64_t h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer, h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer);
+    if (hero_f == (void (*)(void))h_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer, h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer, hero_cbd_h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer);
     return hero_cb_value_given(hero_f);
 }
 
@@ -276,20 +277,21 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2919ahandleronthe
     t11 = h2_i; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-which-recovered-by-a-local-jump-is-refused.hero", "fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-which-recovered-by-a-local-jump-is-refused.answer", 24, 13); h2_i = t13; goto hero_bb1; hero_bb3:
 #line 26
     t14 = h0_n; t15 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-which-recovered-by-a-local-jump-is-refused.hero", "fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-which-recovered-by-a-local-jump-is-refused.answer", 26, 12); t17 = h1_rows; t18 = ((void)(t17 == ((void *)0) ? ((void)hero_array_len(t17), hero_unreachable()) : (void)0), t17->len); if (__builtin_add_overflow(t16, t18, &t19)) hero_panic_overflow_at("fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-which-recovered-by-a-local-jump-is-refused.hero", "fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-which-recovered-by-a-local-jump-is-refused.answer", 26, 12); t20 = ((__INT64_TYPE__)64); if (__builtin_sub_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-which-recovered-by-a-local-jump-is-refused.hero", "fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-which-recovered-by-a-local-jump-is-refused.answer", 26, 12);
-#line 280 "fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused.c"
+#line 281 "fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused.c"
     hero_array_release_at(&h1_rows);
     hero_array_release_at(&h3_own3);
     hero_array_release_at(&h4_own4);
     return t21;
 }
 
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer);
 __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused.answer", HERO_CB_RET(__builtin_frame_address(0)), HERO_CB_FRAME(__builtin_frame_address(0))); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer);
+    HERO_CB_ENTERED("fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused.answer", hero_cbd_h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer);
     int64_t hero_result = h_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer(h0_n);
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer, hero_cbd_h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer, h_0rcb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer, "fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused.answer", 1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer, hero_cbd_h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer, h_0rcb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer, "fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused.answer", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer, h_0rcb_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer))(h0_n);
 }
@@ -297,7 +299,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 28 "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-which-recovered-by-a-local-jump-is-refused.hero"
 void h_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int32_t t2; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_NODEBUG int64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_d3dd7e7); t2 = ((__INT64_TYPE__)11); t3 = h_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-which-recovered-by-a-local-jump-is-refused.hero", "fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-which-recovered-by-a-local-jump-is-refused.main", 29, 19}; t4 = hero_ccd_h_fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused_bk_run(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "bk_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 301 "fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused.c"
+#line 303 "fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
@@ -414,7 +416,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("08010eb40f5c86e6", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4c18312627973523", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2919ahandleronthealternatestackthatswitchedtotheboostschedulerwhichrecoveredbyalocaljumpisrefused\tfixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-which-recovered-by-a-local-jump-is-refused\n");

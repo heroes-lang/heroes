@@ -331,12 +331,12 @@ void h_ffirestzeroanestedgrouprecord_main(void) {
 #define h1_b (*hero_lend_h1_b)
 #line 24
     struct outer *const hero_lend_h0_a = (struct outer *)hero_lend_local(sizeof(struct outer), "ffirestzeroanestedgrouprecord.main", "a"); struct outer *const hero_lend_h1_b = (struct outer *)hero_lend_local(sizeof(struct outer), "ffirestzeroanestedgrouprecord.main", "b"); HERO_NODEBUG struct outer t1, t7; HERO_NODEBUG int32_t t2, t4, t8, t10; HERO_NODEBUG HeroStr t3, t5, t9, t11; HERO_NODEBUG int64_t t6, t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-nested-group-record.hero", "ffi-rest-zero-a-nested-group-record.main", 25, 5}; (void)dirty(); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-nested-group-record.hero", "ffi-rest-zero-a-nested-group-record.main", 25, 5}; (void)dirty(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "dirty"); }
     t1 = h_ffirestzeroanestedgrouprecord_left_out(); h0_a = t1; hero_pad_fill(&h0_a, sizeof(struct outer), 1, hero_pad_g_1, hero_pad_n_1);
-    t2 = h0_a.k; t3 = HERO_STR_LIT(hero_str_20); t4 = h0_a.inner.kind; t5 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-nested-group-record.hero", "ffi-rest-zero-a-nested-group-record.main", 27, 40}; hero_lend_local_name(hero_lend_h0_a, "outer_union", "o"); hero_pad_fill(&h0_a, sizeof(struct outer), 1, hero_pad_g_1, hero_pad_n_1); t6 = outer_union(&h0_a); } hero_print_int(t2); hero_print_str(t3); hero_print_int(t4); hero_print_str(t5); hero_print_int(t6); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-nested-group-record.hero", "ffi-rest-zero-a-nested-group-record.main", 28, 5}; (void)dirty(); }
+    t2 = h0_a.k; t3 = HERO_STR_LIT(hero_str_20); t4 = h0_a.inner.kind; t5 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-nested-group-record.hero", "ffi-rest-zero-a-nested-group-record.main", 27, 40}; hero_lend_local_name(hero_lend_h0_a, "outer_union", "o"); hero_pad_fill(&h0_a, sizeof(struct outer), 1, hero_pad_g_1, hero_pad_n_1); t6 = outer_union(&h0_a); if (hero_c_watched != 0) hero_c_returned(&hero_here, "outer_union"); } hero_print_int(t2); hero_print_str(t3); hero_print_int(t4); hero_print_str(t5); hero_print_int(t6); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-nested-group-record.hero", "ffi-rest-zero-a-nested-group-record.main", 28, 5}; (void)dirty(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "dirty"); }
     t7 = h_ffirestzeroanestedgrouprecord_built(); h1_b = t7; hero_pad_fill(&h1_b, sizeof(struct outer), 1, hero_pad_g_1, hero_pad_n_1);
-    t8 = h1_b.k; t9 = HERO_STR_LIT(hero_str_20); t10 = h1_b.inner.kind; t11 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-nested-group-record.hero", "ffi-rest-zero-a-nested-group-record.main", 30, 40}; hero_lend_local_name(hero_lend_h1_b, "outer_union", "o"); hero_pad_fill(&h1_b, sizeof(struct outer), 1, hero_pad_g_1, hero_pad_n_1); t12 = outer_union(&h1_b); } hero_print_int(t8); hero_print_str(t9); hero_print_int(t10); hero_print_str(t11); hero_print_int(t12); hero_print_end(); hero_lend_local_give(hero_lend_h1_b); hero_lend_local_give(hero_lend_h0_a); return;
+    t8 = h1_b.k; t9 = HERO_STR_LIT(hero_str_20); t10 = h1_b.inner.kind; t11 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-nested-group-record.hero", "ffi-rest-zero-a-nested-group-record.main", 30, 40}; hero_lend_local_name(hero_lend_h1_b, "outer_union", "o"); hero_pad_fill(&h1_b, sizeof(struct outer), 1, hero_pad_g_1, hero_pad_n_1); t12 = outer_union(&h1_b); if (hero_c_watched != 0) hero_c_returned(&hero_here, "outer_union"); } hero_print_int(t8); hero_print_str(t9); hero_print_int(t10); hero_print_str(t11); hero_print_int(t12); hero_print_end(); hero_lend_local_give(hero_lend_h1_b); hero_lend_local_give(hero_lend_h0_a); return;
 #line 341 "ffirestzeroanestedgrouprecord.c"
 }
 #undef h0_a
@@ -470,7 +470,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("23c0f4ce6cea0920", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("3df4f6fb64a80c15", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffirestzeroanestedgrouprecord\tffi-rest-zero-a-nested-group-record\n");

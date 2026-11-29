@@ -245,8 +245,8 @@ void h_fixedbugs570aheaderspragmaleavesacorrectbindingbuilding_main(void);
 
 #line 12 "tests/golden/run/fixedbugs-570-a-header-s-pragma-leaves-a-correct-binding-building.hero"
 void h_fixedbugs570aheaderspragmaleavesacorrectbindingbuilding_main(void) { HERO_NODEBUG int32_t t1, t2, t4; HERO_NODEBUG struct a *t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = ((__INT64_TYPE__)-5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-570-a-header-s-pragma-leaves-a-correct-binding-building.hero", "fixedbugs-570-a-header-s-pragma-leaves-a-correct-binding-building.main", 13, 11}; t2 = abs(t1); } hero_print_int(t2); hero_print_end();
-    t3 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-570-a-header-s-pragma-leaves-a-correct-binding-building.hero", "fixedbugs-570-a-header-s-pragma-leaves-a-correct-binding-building.main", 14, 11}; hero_handle_alive_at(t3, "the argument `p` of `take_a`", &hero_here); t4 = take_a(t3); } hero_print_int(t4); hero_print_end(); return;
+    t1 = ((__INT64_TYPE__)-5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-570-a-header-s-pragma-leaves-a-correct-binding-building.hero", "fixedbugs-570-a-header-s-pragma-leaves-a-correct-binding-building.main", 13, 11}; t2 = abs(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "abs"); } hero_print_int(t2); hero_print_end();
+    t3 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-570-a-header-s-pragma-leaves-a-correct-binding-building.hero", "fixedbugs-570-a-header-s-pragma-leaves-a-correct-binding-building.main", 14, 11}; hero_handle_alive_at(t3, "the argument `p` of `take_a`", &hero_here); t4 = take_a(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "take_a"); } hero_print_int(t4); hero_print_end(); return;
 #line 251 "fixedbugs570aheaderspragmaleavesacorrectbindingbuilding.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs570aheaderspragmaleavesacorrectbindingbuilding_0A_eq(struct a * const *hero_a, struct a * const *hero_b) {
@@ -357,7 +357,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1fa29a97394ddbb3", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("39d69cc4310bdea8", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs570aheaderspragmaleavesacorrectbindingbuilding\tfixedbugs-570-a-header-s-pragma-leaves-a-correct-binding-building\n");

@@ -289,13 +289,13 @@ void h_fixedbugs2364arecordanothermodulesmacrowouldpackreadsasitsown_main(void) 
 
 #line 9 "tests/golden/run/fixedbugs2364/defines_packed.hero"
 Pk h_fixedbugs2364definespacked_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Pk t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/defines_packed.hero", "defines_packed.make", 10, 12}; t2 = pk_make(t1); } return t2;
+    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/defines_packed.hero", "defines_packed.make", 10, 12}; t2 = pk_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pk_make"); } return t2;
 #line 294 "fixedbugs2364arecordanothermodulesmacrowouldpackreadsasitsown.c"
 }
 
 #line 10 "tests/golden/run/fixedbugs2364/rp.hero"
 Rp h_fixedbugs2364rp_make(int32_t h0_v) { HERO_NODEBUG int32_t t1; HERO_NODEBUG Rp t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rp.hero", "rp.make", 11, 12}; t2 = rp_make(t1); } return t2;
+    t1 = h0_v; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs2364/rp.hero", "rp.make", 11, 12}; t2 = rp_make(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "rp_make"); } return t2;
 #line 300 "fixedbugs2364arecordanothermodulesmacrowouldpackreadsasitsown.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2364definespacked_0Pk_eq(const Pk *hero_a, const Pk *hero_b) {
@@ -421,7 +421,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("01f81bce021da3ea", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1c2c1dfb79dba6de", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2364arecordanothermodulesmacrowouldpackreadsasitsown\tfixedbugs-2364-a-record-another-module-s-macro-would-pack-reads-as-its-own\nfixedbugs2364definespacked\tdefines_packed\nfixedbugs2364rp\trp\n");

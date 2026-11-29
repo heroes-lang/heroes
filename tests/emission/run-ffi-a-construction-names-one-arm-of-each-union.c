@@ -293,13 +293,13 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 22 "tests/golden/run/ffi-a-construction-names-one-arm-of-each-union.hero"
 void h_ffiaconstructionnamesonearmofeachunion_main(void) { SA h0_s; SA h1_t; SA h2_a; SA h3_b; HERO_NODEBUG _Bool h4_b0, h5_b1, t15, t18, t19, t22, t23; HERO_NODEBUG SA t1, t6, t7, t9, t11, t12; HERO_NODEBUG int32_t t2, t3, t5, t10, t13, t14, t16, t17, t20, t21; HERO_NODEBUG float t4, t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-one-arm-of-each-union.hero", "ffi-a-construction-names-one-arm-of-each-union.main", 23, 9}; t1 = make_sa(); } h0_s = t1; hero_pad_fill(&h0_s, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-one-arm-of-each-union.hero", "ffi-a-construction-names-one-arm-of-each-union.main", 23, 9}; t1 = make_sa(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sa"); } h0_s = t1; hero_pad_fill(&h0_s, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
     t2 = h0_s.i; hero_print_int(t2); hero_print_end();
     t3 = ((__INT64_TYPE__)2); t4 = 0x1.8p+0; t5 = ((__INT64_TYPE__)4); t6 = (SA){.kind = t3, .f = t4, .x = t5}; h1_t = t6; hero_pad_fill(&h1_t, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
-    t7 = h1_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-one-arm-of-each-union.hero", "ffi-a-construction-names-one-arm-of-each-union.main", 26, 11}; t8 = sa_f(t7); } hero_print_f32(t8); hero_print_end();
-    t9 = h1_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-one-arm-of-each-union.hero", "ffi-a-construction-names-one-arm-of-each-union.main", 27, 11}; t10 = sa_x(t9); } hero_print_int(t10); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-one-arm-of-each-union.hero", "ffi-a-construction-names-one-arm-of-each-union.main", 28, 9}; t11 = make_sa(); } h2_a = t11; hero_pad_fill(&h2_a, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-one-arm-of-each-union.hero", "ffi-a-construction-names-one-arm-of-each-union.main", 29, 9}; t12 = make_sa(); } h3_b = t12; hero_pad_fill(&h3_b, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
+    t7 = h1_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-one-arm-of-each-union.hero", "ffi-a-construction-names-one-arm-of-each-union.main", 26, 11}; t8 = sa_f(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sa_f"); } hero_print_f32(t8); hero_print_end();
+    t9 = h1_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-one-arm-of-each-union.hero", "ffi-a-construction-names-one-arm-of-each-union.main", 27, 11}; t10 = sa_x(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sa_x"); } hero_print_int(t10); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-one-arm-of-each-union.hero", "ffi-a-construction-names-one-arm-of-each-union.main", 28, 9}; t11 = make_sa(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sa"); } h2_a = t11; hero_pad_fill(&h2_a, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-construction-names-one-arm-of-each-union.hero", "ffi-a-construction-names-one-arm-of-each-union.main", 29, 9}; t12 = make_sa(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_sa"); } h3_b = t12; hero_pad_fill(&h3_b, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
     t13 = h2_a.kind; t14 = h3_b.kind; t15 = t13 == t14; h5_b1 = t15; if (t15) goto hero_bb1; else goto hero_bb2; hero_bb1: t16 = h2_a.i; t17 = h3_b.i; t18 = t16 == t17; h5_b1 = t18; goto hero_bb2; hero_bb2: t19 = h5_b1; h4_b0 = t19; if (t19) goto hero_bb3; else goto hero_bb4; hero_bb3: t20 = h2_a.x; t21 = h3_b.x; t22 = t20 == t21; h4_b0 = t22; goto hero_bb4; hero_bb4: t23 = h4_b0; hero_print_bool(t23); hero_print_end(); return;
 #line 305 "ffiaconstructionnamesonearmofeachunion.c"
 }
@@ -418,7 +418,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("542bfe531bce69c7", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("6e600080138c6cbc", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffiaconstructionnamesonearmofeachunion\tffi-a-construction-names-one-arm-of-each-union\n");

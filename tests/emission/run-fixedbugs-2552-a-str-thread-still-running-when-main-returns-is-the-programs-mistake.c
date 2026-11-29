@@ -287,8 +287,8 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2552astrthreadsti
 #line 15 "tests/golden/run/fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.hero"
 HeroStr h_fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake_busy(HeroStr h0_s) { hero_thread_guard("fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake.busy"); HeroStr h1_word = {0}; HERO_NODEBUG HeroStr h2_own2 = {0}, t1, t2, t3, t8, t9, t10; HERO_NODEBUG uint32_t t4, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_7f89b7ec); t2 = h0_s; t3 = hero_str_concat(t1, t2); t9 = h2_own2; h2_own2 = t3; hero_str_decref(t9); t10 = h1_word; hero_str_incref(t3); h1_word = t3; hero_str_decref(t10);
-    t4 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.hero", "fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.busy", 17, 9}; (void)hero_ccd_h_fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake_usleep(t4); }
-    t6 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.hero", "fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.busy", 18, 9}; (void)hero_ccd_h_fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake_usleep(t6); }
+    t4 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.hero", "fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.busy", 17, 9}; (void)hero_ccd_h_fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake_usleep(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "usleep"); }
+    t6 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.hero", "fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.busy", 18, 9}; (void)hero_ccd_h_fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake_usleep(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "usleep"); }
     t8 = h1_word;
 #line 294 "fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake.c"
     hero_str_incref(t8);
@@ -311,8 +311,8 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroSt
 
 #line 21 "tests/golden/run/fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.hero"
 void h_fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake_main(void) { int64_t h0_handle; HERO_NODEBUG h_0fn_6f1dc5d7 t1; HERO_NODEBUG HeroStr t2, t6, t8; HERO_NODEBUG int64_t t3, t7; HERO_NODEBUG uint32_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake_busy; t2 = HERO_STR_LIT(hero_str_70509edc); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.hero", "fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.main", 22, 14}; t3 = hero_ccd_h_fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake_hero_thread_spawn_str((h_0fn_6f1dc5d7)hero_callback_of((void (*)(void))t1), t2); } h0_handle = t3;
-    t4 = ((__UINT64_TYPE__)200000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.hero", "fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.main", 23, 9}; (void)hero_ccd_h_fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake_usleep(t4); }
+    t1 = h_fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake_busy; t2 = HERO_STR_LIT(hero_str_70509edc); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.hero", "fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.main", 22, 14}; t3 = hero_ccd_h_fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake_hero_thread_spawn_str((h_0fn_6f1dc5d7)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn_str"); } h0_handle = t3;
+    t4 = ((__UINT64_TYPE__)200000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.hero", "fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.main", 23, 9}; (void)hero_ccd_h_fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake_usleep(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "usleep"); }
     t6 = HERO_STR_LIT(hero_str_33a6a804); t7 = h0_handle; t8 = HERO_STR_LIT(hero_str_59d4f707); hero_print_str(t6); hero_print_int(t7); hero_print_str(t8); hero_print_end(); return;
 #line 318 "fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake.c"
 }
@@ -413,7 +413,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("07045ea46a360ea6", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("213860d161f4119b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2552astrthreadstillrunningwhenmainreturnsistheprogramsmistake\tfixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake\n");

@@ -305,8 +305,8 @@ __attribute__((__unused__)) static void hero_ccd_h_library_hero_exit(int64_t her
 #line 15 "tests/golden/run/fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.hero"
 int64_t h_fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing_busy(int64_t h0_n) { hero_thread_guard("fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing.busy"); HeroStr h1_word = {0}; HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, t1, t3, t4, t9, t11, t12, t13; HERO_NODEBUG int64_t t2, t10; HERO_NODEBUG uint32_t t5, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_37b0edc2); t2 = h0_n; t3 = hero_int_to_str(t2); t11 = h2_own2; h2_own2 = t3; hero_str_decref(t11); t4 = hero_str_concat(t1, t3); t12 = h3_own3; h3_own3 = t4; hero_str_decref(t12); t13 = h1_word; hero_str_incref(t4); h1_word = t4; hero_str_decref(t13);
-    t5 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.hero", "fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.busy", 17, 9}; (void)hero_ccd_h_fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing_usleep(t5); }
-    t7 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.hero", "fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.busy", 18, 9}; (void)hero_ccd_h_fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing_usleep(t7); }
+    t5 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.hero", "fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.busy", 17, 9}; (void)hero_ccd_h_fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing_usleep(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "usleep"); }
+    t7 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.hero", "fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.busy", 18, 9}; (void)hero_ccd_h_fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing_usleep(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "usleep"); }
     t9 = h1_word; t10 = hero_str_len(t9);
 #line 312 "fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing.c"
     hero_str_release_at(&h1_word);
@@ -329,8 +329,8 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 
 #line 21 "tests/golden/run/fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.hero"
 void h_fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing_main(void) { int64_t h0_handle; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t7, t9; HERO_NODEBUG uint32_t t4; HERO_NODEBUG HeroStr t6, t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing_busy; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.hero", "fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.main", 22, 14}; t3 = hero_ccd_h_fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_handle = t3;
-    t4 = ((__UINT64_TYPE__)200000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.hero", "fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.main", 23, 9}; (void)hero_ccd_h_fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing_usleep(t4); }
+    t1 = h_fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing_busy; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.hero", "fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.main", 22, 14}; t3 = hero_ccd_h_fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_handle = t3;
+    t4 = ((__UINT64_TYPE__)200000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.hero", "fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.main", 23, 9}; (void)hero_ccd_h_fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing_usleep(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "usleep"); }
     t6 = HERO_STR_LIT(hero_str_33a6a804); t7 = h0_handle; t8 = HERO_STR_LIT(hero_str_717b8236); hero_print_str(t6); hero_print_int(t7); hero_print_str(t8); hero_print_end();
     t9 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.hero", "fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.main", 25, 5}; h_library_exit(t9, &hero_here); } hero_unreachable(); return;
 #line 337 "fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing.c"
@@ -340,7 +340,7 @@ void h_fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing_main(void
 void h_library_exit(int64_t h0_code, const HeroPlace *hero_caller) { HERO_NODEBUG _Bool h1_b0, t3, t6, t7, t18; h_0opt_e201354 h2_status = {0}; HERO_NODEBUG h_0opt_e201354 h3_f0 = {0}, h6_own6 = {0}, t13, t14, t15, t19, t26, t27, t28; HERO_NODEBUG HeroStr h4_own4 = {0}, h5_own5 = {0}, t8, t9, t11, t12, t24, t25; HERO_NODEBUG int64_t t1, t2, t4, t5, t10, t16, t17, t23; HERO_NODEBUG HeroFailure t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_code; t2 = ((__INT64_TYPE__)0); t3 = t1 < t2; h1_b0 = t3; if (t3) goto hero_bb3; else goto hero_bb2; hero_bb1:
 #line 235
-    t23 = h0_code; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_ccd_h_library_hero_exit(t23); }
+    t23 = h0_code; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_ccd_h_library_hero_exit(t23); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exit"); }
 #line 345 "fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_status));
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
@@ -458,7 +458,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("43652507487d4f2d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5d992734403b5222", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2552exitendsarunningthreadwiththeprocessandsaysnothing\tfixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing\n");

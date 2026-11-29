@@ -265,7 +265,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("1144d0a76c371de2", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2b78d2d463f520d7", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs382aconstantofstringarraysholdsanemptyone\tfixedbugs-382-a-constant-of-string-arrays-holds-an-empty-one\n");

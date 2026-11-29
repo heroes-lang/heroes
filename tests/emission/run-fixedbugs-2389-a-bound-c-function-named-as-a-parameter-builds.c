@@ -241,13 +241,13 @@ void h_fixedbugs2389aboundcfunctionnamedasaparameterbuilds_main(void);
 
 #line 15 "tests/golden/run/fixedbugs-2389-a-bound-c-function-named-as-a-parameter-builds.hero"
 int64_t h_fixedbugs2389aboundcfunctionnamedasaparameterbuilds_twice(int64_t h0_x) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-c-function-named-as-a-parameter-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-parameter-builds.twice", 16, 12}; t2 = (*hero_bound_h0_x())(t1); } return t2;
+    t1 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-c-function-named-as-a-parameter-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-parameter-builds.twice", 16, 12}; t2 = (*hero_bound_h0_x())(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "h0_x"); } return t2;
 #line 246 "fixedbugs2389aboundcfunctionnamedasaparameterbuilds.c"
 }
 
 #line 18 "tests/golden/run/fixedbugs-2389-a-bound-c-function-named-as-a-parameter-builds.hero"
 void h_fixedbugs2389aboundcfunctionnamedasaparameterbuilds_bump(int64_t *ph0_n) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = (*ph0_n); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-c-function-named-as-a-parameter-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-parameter-builds.bump", 19, 9}; t2 = (*hero_bound_ph0_n())(t1); } (*ph0_n) = t2; return;
+    t1 = (*ph0_n); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-c-function-named-as-a-parameter-builds.hero", "fixedbugs-2389-a-bound-c-function-named-as-a-parameter-builds.bump", 19, 9}; t2 = (*hero_bound_ph0_n())(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ph0_n"); } (*ph0_n) = t2; return;
 #line 252 "fixedbugs2389aboundcfunctionnamedasaparameterbuilds.c"
 }
 
@@ -356,7 +356,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("308ffc270edf2f8b", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4ac3fe54069d3280", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2389aboundcfunctionnamedasaparameterbuilds\tfixedbugs-2389-a-bound-c-function-named-as-a-parameter-builds\n");

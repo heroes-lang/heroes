@@ -343,13 +343,13 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsacfunctioncrosses
 
 #line 36 "tests/golden/run/fixedbugs-a-c-function-crosses-as-a-callback.hero"
 void h_fixedbugsacfunctioncrossesasacallback_main(void) { void * h0_b; HERO_NODEBUG void *t1, *t2; HERO_NODEBUG int64_t t3, t5, t6; HERO_NODEBUG h_0fn_406f9b0 t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-function-crosses-as-a-callback.hero", "fixedbugs-a-c-function-crosses-as-a-callback.main", 37, 14}; t1 = (void *)hero_ccd_h_fixedbugsacfunctioncrossesasacallback_blob_make(); } h0_b = t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-function-crosses-as-a-callback.hero", "fixedbugs-a-c-function-crosses-as-a-callback.main", 37, 14}; t1 = (void *)hero_ccd_h_fixedbugsacfunctioncrossesasacallback_blob_make(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "blob_make"); } h0_b = t1;
 #line 41
-    t2 = h0_b; t3 = ((__INT64_TYPE__)4); t4 = hero_value_counting_free; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-function-crosses-as-a-callback.hero", "fixedbugs-a-c-function-crosses-as-a-callback.main", 41, 5}; (void)hero_ccd_h_fixedbugsacfunctioncrossesasacallback_blob_take(t2, t3, (h_0fn_406f9b0)hero_callback_of((void (*)(void))t4)); }
+    t2 = h0_b; t3 = ((__INT64_TYPE__)4); t4 = hero_value_counting_free; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-function-crosses-as-a-callback.hero", "fixedbugs-a-c-function-crosses-as-a-callback.main", 41, 5}; (void)hero_ccd_h_fixedbugsacfunctioncrossesasacallback_blob_take(t2, t3, (h_0fn_406f9b0)hero_callback_of((void (*)(void))t4)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "blob_take"); }
 #line 44
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-function-crosses-as-a-callback.hero", "fixedbugs-a-c-function-crosses-as-a-callback.main", 44, 11}; t5 = hero_ccd_h_fixedbugsacfunctioncrossesasacallback_blob_first(); } hero_print_int(t5); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-function-crosses-as-a-callback.hero", "fixedbugs-a-c-function-crosses-as-a-callback.main", 44, 11}; t5 = hero_ccd_h_fixedbugsacfunctioncrossesasacallback_blob_first(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "blob_first"); } hero_print_int(t5); hero_print_end();
 #line 47
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-function-crosses-as-a-callback.hero", "fixedbugs-a-c-function-crosses-as-a-callback.main", 47, 11}; t6 = hero_ccd_h_fixedbugsacfunctioncrossesasacallback_blob_frees(); } hero_print_int(t6); hero_print_end(); return;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-function-crosses-as-a-callback.hero", "fixedbugs-a-c-function-crosses-as-a-callback.main", 47, 11}; t6 = hero_ccd_h_fixedbugsacfunctioncrossesasacallback_blob_frees(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "blob_frees"); } hero_print_int(t6); hero_print_end(); return;
 #line 354 "fixedbugsacfunctioncrossesasacallback.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -449,7 +449,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("101faee46ad61e27", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("2a53b1116294211c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugsacfunctioncrossesasacallback\tfixedbugs-a-c-function-crosses-as-a-callback\n");

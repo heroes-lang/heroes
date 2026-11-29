@@ -234,12 +234,12 @@ __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t
 
 #line 9 "tests/golden/run/the-platform-layer-clock-never-goes-back.hero"
 void h_theplatformlayerclocknevergoesback_main(void) { int64_t h0_first; int64_t h1_last; int64_t h2_back; HERO_NODEBUG HeroArrayHeader *h3_xs0 = {0}, *h6_own6 = {0}, *t6, *t9, *t33, *t34; HERO_NODEBUG int64_t h4_i0, t1, t2, t3, t4, t5, t7, t8, t10, t12, t13, t14, t16, t17, t18, t19, t20, t21, t22, t23, t24, t29; int64_t h5_now; HERO_NODEBUG HeroStr h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, h10_own10 = {0}, t26, t27, t28, t30, t31, t32, t35, t36, t37, t38; HERO_NODEBUG _Bool t11, t15, t25; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-clock-never-goes-back.hero", "the-platform-layer-clock-never-goes-back.main", 10, 13}; t1 = hero_time_monotonic_ns(); } h0_first = t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-clock-never-goes-back.hero", "the-platform-layer-clock-never-goes-back.main", 10, 13}; t1 = hero_time_monotonic_ns(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_time_monotonic_ns"); } h0_first = t1;
     t2 = h0_first; h1_last = t2;
     t3 = ((__INT64_TYPE__)0); h2_back = t3;
 #line 14
     t4 = ((__INT64_TYPE__)0); t5 = ((__INT64_TYPE__)1000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-clock-never-goes-back.hero", "the-platform-layer-clock-never-goes-back.main", 14, 14}; t6 = h_library_range(t4, t5, &hero_here); } t33 = h6_own6; h6_own6 = t6; hero_array_decref(t33); t34 = h3_xs0; hero_array_incref(t6); h3_xs0 = t6; hero_array_decref(t34); t7 = ((__INT64_TYPE__)0); h4_i0 = t7; goto hero_bb1; hero_bb1: t8 = h4_i0; t9 = h3_xs0; t10 = ((void)(t9 == ((void *)0) ? ((void)hero_array_len(t9), hero_unreachable()) : (void)0), t9->len); t11 = t8 < t10; if (t11) goto hero_bb2; else goto hero_bb4; hero_bb2:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-clock-never-goes-back.hero", "the-platform-layer-clock-never-goes-back.main", 15, 15}; t12 = hero_time_monotonic_ns(); } h5_now = t12;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-clock-never-goes-back.hero", "the-platform-layer-clock-never-goes-back.main", 15, 15}; t12 = hero_time_monotonic_ns(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_time_monotonic_ns"); } h5_now = t12;
 #line 17
     t13 = h5_now; t14 = h1_last; t15 = t13 < t14; if (t15) goto hero_bb6; else goto hero_bb7; hero_bb3:
 #line 14
@@ -378,7 +378,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0d6c53a34f5f677f", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("27a055d0471d6a74", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("theplatformlayerclocknevergoesback\tthe-platform-layer-clock-never-goes-back\n");

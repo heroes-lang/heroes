@@ -260,11 +260,11 @@ void h_fixedbugstwoallocatorfamiliesoveronevoid_main(void);
 
 #line 39 "tests/golden/run/fixedbugs-two-allocator-families-over-one-void.hero"
 void h_fixedbugstwoallocatorfamiliesoveronevoid_main(void) { void * h0_a; void * h1_h; HERO_NODEBUG void *t1, *t2, *t3, *t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-allocator-families-over-one-void.hero", "fixedbugs-two-allocator-families-over-one-void.main", 40, 9}; t1 = arena_new(); hero_handle_acquired_at(t1, "arena_free", &hero_here); } h0_a = t1;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-allocator-families-over-one-void.hero", "fixedbugs-two-allocator-families-over-one-void.main", 41, 9}; t2 = heap_new(); hero_handle_acquired_at(t2, "heap_free", &hero_here); } h1_h = t2;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-allocator-families-over-one-void.hero", "fixedbugs-two-allocator-families-over-one-void.main", 40, 9}; t1 = arena_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "arena_new"); hero_handle_acquired_at(t1, "arena_free", &hero_here); } h0_a = t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-allocator-families-over-one-void.hero", "fixedbugs-two-allocator-families-over-one-void.main", 41, 9}; t2 = heap_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "heap_new"); hero_handle_acquired_at(t2, "heap_free", &hero_here); } h1_h = t2;
 #line 45
-    t3 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-allocator-families-over-one-void.hero", "fixedbugs-two-allocator-families-over-one-void.main", 45, 5}; { hero_handle_alive_at(t3, "the argument `b` of `arena_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t3, "arena_free", ((void *)0), &hero_here); (void)arena_free(t3); if (hero_handle_ended(t3, hero_life_0_0) && h0_a == t3) h0_a = hero_handle_dead(); } }
-    t4 = h1_h; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-allocator-families-over-one-void.hero", "fixedbugs-two-allocator-families-over-one-void.main", 46, 5}; { hero_handle_alive_at(t4, "the argument `b` of `heap_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t4, "heap_free", ((void *)0), &hero_here); (void)heap_free(t4); if (hero_handle_ended(t4, hero_life_0_0) && h1_h == t4) h1_h = hero_handle_dead(); } } return;
+    t3 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-allocator-families-over-one-void.hero", "fixedbugs-two-allocator-families-over-one-void.main", 45, 5}; { hero_handle_alive_at(t3, "the argument `b` of `arena_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t3, "arena_free", ((void *)0), &hero_here); (void)arena_free(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "arena_free"); if (hero_handle_ended(t3, hero_life_0_0) && h0_a == t3) h0_a = hero_handle_dead(); } }
+    t4 = h1_h; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-allocator-families-over-one-void.hero", "fixedbugs-two-allocator-families-over-one-void.main", 46, 5}; { hero_handle_alive_at(t4, "the argument `b` of `heap_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t4, "heap_free", ((void *)0), &hero_here); (void)heap_free(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "heap_free"); if (hero_handle_ended(t4, hero_life_0_0) && h1_h == t4) h1_h = hero_handle_dead(); } } return;
 #line 269 "fixedbugstwoallocatorfamiliesoveronevoid.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugstwoallocatorfamiliesoveronevoid_0Arena_eq(void * const *hero_a, void * const *hero_b) {
@@ -386,7 +386,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("0429031f452774ba", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("1e5d054c3ce577af", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugstwoallocatorfamiliesoveronevoid\tfixedbugs-two-allocator-families-over-one-void\n");

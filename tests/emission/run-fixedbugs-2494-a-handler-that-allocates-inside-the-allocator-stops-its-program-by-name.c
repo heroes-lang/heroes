@@ -350,9 +350,9 @@ int64_t h_fixedbugs2494ahandlerthatallocatesinsidetheallocatorstopsitsprogrambyn
 
 #line 57 "tests/golden/run/fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.hero"
 void h_fixedbugs2494ahandlerthatallocatesinsidetheallocatorstopsitsprogrambyname_main(void) { int64_t h0_started; int64_t h1_total; int64_t h2_r; HERO_NODEBUG h_0fn_634dc79f t1; HERO_NODEBUG HeroStr t3, t17, t19, t21; HERO_NODEBUG int64_t t4, t5, t6, t7, t8, t10, t11, t12, t13, t14, t15, t16, t18, t20; HERO_NODEBUG _Bool t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs2494ahandlerthatallocatesinsidetheallocatorstopsitsprogrambyname_on_signal; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.main", 58, 9}; (void)hero_ccd_h_fixedbugs2494ahandlerthatallocatesinsidetheallocatorstopsitsprogrambyname_storm_install((h_0fn_634dc79f)hero_callback_of((void (*)(void))t1)); hero_unwind_returned(__builtin_frame_address(0)); }
+    t1 = h_fixedbugs2494ahandlerthatallocatesinsidetheallocatorstopsitsprogrambyname_on_signal; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.main", 58, 9}; (void)hero_ccd_h_fixedbugs2494ahandlerthatallocatesinsidetheallocatorstopsitsprogrambyname_storm_install((h_0fn_634dc79f)hero_callback_of((void (*)(void))t1)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "storm_install"); hero_unwind_returned(__builtin_frame_address(0)); }
     t3 = HERO_STR_LIT(hero_str_4da60bc7); hero_print_str(t3); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.main", 60, 15}; t4 = hero_ccd_h_fixedbugs2494ahandlerthatallocatesinsidetheallocatorstopsitsprogrambyname_storm_start(); hero_unwind_returned(__builtin_frame_address(0)); } h0_started = t4;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.main", 60, 15}; t4 = hero_ccd_h_fixedbugs2494ahandlerthatallocatesinsidetheallocatorstopsitsprogrambyname_storm_start(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "storm_start"); hero_unwind_returned(__builtin_frame_address(0)); } h0_started = t4;
     t5 = ((__INT64_TYPE__)0); h1_total = t5;
     t6 = ((__INT64_TYPE__)0); h2_r = t6; goto hero_bb1; hero_bb1:
 #line 64
@@ -360,7 +360,7 @@ void h_fixedbugs2494ahandlerthatallocatesinsidetheallocatorstopsitsprogrambyname
     t10 = h1_total; t11 = h2_r; t12 = h_fixedbugs2494ahandlerthatallocatesinsidetheallocatorstopsitsprogrambyname_round(t11); if (__builtin_add_overflow(t10, t12, &t13)) hero_panic_overflow_at("fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.main", 65, 17); h1_total = t13;
     t14 = h2_r; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.main", 66, 13); h2_r = t16; goto hero_bb1; hero_bb3:
 #line 68
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.main", 68, 5}; (void)hero_ccd_h_fixedbugs2494ahandlerthatallocatesinsidetheallocatorstopsitsprogrambyname_storm_stop(); hero_unwind_returned(__builtin_frame_address(0)); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name.main", 68, 5}; (void)hero_ccd_h_fixedbugs2494ahandlerthatallocatesinsidetheallocatorstopsitsprogrambyname_storm_stop(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "storm_stop"); hero_unwind_returned(__builtin_frame_address(0)); }
     t17 = HERO_STR_LIT(hero_str_3de6e454); t18 = h0_started; t19 = HERO_STR_LIT(hero_str_79383390); t20 = h1_total; t21 = HERO_STR_LIT(hero_str_1e2675d9); hero_print_str(t17); hero_print_int(t18); hero_print_str(t19); hero_print_int(t20); hero_print_str(t21); hero_print_end(); return;
 #line 366 "fixedbugs2494ahandlerthatallocatesinsidetheallocatorstopsitsprogrambyname.c"
 }
@@ -479,7 +479,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("2b4f43f9043e0efc", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("458346267bfc11f0", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2494ahandlerthatallocatesinsidetheallocatorstopsitsprogrambyname\tfixedbugs-2494-a-handler-that-allocates-inside-the-allocator-stops-its-program-by-name\n");

@@ -232,7 +232,7 @@ void h_fixedbugs2583asigtrapanotherprocesssendsunderalibraryhandlerthatreturnsgo
 
 #line 11 "tests/golden/run/fixedbugs-2583-a-sigtrap-another-process-sends-under-a-library-handler-that-returns-goes-on.hero"
 void h_fixedbugs2583asigtrapanotherprocesssendsunderalibraryhandlerthatreturnsgoeson_main(void) { HERO_NODEBUG HeroStr t1, t3; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_34f9315d); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2583-a-sigtrap-another-process-sends-under-a-library-handler-that-returns-goes-on.hero", "fixedbugs-2583-a-sigtrap-another-process-sends-under-a-library-handler-that-returns-goes-on.main", 12, 22}; t2 = noted_sent_by_a_child(); } hero_print_str(t1); hero_print_int(t2); hero_print_end();
+    t1 = HERO_STR_LIT(hero_str_34f9315d); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2583-a-sigtrap-another-process-sends-under-a-library-handler-that-returns-goes-on.hero", "fixedbugs-2583-a-sigtrap-another-process-sends-under-a-library-handler-that-returns-goes-on.main", 12, 22}; t2 = noted_sent_by_a_child(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "noted_sent_by_a_child"); } hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = HERO_STR_LIT(hero_str_6573df25); hero_print_str(t3); hero_print_end(); return;
 #line 238 "fixedbugs2583asigtrapanotherprocesssendsunderalibraryhandlerthatreturnsgoeson.c"
 }
@@ -333,7 +333,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("59a440782f624e6d", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("73d842a527205162", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2583asigtrapanotherprocesssendsunderalibraryhandlerthatreturnsgoeson\tfixedbugs-2583-a-sigtrap-another-process-sends-under-a-library-handler-that-returns-goes-on\n");

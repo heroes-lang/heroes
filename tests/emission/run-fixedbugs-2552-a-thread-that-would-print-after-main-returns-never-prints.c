@@ -287,8 +287,8 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2552athreadthatwo
 #line 14 "tests/golden/run/fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero"
 int64_t h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_busy(int64_t h0_n) { hero_thread_guard("fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints.busy"); HeroStr h1_word = {0}; HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, t1, t3, t4, t9, t10, t11, t13, t14, t15; HERO_NODEBUG int64_t t2, t12; HERO_NODEBUG uint32_t t5, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_3735d274); t2 = h0_n; t3 = hero_int_to_str(t2); t13 = h2_own2; h2_own2 = t3; hero_str_decref(t13); t4 = hero_str_concat(t1, t3); t14 = h3_own3; h3_own3 = t4; hero_str_decref(t14); t15 = h1_word; hero_str_incref(t4); h1_word = t4; hero_str_decref(t15);
-    t5 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero", "fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.busy", 16, 9}; (void)hero_ccd_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_usleep(t5); }
-    t7 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero", "fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.busy", 17, 9}; (void)hero_ccd_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_usleep(t7); }
+    t5 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero", "fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.busy", 16, 9}; (void)hero_ccd_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_usleep(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "usleep"); }
+    t7 = ((__UINT64_TYPE__)1000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero", "fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.busy", 17, 9}; (void)hero_ccd_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_usleep(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "usleep"); }
     t9 = HERO_STR_LIT(hero_str_12b2261c); t10 = h1_word; hero_print_str(t9); hero_print_str(t10); hero_print_end();
     t11 = h1_word; t12 = hero_str_len(t11);
 #line 295 "fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints.c"
@@ -312,8 +312,8 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 
 #line 21 "tests/golden/run/fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero"
 void h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_main(void) { int64_t h0_handle; HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t7; HERO_NODEBUG uint32_t t4; HERO_NODEBUG HeroStr t6, t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_busy; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero", "fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.main", 22, 14}; t3 = hero_ccd_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); } h0_handle = t3;
-    t4 = ((__UINT64_TYPE__)200000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero", "fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.main", 23, 9}; (void)hero_ccd_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_usleep(t4); }
+    t1 = h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_busy; t2 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero", "fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.main", 22, 14}; t3 = hero_ccd_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_handle = t3;
+    t4 = ((__UINT64_TYPE__)200000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero", "fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.main", 23, 9}; (void)hero_ccd_h_fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints_usleep(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "usleep"); }
     t6 = HERO_STR_LIT(hero_str_53a97d9); t7 = h0_handle; t8 = HERO_STR_LIT(hero_str_253df7af); hero_print_str(t6); hero_print_int(t7); hero_print_str(t8); hero_print_end(); return;
 #line 319 "fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints.c"
 }
@@ -414,7 +414,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("5b8ea5e10aec6436", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("75c2a80e02aa672b", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2552athreadthatwouldprintaftermainreturnsneverprints\tfixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints\n");

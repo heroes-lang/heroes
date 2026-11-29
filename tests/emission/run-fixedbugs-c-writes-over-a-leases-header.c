@@ -235,7 +235,7 @@ void h_fixedbugscwritesoveraleasesheader_main(void);
 void h_fixedbugscwritesoveraleasesheader_main(void) { HeroStr h0_word = {0}; const char * h1_x; HERO_NODEBUG HeroStr h2_own2 = {0}, t1, t3, t4, t7, t8, t9; HERO_NODEBUG uint64_t t2; HERO_NODEBUG const char *t5, *t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_3205); t2 = ((__UINT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-writes-over-a-leases-header.hero", "fixedbugs-c-writes-over-a-leases-header.main", 22, 12}; t3 = hero_str_repeat_at(t1, t2, &hero_here); } t8 = h2_own2; h2_own2 = t3; hero_str_decref(t8); t9 = h0_word; hero_str_incref(t3); h0_word = t3; hero_str_decref(t9);
     t4 = h0_word; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-writes-over-a-leases-header.hero", "fixedbugs-c-writes-over-a-leases-header.main", 23, 16}; t5 = hero_str_held_at(t4, &hero_here); } h1_x = t5;
-    t6 = h1_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-writes-over-a-leases-header.hero", "fixedbugs-c-writes-over-a-leases-header.main", 24, 5}; (void)clobber_held(hero_cstr_nonnull_at(t6, &hero_here)); }
+    t6 = h1_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-writes-over-a-leases-header.hero", "fixedbugs-c-writes-over-a-leases-header.main", 24, 5}; (void)clobber_held(hero_cstr_nonnull_at(t6, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "clobber_held"); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-writes-over-a-leases-header.hero", "fixedbugs-c-writes-over-a-leases-header.main", 25, 5}; hero_held_release_at(&h1_x, &hero_here); }
     t7 = h0_word; hero_print_str(t7); hero_print_end();
 #line 242 "fixedbugscwritesoveraleasesheader.c"
@@ -340,7 +340,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("3172020425234f5c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("4ba604311ce15251", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugscwritesoveraleasesheader\tfixedbugs-c-writes-over-a-leases-header\n");

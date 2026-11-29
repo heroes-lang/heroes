@@ -308,8 +308,8 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 
 #line 21 "tests/golden/run/fixedbugs-2522-a-handler-a-sigaction-dlsym-found-in-the-c-library-installed-is-refused.hero"
 void h_fixedbugs2522ahandlerasigactiondlsymfoundintheclibraryinstalledisrefused_main(void) { HERO_NODEBUG HeroStr t1, t5; HERO_NODEBUG int32_t t2, t4, t6; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_522fdfd0); t2 = ((__INT64_TYPE__)1); t3 = h_fixedbugs2522ahandlerasigactiondlsymfoundintheclibraryinstalledisrefused_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-handler-a-sigaction-dlsym-found-in-the-c-library-installed-is-refused.hero", "fixedbugs-2522-a-handler-a-sigaction-dlsym-found-in-the-c-library-installed-is-refused.main", 22, 25}; t4 = hero_ccd_h_fixedbugs2522ahandlerasigactiondlsymfoundintheclibraryinstalledisrefused_past_install(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
-    t5 = HERO_STR_LIT(hero_str_75165c6); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-handler-a-sigaction-dlsym-found-in-the-c-library-installed-is-refused.hero", "fixedbugs-2522-a-handler-a-sigaction-dlsym-found-in-the-c-library-installed-is-refused.main", 23, 22}; t6 = hero_ccd_h_fixedbugs2522ahandlerasigactiondlsymfoundintheclibraryinstalledisrefused_past_raise(); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t5); hero_print_int(t6); hero_print_end(); return;
+    t1 = HERO_STR_LIT(hero_str_522fdfd0); t2 = ((__INT64_TYPE__)1); t3 = h_fixedbugs2522ahandlerasigactiondlsymfoundintheclibraryinstalledisrefused_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-handler-a-sigaction-dlsym-found-in-the-c-library-installed-is-refused.hero", "fixedbugs-2522-a-handler-a-sigaction-dlsym-found-in-the-c-library-installed-is-refused.main", 22, 25}; t4 = hero_ccd_h_fixedbugs2522ahandlerasigactiondlsymfoundintheclibraryinstalledisrefused_past_install(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "past_install"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
+    t5 = HERO_STR_LIT(hero_str_75165c6); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-handler-a-sigaction-dlsym-found-in-the-c-library-installed-is-refused.hero", "fixedbugs-2522-a-handler-a-sigaction-dlsym-found-in-the-c-library-installed-is-refused.main", 23, 22}; t6 = hero_ccd_h_fixedbugs2522ahandlerasigactiondlsymfoundintheclibraryinstalledisrefused_past_raise(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "past_raise"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t5); hero_print_int(t6); hero_print_end(); return;
 #line 314 "fixedbugs2522ahandlerasigactiondlsymfoundintheclibraryinstalledisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
@@ -427,7 +427,7 @@ HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
     hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
 }
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("7f6bc1053ab09e3c", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("199fc333326ea131", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("fixedbugs2522ahandlerasigactiondlsymfoundintheclibraryinstalledisrefused\tfixedbugs-2522-a-handler-a-sigaction-dlsym-found-in-the-c-library-installed-is-refused\n");

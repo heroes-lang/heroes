@@ -323,12 +323,12 @@ void h_ffirestzeroaunionwithonemembernamed_main(void) {
 #define h1_n (*hero_lend_h1_n)
 #line 31
     SA *const hero_lend_h0_w = (SA *)hero_lend_local(sizeof(SA), "ffirestzeroaunionwithonemembernamed.main", "w"); SA *const hero_lend_h1_n = (SA *)hero_lend_local(sizeof(SA), "ffirestzeroaunionwithonemembernamed.main", "n"); HERO_NODEBUG SA t1, t7; HERO_NODEBUG int32_t t2, t8; HERO_NODEBUG HeroStr t3, t5, t9, t11; HERO_NODEBUG double t4, t14; HERO_NODEBUG int64_t t6, t12; HERO_NODEBUG int8_t t10; HERO_NODEBUG UD t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-union-with-one-member-named.hero", "ffi-rest-zero-a-union-with-one-member-named.main", 32, 5}; (void)dirty(); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-union-with-one-member-named.hero", "ffi-rest-zero-a-union-with-one-member-named.main", 32, 5}; (void)dirty(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "dirty"); }
     t1 = h_ffirestzeroaunionwithonemembernamed_wide(); h0_w = t1; hero_pad_fill(&h0_w, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
-    t2 = h0_w.kind; t3 = HERO_STR_LIT(hero_str_20); t4 = h0_w.d; t5 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-union-with-one-member-named.hero", "ffi-rest-zero-a-union-with-one-member-named.main", 34, 34}; hero_lend_local_name(hero_lend_h0_w, "sa_x", "s"); hero_pad_fill(&h0_w, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0); t6 = sa_x(&h0_w); } hero_print_int(t2); hero_print_str(t3); hero_print_f64(t4); hero_print_str(t5); hero_print_int(t6); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-union-with-one-member-named.hero", "ffi-rest-zero-a-union-with-one-member-named.main", 35, 5}; (void)dirty(); }
+    t2 = h0_w.kind; t3 = HERO_STR_LIT(hero_str_20); t4 = h0_w.d; t5 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-union-with-one-member-named.hero", "ffi-rest-zero-a-union-with-one-member-named.main", 34, 34}; hero_lend_local_name(hero_lend_h0_w, "sa_x", "s"); hero_pad_fill(&h0_w, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0); t6 = sa_x(&h0_w); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sa_x"); } hero_print_int(t2); hero_print_str(t3); hero_print_f64(t4); hero_print_str(t5); hero_print_int(t6); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-union-with-one-member-named.hero", "ffi-rest-zero-a-union-with-one-member-named.main", 35, 5}; (void)dirty(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "dirty"); }
     t7 = h_ffirestzeroaunionwithonemembernamed_narrow(); h1_n = t7; hero_pad_fill(&h1_n, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0);
-    t8 = h1_n.kind; t9 = HERO_STR_LIT(hero_str_20); t10 = h1_n.c; t11 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-union-with-one-member-named.hero", "ffi-rest-zero-a-union-with-one-member-named.main", 37, 34}; hero_lend_local_name(hero_lend_h1_n, "sa_x", "s"); hero_pad_fill(&h1_n, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0); t12 = sa_x(&h1_n); } hero_print_int(t8); hero_print_str(t9); hero_print_int(t10); hero_print_str(t11); hero_print_int(t12); hero_print_end();
+    t8 = h1_n.kind; t9 = HERO_STR_LIT(hero_str_20); t10 = h1_n.c; t11 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-rest-zero-a-union-with-one-member-named.hero", "ffi-rest-zero-a-union-with-one-member-named.main", 37, 34}; hero_lend_local_name(hero_lend_h1_n, "sa_x", "s"); hero_pad_fill(&h1_n, sizeof(SA), 1, hero_pad_g_0, hero_pad_n_0); t12 = sa_x(&h1_n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sa_x"); } hero_print_int(t8); hero_print_str(t9); hero_print_int(t10); hero_print_str(t11); hero_print_int(t12); hero_print_end();
     t13 = h_ffirestzeroaunionwithonemembernamed_a_union_type(); t14 = t13.d; hero_print_f64(t14); hero_print_end(); hero_lend_local_give(hero_lend_h1_n); hero_lend_local_give(hero_lend_h0_w); return;
 #line 334 "ffirestzeroaunionwithonemembernamed.c"
 }
@@ -463,7 +463,7 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
 }
 
 
-HeroStr hero_program_sources(void) { return hero_str_from_bytes("40b2576b6f84cf57", 16); }
+HeroStr hero_program_sources(void) { return hero_str_from_bytes("5ae659986742d24c", 16); }
 int main(int hero_argc, char **hero_argv) {
     hero_args_set(hero_argc, hero_argv);
     hero_stack_spell("ffirestzeroaunionwithonemembernamed\tffi-rest-zero-a-union-with-one-member-named\n");
