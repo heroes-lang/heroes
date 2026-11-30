@@ -44,7 +44,15 @@ until then `#define y1 5` rewrote `<math.h>`'s declaration): every name a
 group's header defines that the library, read as this build's clang reads
 it, writes or reads in a file it enters is saved around it where the unit
 defines it and given back after (`cli/library_saved.hero`), read from the
-library itself and never from a list a new SDK leaves behind.
+library itself and never from a list a new SDK leaves behind. **But only
+where the library writes otherwise with it** (defect d-lane-ci14-triage-1,
+2026-11-30): the library read again with the names left defined, what it
+writes past the mark compared, its text, its files and its other macros. Until
+then a name it only named, in a skipped branch or a file entered again for
+its lines past its guard, was saved too, and a group binding a header of the
+platform's own C library wrote that platform's names into a unit otherwise
+one text, `RSIZE_MAX` and `SIZE_MAX` on Windows and the SDK's
+`MAC_OS_VERSION_*` on Darwin.
 
 **What that stamp catches is a header from another compiler, and not a decoy**
 (CL-007). A decoy `runtime/` that copies the number passes; what protects a
