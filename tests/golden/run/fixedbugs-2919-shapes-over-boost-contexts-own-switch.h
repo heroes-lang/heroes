@@ -6,9 +6,9 @@
  * program's function `cb` from C. Every line of output is the C's own,
  * written by `dprintf(1, ...)`, and says only what every run of the shape
  * says: no count of the timer's ticks, which differ from run to run. A shape
- * that needs a tick to land somewhere (a chunk to cut, a coroutine to preempt,
- * the handler's own coroutine to run) runs its schedule again until one has,
- * at most `BK_TRIES` times, and says so where none did.
+ * that needs a tick to land somewhere (a coroutine's chunk to cut, a
+ * coroutine to preempt, the handler's own coroutine to run) runs its schedule
+ * again until one has, at most `BK_TRIES` times, and says so where none did.
  *
  * CORRECT PROGRAMS (the brief's item 1): a round-robin scheduler of Boost
  * coroutines on stacks Boost's way makes them (mapped, a guard page), each
@@ -145,6 +145,9 @@ static bk_stack bk_alt_st;  /* the alternate stack, where one is registered */
 /* Where each alarm landed, set by the interrupted code around each region. */
 static volatile sig_atomic_t bk_in_switch, bk_in_malloc, bk_in_cb, bk_in_worker;
 static volatile uint64_t bk_ticks, bk_t_switch, bk_t_switchpc, bk_t_malloc, bk_t_cb, bk_t_cut, bk_t_swback;
+/* The chunks cut short that were a coroutine's, on a stack the library made
+ * (`bk_h_ljback`): the cuts the `ljback` shapes are about. */
+static volatile uint64_t bk_t_cut_co;
 static volatile uint64_t bk_preempts, bk_pre_malloc, bk_backs;
 static uintptr_t bk_jump_lo, bk_jump_hi;
 
@@ -397,6 +400,9 @@ static void bk_h_ljback(int sig, siginfo_t *si, void *uc) {
     sigjmp_buf *jb = bk_chunk_jb;
     if (jb != NULL && !bk_in_switch) {
         bk_t_cut += 1;
+        for (int k = 0; k < BK_NW; k += 1) {
+            if (jb == &bk_w[k].jb) bk_t_cut_co += 1;
+        }
         if (bk_trace) {
             uintptr_t sp = 0;
             (void)bk_pc_of(uc, &sp);
@@ -659,12 +665,21 @@ static int64_t bk_shape_sched(int alt, int lj) {
 
 /* ---- the entry ---- */
 
-/* Whether the tick the shape is about has landed: a chunk cut short, a
- * coroutine preempted, the handler's own coroutine run, or any tick. */
+/* Whether the tick the shape is about has landed: a coroutine's chunk cut
+ * short, a chunk cut short, a coroutine preempted, the handler's own
+ * coroutine run, or any tick. For the `ljback` shapes a coroutine's chunk
+ * alone: the scheduler's chunk runs on the thread's own stack, where this
+ * runtime places the jump back and the program runs on, and a schedule whose
+ * first cut was the scheduler's ended the tries there, with no handler ever
+ * on a coroutine's stack. `ljback_own` then ran to its end, unrefused, in
+ * about one run in twenty (defects d-lane-fakestack-3 and d-lane-spec2-1,
+ * this Mac, 2026-11-30: each of the 6 such runs in 100 had cut the
+ * scheduler's chunk once and no coroutine's), and `ljback_alt` ran right
+ * without the landing it is about. */
 static int bk_landed(void) {
     switch (bk_shape) {
     case BK_LJBACK_ALT:
-    case BK_LJBACK_OWN:
+    case BK_LJBACK_OWN: return bk_t_cut_co > 0;
     case BK_WD_MAIN_ALT:
     case BK_WD_MAIN_OWN: return bk_t_cut > 0;
     case BK_SWBACK_OWN:
