@@ -3047,6 +3047,92 @@ __attribute__((noinline)) static HeroCbDoor *hero_cb_reached_win(HeroCbThread *t
     return NULL;
 }
 
+/* AN ABORT'S WALK ACROSS THE STACKS ON WINDOWS (defect d-lane-ci13-triage-3,
+ * lane winsan; `parts/calls.c`'s `hero_calls_walk`), the twin of POSIX's
+ * `hero_cb_walk_crosses`: the frame the walk stands in, which begins at
+ * `begin`, is one of the route's two crossings, each told by its identity and
+ * never by an order of addresses. 1: `ctx` moved to the frame above it on
+ * another stack, `[lo, hi)` that stack's bounds now; 0: an ordinary frame,
+ * unwound by the walk within the stack it stands on; -1: a crossing whose
+ * identity does not hold, where the walk ends, the safe direction. `at` is the
+ * entry whose stub the walk meets next, NULL for the thread's current one.
+ *
+ * THE STUB'S FRAME (`hero_cb_enter_body`) on a runtime stack, whose frame
+ * register names the record the stub wrote `HERO_CB_RECORD_BYTES` below its
+ * entry, the record's third word naming the entry: its unwind data returns
+ * into C where C called the callback, on the stack the entry's block fields
+ * name (`HeroCbEntry.c_tib`), which bounds the walk from there. A record whose
+ * entry is 0 was made in place on C's stack, and one that is not below its
+ * entry is the decision's: both are crossed by no switch of stacks here.
+ *
+ * A DOOR'S RETURN (`hero_cb_door_back`) on C's stack, whose machine frame
+ * above `top` names the door, one of this thread's open doors whose switch
+ * wrote that `top` as its identity: the walk goes on where the door's caller
+ * stands on the runtime stack, at the stack pointer its switch left
+ * (`HeroCbDoor.r_back`, the return address into the door's runtime side) with
+ * the registers the runtime's code keeps as the switch kept them, so the
+ * Heroes calls above a callback nested in a C call are told as POSIX tells
+ * them; the system's own unwinder, by the door's unwind data, would go on to
+ * C's frames above the outer callback and pass its Heroes frames by. */
+void hero_cb_enter_body(void);
+static const char hero_cb_walk_none = 0;
+static int hero_cb_walk_crosses_win(CONTEXT *ctx, uintptr_t begin, uintptr_t *lo, uintptr_t *hi, const void **at) {
+    if (begin == (uintptr_t)&hero_cb_enter_body) {
+        uintptr_t rec = (uintptr_t)ctx->Rbp;
+        if (rec < *lo || rec >= *hi || *hi - rec < HERO_CB_RECORD_BYTES) return 0;
+        const HeroCbEntry *e = ((const HeroCbEntry *const *)rec)[2];
+        if (e == NULL || (uintptr_t)e - rec != HERO_CB_RECORD_BYTES) return 0;
+        const HeroCbEntry *want = *at != NULL ? (const HeroCbEntry *)*at : (const HeroCbEntry *)hero_cb_current;
+        if (e != want) return -1;
+        DWORD64 image = 0;
+        PRUNTIME_FUNCTION f = RtlLookupFunctionEntry(ctx->Rip, &image, NULL);
+        if (f == NULL) return -1;
+        PVOID data = NULL;
+        DWORD64 established = 0;
+        RtlVirtualUnwind(UNW_FLAG_NHANDLER, image, ctx->Rip, f, ctx, &data, &established, NULL);
+        uintptr_t c_lo = e->c_tib.dealloc, c_hi = e->c_tib.base;
+        if ((uintptr_t)ctx->Rsp < c_lo || (uintptr_t)ctx->Rsp >= c_hi) return -1;
+        *lo = c_lo;
+        *hi = c_hi;
+        /* The next entry the walk may meet is the owner of the door whose
+         * return it crosses on this stack, and none before that crossing. */
+        *at = &hero_cb_walk_none;
+        return 1;
+    }
+    if (begin == (uintptr_t)&hero_cb_door_back) {
+        uintptr_t top = (uintptr_t)ctx->Rsp;
+        if (top < *lo || top >= *hi || *hi - top < 4 * sizeof(uintptr_t)) return -1;
+        const HeroCbDoor *named = *(const HeroCbDoor *const *)(top + HERO_CB_WIN_FRAME_DOOR);
+        const HeroCbDoor *d = hero_cb_thread.newest;
+        uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
+        while (d != NULL && (d != named || *d->rec_at != top)) {
+            if (++steps > most) return -1;
+            d = d->older;
+        }
+        if (d == NULL || d->owner == NULL) return -1;
+        const HeroCbStack *s = d->owner->stack;
+        uintptr_t back = d->r_back;
+        if (back < s->lo || back >= s->hi || s->hi - back < sizeof(uintptr_t)) return -1;
+        uintptr_t kept[8];
+        memcpy(kept, d->r_regs + 160, sizeof kept);
+        ctx->Rbx = kept[0];
+        ctx->Rbp = kept[1];
+        ctx->Rsi = kept[2];
+        ctx->Rdi = kept[3];
+        ctx->R12 = kept[4];
+        ctx->R13 = kept[5];
+        ctx->R14 = kept[6];
+        ctx->R15 = kept[7];
+        ctx->Rip = *(const uintptr_t *)back;
+        ctx->Rsp = back + sizeof(uintptr_t);
+        *lo = s->lo;
+        *hi = s->hi;
+        *at = d->owner;
+        return 1;
+    }
+    return 0;
+}
+
 /* A C JUMP OVER A CALLBACK, SEEN BY ITS DOOR (Windows). The C library's
  * `longjmp` unwinds by `RtlUnwindEx`, which calls the termination handler of
  * every frame it passes: passing a door's return, whose frame is the machine
@@ -3056,7 +3142,26 @@ __attribute__((noinline)) static HeroCbDoor *hero_cb_reached_win(HeroCbThread *t
  * abandoned with it, and the callback's own runtime stack given back where it
  * took one, or its place under the door it was nested in freed; the thread's
  * Heroes code is where it was when C called the callback. The jump lands on
- * C's stack, which the block already names (`hero_cb_door_switch`). */
+ * C's stack, which the block already names (`hero_cb_door_switch`).
+ *
+ * AND THE FRAMES IT ABANDONED ON THE RUNTIME STACK UNPOISONED, a nested
+ * callback's as a callback's own stack (the sanitizer alone; defect
+ * d-lane-ci13-triage-1, lane winsan). The sanitizer clears, at the jump, the
+ * stack it names, C's (`__asan_handle_no_return` before C's `longjmp`): the
+ * frames the callback left on the runtime stack, the door's own side
+ * (`hero_ccd_*`, its record among its locals) under the callback's, never
+ * returned, so their redzones stood poisoned there. Where the callback had a
+ * stack of its own the whole stack was cleared before it was given back;
+ * nested under an older door, on that door's caller's stack, nothing was, and
+ * the caller, going on once its C call returned, put its next frames over
+ * them: at `--sanitize -O0` on the box, `deeper`'s first line read 16 bytes
+ * reported against `hero_ccd_..._uw_throw`'s right redzone, 0x02840535f408
+ * between the nested entry (0x02840535f730) and the door's record
+ * (0x02840535f280), the runtime stack `[0x28401360000, 0x28405360000)`, where C's stack
+ * was `[0xb448200000, 0xb44c200000)`. Cleared from the stack's lowest byte to
+ * the entry's end, as POSIX's jump hook clears a nested callback it abandons
+ * (`hero_cb_abandon_entry`): nothing below the entry outlives it, the frames
+ * of callbacks nested under its own doors included. */
 __attribute__((used)) EXCEPTION_DISPOSITION hero_cb_door_unwound(EXCEPTION_RECORD *rec, void *frame, CONTEXT *ctx,
                                                                  void *dispatch) {
     (void)ctx;
@@ -3071,6 +3176,7 @@ __attribute__((used)) EXCEPTION_DISPOSITION hero_cb_door_unwound(EXCEPTION_RECOR
     hero_cb_current = e->prev_current;
     if (e->under != NULL) {
         if (e->under->occupant == e) e->under->occupant = NULL;
+        hero_cb_unpoison(e->stack->lo, (uintptr_t)e + sizeof *e);
     } else {
         hero_cb_unpoison(e->stack->lo, e->stack->hi);
         hero_cb_give(t, e->stack);

@@ -497,12 +497,88 @@ static void hero_calls_walk(uintptr_t fp, uintptr_t lo, uintptr_t hi, uintptr_t 
 
 #else
 
-/* The return addresses the system's unwinder reads from this frame up, each
- * named from the PDB; a kept call's name copied into a room of its own, since
+/* One return address the walk read, named from the PDB and kept where it is a
+ * Heroes function's; a kept call's name copied into a room of its own, since
  * the PDB's reader hands each name in one room. */
+static void hero_calls_read(HeroCalls *out, uintptr_t *last, uintptr_t ret) {
+    static char names[HERO_CALLS_KEPT][HERO_CALLS_NAME];
+    uintptr_t file = 0;
+    const char *sym = hero_calls_symbol(ret - 1, &file);
+    if (sym == NULL || !hero_stack_is_heroes(sym)) return;
+    if (hero_calls_fresh(out, *last, ret)) {
+        size_t len = strlen(sym);
+        if (len >= HERO_CALLS_NAME) len = HERO_CALLS_NAME - 1;
+        memcpy(names[out->count], sym, len);
+        names[out->count][len] = '\0';
+        sym = names[out->count];
+    }
+    hero_calls_keep(out, last, ret, file, sym);
+}
+
+#if defined(__x86_64__)
+
+/* `parts/cbstack.c`, included later: where a callback runs on a stack of the
+ * runtime's own (panel 263's route (b'')), the frame the walk stands in that
+ * leaves the stack it is bounded by for another, one of the route's two, and
+ * the bounds of the stack it leads to. */
+static int hero_cb_walk_crosses_win(CONTEXT *ctx, uintptr_t begin, uintptr_t *lo, uintptr_t *hi, const void **at);
+
+/* THE RETURN ADDRESSES FROM THIS FRAME UP, READ BY THE SYSTEM'S UNWINDER
+ * ACROSS THE ROUTE'S STACKS (defect d-lane-ci13-triage-3, lane winsan). Each
+ * frame is unwound by the tables every x64 image carries, a function with no
+ * entry there a leaf whose return address its stack pointer names, within the
+ * stack the walk stands on, climbing, and from one stack to another only at
+ * the route's two crossings, each told by its identity (`parts/cbstack.c`,
+ * `hero_cb_walk_crosses_win`): the stub's frame on a runtime stack, which
+ * returns into C where C called the callback, and a door's return on C's
+ * stack, where the door's caller goes on on the runtime stack. Until then the
+ * walk was `RtlCaptureStackBackTrace`, which reads no frame outside the stack
+ * the thread information block names: an abort inside a callback C called
+ * told the function that stopped and no call above it, the walk ending at the
+ * stub (the box, `run/abort-calls-through-a-callback-from-c` at `-O0`: `pick`
+ * alone where `outer` and `main` were owed), since step 221q put every
+ * callback on a runtime stack the block names while it runs. */
+static void hero_calls_walk(HeroCalls *out) {
+    out->count = 0;
+    out->beyond = 0;
+    out->cut = 0;
+    uintptr_t last = 0;
+    CONTEXT ctx;
+    RtlCaptureContext(&ctx);
+    const NT_TIB *tib = (const NT_TIB *)NtCurrentTeb();
+    uintptr_t lo = (uintptr_t)tib->StackLimit, hi = (uintptr_t)tib->StackBase;
+    const void *at = NULL;
+    for (int i = 0;; i++) {
+        if (i == HERO_CALLS_WALKED) {
+            out->cut = 1;
+            return;
+        }
+        uintptr_t sp = (uintptr_t)ctx.Rsp;
+        if (ctx.Rip == 0 || sp < lo || sp >= hi || hi - sp < sizeof(uintptr_t) || (sp & 7) != 0) return;
+        if (i > 0) hero_calls_read(out, &last, (uintptr_t)ctx.Rip);
+        DWORD64 image = 0;
+        PRUNTIME_FUNCTION f = RtlLookupFunctionEntry(ctx.Rip, &image, NULL);
+        if (f == NULL) {
+            ctx.Rip = *(const DWORD64 *)sp;
+            ctx.Rsp = sp + sizeof(uintptr_t);
+            continue;
+        }
+        int crossed = hero_cb_walk_crosses_win(&ctx, (uintptr_t)image + f->BeginAddress, &lo, &hi, &at);
+        if (crossed < 0) return;
+        if (crossed > 0) continue;
+        PVOID data = NULL;
+        DWORD64 established = 0;
+        RtlVirtualUnwind(UNW_FLAG_NHANDLER, image, ctx.Rip, f, &ctx, &data, &established, NULL);
+        if ((uintptr_t)ctx.Rsp <= sp) return;
+    }
+}
+
+#else
+
+/* The return addresses the system's unwinder reads from this frame up, within
+ * the stack the thread information block names. */
 static void hero_calls_walk(HeroCalls *out) {
     static void *frames[HERO_CALLS_WALKED];
-    static char names[HERO_CALLS_KEPT][HERO_CALLS_NAME];
     out->count = 0;
     out->beyond = 0;
     out->cut = 0;
@@ -512,19 +588,11 @@ static void hero_calls_walk(HeroCalls *out) {
     for (USHORT i = 0; i < n; i++) {
         uintptr_t ret = (uintptr_t)frames[i];
         if (ret == 0) break;
-        uintptr_t file = 0;
-        const char *sym = hero_calls_symbol(ret - 1, &file);
-        if (sym == NULL || !hero_stack_is_heroes(sym)) continue;
-        if (hero_calls_fresh(out, last, ret)) {
-            size_t len = strlen(sym);
-            if (len >= HERO_CALLS_NAME) len = HERO_CALLS_NAME - 1;
-            memcpy(names[out->count], sym, len);
-            names[out->count][len] = '\0';
-            sym = names[out->count];
-        }
-        hero_calls_keep(out, &last, ret, file, sym);
+        hero_calls_read(out, &last, ret);
     }
 }
+
+#endif
 
 #endif
 
