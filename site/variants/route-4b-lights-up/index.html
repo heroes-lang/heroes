@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heroes: a language for the age of agents</title>
+<meta name="description" content="A language for the age of agents that catches common mistakes in generated code. Its compiler is written in Heroes, and programs can use C libraries.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0b10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f2e9" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="lights.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="Site">
+  <div class="in">
+    <a class="mark" href="index.html" aria-label="Heroes, home">
+      <svg viewBox="0 0 52 68" aria-hidden="true"><path fill="var(--blue)" d="M 30 2 L8 36 h14 L16 62 L44 24 h-16 z" transform="translate(3.5 3)"/><path fill="var(--red)" d="M 30 2 L8 36 h14 L16 62 L44 24 h-16 z"/></svg>
+      <span><span class="q">&ldquo;</span>Heroes<span class="q">&rdquo;</span></span>
+    </a>
+    <ul>
+      <li><a href="/start/">Start</a></li>
+      <li><a href="/docs/">Docs</a></li>
+      <li><a href="/examples/">Examples</a></li>
+      <li><a href="/spec/">Spec</a></li>
+      <li><a href="/rebel/">Rebel</a></li>
+      <li><a href="/why/">Why</a></li>
+      <li><a href="/project/">Project</a></li>
+      <li><a href="/about/">Author</a></li>
+      <li><a href="/about/thanks/">Thanks</a></li>
+    </ul>
+    <div class="side">
+      <a class="lang" href="/it/" hreflang="it" lang="it" title="Questa pagina in italiano">IT</a>
+      <a class="out" href="https://github.com/heroes-lang/heroes" target="_blank" rel="noopener" title="The compiler, the specification and every record the project keeps">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+<!-- The marquee. The name at the size of a bill poster, set clean (no shadow,
+     no plate, nothing behind the letters: the author's instruction of
+     2026-08-18). The bolt, red over blue, is the light the whole stage is lit
+     by, and the wash behind it is thrown from where it hangs. -->
+<header class="hero">
+  <svg class="bigbolt" viewBox="0 0 52 68" aria-hidden="true">
+    <path class="b" d="M 30 2 L8 36 h14 L16 62 L44 24 h-16 z" transform="translate(3.5 3)"/>
+    <path class="r" d="M 30 2 L8 36 h14 L16 62 L44 24 h-16 z"/>
+  </svg>
+  <div class="wrap">
+    <p class="kicker">A language for the age of agents</p>
+    <h1 class="name"><span class="q">&ldquo;</span>Heroes<span class="q">&rdquo;</span></h1>
+    <p class="promise">Decades of programming-language history, <em>condensed into fewer than 16K tokens</em>.</p>
+    <p class="tagline">It reads like Python and has all the power of C. Many of the mistakes LLMs make, the AI models that write code, simply don&rsquo;t compile here. Mature enough to compile its own compiler. Small enough to fit in a prompt. What you write becomes a standalone executable.</p>
+    <div class="cta">
+      <a class="btn primary" href="/spec/">Read the specification</a>
+      <a class="btn ghost" href="/examples/">See the code</a>
+    </div>
+  </div>
+</header>
+
+<!-- The first change of scene: stage to daylight (or daylight to stage), and
+     the edge between them is the bolt's zigzag in its two plates. -->
+<section class="bill flip cut" aria-label="Heroes in three numbers">
+  <div class="seam" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path class="fill" d="M 0 8 L884 112 L792 14 L1440 98 L1440 124 L0 124 Z"/>
+      <path class="b" d="M 0 8 L884 112 L792 14 L1440 98" transform="translate(0 8)"/>
+      <path class="r" d="M 0 8 L884 112 L792 14 L1440 98"/>
+    </svg>
+  </div>
+  <div class="wrap">
+    <ul class="figures">
+      <li>
+        <span class="n">16K</span>
+        <span class="what">tokens: the specification&rsquo;s ceiling</span>
+        <p class="how">The specification describes the whole language in about seven pages. A token is a piece of text a model reads or generates. A short specification leaves room in the prompt for your program. <a href="/spec/">the specification&nbsp;&rarr;</a> <a href="/why/">why it is designed this way&nbsp;&rarr;</a> <a href="/why/faq/">common questions&nbsp;&rarr;</a></p>
+      </li>
+      <li>
+        <span class="n">0</span>
+        <span class="what">exceptions, garbage collector, null in your own types</span>
+        <p class="how">The code shows where a value may be missing or an operation may fail. Memory is freed automatically, without a garbage collector, a system that looks for unused data and can pause your program. <a href="/docs/failure-is-a-value/">how to handle errors&nbsp;&rarr;</a></p>
+      </li>
+      <li>
+        <span class="n">1</span>
+        <span class="what">command for all the tools</span>
+        <p class="how">One executable builds, runs, tests, formats and checks your code. It is written in Heroes. <a href="/project/#self-hosted">it compiles itself&nbsp;&rarr;</a></p>
+      </li>
+    </ul>
+
+    <p class="refusals">No braces, no semicolons.<span class="z" aria-hidden="true"></span> No interpreter, no virtual machine.<span class="z" aria-hidden="true"></span> No null in your own types, no exceptions.<span class="z" aria-hidden="true"></span> No garbage collector, no heavy runtime.</p>
+
+    <div class="foot">
+      <p class="figures-note">The count behind the 16K is the model&rsquo;s own, taken through Claude&rsquo;s token-counting API and recorded with the model that produced it; a test holds the specification under that ceiling on every commit.</p>
+      <p class="whole">The whole language, in one file:<br><code>curl -L heroes-lang.org/spec.md</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="track" id="mistakes">
+  <div class="wrap">
+    <header class="th">
+      <p class="row"><span class="no">01</span></p>
+      <h2>The compiler reports mistakes</h2>
+      <span class="bar" aria-hidden="true"></span>
+    </header>
+    <div class="cols">
+      <div class="prose full">
+        <p class="lead">A model writes <code>totl</code> instead of <code>total</code>. In languages that let an assignment declare a variable, a typo like this can create a new variable. Heroes uses different syntax for declaring and updating variables: the compiler rejects the unknown name and suggests a correction:</p>
+      </div>
+      <figure class="code term star full">
+        <figcaption><span class="cmd">heroes check tests/golden/check/typo-not-a-new-binding.hero</span></figcaption>
+<pre class="diag"><code><span class="msg"><span class="k">error[unknown_name]</span>: nothing named `totl` is in scope — did you mean `total`?</span>
+  at tests/golden/check/typo-not-a-new-binding.hero:10:9
+     |
+  10 |         totl @ total + x  <span class="c">#~ unknown_name</span>
+     |         <span class="err">^^^^</span>
+  <span class="fix">fix (certain): rename to `total`</span></code></pre>
+      </figure>
+      <div class="prose">
+        <p class="joke pullline">Leave a case out and it does not compile.</p>
+        <p>The compiler also catches swapped labelled arguments, missing cases and keywords from other languages. Each message identifies the problem and its location in the code. When possible, it suggests a fix; fixes marked <code>certain</code> can be applied automatically. <a href="/docs/errors/">More error examples&nbsp;&rarr;</a></p>
+      </div>
+      <figure class="code exhibit pull">
+        <figcaption><span class="file">examples/gallery/02-tokens.hero</span><span class="lines">lines 7&ndash;25</span></figcaption>
+<pre><code><span class="k">variant</span> <span class="d">Token</span>
+    number
+        value: <span class="t">i64</span>
+    word
+        text: <span class="t">str</span>
+    plus
+    times
+    open
+    close
+
+<span class="c"># What a token is called in a message.</span>
+<span class="k">function</span> <span class="d">name_of</span>(t: Token) -&gt; <span class="t">str</span>
+    <span class="k">return</span> <span class="k">match</span> t
+        .number _ =&gt; <span class="s">"a number"</span>
+        .word _   =&gt; <span class="s">"a word"</span>
+        .plus     =&gt; <span class="s">"`+`"</span>
+        .times    =&gt; <span class="s">"`*`"</span>
+        .open     =&gt; <span class="s">"`(`"</span>
+        .close    =&gt; <span class="s">"`)`"</span></code></pre>
+        <p class="under"><a href="/examples/gallery/02-tokens/">read the example&nbsp;&rarr;</a></p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="track" id="c">
+  <div class="wrap">
+    <header class="th">
+      <p class="row"><span class="no">02</span></p>
+      <h2>Heroes uses C libraries</h2>
+      <span class="bar" aria-hidden="true"></span>
+    </header>
+    <div class="cols">
+      <div class="prose">
+        <p class="lead">Heroes uses C libraries for maths, files, sockets, databases and graphics. A few lines declare the library functions your program needs. Clang, the C compiler, checks these declarations against the library&rsquo;s header, the file that describes its functions and types. If the types do not match, compilation stops.</p>
+        <p>The examples include programs that use a database, call a graphics library and send a web request. Their pages also show recorded output where available. <a href="/examples/#c">Examples using C libraries&nbsp;&rarr;</a></p>
+      </div>
+      <figure class="code exhibit pull">
+        <figcaption><span class="file">examples/gallery/08-ffi.hero</span><span class="lines">lines 12&ndash;15</span></figcaption>
+<pre><code><span class="k">extern</span> <span class="s">"math.h"</span> <span class="k">link</span> <span class="s">"m"</span>
+    <span class="k">function</span> <span class="d">sqrt</span>(x: <span class="t">f64</span>) -&gt; <span class="t">f64</span>
+    <span class="k">function</span> <span class="d">pow</span>(base: <span class="t">f64</span>, exponent: <span class="t">f64</span>) -&gt; <span class="t">f64</span>
+    <span class="k">function</span> <span class="d">floor</span>(x: <span class="t">f64</span>) -&gt; <span class="t">f64</span></code></pre>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="track" id="rebel">
+  <div class="wrap">
+    <header class="th">
+      <p class="row"><span class="no">03</span><span class="nod"><a href="/about/thanks/#rebel-rebel">&ldquo;rebel rebel&rdquo;</a></span></p>
+      <h2>A library, if you want one</h2>
+      <span class="bar" aria-hidden="true"></span>
+    </header>
+    <p class="joke">Heroes has no standard library, unless you want to <a href="/rebel/">rebel</a>.</p>
+    <div class="cols">
+      <div class="prose">
+        <p>Rebel is the library this project writes for Heroes, from scratch and in Heroes: 187 packages, from text and time zones to the network, databases and cryptography. It is optional. The compiler is written without it, and a program that does not take it carries none of it.</p>
+      </div>
+      <div class="prose">
+        <p>With Rebel the project has written 31 applications, programs somebody would use. Each has a recorded demo session, which a check runs again and compares with the recording whenever Rebel or the program changes. A few:</p>
+      </div>
+    </div>
+    <ul class="lineup">
+      <li><a class="app" href="/examples/rebel/minidb/">minidb</a>a small SQL database made the way SQLite is: tables, indexes, transactions and recovery after a crash.</li>
+      <li><a class="app" href="/examples/rebel/kvd/">kvd</a>a small Redis, a server that keeps values under names and speaks Redis&rsquo;s protocol.</li>
+      <li><a class="app" href="/examples/rebel/raftkv/">raftkv</a>a replicated store in the manner of etcd&rsquo;s, kept by Raft, the method by which several machines agree on one history of data, and put to the test in a simulated network.</li>
+      <li><a class="app" href="/examples/rebel/rv32/">rv32</a>a small RISC-V machine in the manner of QEMU&rsquo;s virt board, a program that plays the part of the processor, with its assembler and a debugger.</li>
+      <li><a class="app" href="/examples/rebel/langserver/">langserver</a>a language server, the program an editor asks for errors as you type, for Kite, a small language the program defines itself.</li>
+      <li><a class="app" href="/examples/rebel/auth/">auth</a>a small Keycloak.</li>
+      <li><a class="app" href="/examples/rebel/gateway/">gateway</a>in the manner of Envoy and Kong.</li>
+      <li><a class="app" href="/examples/rebel/notes/">notes</a>a small blog and notes server.</li>
+    </ul>
+    <p class="lineup-note">auth, gateway and notes: web services built on Rebel&rsquo;s router and its middleware, the steps a request passes through before its answer.</p>
+    <p class="more"><a href="/rebel/apps/">Every application, and what each one is modelled on&nbsp;&rarr;</a>&nbsp;&middot; <a href="/rebel/packages/">the packages, layer by layer&nbsp;&rarr;</a></p>
+  </div>
+</section>
+
+<!-- The second change of scene, with a straight cut: the thesis is a
+     quotation, and gold is the quotation colour, so its marks are set at the
+     size of the name's. -->
+<section class="thesis flip" id="thesis">
+  <div class="wrap">
+    <header class="th">
+      <p class="row"><span class="no">04</span></p>
+      <h2>The thesis</h2>
+      <span class="bar" aria-hidden="true"></span>
+    </header>
+    <blockquote>A language designed so that every plausible LLM mistake is a compile error will produce working programs in fewer total tokens than a conventional language, even if each program costs more tokens to write.</blockquote>
+    <div class="cols">
+      <div class="prose">
+        <p>One part of the thesis has been tested. <code>heroes mutate</code> introduces one realistic mistake at a time into working programs and counts how many the compiler catches. It repeats the run with the Heroes-specific checks switched off. The rules that require an argument&rsquo;s name and refuse a reused one carry the difference: with them off, those mistakes compile. The same table names the mistakes no check catches.</p>
+      </div>
+      <div class="prose">
+        <p>The other part is the total number of tokens a working program costs, corrections included, with the Heroes-specific checks on and with them off. The instrument that measures it has run once, on tasks written and sealed before the run, under a prediction published first. With the Heroes-specific checks and without them, the models solved the same tasks within three tries: for the experiment, that result is called inconclusive. The figures are stated at the publication gate. A comparison with other languages comes after it. <a href="/why/measured/">What is measured&nbsp;&rarr;</a> <a href="/docs/errors/#measured">The available results&nbsp;&rarr;</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="track" id="run">
+  <div class="wrap">
+    <header class="th">
+      <p class="row"><span class="no">05</span><span class="nod"><a href="/about/thanks/#speed-of-life">&ldquo;speed of life&rdquo;</a></span></p>
+      <h2>Run it</h2>
+      <span class="bar" aria-hidden="true"></span>
+    </header>
+    <div class="cols">
+      <div class="prose">
+        <div class="notice">
+          <p><span class="tag">Heroes is in beta: the language still changes.</span> The version you build below is <code>heroes 0.6.0</code>. Until 1.0.0, a change in the middle number can change the language itself, and a change in the last number never does. A program you write today may need small edits later.</p>
+        </div>
+        <p>The third line builds a compiler from a single C file. It takes under ten seconds on a MacBook Air, the machine every measurement here comes from. The Heroes compiler generated that C file, so clang is all you need. The fourth line has that compiler build today&rsquo;s from its own source, written in Heroes, in a few minutes. The line saying <code>failed</code> is the example refusing a character it cannot read. <a href="/start/">The getting started guide&nbsp;&rarr;</a>&nbsp;&middot; <a href="/docs/">the language, one idea at a time&nbsp;&rarr;</a></p>
+      </div>
+      <div class="exhibit">
+        <figure class="code term pull">
+          <figcaption><span>five commands</span></figcaption>
+<pre><code><span class="p">$</span> git clone https://github.com/heroes-lang/heroes
+<span class="p">$</span> cd heroes
+<span class="p">$</span> clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-seed
+<span class="p">$</span> ./heroes-seed build selfhost/main.hero -o heroes
+<span class="p">$</span> ./heroes run examples/gallery/03-fallible.hero
+<span class="o">read 42
+failed: not_a_digit (expected 0-9)
+20</span></code></pre>
+        </figure>
+        <p>With the same compiler, <code>./heroes run rebel/examples/minidb/main.hero -- demo &lt; rebel/examples/minidb/main.stdin</code> runs the demo of minidb, the SQL database written with Rebel, and prints byte for byte what <a href="/examples/rebel/minidb/">its page</a> shows.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="track last" id="who">
+  <div class="wrap">
+    <header class="th">
+      <p class="row"><span class="no">06</span></p>
+      <h2>Who is building it</h2>
+      <span class="bar" aria-hidden="true"></span>
+    </header>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <filter id="duotone" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="0.2126 0.7152 0.0722 0 0
+                                             0.2126 0.7152 0.0722 0 0
+                                             0.2126 0.7152 0.0722 0 0
+                                             0      0      0      1 0"/>
+        <feComponentTransfer>
+          <feFuncR type="gamma" exponent="0.72"/>
+          <feFuncG type="gamma" exponent="0.72"/>
+          <feFuncB type="gamma" exponent="0.72"/>
+        </feComponentTransfer>
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0.0627 0.9490"/>
+          <feFuncG type="table" tableValues="0.1098 0.9176"/>
+          <feFuncB type="table" tableValues="0.2196 0.8510"/>
+        </feComponentTransfer>
+      </filter>
+    </svg>
+    <div class="people">
+      <div class="prose">
+        <figure class="portrait"><img src="images/giuseppe-arici.jpg" width="720" height="720" loading="lazy" decoding="async" alt="Giuseppe Arici, smiling, in a cap with a yellow bird on it."></figure>
+        <p class="lead">One person and an AI assistant. The person had never seriously written a compiler before this one, but had studied the history of programming languages and their compilers, and the book on this page came out of that study. The assistant follows rules stored in the repository, the project&rsquo;s archive. A panel of five judges reviews every language change; four can veto it. The author approves or rejects each decision. <a href="/about/">Who wrote this&nbsp;&rarr;</a>&nbsp;&middot; <a href="/project/#panel">how changes are reviewed&nbsp;&rarr;</a></p>
+      </div>
+      <aside class="book">
+        <a class="book-cover" href="https://www.amazon.it/Heroes-code-journey-programming-languages/dp/B0HHLBWWZH/" target="_blank" rel="noopener"><img src="images/cover-en.webp" width="800" height="1135" loading="lazy" decoding="async" alt="Heroes of code, front cover: the title over a corridor of orange and blue columns, a figure walking towards a low sun, and a lightning bolt across the sky."></a>
+        <div>
+          <p><b>From the same author.</b> <a href="https://www.amazon.it/Heroes-code-journey-programming-languages/dp/B0HHLBWWZH/" target="_blank" rel="noopener"><i>Heroes of code</i></a>, subtitled <i>A journey through the years that shook programming languages</i>: a history of programming languages told as a dream journey with David Bowie as the guide. It opens at midnight, on an empty file.</p>
+          <p class="buy">If you want to support this language, buy the book.</p>
+          <p>Heroes asks nobody for money, so the book is what funds the time it is built in. Published on Amazon, in English and in Italian. <a href="/about/">What it is about&nbsp;&rarr;</a></p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- The curtain: the last change of scene, the same cut mirrored, and the
+     footer's own homage set as the closing line of the show. -->
+<footer class="curtain flip cut" id="end">
+  <div class="seam mirror" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path class="fill" d="M 0 8 L884 112 L792 14 L1440 98 L1440 124 L0 124 Z"/>
+      <path class="b" d="M 0 8 L884 112 L792 14 L1440 98" transform="translate(0 8)"/>
+      <path class="r" d="M 0 8 L884 112 L792 14 L1440 98"/>
+    </svg>
+  </div>
+  <div class="wrap">
+    <div class="encore">
+    <svg class="endbolt" viewBox="0 0 52 68" aria-hidden="true">
+      <path class="b" d="M 30 2 L8 36 h14 L16 62 L44 24 h-16 z" transform="translate(3.5 3)"/>
+      <path class="r" d="M 30 2 L8 36 h14 L16 62 L44 24 h-16 z"/>
+    </svg>
+    <p class="homage">The name is an homage to David Bowie&rsquo;s <i><span class="q">&ldquo;</span>Heroes<span class="q">&rdquo;</span></i> (1977), and the quotation marks are his. The lightning bolt is borrowed from 1973, worn at a respectful angle. <a href="/about/thanks/#tracklist">Some section headings carry a song title too</a>. <span class="last">You will never meet Bowie in an error message.</span></p>
+    </div>
+    <div class="colophon">
+      <div>
+        <p>Heroes has no installer yet. Building it takes a C compiler and one command. Every decision, sitting and measurement is recorded in the <a href="https://github.com/heroes-lang/heroes" target="_blank" rel="noopener">repository</a>, which is open to read. The licence is Apache&nbsp;2.0, so you may use it, change it and build on it. Questions and problem reports are welcome there from anyone. Code comes from authorized contributors, and every change starts as an issue, a report opened on GitHub: <a href="https://github.com/heroes-lang/heroes/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">how to take part&nbsp;&rarr;</a></p>
+      </div>
+      <div>
+        <p>Built by <a href="https://giuseppearici.com/en/" target="_blank" rel="noopener">Giuseppe Arici</a>, CTO at Codermine, Brescia. Author of <a href="/about/"><i>Heroes of code</i></a>. Standing on <a href="/about/thanks/">a lot of other people&rsquo;s work</a>.</p>
+      </div>
+      <ul class="map">
+        <li><a href="/start/">Start</a></li>
+        <li><a href="/docs/">Docs</a></li>
+        <li><a href="/examples/">Examples</a></li>
+        <li><a href="/spec/">Spec</a></li>
+        <li><a href="/rebel/">Rebel</a></li>
+        <li><a href="/why/">Why</a></li>
+        <li><a href="/project/">Project</a></li>
+        <li><a href="/about/">Author</a></li>
+        <li><a href="/about/thanks/">Thanks</a></li>
+      </ul>
+    </div>
+    <p class="signoff"><span><a target="_blank" rel="noopener" href="https://github.com/heroes-lang/heroes/releases/tag/v0.6.0">heroes 0.6.0</a> &middot; &copy; 2026 Giuseppe Arici &middot; heroes-lang.org</span></p>
+  </div>
+</footer>
+
+</body>
+</html>

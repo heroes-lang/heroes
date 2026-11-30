@@ -1,0 +1,781 @@
+/* ---------------------------------------------------------------------------
+   Route 4, "Lights up".
+
+   The identity Heroes already wears, kept whole: the palette of
+   site/public/style.css § 1 token for token, the 1973 bolt red over blue, the
+   name in Bowie's gold quotation marks, the condensed poster capitals, the song
+   titles as section nods. What changes is the conviction. The current site
+   describes its page as a stage with one light; this one turns the light on.
+
+   Four moves carry it:
+   1  the bolt is the light source: one giant bolt per page, at the size of a
+      bill poster, and the wash behind it is thrown from it;
+   2  the bolt is the cut: where the page changes scene, from the stage to
+      daylight, the edge between them is the bolt's own zigzag, printed in its
+      two plates, red over blue;
+   3  two lights, one per theme, each carrying the other as a counter-band:
+      the dark page has daylight bands, the light page has stage bands, so the
+      README's twin graphics both have a home on every page;
+   4  gold is quotation and nothing else, now at full size: the name's marks,
+      the thesis's marks, the song titles, the literals in code.
+
+   Route 4b, the weights. One ladder for the poster face, so a screen has one
+   loudest thing: Heavy 800 is the name and the numerals only (the name, the
+   mark, the bill's figures, the chapter's plates, the next chapter's number,
+   the thesis's marks); Bold 700, the weight the banner and the share cards
+   set, is every heading made of words; Demi Bold 600 is the strip of
+   refusals and the song titles; Medium 500 is the nav, the chapter list and
+   the footer's map.
+   Charter keeps two weights, Roman and Bold: Black is not used.
+   --------------------------------------------------------------------------- */
+
+/* == 1. tokens ============================================================ */
+
+:root {
+  color-scheme: dark light;
+
+  /* The stage: site/public/style.css § 1, dark set, unchanged. */
+  --bg: #0b0b10;
+  --stage: #101017;
+  --card: #14141d;
+  --bar: #101017;            /* docs/assets/error-dark.svg's `.bar` */
+  --line: #262633;
+  --line-soft: #1c1c26;
+  --fg: #efece4;
+  --dim: #9d998f;
+  --red: #ef4a52;
+  --blue: #3f7bff;
+  --link: #7aa2ff;
+  --gold: #e8b552;
+  --gold-display: #e8b552;
+  --code: #d6dcf2;
+  --on-red: #0b0b10;         /* 5.4:1 on the dark red */
+  --grain-opacity: 0.035;
+  --wash: 1;
+  --glow: 45%;               /* the bolt's halo: light thrown on a dark stage */
+  --shadow: rgba(0, 0, 0, 0.55);
+
+  --display: 'Avenir Next Condensed', 'HelveticaNeue-CondensedBold', 'Helvetica Neue', 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  --text: Charter, 'Bitstream Charter', 'Charis SIL', Georgia, 'Iowan Old Style', serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --gutter: clamp(16px, 5vw, 72px);
+  --max: 1776px;            /* 1920 less two 72px gutters: one left edge for every band up to 1920 */
+  --size: clamp(17.5px, 0.42vw + 13.4px, 20.5px);
+  /* The type scale of running text: three sizes and no other. Every paragraph
+     of reading text is --fs-body, every note --fs-note, every serif line set
+     large for emphasis --fs-statement. Measured on 2026-11-29: the home held
+     seven sizes of Charter Regular (16.73 to 22.17px at 1440), one per rule. */
+  --fs-body: var(--size);
+  --fs-note: calc(var(--size) * 0.86);
+  --fs-statement: clamp(1.5rem, 2.55vw, 3.3rem);
+  /* And one size for every small monospace label (a code card's bar, the
+     caption under it, the crumb, a track number, the sign-off), where four
+     sizes stood (11.52, 12.48, 12.8 and 13.12px at 1440). The kicker above a
+     page title keeps its own, larger. */
+  --fs-label: clamp(0.72rem, 0.2vw + 0.68rem, 0.82rem);
+  /* The display face's small steps, one per role: every small capital that
+     acts (a button, a link under a list, the beta tag) is --fs-caps, where
+     three sizes stood (16.8, 20.8, 21.6px at 1440); every short list in the
+     nav and the two side columns is --fs-list (16, 16.32, 15.2px stood); and
+     the second tier of big capitals (an application's name, the footer's
+     last line) is --fs-display-2 (44.64 and 52.14px stood). */
+  --fs-caps: clamp(1rem, 0.5vw + 0.85rem, 1.3rem);
+  --fs-list: 1rem;
+  --fs-display-2: clamp(2rem, 3.1vw, 3.9rem);
+
+  /* The bolt as a mask, the site's own drawing: a mask inherits
+     `background-color`, so one declaration follows the theme. */
+  --bolt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath d='M 14 0 L2 18 h8 L7 32 L22 12 h-9 z'/%3E%3C/svg%3E");
+  --note: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.8 5 22.4 23'%3E%3Cellipse cx='6' cy='24' rx='5.2' ry='4'/%3E%3Cellipse cx='18' cy='21' rx='5.2' ry='4'/%3E%3Cpath d='M 9.5 8h2.5v16H9.5z'/%3E%3Cpath d='M 20.5 5h2.5v16h-2.5z'/%3E%3Cpath d='M 9.5 8 L22.5 5 v3 l-13 3 z'/%3E%3C/svg%3E");
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Daylight: the light set of § 1, unchanged; the bar is error-light.svg's. */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f7f2e9;
+    --stage: #fffdf7;
+    --card: #f1ebdd;
+    --bar: #f6efe0;
+    --line: #dbd2be;
+    --line-soft: #e7e0d0;
+    --fg: #17150f;
+    --dim: #6a6559;
+    --red: #c2262b;
+    --blue: #1f4fd8;
+    --link: #1a45c4;
+    --gold: #8a5a00;
+    --gold-display: #b87d20;
+    --code: #23345a;
+    --on-red: #fffdf7;       /* 5.7:1 on the light red */
+    --grain-opacity: 0.05;
+    --wash: 0.75;
+    --glow: 18%;             /* on paper a red halo reads as a stain, not light */
+    --shadow: rgba(70, 48, 12, 0.2);
+  }
+}
+
+/* The counter-band: the OTHER theme's set. On the stage it is daylight, in
+   daylight it is the stage. Everything inside reads the tokens, so a code
+   card, a link or a nod inside a flipped band is already right. */
+.flip {
+  --bg: #f7f2e9; --stage: #fffdf7; --card: #f1ebdd; --bar: #f6efe0;
+  --line: #dbd2be; --line-soft: #e7e0d0; --fg: #17150f; --dim: #6a6559;
+  --red: #c2262b; --blue: #1f4fd8; --link: #1a45c4;
+  --gold: #8a5a00; --gold-display: #b87d20; --code: #23345a; --on-red: #fffdf7;
+  --wash: 0.75; --shadow: rgba(70, 48, 12, 0.2);
+  background-color: var(--bg); color: var(--fg);
+}
+@media (prefers-color-scheme: light) {
+  .flip {
+    --bg: #0b0b10; --stage: #101017; --card: #14141d; --bar: #101017;
+    --line: #262633; --line-soft: #1c1c26; --fg: #efece4; --dim: #9d998f;
+    --red: #ef4a52; --blue: #3f7bff; --link: #7aa2ff;
+    --gold: #e8b552; --gold-display: #e8b552; --code: #d6dcf2; --on-red: #0b0b10;
+    --wash: 1; --shadow: rgba(0, 0, 0, 0.55);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* == 2. base ============================================================== */
+
+* { box-sizing: border-box; }
+html { overflow-x: clip; scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 var(--size)/1.62 var(--text);
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  overflow-x: clip;
+}
+@media (prefers-color-scheme: dark) {
+  body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+}
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 999;
+  background: var(--grain) repeat; opacity: var(--grain-opacity);
+  pointer-events: none;
+}
+::selection { background: var(--red); color: var(--on-red); }
+img { max-width: 100%; height: auto; display: block; }
+svg { display: block; }
+
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+
+.wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+
+p { margin: 0 0 1em; }
+b, strong { font-weight: 700; }
+i, em { font-style: italic; }
+
+p code, li code, figcaption code, .whole code, td code {
+  font: 0.84em/1 var(--mono);
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+  box-shadow: 0 0 0 0.24em color-mix(in srgb, var(--fg) 8%, transparent);
+  border-radius: 4px;
+  padding: 0.04em 0;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* == 3. nav =============================================================== */
+
+.nav {
+  position: sticky; top: 0; z-index: 60;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3);
+  border-bottom: 1px solid var(--line-soft);
+}
+.nav .in {
+  width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto;
+  display: flex; align-items: center; gap: 2rem; min-height: 4.25rem;
+}
+.mark {
+  display: inline-flex; align-items: center; gap: 0.65rem; flex: none;
+  font: 800 1.7rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.01em;
+  color: var(--fg); text-decoration: none;
+}
+.mark svg { width: 1.15rem; height: auto; transform: rotate(8deg); overflow: visible; }
+.mark .q { color: var(--gold-display); }
+.nav ul {
+  display: flex; flex-wrap: wrap; gap: 0.3rem 1.45rem; list-style: none; margin: 0; padding: 0;
+  font: 500 1rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.075em;
+}
+.nav ul a, .nav .side a { color: var(--fg); text-decoration: none; padding-block: 0.6rem; display: inline-block; position: relative; }
+.nav ul a:hover, .nav .side a:hover { color: var(--red); }
+.nav ul a.here { color: var(--red); }
+.nav ul a.here::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0.15rem; height: 3px;
+  background: linear-gradient(90deg, var(--red), var(--blue));
+}
+.nav .side {
+  margin-left: auto; display: flex; align-items: center; gap: 1.3rem;
+  font: 500 1rem/1 var(--display); text-transform: uppercase; letter-spacing: 0.075em;
+}
+.nav .lang { border: 1px solid var(--line); padding: 0.35rem 0.45rem !important; line-height: 1; }
+.nav .out::after { content: '\2009\2197'; }
+
+@media (max-width: 1100px) {
+  .nav { position: static; }
+  .nav .in { flex-wrap: wrap; gap: 0.2rem 1.2rem; padding-block: 0.7rem 0.55rem; }
+  .nav ul { order: 3; width: 100%; gap: 0.1rem 1.05rem; font-size: 0.93rem; }
+  .mark { font-size: 1.55rem; }
+}
+
+/* == 4. the hero: the name at bill size, the bolt as the light ============ */
+
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: clamp(1.6rem, 5.5vh, 4.5rem) 0 calc(var(--seam-h) + clamp(2.5rem, 5vw, 5rem));
+}
+/* One light, thrown from the bolt: the red wash centred on its upper half,
+   the blue one under its foot, and the beam raked along its angle, the three
+   layers of site/public/style.css's `.hero::before`, moved to where the light
+   now actually comes from. */
+.hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -2; opacity: var(--wash);
+  background:
+    radial-gradient(46vw 40vw at 84% 26%, color-mix(in srgb, var(--red) 30%, transparent), transparent 70%),
+    radial-gradient(40vw 34vw at 70% 92%, color-mix(in srgb, var(--blue) 26%, transparent), transparent 70%),
+    linear-gradient(98deg, transparent 44%, color-mix(in srgb, var(--red) 8%, transparent) 58%, color-mix(in srgb, var(--blue) 8%, transparent) 66%, transparent 80%);
+  pointer-events: none;
+}
+.hero .wrap { position: relative; }
+
+.bigbolt {
+  position: absolute; z-index: -1; pointer-events: none;
+  width: 37vw; height: auto;
+  right: -3.5vw; top: clamp(1rem, 4vh, 3rem);
+  transform: rotate(8deg); transform-origin: 50% 40%;
+  overflow: visible;
+  filter: drop-shadow(0 0 3vw color-mix(in srgb, var(--red) var(--glow), transparent));
+}
+.bigbolt .b { fill: var(--blue); }
+.bigbolt .r { fill: var(--red); }
+
+.kicker {
+  display: flex; align-items: center; gap: 0.9rem; margin: 0 0 clamp(1rem, 2.4vw, 2rem);
+  font: 500 clamp(0.82rem, 0.5vw + 0.55rem, 0.95rem)/1.5 var(--mono);
+  letter-spacing: 0.2em; text-transform: uppercase; color: var(--blue);
+}
+.kicker::before { content: ''; flex: none; width: clamp(1.8rem, 4vw, 4.2rem); height: 1px; background: currentColor; }
+
+.name {
+  margin: 0;
+  font: 800 clamp(4.4rem, 15.4vw, 23rem)/0.8 var(--display);
+  text-transform: uppercase; letter-spacing: 0.005em;
+  margin-left: -0.035em;
+  color: var(--fg);
+}
+/* Bowie's quotation marks, the display gold, the same size as the letters:
+   the share cards set them so, and the name reads as a quotation of a title. */
+.name .q { color: var(--gold-display); }
+
+.promise {
+  margin: clamp(1.4rem, 3vw, 2.8rem) 0 0;
+  max-width: 21em;
+  font: 700 var(--fs-statement)/1.12 var(--text);
+  letter-spacing: -0.012em; text-wrap: balance;
+}
+.promise em { font-style: normal; color: var(--red); }
+.tagline {
+  max-width: 31em; margin: clamp(1rem, 1.8vw, 1.6rem) 0 0;
+  color: color-mix(in srgb, var(--fg) 78%, var(--bg));
+  font-size: var(--fs-body); line-height: 1.6;
+}
+.cta { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: clamp(1.6rem, 2.6vw, 2.6rem); }
+
+/* The hero's lower band, measured on 2026-11-29 (tools/hero.js): the name and
+   the bolt grow with the window and the tagline and buttons do not, so the
+   band under the name emptied as the screen widened, 450px of nothing between
+   the text and the bolt at 1280 and 929px (48% of the screen) at 1920. From
+   1360px the buttons stand beside the tagline, stacked, filling the middle of
+   the band; from 1600px the name and the bolt stop growing and the bolt keeps
+   the place it has at 1600 (0.665 of the window then: 1064px), so a wider
+   screen gains margin on the right and no hole in the middle. The name stays
+   clean: the bolt never moves nearer the letters than it is at 1600. */
+@media (min-width: 1360px) {
+  /* Three tracks, the third flexible: the name spans all of them, and a
+     spanning item grows the flexible track before any other, so the
+     buttons' track stays as wide as its widest button (measured: with two
+     tracks the name widened it to 863px and pinched the tagline to 375). */
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 31em) max-content 1fr; column-gap: clamp(2.4rem, 4vw, 4.8rem); align-items: start; }
+  .hero .kicker, .hero .name, .hero .promise { grid-column: 1 / -1; }
+  .hero .tagline { grid-column: 1; }
+  .hero .cta { grid-column: 2; flex-direction: column; align-items: stretch; margin-top: clamp(1rem, 1.8vw, 1.6rem); }
+}
+@media (min-width: 1600px) {
+  .name { font-size: 246.4px; }
+  .bigbolt { width: 592px; right: auto; left: 1064px; }
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 0.7rem;
+  padding: 0.95rem 1.4rem 0.85rem;
+  font: 700 var(--fs-caps)/1 var(--display);
+  text-transform: uppercase; letter-spacing: 0.09em; text-decoration: none;
+  border: 2px solid var(--red);
+}
+.btn.primary { background: var(--red); color: var(--on-red); }
+.btn.primary:hover { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.btn.ghost { color: var(--fg); border-color: color-mix(in srgb, var(--fg) 55%, transparent); }
+.btn.ghost:hover { border-color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
+
+@media (max-width: 760px) {
+  .bigbolt { width: 41vw; right: -4vw; top: 0.6rem; }
+  .hero .kicker { max-width: 52vw; min-height: 47vw; align-items: flex-start; }
+  .tagline { font-size: var(--fs-body); }
+  .hero .kicker::before { margin-top: 0.75em; }
+  .name { font-size: 20.4vw; }
+}
+
+/* == 5. the cut: the bolt's zigzag between two scenes ====================== */
+
+:root { --seam-h: clamp(4.2rem, 10.5vw, 13rem); }
+.cut { position: relative; }
+.seam {
+  position: absolute; left: 0; right: 0; bottom: calc(100% - 1px);
+  height: var(--seam-h); pointer-events: none;
+}
+.seam svg { width: 100%; height: 100%; overflow: visible; }
+.seam .fill { fill: var(--bg); }
+.seam .r, .seam .b { fill: none; stroke-width: clamp(4px, 0.42vw, 8px); stroke-linejoin: miter; stroke-miterlimit: 12; vector-effect: non-scaling-stroke; }
+.seam .r { stroke: var(--red); }
+.seam .b { stroke: var(--blue); }
+.seam.mirror svg { transform: scaleX(-1); }
+
+/* == 6. the bill: three numbers at poster size ============================= */
+
+.bill { padding: clamp(2.6rem, 5vw, 5rem) 0 clamp(3.2rem, 6vw, 6.5rem); }
+.figures {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: clamp(2rem, 4vw, 5rem);
+}
+.figures li { min-width: 0; }
+.figures .n {
+  display: block;
+  font: 800 clamp(7rem, 13vw, 16.5rem)/0.78 var(--display);
+  letter-spacing: -0.01em; margin-left: -0.04em;
+}
+.figures li:first-child .n { color: var(--red); }
+.figures .what {
+  display: block; margin: clamp(0.9rem, 1.4vw, 1.4rem) 0 0.7rem;
+  padding-top: 0.75rem; border-top: 3px solid var(--fg);
+  font: 700 clamp(1.15rem, 1.1vw + 0.6rem, 1.7rem)/1.1 var(--display);
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.figures .how { font-size: var(--fs-body); line-height: 1.55; margin: 0; }
+.figures .how a { white-space: nowrap; }
+
+/* What is not here, said once, as the strip under a bill: the sentences of
+   the home's tagline, in the poster face, the bolt between each pair. */
+.refusals {
+  margin: clamp(2.6rem, 5vw, 4.6rem) 0 0; padding: clamp(1.1rem, 1.8vw, 1.6rem) 0;
+  border-block: 1px solid var(--line);
+  font: 600 clamp(1.25rem, 2.3vw, 2.9rem)/1.18 var(--display);
+  text-transform: uppercase; letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+.refusals .z {
+  display: inline-block; width: 0.5em; height: 0.72em; margin: 0 0.35em 0 0.2em;
+  vertical-align: -0.02em; background-color: var(--red);
+  -webkit-mask: var(--bolt) no-repeat center / contain; mask: var(--bolt) no-repeat center / contain;
+  transform: rotate(8deg);
+}
+.bill .foot {
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.4rem clamp(2rem, 4vw, 5rem);
+  margin-top: clamp(1.6rem, 2.4vw, 2.4rem); align-items: start;
+}
+.figures-note { font-size: var(--fs-note); color: var(--dim); margin: 0; max-width: 46em; }
+.whole { margin: 0; font-size: var(--fs-body); }
+.whole code { display: inline-block; margin-top: 0.4rem; font-size: 0.95em; box-shadow: 0 0 0 0.35em color-mix(in srgb, var(--fg) 8%, transparent); }
+
+@media (max-width: 900px) {
+  .figures { grid-template-columns: 1fr; gap: 2.4rem; }
+  .figures li { display: grid; grid-template-columns: auto 1fr; column-gap: 1.2rem; align-items: end; }
+  .figures .n { font-size: clamp(5.4rem, 26vw, 9rem); grid-row: 1 / 3; align-self: start; }
+  .figures .what { margin-top: 0; }
+  .figures .how { grid-column: 1 / -1; margin-top: 0.8rem; }
+  .bill .foot { grid-template-columns: 1fr; }
+}
+
+/* == 7. a track: the section opener ======================================= */
+
+.track { padding: clamp(4rem, 8vw, 8.5rem) 0 clamp(1rem, 2vw, 2rem); }
+.track + .track { padding-top: clamp(3.4rem, 6vw, 7rem); }
+.th { margin-bottom: clamp(1.6rem, 3vw, 3rem); }
+/* A tracklist row: the number, a leader, and, where the site gives the
+   section one, the song in gold, with its quotation marks, because a song
+   title is a quotation. */
+.th .row {
+  display: flex; align-items: center; gap: 1rem; margin: 0 0 clamp(0.9rem, 1.6vw, 1.5rem);
+  font: 500 var(--fs-label)/1 var(--mono); letter-spacing: 0.16em; color: var(--blue);
+}
+.th .row::after { content: ''; order: 2; flex: 1; height: 1px; background: color-mix(in srgb, var(--blue) 55%, var(--line)); }
+.th .row .no { order: 1; }
+.th .nod { order: 3; }
+.nod {
+  font: 600 clamp(0.95rem, 0.5vw + 0.75rem, 1.2rem)/1 var(--display);
+  letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap;
+  color: var(--gold);
+}
+.nod a { color: inherit; text-decoration: none; padding-block: 0.4rem; }
+.nod a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.nod a::after {
+  content: ''; display: inline-block; width: 0.8em; height: 0.82em; margin-left: 0.35em;
+  vertical-align: -0.06em; background-color: currentColor;
+  -webkit-mask: var(--note) no-repeat center / contain; mask: var(--note) no-repeat center / contain;
+}
+h2 {
+  margin: 0; max-width: 13em;
+  font: 700 clamp(2.7rem, 6.6vw, 8.4rem)/0.86 var(--display);
+  text-transform: uppercase; letter-spacing: 0.002em; text-wrap: balance;
+}
+/* The share cards' rule, red into blue, under every title. */
+.th .bar {
+  display: block; width: clamp(6rem, 14vw, 16rem); height: 6px; margin-top: clamp(1rem, 1.8vw, 1.6rem);
+  background: linear-gradient(90deg, var(--red), var(--blue));
+}
+
+/* Two columns from 1100px: the reading column, and the exhibit beside it. */
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(2rem, 4.2vw, 5.5rem); }
+.prose { max-width: 33em; }
+.lead { font-size: var(--fs-body); }
+.exhibit { min-width: 0; }
+@media (min-width: 1100px) {
+  .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); align-items: start; }
+  .cols.wide-left { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .cols > .full { grid-column: 1 / -1; }
+  .exhibit.pull { margin-top: 0.4rem; }
+}
+
+/* == 8. code: the README's furniture, worn bigger ========================= */
+
+.code {
+  margin: 1.6rem 0; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--card); overflow: hidden;
+  box-shadow: 0 1.6rem 3.4rem -2rem var(--shadow);
+}
+.code > figcaption, .code > .cap {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.62rem 1.1rem; background: var(--bar); border-bottom: 1px solid var(--line-soft);
+  font: 400 var(--fs-label)/1.45 var(--mono); color: var(--dim);
+}
+.code > figcaption .file { display: inline-flex; align-items: center; gap: 0.6rem; min-width: 0; overflow-wrap: anywhere; }
+.code > figcaption .file::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--red); flex: none; }
+.code > figcaption .lines { white-space: nowrap; flex: none; }
+.code.term > figcaption .cmd { color: var(--fg); overflow-wrap: anywhere; }
+.code.term > figcaption .cmd::before { content: '$\00a0'; color: var(--blue); }
+.code pre {
+  margin: 0; padding: 1.05rem 1.25rem 1.2rem;
+  font: 400 clamp(0.8rem, 0.25vw + 0.74rem, 0.98rem)/1.62 var(--mono);
+  color: var(--code); tab-size: 4;
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+}
+.code pre code { font: inherit; }
+.code .under {
+  margin: 0; padding: 0.7rem 1.1rem; border-top: 1px solid var(--line-soft);
+  font: 400 var(--fs-label)/1.5 var(--mono); color: var(--dim);
+}
+.code .under b { color: var(--red); font-weight: 500; }
+
+pre .c { color: var(--dim); }
+pre .k { color: var(--red); }
+pre .t { color: var(--blue); }
+pre .s, pre .n { color: var(--gold); }
+pre .d { font-weight: 700; color: var(--fg); }
+pre .p { color: var(--blue); }
+pre .o { color: var(--fg); }
+
+/* A diagnostic is a figure: the caret's meaning is its column, so the block
+   scrolls, and only the message line wraps (style.css § 7, the same rule). */
+pre.diag { white-space: pre; }
+pre.diag .msg { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--fg); }
+pre.diag .msg .k, pre.diag .err { color: var(--red); }
+pre.diag .fix { color: var(--fg); }
+
+/* The diagnostic on the home is the exhibit, so it is set larger. */
+.code.star pre { font-size: clamp(0.8rem, 0.5vw + 0.68rem, 1.18rem); padding: 1.3rem 1.5rem 1.4rem; }
+
+/* == 9. the home's sections ================================================ */
+
+/* Rebel: the joke at the size of a headline, the applications as a bill. */
+.joke {
+  margin: 0 0 clamp(1.6rem, 2.8vw, 2.6rem); max-width: 17em;
+  font: 700 var(--fs-statement)/1.12 var(--text); letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.joke.pullline { max-width: 13em; margin-top: 0.6rem; }
+.joke a { color: var(--red); text-decoration-thickness: 0.07em; text-underline-offset: 0.12em; }
+.lineup {
+  list-style: none; margin: clamp(2.4rem, 4vw, 4rem) 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 3px solid var(--fg);
+}
+.lineup li {
+  padding: clamp(1.1rem, 1.6vw, 1.6rem) clamp(1rem, 1.6vw, 1.8rem) clamp(1.4rem, 2vw, 2rem) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-body); line-height: 1.5; color: color-mix(in srgb, var(--fg) 84%, var(--bg));
+}
+.lineup li + li { padding-left: clamp(1rem, 1.6vw, 1.8rem); border-left: 1px solid var(--line); }
+.lineup li:nth-child(4n + 1) { padding-left: 0; border-left: 0; }
+.lineup .app {
+  display: block; margin-bottom: 0.55rem;
+  font: 700 var(--fs-display-2)/0.9 var(--display); text-transform: uppercase; letter-spacing: 0.01em;
+  color: var(--fg); text-decoration: none;
+}
+.lineup .app:hover { color: var(--red); }
+.lineup-note { margin: 1.2rem 0 0; font-size: var(--fs-note); color: var(--dim); max-width: 44em; }
+.more { margin-top: clamp(1.4rem, 2vw, 2rem); }
+.more a { font: 700 var(--fs-caps)/1.4 var(--display); text-transform: uppercase; letter-spacing: 0.08em; }
+@media (max-width: 1100px) {
+  .lineup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lineup li:nth-child(4n + 1) { padding-left: clamp(1rem, 1.6vw, 1.8rem); border-left: 1px solid var(--line); }
+  .lineup li:nth-child(2n + 1) { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 560px) {
+  .lineup { grid-template-columns: 1fr; }
+  .lineup li, .lineup li + li, .lineup li:nth-child(4n + 1) { padding-left: 0; border-left: 0; }
+}
+
+/* The thesis: a quotation, so gold marks at the size of the name's. */
+.thesis { padding: clamp(4rem, 8vw, 9rem) 0 clamp(3.5rem, 7vw, 7.5rem); position: relative; overflow: hidden; }
+.thesis blockquote {
+  position: relative; margin: 0 0 clamp(2.4rem, 4vw, 4rem); max-width: 21em;
+  padding-left: clamp(3.4rem, 10vw, 12rem);
+  font: italic 400 var(--fs-statement)/1.22 var(--text); letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.thesis blockquote::before, .thesis blockquote::after {
+  font: 800 1em/1 var(--display); color: var(--gold-display); font-style: normal;
+}
+.thesis blockquote::before {
+  content: '\201C'; position: absolute; left: -0.02em; top: -0.02em;
+  font-size: clamp(6rem, 17vw, 21rem); line-height: 0.78;
+}
+.thesis blockquote::after { content: '\201D'; font-size: 2.3em; line-height: 0; vertical-align: -0.36em; margin-left: 0.08em; }
+
+/* Run it: the beta notice as a stage label, then the commands. */
+.notice {
+  margin: 0 0 1.6rem; padding: 1.1rem 1.3rem 1.15rem;
+  border-left: 6px solid var(--red); background: color-mix(in srgb, var(--red) 9%, transparent);
+}
+.notice p { margin: 0; }
+.notice .tag {
+  display: block; margin-bottom: 0.4rem;
+  font: 700 var(--fs-caps)/1.05 var(--display); text-transform: uppercase; letter-spacing: 0.04em; color: var(--red);
+}
+
+/* Who is building it: the portrait in two plates, and the book. */
+.people { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.6rem clamp(2rem, 5vw, 6rem); }
+@media (min-width: 1100px) { .people { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
+.portrait {
+  float: left; width: clamp(7.5rem, 13vw, 13rem); margin: 0.35rem 1.6rem 1rem 0;
+  border-radius: 10px; overflow: hidden; border: 1px solid var(--line);
+  background: #f2ead9; filter: url(#duotone);
+}
+.portrait img { width: 100%; }
+.book { display: grid; grid-template-columns: clamp(8rem, 13vw, 15rem) minmax(0, 1fr); gap: 1.6rem clamp(1.4rem, 2.4vw, 2.6rem); align-items: start; }
+.book-cover { display: block; transform: rotate(-2deg); box-shadow: 0 1.6rem 3rem -1.2rem rgba(0, 0, 0, 0.6); }
+.book-cover img { border-radius: 3px; }
+.book p { font-size: var(--fs-body); }
+.book .buy {
+  font: 700 var(--fs-body)/1.5 var(--text);
+  margin: 1.1rem 0 0.6rem; color: var(--fg);
+}
+@media (max-width: 560px) {
+  .book { grid-template-columns: 7.4rem minmax(0, 1fr); gap: 1.2rem; }
+  .book > div { grid-column: 1 / -1; }
+}
+
+/* == 10. the curtain ====================================================== */
+
+/* `clip` on one axis only: the cut hangs ABOVE the footer's box, and
+   `overflow: hidden` clipped it away whole (found in the first full render). */
+.curtain { padding: clamp(3.4rem, 6vw, 6.5rem) 0 clamp(2rem, 3vw, 3rem); position: relative; overflow-x: clip; }
+.encore {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start;
+  gap: 1.4rem clamp(2rem, 6vw, 8rem); margin: 0 0 clamp(2.6rem, 5vw, 5rem);
+}
+.curtain .homage {
+  position: relative; max-width: 24em; margin: 0;
+  font: 400 var(--fs-statement)/1.22 var(--text); letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.curtain .homage i { font-style: normal; font-weight: 700; }
+.curtain .homage .q { color: var(--gold-display); }
+.curtain .homage a { text-decoration-thickness: 0.05em; }
+.curtain .homage .last { display: block; margin-top: 0.5em; font: 700 var(--fs-display-2)/0.98 var(--display); text-transform: uppercase; letter-spacing: 0.005em; }
+.curtain .endbolt {
+  order: 2; width: clamp(4.6rem, 13vw, 16rem); height: auto; margin-right: clamp(0rem, 2vw, 3rem);
+  transform: rotate(8deg); overflow: visible; pointer-events: none;
+}
+.curtain .endbolt .b { fill: var(--blue); }
+.curtain .endbolt .r { fill: var(--red); }
+.colophon {
+  display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.8fr); gap: 1.6rem clamp(2rem, 4vw, 5rem);
+  border-top: 3px solid var(--fg); padding-top: 1.6rem; font-size: var(--fs-note); line-height: 1.55;
+}
+.colophon p { margin: 0 0 0.8em; }
+.colophon .map { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 1.4rem; font: 500 1rem/1.9 var(--display); text-transform: uppercase; letter-spacing: 0.07em; }
+.colophon .map a { color: var(--fg); text-decoration: none; }
+.colophon .map a:hover { color: var(--red); }
+.signoff {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem 2rem;
+  margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid var(--line);
+  font: 400 var(--fs-label)/1.5 var(--mono); color: var(--dim);
+}
+.signoff a { color: inherit; }
+@media (max-width: 900px) {
+  .colophon { grid-template-columns: 1fr; }
+  .encore { gap: 1rem; }
+  .curtain .endbolt { width: 17vw; margin-right: 0; }
+}
+
+/* == 11. the chapter ====================================================== */
+
+.opener { position: relative; isolation: isolate; overflow: hidden; padding: clamp(1.6rem, 4vw, 3.6rem) 0 clamp(2.6rem, 5vw, 5.5rem); border-bottom: 1px solid var(--line); }
+.opener::before {
+  content: ''; position: absolute; inset: 0; z-index: -2; opacity: var(--wash);
+  background:
+    radial-gradient(40vw 30vw at 10% 30%, color-mix(in srgb, var(--red) 24%, transparent), transparent 70%),
+    radial-gradient(36vw 26vw at 36% 100%, color-mix(in srgb, var(--blue) 18%, transparent), transparent 70%);
+}
+.crumb { margin: 0 0 clamp(1.4rem, 3vw, 3rem); font: 400 var(--fs-label)/1.5 var(--mono); letter-spacing: 0.08em; color: var(--dim); }
+.crumb a { color: var(--fg); }
+.opener .grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 clamp(1.6rem, 4vw, 5rem); align-items: end; }
+/* The chapter's number is printed the way the bolt is: a red plate over a
+   blue one, a hair down and to the right. The name never is: it is set clean,
+   by the author's instruction of 2026-08-18 (style.css § 8). */
+.plates {
+  position: relative; display: block; isolation: isolate;
+  font: 800 clamp(9rem, 23vw, 29rem)/0.74 var(--display); color: var(--red);
+  margin-left: -0.05em;
+}
+.plates::before {
+  content: attr(data-n); position: absolute; left: 0; top: 0; z-index: -1;
+  color: var(--blue); transform: translate(0.055em, 0.045em);
+}
+.opener .kicker { margin-bottom: 1rem; }
+.opener h1 {
+  margin: 0; font: 700 clamp(3.1rem, 7.6vw, 10rem)/0.84 var(--display);
+  text-transform: uppercase; letter-spacing: 0.002em; text-wrap: balance;
+}
+.opener .tagline {
+  margin-top: clamp(1rem, 1.8vw, 1.8rem); max-width: 26em;
+  font: italic 400 var(--fs-statement)/1.22 var(--text); color: var(--fg);
+}
+.opener .tagline code { font-style: normal; }
+@media (max-width: 700px) {
+  .opener .grid { grid-template-columns: 1fr; }
+  .plates { font-size: 11rem; margin: 0 0 0.4rem; }
+}
+
+.doc {
+  display: grid; grid-template-columns: 15rem minmax(0, 36.5rem) 13rem; justify-content: space-between;
+  gap: 0 clamp(2rem, 4vw, 5rem);
+  width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto;
+  padding: clamp(2.4rem, 4vw, 4.5rem) 0 clamp(3rem, 5vw, 6rem);
+}
+.doc > main { min-width: 0; }
+/* The measure is set on the text, in the text's own unit: about 70
+   characters of Charter. The code keeps the column's full width. */
+.doc main > p, .doc main > ul, .doc main > h3 { max-width: 30em; }
+.rail, .toc { position: sticky; top: 6rem; align-self: start; max-height: calc(100vh - 7rem); overflow: auto; }
+.rail h2, .toc h2, .chapters-m summary {
+  font: 700 var(--fs-list)/1.2 var(--display); letter-spacing: 0.1em; text-transform: uppercase;
+  margin: 0 0 0.9rem; max-width: none; color: var(--fg);
+}
+.rail .nod { display: block; margin: 0.3rem 0 0; font-size: 0.82rem; }
+.rail ol, .chapters-m ol { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--fg); }
+.rail li a, .chapters-m li a {
+  display: grid; grid-template-columns: 1.9rem 1fr; gap: 0.3rem; padding: 0.42rem 0;
+  border-bottom: 1px solid var(--line-soft); text-decoration: none; color: var(--dim);
+  font: 500 var(--fs-list)/1.25 var(--display); letter-spacing: 0.01em;
+}
+.rail li a .i, .chapters-m li a .i { font-weight: 700; color: color-mix(in srgb, var(--dim) 70%, transparent); }
+.rail li a:hover, .chapters-m li a:hover { color: var(--fg); }
+.rail li a[aria-current], .chapters-m li a[aria-current] { color: var(--fg); font-weight: 700; }
+.rail li a[aria-current] .i, .chapters-m li a[aria-current] .i { color: var(--red); }
+.rail li a[aria-current] .i::after, .chapters-m li a[aria-current] .i::after {
+  content: ''; display: inline-block; width: 0.55em; height: 0.8em; margin-left: 0.2em; vertical-align: -0.05em;
+  background-color: var(--red); -webkit-mask: var(--bolt) no-repeat center / contain; mask: var(--bolt) no-repeat center / contain;
+  transform: rotate(8deg);
+}
+.toc ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); counter-reset: s; }
+.toc li a { display: block; padding: 0.45rem 0; border-bottom: 1px solid var(--line-soft); color: var(--dim); text-decoration: none; font: 500 var(--fs-list)/1.25 var(--display); letter-spacing: 0.01em; }
+.toc li a::before { counter-increment: s; content: counter(s, decimal-leading-zero); font: 500 var(--fs-label)/1 var(--mono); color: var(--blue); margin-right: 0.6rem; }
+.toc li a:hover { color: var(--fg); }
+.chapters-m { display: none; }
+
+/* Not a flex box: an `em` inside the heading would become a flex item of its
+   own and the heading three columns (found at 390px on "The indentation is
+   the structure"). The bolt hangs in the padding instead. */
+.doc main h3 {
+  position: relative; padding-left: 0.9em;
+  margin: 2.6em 0 0.8em; font: 700 clamp(1.4rem, 1.15vw + 0.9rem, 2.1rem)/1.02 var(--display);
+  text-transform: uppercase; letter-spacing: 0.03em; scroll-margin-top: 6rem;
+}
+.doc main h3::before {
+  content: ''; position: absolute; left: 0; top: 0.08em; width: 0.55em; height: 0.78em; transform: rotate(8deg);
+  background-color: var(--blue); -webkit-mask: var(--bolt) no-repeat center / contain; mask: var(--bolt) no-repeat center / contain;
+}
+.doc main h3 em { font-style: normal; color: var(--red); }
+.doc main .code pre { font-size: clamp(0.8rem, 0.18vw + 0.74rem, 0.94rem); }
+@media (min-width: 1281px) { .doc main .code { margin-right: clamp(-7rem, -6.6vw, -2rem); } }
+.doc main .lead { font-size: var(--fs-body); }
+.doc { padding-bottom: calc(var(--seam-h) + clamp(3rem, 5vw, 6rem)); }
+.track.last { padding-bottom: calc(var(--seam-h) + clamp(3rem, 5vw, 6rem)); }
+.curtain .homage code { font-size: 0.6em; background: none; box-shadow: none; white-space: nowrap; }
+.doc main ul { padding: 0; margin: 0 0 1.2em; list-style: none; border-top: 1px solid var(--line); }
+.doc main ul li { padding: 0.75rem 0 0.75rem 2.1rem; border-bottom: 1px solid var(--line); position: relative; }
+.doc main ul li::before {
+  content: ''; position: absolute; left: 0.25rem; top: 1.05rem; width: 1.05rem; height: 0.22rem; background: var(--red);
+}
+.doc main ul li b { font-weight: 700; }
+.doc main .quote { font-style: italic; }
+.doc main .quote::before { content: '\201C'; color: var(--gold); font-style: normal; font-weight: 700; }
+.doc main .quote::after { content: '\201D'; color: var(--gold); font-style: normal; font-weight: 700; }
+
+.next {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem clamp(1.4rem, 3vw, 3rem); align-items: end;
+  margin: clamp(3rem, 5vw, 5rem) 0 0; padding: clamp(1.4rem, 2.4vw, 2.2rem) 0 0; border-top: 3px solid var(--fg);
+  text-decoration: none; color: var(--fg);
+}
+.next .lbl { grid-column: 1 / -1; font: 500 var(--fs-label)/1 var(--mono); letter-spacing: 0.16em; color: var(--blue); text-transform: uppercase; }
+.next .n { font: 800 clamp(5rem, 9vw, 9rem)/0.78 var(--display); color: var(--red); }
+.next .t { display: block; font: 700 clamp(2.6rem, 5vw, 5.4rem)/0.86 var(--display); text-transform: uppercase; }
+.next .d { display: block; margin-top: 0.5rem; font-size: var(--fs-body); color: color-mix(in srgb, var(--fg) 80%, var(--bg)); }
+.next:hover .t { color: var(--red); }
+.away { margin-top: 1.6rem; color: color-mix(in srgb, var(--fg) 82%, var(--bg)); }
+
+@media (max-width: 1280px) {
+  .doc { grid-template-columns: 14rem minmax(0, 44rem); justify-content: start; }
+  .toc { display: none; }
+}
+@media (max-width: 900px) {
+  .doc { display: block; padding-top: 1.4rem; }
+  .rail { display: none; }
+  .chapters-m { display: block; margin: 0 0 2rem; border: 1px solid var(--line); padding: 0.85rem 1rem; }
+  .chapters-m summary { margin: 0; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  .chapters-m summary::-webkit-details-marker { display: none; }
+  .chapters-m summary::after { content: '+'; font: 700 1.3rem/1 var(--display); color: var(--red); }
+  .chapters-m[open] summary { margin-bottom: 0.9rem; }
+  .chapters-m[open] summary::after { content: '\2212'; }
+}
+
+/* == 12. motion, print ==================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn, .nav a, .lineup .app, .next .t { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+}
+@media print {
+  body::after, .nav, .bigbolt, .seam, .hero::before, .opener::before { display: none; }
+}
