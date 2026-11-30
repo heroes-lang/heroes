@@ -13,6 +13,11 @@
 # loop left the handler's entry standing.
 # Fix: the decision stack is a stack of the runtime's own to that rule, as a
 # callback's runtime stack is.
+# And 2026-11-30, defect d-lane-ci14-triage-2, the same as d-lane-cposix-1
+# (lane twofibres, step 251b): the count printed 20001 once in 10 in Linux
+# arm64 at `--sanitize`, an alarm landing between the count and the timer's
+# stop jumping back once more, a race of the header's own C; the header holds
+# the alarm from each landing to the loop's next call back.
 # MUST RUN, the count printed.
 extern "fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.h"
     function wdd_run(cb: (function(i64) -> i64), want: i64) -> i64
