@@ -269,7 +269,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 20 "tests/golden/run/fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero"
+#line 22 "tests/golden/run/fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_lv_try(h_0fn_48ac9712 hero_a0, int64_t hero_a1) { (void)(lv_try)(hero_a0, hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_lv_throw(int64_t hero_a0) { (void)(lv_throw)(hero_a0); }
 #line 113 "<heroes library>"
@@ -366,11 +366,11 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2752theroomtakena
 }
 
 
-#line 76 "tests/golden/run/fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero"
+#line 78 "tests/golden/run/fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero"
 __attribute__((__noinline__)) void h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_e4(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *hero_out, int64_t h0_n) {
-#line 76
+#line 78
 #define t38 (*hero_big_t38)
-#line 76
+#line 78
     h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E0 h1_v0; h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E1 h2_v1; h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E2 h3_v2; h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E3 h4_v3; HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E0 t2, t3, t4, t5, t6, t7, t8, t9, t10; HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E1 t11, t12, t13, t14, t15, t16, t17, t18, t19; HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E2 t20, t21, t22, t23, t24, t25, t26, t27, t28; HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E3 t29, t30, t31, t32, t33, t34, t35, t36, t37; HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *const hero_big_t38 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E0){.f_x = t1}; h1_v0 = t2;
     t3 = h1_v0; t4 = h1_v0; t5 = h1_v0; t6 = h1_v0; t7 = h1_v0; t8 = h1_v0; t9 = h1_v0; t10 = h1_v0; t11 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E1){.f_a = t3, .f_b = t4, .f_c = t5, .f_d = t6, .f_e = t7, .f_f = t8, .f_g = t9, .f_h = t10}; h2_v1 = t11;
@@ -381,31 +381,31 @@ __attribute__((__noinline__)) void h_fixedbugs2752theroomtakenatthreedepthsunder
 }
 #undef t38
 
-#line 83 "tests/golden/run/fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero"
+#line 85 "tests/golden/run/fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero"
 __attribute__((__noinline__)) void h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_e5(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *hero_out, int64_t h0_n) {
-#line 83
+#line 85
 #define h1_v4 (*hero_big_h1_v4)
-#line 83
+#line 85
 #define t2 (*hero_big_t2)
-#line 83
+#line 85
 #define t3 (*hero_big_t3)
-#line 83
+#line 85
 #define t4 (*hero_big_t4)
-#line 83
+#line 85
 #define t5 (*hero_big_t5)
-#line 83
+#line 85
 #define t6 (*hero_big_t6)
-#line 83
+#line 85
 #define t7 (*hero_big_t7)
-#line 83
+#line 85
 #define t8 (*hero_big_t8)
-#line 83
+#line 85
 #define t9 (*hero_big_t9)
-#line 83
+#line 85
 #define t10 (*hero_big_t10)
-#line 83
+#line 85
 #define t11 (*hero_big_t11)
-#line 83
+#line 85
     h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *const hero_big_h1_v4 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4)); HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *const hero_big_t2 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4)); HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *const hero_big_t3 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4)); HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *const hero_big_t4 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4)); HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *const hero_big_t5 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4)); HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *const hero_big_t6 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4)); HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *const hero_big_t7 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4)); HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *const hero_big_t8 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4)); HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *const hero_big_t9 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4)); HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *const hero_big_t10 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4)); HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *const hero_big_t11 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_e4(&t2, t1); h1_v4 = t2;
     t3 = h1_v4; t4 = h1_v4; t5 = h1_v4; t6 = h1_v4; t7 = h1_v4; t8 = h1_v4; t9 = h1_v4; t10 = h1_v4; t11 = *(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *)__builtin_memset(&t11, 0, sizeof t11); t11.f_a = t3; t11.f_b = t4; t11.f_c = t5; t11.f_d = t6; t11.f_e = t7; t11.f_f = t8; t11.f_g = t9; t11.f_h = t10; if (hero_out != ((void *)0)) *hero_out = t11; hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t9); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v4); return;
@@ -423,47 +423,47 @@ __attribute__((__noinline__)) void h_fixedbugs2752theroomtakenatthreedepthsunder
 #undef t10
 #undef t11
 
-#line 87 "tests/golden/run/fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero"
+#line 89 "tests/golden/run/fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero"
 __attribute__((__noinline__)) int64_t h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_leaf(int64_t h0_n) {
-#line 87
+#line 89
 #define h1_v (*hero_big_h1_v)
-#line 87
+#line 89
 #define t2 (*hero_big_t2)
-#line 87
+#line 89
     h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *const hero_big_h1_v = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5)); HERO_NODEBUG int64_t t1, t3, t4; HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *const hero_big_t2 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_e5(&t2, t1); h1_v = t2;
-    t3 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.leaf", 89, 5}; (void)hero_ccd_h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_lv_throw(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
+    t3 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.leaf", 91, 5}; (void)hero_ccd_h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_lv_throw(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
     t4 = h1_v.f_a.f_a.f_a.f_a.f_a.f_x; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v); return t4;
 #line 438 "fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback.c"
 }
 #undef h1_v
 #undef t2
 
-#line 92 "tests/golden/run/fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero"
+#line 94 "tests/golden/run/fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero"
 __attribute__((__noinline__)) int64_t h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_mid(int64_t h0_n) {
-#line 92
+#line 94
 #define h1_v (*hero_big_h1_v)
-#line 92
+#line 94
 #define t2 (*hero_big_t2)
-#line 92
+#line 94
     h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *const hero_big_h1_v = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4)); HERO_NODEBUG int64_t t1, t3, t4, t5, t6; HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *const hero_big_t2 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_e4(&t2, t1); h1_v = t2;
-    t3 = h0_n; t4 = h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_leaf(t3); t5 = h1_v.f_h.f_h.f_h.f_h.f_x; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.mid", 94, 12); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v); return t6;
+    t3 = h0_n; t4 = h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_leaf(t3); t5 = h1_v.f_h.f_h.f_h.f_h.f_x; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.mid", 96, 12); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v); return t6;
 #line 453 "fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback.c"
 }
 #undef h1_v
 #undef t2
 
-#line 96 "tests/golden/run/fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero"
+#line 98 "tests/golden/run/fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero"
 __attribute__((__noinline__)) int64_t h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_body(int64_t h0_n) {
-#line 96
+#line 98
 #define h1_v (*hero_big_h1_v)
-#line 96
+#line 98
 #define t2 (*hero_big_t2)
-#line 96
+#line 98
     hero_thread_guard("fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback.body"); h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *const hero_big_h1_v = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5)); HERO_NODEBUG int64_t t1, t3, t4, t5, t6; HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *const hero_big_t2 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_e5(&t2, t1); h1_v = t2;
-    t3 = h0_n; t4 = h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_mid(t3); t5 = h1_v.f_b.f_b.f_b.f_b.f_b.f_x; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.body", 98, 12); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v); return t6;
+    t3 = h0_n; t4 = h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_mid(t3); t5 = h1_v.f_b.f_b.f_b.f_b.f_b.f_x; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.body", 100, 12); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v); return t6;
 #line 468 "fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback.c"
 }
 #undef h1_v
@@ -481,26 +481,26 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_body, h_0rcb_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_body))(h0_n);
 }
 
-#line 100 "tests/golden/run/fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero"
+#line 102 "tests/golden/run/fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero"
 __attribute__((__noinline__)) void h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_main(void) {
-#line 100
+#line 102
 #define h0_w (*hero_big_h0_w)
-#line 100
+#line 102
 #define h5_after (*hero_big_h5_after)
-#line 100
+#line 102
 #define t2 (*hero_big_t2)
-#line 100
+#line 102
 #define t24 (*hero_big_t24)
-#line 100
+#line 102
     h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *const hero_big_h0_w = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4)); int64_t h1_total; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h6_own6 = {0}, *t6, *t9, *t12, *t31, *t32; HERO_NODEBUG int64_t h3_i0, t1, t3, t4, t5, t7, t8, t10, t13, t14, t15, t17, t18, t19, t20, t21, t22, t23, t26, t28, t30; int64_t h4_i; h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *const hero_big_h5_after = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5)); HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *const hero_big_t2 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E4)); HERO_NODEBUG _Bool t11; HERO_NODEBUG h_0fn_48ac9712 t16; HERO_NODEBUG h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *const hero_big_t24 = (h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5 *)hero_frame_take(sizeof(h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_E5)); HERO_NODEBUG HeroStr t25, t27, t29; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)2); h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_e4(&t2, t1); h0_w = t2;
     t3 = ((__INT64_TYPE__)0); h1_total = t3;
-#line 104
-    t4 = ((__INT64_TYPE__)0); t5 = ((__INT64_TYPE__)3000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.main", 104, 14}; t6 = h_library_range(t4, t5, &hero_here); } t31 = h6_own6; h6_own6 = t6; hero_array_decref(t31); t32 = h2_xs0; hero_array_incref(t6); h2_xs0 = t6; hero_array_decref(t32); t7 = ((__INT64_TYPE__)0); h3_i0 = t7; goto hero_bb1; hero_bb1: t8 = h3_i0; t9 = h2_xs0; t10 = ((void)(t9 == ((void *)0) ? ((void)hero_array_len(t9), hero_unreachable()) : (void)0), t9->len); t11 = t8 < t10; if (t11) goto hero_bb2; else goto hero_bb4; hero_bb2: t12 = h2_xs0; t13 = h3_i0; t14 = ((void)((t12 == ((void *)0) || t13 < 0 || t13 >= t12->len) ? hero_panic_index_at(t12, t13, "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.main", 104, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t12) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t12 + 1))[t13]); h4_i = t14;
-    t15 = h1_total; t16 = h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_body; t17 = h4_i; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.main", 105, 25}; t18 = hero_ccd_h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_lv_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t16), t17); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_try"); hero_unwind_returned(__builtin_frame_address(0)); } if (__builtin_add_overflow(t15, t18, &t19)) hero_panic_overflow_at("fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.main", 105, 17); h1_total = t19; goto hero_bb3; hero_bb3:
-#line 104
-    t20 = h3_i0; t21 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.main", 104, 9); h3_i0 = t22; goto hero_bb1; hero_bb4:
-#line 107
+#line 106
+    t4 = ((__INT64_TYPE__)0); t5 = ((__INT64_TYPE__)3000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.main", 106, 14}; t6 = h_library_range(t4, t5, &hero_here); } t31 = h6_own6; h6_own6 = t6; hero_array_decref(t31); t32 = h2_xs0; hero_array_incref(t6); h2_xs0 = t6; hero_array_decref(t32); t7 = ((__INT64_TYPE__)0); h3_i0 = t7; goto hero_bb1; hero_bb1: t8 = h3_i0; t9 = h2_xs0; t10 = ((void)(t9 == ((void *)0) ? ((void)hero_array_len(t9), hero_unreachable()) : (void)0), t9->len); t11 = t8 < t10; if (t11) goto hero_bb2; else goto hero_bb4; hero_bb2: t12 = h2_xs0; t13 = h3_i0; t14 = ((void)((t12 == ((void *)0) || t13 < 0 || t13 >= t12->len) ? hero_panic_index_at(t12, t13, "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.main", 106, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t12) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t12 + 1))[t13]); h4_i = t14;
+    t15 = h1_total; t16 = h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_body; t17 = h4_i; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.main", 107, 25}; t18 = hero_ccd_h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_lv_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t16), t17); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_try"); hero_unwind_returned(__builtin_frame_address(0)); } if (__builtin_add_overflow(t15, t18, &t19)) hero_panic_overflow_at("fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.main", 107, 17); h1_total = t19; goto hero_bb3; hero_bb3:
+#line 106
+    t20 = h3_i0; t21 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.hero", "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back.main", 106, 9); h3_i0 = t22; goto hero_bb1; hero_bb4:
+#line 109
     t23 = ((__INT64_TYPE__)3); h_fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback_e5(&t24, t23); h5_after = t24;
     t25 = HERO_STR_LIT(hero_str_43c1a33f); t26 = h1_total; t27 = HERO_STR_LIT(hero_str_757fdd4b); t28 = h0_w.f_a.f_a.f_a.f_a.f_x; t29 = HERO_STR_LIT(hero_str_7191ba41); t30 = h5_after.f_c.f_c.f_c.f_c.f_c.f_x; hero_print_str(t25); hero_print_int(t26); hero_print_str(t27); hero_print_int(t28); hero_print_str(t29); hero_print_int(t30); hero_print_end();
 #line 507 "fixedbugs2752theroomtakenatthreedepthsunderacallbackjumpedover3000timesisgivenback.c"
