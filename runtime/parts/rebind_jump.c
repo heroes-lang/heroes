@@ -543,14 +543,156 @@ static hero_fiber_real_fn hero_rebind_jump_of(int kind, const void *env) {
     return (hero_fiber_real_fn)real;
 }
 
+/* A JUMP THAT LEAVES THE ALTERNATE STACK IS MADE FROM THE STACK IT LANDS ON
+ * (defect d-lane-sighold-2). Darwin's kernel keeps whether a thread runs on
+ * its alternate stack as a flag of the thread's, set where a delivery takes
+ * the thread there and given back by the jump out (`hero_rebind_masked`'s
+ * `__sigreturn`, the C library's `_sigunaltstack`), never read from the stack
+ * pointer as Linux's is. Between that give-back and the move of the stack
+ * pointer the thread runs on the alternate stack while the kernel holds it
+ * off it, and the mask the jump gave back just before lets a signal in, which
+ * the kernel then delivers at the alternate stack's top, its frames laid over
+ * the live frames of the jump making it. Measured on this Mac (lane
+ * sigjudge's probe, the four-threads watchdog's alternate-stack round at
+ * -O2, 5 refusals of 5): the handler's interrupted stack pointer read at
+ * `__sigreturn` called from the masked jump, on the alternate stack 0x190
+ * bytes below the handler's own frame, the call it interrupted taken for one
+ * on the alternate stack, and its jump back to the loop judged to leave the
+ * handler's frames (OFFSTACK's words, 3 runs of 20). And a handler that
+ * returned there resumed the jump in frames it had overwritten: beside the
+ * watchdog a second alarm on the same alternate stack whose handler counts
+ * and returns (the lane's `hz.hero`, 20,000 jumps), at -O0 6 runs of 10
+ * ended by SIGSEGV with nothing said, in `_longjmp`, a pointer read from the
+ * jump's own frame failing its authentication (the crash report), and at -O2
+ * 2 of 10 refused at C's return in OFFSTACK's words; with the move, 10 of 10
+ * right at each.
+ *
+ * So, without the sanitizer, whose `hero_fiber_leap` (`parts/sigfiber.c`,
+ * defect d-lane-route-1) moves every jump landing on another stack it knows,
+ * a jump made on the alternate stack registered now that lands off it, on a
+ * stack this runtime knows with `HERO_REBIND_LEAVE_ROOM` below the landing,
+ * leaves first: every signal but a fault's held, the buffer copied into the
+ * frame that moves (a buffer in frames the jump abandons, on either stack, is
+ * read nowhere after), the stack pointer moved below the landing, where
+ * nothing lives once the jump is made, the mask the thread had given back
+ * there, and the jump made from there. A signal taken anywhere in it is
+ * delivered where the kernel's flag says, either way off every frame the jump
+ * still runs in, and the call it interrupted is read below the landing, on
+ * the stack the jump lands on: a jump of its handler's back to that landing
+ * lands back in that call. The move takes the target the wrapper judged,
+ * never a decode that did not verify, and copies a buffer only where its
+ * words were read before `main` (`hero_rebind_mask_read`). Not reached,
+ * said: a jump onto a stack of unknown extent or with less room below its
+ * landing, a thread nothing claimed, a Darwin whose words did not read so,
+ * Darwin x86-64 (its jumps the C library's own, its buffer laid out
+ * otherwise; unrun), and a `setcontext`, whose context the C library loads
+ * the same way (its flag, its mask, then its stack pointer; unrun). */
+#if defined(__aarch64__) && !defined(HERO_REBIND_ASAN)
+#define HERO_REBIND_LEAVE_GAP ((uintptr_t)256)
+#define HERO_REBIND_LEAVE_ROOM ((uintptr_t)8 << 10)
+/* The bytes of a buffer a jump of the setjmp family reads here: `jmp_buf`'s
+ * whole, the mask, the save's flag and the alternate-stack flag at its end
+ * (`rebind_decode.c`). */
+#define HERO_REBIND_JMP_BYTES 192
+_Static_assert(sizeof(jmp_buf) == HERO_REBIND_JMP_BYTES, "a buffer of the setjmp family is copied whole");
+_Static_assert(HERO_REBIND_JMP_ONSTACK + 4 <= HERO_REBIND_JMP_BYTES, "the words a jump reads lie in the copy");
+
+typedef struct {
+    _Alignas(16) unsigned char buf[HERO_REBIND_JMP_BYTES];
+    hero_fiber_real_fn real;
+    int val;
+    sigset_t was;
+} HeroRebindLeave;
+
+/* `fn(arg)` called with the stack pointer at `sp`, no frame record above it;
+ * `fn` never returns (`parts/sigfiber.c`'s `hero_fiber_on`, which exists
+ * under the sanitizer alone). */
+void hero_rebind_leave_on(uintptr_t sp, HeroRebindLeave *arg, void (*fn)(HeroRebindLeave *));
+__asm__(".text\n.p2align 2\n.globl _hero_rebind_leave_on\n.private_extern _hero_rebind_leave_on\n"
+        "_hero_rebind_leave_on:\n"
+        "mov sp, x0\n"
+        "mov x29, xzr\n"
+        "mov x30, xzr\n"
+        "mov x0, x1\n"
+        "br x2\n");
+
+/* On the stack the jump lands on: the move's record copied into this frame
+ * before any signal is let in, then the thread's mask given back and the jump
+ * made. */
+__attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_left(HeroRebindLeave *from) {
+    HeroRebindLeave l;
+    memcpy(&l, from, sizeof l);
+    pthread_sigmask(SIG_SETMASK, &l.was, NULL);
+    l.real(l.buf, l.val);
+    __builtin_unreachable();
+}
+
+/* The stack pointer a jump to `judged` made from the caller's frame moves to
+ * first, where it leaves the alternate stack for a stack this runtime knows
+ * with room below the landing; 0 where it is made as before. The kernel is
+ * asked for the alternate stack only on a thread a handler ran on one of
+ * (`alt_seen`), or whose record a handler found full: asked at every jump, it
+ * cost a jump outside every handler about 100 ns more, 356 to 387 against 251
+ * to 266 (`siglongjmp` and `longjmp` of a buffer saved with its mask, -O2,
+ * this Mac, lane sigjudge's `jc.hero`). */
+static uintptr_t hero_rebind_leave_at(uintptr_t judged) {
+    uintptr_t here = (uintptr_t)__builtin_frame_address(0), al = 0, ah = 0, lo = 0, hi = 0;
+    HeroSignalStack *own = hero_rebind_own();
+    if (own == NULL || judged == 0 || (!own->alt_seen && own->lost == 0)) return 0;
+    if (atomic_load_explicit(&hero_rebind_mask_read, memory_order_acquire) == 0) return 0;
+    if (!hero_rebind_alt_now(&al, &ah) || here < al || here >= ah) return 0;
+    if (judged - 1 >= al && judged - 1 < ah) return 0;
+    if (!hero_rebind_target_range(own, judged - 1, &lo, &hi) && !hero_cb_bounds_of(judged - 1, &lo, &hi)) return 0;
+    uintptr_t at = (judged - HERO_REBIND_LEAVE_GAP) & ~(uintptr_t)15;
+    if (judged > hi || at < lo || at - lo < HERO_REBIND_LEAVE_ROOM) return 0;
+    return at;
+}
+
+/* The jump a wrapper makes once it is judged, `judged` its target as the
+ * wrapper judged it (0 for none): moved first where it leaves the alternate
+ * stack (above), else made by `hero_fiber_leap` with `t`. */
+__attribute__((noreturn, noinline, no_sanitize("address"))) static void hero_rebind_leap(hero_fiber_real_fn real,
+                                                                                        void *env, int value,
+                                                                                        uintptr_t t,
+                                                                                        uintptr_t judged) {
+    uintptr_t at = hero_rebind_leave_at(judged);
+    if (at != 0) {
+        HeroRebindLeave l;
+        sigset_t all;
+        sigfillset(&all);
+        sigdelset(&all, SIGSEGV);
+        sigdelset(&all, SIGBUS);
+        sigdelset(&all, SIGILL);
+        sigdelset(&all, SIGFPE);
+        sigdelset(&all, SIGTRAP);
+        pthread_sigmask(SIG_SETMASK, &all, &l.was);
+        memcpy(l.buf, env, sizeof l.buf);
+        l.real = real;
+        l.val = value;
+        hero_rebind_leave_on(at, &l, hero_rebind_left);
+        __builtin_unreachable();
+    }
+    hero_fiber_leap(real, env, value, t);
+}
+#else
+__attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_leap(hero_fiber_real_fn real, void *env,
+                                                                              int value, uintptr_t t,
+                                                                              uintptr_t judged) {
+    (void)judged;
+    hero_fiber_leap(real, env, value, t);
+}
+#endif
+
 /* The shadow `parts/unwind.c` clears before its unwind, as a jump's is. */
 static void hero_unwind_clear(void) { hero_rebind_leaving(); }
 
 /* The jump `parts/unwind.c`'s stop makes: the C library's own, after the
- * shadow of what it leaves is cleared, as every wrapper below does. */
+ * shadow of what it leaves is cleared, as every wrapper below does; its
+ * target judged only where the decode verified. */
 __attribute__((no_sanitize("address"))) static _Noreturn void hero_unwind_go(int kind, void *env, int value) {
     hero_rebind_leaving();
-    hero_fiber_leap(hero_rebind_jump_of(kind, env), env, value, hero_rebind_jmp_sp(env));
+    uintptr_t t = hero_rebind_jmp_sp(env);
+    hero_rebind_leap(hero_rebind_jump_of(kind, env), env, value, t, hero_rebind_decoding(HERO_REBIND_JMP) ? t : 0);
 }
 
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_siglongjmp(int *env, int value) {
@@ -559,7 +701,7 @@ __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_siglon
     uintptr_t t = hero_rebind_jump(env);
     if (unwinds != 0) hero_unwind_jump(env, value, HERO_UNWIND_SIGLONGJMP, unwinds, lo, hi);
     hero_rebind_leaving();
-    hero_fiber_leap(hero_rebind_jump_of(HERO_UNWIND_SIGLONGJMP, env), env, value, t);
+    hero_rebind_leap(hero_rebind_jump_of(HERO_UNWIND_SIGLONGJMP, env), env, value, t, t);
 }
 
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_longjmp(int *env, int value) {
@@ -568,7 +710,7 @@ __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_longjm
     uintptr_t t = hero_rebind_jump(env);
     if (unwinds != 0) hero_unwind_jump(env, value, HERO_UNWIND_LONGJMP, unwinds, lo, hi);
     hero_rebind_leaving();
-    hero_fiber_leap(hero_rebind_jump_of(HERO_UNWIND_LONGJMP, env), env, value, t);
+    hero_rebind_leap(hero_rebind_jump_of(HERO_UNWIND_LONGJMP, env), env, value, t, t);
 }
 
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind__longjmp(int *env, int value) {
