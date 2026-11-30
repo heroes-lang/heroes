@@ -10,7 +10,7 @@
     Un <code>test</code> verifica il codice nello stesso file. Con <code>???</code> puoi lasciare un&rsquo;espressione incompleta e chiedere al compilatore quale tipo si aspetta. Entrambe le forme fanno parte del linguaggio.
   </p>
 
-  <h3><code>test</code> è una dichiarazione</h3>
+  <h2><code>test</code> è una dichiarazione</h2>
   <figure class="example" data-src="examples/gallery/09-holes.hero" data-lines="30-32">
 <pre><code>test "the part that exists, works"
     lunch = [Entry(name: "soup", calories: 120), Entry(name: "bread", calories: 250)]
@@ -34,7 +34,7 @@ ok   "a rectangle keeps its size when it moves"
     Gli altri test vengono eseguiti e mostrano i risultati. Il codice di uscita è diverso da zero, così uno script può rilevare il fallimento senza analizzare il testo dei messaggi.
   </p>
 
-  <h3><code>???</code> è un&rsquo;espressione legale</h3>
+  <h2><code>???</code> è un&rsquo;espressione legale</h2>
   <p>
     Scrivi <code>???</code> dove manca un valore. Il compilatore verifica il codice circostante e indica il tipo necessario per completare l&rsquo;espressione.
   </p>
@@ -80,7 +80,7 @@ hole at holes.hero:28:74
     Nel secondo messaggio il compilatore indica che serve uno <code>str</code>. Elenca poi i nomi disponibili e le funzioni che restituiscono quel tipo, insieme alla prima riga dei rispettivi commenti. Queste informazioni aiutano a scegliere come completare il codice.
   </p>
 
-  <h3>Tutto il resto viene controllato lo stesso</h3>
+  <h2>Tutto il resto viene controllato lo stesso</h2>
   <p>
     Un file con espressioni incomplete viene controllato per intero. Il controllo restituisce il codice 0 solo se non ci sono altri errori. Finché resta un <code>???</code>, il compilatore non produce un eseguibile e indica il punto da completare:
   </p>
@@ -103,7 +103,7 @@ hole at holes.hero:28:74
     scambiarlo per uno finito. Un buco non può finire in un eseguibile.
   </p>
 
-  <h3>Perché sta nel linguaggio e non dentro un editor</h3>
+  <h2>Perché sta nel linguaggio e non dentro un editor</h2>
   <p>
     Una persona o un modello può ottenere queste informazioni direttamente dal compilatore, senza installare un editor o estensioni. I tre caratteri <code>???</code> indicano nel sorgente il punto ancora da completare.
   </p>

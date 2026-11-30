@@ -10,7 +10,7 @@
     Heroes usa le librerie C per funzionalità come socket, database, grafica e funzioni matematiche. Questo capitolo spiega come dichiararle e quali controlli esegue il compilatore.
   </p>
 
-  <h3>Un gruppo nomina il suo header</h3>
+  <h2>Un gruppo nomina il suo header</h2>
   <figure class="example" data-src="examples/gallery/08-ffi.hero" data-lines="12-15">
 <pre><code>extern "math.h" link "m"
     function sqrt(x: f64) -&gt; f64
@@ -22,7 +22,7 @@
     Dopo queste dichiarazioni puoi chiamare le tre funzioni C. L&rsquo;header è il file che descrive funzioni e tipi della libreria. <b>Clang lo legge e controlla le dichiarazioni del gruppo.</b> Questo collegamento tra Heroes e C si chiama binding.
   </p>
 
-  <h3>Quali errori rileva il controllo</h3>
+  <h2>Quali errori rileva il controllo</h2>
   <p>
     Se scrivi male il nome di una funzione, il compilatore segnala l&rsquo;errore nella dichiarazione e mostra la risposta di clang:
   </p>
@@ -51,7 +51,7 @@
     Verificare le dichiarazioni sull&rsquo;header permette di rilevare errori che altrimenti potrebbero causare problemi durante l&rsquo;esecuzione.
   </p>
 
-  <h3>Il confine si vede nei tipi</h3>
+  <h2>Il confine si vede nei tipi</h2>
   <figure class="example" data-src="examples/gallery/08-ffi.hero" data-lines="17-22">
 <pre><code># `cstr` is a C string and `ptr` an opaque pointer. Neither is a `str`:
 # the boundary is visible in the type. A second group, because this one
@@ -93,7 +93,7 @@ extern "stdio.h"
     Un altro controllo avviene durante l&rsquo;esecuzione. Se una libreria C richiama una funzione Heroes da un thread che ha creato da sé, l&rsquo;esecuzione si ferma e il messaggio nomina la funzione. Ogni thread Heroes gestisce memoria propria; il thread esterno non è inizializzato per farlo. La libreria deve richiamare la funzione dal thread della chiamata originale, oppure il thread va avviato da Heroes.
   </p>
 
-  <h3>Come si usano</h3>
+  <h2>Come si usano</h2>
   <figure class="example" data-src="examples/gallery/08-ffi.hero" data-lines="24-31">
 <pre><code># The hypotenuse, in the language's own arithmetic plus one C call.
 #
@@ -124,7 +124,7 @@ function rounded_power(base: f64, exponent: f64) -&gt; i64
     Le conversioni numeriche sono esplicite. <code>to_f64</code> restituisce direttamente un valore. <code>to_i64</code> può fallire se il valore non è rappresentabile come intero e restituisce quindi un <code>i64?</code>. Qui <code>.must()</code> estrae il risultato o ferma il programma in caso di errore.
   </p>
 
-  <h3>Trovare librerie e dipendenze</h3>
+  <h2>Trovare librerie e dipendenze</h2>
   <p>
     <code>link "m"</code> indica la libreria da collegare al programma. Se servono anche percorsi o altre dipendenze, puoi indicare la libreria con il nome che le dà <code>pkg-config</code>, e il sistema ne fornisce le impostazioni:
   </p>
@@ -144,7 +144,7 @@ function rounded_power(base: f64, exponent: f64) -&gt; i64
     Con <code>owned</code> puoi indicare la funzione C che libera una stringa allocata dalla libreria, ricevuta come risultato o tramite un parametro <code>@</code>. Il compilatore usa quella funzione per liberare la stringa e restituisce il testo come valore Heroes.
   </p>
 
-  <h3 id="handles">Gli handle, e le tre parole che dicono di chi sono</h3>
+  <h2 id="handles">Gli handle, e le tre parole che dicono di chi sono</h2>
   <p>
     Molte librerie C ti consegnano un <b>handle</b>: un puntatore a qualcosa che la libreria tiene per sé, una connessione a un database, una query preparata, e che prima o poi dovrai restituirle. Fin qui sarebbe un <code>ptr</code>, un indirizzo di cui non sai niente. Dentro un gruppo puoi invece dargli il nome che la libreria stessa usa: un <code>record</code> senza campi, con <code>tag</code> e il nome del tipo C, è il puntatore a quel tipo. Clang controlla il nome sull&rsquo;header, un <code>CDb</code> non passa dove serve un <code>CStmt</code>, e <code>nullptr</code> è il suo valore vuoto.
   </p>
@@ -182,7 +182,7 @@ panic: 1 C handle(s) never given back — every call marked `acquires` owes one 
     Lo stesso conteggio ferma un handle restituito due volte, che in C sarebbe liberare la stessa memoria due volte. E le tre parole si controllano a vicenda: se una funzione del gruppo dichiara <code>consumes</code> per un tipo di handle, ogni funzione che ne consegna uno deve dire con quale delle tre parole lo fa, e una che tace è rifiutata alla dichiarazione. Hanno senso solo su un handle, cioè su un <code>record</code> con <code>tag</code>: su un <code>ptr</code> nudo il compilatore non avrebbe dove leggerle, e le rifiuta.
   </p>
 
-  <h3>Il programma</h3>
+  <h2>Il programma</h2>
   <figure class="example" data-src="examples/gallery/08-ffi.hero" data-lines="41-43">
 <pre><code>test "the C library does the maths"
     assert hypotenuse(a: 3.0, b: 4.0) == 5.0
@@ -204,7 +204,7 @@ the 16:9 diagonal of a 1920-wide screen: 2202.9071700822983</code></pre>
     binding. Nel repository, SQLite, curl, SDL e raylib sono collegati allo stesso modo: un gruppo, un header, e le dichiarazioni che servono a quel programma.
   </p>
 
-  <h3>Le regole viste fin qui</h3>
+  <h2>Le regole viste fin qui</h2>
   <p>
     Sette parole che possono aprire una riga di primo livello, regole esplicite per dati, errori e modifiche, le librerie C per le funzionalità esterne, e tre parole che dicono a chi appartiene un handle: questi sono gli elementi del linguaggio descritti fin qui.
   </p>

@@ -10,7 +10,7 @@
     Heroes uses C libraries for features such as sockets, databases, graphics and mathematical functions. This chapter explains how to declare them and what the compiler checks.
   </p>
 
-  <h3>A group names its header</h3>
+  <h2>A group names its header</h2>
   <figure class="example" data-src="examples/gallery/08-ffi.hero" data-lines="12-15">
 <pre><code>extern "math.h" link "m"
     function sqrt(x: f64) -&gt; f64
@@ -22,7 +22,7 @@
     After these declarations, you can call the three C functions. The header is the file that describes the library&rsquo;s functions and types. <b>Clang reads it and checks the group&rsquo;s declarations.</b> This connection between Heroes and C is called a binding.
   </p>
 
-  <h3>What that check catches</h3>
+  <h2>What that check catches</h2>
   <p>
     If you misspell a function name, the compiler reports the error at the declaration and includes clang&rsquo;s response:
   </p>
@@ -51,7 +51,7 @@
     Checking declarations against the header catches errors that could otherwise cause problems when the program runs.
   </p>
 
-  <h3>The boundary is visible in the types</h3>
+  <h2>The boundary is visible in the types</h2>
   <figure class="example" data-src="examples/gallery/08-ffi.hero" data-lines="17-22">
 <pre><code># `cstr` is a C string and `ptr` an opaque pointer. Neither is a `str`:
 # the boundary is visible in the type. A second group, because this one
@@ -92,7 +92,7 @@ extern "stdio.h"
     Another check runs during execution. If a C library calls a Heroes function from a thread it created itself, execution stops and the message names the function. Each Heroes thread manages its own memory; the external thread is not initialised to do so. The library must call the function from the original calling thread, or the thread must be started from Heroes.
   </p>
 
-  <h3>Using them</h3>
+  <h2>Using them</h2>
   <figure class="example" data-src="examples/gallery/08-ffi.hero" data-lines="24-31">
 <pre><code># The hypotenuse, in the language's own arithmetic plus one C call.
 #
@@ -123,7 +123,7 @@ function rounded_power(base: f64, exponent: f64) -&gt; i64
     Numeric conversions are explicit. <code>to_f64</code> returns a value directly. <code>to_i64</code> can fail if the value cannot be represented as an integer, so it returns an <code>i64?</code>. Here <code>.must()</code> extracts the result or stops the program on error.
   </p>
 
-  <h3>Finding libraries and dependencies</h3>
+  <h2>Finding libraries and dependencies</h2>
   <p>
     <code>link "m"</code> names the library to link with the program. If paths or other dependencies are also needed, you can name the library as <code>pkg-config</code> knows it, and the system is asked for its settings:
   </p>
@@ -144,7 +144,7 @@ function rounded_power(base: f64, exponent: f64) -&gt; i64
     Use <code>owned</code> to name the C function that frees a library-allocated string, received as a result or through an <code>@</code> parameter. The compiler uses that function to free the string and returns the text as a Heroes value.
   </p>
 
-  <h3 id="handles">Handles, and the three words that say whose they are</h3>
+  <h2 id="handles">Handles, and the three words that say whose they are</h2>
   <p>
     Many C libraries hand you a <b>handle</b>: a pointer to something the library keeps for itself, a database connection, a prepared query, and that sooner or later you will have to give back. So far that would be a <code>ptr</code>, an address you know nothing about. Inside a group you can instead give it the name the library itself uses: a <code>record</code> with no fields, a <code>tag</code> and the name of the C type is the pointer to that type. Clang checks the name against the header, a <code>CDb</code> cannot be handed where a <code>CStmt</code> belongs, and <code>nullptr</code> is its empty value.
   </p>
@@ -182,7 +182,7 @@ panic: 1 C handle(s) never given back — every call marked `acquires` owes one 
     The same count stops a handle given back twice, which in C would free the same memory twice. And the three words check each other: once one function in the group declares <code>consumes</code> for a handle type, every function that hands one out has to say which of the three words applies, and one that stays silent is refused at its declaration. They make sense only on a handle, that is on a <code>record</code> with a <code>tag</code>: on a bare <code>ptr</code> the compiler would have nowhere to read them, and refuses them.
   </p>
 
-  <h3>The program</h3>
+  <h2>The program</h2>
   <figure class="example" data-src="examples/gallery/08-ffi.hero" data-lines="41-43">
 <pre><code>test "the C library does the maths"
     assert hypotenuse(a: 3.0, b: 4.0) == 5.0
@@ -205,7 +205,7 @@ the 16:9 diagonal of a 1920-wide screen: 2202.9071700822983</code></pre>
     header, and the declarations that program needs.
   </p>
 
-  <h3>The rules covered so far</h3>
+  <h2>The rules covered so far</h2>
   <p>
     Seven words that can start a top-level line, explicit rules for data, errors and changes, C libraries for external features, and three words that say whose a handle is: these are the language elements covered so far.
   </p>

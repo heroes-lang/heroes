@@ -676,6 +676,38 @@ export function highlight(source: string): string {
   return out;
 }
 
+/**
+ * A code block's body, one `span.l` per line, so the stylesheet can number the
+ * lines with a counter (route 3b, the file at midnight: a slice shows the
+ * numbers it has in its file). The numbers are drawn by `::before` and are no
+ * text of the page, so a copy takes the code alone and `plain` reads the same
+ * bytes it read before.
+ *
+ * A token may run over a line break (a comment's span ends at its line, a
+ * string's need not), and a line's span cannot hold half of one. So every span
+ * open at a break is closed before it and opened again after it: the colours
+ * stay as they were, and each line is whole.
+ */
+export function numberLines(html: string): string {
+  const open: string[] = [];
+  let out = '<span class="l">';
+  for (const [piece] of html.matchAll(/<span\b[^>]*>|<\/span>|\n|[^<\n]+|<[^>]*>/g)) {
+    if (piece.startsWith('<span')) {
+      open.push(piece);
+      out += piece;
+    } else if (piece === '</span>') {
+      if (open.pop() === undefined) throw new Error('numberLines: a </span> closes nothing');
+      out += piece;
+    } else if (piece === '\n') {
+      out += '</span>'.repeat(open.length) + '</span>\n<span class="l">' + open.join('');
+    } else {
+      out += piece;
+    }
+  }
+  if (open.length > 0) throw new Error(`numberLines: ${open.length} span(s) never close`);
+  return out + '</span>';
+}
+
 /** The text a code block holds, with the markup and the entities taken off. */
 export function plain(html: string): string {
   return decodeEntities(html.replace(/<span class="[a-z]">/g, '').replace(/<\/span>/g, ''));

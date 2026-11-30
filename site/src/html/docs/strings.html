@@ -10,7 +10,7 @@
     A <code>str</code> contains UTF-8 text, an encoding in which a character can occupy multiple bytes. A string does not change after creation. <code>len()</code> measures length in <b>bytes</b>, and <code>slice</code> indices also refer to bytes.
   </p>
 
-  <h3>Indexing gives you a byte</h3>
+  <h2>Indexing gives you a byte</h2>
   <figure class="example" data-src="examples/gallery/07-strings.hero" data-lines="7-15">
 <pre><code># Bytes, not characters: this counts the ASCII spaces.
 function space_count(s: str) -&gt; i64
@@ -39,7 +39,7 @@ error[type_mismatch]: expected `u8`, found `str`
     Heroes uses different types for numbers and strings and does not convert between them automatically. The comparison in the example is therefore a compile error.
   </p>
 
-  <h3><code>chars()</code> gives you characters</h3>
+  <h2><code>chars()</code> gives you characters</h2>
   <figure class="example" data-src="examples/gallery/07-strings.hero" data-lines="17-25">
 <pre><code># Characters, not bytes: this one is right for text.
 function letters_of(s: str) -&gt; [str]
@@ -63,7 +63,7 @@ function letters_of(s: str) -&gt; [str]
     Slicing through a character stops the program and reports an error. This prevents the operation from producing invalid UTF-8 text.
   </p>
 
-  <h3>Splitting text into words</h3>
+  <h2>Splitting text into words</h2>
   <figure class="example" data-src="examples/gallery/07-strings.hero" data-lines="27-40">
 <pre><code># Splitting on a single space, written out. There is no library to hide in.
 function words_of(s: str) -&gt; [str]
@@ -90,7 +90,7 @@ function words_of(s: str) -&gt; [str]
     <code>range</code> name its ends.
   </p>
 
-  <h3>Putting them back together</h3>
+  <h2>Putting them back together</h2>
   <figure class="example" data-src="examples/gallery/07-strings.hero" data-lines="42-45">
 <pre><code># `join` is the other direction, and the separator is an argument, not a
 # convention.
@@ -113,7 +113,7 @@ function sentence_of(words: [str]) -&gt; str
     <code>join</code> builds the result in one pass. The concatenation loop creates a new string on each iteration and copies the text already accumulated. The difference matters for long strings. <code>join</code> and <code>repeat</code> avoid these repeated copies.
   </p>
 
-  <h3>Text with holes in it</h3>
+  <h2>Text with holes in it</h2>
   <p>
     A string can carry values. An <code>f</code> before the opening quote turns <code>{n}</code> into the text of <code>n</code>, written the way <code>to_str</code> would write it. Any expression may stand in a hole, and the hole ends at the brace that closes it, so a call or a lookup inside it reads as it would anywhere. <code>{{</code> and <code>}}</code> each write one brace, and a lone <code>}</code> is an error, so a brace meant as text is always doubled. A string without the <code>f</code> keeps its braces as text, except where they would make a hole naming only what is in scope there, as in <code>"{i + 1}"</code>: that is refused as a forgotten <code>f</code>, and braces meant as text are then written <code>{{</code> and <code>}}</code> in an <code>f</code> string.
   </p>
@@ -131,7 +131,7 @@ function sentence_of(words: [str]) -&gt; str
 seen Sirius 2 times, {like this}
 nested: 2 stars</code></pre>
 
-  <h3>Available escapes</h3>
+  <h2>Available escapes</h2>
   <p>
     In a string: <code>\n</code>, <code>\t</code>, <code>\r</code>,
     <code>\\</code>, <code>\"</code>. In a character literal, <code>\'</code>
@@ -148,7 +148,7 @@ nested: 2 stars</code></pre>
     Heroes reports unknown escapes, backslash sequences it does not recognise. To include a literal backslash, double it. In this example the compiler suggests <code>\\d</code> and can apply the fix automatically.
   </p>
 
-  <h3>The program</h3>
+  <h2>The program</h2>
   <figure class="example" data-src="examples/gallery/07-strings.hero" data-lines="63-66">
 <pre><code>function main()
     words = words_of("the quick brown fox")

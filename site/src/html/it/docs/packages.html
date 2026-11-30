@@ -10,7 +10,7 @@
     Heroes non impone una libreria standard. Il linguaggio dà a un programma le sue funzioni predefinite e niente di più, e quello che gli serve oltre a quelle lo prende da una libreria C o da un pacchetto. Questo progetto scrive un pacchetto di quel tipo, <a href="/it/rebel/">Rebel</a>, una libreria ampia scritta in Heroes per il testo, i file, i numeri, la rete e i formati di dati più diffusi: un programma la prende o la lascia, e il compilatore stesso è scritto senza. Questo capitolo usa Rebel per mostrare come si prende un pacchetto qualsiasi.
   </p>
 
-  <h3>Scaricare un pacchetto</h3>
+  <h2>Scaricare un pacchetto</h2>
   <p>
     Rebel pubblica tutti i suoi pacchetti insieme sotto un nome solo, <code>rebel</code>, e un programma nomina ognuno di quelli che usa. Questo piccolo programma legge una tabella scritta in CSV, valori separati da virgole, il testo semplice che salva un foglio di calcolo, con il <code>csv</code> di Rebel:
   </p>
@@ -57,7 +57,7 @@ Heroes</code></pre>
     Un programma che non usa pacchetti non ha catalogo. Ogni programma dei capitoli precedenti si compila come ha sempre fatto, senza nessun file accanto: il progetto è stato misurato fin dall&rsquo;inizio sui file che un programma deve avere, e per un programma che non dipende da niente la risposta è nessuno.
   </p>
 
-  <h3>Il catalogo, riga per riga</h3>
+  <h2>Il catalogo, riga per riga</h2>
 <pre><code>$ cat heroes.toml
 index = "file://../index"
 
@@ -88,7 +88,7 @@ packages = ["csv"]</code></pre>
     Il formato è TOML, un piccolo formato per file di impostazioni che usano anche Cargo di Rust e il <code>pyproject.toml</code> di Python, letto qui come un sottoinsieme rigido. Ogni valore è una stringa tra virgolette doppie, o un elenco di stringhe, quindi <code>version = 0.1.0</code> scritto senza virgolette viene rifiutato alla sua riga e mai letto come un numero. Il file si legge tutto o niente: un errore su una riga qualsiasi non nomina nessun pacchetto, nemmeno quelli delle righe sopra. E leggerlo non esegue codice. La seduta dice chiaro che cosa non ha dimostrato: nella sua prova con i modelli linguistici tutti i formati sono andati allo stesso modo, perché i modelli copiavano l&rsquo;esempio che avevano davanti. TOML è stato scelto per i commenti, per le chiavi che danno un nome a ogni valore, per la rigidità e perché chi usa Cargo lo conosce già, non perché i modelli lo scrivano meglio.
   </p>
 
-  <h3>Il mio e lo scaricato: le parentesi angolari</h3>
+  <h2>Il mio e lo scaricato: le parentesi angolari</h2>
   <p>
     In un file possono stare uno accanto all&rsquo;altro due tipi di <code>use</code>. <code>use book/entry</code>, senza parentesi, è un modulo del programma, letto dalla sua radice come nel capitolo 12. <code>use &lt;rebel&gt;/csv</code> è il modulo <code>csv</code> del pacchetto che il catalogo chiama <code>rebel</code>. Le parentesi sono tutta la differenza tra il mio e lo scaricato, e la vedi sulla riga senza aprire un altro file. È stata una scelta dell&rsquo;autore, presa prima che il panel si riunisse; la seduta l&rsquo;ha messa alla prova invece di decidere al suo posto, e le altre due grafie provate accanto non sono andate meglio.
   </p>
@@ -109,7 +109,7 @@ packages = ["csv"]</code></pre>
     <code>heroes fmt</code> tiene separati i due tipi anche sulla pagina: prima i pacchetti, poi i moduli del programma, con una riga vuota in mezzo, e ogni gruppo in ordine di percorso. Il compilatore visita i moduli in quello stesso ordine, quindi l&rsquo;ordine in cui li scrivi non cambia niente di quello che fa, solo i numeri di riga del file.
   </p>
 
-  <h3>Dove sta la copia</h3>
+  <h2>Dove sta la copia</h2>
 <pre><code>$ ls heroes.packages
 rebel@0.1.0-d15253004def87ef</code></pre>
   <p>
@@ -122,7 +122,7 @@ rebel@0.1.0-d15253004def87ef</code></pre>
     Perché dentro il programma, e non in una cache, una cartella che tutti i programmi della macchina condividono, come quella che tiene Go? Le ragioni le ha date l&rsquo;ingegnere del compilatore della seduta. Ogni nome che il compilatore stampa di un modulo scaricato è relativo al programma e uguale su ogni macchina, nei messaggi e nei marcatori di riga del C che scrive, dove il debugger, lo strumento che ferma un programma in esecuzione per guardarci dentro, trova i nomi dei file. Non si legge la cartella di cache di nessun utente, quindi nel compilatore non entra nessuna regola su dove la tiene ciascun sistema. E due programmi non condividono mai una copia, quindi due build non si aspettano mai a vicenda. Il prezzo è una copia per programma, e una cartella che chiunque può modificare: un editor, uno script, una mano distratta. Contro il secondo c&rsquo;è l&rsquo;impronta, controllata a ogni build.
   </p>
 
-  <h3>Dentro un pacchetto, un <code>use</code> parte dalla sua radice</h3>
+  <h2>Dentro un pacchetto, un <code>use</code> parte dalla sua radice</h2>
 <pre><code>$ grep '^use ' heroes.packages/rebel@0.1.0-d15253004def87ef/csv.hero
 use csv/internal/scan
 use csv/internal/stream
@@ -135,7 +135,7 @@ use io</code></pre>
     La ragione è il nome della cartella qui sopra. Chi scrive il pacchetto non può conoscerlo: contiene cifre calcolate dalla voce, quindi cambia con la versione e con la riga <code>index</code>. Lo stesso Rebel 0.1.0, aggiunto a un programma che legge l&rsquo;indice da un altro percorso, è finito in <code>rebel@0.1.0-49a40d649ebcc399</code>. Un <code>use</code> scritto dalla radice del programma dovrebbe nominare quella cartella; scritto dalla radice del pacchetto è lo stesso in ogni programma, e così un pacchetto passa da un programma all&rsquo;altro, da un indice all&rsquo;altro e da una versione all&rsquo;altra senza che cambi una sola delle sue righe <code>use</code>.
   </p>
 
-  <h3>I moduli privati: <code>internal/</code></h3>
+  <h2>I moduli privati: <code>internal/</code></h2>
   <p>
     Il modulo <code>csv/internal/scan</code> legge le righe di un testo per conto di <code>csv</code>, e nessun programma lo chiama. Un modulo dentro una cartella che si chiama <code>internal</code> appartiene al modulo che viene prima dell&rsquo;ultimo <code>internal</code> del suo percorso, qui <code>csv</code>, e solo quel modulo e i moduli sotto di lui possono nominarlo. Da un programma la cui voce mette Rebel intero:
   </p>
@@ -152,7 +152,7 @@ use io</code></pre>
     Quello che si guadagna è un pacchetto la cui <b>facciata</b>, il modulo che un programma nomina, è tutto ciò da cui un programma può dipendere. Il riferimento di ogni facciata, che <code>heroes doc</code> stampa dalla sola facciata e dai suoi commenti, è tutto quello che un programma ha bisogno di leggere, e <a href="/it/rebel/">la pagina di Rebel</a> porta al riferimento di ognuna. I moduli sotto <code>internal/</code> sono liberi di cambiare da una versione all&rsquo;altra, perché nessun programma può averli nominati.
   </p>
 
-  <h3>L&rsquo;impronta</h3>
+  <h2>L&rsquo;impronta</h2>
   <p>
     Ogni versione che un indice pubblica ha una lista: una riga per file, con lo SHA-256 del file e il suo nome, in ordine di nome. SHA-256 è una ricetta standard che trasforma qualsiasi sequenza di byte in sessantaquattro cifre esadecimali, e in cifre del tutto diverse se cambia anche un solo byte. Le righe della lista di Rebel 0.1.0 per <code>csv</code>:
   </p>
@@ -193,7 +193,7 @@ placed rebel 0.1.0 heroes.packages/rebel@0.1.0-d15253004def87ef, 58 of 1637 file
     Perché a ogni build, e non solo quando si scarica: la copia sta in una cartella che chiunque può modificare, e una copia modificata compilata senza una parola è proprio il guasto silenzioso che questo linguaggio esiste per rifiutare. Il controllo è lo SHA-256 del runtime, la parte di programma che sta sotto ogni programma Heroes, scritto in C, e mai il codice di un pacchetto: con le parole di <a href="https://github.com/heroes-lang/heroes/blob/main/docs/panel/242-the-compiler-may-depend-on-a-package-and-takes-one-only-to-shrink-git-and-curl-stay-programs-and-a-child-gets-its-environment-at-the-spawn.md">una seduta successiva</a>, chi verifica resta fuori da ciò che verifica, così nessun pacchetto può fare da garante a se stesso. Conta ogni file, <code>.hero</code> o no, perché anche un header C che un pacchetto si porta dietro, il file che dice al compilatore com&rsquo;è fatta una libreria C, è codice di cui il programma si fida.
   </p>
 
-  <h3>Una versione pubblicata non cambia mai</h3>
+  <h2>Una versione pubblicata non cambia mai</h2>
   <p>
     Una versione, una volta pubblicata, non si modifica più: un cambiamento a un pacchetto è una versione nuova. crates.io, l&rsquo;indice di Rust, lo scrive di ogni pacchetto che ospita, e va un passo più in là: una versione non si può sovrascrivere, e il codice non si può cancellare. Qui la prima metà la tiene l&rsquo;impronta: un file di una versione cambiato dopo che un programma l&rsquo;ha presa non corrisponde più alla sua riga della lista, e <code>heroes fetch</code> si rifiuta di metterlo, dicendo quale file.
   </p>
@@ -213,7 +213,7 @@ removed rebel 0.1.0 heroes.packages/rebel@0.1.0-d15253004def87ef, which no entry
     Così un cambiamento a un pacchetto non rompe mai la build di un programma: lo raggiunge solo quando il programma lo chiede.
   </p>
 
-  <h3>Una sola versione di ogni pacchetto</h3>
+  <h2>Una sola versione di ogni pacchetto</h2>
   <p>
     Un programma tiene una sola versione di ogni pacchetto, e il suo catalogo elenca tutti i pacchetti che la build compila, compresi quelli di cui hanno bisogno i suoi pacchetti. Quando due di loro vogliono due versioni di un terzo, <code>heroes add</code> tiene la più alta: è la regola di Go, che si chiama minimal version selection. Qui un piccolo indice fatto apposta contiene <code>a</code>, che vuole <code>strs</code> 1.0.0, e <code>b</code>, che vuole <code>strs</code> 1.1.0:
   </p>
@@ -245,7 +245,7 @@ b sees 1.1.0</code></pre>
     Dart registra lo stesso guasto: un file raggiunto con due grafie diverse, che secondo la guida di Dart diventa due librerie senza alcun legame tra loro.
   </p>
 
-  <h3>Altre due fonti: git, e una cartella tua</h3>
+  <h2>Altre due fonti: git, e una cartella tua</h2>
   <p>
     Una voce può nominare un repository git invece di un indice. Un <i>commit</i> è uno stato salvato di un repository, e un <i>tag</i> è un nome dato a un commit, come <code>v0.1.0</code>. <code>heroes add</code> con un indirizzo e <code>--tag</code> scrive l&rsquo;indirizzo, il tag, il commit a cui il tag punta e la <code>sum</code>. Il repository qui è uno locale fatto apposta:
   </p>
@@ -281,7 +281,7 @@ note: the package `rebel` is read from the folder `../heroes/rebel/library/0.1.0
     È l&rsquo;unica eccezione alla promessa che un errore nel catalogo non cambia mai quale modulo viene compilato: un <code>path</code> che punta alla cartella sbagliata compila altro codice. L&rsquo;autore aveva messo una cartella locale tra le fonti, quindi la seduta l&rsquo;ha tenuta, e l&rsquo;ha resa rumorosa invece che silenziosa.
   </p>
 
-  <h3>Che cosa c&rsquo;è oggi</h3>
+  <h2>Che cosa c&rsquo;è oggi</h2>
   <p>
     Un pacchetto di questo progetto, <a href="/it/rebel/">Rebel</a>, nella cartella <code>rebel/library/</code> del repository, la cartella che contiene tutti i suoi file e la loro storia, con più di cento pacchetti che un programma può nominare, tutti scritti in Heroes. Quello che a Rebel serve del sistema operativo lo raggiunge attraverso il C: quello del runtime, il C che questo progetto scrive e distribuisce accanto al runtime, che un programma si porta dietro solo dove lo chiama, e per pochi pacchetti una libreria del sistema, come <code>sql/sqlite</code> si appoggia a quella di SQLite. I programmi che lo usano, compreso il programma di prova di ogni pacchetto, sono la cartella <code>rebel/examples/</code>, e leggono Rebel con una voce <code>path</code>.
   </p>

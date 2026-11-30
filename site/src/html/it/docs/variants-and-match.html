@@ -10,7 +10,7 @@
     Un record contiene tutti i suoi campi: un punto ha una x e una y. Un variant rappresenta invece uno solo dei casi dichiarati. Per esempio, un token, cioè un elemento del testo analizzato dal compilatore, può essere un numero, una parola o un segno più. Alcuni casi contengono dati aggiuntivi.
   </p>
 
-  <h3>Come si dichiara</h3>
+  <h2>Come si dichiara</h2>
   <figure class="example" data-src="examples/gallery/02-tokens.hero" data-lines="7-15">
 <pre><code>variant Token
     number
@@ -27,7 +27,7 @@
     Il tipo ha sei casi. <code>number</code> e <code>word</code> contengono dati dichiarati come campi indentati sotto il nome del caso. Gli altri quattro non hanno campi: <code>plus</code> è già un valore completo.
   </p>
 
-  <h3>Come si legge: <code>match</code></h3>
+  <h2>Come si legge: <code>match</code></h2>
   <p>
     <code>match</code> riconosce il caso di un variant e permette di accedere ai suoi campi nello stesso ramo:
   </p>
@@ -52,7 +52,7 @@ function name_of(t: Token) -&gt; str
     istruzione, quando i rami fanno qualcosa invece di produrre qualcosa.
   </p>
 
-  <h3>Tutti i casi, o non compila</h3>
+  <h2>Tutti i casi, o non compila</h2>
   <p>
     Lasciane fuori uno e la compilazione si ferma. Questo è il file di sopra con
     l&rsquo;ultimo ramo cancellato:
@@ -64,7 +64,7 @@ error[non_exhaustive]: this `match` does not cover `.close`
   19 |     return match t
      |            ^</code></pre>
 
-  <h3>Il ramo <code>_</code> è vietato sui variant</h3>
+  <h2>Il ramo <code>_</code> è vietato sui variant</h2>
   <p>
     Su un variant, Heroes vieta il ramo <code>_</code> che gestirebbe tutti i casi non elencati. Il messaggio spiega il motivo:
   </p>
@@ -78,7 +78,7 @@ error[wildcard_on_variant]: `_` is not allowed as an arm over `Token` — name e
     Puoi usare <code>_</code> in un <code>match</code> su un <code>i64</code> o uno <code>str</code>, per gestire tutti i valori non elencati. Per questi tipi non sarebbe pratico scrivere un ramo per ogni valore.
   </p>
 
-  <h3>Aggiungere un caso richiede di aggiornare i <code>match</code></h3>
+  <h2>Aggiungere un caso richiede di aggiornare i <code>match</code></h2>
   <p>
     Aggiungi a <code>Token</code> un settimo caso, <code>minus</code>, e ripeti il controllo:
   </p>
@@ -104,7 +104,7 @@ error[non_exhaustive]: this `match` does not cover `.minus`
     Il compilatore segnala tre errori, uno per ogni <code>match</code> che non gestisce il nuovo caso. Devi decidere il nome del segno meno, la sua precedenza e se considerarlo un operatore. La compilazione può proseguire solo quando tutti i casi sono gestiti.
   </p>
 
-  <h3>Due casi, una risposta sola</h3>
+  <h2>Due casi, una risposta sola</h2>
   <p>
     Se più casi producono lo stesso risultato, <code>|</code> permette di elencarli nello stesso ramo:
   </p>
@@ -119,7 +119,7 @@ error[non_exhaustive]: this `match` does not cover `.minus`
     Ogni caso resta esplicito. Aggiungere <code>minus</code> richiede quindi di aggiornare anche questa funzione, decidendo se deve restituire vero o falso per il nuovo caso.
   </p>
 
-  <h3>Come creare un valore</h3>
+  <h2>Come creare un valore</h2>
   <figure class="example" data-src="examples/gallery/02-tokens.hero" data-lines="46-53">
 <pre><code>function main()
     # The annotation is required and it is not ceremony: a case says which

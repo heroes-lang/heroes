@@ -10,7 +10,7 @@
     In Heroes, each file is a module. <code>use geom/point</code> reads <code>geom/point.hero</code> relative to the directory of the file you compile. The module name is the last part of the path, so its declarations use the form <code>point.something</code>.
   </p>
 
-  <h3>Paths start at the program root</h3>
+  <h2>Paths start at the program root</h2>
   <p>
     If you run <code>heroes run shapes/main.hero</code>, <code>shapes/</code> is the program&rsquo;s root directory. Every <code>use</code> path in every file starts there. The one exception is a <code>use</code> whose first part is a name in angle brackets, <code>use &lt;rebel&gt;/strings</code>: it reaches a package somebody else published, the subject of <a href="/docs/packages/">chapter 13</a>.
   </p>
@@ -36,7 +36,7 @@ function rect(a: point.Point, b: point.Point) -&gt; i64
     <code>area.hero</code> and <code>point.hero</code> are in the same directory, but <code>area.hero</code> still gives the path from the root. The declaration <code>use geom/point</code> is therefore identical in <code>main.hero</code>, <code>geom/area.hero</code> and <code>render/ascii.hero</code>. Moving the file that contains it within the program does not change which module it refers to.
   </p>
 
-  <h3>There is no way up</h3>
+  <h2>There is no way up</h2>
   <p>
     No <code>..</code>, no leading slash, no way to leave the root. Try it and
     the compiler tells you what the rule is rather than what the syntax was:
@@ -52,7 +52,7 @@ error[module_path_climbs]: a `use` path cannot climb — every `use` starts at t
     A program can use only files inside its root. To include an external file, move it inside or choose an entry file in a directory that contains all the required modules.
   </p>
 
-  <h3>The name is the last part</h3>
+  <h2>The name is the last part</h2>
   <p>
     <code>use geom/point</code> makes the name <code>point</code> available, using the last part of the path. Directory names are excluded: the name is neither <code>geom_point</code> nor <code>geom.point</code>.
   </p>
@@ -69,7 +69,7 @@ error[module_path_climbs]: a `use` path cannot climb — every `use` starts at t
     To use a declaration from another module, include the module name, called its qualifier. A <code>Point</code> type from the <code>point</code> module requires that prefix. Likewise, <code>point.span(...)</code> calls a function in the module identified by the <code>use</code> declaration.
   </p>
 
-  <h3>Two modules can end in the same word</h3>
+  <h2>Two modules can end in the same word</h2>
   <p>
     Both <code>scale.hero</code> at the root and <code>render/scale.hero</code> have the name <code>scale</code>. They can exist in one program, but a file that uses both must distinguish them:
   </p>
@@ -92,7 +92,7 @@ error[module_binding_taken]: this file already calls `render/scale` by the name 
     <code>use render/scale as near_scale</code> names the module <code>near_scale</code> in this file only. Another file can still call it <code>scale</code>. This resolves the conflict without changing the module. The example prints <code>10</code> using the root&rsquo;s <code>scale</code> and <code>3</code> using the one in <code>render/</code>.
   </p>
 
-  <h3>Avoiding name conflicts</h3>
+  <h2>Avoiding name conflicts</h2>
   <p>
     <code>use geom/point</code> declares the name <code>point</code> in the file. A variable in the same file cannot use that name: it would hide the module, as explained in <a href="/docs/bindings-and-mutation/">chapter 7</a>:
   </p>
@@ -107,7 +107,7 @@ error[shadowed_binding]: `point` is what this file calls the module `geom/point`
     This rule prevents <code>point.x</code> from referring to a module in one function and a variable in another. The message suggests two options: rename the module or rename the variable.
   </p>
 
-  <h3>Module access rules</h3>
+  <h2>Module access rules</h2>
   <p>
     There is no <code>public</code> or <code>private</code>: a module&rsquo;s declarations are accessible from every file that uses it, and a module under a folder called <code>internal</code> is private to the module that folder belongs to, as <a href="/docs/packages/">chapter 13</a> explains. The qualifier is always required. The compiler reports circular imports at the <code>use</code> line. No project or configuration file is needed: directories organise the modules, and the file passed to the command determines the root. A program that uses a package has one file more, its catalogue.
   </p>

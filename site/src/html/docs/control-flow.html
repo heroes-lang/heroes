@@ -10,7 +10,7 @@
     Control flow is the order in which statements run. Heroes provides <code>if</code> to choose which statements to run, <code>for</code> to iterate over a sequence, and <code>while</code> to repeat a block while a condition is true.
   </p>
 
-  <h3><code>if</code>, and only <code>bool</code></h3>
+  <h2><code>if</code>, and only <code>bool</code></h2>
   <p>
     A condition must have type <code>bool</code>, with a value of <code>true</code> or <code>false</code>. Numbers and strings are not automatically converted to conditions:
   </p>
@@ -24,7 +24,7 @@ error[not_bool]: an `if` condition must be `bool`, found `i64` — there is no t
     Use <code>if</code>, <code>else if</code> and <code>else</code> to define branches. The condition needs no parentheses; indentation defines the body. <code>if</code> is also an <i>expression</i>, meaning it can produce a value. You can use it to choose a value without assigning separately in two branches.
   </p>
 
-  <h3><code>for x in xs</code>: walking a sequence</h3>
+  <h2><code>for x in xs</code>: walking a sequence</h2>
   <figure class="example" data-src="examples/gallery/04-loops.hero" data-lines="7-16">
 <pre><code># The largest element. Fails on nothing: an empty array has no largest, so
 # the caller is asked for a floor instead.
@@ -45,7 +45,7 @@ function largest_or(xs: [i64], floor: i64) -&gt; i64
     The <a href="/docs/bindings-and-mutation/">next chapter</a> explains the <code>@=</code> and <code>@</code> symbols. Here <code>best: i64 @= floor</code> declares a mutable variable, and <code>best @ x</code> assigns a new value to it. A name bound with <code>=</code> cannot be reassigned.
   </p>
 
-  <h3>Leaving early: <code>break</code></h3>
+  <h2>Leaving early: <code>break</code></h2>
   <figure class="example" data-src="examples/gallery/04-loops.hero" data-lines="18-27">
 <pre><code># Sums until the running total would pass a limit, then stops.
 function sum_until(xs: [i64], limit: i64) -&gt; i64
@@ -60,7 +60,7 @@ function sum_until(xs: [i64], limit: i64) -&gt; i64
     <figcaption>examples/gallery/04-loops.hero, lines 18&ndash;27</figcaption>
   </figure>
 
-  <h3>Skipping one: <code>continue</code></h3>
+  <h2>Skipping one: <code>continue</code></h2>
   <figure class="example" data-src="examples/gallery/04-loops.hero" data-lines="29-38">
 <pre><code># Counts the even ones, and shows `continue` earning its keep.
 function even_count(xs: [i64]) -&gt; i64
@@ -78,7 +78,7 @@ function even_count(xs: [i64]) -&gt; i64
     <code>break</code> ends the innermost loop; <code>continue</code> skips to its next iteration. You cannot name an outer loop with a label. To leave several loops, you can put them in a function and use <code>return</code> to exit it.
   </p>
 
-  <h3><code>while</code>: repeating on a condition</h3>
+  <h2><code>while</code>: repeating on a condition</h2>
   <figure class="example" data-src="examples/gallery/04-loops.hero" data-lines="40-50">
 <pre><code># The conditional loop, with the counter visible: `while cond` has no header
 # that hides where the index changes.
@@ -97,7 +97,7 @@ function digits_in(n: i64) -&gt; i64
     A <code>while</code> checks its condition before each iteration. If a counter needs updating, write that update in the body in the order it should run.
   </p>
 
-  <h3>Counting: a range is a function call</h3>
+  <h2>Counting: a range is a function call</h2>
   <figure class="example" data-src="examples/gallery/04-loops.hero" data-lines="52-60">
 <pre><code># The loop variable is not needed, so it is `_` — the same wildcard a pattern
 # uses, and the reason an unused name is never an accident here.
@@ -117,7 +117,7 @@ function repeat_dash(times: i64) -&gt; str
     Use <code>_</code> as the loop variable when you do not need the element&rsquo;s value. As in a <code>match</code>, <code>_</code> discards the value without binding a name, so it cannot produce an unused-name error.
   </p>
 
-  <h3>All of it, running</h3>
+  <h2>All of it, running</h2>
   <figure class="example" data-src="examples/gallery/04-loops.hero" data-lines="70-72">
 <pre><code>function main()
     print(repeat_dash(20))

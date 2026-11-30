@@ -10,7 +10,7 @@
     In Heroes, modificare una copia di un valore non cambia l&rsquo;originale. Puoi comunque costruire un albero i cui rami hanno lo stesso tipo dell&rsquo;albero: basta usare un contenitore come un array.
   </p>
 
-  <h3>Perché un campo non può contenere direttamente se stesso</h3>
+  <h2>Perché un campo non può contenere direttamente se stesso</h2>
   <p>
     Se un caso contiene direttamente un altro valore dello stesso tipo, il compilatore segnala il problema e suggerisce una soluzione:
   </p>
@@ -27,7 +27,7 @@ error[no_size]: `variant Expr` contains itself, so it has no size
     Un record o un variant include lo spazio dei propri campi. Se un campo contenesse direttamente un altro <code>Expr</code>, e questo un altro ancora, servirebbe una quantità infinita di memoria per un solo valore. Heroes rifiuta questa definizione.
   </p>
 
-  <h3>Usare un array per i rami</h3>
+  <h2>Usare un array per i rami</h2>
   <figure class="example" data-src="examples/gallery/11-trees.hero" data-lines="8-16">
 <pre><code>variant Expr
     number
@@ -47,7 +47,7 @@ error[no_size]: `variant Expr` contains itself, so it has no size
     Con i valori Heroes <b>non puoi costruire cicli di riferimenti</b>. Il runtime, il codice di supporto all&rsquo;esecuzione, libera la memoria quando il conteggio dei suoi riferimenti arriva a zero. Non serve un garbage collector che cerchi cicli, né annotazioni <code>weak</code> per indicare riferimenti deboli.
   </p>
 
-  <h3>Percorrerlo è un <code>match</code> e un <code>for</code></h3>
+  <h2>Percorrerlo è un <code>match</code> e un <code>for</code></h2>
   <figure class="example" data-src="examples/gallery/11-trees.hero" data-lines="18-25">
 <pre><code># Recursion over a variant is one `match` and one `for` — and the `match` is
 # exhaustive or it does not compile.
@@ -84,7 +84,7 @@ function product_of(parts: [Expr]) -&gt; i64
     Il valore iniziale è <code>0</code> per la somma e <code>1</code> per il prodotto. Perciò <code>value_of(.add(parts: []))</code> restituisce <code>0</code> e <code>value_of(.multiply(parts: []))</code> restituisce <code>1</code>. I test qui sotto verificano questi risultati.
   </p>
 
-  <h3>Come se ne costruisce uno</h3>
+  <h2>Come se ne costruisce uno</h2>
   <figure class="example" data-src="examples/gallery/11-trees.hero" data-lines="77-82">
 <pre><code># The annotation on the binding is not decoration: a leading-dot case takes its
 # variant from the context, and a bare `=` gives it none (§4.5). Written without
@@ -107,7 +107,7 @@ error[cannot_infer]: `.multiply` does not say which variant it belongs to — th
   81 |     three_times_four = .multiply(parts: [.number(v: 3), .number(v: 4)])
      |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</code></pre>
 
-  <h3>Verificare i casi vuoti</h3>
+  <h2>Verificare i casi vuoti</h2>
   <figure class="example" data-src="examples/gallery/11-trees.hero" data-lines="84-95">
 <pre><code>test "the tree evaluates and measures itself"
     e = two_plus_three_times_four()

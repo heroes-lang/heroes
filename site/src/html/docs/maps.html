@@ -10,7 +10,7 @@
     A map associates keys with values. Its type is written <code>{K: V}</code>, where <code>K</code> is the key type and <code>V</code> is the value type. A lookup can find the key or fail; the result type represents both cases.
   </p>
 
-  <h3><code>m[k]</code> is a <code>V?</code>, not a <code>V</code></h3>
+  <h2><code>m[k]</code> is a <code>V?</code>, not a <code>V</code></h2>
   <p>
     Write the lookup on its own and the compiler tells you what you
     have:
@@ -26,7 +26,7 @@ error[type_mismatch]: expected `i64`, found `i64?`
     <code>i64?</code> is the fallible type from <a href="/docs/failure-is-a-value/">chapter 5</a>: an integer or an error. If the key is missing, the error code is <code>missing_key</code>. You must handle that possibility before using the number.
   </p>
 
-  <h3>Four ways to handle a lookup</h3>
+  <h2>Four ways to handle a lookup</h2>
   <figure class="example" data-src="examples/gallery/10-maps.hero" data-lines="7-9">
 <pre><code># The four ways to read a `V?`, on one line each (§4.6).
 function score_of(scores: {str: i64}, name: str) -&gt; i64
@@ -69,7 +69,7 @@ function describe(scores: {str: i64}, name: str) -&gt; str
     <b><code>match</code></b> handles both results and lets you read the error&rsquo;s contents. Both branches are required.
   </p>
 
-  <h3>Building one</h3>
+  <h2>Building one</h2>
   <figure class="example" data-src="examples/gallery/10-maps.hero" data-lines="28-31">
 <pre><code># A map is built as a literal. There is no insert in the built-in inventory
 # (§4.20) — `push` is for arrays — so this table is written, not accumulated.
@@ -81,7 +81,7 @@ function table() -&gt; {str: i64}
     You can write all the pairs together or declare a mutable map with <code>@=</code> and add them one at a time. <code>m[k] @ v</code> inserts the value for key <code>k</code>, replacing the previous value if it exists. An empty map needs an explicit type: <code>m: {str: i64} @= {}</code>.
   </p>
 
-  <h3>A map has no order</h3>
+  <h2>A map has no order</h2>
   <p>
     <code>keys(m)</code> returns the keys <b>without a guaranteed order</b>. The order may differ between runs. Use <code>sort</code> when you need a stable order:
   </p>
@@ -99,7 +99,7 @@ function table() -&gt; {str: i64}
     This test visits rooms and exits in a fixed order, so its output stays the same on each run. The Heroes compiler had a similar problem: some lists followed map order, making two builds of the same program differ. Adding the missing <code>sort</code> calls fixed it. <a href="/project/#self-hosted">Read the account in the section about the compiler written in Heroes</a>. Map comparison does not depend on order: two maps with the same key-value pairs compare equal with <code>==</code>.
   </p>
 
-  <h3>The whole thing, running</h3>
+  <h2>The whole thing, running</h2>
   <figure class="example" data-src="examples/gallery/10-maps.hero" data-lines="41-47">
 <pre><code>test "a missing key is a type, not a crash"
     scores = table()

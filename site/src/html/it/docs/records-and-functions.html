@@ -10,7 +10,7 @@
     Un record raggruppa campi con nomi e tipi. Quando lo passi a una funzione, la funzione riceve una copia indipendente, come accade con un numero.
   </p>
 
-  <h3>Come si dichiara</h3>
+  <h2>Come si dichiara</h2>
   <figure class="example" data-src="examples/gallery/01-points.hero" data-lines="6-9">
 <pre><code># A position on the integer grid.
 record Point
@@ -29,7 +29,7 @@ record Rect
     <figcaption>examples/gallery/01-points.hero, righe 11&ndash;14</figcaption>
   </figure>
 
-  <h3>Come si costruisce: ogni campo ha il suo nome</h3>
+  <h2>Come si costruisce: ogni campo ha il suo nome</h2>
   <p>
     C&rsquo;è un modo solo di fare un record, e nomina ogni campo:
   </p>
@@ -55,7 +55,7 @@ error[missing_label]: `Point`'s fields are always named — this one is `x`
     Con i nomi dei campi, <code>Point(y: 4, x: 3)</code> e <code>Point(x: 3, y: 4)</code> indicano lo stesso punto. L&rsquo;ordine degli argomenti non cambia quale valore viene assegnato a ciascun campo.
   </p>
 
-  <h3>Le funzioni, e dove i nomi diventano obbligatori</h3>
+  <h2>Le funzioni, e dove i nomi diventano obbligatori</h2>
   <figure class="example" data-src="examples/gallery/01-points.hero" data-lines="21-24">
 <pre><code>function dist2(a: Point, b: Point) -&gt; i64
     dx = a.x - b.x
@@ -80,7 +80,7 @@ error[needs_label]: two of `dist2`'s parameters are `Point`, so every one of the
     Il tipo da solo non distingue due argomenti dello stesso tipo. I nomi rendono esplicito il ruolo di ciascuno. Se i tipi sono diversi, il compilatore può distinguerli e le etichette sono facoltative.
   </p>
 
-  <h3>Chiamate con il punto</h3>
+  <h2>Chiamate con il punto</h2>
   <p>
     <code>x.f(y)</code> equivale a <code>f(x, y)</code>. La sintassi con il punto permette di scrivere una normale chiamata di funzione. Non definisce un metodo, cioè una funzione associata a un tipo; il compilatore stabilisce quale funzione chiamare prima dell&rsquo;esecuzione.
   </p>
@@ -95,7 +95,7 @@ function translate(r: Rect, by: Point) -&gt; Rect
     <code>unit.translate(p).area()</code> e <code>area(translate(unit, p))</code> eseguono le stesse chiamate. Puoi scegliere la forma più leggibile; quella con il punto permette di leggere le operazioni da sinistra a destra.
   </p>
 
-  <h3>I test stanno accanto a quello che provano</h3>
+  <h2>I test stanno accanto a quello che provano</h2>
   <figure class="example" data-src="examples/gallery/01-points.hero" data-lines="38-43">
 <pre><code>test "the 3-4-5 triangle"
     assert dist2(a: Point(x: 0, y: 0), b: Point(x: 3, y: 4)) == 25
@@ -113,7 +113,7 @@ ok   "the 3-4-5 triangle"
 ok   "a rectangle keeps its size when it moves"
 2 tests, all passed</code></pre>
 
-  <h3>I limiti delle funzioni</h3>
+  <h2>I limiti delle funzioni</h2>
   <p>
     Heroes non prevede ereditarietà, interfacce, overloading, cioè più funzioni con lo stesso nome, né valori predefiniti per i parametri. Non puoi definire funzioni con un numero variabile di argomenti. Questi limiti riducono le regole necessarie per capire una chiamata.
   </p>

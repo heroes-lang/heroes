@@ -10,7 +10,7 @@
     In Heroes, changing a copy of a value does not change the original. You can still build a tree whose branches have the same type as the tree by using a container such as an array.
   </p>
 
-  <h3>Why a field cannot directly contain its own type</h3>
+  <h2>Why a field cannot directly contain its own type</h2>
   <p>
     If a case directly contains another value of its own type, the compiler reports the problem and suggests a solution:
   </p>
@@ -27,7 +27,7 @@ error[no_size]: `variant Expr` contains itself, so it has no size
     A record or variant includes the storage for its fields. If a field directly contained another <code>Expr</code>, which contained another, one value would require infinite memory. Heroes rejects this definition.
   </p>
 
-  <h3>Using an array for branches</h3>
+  <h2>Using an array for branches</h2>
   <figure class="example" data-src="examples/gallery/11-trees.hero" data-lines="8-16">
 <pre><code>variant Expr
     number
@@ -47,7 +47,7 @@ error[no_size]: `variant Expr` contains itself, so it has no size
     With Heroes values, <b>you cannot build reference cycles</b>. The runtime, the code that supports execution, frees memory when its reference count reaches zero. No garbage collector is needed to find cycles, and no <code>weak</code> annotations are needed to mark weak references.
   </p>
 
-  <h3>Walking it is one <code>match</code> and one <code>for</code></h3>
+  <h2>Walking it is one <code>match</code> and one <code>for</code></h2>
   <figure class="example" data-src="examples/gallery/11-trees.hero" data-lines="18-25">
 <pre><code># Recursion over a variant is one `match` and one `for` — and the `match` is
 # exhaustive or it does not compile.
@@ -84,7 +84,7 @@ function product_of(parts: [Expr]) -&gt; i64
     The initial value is <code>0</code> for a sum and <code>1</code> for a product. So <code>value_of(.add(parts: []))</code> returns <code>0</code> and <code>value_of(.multiply(parts: []))</code> returns <code>1</code>. The tests below check these results.
   </p>
 
-  <h3>Building one</h3>
+  <h2>Building one</h2>
   <figure class="example" data-src="examples/gallery/11-trees.hero" data-lines="77-82">
 <pre><code># The annotation on the binding is not decoration: a leading-dot case takes its
 # variant from the context, and a bare `=` gives it none (§4.5). Written without
@@ -106,7 +106,7 @@ error[cannot_infer]: `.multiply` does not say which variant it belongs to — th
   81 |     three_times_four = .multiply(parts: [.number(v: 3), .number(v: 4)])
      |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</code></pre>
 
-  <h3>Checking empty cases</h3>
+  <h2>Checking empty cases</h2>
   <figure class="example" data-src="examples/gallery/11-trees.hero" data-lines="84-95">
 <pre><code>test "the tree evaluates and measures itself"
     e = two_plus_three_times_four()

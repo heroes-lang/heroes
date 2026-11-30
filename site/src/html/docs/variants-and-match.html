@@ -10,7 +10,7 @@
     A record contains all its fields: a point has an x and a y. A variant represents exactly one declared case. For example, a token, an element of the text the compiler reads, can be a number, a word or a plus sign. Some cases contain additional data.
   </p>
 
-  <h3>Declaring one</h3>
+  <h2>Declaring one</h2>
   <figure class="example" data-src="examples/gallery/02-tokens.hero" data-lines="7-15">
 <pre><code>variant Token
     number
@@ -27,7 +27,7 @@
     The type has six cases. <code>number</code> and <code>word</code> contain data declared as fields indented below the case name. The other four have no fields: <code>plus</code> is already a complete value.
   </p>
 
-  <h3>Reading one: <code>match</code></h3>
+  <h2>Reading one: <code>match</code></h2>
   <p>
     <code>match</code> identifies a variant&rsquo;s case and lets you access its fields in the same branch:
   </p>
@@ -52,7 +52,7 @@ function name_of(t: Token) -&gt; str
     when the arms do something rather than produce something.
   </p>
 
-  <h3>Every case, or it does not compile</h3>
+  <h2>Every case, or it does not compile</h2>
   <p>
     Leave one out and the build stops. This is the file above with its last arm
     deleted:
@@ -64,7 +64,7 @@ error[non_exhaustive]: this `match` does not cover `.close`
   19 |     return match t
      |            ^</code></pre>
 
-  <h3>A <code>_</code> branch is forbidden for variants</h3>
+  <h2>A <code>_</code> branch is forbidden for variants</h2>
   <p>
     For a variant, Heroes forbids a <code>_</code> branch that would handle all unlisted cases. The message explains why:
   </p>
@@ -78,7 +78,7 @@ error[wildcard_on_variant]: `_` is not allowed as an arm over `Token` — name e
     You can use <code>_</code> in a <code>match</code> on an <code>i64</code> or a <code>str</code> to handle all unlisted values. For these types, writing a branch for every value would be impractical.
   </p>
 
-  <h3>Adding a case requires updating each <code>match</code></h3>
+  <h2>Adding a case requires updating each <code>match</code></h2>
   <p>
     Add a seventh case, <code>minus</code>, to <code>Token</code> and check the program again:
   </p>
@@ -104,7 +104,7 @@ error[non_exhaustive]: this `match` does not cover `.minus`
     The compiler reports three errors, one for each <code>match</code> that does not handle the new case. You must decide what to call the minus sign, its precedence and whether it is an operator. Compilation can continue once all cases are handled.
   </p>
 
-  <h3>Two cases, one answer</h3>
+  <h2>Two cases, one answer</h2>
   <p>
     When several cases produce the same result, <code>|</code> lets you list them in one branch:
   </p>
@@ -119,7 +119,7 @@ error[non_exhaustive]: this `match` does not cover `.minus`
     Every case remains explicit. Adding <code>minus</code> therefore requires updating this function too, deciding whether it should return true or false for the new case.
   </p>
 
-  <h3>Making one</h3>
+  <h2>Making one</h2>
   <figure class="example" data-src="examples/gallery/02-tokens.hero" data-lines="46-53">
 <pre><code>function main()
     # The annotation is required and it is not ceremony: a case says which

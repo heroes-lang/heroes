@@ -11,7 +11,7 @@
     Heroes uses a type that represents both outcomes: a value or an error. It has no <code>null</code> or exceptions. A function&rsquo;s declaration tells you whether it can fail, without requiring you to read its body.
   </p>
 
-  <h3>A type that means &ldquo;or an error&rdquo;</h3>
+  <h2>A type that means &ldquo;or an error&rdquo;</h2>
   <p>
     <code>i64?</code> means an integer or an error. Before using the integer, you must handle the possibility of failure. In a function with this return type, <code>ok(v)</code> returns a value and <code>fail(code, msg)</code> returns an error:
   </p>
@@ -27,7 +27,7 @@ function digit_of(c: u8) -&gt; i64?
     The error contains a <b>code</b> and a <b>message</b>. The code, such as <code>"not_a_digit"</code>, is a stable name in snake_case: lowercase words separated by underscores. The program uses it to distinguish errors and decide how to handle them. The message explains the problem to the reader and can be improved without changing the code.
   </p>
 
-  <h3>Returning an error to the caller: <code>?</code></h3>
+  <h2>Returning an error to the caller: <code>?</code></h2>
   <p>
     To return an error to the caller without handling it here, add <code>?</code> to the call. The symbol <i>marks the point where the function can return early</i>:
   </p>
@@ -81,7 +81,7 @@ function number_of(text: str) -&gt; i64?
     <figcaption>examples/gallery/03-fallible.hero, lines 26&ndash;34</figcaption>
   </figure>
 
-  <h3>Handling the result: <code>match</code></h3>
+  <h2>Handling the result: <code>match</code></h2>
   <p>
     Use <code>match</code> to handle the two possible results directly and access their contents:
   </p>
@@ -97,7 +97,7 @@ function report(text: str) -&gt; str
     Each branch names a case with a leading dot and binds a name to its contents: <code>.ok v</code> makes the value available as <code>v</code>. The symbol <code>_</code> discards contents you do not need. Both branches are required; the program will not compile if one is missing. <b>A catch-all branch, which handles all other cases, is not allowed.</b> This rule requires you to revisit the code if the set of possible cases changes.
   </p>
 
-  <h3>When failure already has an answer</h3>
+  <h2>When failure already has an answer</h2>
   <p>
     If you already know what to do on failure, you can use one of these two shorter forms:
   </p>
@@ -121,7 +121,7 @@ function report(text: str) -&gt; str
     You can write a <code>test</code> in the same file as the code it checks. The <code>heroes test</code> command runs every test in that file.
   </p>
 
-  <h3>The whole thing, running</h3>
+  <h2>The whole thing, running</h2>
   <p>
     The example file shows all four ways to handle a fallible value: <code>?</code>, <code>match</code>, <code>.default()</code> and <code>.must()</code>. This is its <code>main</code> function:
   </p>
@@ -141,7 +141,7 @@ failed: not_a_digit (expected 0-9)
     The second line shows the error from <code>digit_of</code> at the <code>b</code> in <code>"4b2"</code>. The <code>?</code> in <code>number_of</code> returns it to <code>report</code>, preserving the original code and message.
   </p>
 
-  <h3>What changes in the code</h3>
+  <h2>What changes in the code</h2>
   <p>
     The return type tells you whether a function can fail. In calls, <code>?</code> marks where an error can end the current function. To get the value, handle the error with <code>match</code> or <code>.default()</code>, or explicitly use <code>.must()</code> and accept that the program will stop on failure.
   </p>

@@ -64,6 +64,11 @@ const PHRASES: Record<string, Phrase> = {
   learnTheLanguage: { en: 'Learn the language', it: 'Impara il linguaggio' },
   orTakeItWhole: { en: 'or read the full specification', it: 'oppure leggi la specifica completa' },
   inOneFile: { en: 'in one file', it: 'in un solo file' },
+  // The reading template's two rails (`reading.ts`): the book's chapters
+  // beside a chapter, and the page's own sections beside every page.
+  theChapters: { en: 'The chapters', it: 'I capitoli' },
+  inThisChapter: { en: 'In this chapter', it: 'In questo capitolo' },
+  onThisPage: { en: 'On this page', it: 'In questa pagina' },
 };
 
 /**

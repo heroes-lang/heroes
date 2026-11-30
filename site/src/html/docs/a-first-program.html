@@ -10,7 +10,7 @@
     Your first Heroes program needs one file with a <code>main</code> function. You do not need a project file or an imported library to print a result.
   </p>
 
-  <h3>The whole program</h3>
+  <h2>The whole program</h2>
   <figure class="example" data-src="examples/gallery/00-first.hero" data-lines="7-8">
 <pre><code>function main()
     print((2 + 3) * 4)</code></pre>
@@ -22,7 +22,7 @@
     <code>function main()</code> defines where the program starts. It takes no arguments and returns no value, so there is no return type after the parentheses. A function that returns an integer declares it with <code>-&gt; i64</code>. <code>print</code> is built in: it prints its arguments one after another, then starts a new line.
   </p>
 
-  <h3>What is not in that file</h3>
+  <h2>What is not in that file</h2>
   <p>
     The file contains only the code the program needs. These rules reduce how much information you need to look up elsewhere:
   </p>
@@ -36,7 +36,7 @@
     functions can call each other without either being announced first.</li>
   </ul>
 
-  <h3>The indentation <em>is</em> the structure</h3>
+  <h2>The indentation <em>is</em> the structure</h2>
   <p>
     Indent each block by four spaces relative to the line that opens it. The rule applies at every level. A different indentation produces this error:
   </p>
@@ -59,7 +59,7 @@ error[indentation_not_multiple_of_4]: indentation must be exactly 4 spaces per l
     exactly four spaces, never a tab.
   </p>
 
-  <h3>Comments are where the documentation lives</h3>
+  <h2>Comments are where the documentation lives</h2>
   <p>
     Write documentation in comments. <code>#</code> starts a comment that ends at the end of the line. Comments may contain Markdown, a text format for headings, lists and other elements. <code>##</code> opens a section:
   </p>
@@ -81,7 +81,7 @@ record Point
     <figcaption>examples/gallery/01-points.hero, lines 6&ndash;9</figcaption>
   </figure>
 
-  <h3>One file is one module</h3>
+  <h2>One file is one module</h2>
   <p>
     When you need more than one file, organize them into modules. <code>use</code> makes another module available:
   </p>
@@ -93,7 +93,7 @@ record Point
     This line associates the name <code>eval</code> with <code>eval.hero</code> in the same directory. Prefix a function with that name to use it: <code>eval.calculate(text, env)</code>. Each module needs its own <code>use</code> line; there is no wildcard import to bring in all its names at once. You can rename a module with <code>as</code>, as <a href="/docs/modules/">chapter 12</a> shows. The prefix and the <code>use</code> line tell you which file to consult.
   </p>
 
-  <h3>The verbs</h3>
+  <h2>The verbs</h2>
   <p>
     The <code>heroes</code> command provides these subcommands, each with a specific task:
   </p>
@@ -111,8 +111,8 @@ ok   "a rectangle keeps its size when it moves"
 2 tests, all passed</code></pre>
 
   <p class="next">
-    Next: <b><a href="/docs/errors/">Errors</a></b>,
-    learn how to group data and name arguments in calls.
+    Next: <b><a href="/docs/errors/">Errors</a></b>: read a compiler message,
+    apply its fix, and see what it does not catch.
     <a href="/docs/">Back to the chapter list</a>.
   </p>
 

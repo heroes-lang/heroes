@@ -10,7 +10,7 @@
     A record groups fields with names and types. When you pass it to a function, the function receives an independent copy, as it does with a number.
   </p>
 
-  <h3>Declaring one</h3>
+  <h2>Declaring one</h2>
   <figure class="example" data-src="examples/gallery/01-points.hero" data-lines="6-9">
 <pre><code># A position on the integer grid.
 record Point
@@ -29,7 +29,7 @@ record Rect
     <figcaption>examples/gallery/01-points.hero, lines 11&ndash;14</figcaption>
   </figure>
 
-  <h3>Building one: every field is named</h3>
+  <h2>Building one: every field is named</h2>
   <p>
     There is one way to make a record, and it names each field:
   </p>
@@ -55,7 +55,7 @@ error[missing_label]: `Point`'s fields are always named — this one is `x`
     With field names, <code>Point(y: 4, x: 3)</code> and <code>Point(x: 3, y: 4)</code> describe the same point. Argument order does not change which value is assigned to each field.
   </p>
 
-  <h3>Functions, and where the names become mandatory</h3>
+  <h2>Functions, and where the names become mandatory</h2>
   <figure class="example" data-src="examples/gallery/01-points.hero" data-lines="21-24">
 <pre><code>function dist2(a: Point, b: Point) -&gt; i64
     dx = a.x - b.x
@@ -80,7 +80,7 @@ error[needs_label]: two of `dist2`'s parameters are `Point`, so every one of the
     A type alone cannot distinguish two arguments of that type. Names make each argument&rsquo;s role explicit. If the types differ, the compiler can distinguish them and labels are optional.
   </p>
 
-  <h3>Calls with dot syntax</h3>
+  <h2>Calls with dot syntax</h2>
   <p>
     <code>x.f(y)</code> means <code>f(x, y)</code>. Dot syntax is another way to write an ordinary function call. It does not define a method, a function attached to a type; the compiler determines which function to call before execution.
   </p>
@@ -95,7 +95,7 @@ function translate(r: Rect, by: Point) -&gt; Rect
     <code>unit.translate(p).area()</code> and <code>area(translate(unit, p))</code> perform the same calls. Choose the form that reads best; dot syntax lets you read the operations from left to right.
   </p>
 
-  <h3>Tests live next to what they test</h3>
+  <h2>Tests live next to what they test</h2>
   <figure class="example" data-src="examples/gallery/01-points.hero" data-lines="38-43">
 <pre><code>test "the 3-4-5 triangle"
     assert dist2(a: Point(x: 0, y: 0), b: Point(x: 3, y: 4)) == 25
@@ -113,7 +113,7 @@ ok   "the 3-4-5 triangle"
 ok   "a rectangle keeps its size when it moves"
 2 tests, all passed</code></pre>
 
-  <h3>Function limits</h3>
+  <h2>Function limits</h2>
   <p>
     Heroes has no inheritance, interfaces, overloading, meaning multiple functions with the same name, or default parameter values. You cannot define functions with a variable number of arguments. These limits reduce the rules needed to understand a call.
   </p>

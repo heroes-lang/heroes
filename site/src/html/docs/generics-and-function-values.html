@@ -10,7 +10,7 @@
     A generic function can perform the same operation on different types. For example, you can write one function to transform list elements, whether they are numbers or strings. The arguments at each call determine the concrete types.
   </p>
 
-  <h3>Declaring type parameters</h3>
+  <h2>Declaring type parameters</h2>
   <figure class="example" data-src="examples/gallery/06-generics.hero" data-lines="8-16">
 <pre><code># The parentheses around a function type are mandatory: without them
 # `f: function(A) -&gt; B -&gt; [B]` would be a guessing game.
@@ -27,7 +27,7 @@ function each&lt;A, B&gt;(xs: [A], f: (function(A) -&gt; B)) -&gt; [B]
     <code>&lt;A, B&gt;</code> declares two type parameters. The compiler determines the concrete types from the call arguments. In the body, <code>[A]</code> means a list of <code>A</code> values, and <code>out: [B] @= []</code> declares an empty list of <code>B</code> values. An empty list needs an explicit type because it has no elements to infer it from.
   </p>
 
-  <h3>Three rules for generic functions</h3>
+  <h2>Three rules for generic functions</h2>
   <ul>
     <li>
     <b>Only functions can be generic.</b> A field of a <code>record</code> or a <code>variant</code> has one concrete type, and there is no <code>record&nbsp;Box[T]</code>. A list and a map each take an element type, and each one holds a single type at a time: <code>ys&nbsp;=&nbsp;[1,&nbsp;&quot;a&quot;]</code> is an <code>error[type_mismatch]</code>. To keep values of different kinds in one list, declare a <code>variant</code> and make a list of that.
@@ -44,7 +44,7 @@ function each&lt;A, B&gt;(xs: [A], f: (function(A) -&gt; B)) -&gt; [B]
     Call <code>each</code> with its ordinary arguments; their types give the compiler the information it needs.
   </p>
 
-  <h3>Functions are values, and they have names</h3>
+  <h2>Functions are values, and they have names</h2>
   <figure class="example" data-src="examples/gallery/06-generics.hero" data-lines="36-47">
 <pre><code># The functions passed above are ordinary declarations. No lambdas exist.
 function double(n: i64) -&gt; i64
@@ -95,7 +95,7 @@ error[expected_type]: expected a type, found `function` — a type is `i64`, `f6
   18 | function keep_if&lt;A&gt;(xs: [A], ok_for: function(A) -&gt; bool) -&gt; [A]
      |                                      ^^^^^^^^</code></pre>
 
-  <h3>Filtering and combining elements</h3>
+  <h2>Filtering and combining elements</h2>
   <figure class="example" data-src="examples/gallery/06-generics.hero" data-lines="18-25">
 <pre><code>function keep_if&lt;A&gt;(xs: [A], ok_for: (function(A) -&gt; bool)) -&gt; [A]
     out: [A] @= []
@@ -131,7 +131,7 @@ function combine&lt;A, B&gt;(xs: [A], start: B, step: (function(B, A) -&gt; B)) 
     <code>combine</code> iterates over a list of <code>A</code> values and calculates a result of type <code>B</code>. By changing the <code>step</code> function, you can sum numbers, join strings or count elements that meet a condition.
   </p>
 
-  <h3>One generic, three element types</h3>
+  <h2>One generic, three element types</h2>
   <figure class="example" data-src="examples/gallery/06-generics.hero" data-lines="49-53">
 <pre><code>test "one generic, three element types"
     assert each([1, 2, 3], double) == [2, 4, 6]

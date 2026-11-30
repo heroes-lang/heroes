@@ -10,7 +10,7 @@
     Il flusso di controllo è l&rsquo;ordine in cui vengono eseguite le istruzioni. Heroes offre <code>if</code> per scegliere quali eseguire, <code>for</code> per percorrere una sequenza e <code>while</code> per ripetere un blocco finché una condizione è vera.
   </p>
 
-  <h3><code>if</code>, e solo <code>bool</code></h3>
+  <h2><code>if</code>, e solo <code>bool</code></h2>
   <p>
     Una condizione deve avere tipo <code>bool</code>, quindi valere <code>true</code> o <code>false</code>. Numeri e stringhe non vengono convertiti automaticamente in condizioni:
   </p>
@@ -24,7 +24,7 @@ error[not_bool]: an `if` condition must be `bool`, found `i64` — there is no t
     Usa <code>if</code>, <code>else if</code> ed <code>else</code> per definire i rami. La condizione non richiede parentesi; il rientro delimita il corpo. <code>if</code> è anche un&rsquo;<i>espressione</i>, cioè può produrre un valore. Puoi quindi usarlo per scegliere un valore senza assegnarlo separatamente nei due rami.
   </p>
 
-  <h3><code>for x in xs</code>: percorrere una sequenza</h3>
+  <h2><code>for x in xs</code>: percorrere una sequenza</h2>
   <figure class="example" data-src="examples/gallery/04-loops.hero" data-lines="7-16">
 <pre><code># The largest element. Fails on nothing: an empty array has no largest, so
 # the caller is asked for a floor instead.
@@ -45,7 +45,7 @@ function largest_or(xs: [i64], floor: i64) -&gt; i64
     Il <a href="/it/docs/bindings-and-mutation/">prossimo capitolo</a> spiega i simboli <code>@=</code> e <code>@</code>. Qui <code>best: i64 @= floor</code> dichiara una variabile modificabile e <code>best @ x</code> le assegna un nuovo valore. Un nome definito con <code>=</code> non può essere riassegnato.
   </p>
 
-  <h3>Uscire prima: <code>break</code></h3>
+  <h2>Uscire prima: <code>break</code></h2>
   <figure class="example" data-src="examples/gallery/04-loops.hero" data-lines="18-27">
 <pre><code># Sums until the running total would pass a limit, then stops.
 function sum_until(xs: [i64], limit: i64) -&gt; i64
@@ -60,7 +60,7 @@ function sum_until(xs: [i64], limit: i64) -&gt; i64
     <figcaption>examples/gallery/04-loops.hero, righe 18&ndash;27</figcaption>
   </figure>
 
-  <h3>Saltarne uno: <code>continue</code></h3>
+  <h2>Saltarne uno: <code>continue</code></h2>
   <figure class="example" data-src="examples/gallery/04-loops.hero" data-lines="29-38">
 <pre><code># Counts the even ones, and shows `continue` earning its keep.
 function even_count(xs: [i64]) -&gt; i64
@@ -78,7 +78,7 @@ function even_count(xs: [i64]) -&gt; i64
     <code>break</code> termina il ciclo più interno; <code>continue</code> passa alla sua iterazione successiva. Non puoi indicare un ciclo esterno con un&rsquo;etichetta. Se devi uscire da più cicli, puoi spostarli in una funzione e usare <code>return</code> per terminarla.
   </p>
 
-  <h3><code>while</code>: ripetere su una condizione</h3>
+  <h2><code>while</code>: ripetere su una condizione</h2>
   <figure class="example" data-src="examples/gallery/04-loops.hero" data-lines="40-50">
 <pre><code># The conditional loop, with the counter visible: `while cond` has no header
 # that hides where the index changes.
@@ -97,7 +97,7 @@ function digits_in(n: i64) -&gt; i64
     Un <code>while</code> controlla la condizione prima di ogni iterazione. L&rsquo;eventuale aggiornamento del contatore si scrive nel corpo, nell&rsquo;ordine in cui deve essere eseguito.
   </p>
 
-  <h3>Contare: un intervallo è una chiamata di funzione</h3>
+  <h2>Contare: un intervallo è una chiamata di funzione</h2>
   <figure class="example" data-src="examples/gallery/04-loops.hero" data-lines="52-60">
 <pre><code># The loop variable is not needed, so it is `_` — the same wildcard a pattern
 # uses, and the reason an unused name is never an accident here.
@@ -117,7 +117,7 @@ function repeat_dash(times: i64) -&gt; str
     Usa <code>_</code> come variabile del ciclo quando non ti serve il valore dell&rsquo;elemento. Come in un <code>match</code>, <code>_</code> scarta il valore senza dichiarare un nome. Non può quindi produrre un errore per un nome inutilizzato.
   </p>
 
-  <h3>Tutto quanto, in esecuzione</h3>
+  <h2>Tutto quanto, in esecuzione</h2>
   <figure class="example" data-src="examples/gallery/04-loops.hero" data-lines="70-72">
 <pre><code>function main()
     print(repeat_dash(20))

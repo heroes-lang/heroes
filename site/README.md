@@ -872,19 +872,36 @@ Two things that are easy to get wrong and are therefore rules:
   page. The release wording rule in § The author and the book applies unchanged
   in Italian: *"pubblicato su Amazon"*, no day, and never *in libreria*.
 
-## Style guide — the site's register: 70s-glam Bowie, with discipline
+## Style guide: the site's register, from midnight to dawn
 
-- **One motif**: the Aladdin Sane bolt (1973), red over blue, inline SVG
-  only — header mark and marker accents.
-- **Palette**: near-black stage / cream daylight; the bolt's red and blue
-  are the only loud colours; gold for the quotation marks.
-- **Type**: poster-condensed uppercase headings (system stack, never a
-  webfont); Georgia serif body. Glam marquee over readable book page.
-- **Song/album TITLES as section nods, never lyrics** (copyright — and
+- **One night, and one sun in it** (route 3b, "Midnight to dawn", the author's
+  choice of route, 2026-11-30). The book the language grew out of runs one
+  night, from midnight to dawn, and its cover is a corridor of slate and orange
+  columns that ends in a low sun. The home is that night, an hour per section;
+  every other page is one of the book's pages. The approved prototype is
+  `site/variants/midnight-to-dawn/`, and the site as it stood before is kept
+  beside it as `site/variants/original-light-up/`.
+- **One motif**: the cover's bolt in two tones, the cover's slate above the
+  elbow and the sun below it, inline SVG only. It is the mark in the bar, the
+  favicon (`site/public/favicon.svg`, from which
+  `site/public/favicon.ico` and `site/public/apple-touch-icon.png` are rendered) and nothing else. The corridor is the
+  cover's other image, and it is architecture rather than motif: drawn once
+  (`site/src/components/Corridor.astro`), under the home's name at midnight and
+  as the road at dawn under every page.
+- **Palette**: the night in seven hours (`--h0` to `--h6`), the cover's cream,
+  ink and slate, and one colour that shouts, the sun (`--sun`, and `--sun-ink`
+  where it is text on the day's paper). The slate is the colour of a quotation.
+- **Type**: Libre Bodoni for titles and the display lines, XCharter for reading,
+  Inter for the name and the caps labels, DejaVu Sans Mono for code, and Old
+  Standard for the two quotation marks of the name and nothing else. Every face
+  is served from `site/public/fonts/` under the free licence beside it, so a
+  reader on Windows or Android sees what the author approved. The name is set
+  lower case, Inter 600, between those marks; the source keeps `Heroes`.
+- **Song/album TITLES as section nods, never lyrics** (copyright, and
   design.md §"The name": personality in the packaging, precision in the
   substrate). If a nod needs explaining, cut it. Puns stay on this page.
   Nods live on the showcase and the docs landing; **chapter pages carry
-  none** — a chapter is a book page, not a marquee.
+  none**: a chapter is a book page, not a marquee.
 - **The titles are listed once, on the thanks page, and that is a key rather
   than a gloss** (2026-09-10). *If a nod needs explaining, cut it* still holds,
   and what it forbids is a gloss **where the nod stands**: twelve gold subtitles
@@ -908,7 +925,7 @@ Two things that are easy to get wrong and are therefore rules:
 - **No timeline or duration claims anywhere** (author decision 2026-08-17):
   not how long a milestone took, not how long the project has run. Dates in
   the build log are records; a duration is a boast.
-- **Never a bare capital `M` immediately followed by a digit** — the shape
+- **Never a bare capital `M` immediately followed by a digit**: the shape
   `M<n>`, with or without a trailing letter. CLAUDE.md §14 says a milestone id
   never reaches user-visible output, and the net enforces it over every living
   file (`tests/harness/suite_records.hero`, `records/numbered`). This is not a
@@ -917,7 +934,7 @@ Two things that are easy to get wrong and are therefore rules:
   the milestone from Apple's chip of the same name. That collision is the one
   that will keep arriving, and the answer is to name the **machine**, *a MacBook
   Air*, which tells a reader what the numbers were measured on better than a
-  chip name does. Found 2026-08-28, on the page's own hardware sentence — and
+  chip name does. Found 2026-08-28, on the page's own hardware sentence, and
   then a second time, three minutes later, because the first draft of this rule
   quoted the very shape it forbids. The check reads a backtick as a word
   boundary, so a living file cannot spell the token even to ban it. That is why
@@ -963,7 +980,7 @@ Two things that are easy to get wrong and are therefore rules:
   `project.html`, which is the binary's own text and not a nod.
 - **"Ashes to Ashes" is spent** (2026-08-19), on the section of `selfhost.html`
   (since 2026-09-06 the `#self-hosted` section of `project.html`)
-  that reports the bootstrap's retirement — which is the event the bank was
+  that reports the bootstrap's retirement, which is the event the bank was
   holding it for. M-bootstrap-archive closed the same day, so the section that
   used to be headed *What is left* now says both owed things are paid.
   **Correction, 2026-09-10**: that section carries no nod today, and neither
@@ -973,123 +990,97 @@ Two things that are easy to get wrong and are therefore rules:
   instrument that would have caught it is the one the bullet above now names.
 - Ideas bank, still unspent: a 1.0 → "Golden Years".
 
-## The visual system — what the art direction pass fixed (2026-08-18)
+## The visual system: route 3b, what the design may do
 
 The register above says *what* the site sounds like; this says what the design
-is allowed to do, so a later edit does not spend the same accent twice. The page
-is a stage with **one light source, one motif, one quotation colour**, and
-everything else is paper and ink.
+is allowed to do, so a later edit does not spend the same accent twice. The
+measurements behind each choice are in the prototype's own stylesheet,
+`site/variants/midnight-to-dawn/style.css`; the site's one stylesheet is
+`site/public/style.css`, whose first half is the home and the chrome and whose
+second half is the book's pages.
 
-- **One light.** The red/blue wash is drawn behind the home hero and nowhere
-  else, and its tail reaches under the three stat cards below it: the rule is
-  145% of the hero's height, so the ground under the cards measures about eight
-  levels of 255 off the paper, inside the grain budget below. Measured by the
-  design seat at 1200px light; recorded rather than corrected, because a light
-  that stopped dead at the hero's edge would read as a box.
-  It is absolutely positioned and wider than the page on purpose, which is why
-  `html, body { overflow-x: clip }` exists: without it a phone scrolls sideways
-  into empty gradient. `clip` rather than `hidden`, or the sticky nav goes with
-  it.
-- **One motif, four jobs.** The bolt is the nav mark, the `h2` bullet, the pin on
-  each build-log entry, and the full stop on the line above the footer. It is
-  drawn from a single `--bolt` token used as a **mask**, so it takes its colour
-  from the theme instead of freezing one hex per palette. Anywhere else it would
-  be decoration, and an accent used everywhere is an accent used nowhere.
-- **Gold is the quotation colour**, and it is used only where something is being
-  quoted: Bowie's own quotation marks in the marquee, the pull quotes, the
-  section nods (song titles *are* quotations), and the fixpoint hash, which is
-  the page's one piece of hard evidence.
-- **Two layouts, deliberately different.** The home is a stage: one left-hand
-  axis, wide frame, prose held to 41rem inside it. Every reading page is a
-  centred column at the book measure with code and figures bleeding
-  symmetrically into a wider track, so a 70-column diagnostic keeps its
-  alignment without stretching the prose. The grid sizes the **middle** track
-  and lets the bleed collapse first; sizing the bleed instead leaves a phone
-  with 88px of empty margin and squeezed prose, which is what the first cut did.
-- **The name is set clean** (author instruction 2026-08-18). The home `h1`
-  carried a two-plate misregistration — red a hair left, blue a hair right, the
-  1973 cover said in type — and it is gone, along with the `h1 .q` override that
-  existed only to keep the gold quotation marks out of it. Nothing sits behind
-  those letters now. The two stage colours still carry the page from the wash
-  behind the hero and from the bolt, which is where they belong; do not put them
-  back into the type.
-- **Grain at ≤ 4%**, one 160px `feTurbulence` tile generated in the stylesheet
-  (no request, no JavaScript), fixed over the page and `pointer-events: none`.
-- **Two blues.** `--blue` draws shapes; `--link` is the text colour, lifted so it
-  passes contrast on this background. One token cannot do both jobs.
-- **Long pages are given parts.** A reading page numbers its own sections with
-  a CSS counter, set large and faint in the margin the bleed track leaves free
-  (it disappears under 900px, where that margin does not exist), and the rule
-  over each section carries the two stage colours through a `border-image`
-  gradient before fading into the hairline. `why.html`'s ten objections are a
-  numbered list rather than ten paragraphs in a row: a reader can enter
-  anywhere. This is what the author asked for on 2026-08-18, *"meno pagine di
-  testo lunghissimo"*, and it is a layout answer, not a copy answer, though the
-  copy was cut too.
-- **The portrait is printed, not pasted** (author instruction 2026-08-19:
-  *"use this image duotoned on the author page"*). The photograph on
-  `about.html`, which absorbed the author page on 2026-09-06, is duotoned to two of the site's inks — a deep blue in the
-  shadows, cream in the highlights — so it belongs to the palette instead of
-  sitting on top of it. **Blue and cream, not blue and red**, because the red/blue
-  pair is the hero wash and the first rule in this list spends it there and
-  nowhere else.
-  - **It is an SVG filter inline in the page, and it has to be.** CSS blend modes
-    cannot do a duotone: `lighten` and `multiply` clamp the two ends and leave the
-    midtones grey, which is a warm photograph and not two inks. Rendered and
-    compared before this was written. The filter is one `feColorMatrix` to
-    luminance, one `feComponentTransfer` at `gamma 0.72` to lift the midtones
-    (without it the shaded half of the face goes muddy — also rendered and
-    compared), and one more mapping black to the dark plate and white to the
-    light one. Inline rather than a `data:` URI because a same-document fragment
-    is the only filter reference every browser resolves.
-  - **The file that ships stays the photograph**: no tool touches it, replacing it
-    is a copy, and the JPEG's white ground becomes the cream plate on its own, so
-    the frame reads as a print on paper. Verified in both themes: on the dark
-    stage the cream frame is the bright object on the page; in light mode it is
-    within a few values of the paper, so the portrait reads as printed straight
-    onto it with only the hairline border around it.
-  - `--plate-light` is a live token (the ground a cut-out would print on).
-    `--plate-dark` is **recorded** rather than used: a filter cannot read a custom
-    property, so the numbers live in the filter's own tables. Change one, change
-    the other.
-  - **The prose runs alongside it** (author instruction 2026-08-19: *"make the text
-    run alongside it and give it to me bigger"*), which needs a `float`, and
-    a `float` needs a block container: `main` is a grid and **a grid item ignores
-    `float` outright**, which is why the first attempt put the portrait above the
-    lede. Hence `.byline`, holding the portrait and the lede and nothing else.
-    Two things it must keep doing: the `h2` below stays a **direct child of
-    `main`**, because the section counter is `main:not(.home) > h2` and nesting it
-    drops the number in silence; and the wrapper is `display: flow-root`, so a
-    portrait taller than the lede is contained rather than reaching into the
-    section below — and contained without clipping, which `overflow: hidden`
-    would not manage.
-  - **It hangs into the right bleed** by the same amount a code panel does, so
-    its outer edge lands on the line every figure on the site is aligned to and
-    the reading column only gives up the difference. At 16.5rem the lede runs
-    eight lines and ends within two pixels of the portrait's bottom edge — that
-    alignment is luck rather than design, and it is worth not disturbing.
-  - Three widths, each rendered: at 1000px the float and the bleed; at 860px the
-    bleed tracks are gone, so the portrait drops to 13rem and its negative margin
-    to zero; under 620px the float goes and it sits above the lede at 11rem,
-    because a float there leaves the lede in a three-word column.
-  - The image is served at **720×720 and 121 KB** for a frame 264px wide, which
-    leaves it sharp on a 2× screen and some headroom above that. It arrived at
-    1024×1024 and 837 KB; the original is not in the repository, so ask the author
-    for it before enlarging the frame much further.
-- **The bolt once more, as architecture**: blown up behind every reading page's
-  title at 9% and cropped by the head's own box. That is its fifth job and the
-  last one it gets.
-- **Evidence blocks get their own surface** (`.stats`, `ul.seats`): a tinted
-  card with a red left edge, so the measured parts of a page stop reading as
-  more prose.
+- **One colour shouts, and this is where.** The sun is the lower half of the
+  bolt, the quotation marks of the name on the home, the refusal words of the
+  home's stanza (the author, 2026-11-30), the half disc on every page's
+  horizon, a chapter's numeral and its drop cap, the half discs that lead a
+  list, the entry of the bar that is the page you are on, the underline of a
+  link, the rule of a notice, and a hole or a refused token in code. An
+  orange anywhere else is decoration, and decoration is what this rule spends
+  nothing on.
+- **Two templates.** The home is the night whatever the reader's theme asked
+  for: the name over the corridor, the hours, the stripes of the dawn, the
+  book and the road. Every other page is the book's page on the prototype's
+  chapter template, and `site/src/lib/reading.ts` makes it out of what the
+  page's fragment already opens with, so no fragment moved a word to get it:
+  the crumb, the title, the standfirst (a chapter's tagline or a page's lede)
+  and the horizon, then the text in a column of at most 700px. A chapter of
+  the docs adds its numeral in the margin, the list of the chapters on the left
+  from 1100px (read from the docs' own index, so the two cannot disagree), its
+  first letter as a drop cap, and its sections, "In this chapter", on the right
+  from 1380px. Every other page with two sections or more lists them in the
+  left rail from 1100px, so its text stands where a chapter's does. A page that
+  does not open with a title fails the build rather than being guessed at.
+- **Light and dark.** The book's pages follow the reader's theme: the cream
+  paper by morning, the night by lamplight. The home does not.
+- **Every code block is the night, in both themes.** A slice of a file sits on
+  `--code-bg` with its file's name in a caption row on top, which the source
+  writes after the code (`site/src/lib/figures.ts` reads it there) and the flex
+  order moves up, and each line shows the number it has in its file. A
+  terminal or a diagnostic, with no file behind it, sits on `--term-bg`,
+  darker still. The colours of the syntax are the prototype's: the light slate
+  for the language's words, lavender for its types, peach for literals, a
+  muted italic for comments, the brightest ink in bold for the name a
+  declaration gives.
+- **Line numbers are drawn, not written.** `numberLines` in
+  `site/src/lib/highlight.ts` puts each line of a slice in a span, and a CSS
+  counter starting at `--from` draws the number in front of it, so a copy takes
+  the code alone and the drift check reads the same bytes it always read. A
+  slice whose range and lines disagree fails the build.
+- **The bar stays on screen.** It is sticky, its height is the `--bar-h` token
+  (67 to 68px from 1024px, 60 to 61px below), and every sticky offset and the
+  landing place of every anchor read that token. Below 1024px the links are a
+  popover opened by the Menu button, with the browser's own `popover` and no
+  script. The row is measured on one line at every width from 1024 to 1920px,
+  every 10px, in both editions.
+- **Grain**, one 220px `feTurbulence` tile generated in the stylesheet (no
+  request, no script), on the home's bands and its bar, and nowhere else: the
+  book's pages are paper.
 - **Code blocks say when they scroll**: CSS-only scroll shadows, two `local`
   patches hiding two `scroll` shadows. On narrow screens source blocks scroll
   and never wrap (wrapping 4-space indentation destroys the only structure the
   language has); shell transcripts wrap, because a clipped command is a command
-  nobody can type. A diagnostic wraps its MESSAGE line only, marked
-  `span.msg`: the excerpt and caret rows underneath stay rigid, because an
-  earlier design sitting rendered `pre-wrap` on the whole block at 390px and the
-  source line wrapped while the caret stayed put, pointing at nothing.
+  nobody can type. A diagnostic wraps its MESSAGE line only, marked `span.msg`:
+  the excerpt and caret rows underneath stay rigid, because an earlier design
+  sitting rendered `pre-wrap` on the whole block at 390px and the source line
+  wrapped while the caret stayed put, pointing at nothing.
+- **The portrait is printed, not pasted** (author instruction 2026-08-19:
+  *"use this image duotoned on the author page"*). The photograph on
+  `site/src/html/about.html` is printed in two of the cover's inks, the ink in the shadows
+  and the cream in the highlights, so it belongs to the palette instead of
+  sitting on top of it.
+  - **It is an SVG filter inline in the page, and it has to be.** CSS blend modes
+    cannot do a duotone: `lighten` and `multiply` clamp the two ends and leave the
+    midtones grey, which is a warm photograph and not two inks. The filter is one
+    `feColorMatrix` to luminance, one `feComponentTransfer` at `gamma 0.72` to
+    lift the midtones (without it the shaded half of the face goes muddy), and
+    one more mapping black to the dark plate and white to the light one. Inline
+    rather than a `data:` URI because a same-document fragment is the only
+    filter reference every browser resolves.
+  - **The file that ships stays the photograph**: no tool touches it, replacing
+    it is a copy, and the JPEG's white ground becomes the cream plate on its own.
+  - `--plate-light` and `--plate-dark` name the two inks in the stylesheet, and
+    a filter cannot read a custom property, so the numbers live again in the
+    filter's own tables. Change one, change the other.
+  - **The prose runs alongside it** (author instruction 2026-08-19: *"make the
+    text run alongside it and give it to me bigger"*), which needs a `float`,
+    and so a block to float in: `.byline`, holding the portrait and the lede and
+    nothing else, `display: flow-root` so a portrait taller than the lede is
+    contained without being clipped. The portrait is 15rem wide beside the
+    text, and under 620px it sits above the lede at 11rem, because a float
+    there leaves the lede in a three-word column.
+  - The image is served at **720x720** for a frame 240px wide, which leaves it
+    sharp on a 2x screen. The original is not in the repository, so ask the
+    author for it before enlarging the frame much further.
 
 **How to verify it, since the design seat judges from renders and not markup:**
 Chrome headless on macOS will not open a window narrower than about 590px, so a

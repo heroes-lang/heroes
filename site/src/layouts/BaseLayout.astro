@@ -47,6 +47,7 @@ import SiteNav from '../components/SiteNav.astro';
 import Corridor from '../components/Corridor.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { splitFooter } from '../lib/footer.ts';
+import { reading } from '../lib/reading.ts';
 
 interface Props {
   /** The URL this page answers at, absolute, ending in `/`. The one input. */
@@ -268,6 +269,11 @@ const structured = kind === 'WebSite' ? [page, breadcrumbs, language] : [page, b
 // carries which (`home` or `doc`), and `style.css` reads it.
 const home = url === '/' || url === '/it/';
 
+// Every page but the two landings is one of the book's pages: its head, its
+// rails and its text are shaped in `site/src/lib/reading.ts`, out of what the page
+// already opens with, and `main.reading` is what the stylesheet lays out.
+const shaped = home ? body : reading(body, url);
+
 // The faces the first screen needs, fetched before the stylesheet asks for
 // them; everything else waits for its own `@font-face`. On every page the bar
 // is Inter and the name's quotation marks are Old Standard: the marks are
@@ -345,8 +351,8 @@ const fonts = home
 <body class={home ? 'home' : 'doc'}>
 <Corridor />
 <SiteNav url={url} current={current} />
-<main class={mainClass}>
-<Fragment set:html={body} />
+<main class={home ? mainClass : 'reading'}>
+<Fragment set:html={shaped} />
 </main>
 <SiteFooter url={url}><Fragment set:html={closing} /></SiteFooter>
 </body>

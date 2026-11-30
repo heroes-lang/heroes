@@ -10,7 +10,7 @@
     Una funzione generica può eseguire la stessa operazione su tipi diversi. Per esempio, puoi scrivere una sola funzione per trasformare gli elementi di una lista, sia che contenga numeri sia che contenga stringhe. I tipi concreti vengono determinati dagli argomenti della chiamata.
   </p>
 
-  <h3>Dichiarare i parametri di tipo</h3>
+  <h2>Dichiarare i parametri di tipo</h2>
   <figure class="example" data-src="examples/gallery/06-generics.hero" data-lines="8-16">
 <pre><code># The parentheses around a function type are mandatory: without them
 # `f: function(A) -&gt; B -&gt; [B]` would be a guessing game.
@@ -27,7 +27,7 @@ function each&lt;A, B&gt;(xs: [A], f: (function(A) -&gt; B)) -&gt; [B]
     <code>&lt;A, B&gt;</code> dichiara due parametri di tipo. Il compilatore determina i tipi concreti dagli argomenti della chiamata. Nel corpo, <code>[A]</code> indica una lista di elementi di tipo <code>A</code> e <code>out: [B] @= []</code> dichiara una lista vuota di elementi di tipo <code>B</code>. La lista vuota richiede un tipo esplicito perché non contiene elementi da cui dedurlo.
   </p>
 
-  <h3>Le tre regole delle funzioni generiche</h3>
+  <h2>Le tre regole delle funzioni generiche</h2>
   <ul>
     <li>
     <b>Solo le funzioni possono essere generiche.</b> Un campo di un <code>record</code> o di un <code>variant</code> ha un tipo concreto, e <code>record&nbsp;Box[T]</code> non esiste. Le liste e le mappe prendono un tipo di elemento, e ognuna contiene un solo tipo alla volta: <code>ys&nbsp;=&nbsp;[1,&nbsp;&quot;a&quot;]</code> dà <code>error[type_mismatch]</code>. Per tenere valori di tipi diversi in una sola lista, dichiara un <code>variant</code> e fai una lista di quello.
@@ -44,7 +44,7 @@ function each&lt;A, B&gt;(xs: [A], f: (function(A) -&gt; B)) -&gt; [B]
     Scrivi quindi <code>each</code> con i soli argomenti: i loro tipi forniscono al compilatore le informazioni necessarie.
   </p>
 
-  <h3>Le funzioni sono valori, e hanno un nome</h3>
+  <h2>Le funzioni sono valori, e hanno un nome</h2>
   <figure class="example" data-src="examples/gallery/06-generics.hero" data-lines="36-47">
 <pre><code># The functions passed above are ordinary declarations. No lambdas exist.
 function double(n: i64) -&gt; i64
@@ -96,7 +96,7 @@ error[expected_type]: expected a type, found `function` — a type is `i64`, `f6
   18 | function keep_if&lt;A&gt;(xs: [A], ok_for: function(A) -&gt; bool) -&gt; [A]
      |                                      ^^^^^^^^</code></pre>
 
-  <h3>Filtrare e combinare gli elementi</h3>
+  <h2>Filtrare e combinare gli elementi</h2>
   <figure class="example" data-src="examples/gallery/06-generics.hero" data-lines="18-25">
 <pre><code>function keep_if&lt;A&gt;(xs: [A], ok_for: (function(A) -&gt; bool)) -&gt; [A]
     out: [A] @= []
@@ -132,7 +132,7 @@ function combine&lt;A, B&gt;(xs: [A], start: B, step: (function(B, A) -&gt; B)) 
     <code>combine</code> percorre una lista di <code>A</code> e calcola un risultato di tipo <code>B</code>. Cambiando la funzione <code>step</code> puoi sommare numeri, unire stringhe o contare gli elementi che soddisfano una condizione.
   </p>
 
-  <h3>Un generico solo, tre tipi di elemento</h3>
+  <h2>Un generico solo, tre tipi di elemento</h2>
   <figure class="example" data-src="examples/gallery/06-generics.hero" data-lines="49-53">
 <pre><code>test "one generic, three element types"
     assert each([1, 2, 3], double) == [2, 4, 6]

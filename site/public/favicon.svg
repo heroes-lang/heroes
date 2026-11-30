@@ -1,4 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Heroes">
   <title>Heroes</title>
-  <path fill="#e5393e" transform="translate(4 0)" d="M 14 0 L2 18 h8 L7 32 L22 12 h-9 z"/>
+  <rect width="32" height="32" rx="6" fill="#0a0e1b"/>
+  <g transform="translate(4.7 2.1) scale(.433)">
+    <path fill="#e8622c" d="M 30 2 L 8 36 H 22 L 16 62 L 44 24 H 28 Z"/>
+    <path fill="#93b2c3" d="M 30 2 L 11.88 30 H 39.58 L 44 24 H 28 Z"/>
+  </g>
 </svg>

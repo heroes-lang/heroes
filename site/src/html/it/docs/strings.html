@@ -10,7 +10,7 @@
     Uno <code>str</code> contiene testo UTF-8, una codifica in cui un carattere può occupare più byte. Una stringa non cambia dopo la creazione. <code>len()</code> misura la lunghezza in <b>byte</b> e anche gli indici di <code>slice</code> si riferiscono ai byte.
   </p>
 
-  <h3>L&rsquo;indice ti dà un byte</h3>
+  <h2>L&rsquo;indice ti dà un byte</h2>
   <figure class="example" data-src="examples/gallery/07-strings.hero" data-lines="7-15">
 <pre><code># Bytes, not characters: this counts the ASCII spaces.
 function space_count(s: str) -&gt; i64
@@ -40,7 +40,7 @@ error[type_mismatch]: expected `u8`, found `str`
     Heroes usa tipi diversi per numeri e stringhe e non li converte automaticamente. Il confronto dell&rsquo;esempio è quindi un errore di compilazione.
   </p>
 
-  <h3><code>chars()</code> ti dà i caratteri</h3>
+  <h2><code>chars()</code> ti dà i caratteri</h2>
   <figure class="example" data-src="examples/gallery/07-strings.hero" data-lines="17-25">
 <pre><code># Characters, not bytes: this one is right for text.
 function letters_of(s: str) -&gt; [str]
@@ -65,7 +65,7 @@ function letters_of(s: str) -&gt; [str]
     Se una porzione di stringa taglia un carattere, il programma si ferma e segnala l&rsquo;errore. In questo modo non produce testo UTF-8 non valido.
   </p>
 
-  <h3>Dividere il testo in parole</h3>
+  <h2>Dividere il testo in parole</h2>
   <figure class="example" data-src="examples/gallery/07-strings.hero" data-lines="27-40">
 <pre><code># Splitting on a single space, written out. There is no library to hide in.
 function words_of(s: str) -&gt; [str]
@@ -92,7 +92,7 @@ function words_of(s: str) -&gt; [str]
     stessa regola per cui <code>range</code> nomina i suoi.
   </p>
 
-  <h3>Rimetterle insieme</h3>
+  <h2>Rimetterle insieme</h2>
   <figure class="example" data-src="examples/gallery/07-strings.hero" data-lines="42-45">
 <pre><code># `join` is the other direction, and the separator is an argument, not a
 # convention.
@@ -115,7 +115,7 @@ function sentence_of(words: [str]) -&gt; str
     <code>join</code> costruisce il risultato in una sola passata. Il ciclo di concatenazione crea invece una nuova stringa a ogni iterazione e ricopia anche il testo già accumulato. La differenza diventa rilevante con stringhe lunghe. <code>join</code> e <code>repeat</code> evitano queste copie ripetute.
   </p>
 
-  <h3>Testo con dei buchi dentro</h3>
+  <h2>Testo con dei buchi dentro</h2>
   <p>
     Una stringa può portare dei valori. Una <code>f</code> prima della virgoletta d&rsquo;apertura trasforma <code>{n}</code> nel testo di <code>n</code>, scritto come lo scriverebbe <code>to_str</code>. In un buco può stare qualsiasi espressione, e il buco finisce alla graffa che lo chiude, così una chiamata o una ricerca al suo interno si legge come si leggerebbe ovunque. <code>{{</code> e <code>}}</code> scrivono ciascuna una graffa, e una <code>}</code> da sola è un errore: una graffa intesa come testo si raddoppia sempre. Una stringa senza la <code>f</code> tiene le sue graffe come testo, tranne dove formerebbero un buco che nomina solo ciò che esiste in quel punto, come in <code>"{i + 1}"</code>: lì è rifiutata come una <code>f</code> dimenticata, e le graffe intese come testo si scrivono allora <code>{{</code> e <code>}}</code> in una stringa con la <code>f</code>.
   </p>
@@ -133,7 +133,7 @@ function sentence_of(words: [str]) -&gt; str
 seen Sirius 2 times, {like this}
 nested: 2 stars</code></pre>
 
-  <h3>Gli escape disponibili</h3>
+  <h2>Gli escape disponibili</h2>
   <p>
     Dentro una stringa: <code>\n</code>, <code>\t</code>, <code>\r</code>,
     <code>\\</code>, <code>\"</code>. Dentro un letterale di carattere,
@@ -150,7 +150,7 @@ nested: 2 stars</code></pre>
     Heroes segnala gli escape sconosciuti, cioè le sequenze con una barra inversa che non riconosce. Per inserire una barra inversa letterale devi raddoppiarla. Nell&rsquo;esempio il compilatore suggerisce <code>\\d</code> e può applicare la correzione automaticamente.
   </p>
 
-  <h3>Il programma</h3>
+  <h2>Il programma</h2>
   <figure class="example" data-src="examples/gallery/07-strings.hero" data-lines="63-66">
 <pre><code>function main()
     words = words_of("the quick brown fox")

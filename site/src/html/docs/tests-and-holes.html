@@ -10,7 +10,7 @@
     A <code>test</code> checks code in the same file. Use <code>???</code> to leave an expression unfinished and ask the compiler which type it expects. Both forms are part of the language.
   </p>
 
-  <h3><code>test</code> is a declaration</h3>
+  <h2><code>test</code> is a declaration</h2>
   <figure class="example" data-src="examples/gallery/09-holes.hero" data-lines="30-32">
 <pre><code>test "the part that exists, works"
     lunch = [Entry(name: "soup", calories: 120), Entry(name: "bread", calories: 250)]
@@ -35,7 +35,7 @@ ok   "a rectangle keeps its size when it moves"
     this works in a script without anyone parsing the output.
   </p>
 
-  <h3><code>???</code> is a legal expression</h3>
+  <h2><code>???</code> is a legal expression</h2>
   <p>
     Write <code>???</code> where a value is missing. The compiler checks the surrounding code and reports the type needed to complete the expression.
   </p>
@@ -81,7 +81,7 @@ hole at holes.hero:28:74
     In the second message, the compiler reports that a <code>str</code> is needed. It then lists available names and functions that return that type, along with the first line of each function&rsquo;s comment. This helps you choose how to complete the code.
   </p>
 
-  <h3>Everything else still gets checked</h3>
+  <h2>Everything else still gets checked</h2>
   <p>
     A file with unfinished expressions is checked in full. The check exits with status 0 only if there are no other errors. While a <code>???</code> remains, the compiler produces no executable and identifies the code to complete:
   </p>
@@ -104,7 +104,7 @@ hole at holes.hero:28:74
     it for a finished one. A hole cannot reach an executable.
   </p>
 
-  <h3>Why this is in the language rather than in an editor</h3>
+  <h2>Why this is in the language rather than in an editor</h2>
   <p>
     A person or model can get this information directly from the compiler, without installing an editor or extensions. The three characters <code>???</code> mark the unfinished code in the source.
   </p>

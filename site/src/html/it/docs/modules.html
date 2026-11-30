@@ -10,7 +10,7 @@
     In Heroes ogni file è un modulo. <code>use geom/point</code> legge <code>geom/point.hero</code> a partire dalla cartella del file che compili. Il nome del modulo è l&rsquo;ultima parte del percorso: le sue dichiarazioni si usano nella forma <code>point.qualcosa</code>.
   </p>
 
-  <h3>I percorsi partono dalla radice del programma</h3>
+  <h2>I percorsi partono dalla radice del programma</h2>
   <p>
     Se esegui <code>heroes run shapes/main.hero</code>, la cartella <code>shapes/</code> è la radice del programma. Tutti i percorsi <code>use</code>, in qualsiasi file, partono da quella cartella. L&rsquo;eccezione è un <code>use</code> che comincia con un nome tra parentesi angolari, <code>use &lt;rebel&gt;/strings</code>: raggiunge un pacchetto pubblicato da qualcun altro, l&rsquo;argomento del <a href="/it/docs/packages/">capitolo 13</a>.
   </p>
@@ -36,7 +36,7 @@ function rect(a: point.Point, b: point.Point) -&gt; i64
     <code>area.hero</code> e <code>point.hero</code> sono nella stessa cartella, ma <code>area.hero</code> indica comunque il percorso dalla radice. La dichiarazione <code>use geom/point</code> è quindi identica in <code>main.hero</code>, <code>geom/area.hero</code> e <code>render/ascii.hero</code>. Spostare il file che la contiene dentro il programma non cambia il modulo a cui si riferisce.
   </p>
 
-  <h3>Non si può salire</h3>
+  <h2>Non si può salire</h2>
   <p>
     Nessun <code>..</code>, nessuna barra iniziale, nessun modo di uscire dalla
     radice. Se ci provi, il compilatore ti dice qual è la regola invece di
@@ -53,7 +53,7 @@ error[module_path_climbs]: a `use` path cannot climb — every `use` starts at t
     Il programma può usare soltanto file dentro la propria radice. Per includere un file esterno, spostalo all&rsquo;interno oppure scegli come file iniziale uno in una cartella che contenga tutti i moduli necessari.
   </p>
 
-  <h3>Il nome è l&rsquo;ultimo pezzo</h3>
+  <h2>Il nome è l&rsquo;ultimo pezzo</h2>
   <p>
     <code>use geom/point</code> rende disponibile il nome <code>point</code>, ricavato dall&rsquo;ultima parte del percorso. Le cartelle non entrano nel nome: non si usa <code>geom_point</code> né <code>geom.point</code>.
   </p>
@@ -70,7 +70,7 @@ error[module_path_climbs]: a `use` path cannot climb — every `use` starts at t
     Per usare una dichiarazione di un altro modulo devi specificare il nome del modulo, detto qualificatore. Un tipo <code>Point</code> del modulo <code>point</code> si scrive con quel prefisso. Allo stesso modo, <code>point.span(...)</code> indica una funzione del modulo identificato dalla dichiarazione <code>use</code>.
   </p>
 
-  <h3>Due moduli possono finire con la stessa parola</h3>
+  <h2>Due moduli possono finire con la stessa parola</h2>
   <p>
     <code>scale.hero</code> nella radice e <code>render/scale.hero</code> hanno entrambi il nome <code>scale</code>. Possono esistere nello stesso programma, ma un file che usa entrambi deve distinguerli:
   </p>
@@ -93,7 +93,7 @@ error[module_binding_taken]: this file already calls `render/scale` by the name 
     <code>use render/scale as near_scale</code> assegna al modulo il nome <code>near_scale</code> solo in questo file. Un altro file può continuare a chiamarlo <code>scale</code>. Puoi quindi risolvere il conflitto senza modificare il modulo. L&rsquo;esempio stampa <code>10</code> usando lo <code>scale</code> della radice e <code>3</code> usando quello in <code>render/</code>.
   </p>
 
-  <h3>Evitare conflitti tra nomi</h3>
+  <h2>Evitare conflitti tra nomi</h2>
   <p>
     <code>use geom/point</code> dichiara il nome <code>point</code> nel file. Una variabile nello stesso file non può usare quel nome: nasconderebbe il modulo, come spiegato nel <a href="/it/docs/bindings-and-mutation/">capitolo 7</a>:
   </p>
@@ -108,7 +108,7 @@ error[shadowed_binding]: `point` is what this file calls the module `geom/point`
     Questa regola evita che <code>point.x</code> indichi il modulo in una funzione e una variabile in un&rsquo;altra. Il messaggio suggerisce due possibilità: rinominare il modulo oppure rinominare la variabile.
   </p>
 
-  <h3>Le regole di accesso ai moduli</h3>
+  <h2>Le regole di accesso ai moduli</h2>
   <p>
     Non esistono <code>public</code> e <code>private</code>: le dichiarazioni di un modulo sono accessibili a ogni file che lo usa, e un modulo dentro una cartella <code>internal</code> è privato del modulo a cui quella cartella appartiene, come spiega il <a href="/it/docs/packages/">capitolo 13</a>. Il qualificatore è sempre obbligatorio. Il compilatore segnala gli import circolari sulla riga <code>use</code>. Non servono file di progetto o configurazione: le cartelle organizzano i moduli e il file passato al comando determina la radice. Un programma che usa un pacchetto ha un file in più, il suo catalogo.
   </p>
