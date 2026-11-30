@@ -3157,7 +3157,7 @@ static int hero_cb_walk_crosses_win(CONTEXT *ctx, uintptr_t begin, uintptr_t *lo
  * them: at `--sanitize -O0` on the box, `deeper`'s first line read 16 bytes
  * reported against `hero_ccd_..._uw_throw`'s right redzone, 0x02840535f408
  * between the nested entry (0x02840535f730) and the door's record
- * (0x02840535f280), the runtime stack `[0x0284013600000, ...)`, where C's stack
+ * (0x02840535f280), the runtime stack `[0x28401360000, 0x28405360000)`, where C's stack
  * was `[0xb448200000, 0xb44c200000)`. Cleared from the stack's lowest byte to
  * the entry's end, as POSIX's jump hook clears a nested callback it abandons
  * (`hero_cb_abandon_entry`): nothing below the entry outlives it, the frames
