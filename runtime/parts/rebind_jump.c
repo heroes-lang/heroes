@@ -366,6 +366,55 @@ __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
     return t;
 }
 
+/* THE CONTEXT'S MASK IS ITS OWN THREAD'S ALONE (defect d-lane-fakestack-1),
+ * as a jump's is (`hero_rebind_masked`, below): where `rebind_decode.c` read
+ * `setcontext`'s words and found its load, a context is loaded as the C
+ * library loads it, its size word asked first, the mask it keeps given to the
+ * calling thread by `pthread_sigmask` where the C library's `sigprocmask`
+ * gave it to every thread, then the load, which touches no mask. Elsewhere
+ * the C library's own, as before this defect. Uninstrumented, as every jump
+ * here is: the load leaves this frame for good. */
+__attribute__((no_sanitize("address"))) static int hero_rebind_set_masked(const void *context) {
+    hero_rebind_load_fn load = atomic_load_explicit(&hero_rebind_real__setcontext, memory_order_acquire);
+    const unsigned char *uc = (const unsigned char *)context;
+    if (load == NULL || uc == NULL || hero_rebind_word(uc, HERO_REBIND_CTX_SIZE_WORD) == 0) {
+        return atomic_load_explicit(&hero_rebind_real_setcontext, memory_order_relaxed)(context);
+    }
+    uint32_t mask = hero_rebind_word32(uc, HERO_REBIND_CTX_MASK);
+    sigset_t set;
+    sigemptyset(&set);
+    memcpy(&set, &mask, sizeof set < sizeof mask ? sizeof set : sizeof mask);
+    pthread_sigmask(SIG_SETMASK, &set, NULL);
+    load((void *)(uintptr_t)(uc + HERO_REBIND_CTX_MCONTEXT));
+    __builtin_unreachable();
+}
+
+/* `swapcontext` as the C library makes it, its load the one above: the mark
+ * in bit 31 of `from`'s first word cleared, `from`'s link kept across the
+ * save, which clears it, and the mark set before the load, so the save's
+ * second return, when the program switches back to `from`, returns 0 here.
+ * Never a tail call: the frame the save holds stays under the load. */
+__attribute__((noinline, no_sanitize("address"), disable_tail_calls)) static int
+hero_rebind_swap_masked(void *from, const void *to) {
+    if (atomic_load_explicit(&hero_rebind_real__setcontext, memory_order_acquire) == NULL) {
+        return atomic_load_explicit(&hero_rebind_real_swapcontext, memory_order_relaxed)(from, to);
+    }
+    if (from == NULL || to == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    volatile uint32_t *mark = (volatile uint32_t *)((unsigned char *)from + HERO_REBIND_CTX_ONSTACK_WORD);
+    *mark &= 0x7fffffffu;
+    void *link;
+    memcpy(&link, (unsigned char *)from + HERO_REBIND_CTX_LINK, sizeof link);
+    int r = atomic_load_explicit(&hero_rebind_real_getcontext, memory_order_relaxed)(from);
+    memcpy((unsigned char *)from + HERO_REBIND_CTX_LINK, &link, sizeof link);
+    if (r != 0) return r;
+    if ((*mark & 0x80000000u) != 0) return 0;
+    *mark |= 0x80000000u;
+    return hero_rebind_set_masked(to);
+}
+
 /* Rule 5: a swap made while a handler stands suspends every standing entry
  * until this frame is resumed, so the wrapper is no tail call; its marks live
  * in its own frame, and only the entries it marked are released, by serial,
@@ -433,7 +482,7 @@ __attribute__((noinline, no_sanitize("address"))) static int hero_rebind_swapcon
     }
     if (hero_rebind_decoding(HERO_REBIND_CTX) && hero_rebind_ctx_valid(to)) hero_rebind_watch_end(to);
     hero_fiber_jump(toward);
-    int r = atomic_load_explicit(&hero_rebind_real_swapcontext, memory_order_relaxed)(from, to);
+    int r = hero_rebind_swap_masked(from, to);
     hero_fiber_here();
     if (own != NULL) hero_signal_switch_back(own, &outer, (uintptr_t)__builtin_frame_address(0));
     if (own != NULL) {
@@ -741,7 +790,7 @@ __attribute__((noinline, no_sanitize("address"))) static int hero_rebind_setcont
     if (hero_rebind_decoding(HERO_REBIND_CTX) && hero_rebind_ctx_valid(context)) hero_rebind_watch_end(context);
     hero_rebind_leaving();
     hero_fiber_jump(t);
-    int r = atomic_load_explicit(&hero_rebind_real_setcontext, memory_order_relaxed)(context);
+    int r = hero_rebind_set_masked(context);
     hero_fiber_here();
     if (own != NULL) hero_signal_switch_back(own, &outer, (uintptr_t)__builtin_frame_address(0));
     return r;

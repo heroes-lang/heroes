@@ -398,6 +398,108 @@ __attribute__((noinline, no_sanitize("address"))) static void hero_rebind_cal_ma
     if (ok) atomic_store_explicit(&hero_rebind_mask_read, 1, memory_order_release);
 }
 
+/* THE CONTEXT'S MASK GIVEN BACK TO ITS OWN THREAD ALONE (defect
+ * d-lane-fakestack-1). Darwin arm64's `setcontext` refuses a context whose
+ * size word is 0, gives the context's mask, at byte 4, back by `sigprocmask`,
+ * which Darwin applies to every thread of the process (d-lane-route-sig-1),
+ * then loads the machine context, 64 bytes in, by a branch to the C library's
+ * `_setcontext`, which it does not export and which touches no mask; and
+ * `swapcontext` saves by `getcontext`, a mark in bit 31 of the context's first
+ * word telling its first return from its second, and loads by that
+ * `setcontext` (libsystem_platform's disassembly read in lldb on this Mac,
+ * 2026-11-30). So a handler's `setcontext` back into its thread's loop gave
+ * every other thread the mask the loop had saved: a thread that had told the
+ * alarm to wait took it, the program hung (lane fakestack's reproducer at
+ * `-O2`, 19 runs of 19 on push 3's tree, `main` in the alarm's handler inside
+ * its wait for the others after its round had held the alarm), and a mask
+ * this runtime held around a record it changes was lifted.
+ * The words of `setcontext` are read here before `main`, each as this Mac's
+ * C library writes it but the offsets of its two calls and its branch; the
+ * branch's target is taken as `_setcontext` where its first words load the
+ * registers from the offsets this file reads (`HERO_REBIND_CTX_X19`,
+ * `HERO_REBIND_CTX_D8`), and asked to load a context saved here, which must
+ * come back with the thread's mask as the load found it. Where any of it does
+ * not read so, `setcontext` and `swapcontext` stay the C library's own
+ * (`rebind_jump.c`, the mask given back to its own thread). */
+#define HERO_REBIND_CTX_ONSTACK_WORD 0x00
+#define HERO_REBIND_CTX_MASK 0x04
+#define HERO_REBIND_CTX_LINK 0x20
+typedef void (*hero_rebind_load_fn)(void *);
+static _Atomic(hero_rebind_load_fn) hero_rebind_real__setcontext = NULL;
+
+/* `setcontext`'s words on this Mac; 0 where a call or the branch keeps an
+ * offset, read by its kind alone. */
+static const uint32_t hero_rebind_set_words[26] = {
+    0xd503237f, 0xa9be4ff4, 0xa9017bfd, 0x910043fd, 0xf9401408, 0xb40001c8, 0xaa0003f3,
+    0x91001001, 0x52800060, 0xd2800002, 0x00000000, 0x91010260, 0xa9417bfd, 0xa8c24ff4,
+    0xd50323ff, 0xca1e07d0, 0xb6f00050, 0xd4388e20, 0x00000000, 0x00000000, 0x528002c8,
+    0xb9000008, 0x12800000, 0xa9417bfd, 0xa8c24ff4, 0xd65f0fff,
+};
+
+/* `_setcontext`'s first words: x19..x28 from 0xa8 of the machine context,
+ * d8..d15 from 0x1a8, every 16 bytes. */
+static const uint32_t hero_rebind_load_words[13] = {
+    0xa94ad013, 0xa94bd815, 0xa94ce017, 0xa94de819, 0xa94ef01b, 0xfd40d408, 0xfd40dc09,
+    0xfd40e40a, 0xfd40ec0b, 0xfd40f40c, 0xfd40fc0d, 0xfd41040e, 0xfd410c0f,
+};
+
+static volatile int hero_rebind_cal_loads = 0;
+
+/* The load asked to resume a context `getcontext` saved in this frame, the
+ * thread's mask changed between the save and the load (SIGWINCH's bit turned
+ * over): it must come back here, once, with the mask as it was changed, never
+ * as the context saved it. Never a tail call: the frame the save holds stays
+ * under the load. */
+__attribute__((noinline, no_sanitize("address"), disable_tail_calls)) static bool
+hero_rebind_cal_load(hero_rebind_load_fn load) {
+    _Alignas(16) unsigned char ctx[1024];
+    hero_rebind_get_fn get = atomic_load(&hero_rebind_real_getcontext);
+    if (get == NULL) return false;
+    sigset_t was, flip, now;
+    if (pthread_sigmask(SIG_BLOCK, NULL, &was) != 0) return false;
+    flip = was;
+    int held_before = sigismember(&was, SIGWINCH);
+    if (held_before) {
+        sigdelset(&flip, SIGWINCH);
+    } else {
+        sigaddset(&flip, SIGWINCH);
+    }
+    memset(ctx, 0, sizeof ctx);
+    hero_rebind_cal_loads = 0;
+    if (get(ctx) != 0) return false;
+    if (hero_rebind_cal_loads == 0) {
+        hero_rebind_cal_loads = 1;
+        pthread_sigmask(SIG_SETMASK, &flip, NULL);
+        load(ctx + HERO_REBIND_CTX_MCONTEXT);
+        __builtin_trap();
+    }
+    bool kept = pthread_sigmask(SIG_BLOCK, NULL, &now) == 0 && sigismember(&now, SIGWINCH) == !held_before;
+    pthread_sigmask(SIG_SETMASK, &was, NULL);
+    return kept && hero_rebind_cal_loads == 1;
+}
+
+__attribute__((noinline, no_sanitize("address"))) static void hero_rebind_cal_set(void) {
+    uintptr_t at = hero_rebind_strip_i((uintptr_t)atomic_load(&hero_rebind_real_setcontext));
+    if (at == 0 || atomic_load(&hero_rebind_real_getcontext) == NULL) return;
+    const uint32_t *w = (const uint32_t *)at;
+    for (int i = 0; i < 26; i += 1) {
+        uint32_t want = hero_rebind_set_words[i];
+        if (want != 0 ? w[i] != want : (w[i] & 0x7c000000u) != 0x14000000u) return;
+    }
+    if ((w[10] & 0xfc000000u) != 0x94000000u || (w[18] & 0xfc000000u) != 0x14000000u ||
+        (w[19] & 0xfc000000u) != 0x94000000u) {
+        return;
+    }
+    int32_t imm = (int32_t)(w[18] << 6) >> 6;
+    const uint32_t *t = (const uint32_t *)(at + 18 * 4 + (uintptr_t)((intptr_t)imm * 4));
+    for (int i = 0; i < 13; i += 1) {
+        if (t[i] != hero_rebind_load_words[i]) return;
+    }
+    hero_rebind_load_fn load = (hero_rebind_load_fn)(uintptr_t)t;
+    if (!hero_rebind_cal_load(load)) return;
+    atomic_store_explicit(&hero_rebind_real__setcontext, load, memory_order_release);
+}
+
 /* `k` from one `_setjmp` at a known stack pointer, then every save checked at
  * this frame, 1 MiB deeper and on a second, `mmap`ed stack; a family that
  * fails any check, or that the build forces to fail, stays on route A. */
@@ -422,6 +524,7 @@ __attribute__((no_sanitize("address"))) static void hero_rebind_calibrate(void) 
     atomic_store_explicit(&hero_rebind_decodes, (HERO_REBIND_JMP | HERO_REBIND_CTX) & ~bad, memory_order_release);
     if ((bad & HERO_REBIND_CTX) == 0) hero_rebind_learn_start();
     hero_rebind_cal_mask();
+    if ((bad & HERO_REBIND_CTX) == 0) hero_rebind_cal_set();
 }
 #else
 /* Darwin x86-64: no decode is read here (no machine to calibrate it on), so
@@ -438,6 +541,11 @@ static uint32_t hero_rebind_word32(const unsigned char *buf, size_t at) {
     (void)at;
     return 0;
 }
+#define HERO_REBIND_CTX_ONSTACK_WORD 0
+#define HERO_REBIND_CTX_MASK 0
+#define HERO_REBIND_CTX_LINK 0
+typedef void (*hero_rebind_load_fn)(void *);
+static _Atomic(hero_rebind_load_fn) hero_rebind_real__setcontext = NULL;
 #endif
 
 #endif
