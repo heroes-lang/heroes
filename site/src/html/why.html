@@ -116,8 +116,11 @@ record Rect
   <h2>The language rules <span class="nod">&middot; <a href="/about/thanks/#fashion">fashion</a></span></h2>
   <ul class="pillars">
     <li><b>A line is understood by looking at that line.</b> Its meaning is
-    decided by the line and the function around it, never by something written
-    three files away. No inheritance, no macros, no exceptions, no implicit
+    decided by the line, the function around it and the declarations it names.
+    One rule reaches further, and the specification states it:
+    <code>x.f(y)</code> calls <code>x</code>&rsquo;s field <code>f</code> when
+    its record has one, and the function <code>f</code> otherwise, so a field
+    added to a record in another file changes what that line calls. No inheritance, no macros, no exceptions, no implicit
     conversions, no null: absence is a type, <code>i64?</code>. C&rsquo;s zero
     pointer keeps its own name, <code>nullptr</code>; a <code>ptr</code> is a
     bare address no Heroes code reads through, and the pointer a C library
@@ -143,7 +146,9 @@ record Rect
     <code>repeat</code>, sorting, the numeric conversions, and <code>map</code>,
     <code>filter</code>, <code>fold</code>, <code>find</code>,
     <code>any</code>, <code>all</code> and <code>range</code>, which are
-    themselves written in Heroes; plus reading and writing a file, the
+    themselves written in Heroes; starting a thread, a line of work that runs
+    beside the others, and waiting for it, a mailbox between threads, plus
+    reading and writing a file, the
     command-line arguments and <code>exit</code>. Everything else is a C
     library you declare yourself, or a package of Heroes code your program
     carries with it, which <code>heroes add</code> fetches from an index, the
@@ -153,12 +158,13 @@ record Rect
     which a program takes or leaves; the compiler itself is written without
     it. The index on the web is still to be built, so today a program takes
     Rebel from the folder of the repository that holds it.</li>
-    <li><b>Parallel work carries one number.</b> A thread takes an
-    <code>i64</code> and gives one back. Put a list inside a callback&rsquo;s
-    type and the compiler refuses it before anything runs, with
-    <code>error[ffi_type]</code>, and its note tells you to hand C a pointer
-    and a length instead. Spreading a large array across cores is not what
-    this language does today.</li>
+    <li><b>Threads share nothing.</b> A thread started with
+    <code>spawn</code> receives its argument as a copy and gives its answer
+    back as one, and a mailbox carries copies between threads. No two threads
+    hold the same data, so there is nothing to lock; the price is that a large
+    array handed to four threads is copied four times, and no thread can work
+    on part of an array another one holds. A C pointer never crosses, and the
+    compiler says so with <code>error[thread_crossing]</code>.</li>
     <li><b>Past the C boundary, what is checked is what you wrote down.</b>
     clang checks that your declarations match the library&rsquo;s header. A
     handle, the pointer to something the library keeps for itself, taken with a
@@ -180,6 +186,11 @@ record Rect
     them changes it. Speed is not a goal of this language, and a crash or a
     corrupted memory is a bug. No benchmark against another language has been
     published, and this page will say so until one has.</li>
+    <li><b>A stop cannot be caught.</b> An index out of range, an overflow, or
+    <code>.must()</code> on an error ends the whole program at once, every
+    thread with it; nothing catches the stop and nothing recovers from it. A
+    server that has to outlive a bad request checks the index itself and
+    answers the error as a value.</li>
     <li><b>You write more.</b> Arguments are named where two parameters share a
     type, every call that can fail is answered on its own line, and there are
     no anonymous functions, no inheritance, no overloading, no second variable

@@ -118,8 +118,12 @@ record Rect
   <h2>Le regole del linguaggio <span class="nod">&middot; <a href="/it/about/thanks/#fashion">fashion</a></span></h2>
   <ul class="pillars">
     <li><b>Una riga si capisce guardando quella riga.</b> Il suo significato è
-    deciso dalla riga e dalla funzione intorno, mai da qualcosa scritto tre file
-    più in là. Niente ereditarietà, niente macro, niente eccezioni, niente
+    deciso dalla riga, dalla funzione intorno e dalle dichiarazioni che nomina.
+    Una regola arriva più lontano, e la specifica la dice:
+    <code>x.f(y)</code> chiama il campo <code>f</code> di <code>x</code> quando
+    il suo record ne ha uno, e la funzione <code>f</code> altrimenti, quindi un
+    campo aggiunto a un record in un altro file cambia cosa chiama quella
+    riga. Niente ereditarietà, niente macro, niente eccezioni, niente
     conversioni automatiche, niente null: l&rsquo;assenza è un tipo,
     <code>i64?</code>. Il puntatore a zero del C conserva il suo nome,
     <code>nullptr</code>; un <code>ptr</code> è un indirizzo nudo che nessun
@@ -147,8 +151,9 @@ record Rect
     l&rsquo;ordinamento, le conversioni
     numeriche, e <code>map</code>, <code>filter</code>, <code>fold</code>,
     <code>find</code>, <code>any</code>, <code>all</code> e
-    <code>range</code>, che sono scritte in Heroes a loro volta; più leggere e
-    scrivere un file, gli argomenti della riga di comando ed <code>exit</code>.
+    <code>range</code>, che sono scritte in Heroes a loro volta; avviare un thread, una parte del
+    programma che lavora in parallelo alle altre, e aspettarlo, una mailbox
+    tra thread, più leggere e scrivere un file, gli argomenti della riga di comando ed <code>exit</code>.
     Tutto il resto è una libreria C che dichiari tu, oppure un pacchetto di
     codice Heroes che il tuo programma porta con sé, e che
     <code>heroes add</code> scarica da un indice, il posto dove i pacchetti
@@ -158,12 +163,14 @@ record Rect
     dati, che un programma prende o lascia; il compilatore stesso è scritto
     senza. L&rsquo;indice sul web è ancora da costruire, quindi oggi un
     programma prende Rebel dalla cartella del repository che lo contiene.</li>
-    <li><b>Il lavoro in parallelo porta un numero solo.</b> Un thread prende
-    un <code>i64</code> e ne restituisce uno. Se metti una lista dentro il
-    tipo di una callback, il compilatore la rifiuta prima che il programma
-    parta, con <code>error[ffi_type]</code>, e la sua nota ti dice di passare
-    al C un puntatore e una lunghezza. Distribuire un array grande su più core
-    non è quello che questo linguaggio fa oggi.</li>
+    <li><b>I thread non condividono niente.</b> Un thread avviato con
+    <code>spawn</code> riceve il suo argomento come copia e restituisce la
+    risposta allo stesso modo, e una mailbox porta copie da un thread
+    all&rsquo;altro. Due thread non hanno mai gli stessi dati, quindi non
+    c&rsquo;è niente da bloccare; il prezzo è che un array grande dato a
+    quattro thread viene copiato quattro volte, e nessun thread può lavorare
+    su una parte di un array che tiene un altro. Un puntatore C non passa mai,
+    e il compilatore lo dice con <code>error[thread_crossing]</code>.</li>
     <li><b>Oltre il confine con il C si controlla quello che hai scritto.</b>
     clang verifica che le tue dichiarazioni combacino con l&rsquo;header della
     libreria. Un handle, il puntatore a qualcosa che la libreria tiene per sé,
@@ -186,6 +193,12 @@ record Rect
     è un obiettivo di questo linguaggio, e un crash o una memoria corrotta sono
     un bug. Nessun confronto di velocità con un altro linguaggio è stato
     pubblicato, e questa pagina lo dirà finché non ce ne sarà uno.</li>
+    <li><b>Un arresto non si può intercettare.</b> Un indice fuori dai limiti,
+    un intero che trabocca o <code>.must()</code> su un errore fermano subito
+    tutto il programma, ogni thread compreso; niente intercetta
+    l&rsquo;arresto e niente ne riparte. Un server che deve sopravvivere a una
+    richiesta sbagliata controlla l&rsquo;indice da sé e risponde
+    all&rsquo;errore come valore.</li>
     <li><b>Si scrive di più.</b> Gli argomenti vanno nominati quando due
     parametri hanno lo stesso tipo, ogni chiamata che può fallire va gestita
     sulla sua riga, e non ci sono funzioni anonime, ereditarietà, overloading,

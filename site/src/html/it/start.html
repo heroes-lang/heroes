@@ -20,7 +20,7 @@ read 42
 failed: not_a_digit (expected 0-9)
 20</code></pre>
   <p>
-    La terza riga richiede <b>meno di dieci secondi</b> su un MacBook Air, la
+    Il terzo comando richiede <b>meno di dieci secondi</b> su un MacBook Air, la
     macchina da cui viene ogni misura di questo sito. Costruisce un compilatore
     da un solo file C generato da Heroes, ed è per questo che
     ti basta clang.
@@ -28,7 +28,7 @@ failed: not_a_digit (expected 0-9)
   <p>
     Quel file C si aggiorna a ogni release, la versione che il progetto
     pubblica, e nel frattempo solo quando serve, quindi spesso è il compilatore
-    di qualche giorno prima. La quarta riga gli fa costruire il compilatore di
+    di qualche giorno prima. Il quarto comando gli fa costruire il compilatore di
     oggi a partire dai suoi sorgenti, scritti in Heroes, e sulla stessa
     macchina ci mette qualche minuto. Da lì in poi ogni comando usa
     <code>./heroes</code>, il compilatore di oggi, quello che questo sito
@@ -65,7 +65,7 @@ failed: not_a_digit (expected 0-9)
 $ export PATH="$(brew --prefix llvm)/bin:$PATH"</code></pre>
   <p>
     Il compilatore chiama clang per nome ogni volta che costruisce qualcosa,
-    quarta riga compresa, quindi risponde il primo clang di quell&rsquo;elenco.
+    quarto comando compreso, quindi risponde il primo clang di quell&rsquo;elenco.
     Dopo, i cinque comandi funzionano così come sono scritti. La riga con
     <code>export</code> vale finché resta aperta la finestra del terminale; per
     tenerla, aggiungila al file che la tua shell legge quando parte.
@@ -97,11 +97,18 @@ $ ./heroes-seed.exe build selfhost/main.hero -o heroes.exe</code></pre>
     Windows, a ogni modifica.
   </p>
 
-  <h2>Eseguilo dalla cartella del repository</h2>
+  <h2>Eseguilo da qualunque cartella</h2>
   <p>
     <code>heroes run</code> cerca il runtime, cioè il codice di supporto che
-    finisce dentro ogni binario, in <code>./runtime</code>. Quindi eseguilo
-    dalla cartella in cui hai clonato. Da qualunque altro posto, digli dov&rsquo;è:
+    finisce dentro ogni binario, in <code>./runtime</code> e poi accanto al
+    compilatore stesso, quindi il compilatore che hai costruito funziona da
+    qualunque cartella. Il resto di questo sito lo scrive <code>heroes</code>;
+    per scriverlo così, esegui questo nella cartella del clone:
+  </p>
+  <pre><code>$ export PATH="$PWD:$PATH"</code></pre>
+  <p>
+    Come la riga per clang, dura quanto la finestra del terminale. Se copi il
+    compilatore altrove, digli dov&rsquo;è il runtime:
   </p>
   <pre><code>$ HEROES_RUNTIME=~/heroes/runtime heroes run hello.hero</code></pre>
   <p>
@@ -164,6 +171,22 @@ we can be heroes</code></pre>
     che lo esegue e l&rsquo;output che stampa.
   </p>
 
+  <h2>Nel tuo editor</h2>
+  <p>
+    Il repository contiene un&rsquo;estensione per VS Code, in
+    <code>editors/vscode/</code>. Colora i file Heroes e segna come sbagliata,
+    mentre scrivi, una parola presa da un altro linguaggio, come
+    <code>struct</code> o <code>let</code>. Esegue <code>check</code>,
+    <code>build</code>, <code>run</code> e <code>test</code> sul file aperto
+    come task, comandi che l&rsquo;editor lancia per te, con i messaggi del
+    compilatore nel suo pannello Problems; e con F5 ferma un programma dove
+    chiedi, attraverso lldb, il debugger, mostrandone i valori come li scrive
+    Heroes. Trova il compilatore nell&rsquo;impostazione
+    <code>heroes.path</code>, altrimenti alla radice della cartella che apri,
+    dove il clone lo costruisce, altrimenti nel tuo <code>PATH</code>.
+    <code>editors/README.md</code> spiega come impacchettarla e installarla.
+  </p>
+
   <h2>Se qualcosa va storto</h2>
   <p>
     <code>./heroes doctor</code> segnala cosa manca sul tuo computer. I messaggi d&rsquo;errore indicano cosa si aspettava il compilatore e in quale punto del codice. La documentazione spiega <a href="/it/docs/errors/">come leggerli</a>. Se qualcosa non torna e questi non lo spiegano, segnalalo sull&rsquo;<a href="https://github.com/heroes-lang/heroes/issues">issue tracker</a>, il sistema per segnalare problemi: un programma che dovrebbe compilare e non compila, o che compila e dà la risposta sbagliata, è la cosa più utile che questo progetto possa ricevere. Un problema di sicurezza, soprattutto un programma Heroes che va in crash su un accesso sbagliato alla memoria o la corrompe, non va in una segnalazione pubblica: si manda con il modulo privato della scheda Security del repository, e <a href="https://github.com/heroes-lang/heroes/blob/main/SECURITY.md">SECURITY.md</a> spiega come.
@@ -177,5 +200,5 @@ we can be heroes</code></pre>
   </p>
 
   <footer>
-    <p>Heroes non ha ancora un installer. Per compilarlo servono un compilatore C e le due righe qui sopra che lo costruiscono. L&rsquo;installazione con un solo comando è prevista, ma non è ancora disponibile.</p>
+    <p>Heroes non ha ancora un installer. Per compilarlo servono un compilatore C e i due comandi qui sopra che lo costruiscono. L&rsquo;installazione con un solo comando è prevista, ma non è ancora disponibile.</p>
   </footer>

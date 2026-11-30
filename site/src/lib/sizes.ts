@@ -111,12 +111,17 @@ export function sizes(): { modules: number; lines: number; sittings: number } {
   return cached;
 }
 
-/** `{{modules}}`, `{{linesK}}` and `{{sittings}}` in a fragment, floored. */
+/**
+ * `{{modules}}`, `{{linesK}}` and `{{sittings}}` in a fragment, floored: the
+ * lines to two significant digits, a total's step (`site/CLAUDE.md` § A number
+ * on the page is generated, or it is a threshold), which the page prints with
+ * a `+` after it.
+ */
 export function fillSizes(html: string): string {
   if (!html.includes('{{modules}}') && !html.includes('{{linesK}}') && !html.includes('{{sittings}}')) return html;
   const size = sizes();
   return html
     .replaceAll('{{modules}}', String(floored(size.modules, 10)))
-    .replaceAll('{{linesK}}', String(floored(size.lines, 1000) / 1000))
+    .replaceAll('{{linesK}}', String(significant(size.lines, 2) / 1000))
     .replaceAll('{{sittings}}', String(floored(size.sittings, 10)));
 }

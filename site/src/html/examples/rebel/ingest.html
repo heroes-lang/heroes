@@ -1,4 +1,4 @@
-<p class="tagline">An event pipeline like Kafka Connect and Kafka Streams, in small: events cut into windows of time, archived to S3 and summed in PostgreSQL.</p>
+<p class="tagline">An event pipeline like Kafka Connect and Kafka Streams: events cut into windows of time, archived to S3 and summed in PostgreSQL.</p>
 
 <p>A member of a Kafka consumer group, Kafka being a server that keeps streams of events in order, reads the events producers write, in JSON or MessagePack, and cuts them into fixed windows of time by when each event happened, waiting a while for events that arrive late. Each closed window is written to S3 storage twice, an LZ4 copy for quick reading and a Zstandard copy for the archive, each checked before it is stored, and its counts, sums and percentiles go to PostgreSQL in one transaction with a ledger of every object written. A write that still fails after its retries is kept as a job to replay later, and the pipeline&rsquo;s place in the stream moves only past what has been written.</p>
 

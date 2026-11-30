@@ -562,10 +562,19 @@ const CLAIMS: Claim[] = [
   // The corpus the mutation table was taken over. Bound to the measurement that
   // recorded the run, not to today's `examples/`: the transcript is evidence
   // about a past run and the sentence around it has to keep saying which run.
+  // Since 2026-11-30 the sentence says the size as a threshold, "every program
+  // in examples/, more than a hundred" (the site panel's languages seat: "the
+  // 120 programs examples/ holds today" was false once the folder held 144),
+  // so the row asks the record's count to stand above that threshold and the
+  // page to spell it: a record of a smaller run turns the build red.
   { page: 'site/src/html/docs/errors.html', what: 'the corpus the mutation table was taken over',
-    fact: mutationCorpus, shape: (n) => new RegExp(`complete run on the ${n} programs`, 'i') },
+    fact: mutationCorpus, shape: () => (mutationCorpus() > 100
+      ? /complete run on every program in\s+<code>examples\/<\/code>,\s+more than a hundred/i
+      : /(?!)/) },
   { page: 'site/src/html/it/docs/errors.html', what: 'the corpus the mutation table was taken over',
-    fact: mutationCorpus, shape: (n) => new RegExp(`completa sui ${n} programmi`, 'i') },
+    fact: mutationCorpus, shape: () => (mutationCorpus() > 100
+      ? /completa su ogni programma di\s+<code>examples\/<\/code>,\s+più di cento/i
+      : /(?!)/) },
   // The held-out suite and its reserve, from the suite lines the freeze
   // committed: how many tasks the claim's test is scored on, and how many wait
   // to replace a task its canary burns.
@@ -582,9 +591,9 @@ const CLAIMS: Claim[] = [
   // R8). A version is written in digits, so the shape reads the fact itself
   // and ignores the number word it is handed.
   { page: 'site/src/html/docs/errors.html', what: 'the schema check --json writes, on stderr',
-    fact: jsonSchema, shape: () => new RegExp(`JSON, schema ${jsonSchema()}, written to stderr`, 'i') },
+    fact: jsonSchema, shape: () => new RegExp(`JSON, schema ${jsonSchema()}, written to stderr, when\\s+the command carries <code>--json</code>`, 'i') },
   { page: 'site/src/html/it/docs/errors.html', what: 'the schema check --json writes, on stderr',
-    fact: jsonSchema, shape: () => new RegExp(`JSON, schema ${jsonSchema()}, scritto su stderr`, 'i') },
+    fact: jsonSchema, shape: () => new RegExp(`JSON, schema ${jsonSchema()}, scritto su stderr, se\\s+il comando porta <code>--json</code>`, 'i') },
 ];
 
 /**
@@ -667,6 +676,72 @@ function checkChapterRefs(html: string, pagePath: string): string[] {
 }
 
 /**
+ * A transcript of a check case is that case's `.expected`, line for line.
+ *
+ * A `pre.diag` on a page is compiler output, copied, and the cases under
+ * `tests/golden/check/` pin what the compiler prints for each of them in a
+ * `.expected` beside it, one `<path>:<line>:<column>: <message>` a line. The
+ * site panel's devex seat found the drift on 2026-11-30: chapter 2's two
+ * messages about swapped arguments were an older compiler's words, a
+ * `certain` fix where today's offers two guesses, and the keywords' three
+ * places pointed seventeen lines above where the case now holds them, while
+ * every `.expected` had moved with the compiler. Nothing on the page was
+ * held to the case. So every message line of a `pre.diag` that names a check
+ * case must be a whole line of that case's `.expected`, with its place: the
+ * one-line form `heroes check --brief` prints carries the place on the
+ * message line itself, and the full form on the `at` line under it.
+ *
+ * It holds the message line, the line a compiler change moves, and not the
+ * excerpt, the caret or the fixes, which `.expected` does not pin; those are
+ * still copied from a run, as the brief of every site change asks.
+ */
+const CHECK_CASES = 'tests/golden/check/';
+
+const ENTITIES: Record<string, string> = { '&lt;': '<', '&gt;': '>', '&amp;': '&', '&quot;': '"', '&#39;': "'" };
+
+/** A line of a code block as a reader sees it: no markup, entities read. */
+function shownText(line: string): string {
+  return line.replace(/<[^>]*>/g, '').replace(/&(?:lt|gt|amp|quot|#39);/g, (e) => ENTITIES[e]);
+}
+
+export function checkDiagTranscripts(html: string, pagePath: string): string[] {
+  const out: string[] = [];
+  const expected = new Map<string, Set<string> | null>();
+  const linesOf = (file: string): Set<string> | null => {
+    if (!expected.has(file)) {
+      const path = file.replace(/\.hero$/, '.expected');
+      let text: string | null = null;
+      try { text = readText(path); } catch { text = null; }
+      expected.set(file, text === null ? null : new Set(text.split('\n')));
+    }
+    return expected.get(file)!;
+  };
+  for (const block of html.matchAll(/<pre class="diag[^"]*"><code>([\s\S]*?)<\/code><\/pre>/g)) {
+    const lines = block[1].split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      if (!lines[i].startsWith('<span class="msg">')) continue;
+      const shown = shownText(lines[i]);
+      const brief = /^(\S+\.hero):\d+:\d+: /.exec(shown);
+      const at = i + 1 < lines.length ? /^\s+at (\S+\.hero):(\d+):(\d+)\s*$/.exec(shownText(lines[i + 1])) : null;
+      const file = brief !== null ? brief[1] : at !== null ? at[1] : null;
+      if (file === null || !file.startsWith(CHECK_CASES)) continue;
+      const line = brief !== null ? shown : `${at![1]}:${at![2]}:${at![3]}: ${shown}`;
+      const pinned = linesOf(file);
+      if (pinned === null) {
+        out.push(`${pagePath}: a diagnostic names ${file}, and the tree holds no ${file.replace(/\.hero$/, '.expected')} to hold it to.`);
+      } else if (!pinned.has(line)) {
+        out.push(
+          `${pagePath}: a diagnostic on the page is not a line of ${file.replace(/\.hero$/, '.expected')}:\n` +
+            `      ${line}\n` +
+            `    Copy the message from the compiler's output for that case, with its place.`
+        );
+      }
+    }
+  }
+  return out;
+}
+
+/**
  * The pages whose claims have been checked in this build, for the end-of-build
  * audit. A FILE rather than a Set, and the reason is a module boundary: the
  * pages run this code from Astro's prerender bundle, and the build-done hook in
@@ -703,6 +778,7 @@ export function checkClaims(html: string, pagePath: string): void {
   }
   problems.push(...checkChapterDiagnostics(html, pagePath));
   problems.push(...checkChapterRefs(html, pagePath));
+  problems.push(...checkDiagTranscripts(html, pagePath));
   problems.push(...checkNods(html, pagePath));
   problems.push(...checkNoWrongTwin(html, pagePath));
   problems.push(...checkFixpointLeg(html, pagePath));

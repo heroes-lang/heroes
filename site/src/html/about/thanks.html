@@ -96,8 +96,11 @@
     how long a specification is allowed to be. Pascal-P4, at roughly four
     thousand lines, once showed how little a self-hosting compiler needs; that
     is history, not a size this project holds itself to. Wirth
-    also wrote an entire operating system in a language with no raw pointers, and
-    nothing argues harder for this whole approach. Oberon dropped
+    also wrote an entire operating system in Oberon, a language whose pointers
+    the compiler checks, with every raw access to memory fenced inside one
+    pseudo-module, <code>SYSTEM</code>, that a file had to import by name.
+    Heroes weighed the same fence, a <code>raw</code> module, and
+    <a href="/why/not/#raw">refused it</a>. Oberon dropped
     Modula&rsquo;s variant record, which Wirth found mostly misused to get
     around the types, and for that reason Heroes refused to bind a C union, a
     type whose fields all share one piece of memory, as a <code>variant</code>.

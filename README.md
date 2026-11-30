@@ -269,9 +269,11 @@ the compiler's own corpus. **The third, the rewrite rate, was measured for the
 first time on forty held-out tasks sealed before the run, under a prediction
 pushed first: with the thesis's rules and without them, the models solved the
 same tasks within three turns, so the test of the thesis it belongs to read
-inconclusive** (measurement 052, in `docs/measurements/`). The figures are stated on the site
-at the publication gate, and until then the formula stays the design rule it
-always was rather than an audited one. This is written here rather than
+inconclusive** (measurement 052, in `docs/measurements/`): on the model fixed
+in advance, Sonnet 5.5 with the specification in the prompt, 116 of 120
+programs were green by the third turn in each arm, +0.0 points, and not one
+of the 120 pairs disagreed. The site states the same figures, and the formula
+stays the design rule it always was rather than an audited one. This is written here rather than
 discovered by a reader, because measurement beats opinion in this project, the
 author's included.
 

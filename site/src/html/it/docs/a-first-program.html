@@ -7,7 +7,7 @@
   </p>
 
   <p>
-    Per scrivere il tuo primo programma Heroes basta un file con una funzione <code>main</code>. Non servono file di progetto né librerie da importare per stampare un risultato.
+    Non servono file di progetto né librerie da importare per stampare un risultato.
   </p>
 
   <h2>Il programma, tutto quanto</h2>
@@ -18,6 +18,9 @@
   </figure>
   <pre><code>$ heroes run examples/gallery/00-first.hero
 20</code></pre>
+  <p>
+    <code>heroes</code> è il compilatore che <a href="/it/start/">Inizia</a> costruisce in cinque comandi: <code>./heroes</code> nella cartella del clone, oppure <code>heroes</code> quando quella cartella è nel tuo <code>PATH</code>, l&rsquo;elenco delle cartelle in cui il terminale cerca i programmi. I comandi di questi capitoli si danno dalla cartella del clone.
+  </p>
   <p>
     <code>function main()</code> definisce il punto di partenza del programma. Non riceve argomenti e non restituisce un valore, quindi dopo le parentesi non compare un tipo di ritorno. Una funzione che restituisce un numero intero lo indica con <code>-&gt; i64</code>. <code>print</code> è una funzione predefinita: stampa gli argomenti uno dopo l&rsquo;altro, poi va a capo.
   </p>
@@ -46,7 +49,8 @@ error[indentation_not_multiple_of_4]: indentation must be exactly 4 spaces per l
   at hello.hero:2:1
     |
   2 |   print("hi")
-    | ^^</code></pre>
+    | ^^
+  fix (certain): indent with 4 spaces</code></pre>
   <p>
     Anche i tab producono un errore, con un messaggio specifico. Un rientro uniforme rende più facile confrontare due versioni dello stesso file. <code>heroes fmt</code> stampa il codice nel formato standard del linguaggio. I file già formattati restano identici, byte per byte.
   </p>
@@ -113,8 +117,8 @@ ok   "a rectangle keeps its size when it moves"
 2 tests, all passed</code></pre>
 
   <p class="next">
-    Poi: <b><a href="/it/docs/errors/">Errori</a></b>: leggere un messaggio del
-    compilatore, applicarne la correzione, e vedere cosa non rileva.
+    Poi: <b><a href="/it/docs/errors/">Errori</a></b>, dove leggi un messaggio
+    del compilatore, ne applichi la correzione e vedi cosa non rileva.
     <a href="/it/docs/">Torna all&rsquo;elenco dei capitoli</a>.
   </p>
 

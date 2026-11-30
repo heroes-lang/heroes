@@ -9,7 +9,7 @@
       <p class="promise">Decades of <span class="nw">programming-language</span> history, <span class="turn"><em>condensed into fewer than 16K tokens</em>.</span></p>
       <div class="cta">
         <a class="primary" href="/spec/">Read the specification</a>
-        <a class="ghost" href="/examples/">See the code</a>
+        <a class="ghost" href="/examples/#gallery">See the code</a>
       </div>
     </div>
     <svg class="corridor night" viewBox="0 -100 1600 740" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
@@ -21,11 +21,11 @@
 
   <section class="hour hour-1">
     <div class="in">
-      <p class="clock"><span><span class="t" aria-hidden="true">01<i>:</i>00</span></span></p>
+      <p class="clock"><span><span class="t" aria-hidden="true">01<i>:</i>00<span class="dot"> &middot; </span></span><span class="label">What it is</span></span></p>
       <div class="prose">
-        <p class="lede">It reads like Python and has all the power of C. Many
-        of the mistakes LLMs make, the AI models that write code, simply
-        don&rsquo;t compile here.</p>
+        <p class="lede">Many of the mistakes LLMs make, the AI models that
+        write code, simply don&rsquo;t compile here. It reads like Python, with
+        all the power of C underneath.</p>
       </div>
       <div class="side">
         <div class="demo">
@@ -72,13 +72,13 @@ function name_of(t: Token) -&gt; str
           <li>
             <span class="n">0</span>
             <span class="what">exceptions, garbage collector, null in your own types</span>
-            <span class="how">The code shows where a value may be missing or an operation may fail. Memory is freed automatically, without a garbage collector, a system that looks for unused data and can pause your program.
+            <span class="how">The code shows where a value may be missing or an operation may fail. Memory is freed by counting references, which is enough because values cannot form cycles: there is no garbage collector, a system that looks for unused data and can pause your program.
             <a href="/docs/failure-is-a-value/">how to handle errors&nbsp;&rarr;</a></span>
           </li>
           <li>
             <span class="n">1</span>
             <span class="what">command for all the tools</span>
-            <span class="how">One executable builds, runs, tests, formats and checks your code. It is written in Heroes.
+            <span class="how">One executable builds, runs, tests, formats and checks your code. It is written in Heroes, by an AI assistant.
             <a href="/project/#self-hosted">it compiles itself&nbsp;&rarr;</a></span>
           </li>
         </ul>
@@ -92,14 +92,14 @@ function name_of(t: Token) -&gt; str
 
   <section class="hour hour-2">
     <div class="in">
-      <p class="clock"><span><span class="t" aria-hidden="true">02<i>:</i>00</span></span></p>
+      <p class="clock"><span><span class="t" aria-hidden="true">02<i>:</i>00<span class="dot"> &middot; </span></span><span class="label">Messages and fixes</span></span></p>
       <div class="prose">
-        <h2>The compiler reports mistakes</h2>
+        <h2>Mistakes stop at the compiler</h2>
         <p>
           A model writes <code>totl</code> instead of <code>total</code>. In languages that let an assignment declare a variable, a typo like this can create a new variable. Heroes uses different syntax for declaring and updating variables: the compiler rejects the unknown name and suggests a correction:
         </p>
         <p>
-          The compiler also catches swapped labelled arguments, missing cases and keywords from other languages. Each message identifies the problem and its location in the code. When possible, it suggests a fix; fixes marked <code>certain</code> can be applied automatically.
+          The compiler also catches swapped labelled arguments, missing cases and keywords from other languages. Each message identifies the problem and its location in the code. When possible, it suggests a fix; fixes marked <code>certain</code> can be applied automatically. An agent reads the same messages as data with <code>heroes check --json</code>, and <code>heroes check --apply</code> hands back the program with its certain fixes written.
         </p>
         <p class="more"><a href="/docs/errors/">More error examples&nbsp;&rarr;</a></p>
       </div>
@@ -109,6 +109,7 @@ function name_of(t: Token) -&gt; str
      |
   10 |         totl @ total + x  <span class="c">#~ unknown_name</span>
      |         ^^^^
+<span class="note">  note: `totl @ …` changes a cell that already exists; a new cell is declared `totl @= &lt;value&gt;`, and a value bound once with `totl = &lt;value&gt;`</span>
   fix (certain): rename to `total`</code></pre>
       </div>
     </div>
@@ -116,7 +117,7 @@ function name_of(t: Token) -&gt; str
 
   <section class="hour hour-3">
     <div class="in">
-      <p class="clock"><span><span class="t" aria-hidden="true">03<i>:</i>00</span></span></p>
+      <p class="clock"><span><span class="t" aria-hidden="true">03<i>:</i>00<span class="dot"> &middot; </span></span><span class="label">Put to the test</span></span></p>
       <div class="wide">
         <h2>The thesis</h2>
         <blockquote class="thesis">
@@ -127,10 +128,10 @@ function name_of(t: Token) -&gt; str
       </div>
       <div class="wide cols">
         <p>
-          One part of the thesis has been tested. <code>heroes mutate</code> introduces one realistic mistake at a time into working programs and counts how many the compiler catches. It repeats the run with the Heroes-specific checks switched off. The rules that require an argument&rsquo;s name and refuse a reused one carry the difference: with them off, those mistakes compile. The same table names the mistakes no check catches.
+          One part of the thesis has been tested. <code>heroes mutate</code> introduces one realistic mistake at a time into working programs and counts how many the compiler catches. It repeats the run with the Heroes-specific checks switched off. The rules that require argument names where two parameters share a type, and refuse a name already declared, carry the difference: with them off, those mistakes compile. The same table names the mistakes no check catches.
         </p>
         <p>
-          The other part is the total number of tokens a working program costs, corrections included, with the Heroes-specific checks on and with them off. The instrument that measures it has run once, on tasks written and sealed before the run, under a prediction published first. With the Heroes-specific checks and without them, the models solved the same tasks within three tries: for the experiment, that result is called inconclusive. The figures are stated at the publication gate. A comparison with other languages comes after it.
+          The other part is the total number of tokens a working program costs, corrections included, with the Heroes-specific checks on and with them off. The instrument that measures it has run once, on tasks written and sealed before the run, under a prediction published first. With the Heroes-specific checks and without them, the models solved the same tasks within three tries: for the experiment, that result is called inconclusive. On the measure chosen before the run, Claude Sonnet 5.5 wrote 116 working programs of 120 by the third try either way, and every program that worked with the checks worked without them too. A comparison with other languages comes later.
         </p>
       </div>
       <div class="wide"><p class="more"><a href="/why/measured/">What is measured&nbsp;&rarr;</a> <a href="/docs/errors/#measured">The available results&nbsp;&rarr;</a></p></div>
@@ -139,7 +140,7 @@ function name_of(t: Token) -&gt; str
 
   <section class="hour hour-4">
     <div class="in">
-      <p class="clock"><span><span class="t" aria-hidden="true">04<i>:</i>00</span></span></p>
+      <p class="clock"><span><span class="t" aria-hidden="true">04<i>:</i>00<span class="dot"> &middot; </span></span><span class="label">The C boundary</span></span></p>
       <div class="prose">
         <h2>Heroes uses C libraries</h2>
         <p>
@@ -167,7 +168,7 @@ function name_of(t: Token) -&gt; str
        comment and the next is that section and nothing else. -->
   <section class="hour hour-5">
     <div class="in">
-      <p class="clock"><span><span class="t" aria-hidden="true">05<i>:</i>00</span><span class="nod">&middot; <a href="/about/thanks/#rebel-rebel">rebel rebel</a> &middot;</span></span></p>
+      <p class="clock"><span><span class="t" aria-hidden="true">05<i>:</i>00<span class="dot"> &middot; </span></span><span class="label">Rebel</span><span class="nod">&middot; <a href="/about/thanks/#rebel-rebel">rebel rebel</a> &middot;</span></span></p>
       <div class="prose">
         <h2 id="rebel">A library, if you want one</h2>
         <p class="joke">Heroes has no standard library, unless you want to <a href="/rebel/">rebel</a>.</p>
@@ -175,21 +176,22 @@ function name_of(t: Token) -&gt; str
           Rebel is the library this project writes for Heroes, from scratch and in Heroes: {{rebelPackages}} packages, from text and time zones to the network, databases and cryptography. It is optional. The compiler is written without it, and a program that does not take it carries none of it.
         </p>
         <p>
-          With Rebel the project has written {{rebelApplications}} applications, more than {{rebelApplicationLinesK}}k lines of Heroes in all. Many stand beside a program every developer knows, SQLite, Redis, git, etcd, Keycloak, Envoy, Kafka, Meilisearch, and do the same kind of work, written in Heroes rather than wrapped around the original. Each has a recorded demo session, which a check runs again and compares with the recording whenever Rebel or the program changes. A few:
+          With Rebel the project has written {{rebelApplications}} applications, more than {{rebelApplicationLinesK}}k lines of Heroes in all. Many do the same kind of work as a well-known program: SQLite, Redis, git, etcd, Keycloak, Envoy, Kafka, Meilisearch. They are written in Heroes, not wrapped around the original. Each has a recorded demo session, which a check runs again and compares with the recording whenever Rebel or the program changes.
         </p>
         <p class="more">
-          <a href="/rebel/apps/">Every application, and what each one is modelled on&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/rebel/packages/">the packages, layer by layer&nbsp;&rarr;</a>
+          <a href="/rebel/apps/">All {{rebelApplications}} applications&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/rebel/packages/">the packages, layer by layer&nbsp;&rarr;</a>
         </p>
       </div>
       <div class="side">
         <ul class="apps">
-          <li><a href="/examples/rebel/minidb/">minidb</a>, a SQL database engine made the way SQLite is, more than {{linesK:minidb}}k lines: tables, indexes, transactions and recovery after a crash.</li>
-          <li><a href="/examples/rebel/kvd/">kvd</a>, a key-value server in Redis&rsquo;s manner that speaks Redis&rsquo;s protocol, more than {{linesK:kvd}}k lines with its client.</li>
-          <li><a href="/examples/rebel/vcs/">vcs</a>, version control in git&rsquo;s model, built from the objects and the behaviour git documents, more than {{linesK:vcs}}k lines.</li>
-          <li><a href="/examples/rebel/raftkv/">raftkv</a>, a replicated store in the manner of etcd&rsquo;s, kept by Raft, the method by which several machines agree on one history of data, and put to the test in a simulated network: more than {{linesK:raftkv}}k lines.</li>
-          <li><a href="/examples/rebel/rv32/">rv32</a>, a RISC-V machine in the manner of QEMU&rsquo;s virt board, a program that plays the part of the processor, with its assembler and a debugger: more than {{linesK:rv32}}k lines.</li>
+          <li><a href="/examples/rebel/minidb/">minidb</a>, a SQL database engine modelled on SQLite, more than {{linesK:minidb}}k lines: tables, indexes, transactions and recovery after a crash.</li>
+          <li><a href="/examples/rebel/kvd/">kvd</a>, a key-value server modelled on Redis, whose protocol it speaks, more than {{linesK:kvd}}k lines with its client.</li>
+          <li><a href="/examples/rebel/vcs/">vcs</a>, version control modelled on git, built from the objects and the behaviour git documents, more than {{linesK:vcs}}k lines.</li>
+          <li><a href="/examples/rebel/raftkv/">raftkv</a>, a replicated store modelled on etcd, its copies kept in step by Raft, the method by which several machines agree on one history of data, and put to the test in a simulated network: more than {{linesK:raftkv}}k lines.</li>
+          <li><a href="/examples/rebel/rv32/">rv32</a>, a RISC-V machine modelled on QEMU&rsquo;s virt board, a program that plays the part of the processor, with its assembler and a debugger: more than {{linesK:rv32}}k lines.</li>
           <li><a href="/examples/rebel/langserver/">langserver</a>, a language server, the program an editor asks for errors as you type, for Kite, a small language the program defines itself: more than {{linesK:langserver}}k lines.</li>
-          <li><a href="/examples/rebel/auth/">auth</a>, an identity server in Keycloak&rsquo;s manner, <a href="/examples/rebel/gateway/">gateway</a>, in the manner of Envoy and Kong, and <a href="/examples/rebel/notes/">notes</a>, a blog and notes server: web services built on Rebel&rsquo;s router and its middleware, the steps a request passes through before its answer.</li>
+          <li><a href="/examples/rebel/auth/">auth</a>, an identity server modelled on Keycloak, <a href="/examples/rebel/gateway/">gateway</a>, modelled on Envoy and Kong, and <a href="/examples/rebel/notes/">notes</a>, a blog and notes server: web services built on Rebel&rsquo;s router and its middleware, the steps a request passes through before its answer.</li>
+          <li><a href="/examples/rebel/agent/">agent</a>, an AI assistant for a folder of documents: it answers questions with a language model, Claude&rsquo;s or one that speaks OpenAI&rsquo;s API, and serves its tools to other agents over the Model Context Protocol, more than {{linesK:agent}}k lines.</li>
         </ul>
       </div>
     </div>
@@ -198,26 +200,26 @@ function name_of(t: Token) -&gt; str
 
   <section class="hour hour-6">
     <div class="in">
-      <p class="clock"><span><span class="t" aria-hidden="true">06<i>:</i>00</span><span class="nod">&middot; speed of life &middot;</span></span></p>
+      <p class="clock"><span><span class="t" aria-hidden="true">06<i>:</i>00<span class="dot"> &middot; </span></span><span class="label">Try it</span><span class="nod">&middot; speed of life &middot;</span></span></p>
       <div class="prose">
         <h2>Run it</h2>
         <div class="notice">
           <p>
-          <b>Heroes is in beta: the language still changes.</b> The version you build below is <code>heroes {{version}}</code>. Until 1.0.0, a change in the middle number can change the language itself, and a change in the last number never does. A program you write today may need small edits later.
+          <b>Heroes is in beta: the language still changes.</b> The version these commands build is <code>heroes {{version}}</code>. Until 1.0.0, a change in the middle number can change the language itself, and a change in the last number never does. A program you write today may need small edits later.
         </p>
         </div>
         <p>
-          The third line builds a compiler from a single C file. It takes under
+          Of the five commands, the third builds a compiler from a single C file. It takes under
           ten seconds on a MacBook Air, the machine every measurement here comes
           from. The Heroes compiler generated that C file, so clang is all you need.
-          The fourth line has that compiler build today&rsquo;s from its own source,
+          The fourth has that compiler build today&rsquo;s from its own source,
           written in Heroes, in a few minutes. The line saying
           <code>failed</code> is the example refusing a character it cannot read.
         </p>
-        <p class="more"><a href="/start/">The getting started guide&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/docs/">the language, one idea at a time&nbsp;&rarr;</a></p>
         <p>
-          With the same compiler, <code>./heroes run rebel/examples/minidb/main.hero -- demo &lt; rebel/examples/minidb/main.stdin</code> runs the demo of minidb, the SQL database written with Rebel, and prints byte for byte what <a href="/examples/rebel/minidb/">its page</a> shows.
+          With the same compiler, <code>./heroes run rebel/examples/minidb/main.hero -- demo &lt; rebel/examples/minidb/main.stdin</code> runs the demo of minidb, the SQL database written with Rebel, and prints byte for byte what <a href="/examples/rebel/minidb/">its page</a> shows. The first run compiles minidb and the Rebel packages it takes, so it is the slow one; the next reuses <code>build/</code>.
         </p>
+        <p class="more"><a href="/start/">The getting started guide&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/docs/">the language, one idea at a time&nbsp;&rarr;</a></p>
       </div>
       <div class="side">
         <pre class="term"><code>$ git clone https://github.com/heroes-lang/heroes
@@ -236,11 +238,11 @@ failed: not_a_digit (expected 0-9)
 
   <section class="hour dawn">
     <div class="in">
-      <p class="clock"><span><span class="t" aria-hidden="true">Dawn</span></span></p>
+      <p class="clock"><span><span class="t" aria-hidden="true">Dawn<span class="dot"> &middot; </span></span><span class="label">Behind the scenes</span></span></p>
       <div class="prose">
         <h2>Who is building it</h2>
         <p>
-          One person and an AI assistant. The person had never seriously written a compiler before this one, but had studied the history of programming languages and their compilers, and the book below came out of that study. The assistant follows rules stored in the repository, the project&rsquo;s archive. A panel of five judges reviews every language change; four can veto it. The author approves or rejects each decision.
+          One person and an AI assistant. The person had never seriously written a compiler before this one, but had studied the history of programming languages and their compilers, and that study became a book, <i>Heroes of code</i>. The assistant writes the compiler, in Heroes, under rules stored in the repository, the project&rsquo;s archive. A panel of five judges reviews every language change; four can veto it. The author approves or rejects each decision.
         </p>
         <p class="more"><a href="/about/">Who wrote this&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/project/#panel">how changes are reviewed&nbsp;&rarr;</a></p>
       </div>
@@ -266,7 +268,7 @@ failed: not_a_digit (expected 0-9)
   </section>
 
   <footer>
-    <p>Heroes has no installer yet. Building it takes a C compiler and one command. Every decision, sitting and
+    <p>Heroes has no installer yet. Building it takes a C compiler and two commands. Every decision, sitting and
     measurement is recorded in the
     <a href="https://github.com/heroes-lang/heroes">repository</a>, which is
     open to read. The licence is Apache&nbsp;2.0, so you may use it, change it and

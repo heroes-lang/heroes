@@ -14,19 +14,23 @@
   <p>
     Se due parametri hanno lo stesso tipo, il controllo dei tipi da solo non distingue un argomento dall&rsquo;altro. Heroes richiede quindi le etichette, cioè i nomi degli argomenti nella chiamata:
   </p>
-  <pre class="diag"><code><span class="msg"><span class="k">error</span>[needs_label]: two of `copy_text`'s parameters are `str`, so every one of them is named at the call site — this one is `from`</span>
+  <pre class="diag"><code><span class="msg"><span class="k">error</span>[needs_label]: two of `copy_text`'s parameters are `str`, so every one of them is named at the call site — this one is `from` in the order written, or `to` in the other order</span>
   at tests/golden/check/swapped-arguments.hero:16:21
      |
   16 |     print(copy_text("a", "b"))  <span class="c">#~ needs_label needs_label</span>
      |                     ^^^
-  fix (certain): write `from: `
+  fix (guess): write `from: `
+  fix (guess): write `to: `
 
-<span class="msg"><span class="k">error</span>[wrong_label]: `copy_text` has nothing called `to` at this position — it is `from`</span>
+<span class="msg"><span class="k">error</span>[wrong_label]: `copy_text` takes `from`, `to` in that order, and these labels write `to`, `from` — a label names the value at its own position and moves none</span>
   at tests/golden/check/swapped-arguments.hero:18:21
      |
-  18 |     print(copy_text(to: "b", from: "a"))  <span class="c">#~ wrong_label wrong_label</span>
+  18 |     print(copy_text(to: "b", from: "a"))  <span class="c">#~ wrong_label</span>
      |                     ^^
-  fix (certain): write `from:`</code></pre>
+  fix (certain): write the values in `copy_text`'s order</code></pre>
+  <p>
+    La prima correzione è una <code>guess</code>: due valori dello stesso tipo possono stare in un ordine o nell&rsquo;altro, quindi il compilatore propone entrambe le etichette e non ne applica nessuna. La seconda è <code>certain</code>: le etichette ci sono già, è sbagliato solo l&rsquo;ordine, e <code>--apply</code> rimette i valori in ordine.
+  </p>
   <p>
     Le annotazioni <code>#~ needs_label</code> servono ai test per verificare la posizione della sottolineatura. I caratteri <code>^</code> indicano esattamente la porzione di codice coinvolta, così puoi individuare l&rsquo;argomento anche in una chiamata lunga.
   </p>
@@ -36,17 +40,20 @@
     Una correzione contrassegnata da <code>certain</code> si basa su informazioni verificate dal compilatore, come il tipo dedotto o l&rsquo;unico nome simile disponibile. <code>heroes check --apply</code> applica queste correzioni. Può essere necessario correggere altri errori prima che il programma sia completo. Le correzioni contrassegnate da <code>guess</code> sono suggerimenti da valutare e non vengono applicate automaticamente dal comando.
   </p>
   <p>
-    Gli stessi messaggi escono anche in JSON, schema 2, scritto su stderr, il
-    formato che i programmi leggono facilmente, per quando a leggerli non è
+    Gli stessi messaggi escono anche in JSON, schema 2, scritto su stderr, se
+    il comando porta <code>--json</code>, il formato che i programmi leggono facilmente, per quando a leggerli non è
     una persona ma un altro programma. Ogni correzione dice dove si applica, e
-    <code>heroes check --apply</code> è il comando che scrive nel programma
-    quelle certain. Un programma che ha ancora dei buchi, i segnaposto
+    <code>heroes check --apply --in-place</code> è il comando che scrive nel
+    programma quelle certain. Un programma che ha ancora dei buchi, i segnaposto
     <code>???</code>, li trova lì anche loro, ciascuno con ciò che ci va, e la
     risposta dice se l&rsquo;elenco li contiene tutti.
   </p>
   <p>Il giro completo, in comandi:</p>
-  <pre><code>$ heroes check program.hero           <span class="c"># le diagnostiche, su stderr</span>
-$ heroes check --apply program.hero   <span class="c"># applica le riparazioni certain</span>
+  <pre><code><span class="c"># le diagnostiche, su stderr</span>
+$ heroes check program.hero
+<span class="c"># stampa il programma con le riparazioni certain</span>
+$ heroes check --apply program.hero
+<span class="c"># le scrive nel file</span>
 $ heroes check --apply --in-place program.hero
 $ heroes run program.hero</code></pre>
   <p>
@@ -62,9 +69,9 @@ $ heroes run program.hero</code></pre>
   <p>
     Un modello può usare per errore una parola chiave di un altro linguaggio. Heroes riconosce alcune di queste parole e indica la forma da usare:
   </p>
-  <pre class="diag"><code><span class="msg">tests/golden/check/reserved-words.hero:2:1: <span class="k">error</span>[reserved_word]: `struct` is not a word in this language — use `record`: `record Point`</span>
-<span class="msg">tests/golden/check/reserved-words.hero:3:1: <span class="k">error</span>[reserved_word]: `let` is not a word in this language — bind with `=`: `x = 5`</span>
-<span class="msg">tests/golden/check/reserved-words.hero:4:1: <span class="k">error</span>[reserved_word]: `const` is not a word in this language — use `constant`: `constant MAX: i64`</span>
+  <pre class="diag"><code><span class="msg">tests/golden/check/reserved-words.hero:19:1: <span class="k">error</span>[reserved_word]: `struct` is not a word in this language — use `record`: `record Point`</span>
+<span class="msg">tests/golden/check/reserved-words.hero:20:1: <span class="k">error</span>[reserved_word]: `let` is not a word in this language — bind with `=`: `x = 5`</span>
+<span class="msg">tests/golden/check/reserved-words.hero:21:1: <span class="k">error</span>[reserved_word]: `const` is not a word in this language — use `constant`: `constant MAX: i64`</span>
 <span class="msg">tests/golden/check/deleted-int.hero:23:8: <span class="k">error</span>[reserved_word]: `int` is not a word in this language — an integer says its width: `i64`, and also `i8` `i16` `i32` `u8` `u16` `u32` `u64`</span></code></pre>
   <p>
     Qui ogni messaggio occupa una riga, ed è quello che stampa <code>heroes check --brief</code>; negli esempi precedenti trovi la forma completa, quella del comando semplice. Tre dei quattro errori hanno una correzione <code>certain</code> e <code>--apply</code> le applica. <code>let</code> resta invariato: la correzione richiede di scegliere una forma di dichiarazione, non soltanto di sostituire una parola.
@@ -95,8 +102,8 @@ hole at examples/gallery/09-holes.hero:28:74
     <code>heroes mutate</code> introduce un errore plausibile alla volta in programmi funzionanti e conta quanti errori rileva il compilatore. Ripete poi il controllo sugli stessi programmi con le regole specifiche di Heroes disattivate. La differenza tra i risultati misura l&rsquo;effetto di queste regole.
   </p>
   <p>
-    La tabella riporta un&rsquo;esecuzione completa sui 120 programmi che
-    <code>examples/</code> contiene oggi, con tutti i tipi di modifica
+    La tabella riporta un&rsquo;esecuzione completa su ogni programma di
+    <code>examples/</code>, più di cento, con tutti i tipi di modifica
     previsti dallo strumento. Include anche i casi in cui i controlli di Heroes
     non migliorano il risultato o non rilevano l&rsquo;errore. Puoi ripeterla con
     il comando qui sotto: il corpus cresce, quindi i tuoi conteggi saranno più
@@ -123,7 +130,7 @@ mixed integer and float arithmetic        1495    100%               100%
     La percentuale considera soltanto i mutanti, cioè i programmi modificati, che mantengono una sintassi valida. Se la modifica rende il testo non valido, viene rilevata già durante l&rsquo;analisi della sintassi. Questi casi vengono esclusi per misurare separatamente l&rsquo;effetto dei controlli successivi.
   </p>
   <p>
-    <b>Lo strumento non riassume i risultati in una media unica.</b> Le prime righe mostrano l&rsquo;effetto delle regole specifiche di Heroes, come le etichette obbligatorie e il divieto di nascondere un nome già dichiarato. Le righe centrali riguardano errori rilevabili con i normali controlli su nomi e tipi. La <code>@</code> dimenticata viene esclusa dai riepiloghi perché il modo in cui lo strumento modifica il codice rende quasi tutti questi errori rilevabili per costruzione.
+    <b>Lo strumento stampa una riga di totale sotto le altre, e quella che la segue dice di non citarla mai come cifra da prima pagina: la misura è la percentuale di ogni tipo di errore.</b> Le prime righe mostrano l&rsquo;effetto delle regole specifiche di Heroes, come le etichette obbligatorie e il divieto di nascondere un nome già dichiarato. Le righe centrali riguardano errori rilevabili con i normali controlli su nomi e tipi. La <code>@</code> dimenticata viene esclusa dai riepiloghi perché il modo in cui lo strumento modifica il codice rende quasi tutti questi errori rilevabili per costruzione.
   </p>
   <p>
     La tabella mostra anche i limiti dei controlli. Alcuni scambi di argomenti non vengono rilevati. Un refuso in una stringa usata come codice d&rsquo;errore resta una stringa valida. Lo stesso vale per un numero: <code>10</code> e <code>100</code> sono entrambi ammessi. I controlli di Heroes non possono stabilire quale valore intendevi scrivere.

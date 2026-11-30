@@ -1,4 +1,4 @@
-<p class="tagline">A small git: a version control system in git&rsquo;s model, its objects named as git names them, which its demo checks against git itself.</p>
+<p class="tagline">A version control system in git&rsquo;s model, its objects named as git names them, which its demo checks against git itself.</p>
 
 <p>Every file, folder and snapshot is an object named by the SHA-1 of its kind, size and content, so the names are git&rsquo;s own, stored compressed, first one file each and then, after <code>gc</code>, in a packfile whose objects are stored mostly as differences from each other. A staging index in git&rsquo;s binary format holds what the next commit takes; <code>status</code> walks the work tree, leaving out what ignore files name; <code>diff</code> writes unified differences; <code>log</code> draws the commit graph; <code>merge</code> fast-forwards, or merges three ways and marks conflicts for the person to resolve; <code>fsck</code> checks every object&rsquo;s hash. The repository is the folder <code>.vcs</code>, laid out as git lays out <code>.git</code>.</p>
 

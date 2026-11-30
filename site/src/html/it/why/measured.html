@@ -4,14 +4,14 @@
     <h1 class="page">Misurato</h1>
   </div>
   <p class="lede">
-    La tesi del progetto, messa alla prova in pubblico: che cosa è stato misurato, che cosa è stato scritto prima di misurare e che cosa questa pagina non dice ancora. Ogni numero di questa pagina è copiato dal file del repository che lo ha misurato, e quel file è nominato accanto.
+    La tesi del progetto, messa alla prova in pubblico: che cosa è stato misurato, che cosa è stato scritto prima di misurare e che cosa ha trovato il primo giro sui compiti sigillati. Ogni numero di questa pagina è copiato dal file del repository che lo ha misurato, e quel file è nominato accanto.
   </p>
 
   <ul class="pillars">
     <li><b>Misurato: che cosa rileva il compilatore.</b> Rifiuta gli sbagli plausibili per cui esistono le sue regole, e con quelle regole spente gli stessi sbagli passano. <a href="#mechanism">Il meccanismo&nbsp;&rarr;</a></li>
     <li><b>Scritto prima di misurare: la prova della tesi.</b> L&rsquo;unico numero che riporterà, che cosa vorrà dire ciascun esito e che cosa si aspetta l&rsquo;autore, fissati in un commit insieme ai compiti sigillati. <a href="#preregistered">Le regole della prova&nbsp;&rarr;</a></li>
     <li><b>Provato, ma non è una prova a favore: un collaudo.</b> Dieci compiti di collaudo hanno dimostrato che lo strumento funziona, e non dicono nulla sulla tesi. <a href="#trial">Il collaudo&nbsp;&rarr;</a></li>
-    <li><b>Il primo giro sui compiti sigillati è finito pari.</b> Con le regole e senza, i modelli hanno risolto gli stessi compiti entro tre tentativi; sulla misura fissata prima del giro, questo si chiama non conclusivo. Le cifre si dichiarano alla soglia di pubblicazione. <a href="#not-yet">Perché le cifre aspettano&nbsp;&rarr;</a></li>
+    <li><b>Il primo giro sui compiti sigillati è finito pari.</b> Con le regole e senza, i modelli hanno risolto gli stessi compiti entro tre tentativi; sulla misura fissata prima del giro, questo si chiama non conclusivo: sul modello fissato prima, 116 programmi su 120 hanno funzionato entro il terzo tentativo in ciascun braccio. <a href="#first-run">Le cifre&nbsp;&rarr;</a></li>
   </ul>
 
   <h2 id="claim">La tesi</h2>
@@ -37,7 +37,7 @@
     <code>heroes mutate</code> prende programmi funzionanti e ci pianta uno sbaglio plausibile alla volta: due argomenti scambiati, un nome scritto male, un caso dimenticato. Poi chiede se il compilatore rifiuta il risultato, due volte: una con tutte le regole, e una con le regole proprie di Heroes spente (<code>--permissive</code>), così la differenza fra le due è quello che aggiungono quelle regole. Un mutante è un programma modificato, e <em>killed</em> vuol dire che il compilatore lo ha rifiutato. Lo strumento dà un tasso per ogni tipo di sbaglio e avverte di non fonderli mai in un unico titolo, perché la misura è il tasso di ciascun tipo.
   </p>
   <p>
-    Letta un tipo alla volta, la tabella mostra tre cose. Alcuni sbagli li rilevano solo le regole proprie di Heroes: un argomento posizionale dove serviva un&rsquo;etichetta, un nome che ne nasconde un altro scritto uguale. Altri li rilevano già i controlli ordinari, un refuso in un nome o interi mescolati a decimali, e lì le regole non aggiungono nulla e non sono contate a loro favore. E alcuni non li rileva nessun controllo, come un refuso dentro una stringa, e la tabella lo dice. La tabella vera e propria, ogni riga in parole semplici e rieseguita ogni volta che viene pubblicata, sta nel <a href="/it/docs/errors/#measured">capitolo sugli errori</a>.
+    Letta un tipo alla volta, la tabella mostra tre cose. Alcuni sbagli li rilevano solo le regole proprie di Heroes: un argomento posizionale dove serviva un&rsquo;etichetta, un nome che ne nasconde un altro scritto uguale. Altri li rilevano già i controlli ordinari, un refuso in un nome o interi mescolati a decimali, e lì le regole non aggiungono nulla e non sono contate a loro favore. E alcuni non li rileva nessun controllo, come un refuso dentro una stringa, e la tabella lo dice. La tabella vera e propria, ogni riga in parole semplici, sta nel <a href="/it/docs/errors/#measured">capitolo sugli errori</a>.
   </p>
   <p>
     Quello che si misura qui è il compilatore: se rifiuta uno sbaglio piantato da uno strumento. Non si misura se un modello fa quegli sbagli, quanto spesso, né se rifiutarli fa risparmiare qualcosa. Quella è la tesi stessa, e la sua prova è la sezione che segue.
@@ -165,13 +165,16 @@ a4e09e061130af837a1ed66d61cf247fb10afe4a</code></pre>
     <b>Il collaudo è stato fatto due volte.</b> <a href="https://github.com/heroes-lang/heroes/blob/main/docs/measurements/049-the-trial-on-the-assistants-ten-tasks-the-strict-arm-pays-at-turn-one-is-level-by-turn-two-and-no-arm-failed-silently.md">Il resoconto del primo</a> dice, nelle correzioni scritte sotto, che ogni prima richiesta era andata a Haiku 5.5, qualunque modello nominasse: un difetto dello strumento, trovato quando una regola che tiene ogni risposta al modello nominato dalla sua richiesta ha fermato un giro successivo. Il collaudo è stato rifatto con ogni modello nominato, e i numeri qui sopra sono quelli del <a href="https://github.com/heroes-lang/heroes/blob/main/docs/measurements/050-the-trial-asked-again-with-every-model-named-level-by-turn-three-through-the-api-and-through-claude-p-and-without-the-specification-no-model-wrote-a-program-that-ran-right.md">secondo</a>.
   </p>
 
-  <h2 id="not-yet">Non ancora su questa pagina: il numero della tesi</h2>
+  <h2 id="first-run">Il primo giro sui compiti sigillati</h2>
   <p>
-    Il giro sui compiti sigillati c&rsquo;è stato. Con le regole e senza, i modelli hanno risolto gli stessi compiti entro tre tentativi, e ogni programma riuscito in un modo è riuscito anche nell&rsquo;altro. Letto contro la previsione qui sopra, quella che c&rsquo;era prima del giro, questo risultato è non conclusivo: il giro non sa dire se le regole aiutano. Un risultato non conclusivo si pubblica come non conclusivo, ed è questo. Le cifre dietro, e il resto di quello che il giro ha letto, non sono ancora su questa pagina.
+    Il giro sui compiti sigillati c&rsquo;è stato. Con le regole e senza, i modelli hanno risolto gli stessi compiti entro tre tentativi, e ogni programma riuscito in un modo è riuscito anche nell&rsquo;altro. Letto contro la previsione qui sopra, quella che c&rsquo;era prima del giro, questo risultato è non conclusivo: il giro non sa dire se le regole aiutano. Un risultato non conclusivo si pubblica come non conclusivo, ed è questo. Sulla misura fissata prima, Claude Sonnet 5.5 con la specifica nel prompt, 116 programmi su 120 erano verdi entro il terzo tentativo in ciascun braccio: +0,0 punti, con l&rsquo;intervallo che chiede la preregistrazione che va da +0,0 a +0,0, perché nessuna delle 120 coppie è stata in disaccordo.
   </p>
-  <p>
-    Il sito dirà il numero della tesi alla <a href="https://github.com/heroes-lang/heroes/blob/main/docs/roadmap/milestones/M-publication-gate.md">soglia di pubblicazione</a> del progetto, il passaggio per annunciare una cosa finita, e non prima: con le parole della pagina di quella soglia, dirlo senza averlo misurato pubblica un&rsquo;opinione con i decimali.
-  </p>
+  <figure class="example record" data-src="docs/measurements/052-the-first-held-out-run-the-primary-inconclusive-at-zero-points-with-no-discordant-pair-the-strict-arm-paying-at-turn-one-and-level-by-turn-three-and-no-model-writing-a-variant.md" data-lines="42-44">
+<pre><code>| model | pairs | strict green@3 | control green@3 | difference | bootstrap 95% | discordant |
+|---|---|---|---|---|---|---|
+| **Sonnet 5.5, the primary** | 120 | 116 | 116 | **+0.0pp** | **+0.0pp to +0.0pp** | **0 / 0** |</code></pre>
+    <figcaption>docs/measurements/052-the-first-held-out-run-the-primary-inconclusive-at-zero-points-with-no-discordant-pair-the-strict-arm-paying-at-turn-one-and-level-by-turn-three-and-no-model-writing-a-variant.md, righe 42&ndash;44</figcaption>
+  </figure>
 
   <p class="next away">
     Perché la tesi: <a href="/it/why/">le scelte di progetto</a>. Che cosa dice il compilatore quando rifiuta: <a href="/it/docs/errors/">il capitolo sugli errori</a>. E che cosa Heroes ha escluso: <a href="/it/why/not/">i no</a>.

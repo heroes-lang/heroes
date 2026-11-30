@@ -73,6 +73,11 @@ on:
       - 'spec/heroes-spec.md'
       - 'tests/harness/suite_spec.hero'
       - 'tests/thesis/held-out/**'
+      # Since 2026-11-30 the site's claims check holds chapter 2's and the home's transcripts to these.
+      - 'tests/golden/check/deleted-int.expected'
+      - 'tests/golden/check/reserved-words.expected'
+      - 'tests/golden/check/swapped-arguments.expected'
+      - 'tests/golden/check/typo-not-a-new-binding.expected'
       - 'ROADMAP.md'
       - 'docs/panel/**'
       - 'docs/measurements/**'

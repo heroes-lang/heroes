@@ -15,6 +15,7 @@ import type { APIRoute } from 'astro';
 import { isFile, readText } from '../lib/repo.ts';
 import { ceilingK, specReal, jsonSchema, staleOpenness } from '../lib/claims.ts';
 import { fillRebel } from '../lib/rebel-catalogue.ts';
+import { realTokensK } from '../lib/figures.ts';
 
 const SOURCE = 'site/src/llms.txt';
 
@@ -41,6 +42,7 @@ function filled(): string {
   const values: Record<string, string> = {
     ceilingK: ceilingK(),
     realTokens: String(real.tokens),
+    realTokensK: realTokensK(),
     realModel: real.model,
     jsonSchema: String(jsonSchema()),
   };

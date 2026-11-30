@@ -127,6 +127,7 @@
   --code-ink: #e8e1d1;
   --code-bright: #fbf4e6;
   --code-comment: #7d88a2;
+  --code-gutter: #7a849e;    /* line numbers, 4.59:1 and 5.29:1 on the two code grounds by the design seat's reading */
   --code-edge: rgba(147, 178, 195, .16);
   --code-rule: rgba(147, 178, 195, .13);
 
@@ -156,7 +157,7 @@
   --fs-mark: 25px;                                    /* the name in the bar */
   --fs-name: clamp(min(92px, 21vw), 16.4vw, 330px);   /* the name on the home */
   --fs-promise: clamp(24px, 2.35vw, 42px);
-  --fs-clock: clamp(40px, 4.4vw, 78px);
+  --fs-hour-label: 13px;                              /* an hour's label, its clock in front */
   --fs-nod: 19px;
   --fs-hour: clamp(38px, 4.1vw, 70px);                /* an hour's heading */
   --fs-lede: clamp(21px, 1.7vw, 29px);
@@ -200,7 +201,7 @@
   --dim: #9aa3b8;
   --red: var(--sun);
   --gold: var(--slate-lt);
-  --toc-num: #5f6a85;
+  --toc-num: #7a85a0;
   --code: var(--code-ink);
   --code-bg: #070a14;
   --term-bg: #03050b;
@@ -221,7 +222,7 @@
     --dim: #596278;
     --red: var(--sun-ink);
     --gold: var(--slate);
-    --toc-num: #8a93a7;
+    --toc-num: #636c81;
     --code-bg: #141b2d;
     --term-bg: #0d1220;
     --code-edge: transparent;
@@ -516,12 +517,21 @@ main.home { display: block; max-width: none; margin: 0; padding: 0; }
   max-width: var(--frame); margin: 0 auto; padding-inline: var(--gutter);
   display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 28px;
 }
-.clock { margin: 0; }
-.clock .t {
-  display: block; font-family: var(--f-display); font-weight: 400; font-size: var(--fs-clock);
-  line-height: .9; letter-spacing: -.01em; color: var(--cream); font-variant-numeric: lining-nums;
+/* An hour's clock is a label (the author, 2026-11-30, on the site panel):
+   three blind readers of three took the display face's big "01:00" for a
+   timestamp, a video's chapter or a reading time, and it outshouted the
+   figures under it. So the hour stays, small, muted and hidden from a screen
+   reader, in front of a caps label that says what the section is about: on
+   one line above the heading below 1000px, and in the left column's sticky
+   head from there, the hour over its label. Never the biggest type of its
+   section. */
+.clock {
+  margin: 0; font-family: var(--f-label); font-weight: 600; font-size: var(--fs-hour-label);
+  line-height: 1.5; letter-spacing: .15em; text-transform: uppercase; color: var(--fg);
 }
-.clock .t i { font-style: normal; color: var(--sun); }
+.clock .t { color: var(--dim); font-variant-numeric: lining-nums tabular-nums; }
+.clock .t i { font-style: normal; }
+.clock .label { color: var(--fg); }
 .clock .nod {
   display: block; margin-top: 10px; font-family: var(--f-display); font-style: italic; font-weight: 400;
   font-size: var(--fs-nod); line-height: 1.2; letter-spacing: normal; text-transform: none; color: var(--slate-lt);
@@ -548,10 +558,13 @@ main.home { display: block; max-width: none; margin: 0; padding: 0; }
   letter-spacing: .12em; text-transform: uppercase; color: var(--dim);
 }
 .hour .more a {
-  white-space: nowrap; color: var(--fg); text-decoration: none;
+  white-space: normal; max-width: 100%; color: var(--fg); text-decoration: none;
   border-bottom: 1px solid color-mix(in srgb, var(--sun) 70%, transparent); padding-bottom: 2px;
 }
 .hour .more a:hover { color: var(--sun); }
+/* A label wraps inside its row rather than running off a phone's line, as
+   the Rebel hour's link to every application did at 390px (the site panel,
+   2026-11-30: the communication, marketing and design seats). */
 /* The middot the copy puts between two links stays in the source and is not
    drawn here: in a row of labels the gap is the separator, and a wrapped row
    left the dot alone at the end of one line or the head of the next, a mark
@@ -559,6 +572,17 @@ main.home { display: block; max-width: none; margin: 0; padding: 0; }
 .hour .more .sep { display: none; }
 .side { min-width: 0; }
 .side > * + * { margin-top: 22px; }
+/* 02:00's first sentence ends on a colon and the error it announces stands in
+   the side column: below 1000px, where the columns stack, the example moves up
+   under that sentence and the rest of the prose follows it (the site panel's
+   design seat, 2026-11-30). The prose box gives its children to the grid, so
+   the source order, and a screen reader's, stays the page's. */
+@media (max-width: 999px) {
+  .hour-2 .prose { display: contents; }
+  .hour-2 .prose > * { margin-bottom: 0; }
+  .hour-2 .side { order: 1; }
+  .hour-2 .prose > p:first-of-type ~ * { order: 2; }
+}
 @media (min-width: 1000px) {
   .hour .in {
     grid-template-columns: [clock] minmax(120px, 1.1fr) [prose] minmax(0, 3.9fr) [side] minmax(0, 5fr);
@@ -567,6 +591,9 @@ main.home { display: block; max-width: none; margin: 0; padding: 0; }
   .hour .in > .wide { margin-top: clamp(44px, 4vw, 64px); }
   .hour .clock { grid-column: clock; grid-row: 1 / span 6; align-self: stretch; }
   .hour .clock > span { position: sticky; top: calc(var(--bar-h) + 28px); display: block; }
+  .hour .clock .t, .hour .clock .label { display: block; }
+  .hour .clock .t { margin-bottom: 4px; }
+  .hour .clock .dot { display: none; }
   .hour .prose { grid-column: prose; }
   .hour .side { grid-column: side; }
   .hour .wide { grid-column: prose / -1; }
@@ -649,9 +676,9 @@ main.home { display: block; max-width: none; margin: 0; padding: 0; }
   margin: 0; border-radius: var(--radius); font-size: var(--fs-code); line-height: 1.62;
   padding: 16px 20px 18px;
 }
-.home pre.term { background-color: #03050b; border-color: rgba(147, 178, 195, .10); white-space: pre-wrap; overflow-wrap: anywhere; }
+.home pre.term { --card: #03050b; background-color: var(--card); border-color: rgba(147, 178, 195, .10); white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (min-width: 760px) { .home pre.term { white-space: pre; overflow-wrap: normal; } }
-.home pre.diag { background-color: #03050b; border-color: rgba(147, 178, 195, .10); }
+.home pre.diag { --card: #03050b; background-color: var(--card); border-color: rgba(147, 178, 195, .10); }
 pre.diag .msg { color: var(--code-bright); font-weight: 700; }
 pre.diag .k { color: var(--sun); font-weight: 700; }
 
@@ -711,7 +738,6 @@ pre.diag .k { color: var(--sun); font-weight: 700; }
   --fg: var(--ink); --dim: var(--day-muted); --red: var(--sun-ink);
   --line: rgba(26, 33, 48, .2); --line-soft: rgba(26, 33, 48, .12);
 }
-.dawn .clock .t { color: var(--ink); font-style: italic; }
 .dawn h2 { color: var(--ink); }
 .dawn .clock .nod { color: var(--slate); }
 .dawn a:hover { color: var(--sun-ink); }
@@ -889,7 +915,7 @@ p.lede code { white-space: nowrap; }
     width: max-content; height: 0; overflow: visible; margin: .06em 0 0;
     transform: translateX(calc(-100% - clamp(28px, 3vw, 56px)));
     font-family: var(--f-display); font-weight: 400; font-size: var(--fs-numeral); line-height: .8;
-    color: var(--sun); font-variant-numeric: lining-nums;
+    color: var(--red); font-variant-numeric: lining-nums;
   }
   .chapter-head .num::before { content: attr(data-n); }
   .toc, .sectioned .onpage { display: block; grid-column: 1; grid-row: 1; }
@@ -900,6 +926,15 @@ p.lede code { white-space: nowrap; }
     grid-template-columns: 232px minmax(0, 700px) minmax(180px, 250px); justify-content: space-between;
   }
   .chaptered .onpage { display: block; grid-column: 3; grid-row: 1; }
+}
+/* A page that is not a chapter keeps its sections in the left rail and had
+   nothing in the third column, so from 1380px its code, figures and tables
+   take that empty column while its prose keeps the 700px measure (the site
+   panel's design seat, 2026-11-30). */
+@media (min-width: 1380px) {
+  .pages.sectioned { grid-template-columns: 232px minmax(0, 1fr); }
+  .pages.sectioned .text { max-width: none; }
+  .pages.sectioned .text > :not(figure):not(pre):not(.demo):not(details) { max-width: 700px; }
 }
 
 /* The rails stay beside the text while it scrolls, below the bar. */
@@ -926,7 +961,7 @@ p.lede code { white-space: nowrap; }
 }
 .toc li a { text-decoration: none; color: var(--fg); opacity: .78; }
 .toc li a:hover { opacity: 1; color: var(--red); }
-.toc li.here::before { color: var(--sun); }
+.toc li.here::before { color: var(--red); }
 .toc li.here a { opacity: 1; font-weight: 700; }
 .onpage ol { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 1px solid var(--line); }
 .onpage li { font-family: var(--f-display); font-style: italic; font-size: 17px; line-height: 1.3; padding: 6px 0; }
@@ -942,7 +977,7 @@ p.lede code { white-space: nowrap; }
    three lines deep. */
 .text > p.first::first-letter {
   float: left; font-family: var(--f-display); font-weight: 400; font-size: 5.05em;
-  line-height: .79; margin: .07em .07em 0 -.03em; color: var(--sun);
+  line-height: .79; margin: .07em .07em 0 -.03em; color: var(--red);
 }
 .text h2 {
   margin: 2.1em 0 .55em; font-family: var(--f-display); font-weight: 400; font-style: normal;
@@ -1062,11 +1097,11 @@ figure.example figcaption code { background: none; box-shadow: none; color: inhe
 /* The slice's own line numbers, drawn by a counter from the first line the
    slice has in its file (`site/src/lib/reading.ts` writes `--from` and how
    many digits the last number takes), so a copy takes the code alone. */
-pre.lines { counter-reset: ln var(--from, 0); padding-left: 0; }
+pre.lines { counter-reset: ln var(--from, 0); padding-left: 18px; }
 pre.lines .l::before {
   counter-increment: ln; content: counter(ln); display: inline-block;
-  width: calc((var(--digits, 2) + 1.8) * 1ch); padding-right: 1.3ch; text-align: right;
-  color: #48536d; user-select: none; -webkit-user-select: none;
+  width: calc((var(--digits, 2) + 1.3) * 1ch); padding-right: 1.3ch; text-align: right;
+  color: var(--code-gutter); user-select: none; -webkit-user-select: none;
 }
 
 /* The syntax, coloured in markup by the build (`site/src/lib/highlight.ts`),
@@ -1096,6 +1131,9 @@ pre .b { font-weight: 700; color: var(--code-bright); }
    on the home's at 1440px, computed `white-space: pre-wrap`). */
 pre.diag { white-space: pre; overflow-x: auto; text-wrap-style: pretty; }
 pre.diag .msg { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--code-bright); font-weight: 700; }
+/* A note is prose the compiler wrote under the caret, and points at no
+   column, so it wraps as the message line does. */
+pre.diag .note { white-space: pre-wrap; overflow-wrap: anywhere; }
 pre.diag .k { color: var(--sun); font-weight: 700; }
 
 /* A measured table set as monospace text. `.hi` is the row the prose singles
@@ -1220,7 +1258,7 @@ dl.why dt {
 dl.why dt::before {
   content: counter(q); position: absolute; left: 0; top: .78em;
   font-family: var(--f-display); font-weight: 400; font-size: 1.45em; line-height: 1;
-  color: var(--sun); font-variant-numeric: lining-nums;
+  color: var(--red); font-variant-numeric: lining-nums;
 }
 dl.why dd { margin: .5em 0 0; padding-left: 2.6em; color: color-mix(in srgb, var(--fg) 88%, var(--dim)); }
 /* Rebel's packages run to almost two hundred: their numbers stay quiet. */
@@ -1282,6 +1320,13 @@ ul.cards a.more, ol.log a.more {
   border-bottom: 1px solid color-mix(in srgb, var(--sun) 70%, transparent); padding-bottom: 2px;
 }
 ul.cards a.more:hover, ol.log a.more:hover { color: var(--red); }
+/* A shelf of cards repeats its way in on every card: the line under it is a
+   hairline until the card's link is pointed at (the site panel's design seat,
+   2026-11-30), so a shelf is not a row of orange dashes. */
+ul.cards a.more { border-bottom-color: var(--line); }
+ul.cards a.more:hover, ul.cards a.more:focus-visible { border-bottom-color: var(--red); }
+/* The paragraph after a shelf stands clear of its last card's way in. */
+.text > ul.cards + p { margin: 1.2em 0 1.8em; }
 
 /* The docs' list of chapters: the number in the display face, the title, and
    the program each one reads from in the code's face. */
@@ -1293,7 +1338,7 @@ ol.chapters li::before {
   content: counter(ch); position: absolute; left: 0; top: .55em;
   font-family: var(--f-display); font-size: 1.3em; line-height: 1.2; color: var(--toc-num); font-variant-numeric: lining-nums;
 }
-ol.chapters li:hover::before { color: var(--sun); }
+ol.chapters li:hover::before { color: var(--red); }
 ol.chapters > li > a { font-family: var(--f-display); font-size: 1.2em; text-decoration: none; }
 ol.chapters > li > a:hover { color: var(--red); }
 ol.chapters .src { display: block; margin-top: .2em; font-size: .86em; line-height: 1.45; color: var(--dim); }
@@ -1396,7 +1441,9 @@ table.chain { font-size: .8em; }
 table.chain td.n, table.chain td.when { color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
 table.chain td.n { width: 2.2rem; }
 table.chain td code { overflow-wrap: normal; word-break: keep-all; font-size: .94em; }
-details.chain { margin: 1.4em 0 0; }
+details.chain { margin: 1.4em 0 0; overflow-x: auto; overscroll-behavior-x: contain; }
+table.chain td:last-child code { overflow-wrap: anywhere; }
+@media (max-width: 620px) { table.chain th, table.chain td { padding-right: .5em; } }
 details.chain > summary {
   cursor: pointer; font-family: var(--f-label); font-weight: 600; font-size: var(--fs-more);
   letter-spacing: .12em; text-transform: uppercase; color: var(--red);
@@ -1410,6 +1457,11 @@ details.chain[open] > summary { margin-bottom: .3em; }
    destroys the only structure the language has. A terminal wraps, because a
    clipped command is a command nobody can type; a diagnostic does not, and
    wraps its message line only, because the caret points at a column. */
+/* A terminal or a plain listing in the reading column wraps at every width:
+   at 1440px thirteen pages an edition hid a line's end behind the scroll
+   (the site panel's design seat, 2026-11-30). Source, tables and diagnostics
+   keep the rules above. */
+.text > pre:not(.diag):not(.table) { white-space: pre-wrap; overflow-wrap: break-word; }
 @media (max-width: 620px) {
   pre { white-space: pre-wrap; }
   figure.example pre, .demo pre, pre.table, pre.diag { white-space: pre; overflow-wrap: normal; }

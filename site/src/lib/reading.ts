@@ -113,6 +113,20 @@ function sections(body: string, taken: Set<string>): { body: string; list: Secti
     list.push({ id, label });
     return `<h2${rest}>${inner}</h2>`;
   });
+  // The build log has no h2: its sections are its entries, each an `li` with
+  // an id and its milestone's name in `span.when`. A page with fewer than two
+  // headings lists those instead, so `/log/` gets its index in the rail as
+  // every other long page does (the site panel's design seat, 2026-11-30).
+  if (list.length < 2) {
+    const log = /<ol class="log">([\s\S]*?)<\/ol>/.exec(out);
+    if (log !== null) {
+      const entries = [...log[1].matchAll(/<li id="([^"]+)">\s*<span class="when">([\s\S]*?)<\/span>/g)].map((m) => ({
+        id: m[1],
+        label: m[2].replace(/<\/?a\b[^>]*>/g, '').replace(/\s+/g, ' ').trim(),
+      }));
+      if (entries.length >= 2) return { body: out, list: entries };
+    }
+  }
   return { body: out, list };
 }
 

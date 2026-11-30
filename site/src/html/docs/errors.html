@@ -14,19 +14,23 @@
   <p>
     When two parameters have the same type, type checking alone cannot tell one argument from the other. Heroes therefore requires labels, the argument names written in the call:
   </p>
-  <pre class="diag"><code><span class="msg"><span class="k">error</span>[needs_label]: two of `copy_text`'s parameters are `str`, so every one of them is named at the call site — this one is `from`</span>
+  <pre class="diag"><code><span class="msg"><span class="k">error</span>[needs_label]: two of `copy_text`'s parameters are `str`, so every one of them is named at the call site — this one is `from` in the order written, or `to` in the other order</span>
   at tests/golden/check/swapped-arguments.hero:16:21
      |
   16 |     print(copy_text("a", "b"))  <span class="c">#~ needs_label needs_label</span>
      |                     ^^^
-  fix (certain): write `from: `
+  fix (guess): write `from: `
+  fix (guess): write `to: `
 
-<span class="msg"><span class="k">error</span>[wrong_label]: `copy_text` has nothing called `to` at this position — it is `from`</span>
+<span class="msg"><span class="k">error</span>[wrong_label]: `copy_text` takes `from`, `to` in that order, and these labels write `to`, `from` — a label names the value at its own position and moves none</span>
   at tests/golden/check/swapped-arguments.hero:18:21
      |
-  18 |     print(copy_text(to: "b", from: "a"))  <span class="c">#~ wrong_label wrong_label</span>
+  18 |     print(copy_text(to: "b", from: "a"))  <span class="c">#~ wrong_label</span>
      |                     ^^
-  fix (certain): write `from:`</code></pre>
+  fix (certain): write the values in `copy_text`'s order</code></pre>
+  <p>
+    The first fix is a <code>guess</code>: two values of one type could be meant either way round, so the compiler offers both labels and applies neither. The second is <code>certain</code>: both labels are written and only their order is wrong, so <code>--apply</code> puts the values in order.
+  </p>
   <p>
     The <code>#~ needs_label</code> annotations let the tests verify the underline&rsquo;s position. The <code>^</code> characters mark the exact portion of code involved, so you can find the argument even in a long call.
   </p>
@@ -36,17 +40,20 @@
     A fix marked <code>certain</code> uses information checked by the compiler, such as an inferred type or the only similar name available. <code>heroes check --apply</code> applies these fixes. Other errors may still need correction before the program is complete. Fixes marked <code>guess</code> are suggestions to review; the command does not apply them automatically.
   </p>
   <p>
-    The same messages also come out as JSON, schema 2, written to stderr, the
-    format programs read easily, for when the reader is not a person but
+    The same messages also come out as JSON, schema 2, written to stderr, when
+    the command carries <code>--json</code>, the format programs read easily, for when the reader is not a person but
     another program. Each fix says where it applies, and
-    <code>heroes check --apply</code> is the command that writes the certain
-    ones into the program. A program that still holds holes, the
+    <code>heroes check --apply --in-place</code> is the command that writes the
+    certain ones into the program. A program that still holds holes, the
     <code>???</code> placeholders, finds them there too, each with what
     belongs in it, and the answer says whether that list is the whole of them.
   </p>
   <p>The loop, as commands:</p>
-  <pre><code>$ heroes check program.hero           <span class="c"># diagnostics, on stderr</span>
-$ heroes check --apply program.hero   <span class="c"># certain fixes applied</span>
+  <pre><code><span class="c"># diagnostics, on stderr</span>
+$ heroes check program.hero
+<span class="c"># prints the program, certain fixes applied</span>
+$ heroes check --apply program.hero
+<span class="c"># writes them into the file</span>
 $ heroes check --apply --in-place program.hero
 $ heroes run program.hero</code></pre>
   <p>
@@ -62,9 +69,9 @@ $ heroes run program.hero</code></pre>
   <p>
     A model can accidentally use a keyword from another language. Heroes recognises some of these words and suggests the correct form:
   </p>
-  <pre class="diag"><code><span class="msg">tests/golden/check/reserved-words.hero:2:1: <span class="k">error</span>[reserved_word]: `struct` is not a word in this language — use `record`: `record Point`</span>
-<span class="msg">tests/golden/check/reserved-words.hero:3:1: <span class="k">error</span>[reserved_word]: `let` is not a word in this language — bind with `=`: `x = 5`</span>
-<span class="msg">tests/golden/check/reserved-words.hero:4:1: <span class="k">error</span>[reserved_word]: `const` is not a word in this language — use `constant`: `constant MAX: i64`</span>
+  <pre class="diag"><code><span class="msg">tests/golden/check/reserved-words.hero:19:1: <span class="k">error</span>[reserved_word]: `struct` is not a word in this language — use `record`: `record Point`</span>
+<span class="msg">tests/golden/check/reserved-words.hero:20:1: <span class="k">error</span>[reserved_word]: `let` is not a word in this language — bind with `=`: `x = 5`</span>
+<span class="msg">tests/golden/check/reserved-words.hero:21:1: <span class="k">error</span>[reserved_word]: `const` is not a word in this language — use `constant`: `constant MAX: i64`</span>
 <span class="msg">tests/golden/check/deleted-int.hero:23:8: <span class="k">error</span>[reserved_word]: `int` is not a word in this language — an integer says its width: `i64`, and also `i8` `i16` `i32` `u8` `u16` `u32` `u64`</span></code></pre>
   <p>
     Here each diagnostic, or compiler message, occupies one line, which is what <code>heroes check --brief</code> prints; the earlier examples show the full form the plain command gives. Three of the four errors have a <code>certain</code> fix, which <code>--apply</code> applies. It leaves <code>let</code> unchanged: that fix requires choosing a declaration form, not just replacing a word.
@@ -95,8 +102,8 @@ hole at examples/gallery/09-holes.hero:28:74
     <code>heroes mutate</code> introduces one plausible mistake at a time into working programs and counts how many the compiler catches. It repeats the checks on the same programs with the Heroes-specific rules disabled. The difference measures the effect of these rules.
   </p>
   <p>
-    The table records a complete run on the 120 programs <code>examples/</code>
-    holds today, using every kind of modification the tool supports. It includes
+    The table records a complete run on every program in <code>examples/</code>,
+    more than a hundred, using every kind of modification the tool supports. It includes
     cases where the Heroes checks do not improve the result or fail to catch the
     mistake. Repeat it yourself with the command below: the corpus grows, so
     your counts will be higher and the percentages about the same.
@@ -122,7 +129,7 @@ mixed integer and float arithmetic        1495    100%               100%
     The percentage includes only mutants, the modified programs, that still have valid syntax. If a modification makes the text invalid, it is caught while parsing, the step that reads the code&rsquo;s structure. These cases are excluded to measure the later checks separately.
   </p>
   <p>
-    <b>The tool does not summarise the results in one average.</b> The first rows show the effect of Heroes-specific rules, such as mandatory labels and the ban on hiding a previously declared name. The middle rows involve errors detectable through ordinary name and type checks. A forgotten <code>@</code> is excluded from summaries because the way the tool modifies the code makes almost all these errors detectable by construction.
+    <b>The tool prints a total line under the rows, and the line beneath it says never to quote it as a headline: the rate for each kind of mistake is the measurement.</b> The first rows show the effect of Heroes-specific rules, such as mandatory labels and the ban on hiding a previously declared name. The middle rows involve errors detectable through ordinary name and type checks. A forgotten <code>@</code> is excluded from summaries because the way the tool modifies the code makes almost all these errors detectable by construction.
   </p>
   <p>
     The table also shows the limits of the checks. Some argument swaps go undetected. A typo in a string used as an error code is still a valid string. The same applies to a number: <code>10</code> and <code>100</code> are both allowed. Heroes&rsquo; checks cannot determine which value you meant to write.

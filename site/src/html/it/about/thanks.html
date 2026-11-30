@@ -97,9 +97,11 @@
     può essere lunga una specifica. Pascal-P4, circa quattromila righe, ha
     mostrato una volta quanto poco basta a un compilatore per compilare se
     stesso; è storia, non un traguardo che questo progetto si è dato. Wirth ha
-    anche
-    scritto un intero sistema operativo in un linguaggio senza puntatori grezzi, e
-    non c&rsquo;è argomento più forte a favore di tutto questo approccio.
+    anche scritto un intero sistema operativo in Oberon, un linguaggio i cui
+    puntatori li controlla il compilatore, con ogni accesso grezzo alla memoria
+    chiuso in un solo pseudo-modulo, <code>SYSTEM</code>, che un file doveva
+    importare per nome. Heroes ha valutato lo stesso recinto, un modulo
+    <code>raw</code>, e lo ha <a href="/it/why/not/#raw">rifiutato</a>.
     Oberon ha eliminato il record con varianti di Modula, che secondo
     Wirth veniva usato soprattutto per aggirare i tipi, e per questo Heroes ha
     rifiutato di legare come <code>variant</code> una union del C, un tipo i cui

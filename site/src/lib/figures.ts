@@ -30,7 +30,7 @@ import { assertRoundTrip, escapeHtml, highlight, plain } from './highlight.ts';
 import { tracklist } from './nods.ts';
 import { version } from './tables.ts';
 import { checkClaims, specReal, ceilingK } from './claims.ts';
-import { fillSizes } from './sizes.ts';
+import { fillSizes, significant } from './sizes.ts';
 import { chainSection } from './chain.ts';
 import { fillRebel } from './rebel-catalogue.ts';
 
@@ -259,14 +259,31 @@ export function fillTracklist(html: string, pagePath: string): string {
  * them (`claims.ts::specReal`). Same shape as `{{version}}` and for the same
  * reason: the fragments stay plain HTML, and the two values a measurement moves
  * are filled by the build rather than typed by a hand that will forget.
+ *
+ * `{{realTokensK}}` is the same count as the pages say a size, in thousands
+ * floored to two significant digits, printed after "more than" with a `k`
+ * (`site/CLAUDE.md` § A number on the page is generated, or it is a
+ * threshold; the site panel's marketing seat, 2026-11-30). The ceiling stays
+ * exact, being the language's structure and not its size.
  */
+export function realTokensK(): string {
+  const k = significant(specReal().tokens, 2) / 1000;
+  if (!Number.isInteger(k)) {
+    throw new Error(`the specification's real count floors to ${k}k, not a whole number of thousands; write its size another way.`);
+  }
+  return String(k);
+}
+
 export function fillMeasured(html: string): string {
-  if (!html.includes('{{realTokens}}') && !html.includes('{{realModel}}')) return html;
+  if (!html.includes('{{realTokens') && !html.includes('{{realModel}}')) return html;
   const real = specReal();
   // No thousands separator: a comma is English and a dot is Italian, and a
   // token count is a number a reader compares with `heroes measure`'s output,
   // which prints it bare.
-  return html.replaceAll('{{realTokens}}', String(real.tokens)).replaceAll('{{realModel}}', real.model);
+  return html
+    .replaceAll('{{realTokensK}}', realTokensK())
+    .replaceAll('{{realTokens}}', String(real.tokens))
+    .replaceAll('{{realModel}}', real.model);
 }
 
 /**

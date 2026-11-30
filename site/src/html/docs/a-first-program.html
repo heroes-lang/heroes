@@ -7,7 +7,7 @@
   </p>
 
   <p>
-    Your first Heroes program needs one file with a <code>main</code> function. You do not need a project file or an imported library to print a result.
+    You do not need a project file or an imported library to print a result.
   </p>
 
   <h2>The whole program</h2>
@@ -18,6 +18,9 @@
   </figure>
   <pre><code>$ heroes run examples/gallery/00-first.hero
 20</code></pre>
+  <p>
+    <code>heroes</code> is the compiler <a href="/start/">Start</a> builds in five commands: <code>./heroes</code> in the clone&rsquo;s folder, or <code>heroes</code> once that folder is in your <code>PATH</code>, the list of folders the terminal searches for a program. The commands in these chapters run from the clone&rsquo;s folder.
+  </p>
   <p>
     <code>function main()</code> defines where the program starts. It takes no arguments and returns no value, so there is no return type after the parentheses. A function that returns an integer declares it with <code>-&gt; i64</code>. <code>print</code> is built in: it prints its arguments one after another, then starts a new line.
   </p>
@@ -45,7 +48,8 @@ error[indentation_not_multiple_of_4]: indentation must be exactly 4 spaces per l
   at hello.hero:2:1
     |
   2 |   print("hi")
-    | ^^</code></pre>
+    | ^^
+  fix (certain): indent with 4 spaces</code></pre>
   <p>
     Tabs produce a separate error. Consistent indentation makes versions of a file easier to compare. <code>heroes fmt</code> prints code in the language&rsquo;s standard format. Files already in that format remain unchanged, byte for byte.
   </p>
@@ -111,8 +115,8 @@ ok   "a rectangle keeps its size when it moves"
 2 tests, all passed</code></pre>
 
   <p class="next">
-    Next: <b><a href="/docs/errors/">Errors</a></b>: read a compiler message,
-    apply its fix, and see what it does not catch.
+    Next: <b><a href="/docs/errors/">Errors</a></b>, where you read a compiler
+    message, apply its fix, and see what it does not catch.
     <a href="/docs/">Back to the chapter list</a>.
   </p>
 

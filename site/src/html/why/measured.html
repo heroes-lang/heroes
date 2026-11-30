@@ -4,14 +4,14 @@
     <h1 class="page">Measured</h1>
   </div>
   <p class="lede">
-    The project&rsquo;s claim, held to account in public: what has been measured, what was written down before measuring, and what this page does not state yet. Every number on this page is copied from the file in the repository that measured it, and that file is named beside it.
+    The project&rsquo;s claim, held to account in public: what has been measured, what was written down before measuring, and what the first run on the sealed tasks found. Every number on this page is copied from the file in the repository that measured it, and that file is named beside it.
   </p>
 
   <ul class="pillars">
     <li><b>Measured: what the compiler catches.</b> It refuses the plausible mistakes its own rules exist for, and with those rules switched off the same mistakes get through. <a href="#mechanism">The mechanism&nbsp;&rarr;</a></li>
     <li><b>Written down before measuring: the test of the claim.</b> The one number it will report, what each outcome will mean and what the author expects, frozen in a commit together with the sealed tasks. <a href="#preregistered">The rules of the test&nbsp;&rarr;</a></li>
     <li><b>Tried, and not evidence: a practice run.</b> Ten practice tasks proved that the instrument works, and say nothing about the claim. <a href="#trial">The practice run&nbsp;&rarr;</a></li>
-    <li><b>The first run on the sealed tasks ended level.</b> With the rules and without, the models solved the same tasks within three tries; on the measure fixed before the run, that is called inconclusive. The figures are stated at the publication gate. <a href="#not-yet">Why the figures wait&nbsp;&rarr;</a></li>
+    <li><b>The first run on the sealed tasks ended level.</b> With the rules and without, the models solved the same tasks within three tries; on the measure fixed before the run, that is called inconclusive: on the model fixed in advance, 116 of 120 programs worked by the third try in each arm. <a href="#first-run">The figures&nbsp;&rarr;</a></li>
   </ul>
 
   <h2 id="claim">The claim</h2>
@@ -36,7 +36,7 @@
     <code>heroes mutate</code> takes working programs and plants one plausible mistake at a time: two arguments swapped, a name misspelled, a case forgotten. Then it asks whether the compiler refuses the result, twice: once with every rule, and once with the rules that are Heroes&rsquo; own switched off (<code>--permissive</code>), so the difference between the two is what those rules add. A mutant is one modified program, and <em>killed</em> means the compiler refused it. The tool gives a rate for each kind of mistake and warns never to pool them into one headline, because the rate for each kind is the measurement.
   </p>
   <p>
-    Read one kind at a time, the table shows three things. Some mistakes only Heroes&rsquo; own rules catch: a positional argument where a label was required, a name that hides another of the same spelling. Some ordinary checks already catch, a typo in a name or integers mixed with decimals, and there the rules add nothing and are not counted in their favour. And some no check catches, such as a typo inside a string, which the table reports as such. The table itself, every row in plain words and re-run each time it is published, lives in <a href="/docs/errors/#measured">the chapter on errors</a>.
+    Read one kind at a time, the table shows three things. Some mistakes only Heroes&rsquo; own rules catch: a positional argument where a label was required, a name that hides another of the same spelling. Some ordinary checks already catch, a typo in a name or integers mixed with decimals, and there the rules add nothing and are not counted in their favour. And some no check catches, such as a typo inside a string, which the table reports as such. The table itself, every row in plain words, lives in <a href="/docs/errors/#measured">the chapter on errors</a>.
   </p>
   <p>
     What this measures is the compiler: whether it refuses a mistake a tool planted. It does not measure whether a model makes those mistakes, how often, or whether refusing them saves anything. That is the claim itself, and the test of it is the next section.
@@ -164,13 +164,16 @@ a4e09e061130af837a1ed66d61cf247fb10afe4a</code></pre>
     <b>The practice run ran twice.</b> <a href="https://github.com/heroes-lang/heroes/blob/main/docs/measurements/049-the-trial-on-the-assistants-ten-tasks-the-strict-arm-pays-at-turn-one-is-level-by-turn-two-and-no-arm-failed-silently.md">The record of the first</a> says, in corrections written under it, that every first request had gone to Haiku 5.5 whatever model it named: a defect of the instrument, found when a rule that holds each answer to the model its request named stopped a later run. The run was asked again with every model named, and the numbers above are <a href="https://github.com/heroes-lang/heroes/blob/main/docs/measurements/050-the-trial-asked-again-with-every-model-named-level-by-turn-three-through-the-api-and-through-claude-p-and-without-the-specification-no-model-wrote-a-program-that-ran-right.md">the second run&rsquo;s</a>.
   </p>
 
-  <h2 id="not-yet">Not on this page yet: the claim&rsquo;s number</h2>
+  <h2 id="first-run">The first run on the sealed tasks</h2>
   <p>
-    The run on the sealed tasks has happened. With the rules and without, the models solved the same tasks within three tries, and every program that worked one way also worked the other. Read against the prediction above, the one that stood before the run, that result is inconclusive: the run cannot tell whether the rules help. An inconclusive result is published as inconclusive, and this is it. The figures behind it, and what else the run read, are not on this page yet.
+    The run on the sealed tasks has happened. With the rules and without, the models solved the same tasks within three tries, and every program that worked one way also worked the other. Read against the prediction above, the one that stood before the run, that result is inconclusive: the run cannot tell whether the rules help. An inconclusive result is published as inconclusive, and this is it. On the measure fixed in advance, Claude Sonnet 5.5 with the specification in the prompt, 116 of 120 programs were green by the third attempt in each arm: +0.0 points, with the interval the pre-registration asks for running from +0.0 to +0.0, since not one of the 120 pairs disagreed.
   </p>
-  <p>
-    The site states the claim&rsquo;s number at the project&rsquo;s <a href="https://github.com/heroes-lang/heroes/blob/main/docs/roadmap/milestones/M-publication-gate.md">publication gate</a>, the gate for a finished thing being announced, and not before: in the words of that gate&rsquo;s page, stating it unmeasured publishes an opinion with a decimal point.
-  </p>
+  <figure class="example record" data-src="docs/measurements/052-the-first-held-out-run-the-primary-inconclusive-at-zero-points-with-no-discordant-pair-the-strict-arm-paying-at-turn-one-and-level-by-turn-three-and-no-model-writing-a-variant.md" data-lines="42-44">
+<pre><code>| model | pairs | strict green@3 | control green@3 | difference | bootstrap 95% | discordant |
+|---|---|---|---|---|---|---|
+| **Sonnet 5.5, the primary** | 120 | 116 | 116 | **+0.0pp** | **+0.0pp to +0.0pp** | **0 / 0** |</code></pre>
+    <figcaption>docs/measurements/052-the-first-held-out-run-the-primary-inconclusive-at-zero-points-with-no-discordant-pair-the-strict-arm-paying-at-turn-one-and-level-by-turn-three-and-no-model-writing-a-variant.md, lines 42&ndash;44</figcaption>
+  </figure>
 
   <p class="next away">
     Why the claim is made: <a href="/why/">the design choices</a>. What the compiler says when it refuses: <a href="/docs/errors/">the chapter on errors</a>. And what Heroes turned down: <a href="/why/not/">the refusals</a>.
