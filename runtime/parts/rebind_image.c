@@ -342,7 +342,7 @@ __attribute__((constructor(0))) static void hero_rebind_start(void) {
     hero_rebind_calibrate();
     _dyld_register_func_for_add_image(hero_rebind_image);
     for (int sig = 1; sig < NSIG; sig += 1) {
-        if (sig != SIGKILL && sig != SIGSTOP) hero_rebind_retramp(sig);
+        if (sig != SIGKILL && sig != SIGSTOP) hero_rebind_retramp(sig, NULL, 0);
     }
 }
 

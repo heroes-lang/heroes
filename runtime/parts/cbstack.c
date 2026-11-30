@@ -305,10 +305,10 @@ static void hero_cb_held_close(void) {
  * delivery set back to the default is put back as it stood, the trampoline
  * the runtime's, so the second sending finds the program's handler (this
  * Mac, the lane's `reset.c`: such an action reads `SIG_DFL` inside its
- * handler, its mask and `SA_ONSTACK` and `SA_RESTART` kept). Until defect
- * d-lane-sighold-1 is repaired no one-shot reaches here as one: the install
- * that puts the trampoline in reads the action back from the kernel, which
- * does not report the flag, and drops it.
+ * handler, its mask and `SA_ONSTACK` and `SA_RESTART` kept). The install
+ * that puts the trampoline in keeps the flag from the program's own install,
+ * the kernel not reporting it (`parts/rebind_install.c`, defect
+ * d-lane-sighold-1, before which no one-shot reached here as one).
  * The signal is held on this thread before it is sent again, so an action of
  * `SA_NODEFER` takes nothing inside this handler. Not instrumented: a window
  * is where the sanitizer may not be entered. */
