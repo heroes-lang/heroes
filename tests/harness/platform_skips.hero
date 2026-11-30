@@ -612,11 +612,17 @@ constant CALLBACK_WORDS_ARE_THE_PLATFORMS: str
 constant LIMIT_WORDS_ARE_THE_PLATFORMS: str
     "its header defines `INT64_MAX` and `INT64_MIN` again, and its emission saves around `heroes_standard.h` the names of its header that the C library read after the groups reads, asked of that library (`cli/library_saved.hero`): Darwin's `stdint.h` reads `INT64_MAX`, so this Mac's emission saves and undefines it, where glibc's reads `__INT64_C` and the Linux arm64 image's emission saves that instead (Debian clang 22.1.8, glibc 2.41, 2026-11-28, defect 2925); each platform's bytes blessed and compared on that platform"
 
-# And the same saves, of the SDK's own `sqlite3.h`: its includes define the
-# availability version macros, which Darwin's library reads, one more with
-# each SDK.
-constant SAVES_THE_SDKS_VERSIONS: str
-    "its group binds the SDK's `sqlite3.h`, whose includes define the availability version macros, `MAC_OS_VERSION_11_0` and on, which Darwin's C library read after the groups reads, so its emission saves each around `heroes_standard.h` (`cli/library_saved.hero`): `examples/sqlite/main.hero`'s holds 329 lines naming them under this Mac's macosx27.2 SDK, 308 under its macosx26.5 SDK, and none in the Linux arm64 image, whose `sqlite3.h` defines none (Debian clang 22.1.8, 2026-11-28); the seven programs binding `sqlite3.h` each move by 33 to 223 lines between the two SDKs, so each platform's bytes, and each SDK release's, are blessed and compared on that platform (defect 2925, `platform_name.hero`)"
+# **The seven programs binding the SDK's `sqlite3.h` are one text since
+# defect d-lane-ci14-triage-1** (2026-11-30): a name a group's header defines
+# is no longer saved around the C library where the library writes the same
+# with it as without (`selfhost/cli/library_saved.hero`), so the availability
+# version macros its includes define are not written into the unit, and each
+# of the seven emits on this Mac, under its macosx27.2 SDK and its macosx26.5
+# SDK alike, the bytes every Linux store blessed (lane winemit, `cmp` of the
+# rendered emission against each twin). `examples/sqlite/main`,
+# `examples/ledger/main`, `fixedbugs/ffi-missing-link`,
+# `fixedbugs/ffi-out-parameter-guard` and the three `run/fixedbugs-2291-*`
+# stood below from 2026-11-28 (defect 2925), each with a file per SDK release.
 
 # **A padding table names no bit-field's byte since defect 2383**: C finds the
 # bytes each named bit-field reaches before `main`, so a case whose table
@@ -641,13 +647,6 @@ function platform_emissions() -> [Skip]
         Skip(name: "run/fixedbugs-a-header-s-macro-over-a-word-of-c-s-library-builds-where-the-program-binds-none", why: LIBRARY_WORDS_ARE_THE_PLATFORMS)
         Skip(name: "run/ffi-a-callback-takes-the-headers-own-integer-words", why: CALLBACK_WORDS_ARE_THE_PLATFORMS)
         Skip(name: "run/fixedbugs-568-a-group-constant-reads-the-library-s-limit-after-the-guard", why: LIMIT_WORDS_ARE_THE_PLATFORMS)
-        Skip(name: "examples/sqlite/main", why: SAVES_THE_SDKS_VERSIONS)
-        Skip(name: "examples/ledger/main", why: SAVES_THE_SDKS_VERSIONS)
-        Skip(name: "fixedbugs/ffi-missing-link", why: SAVES_THE_SDKS_VERSIONS)
-        Skip(name: "fixedbugs/ffi-out-parameter-guard", why: SAVES_THE_SDKS_VERSIONS)
-        Skip(name: "run/fixedbugs-2291-a-close-sqlite-refuses-keeps-the-connection-open-and-owed", why: SAVES_THE_SDKS_VERSIONS)
-        Skip(name: "run/fixedbugs-2291-a-finalize-that-answers-an-error-still-ends-the-statement", why: SAVES_THE_SDKS_VERSIONS)
-        Skip(name: "run/fixedbugs-2291-a-refused-close-nobody-repeats-is-owed-at-exit", why: SAVES_THE_SDKS_VERSIONS)
     ]
 
 # Why the emission labelled `label` is each platform's own, on every machine
@@ -962,8 +961,10 @@ test "every emission a platform blesses as its own names a case that exists and 
     # 10 -> 11 on 2026-11-26, lane p261-beside: a callback handed C in the
     # header's integer words, which each platform learns as its own. 11 -> 19
     # on 2026-11-28, defect 2925: the eight this Mac and the Linux arm64 image
-    # emitted otherwise that the list did not name.
-    assert platform_emissions().len() == 19
+    # emitted otherwise that the list did not name. 19 -> 12 on 2026-11-30,
+    # defect d-lane-ci14-triage-1 (lane winemit): the seven binding the SDK's
+    # `sqlite3.h`, one text again once the library's own names are not saved.
+    assert platform_emissions().len() == 12
 
     # No case is the platform's for where a bit-field lies (defect 2383): the
     # emission of panel 223's case names no byte of one.

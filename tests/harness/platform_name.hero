@@ -14,6 +14,15 @@
 # binding `sqlite3.h`; the CI's Darwin leg reads Xcode 26.6 (run 46093483186).
 # A name of the system alone would hold this Mac and that leg to one file
 # neither can bless for the other, each red for ever on the other's bytes.
+# **Those seven are one text since 2026-11-30** (defect d-lane-ci14-triage-1,
+# lane winemit): a name a group's header defines is no longer saved where the
+# C library writes the same with it as without, so the version macros are not
+# written, and each of the seven emits the same bytes under both SDKs and in
+# every Linux store (`cmp`). The eleven programs left on the list with a file
+# under each SDK held the same bytes under the two that day (`cmp` of the
+# two; the twelfth, SDL3's event, has none under macosx26.5). The release
+# stays in the name for a header that writes another C under another SDK,
+# which no program on the list does today.
 #
 # - **The system and the architecture are clang's own words**, `clang
 #   -dumpmachine`: the architecture its first word, the system the first
