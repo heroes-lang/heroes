@@ -769,6 +769,11 @@ static void hero_sig_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump, b
     uintptr_t clo = 0, chi = 0;
     int life = by_jump ? hero_sig_range_life(t, &clo, &chi) : 0;
     bool oncoroutine = life != 0;
+    /* THE HANDLERS THE RECORD HAD NO ROOM FOR (`lost`, defect d-lane-cposix-2)
+     * run nested inside its innermost entry: a jump that leaves that entry
+     * leaves them too, and they are counted no more. */
+    int inner = own->depth - 1;
+    while (inner >= 0 && own->entries[inner].dead) inner -= 1;
     for (int i = own->depth - 1; i >= 0; i -= 1) {
         HeroSigEntry *e = &own->entries[i];
         if (e->dead || hero_sig_pinned(e)) continue;
@@ -812,6 +817,7 @@ static void hero_sig_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump, b
             }
         }
     }
+    if (by_jump && own->lost > 0 && inner >= 0 && own->entries[inner].dead) own->lost = 0;
 }
 
 /* Rule 6's last sentence: a jump that lands inside the frames of a handler a

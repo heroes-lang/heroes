@@ -1,0 +1,10 @@
+handlers 4 deep, alternate stack 0: 400
+handlers 8 deep, alternate stack 0: 800
+handlers 9 deep, alternate stack 0: 900
+handlers 12 deep, alternate stack 0: 1200
+handlers 40 deep, alternate stack 0: 4000
+handlers 4 deep, alternate stack 1: 400
+handlers 8 deep, alternate stack 1: 800
+handlers 9 deep, alternate stack 1: 900
+handlers 12 deep, alternate stack 1: 1200
+handlers 40 deep, alternate stack 1: 4000

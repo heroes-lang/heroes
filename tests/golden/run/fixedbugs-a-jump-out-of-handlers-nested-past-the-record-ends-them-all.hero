@@ -1,0 +1,37 @@
+# Fixed 2026-11-30, defect d-lane-cposix-2, lane fakestack (step 243b): a
+# handler installed `SA_NODEFER` raises its own signal inside itself, 4, 8,
+# 9, 12 and 40 handlers deep, and the innermost `siglongjmp`s back to the
+# loop that raised the first, 100 rounds a depth; then the loop calls a Heroes
+# function back; on the thread's own stack and on an alternate stack. Correct
+# C, by spec section 13: every jump lands in the loop's own function, which
+# the first `raise` left, and leaves every handler.
+# Symptom: past 8 handlers deep, every build, the first call back after the
+# jump was refused, *panic: ....depth_of was called while a signal handler of
+# C's that this runtime saw begin had not been seen to end*; under
+# `--sanitize` in Linux arm64 the watchdog of
+# `fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back`
+# met it by chance, its third shape refused 2 runs of 60.
+# Cause: the runtime's record of the handlers a thread is inside holds 8;
+# a handler past them is counted instead, and the count went down only when
+# that handler returned, never when a jump left it, so the thread was held
+# inside a handler for good.
+# Fix: a jump that leaves the innermost handler the record holds leaves the
+# ones nested past it too, and their count goes to 0.
+# MUST RUN, the sums printed.
+extern "fixedbugs-a-jump-out-of-handlers-nested-past-the-record-ends-them-all.h"
+    function nr_run(cb: (function(i64) -> i64), depth: i64, rounds: i64, onstack: i64) -> i64
+
+function depth_of(n: i64) -> i64
+    return n
+
+function main()
+    for onstack in [0, 1]
+        for depth in [4, 8, 9, 12, 40]
+            print(
+                "handlers ",
+                depth,
+                " deep, alternate stack ",
+                onstack,
+                ": ",
+                nr_run(cb: depth_of, depth: depth, rounds: 100, onstack: onstack)
+            )

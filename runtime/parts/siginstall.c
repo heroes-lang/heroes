@@ -190,7 +190,7 @@ __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, s
                 if (e->serial == mine || (e->serial > mine && !hero_sig_pinned(e))) hero_sig_drop(own, i);
             }
         }
-        if (lost) own->lost -= 1;
+        if (lost && own->lost > 0) own->lost -= 1;
     }
 }
 

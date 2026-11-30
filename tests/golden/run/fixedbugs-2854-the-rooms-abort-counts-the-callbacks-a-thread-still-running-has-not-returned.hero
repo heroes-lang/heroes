@@ -18,9 +18,11 @@
 # record's page, their guards not (R11, stated in `runtime/parts/cbstack.c`): here the two stacks the two threads' callbacks stand on, each sized as its thread's own.
 # So fewer callbacks fit before the room is full, from 2047 to 2015, and the abort's words name the stacks
 # (`runtime/parts/frame.c`), the callbacks' count first, the stacks' bytes, which a page's size moves, after it.
-# Its count is POSIX's, a thread's own stack 8 MiB there: on Windows, where the compiler links 64 MiB for a
-# thread's own stack, the count is 1791, judged by its twin `fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned-on-windows` there alone
-# (lane bpp-win, 2026-11-28, d-lane-bpp-x64-2; `tests/harness/platform_skips.hero`).
+# Re-pinned 2026-11-30, panel 263's R17 (lane fakestack, step 243c): a
+# runtime stack holds the room C's stack had left at the entry, and the
+# count, which moves with a thread's own stack (Linux's 8 or 16 MiB,
+# Windows's 64), is no longer pinned: the abort's words are, the same on
+# every platform, and the twin this case had on Windows is merged into it.
 extern "fixedbugs-2752-levels.h"
     function lv_try(cb: (function(i64) -> i64), n: i64) -> i64
     function lv_throw(up: i64)

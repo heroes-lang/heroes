@@ -889,11 +889,20 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
 /* The guard below every runtime stack: at least 64 KiB of no access, so a
  * frame of C's library compiled without probes still lands in it. */
 #define HERO_CB_GUARD ((size_t)64 << 10)
-/* HOW LARGE A RUNTIME STACK IS: at least the room the callback had on the
- * stack C entered it on, so no callback has less than it had before this
- * route: the thread's own stack's size where C called from it; a known
- * range's, `makecontext`'s, where C called from one, but never less than
- * `HERO_CB_SIZE_FLOOR`; and `HERO_CB_SIZE_UNSEEN` where no range is known.
+/* HOW LARGE A RUNTIME STACK IS: the room the callback had on the stack C
+ * entered it on, C's stack pointer where it called less the lowest byte of
+ * that stack's known range (the thread's own, or `makecontext`'s), so no
+ * callback has less room than it had before this route and none more (panel
+ * 263's R17, `d-lane-bpp-win-2`: sized as the range's whole size until then,
+ * a callback entered deep in C's stack had more, and a nested callback's
+ * choice of continuing on its caller's stack compared that whole size with
+ * C's room at the nested entry, and the box's nested case took a second
+ * stack in 1 run of 30, lane bpp-win's count; with both sides C's room and
+ * the stack held to it to the byte, the choice compares the program's own
+ * frames alone, the same at every build and stack limit measured); never
+ * less than `HERO_CB_SIZE_FLOOR`; and
+ * `HERO_CB_SIZE_UNSEEN` where no range is known. The entry stands where that
+ * room ends, to the byte, on whatever stack is given (`hero_cb_decide`).
  * Sized at 8 MiB everywhere, each held stack counted 8 MiB and its guard
  * against the room's gibibyte, so the 127th callback left suspended in a
  * coroutine nobody resumes was refused where the base ran 1,000 (lane bpp's
@@ -1337,10 +1346,10 @@ static size_t hero_cb_page(void) {
  * mapped at a whole number of pages, so a spare holds at least these bytes
  * exactly where it holds them rounded, and an entry a spare serves reads the
  * page's size for nothing. */
-static size_t hero_cb_size_wanted(bool known, uintptr_t lo, uintptr_t hi) {
+static size_t hero_cb_size_wanted(bool known, uintptr_t lo, uintptr_t here) {
     size_t want = HERO_CB_SIZE_UNSEEN;
     if (known) {
-        want = hi - lo;
+        want = here > lo ? here - lo : 0;
         if (want < HERO_CB_SIZE_FLOOR) want = HERO_CB_SIZE_FLOOR;
     }
     return want;
@@ -1461,12 +1470,22 @@ static void hero_cb_let_all(const sigset_t *was) {
  * up to a page, named
  * the decision's (`HeroCbThread.taking`) before it leaves the spares, so a
  * jump out of the decision from here on gives it back (`hero_cb_taken_back`). */
+/* A SPARE OF THE SIZE WANTED, to the page (panel 263's R17): a stack holds
+ * the room C's stack gave the callback and no more, so a spare is taken only
+ * where it was mapped for that room, rounded to pages as `hero_cb_map`
+ * rounds it; the entry then stands less than a page below its top, inside
+ * what Windows's mapping committed. A larger spare given to a smaller room
+ * would hold its entry there deep below what was committed, or, read by its
+ * top, give the callback more room than C did and a nested callback another
+ * choice than a fresh stack's. */
 static HeroCbStack *hero_cb_take(HeroCbThread *t, size_t size) {
     uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
+    size_t page = hero_cb_page();
+    size_t fits = (size + page - 1) & ~(page - 1);
     for (HeroCbStack **at = &t->spares; *at != NULL; at = &(*at)->next_spare) {
         HERO_CB_STEP(steps, most, "this thread's spare stacks", HERO_CB_WALK_STACKS);
         HeroCbStack *s = *at;
-        if (s->hi - s->lo < size) continue;
+        if (s->hi - s->lo != fits) continue;
         t->taking = s;
         HERO_CB_ORDER();
         *at = s->next_spare;
@@ -2362,8 +2381,17 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
         s = under->owner->stack;
         top = below; /* below the door's switch frame the runtime stack is free while C runs */
     } else {
-        s = hero_cb_take(t, hero_cb_size_wanted(known, lo, hi));
+        size_t want = hero_cb_size_wanted(known, lo, here);
+        s = hero_cb_take(t, want);
         top = s->hi;
+        /* THE ROOM WANTED, TO THE BYTE (panel 263's R17): the entry stands
+         * where it ends, less than a page below the top of a stack mapped or
+         * kept for that room (`hero_cb_take`), so no callback runs with more
+         * room than C's stack gave it, and a nested callback's choice of
+         * continuing on its caller's stack compares the program's own frames
+         * alone. */
+        uintptr_t room = (uintptr_t)want & ~(uintptr_t)15;
+        if (s->hi - s->lo > room) top = s->lo + room;
     }
     HeroCbEntry *e = (HeroCbEntry *)((top - sizeof(HeroCbEntry)) & ~(uintptr_t)15);
 #if defined(_WIN32)

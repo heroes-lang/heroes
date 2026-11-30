@@ -77,12 +77,6 @@ constant STATIC_MAIN_ON_WINDOWS: str
 constant STATIC_MAIN_ELSEWHERE: str
     "its words are the Windows target's, Microsoft's extension refused in a header's region (the CI's Windows x86-64 leg, run 41045262788, 2026-10-30), where this Mac's clang and Linux's say `static declaration of 'main' follows non-static declaration`, which `ffi-a-header-defining-a-static-main-is-told` judges on them; its mark is judged on every platform (defect 2280)"
 
-constant ROOM_ON_WINDOWS: str
-    "its count of callbacks is POSIX's, a thread's own stack 8 MiB there: R11 gives a callback a stack of no less room than C's stack gave it, the thread's own where C called from it, and counts that stack against the room at its usable size, and every binary this compiler links on Windows reserves 64 MiB for a thread's own stack (`selfhost/cli/link_flags.hero`, `/STACK:67108864`), so the room is full sooner there; its twin of the same name ending `-on-windows` states Windows' count and is judged there (the box, 2026-11-28, lane bpp-win, d-lane-bpp-x64-2)"
-
-constant ROOM_ELSEWHERE: str
-    "its count of callbacks is Windows', a thread's own stack 64 MiB there (`/STACK:67108864`), which R11 counts against the room at its usable size, so the room is full sooner than with POSIX's 8 MiB; its twin of the same name without `-on-windows` states POSIX's count and is judged on POSIX (the box, 2026-11-28, lane bpp-win, d-lane-bpp-x64-2)"
-
 constant R2_ON_WINDOWS: str
     "panel 258's R2, which collects what a C jump over callbacks abandons and releases it where the extern call holding the catch returns, is POSIX's: the runtime's jump hook and `_Unwind_ForcedUnwind` (`runtime/parts/unwind.c`); the sitting found no hook on Windows, where UCRT's `longjmp` unwinds by `RtlUnwindEx`, and left the Windows arm it named, a `__try/__finally`, open and unrun, and the ratification of 2026-11-27 built R2 as the sitting wrote it; on Windows what the callbacks held stays held until the program ends, counted against the room, as spec § 13 states, the jumps crossing the route's doors (the box, 2026-11-28: *every value they held collected: false* at exit 0, lane bpp-win, d-lane-bpp-x64-2)"
 
@@ -203,10 +197,6 @@ function windows() -> [Skip]
         Skip(name: "the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made", why: CONNECT_WAKE_ON_WINDOWS)
         Skip(name: "fixedbugs-a-use-whose-file-takes-a-name-of-256-bytes-is-told-so-with-the-limit-and-no-repair", why: WHOLE_PATH_ON_WINDOWS)
         Skip(name: "fixedbugs-a-package-module-whose-file-takes-a-name-of-256-bytes-is-told-so-with-the-limit", why: WHOLE_PATH_ON_WINDOWS)
-        Skip(name: "fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back", why: ROOM_ON_WINDOWS)
-        Skip(name: "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back", why: ROOM_ON_WINDOWS)
-        Skip(name: "fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned", why: ROOM_ON_WINDOWS)
-        Skip(name: "fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned", why: ROOM_ON_WINDOWS)
         Skip(name: "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held", why: R2_ON_WINDOWS)
         Skip(name: "fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns", why: R2_ON_WINDOWS)
     ]
@@ -516,10 +506,6 @@ function elsewhere() -> [Skip]
         Skip(name: "fixedbugs-2053-a-header-that-defines-a-called-runtime-function-again-as-static-is-refused-on-windows", why: STATIC_ELSEWHERE)
         Skip(name: "fixedbugs-2053-a-header-that-defines-an-uncalled-runtime-function-again-as-static-is-refused-on-windows", why: STATIC_ELSEWHERE)
         Skip(name: "fixedbugs-2280-a-header-defining-a-static-main-is-told-on-windows", why: STATIC_MAIN_ELSEWHERE)
-        Skip(name: "fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back-on-windows", why: ROOM_ELSEWHERE)
-        Skip(name: "fixedbugs-2752-the-room-taken-at-three-depths-under-a-callback-jumped-over-3000-times-is-given-back-on-windows", why: ROOM_ELSEWHERE)
-        Skip(name: "fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned-on-windows", why: ROOM_ELSEWHERE)
-        Skip(name: "fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned-on-windows", why: ROOM_ELSEWHERE)
     ]
 
 # `list` and then `more`.
@@ -715,7 +701,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 30
+    assert windows().len() == 26
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -744,22 +730,19 @@ test "every name skipped on Windows is a case or a surface row that exists"
     assert shell.exists("tests/golden/unsupported/" + windows()[22].name + ".hero")
     assert shell.exists("tests/golden/unsupported/" + windows()[23].name + ".case/main.hero")
 
-    # The room's four counts, POSIX's, each with its Windows twin judged
-    # there alone, and the unwind panel 258's R2 releases, POSIX's (lane
-    # bpp-win, d-lane-bpp-x64-2).
-    for one in windows().slice(from: 24, to: 29)
+    # The unwinds panel 258's R2 releases, POSIX's. The room's four counts
+    # and their Windows twins stood here until panel 263's R17 (lane
+    # fakestack): its words are judged without the count, which moves with a
+    # thread's own stack, so one case holds on every platform.
+    for one in windows().slice(from: 24, to: 26)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
-
-    for i in range(from: 0, to: 4)
-        assert shell.exists("tests/golden/run/" + elsewhere()[3 + i].name + ".hero")
-        assert elsewhere()[3 + i].name == windows()[24 + i].name + "-on-windows"
 
     # Each case named for one platform's words is a case that exists, so a
     # renamed one is judged rather than skipped in silence (defect 2053).
     for one in [windows()[2], windows()[3], windows()[4], elsewhere()[0], elsewhere()[1], elsewhere()[2]]
         assert shell.exists("tests/golden/unsupported/" + one.name + ".hero")
 
-    assert elsewhere().len() == 7
+    assert elsewhere().len() == 3
 
     # And each case judged on Darwin alone is a folder case that exists, or
     # a row the surface table names (panel 245's R3).
