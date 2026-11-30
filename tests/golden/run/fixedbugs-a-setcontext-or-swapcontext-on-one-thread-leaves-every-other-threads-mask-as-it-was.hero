@@ -1,0 +1,51 @@
+# Fixed 2026-11-30, defect d-lane-fakestack-1, lane push3: a context loaded on
+# one thread gives the mask it keeps to that thread alone. A thread holding
+# SIGUSR1 waits while `main` switches contexts 1,000 times by `swapcontext`
+# into a coroutine and back, then 1,000 times by `setcontext` back to a point
+# it saved, each context keeping a mask that lets SIGUSR1 through, and reads
+# its own mask after; then four threads, `main` and three it started, each its
+# own watchdog, as lane route-sig2's case
+# (`fixedbugs-a-watchdog-on-each-of-four-threads-jumps-back-into-its-own-loop`)
+# but its handler leaving by `setcontext` to the point the thread's loop saved
+# by `getcontext`, 500 times each. Correct C, by spec section 13: every load
+# lands back in the loop's function, which the signal interrupted on its own
+# thread, and the function never allocates. Each handler runs on its thread's
+# own stack: the header says why not on an alternate one.
+# Symptom: on this Mac the holder read SIGUSR1 let through after either
+# thousand switches, and the watchdogs' round never ended at `-O2` (lane
+# fakestack's reproducer, 20 runs of 20; `main`, its round over and the alarm
+# held, ran the alarm's handler inside its wait for the others, which never
+# took one), and under the sanitizer stopped in a handler's words, in
+# *starting fiber switch while in fiber switch*, or at UBSan's index -1.
+# Cause: Darwin's `setcontext`, and the `swapcontext` that loads by it, gave
+# the context's mask back by `sigprocmask`, which sets every thread's, so the
+# loop's saved mask reached every thread: one that had told the alarm to wait
+# took it, and a mask this runtime held around a record it changes was lifted.
+# Fix: the runtime loads a context on Darwin with its mask given to the
+# loading thread alone, then the C library's own load, which touches no mask.
+# MUST RUN, the answers and counts printed.
+extern "fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was.h"
+    function mks_hold_across(how: i64, n: i64) -> i64
+    function mks_run(cb: (function(i64) -> i64), want: i64) -> i64
+    function mks_touch(n: i64) -> i64
+    function mks_start() -> i64
+    function mks_stop() -> i64
+
+function touched(n: i64) -> i64
+    return mks_touch(n: n) + 1
+
+function watching(want: i64) -> i64
+    return mks_run(cb: touched, want: want)
+
+function round() -> str
+    started = mks_start()
+    a = spawn(watching, 500).must()
+    b = spawn(watching, 500).must()
+    c = spawn(watching, 500).must()
+    mine = watching(want: 500)
+    return mine.to_str() + " " + a.wait().to_str() + " " + b.wait().to_str() + " " + c.wait().to_str() + " " + started.to_str() + " " + mks_stop().to_str()
+
+function main()
+    print("a thread holding SIGUSR1 holds it across 1000 swaps of another: ", mks_hold_across(how: 0, n: 1000))
+    print("a thread holding SIGUSR1 holds it across 1000 setcontexts of another: ", mks_hold_across(how: 1, n: 1000))
+    print("four threads, each its own watchdog leaving by setcontext ", round())

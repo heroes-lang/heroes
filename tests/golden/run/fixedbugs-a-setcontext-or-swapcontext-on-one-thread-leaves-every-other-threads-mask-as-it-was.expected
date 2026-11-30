@@ -1,0 +1,3 @@
+a thread holding SIGUSR1 holds it across 1000 swaps of another: 1
+a thread holding SIGUSR1 holds it across 1000 setcontexts of another: 1
+four threads, each its own watchdog leaving by setcontext 500 500 500 500 1 1
