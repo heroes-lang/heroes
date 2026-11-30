@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heroes: a language for the age of agents</title>
+<meta name="description" content="A language for the age of agents that catches common mistakes in generated code. Its compiler is written in Heroes, and programs can use C libraries.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0c0c0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 48 46'%3E%3Crect x='-6' y='-6' width='48' height='46' fill='%23f0eee9'/%3E%3Cpolygon fill='%230c0c0c' points='10.2,0 13.9,-0.3 17.1,0.2 16.3,6.8 15.6,13.5 14.9,19.7 14.1,26.4 13.2,32.1 9.4,32.5 5.1,31.8 0,32.2 2.3,25.1 4.6,17.9 6.8,10.6 8.7,4.2'/%3E%3Cpolygon fill='%230c0c0c' points='28.3,0.1 31.6,-0.2 35.2,0.3 34.4,7.1 33.5,14.2 32.9,20.1 32,26.8 31.3,32 27.1,32.4 22.6,31.7 18.1,32.1 20.6,24.6 22.5,17.4 24.8,10.1 26.6,4.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="berlin.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- The quotation marks are the one motif. They are the name's own
+       punctuation, cut by hand so they stand apart from the machine lettering
+       they enclose. -->
+  <defs>
+    <g id="q-open">
+      <polygon points="10.2,0 13.9,-0.3 17.1,0.2 16.3,6.8 15.6,13.5 14.9,19.7 14.1,26.4 13.2,32.1 9.4,32.5 5.1,31.8 0,32.2 2.3,25.1 4.6,17.9 6.8,10.6 8.7,4.2"/>
+      <polygon points="28.3,0.1 31.6,-0.2 35.2,0.3 34.4,7.1 33.5,14.2 32.9,20.1 32,26.8 31.3,32 27.1,32.4 22.6,31.7 18.1,32.1 20.6,24.6 22.5,17.4 24.8,10.1 26.6,4.5"/>
+    </g>
+    <g id="q-close">
+      <polygon points="4.1,0.1 9,-0.3 13.4,0.2 17.2,-0.1 15.6,6.3 13.4,12.8 11.6,19.5 9.3,26.1 7.1,32.2 3.4,32.4 0.1,31.9 0.9,25.4 1.8,18.7 2.6,12.2 3.4,5.6"/>
+      <polygon points="22.2,0.2 27.1,-0.2 31.3,0.3 35.1,0 33.4,6.6 31.5,13.1 29.4,19.6 27.4,25.9 25,32.1 21.6,32.3 18,31.8 18.8,25.6 19.7,18.8 20.5,12.4 21.4,5.8"/>
+    </g>
+  </defs>
+</svg>
+
+<nav class="site" aria-label="Site">
+  <div class="in">
+    <a class="mark" href="/" aria-label="Heroes, home">
+      <svg viewBox="0 -1 318 73.4" aria-hidden="true" fill="currentColor"><use href="#q-open"/><text x="36.4" y="71.2" font-size="100">HEROES</text><use href="#q-close" x="282"/></svg>
+    </a>
+    <ul>
+      <li><a href="/start/">Start</a></li>
+      <li><a href="/docs/">Docs</a></li>
+      <li><a href="/examples/">Examples</a></li>
+      <li><a href="/spec/">Spec</a></li>
+      <li><a href="/rebel/">Rebel</a></li>
+      <li><a href="/why/">Why</a></li>
+      <li><a href="/project/">Project</a></li>
+      <li><a href="/about/">Author</a></li>
+      <li><a href="/about/thanks/">Thanks</a></li>
+    </ul>
+    <a class="lang" href="/it/" hreflang="it" lang="it" title="Questa pagina in italiano">IT</a>
+    <a class="out" href="https://github.com/heroes-lang/heroes" target="_blank" rel="noopener" title="The compiler, the specification and every record the project keeps">GitHub&nbsp;&#8599;</a>
+  </div>
+</nav>
+
+<main>
+
+<header class="hero night">
+  <div class="wrap">
+    <p class="kicker">A language for the age of agents</p>
+    <!-- The page opens the quotation here and closes it at the foot. -->
+    <h1 class="name"><span class="vh">&ldquo;Heroes&rdquo;</span><svg viewBox="0 -1 277 73.4" aria-hidden="true" fill="currentColor"><use href="#q-open"/><text x="36.4" y="71.2" font-size="100">HEROES</text></svg></h1>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="promise"><span class="lo">Decades of programming&#8209;language history,</span> condensed into fewer than 16K&nbsp;tokens.</p>
+        <p class="tagline">It reads like Python and has all the power of C. Many of the mistakes LLMs make, the AI models that write code, <span class="no-ink">simply don&rsquo;t compile here</span>. Mature enough to compile its own compiler. Small enough to fit in a prompt.</p>
+        <p class="cta">
+          <a class="btn primary" href="/spec/">Read the specification</a>
+          <a class="btn" href="/examples/">See the code</a>
+        </p>
+      </div>
+
+      <figure class="slip">
+        <figcaption class="bar"><span>examples/gallery/02-tokens.hero</span><span>lines 7&ndash;25</span></figcaption>
+<pre><code><span class="k">variant</span> Token
+    number
+        value: i64
+    word
+        text: str
+    plus
+    times
+    open
+    close
+
+<span class="c"># What a token is called in a message.</span>
+<span class="k">function</span> name_of(t: Token) -&gt; str
+    <span class="k">return</span> <span class="k">match</span> t
+        .number _ =&gt; "a number"
+        .word _   =&gt; "a word"
+        .plus     =&gt; "`+`"
+        .times    =&gt; "`*`"
+        .open     =&gt; "`(`"
+        .close    =&gt; "`)`"</code></pre>
+        <p class="under">leave a case out and it does not compile &middot; <a href="/examples/gallery/02-tokens/">read the example&nbsp;&rarr;</a></p>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<section class="wall night" aria-labelledby="wall-h">
+  <div class="wrap">
+    <hr class="wall-rule">
+    <h2 id="wall-h" class="label">What is not here</h2>
+
+    <div class="pair">
+      <div class="pair-nos">
+        <p class="no-line" style="--k:3.598"><span class="no">No</span> braces.</p>
+        <p class="no-line" style="--k:5.171"><span class="no">No</span> semicolons.</p>
+      </div>
+      <p class="gloss">Line breaks separate statements. Indentation shows which lines belong to a block.</p>
+    </div>
+
+    <div class="pair">
+      <div class="pair-nos">
+        <p class="no-line" style="--k:5.263"><span class="no">No</span> interpreter.</p>
+        <p class="no-line" style="--k:6.698"><span class="no">No</span> virtual machine.</p>
+      </div>
+      <p class="gloss">What you write becomes a standalone executable.</p>
+    </div>
+
+    <div class="pair">
+      <div class="pair-nos">
+        <p class="no-line" style="--k:9.178"><span class="no">No</span> null in your own types.</p>
+        <p class="no-line" style="--k:4.911"><span class="no">No</span> exceptions.</p>
+      </div>
+      <p class="gloss">Absence is a type, <code>i64?</code>. The code shows where a value may be missing or an operation may fail.</p>
+    </div>
+
+    <div class="pair">
+      <div class="pair-nos">
+        <p class="no-line" style="--k:7.740"><span class="no">No</span> garbage collector.</p>
+        <p class="no-line" style="--k:6.061"><span class="no">No</span> heavy runtime.</p>
+      </div>
+      <p class="gloss">Memory is freed automatically, without a garbage collector, a system that looks for unused data and can pause your program.</p>
+    </div>
+
+    <p class="after">Every one of these no&rsquo;s is on the record, with who said it. <a href="/why/not/">What Heroes refused&nbsp;&rarr;</a></p>
+  </div>
+</section>
+
+<div class="wrap">
+
+  <section class="figures" aria-label="Two numbers">
+    <div class="fig">
+      <p class="big" aria-hidden="true">16K</p>
+      <p class="what"><span class="vh">16K </span>tokens: the specification&rsquo;s ceiling</p>
+      <p class="how">The specification describes the whole language in about seven pages. A token is a piece of text a model reads or generates. A short specification leaves room in the prompt for your program.</p>
+      <p class="how"><a href="/spec/">The specification&nbsp;&rarr;</a> &nbsp;<a href="/why/">Why it is designed this way&nbsp;&rarr;</a> &nbsp;<a href="/why/faq/">Common questions&nbsp;&rarr;</a></p>
+    </div>
+    <div class="fig">
+      <p class="big" aria-hidden="true">1</p>
+      <p class="what"><span class="vh">1 </span>command for all the tools</p>
+      <p class="how">One executable builds, runs, tests, formats and checks your code. It is written in Heroes.</p>
+      <p class="how"><a href="/project/#self-hosted">It compiles itself&nbsp;&rarr;</a></p>
+    </div>
+    <div class="figs-foot">
+      <p class="note">The count behind the 16K is the model&rsquo;s own, taken through Claude&rsquo;s token-counting API and recorded with the model that produced it; a test holds the specification under that ceiling on every commit.</p>
+      <p class="whole"><span class="label">The whole language, in one file:</span><code>curl -L heroes-lang.org/spec.md</code></p>
+    </div>
+  </section>
+
+  <section class="sheet" aria-labelledby="h-mistakes">
+    <header class="sheet-head">
+      <h2 id="h-mistakes">The compiler reports mistakes</h2>
+      <p class="nod"><a href="/about/thanks/#tracklist">sound and vision</a></p>
+    </header>
+    <div class="sheet-body">
+      <p>Leave a case out and the build stops. This is the <code>match</code> from the top of this page with its last arm deleted:</p>
+      <figure class="slip">
+        <figcaption class="bar"><span>examples/gallery/02-tokens.hero</span><span>lines 17&ndash;25, the last one deleted</span></figcaption>
+<pre><code><span class="ln">17</span><span class="c"># What a token is called in a message.</span>
+<span class="ln">18</span><span class="k">function</span> name_of(t: Token) -&gt; str
+<span class="ln">19</span>    <span class="k">return</span> <span class="k">match</span> t
+<span class="ln">20</span>        .number _ =&gt; "a number"
+<span class="ln">21</span>        .word _   =&gt; "a word"
+<span class="ln">22</span>        .plus     =&gt; "`+`"
+<span class="ln">23</span>        .times    =&gt; "`*`"
+<span class="ln">24</span>        .open     =&gt; "`(`"
+<span class="ln">25</span>        <del class="cut">.close    =&gt; "`)`"</del></code></pre>
+      </figure>
+      <div class="transcript">
+<pre><code><span class="cmd">$ heroes check tokens.hero</span>
+<span class="err">error</span>[non_exhaustive]: this `match` does not cover `.close`
+  at tokens.hero:19:12
+     |
+  19 |     return match t
+     |            <span class="caret">^</span></code></pre>
+      </div>
+      <p>The compiler also catches a typo such as <code>totl</code> for <code>total</code>, swapped labelled arguments and keywords from other languages. Each message identifies the problem and its location in the code. When possible, it suggests a fix; fixes marked <code>certain</code> can be applied automatically. <a href="/docs/errors/">More error examples&nbsp;&rarr;</a></p>
+    </div>
+  </section>
+
+  <section class="sheet" aria-labelledby="h-c">
+    <header class="sheet-head">
+      <h2 id="h-c">Heroes uses C libraries</h2>
+    </header>
+    <div class="sheet-body">
+      <p>Heroes uses C libraries for maths, files, sockets, databases and graphics. A few lines declare the library functions your program needs. Clang, the C compiler, checks these declarations against the library&rsquo;s header, the file that describes its functions and types. If the types do not match, compilation stops.</p>
+      <figure class="slip">
+        <figcaption class="bar"><span>examples/gallery/08-ffi.hero</span><span>lines 12&ndash;15</span></figcaption>
+<pre><code><span class="k">extern</span> "math.h" <span class="k">link</span> "m"
+    <span class="k">function</span> sqrt(x: f64) -&gt; f64
+    <span class="k">function</span> pow(base: f64, exponent: f64) -&gt; f64
+    <span class="k">function</span> floor(x: f64) -&gt; f64</code></pre>
+      </figure>
+      <p>The examples include programs that use a database, call a graphics library and send a web request. Their pages also show recorded output where available. <a href="/examples/#c">Examples using C libraries&nbsp;&rarr;</a></p>
+    </div>
+  </section>
+
+  <section class="sheet" id="rebel" aria-labelledby="h-rebel">
+    <header class="sheet-head">
+      <h2 id="h-rebel">A library, if you want one</h2>
+    </header>
+    <div class="sheet-body">
+      <p class="joke">Heroes has no standard library, unless you want to <a href="/rebel/">rebel</a>.</p>
+      <p>Rebel is the library this project writes for Heroes, from scratch and in Heroes: 187 packages, from text and time zones to the network, databases and cryptography. It is optional. The compiler is written without it, and a program that does not take it carries none of it.</p>
+      <p>With Rebel the project has written 31 applications, programs somebody would use. Each has a recorded demo session, which a check runs again and compares with the recording whenever Rebel or the program changes. A few:</p>
+      <ul class="apps">
+        <li><a class="app" href="/examples/rebel/minidb/">minidb</a><span>a small SQL database made the way SQLite is: tables, indexes, transactions and recovery after a crash.</span></li>
+        <li><a class="app" href="/examples/rebel/kvd/">kvd</a><span>a small Redis, a server that keeps values under names and speaks Redis&rsquo;s protocol.</span></li>
+        <li><a class="app" href="/examples/rebel/raftkv/">raftkv</a><span>a replicated store in the manner of etcd&rsquo;s, kept by Raft, the method by which several machines agree on one history of data, and put to the test in a simulated network.</span></li>
+        <li><a class="app" href="/examples/rebel/rv32/">rv32</a><span>a small RISC-V machine in the manner of QEMU&rsquo;s virt board, a program that plays the part of the processor, with its assembler and a debugger.</span></li>
+        <li><a class="app" href="/examples/rebel/langserver/">langserver</a><span>a language server, the program an editor asks for errors as you type, for Kite, a small language the program defines itself.</span></li>
+        <li><a class="app" href="/examples/rebel/auth/">auth</a><span>a small Keycloak; with <a href="/examples/rebel/gateway/">gateway</a>, in the manner of Envoy and Kong, and <a href="/examples/rebel/notes/">notes</a>, a small blog and notes server: web services built on Rebel&rsquo;s router and its middleware, the steps a request passes through before its answer.</span></li>
+      </ul>
+      <p><a href="/rebel/apps/">Every application, and what each one is modelled on&nbsp;&rarr;</a> &nbsp;<a href="/rebel/packages/">The packages, layer by layer&nbsp;&rarr;</a></p>
+
+      <div class="found">
+        <p class="why">Rebel&rsquo;s json package reads the arguments of a tool as a model streams them, before they have finished arriving. <a href="/rebel/json/">The package&nbsp;&rarr;</a></p>
+        <figure class="slip">
+          <figcaption class="bar"><span>rebel/library/0.1.0/files/json.hero</span><span>lines 1474&ndash;1482</span></figcaption>
+<pre><code><span class="c"># The arguments of a tool as a model streams them, read again as each piece</span>
+<span class="c"># arrives: what is whole is there, the string still arriving as far as it</span>
+<span class="c"># came.</span>
+<span class="k">test</span> "parse_partial: a tool's arguments half arrived"
+    got = parse_partial("{\"city\": \"Berlin\", \"note\": \"Hansa Stu").must()
+    <span class="k">assert</span> member(got.value, "city").must() == .text(v: "Berlin")
+    <span class="k">assert</span> member(got.value, "note").must() == .text(v: "Hansa Stu")
+    <span class="k">assert</span> got.cut == .text
+    <span class="k">assert</span> got.pointer == "/note"</code></pre>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" aria-labelledby="h-thesis">
+    <header class="sheet-head">
+      <h2 id="h-thesis">The thesis</h2>
+    </header>
+    <div class="sheet-body">
+      <blockquote class="thesis"><svg class="qm open" viewBox="0 -1 36 34" aria-hidden="true" fill="currentColor"><use href="#q-open"/></svg>A language designed so that every plausible LLM mistake is a compile error will produce working programs in fewer total tokens than a conventional language, even if each program costs more tokens to write.<svg class="qm close" viewBox="0 -1 36 34" aria-hidden="true" fill="currentColor"><use href="#q-close"/></svg></blockquote>
+      <p>One part of the thesis has been tested. <code>heroes mutate</code> introduces one realistic mistake at a time into working programs and counts how many the compiler catches. It repeats the run with the Heroes-specific checks switched off. The rules that require an argument&rsquo;s name and refuse a reused one carry the difference: with them off, those mistakes compile. The same table names the mistakes no check catches.</p>
+      <p>The other part is the total number of tokens a working program costs, corrections included, with the Heroes-specific checks on and with them off. The instrument that measures it has run once, on tasks written and sealed before the run, under a prediction published first. With the Heroes-specific checks and without them, the models solved the same tasks within three tries: for the experiment, that result is called inconclusive. The figures are stated at the publication gate. A comparison with other languages comes after it.</p>
+      <p><a href="/why/measured/">What is measured&nbsp;&rarr;</a> &nbsp;<a href="/docs/errors/#measured">The available results&nbsp;&rarr;</a></p>
+    </div>
+  </section>
+
+  <section class="sheet" aria-labelledby="h-run">
+    <header class="sheet-head">
+      <h2 id="h-run">Run it</h2>
+      <p class="nod">speed of life</p>
+    </header>
+    <div class="sheet-body">
+      <div class="notice">
+        <p><b>Heroes is in beta: the language still changes.</b> The version you build below is <code>heroes 0.6.0</code>. Until 1.0.0, a change in the middle number can change the language itself, and a change in the last number never does. A program you write today may need small edits later.</p>
+      </div>
+      <div class="transcript">
+<pre><code><span class="cmd">$ git clone https://github.com/heroes-lang/heroes</span>
+<span class="cmd">$ cd heroes</span>
+<span class="cmd">$ clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-seed</span>
+<span class="cmd">$ ./heroes-seed build selfhost/main.hero -o heroes</span>
+<span class="cmd">$ ./heroes run examples/gallery/03-fallible.hero</span>
+read 42
+failed: not_a_digit (expected 0-9)
+20</code></pre>
+      </div>
+      <p>The third line builds a compiler from a single C file. It takes under ten seconds on a MacBook Air, the machine every measurement here comes from. The Heroes compiler generated that C file, so clang is all you need. The fourth line has that compiler build today&rsquo;s from its own source, written in Heroes, in a few minutes. The line saying <code>failed</code> is the example refusing a character it cannot read.</p>
+      <p>With the same compiler, <code>./heroes run rebel/examples/minidb/main.hero -- demo &lt; rebel/examples/minidb/main.stdin</code> runs the demo of minidb, the SQL database written with Rebel, and prints byte for byte what <a href="/examples/rebel/minidb/">its page</a> shows.</p>
+      <p><a href="/start/">The getting started guide&nbsp;&rarr;</a> &nbsp;<a href="/docs/">The language, one idea at a time&nbsp;&rarr;</a></p>
+    </div>
+  </section>
+
+  <section class="sheet" aria-labelledby="h-who">
+    <header class="sheet-head">
+      <h2 id="h-who">Who is building it</h2>
+      <p class="nod"><a href="/about/thanks/#tracklist">sons of the silent age</a></p>
+    </header>
+    <div class="sheet-body">
+      <div class="who">
+        <figure class="portrait">
+          <img src="img/giuseppe-arici.jpg" width="720" height="720" loading="lazy" decoding="async" alt="Giuseppe Arici, the author, smiling, in a dark cap and a dark T-shirt.">
+          <figcaption>Giuseppe Arici</figcaption>
+        </figure>
+        <div>
+          <p>One person and an AI assistant. The person had never seriously written a compiler before this one, but had studied the history of programming languages and their compilers, and the book below came out of that study.</p>
+          <p>The assistant follows rules stored in the repository, the project&rsquo;s archive. A panel of five judges reviews every language change; four can veto it. The author approves or rejects each decision.</p>
+          <p><a href="/about/">Who wrote this&nbsp;&rarr;</a> &nbsp;<a href="/project/#panel">How changes are reviewed&nbsp;&rarr;</a></p>
+        </div>
+      </div>
+
+      <aside class="book" aria-label="The book">
+        <a class="book-cover" href="https://www.amazon.it/Heroes-code-journey-programming-languages/dp/B0HHLBWWZH/" target="_blank" rel="noopener"><img src="img/cover-en.webp" width="800" height="1135" loading="lazy" decoding="async" alt="Heroes of code, front cover: the title over a corridor of orange and blue columns, a figure walking towards a low sun, and a lightning bolt across the sky."></a>
+        <div>
+          <p><b>From the same author.</b> <a href="https://www.amazon.it/Heroes-code-journey-programming-languages/dp/B0HHLBWWZH/" target="_blank" rel="noopener"><i>Heroes of code</i></a>, subtitled <i>A journey through the years that shook programming languages</i>: a history of programming languages told as a dream journey with David Bowie as the guide. It opens at midnight, on an empty file.</p>
+          <p class="buy">If you want to support this language, buy the book.</p>
+          <p>Heroes asks nobody for money, so the book is what funds the time it is built in. Published on Amazon, in English and in Italian. <a href="/about/">What it is about&nbsp;&rarr;</a></p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer class="night" id="foot">
+  <hr class="foot-rule">
+  <div class="foot-grid">
+    <p>Heroes has no installer yet. Building it takes a C compiler and one command. Every decision, sitting and measurement is recorded in the <a href="https://github.com/heroes-lang/heroes" target="_blank" rel="noopener">repository</a>, which is open to read. The licence is Apache&nbsp;2.0, so you may use it, change it and build on it.</p>
+    <p>Questions and problem reports are welcome there from anyone. Code comes from authorized contributors, and every change starts as an issue, a report opened on GitHub: <a href="https://github.com/heroes-lang/heroes/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">how to take part&nbsp;&rarr;</a></p>
+    <p>The name is an homage to David Bowie&rsquo;s <i>&ldquo;Heroes&rdquo;</i> (1977), and the quotation marks are his. <a href="/about/thanks/#tracklist">Some section headings carry a song title too</a>. You will never meet Bowie in an error message. Built by <a href="https://giuseppearici.com/en/" target="_blank" rel="noopener">Giuseppe Arici</a>, CTO at Codermine, Brescia. Author of <a href="/about/"><i>Heroes of code</i></a>. Standing on <a href="/about/thanks/">a lot of other people&rsquo;s work</a>.</p>
+  </div>
+  <div class="closing">
+    <p class="colophon"><a href="https://github.com/heroes-lang/heroes/releases/tag/v0.6.0" target="_blank" rel="noopener">heroes 0.6.0</a> &middot; &copy; 2026 Giuseppe Arici &middot; heroes-lang.org</p>
+    <!-- the quotation opened at the top of the page closes here -->
+    <svg viewBox="0 -1 36 34" aria-hidden="true" fill="currentColor"><use href="#q-close"/></svg>
+  </div>
+</footer>
+
+</body>
+</html>

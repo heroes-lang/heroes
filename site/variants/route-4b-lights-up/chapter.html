@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A first program: Heroes</title>
+<meta name="description" content="A file and a main function are enough to get started.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0b10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f2e9" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="lights.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="Site">
+  <div class="in">
+    <a class="mark" href="index.html" aria-label="Heroes, home">
+      <svg viewBox="0 0 52 68" aria-hidden="true"><path fill="var(--blue)" d="M 30 2 L8 36 h14 L16 62 L44 24 h-16 z" transform="translate(3.5 3)"/><path fill="var(--red)" d="M 30 2 L8 36 h14 L16 62 L44 24 h-16 z"/></svg>
+      <span><span class="q">&ldquo;</span>Heroes<span class="q">&rdquo;</span></span>
+    </a>
+    <ul>
+      <li><a href="/start/">Start</a></li>
+      <li><a class="here" href="/docs/" aria-current="true">Docs</a></li>
+      <li><a href="/examples/">Examples</a></li>
+      <li><a href="/spec/">Spec</a></li>
+      <li><a href="/rebel/">Rebel</a></li>
+      <li><a href="/why/">Why</a></li>
+      <li><a href="/project/">Project</a></li>
+      <li><a href="/about/">Author</a></li>
+      <li><a href="/about/thanks/">Thanks</a></li>
+    </ul>
+    <div class="side">
+      <a class="lang" href="/it/docs/a-first-program/" hreflang="it" lang="it" title="Questa pagina in italiano">IT</a>
+      <a class="out" href="https://github.com/heroes-lang/heroes" target="_blank" rel="noopener" title="The compiler, the specification and every record the project keeps">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<!-- The chapter opens like a track: its number printed the way the bolt is,
+     a red plate over a blue one, and its title in the poster face. -->
+<header class="opener">
+  <div class="wrap">
+    <p class="crumb"><a href="index.html">Heroes</a> / <a href="/docs/">Docs</a> / chapter 1</p>
+    <div class="grid">
+      <span class="plates" data-n="1" aria-hidden="true">1</span>
+      <div>
+        <p class="kicker">Chapter 1 of 15 &middot; files, layout, comments as documentation</p>
+        <h1>A first program</h1>
+        <p class="tagline">A file and a <code>main</code> function are enough to get started.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="doc">
+
+  <nav class="rail" aria-label="The chapters">
+    <h2>The chapters</h2>
+    <ol>
+      <li><a href="chapter.html" aria-current="page"><span class="i">1</span>A first program</a></li>
+      <li><a href="/docs/errors/"><span class="i">2</span>Errors</a></li>
+      <li><a href="/docs/records-and-functions/"><span class="i">3</span>Records and functions</a></li>
+      <li><a href="/docs/variants-and-match/"><span class="i">4</span>Variants and match</a></li>
+      <li><a href="/docs/failure-is-a-value/"><span class="i">5</span>Failure is a value</a></li>
+      <li><a href="/docs/control-flow/"><span class="i">6</span>Control flow</a></li>
+      <li><a href="/docs/bindings-and-mutation/"><span class="i">7</span>Bindings and mutation</a></li>
+      <li><a href="/docs/generics-and-function-values/"><span class="i">8</span>Generics and function values</a></li>
+      <li><a href="/docs/strings/"><span class="i">9</span>Strings</a></li>
+      <li><a href="/docs/maps/"><span class="i">10</span>Maps</a></li>
+      <li><a href="/docs/values-all-the-way-down/"><span class="i">11</span>Values all the way down</a></li>
+      <li><a href="/docs/modules/"><span class="i">12</span>Modules and files</a></li>
+      <li><a href="/docs/packages/"><span class="i">13</span>Packages</a></li>
+      <li><a href="/docs/tests-and-holes/"><span class="i">14</span>Tests and holes</a></li>
+      <li><a href="/docs/the-c-boundary/"><span class="i">15</span>The C boundary</a></li>
+    </ol>
+    <p class="nod">Documentation &middot; <a href="/about/thanks/#hunky-dory">&ldquo;hunky dory&rdquo;</a></p>
+  </nav>
+
+  <main>
+    <details class="chapters-m">
+      <summary>The chapters &middot; 1 of 15</summary>
+      <ol>
+        <li><a href="chapter.html" aria-current="page"><span class="i">1</span>A first program</a></li>
+        <li><a href="/docs/errors/"><span class="i">2</span>Errors</a></li>
+        <li><a href="/docs/records-and-functions/"><span class="i">3</span>Records and functions</a></li>
+        <li><a href="/docs/variants-and-match/"><span class="i">4</span>Variants and match</a></li>
+        <li><a href="/docs/failure-is-a-value/"><span class="i">5</span>Failure is a value</a></li>
+        <li><a href="/docs/control-flow/"><span class="i">6</span>Control flow</a></li>
+        <li><a href="/docs/bindings-and-mutation/"><span class="i">7</span>Bindings and mutation</a></li>
+        <li><a href="/docs/generics-and-function-values/"><span class="i">8</span>Generics and function values</a></li>
+        <li><a href="/docs/strings/"><span class="i">9</span>Strings</a></li>
+        <li><a href="/docs/maps/"><span class="i">10</span>Maps</a></li>
+        <li><a href="/docs/values-all-the-way-down/"><span class="i">11</span>Values all the way down</a></li>
+        <li><a href="/docs/modules/"><span class="i">12</span>Modules and files</a></li>
+        <li><a href="/docs/packages/"><span class="i">13</span>Packages</a></li>
+        <li><a href="/docs/tests-and-holes/"><span class="i">14</span>Tests and holes</a></li>
+        <li><a href="/docs/the-c-boundary/"><span class="i">15</span>The C boundary</a></li>
+      </ol>
+    </details>
+
+    <p class="lead">Your first Heroes program needs one file with a <code>main</code> function. You do not need a project file or an imported library to print a result.</p>
+
+    <h3 id="the-whole-program">The whole program</h3>
+    <figure class="code">
+      <figcaption><span class="file">examples/gallery/00-first.hero</span><span class="lines">lines 7&ndash;8</span></figcaption>
+<pre><code><span class="k">function</span> <span class="d">main</span>()
+    print((<span class="n">2</span> + <span class="n">3</span>) * <span class="n">4</span>)</code></pre>
+    </figure>
+    <figure class="code term">
+      <figcaption><span class="cmd">heroes run examples/gallery/00-first.hero</span></figcaption>
+<pre><code><span class="o">20</span></code></pre>
+    </figure>
+    <p><code>function main()</code> defines where the program starts. It takes no arguments and returns no value, so there is no return type after the parentheses. A function that returns an integer declares it with <code>-&gt; i64</code>. <code>print</code> is built in: it prints its arguments one after another, then starts a new line.</p>
+
+    <h3 id="what-is-not-in-that-file">What is not in that file</h3>
+    <p>The file contains only the code the program needs. These rules reduce how much information you need to look up elsewhere:</p>
+    <ul>
+      <li><b>No import or include line.</b> <code>print</code>, <code>len</code> and the rest of the built-ins are always available.</li>
+      <li><b>No class is needed to hold the functions, and no namespace block is needed to group names.</b> The file already groups them.</li>
+      <li><b>No semicolons and no braces.</b> Line breaks separate statements. Indentation shows which lines belong to a block.</li>
+      <li><b>No project configuration or build script.</b> Give the compiler the source filename.</li>
+      <li><b>No forward declarations.</b> Declaration order never matters, so two functions can call each other without either being announced first.</li>
+    </ul>
+
+    <h3 id="the-indentation-is-the-structure">The indentation <em>is</em> the structure</h3>
+    <p>Indent each block by four spaces relative to the line that opens it. The rule applies at every level. A different indentation produces this error:</p>
+    <figure class="code term">
+      <figcaption><span class="cmd">heroes check hello.hero</span></figcaption>
+<pre class="diag"><code><span class="msg"><span class="k">error[indentation_not_multiple_of_4]</span>: indentation must be exactly 4 spaces per level; found 2</span>
+  at hello.hero:2:1
+    |
+  2 |   print("hi")
+    | <span class="err">^^</span></code></pre>
+    </figure>
+    <p>Tabs produce a separate error. Consistent indentation makes versions of a file easier to compare. <code>heroes fmt</code> prints code in the language&rsquo;s standard format. Files already in that format remain unchanged, byte for byte.</p>
+    <p>The rule is older than it looks. Python did not invent it: it took it from ABC, a teaching language from the same lab, and Guido van Rossum says so himself in Python&rsquo;s own documentation, calling ABC <i class="quote">the origin of many Python features, including the use of indentation for statement grouping</i>. Heroes takes the same idea and makes it stricter, because a rule with one spelling is a rule a model cannot get subtly wrong: exactly four spaces, never a tab.</p>
+
+    <h3 id="comments">Comments are where the documentation lives</h3>
+    <p>Write documentation in comments. <code>#</code> starts a comment that ends at the end of the line. Comments may contain Markdown, a text format for headings, lists and other elements. <code>##</code> opens a section:</p>
+    <figure class="code">
+      <figcaption><span class="file">examples/gallery/01-points.hero</span><span class="lines">lines 1&ndash;4</span></figcaption>
+<pre><code><span class="c">## Points</span>
+<span class="c">#</span>
+<span class="c"># Records, their constructors, and UFCS. Every field is named at the call</span>
+<span class="c"># site, always — `Point(3, 4)` does not exist.</span></code></pre>
+    </figure>
+    <p>A comment directly above a declaration documents it, with no extra markers:</p>
+    <figure class="code">
+      <figcaption><span class="file">examples/gallery/01-points.hero</span><span class="lines">lines 6&ndash;9</span></figcaption>
+<pre><code><span class="c"># A position on the integer grid.</span>
+<span class="k">record</span> <span class="d">Point</span>
+    x: <span class="t">i64</span>
+    y: <span class="t">i64</span></code></pre>
+    </figure>
+
+    <h3 id="one-file-is-one-module">One file is one module</h3>
+    <p>When you need more than one file, organize them into modules. <code>use</code> makes another module available:</p>
+    <figure class="code">
+      <figcaption><span class="file">examples/calculator/main.hero</span><span class="lines">line 31</span></figcaption>
+<pre><code><span class="k">use</span> eval</code></pre>
+    </figure>
+    <p>This line associates the name <code>eval</code> with <code>eval.hero</code> in the same directory. Prefix a function with that name to use it: <code>eval.calculate(text, env)</code>. Each module needs its own <code>use</code> line; there is no wildcard import to bring in all its names at once. You can rename a module with <code>as</code>, as <a href="/docs/modules/">chapter 12</a> shows. The prefix and the <code>use</code> line tell you which file to consult.</p>
+
+    <h3 id="the-verbs">The verbs</h3>
+    <p>The <code>heroes</code> command provides these subcommands, each with a specific task:</p>
+    <figure class="code term">
+      <figcaption><span>the heroes command</span></figcaption>
+<pre><code><span class="p">$</span> heroes check program.hero    <span class="c"># names and types, no binary</span>
+<span class="p">$</span> heroes run program.hero      <span class="c"># compile and execute</span>
+<span class="p">$</span> heroes build program.hero    <span class="c"># compile only</span>
+<span class="p">$</span> heroes test program.hero     <span class="c"># run the file's tests</span>
+<span class="p">$</span> heroes fmt program.hero      <span class="c"># print the canonical form</span></code></pre>
+    </figure>
+    <p>Tests are part of the language. The points file shown above contains two:</p>
+    <figure class="code term">
+      <figcaption><span class="cmd">heroes test examples/gallery/01-points.hero</span></figcaption>
+<pre><code><span class="o">ok   "the 3-4-5 triangle"
+ok   "a rectangle keeps its size when it moves"
+2 tests, all passed</span></code></pre>
+    </figure>
+
+    <a class="next" href="/docs/errors/">
+      <span class="lbl">Next</span>
+      <span class="n">2</span>
+      <span><span class="t">Errors</span><span class="d">read a compiler message, apply its fix, and see what it does not catch</span></span>
+    </a>
+    <p class="away">Run a program of your own: <a href="/start/">it takes five commands</a>. Or take <a href="/spec/">the whole language in one file</a>, and <a href="/examples/">every program already written in it</a>. <a href="/docs/">Back to the chapter list</a>.</p>
+  </main>
+
+  <aside class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ol>
+      <li><a href="#the-whole-program">The whole program</a></li>
+      <li><a href="#what-is-not-in-that-file">What is not in that file</a></li>
+      <li><a href="#the-indentation-is-the-structure">The indentation is the structure</a></li>
+      <li><a href="#comments">Comments are where the documentation lives</a></li>
+      <li><a href="#one-file-is-one-module">One file is one module</a></li>
+      <li><a href="#the-verbs">The verbs</a></li>
+    </ol>
+  </aside>
+
+</div>
+
+<footer class="curtain flip cut" id="end">
+  <div class="seam mirror" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path class="fill" d="M 0 8 L884 112 L792 14 L1440 98 L1440 124 L0 124 Z"/>
+      <path class="b" d="M 0 8 L884 112 L792 14 L1440 98" transform="translate(0 8)"/>
+      <path class="r" d="M 0 8 L884 112 L792 14 L1440 98"/>
+    </svg>
+  </div>
+  <div class="wrap">
+    <div class="encore">
+    <svg class="endbolt" viewBox="0 0 52 68" aria-hidden="true">
+      <path class="b" d="M 30 2 L8 36 h14 L16 62 L44 24 h-16 z" transform="translate(3.5 3)"/>
+      <path class="r" d="M 30 2 L8 36 h14 L16 62 L44 24 h-16 z"/>
+    </svg>
+    <p class="homage">Every code block on this page is a slice of a file in the repository: <code>examples/gallery/00-first.hero</code>, <code>examples/gallery/01-points.hero</code> and <code>examples/calculator/main.hero</code>.</p>
+    </div>
+    <div class="colophon">
+      <div>
+        <p>Every code example comes from a file in <code>examples/</code>. During the build, the process that generates the site, a check compares each block with its source and stops the build if they differ.</p>
+      </div>
+      <div>
+        <p>Built by <a href="https://giuseppearici.com/en/" target="_blank" rel="noopener">Giuseppe Arici</a>, CTO at Codermine, Brescia. Author of <a href="/about/"><i>Heroes of code</i></a>. Standing on <a href="/about/thanks/">a lot of other people&rsquo;s work</a>.</p>
+      </div>
+      <ul class="map">
+        <li><a href="/start/">Start</a></li>
+        <li><a href="/docs/">Docs</a></li>
+        <li><a href="/examples/">Examples</a></li>
+        <li><a href="/spec/">Spec</a></li>
+        <li><a href="/rebel/">Rebel</a></li>
+        <li><a href="/why/">Why</a></li>
+        <li><a href="/project/">Project</a></li>
+        <li><a href="/about/">Author</a></li>
+        <li><a href="/about/thanks/">Thanks</a></li>
+      </ul>
+    </div>
+    <p class="signoff"><span><a target="_blank" rel="noopener" href="https://github.com/heroes-lang/heroes/releases/tag/v0.6.0">heroes 0.6.0</a> &middot; &copy; 2026 Giuseppe Arici &middot; heroes-lang.org</span></p>
+  </div>
+</footer>
+
+</body>
+</html>
