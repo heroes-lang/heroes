@@ -1,0 +1,8 @@
+siglongjmp out of one callback, main alone 500 1 1
+and on an alternate stack 500 1 1
+siglongjmp out of two nested, main alone 500 1 1
+and on an alternate stack 500 1 1
+setcontext out of one callback, main alone 500 1 1
+siglongjmp out of one callback, four threads 500 500 500 500 1 1
+siglongjmp out of two nested, four threads 500 500 500 500 1 1
+landings read wrong 0
