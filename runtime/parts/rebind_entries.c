@@ -773,6 +773,13 @@ typedef void (*hero_rebind_catcher)(int, siginfo_t *, void *);
 /* Route A's settle, below. */
 static void hero_rebind_settle(void);
 
+/* `parts/cbstack.c`, below: a delivery inside one of that file's holds,
+ * deferred to the hold's give-back on this thread, and the information a
+ * deferral kept, handed to the delivery that takes it (defect
+ * d-lane-ci13-triage-2). */
+static bool hero_cb_held_defer(hero_rebind_catcher catcher, int style, int sig, const siginfo_t *info, void *context);
+static bool hero_cb_held_take(int sig, siginfo_t *into);
+
 /* The kernel's call of the catcher, made here in its place, so its C type is
  * not checked, for `parts/siginstall.c`'s wrapper's reason; nor is its frame
  * instrumented by AddressSanitizer (it leaves by `__sigreturn`; panel 251).
@@ -783,11 +790,18 @@ static void hero_rebind_settle(void);
  * save or jump); on the decode path nothing is ever pending, and it returns at
  * once. Its entry pushed (rule 5: no prune by its own frame), the catcher
  * called, then its entry dropped with every entry pushed after it that nothing
- * pins. */
+ * pins. A delivery inside one of `parts/cbstack.c`'s holds is deferred before
+ * anything else is asked, nothing of the sanitizer's entered, and returns at
+ * once; the delivery that takes it is handed the information it kept. */
 __attribute__((no_sanitize("function", "address"))) static void hero_rebind_tramp(hero_rebind_catcher catcher, int style,
                                                                                   int sig, siginfo_t *info,
                                                                                   void *context, uintptr_t token) {
-    (void)style;
+    if (hero_cb_held_defer(catcher, style, sig, info, context)) {
+        __sigreturn(context, HERO_REBIND_RETURN_FLAVOR, token);
+        __builtin_trap();
+    }
+    siginfo_t kept;
+    if (hero_cb_held_take(sig, &kept)) info = &kept;
     hero_rebind_settle();
     HeroSignalStack *own = hero_rebind_own();
     uint64_t mine = 0;
