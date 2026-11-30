@@ -1,0 +1,68 @@
+# Fixed 2026-11-30, defect 2913, panel 263's R15 (lane widedirect): four callbacks whose C types pass arguments in
+# memory, each called by C 1,000 times with values it checks back: doubles and integers past both conventions'
+# registers; small integers, a `bool` and a float past them, which Darwin's AArch64 convention packs on the stack at
+# their own sizes; records of integers past them, a 12-byte one that finds one integer register free, a 1-byte one,
+# one of a double and an integer and one holding a record and an array, returned through registers, and the last call
+# made from the outermost frame of a stack with a page of no access above its top; and records of two doubles past the
+# floating point registers.
+# Symptom: one past the deepest alternation of `wide`'s signature, the callback's thunk wrote its frame below a
+# coroutine's stack at five of the eight arm64 builds (lane r23measure: this Mac -O0, --sanitize -O2 and -O0, Linux
+# arm64 -O2 and --sanitize -O2), after C's own frames.
+# Cause: C was handed the trampoline only where every argument travels in a register; where one travels in memory it
+# was handed the thunk, a C function of the callback's own type whose frame C's call wrote on C's stack.
+# Fix: the convention's allocation counted by clang one parameter at a time (`HERO_CB_FOLD`, `runtime/heroes_runtime.h`;
+# `emit/callback_fold.hero`), and the stub copies exactly those bytes from C's stack pointer (`parts/cbstack.c`); the
+# thunk kept where they cannot be counted, as for the records of two doubles, whose class an unnamed union arm could
+# change, and on System V for a record of 16 bytes or less.
+extern "fixedbugs-2913-callbacks-c-passes-arguments-in-memory.h"
+    record R12 tag R12
+        a: i32
+        b: i32
+        c: i32
+    record R1 tag R1
+        a: u8
+    record Mix tag Mix
+        d: f64
+        i: i64
+    record Nest tag Nest
+        r: R12
+        k: i8[3]
+    record Pt tag Pt
+        x: f64
+        y: f64
+    function mixed_call(f: (function(d0: f64, d1: f64, d2: f64, d3: f64, d4: f64, d5: f64, d6: f64, d7: f64, d8: f64, d9: f64, v0: i64, v1: i64, v2: i64, v3: i64, v4: i64, v5: i64, v6: i64, v7: i64, v8: i64, v9: i64) -> i64), n: i64) -> i64
+    function packed_call(f: (function(a0: i64, a1: i64, a2: i64, a3: i64, a4: i64, a5: i64, a6: i64, a7: i64, g0: f64, g1: f64, g2: f64, g3: f64, g4: f64, g5: f64, g6: f64, g7: f64, b: i8, h: i16, w: i32, t: bool, s: f32, u: u16, c: i8) -> i64), n: i64) -> i64
+    function records_call(f: (function(a0: i64, a1: i64, a2: i64, a3: i64, a4: i64, a5: i64, a6: i64, r: R12, x: i64, o: R1, m: Mix, z: Nest) -> R12), n: i64) -> i64
+    function points_call(f: (function(d0: f64, d1: f64, d2: f64, d3: f64, d4: f64, d5: f64, d6: f64, p: Pt, q: Pt, n: i64) -> Pt), n: i64) -> i64
+
+function quarters(d: f64) -> i64
+    return to_i64(d * 4.0).must()
+
+function mixed(d0: f64, d1: f64, d2: f64, d3: f64, d4: f64, d5: f64, d6: f64, d7: f64, d8: f64, d9: f64, v0: i64, v1: i64, v2: i64, v3: i64, v4: i64, v5: i64, v6: i64, v7: i64, v8: i64, v9: i64) -> i64
+    q = quarters(d0) + quarters(d1) * 2 + quarters(d2) * 3 + quarters(d3) * 4 + quarters(d4) * 5 + quarters(d5) * 6 + quarters(d6) * 7 + quarters(d7) * 8 + quarters(d8) * 9 + quarters(d9) * 10
+    return q + v0 * 11 + v1 * 12 + v2 * 13 + v3 * 14 + v4 * 15 + v5 * 16 + v6 * 17 + v7 * 18 + v8 * 19 + v9 * 20
+
+function packed(a0: i64, a1: i64, a2: i64, a3: i64, a4: i64, a5: i64, a6: i64, a7: i64, g0: f64, g1: f64, g2: f64, g3: f64, g4: f64, g5: f64, g6: f64, g7: f64, b: i8, h: i16, w: i32, t: bool, s: f32, u: u16, c: i8) -> i64
+    ints = a0 + a1 * 2 + a2 * 3 + a3 * 4 + a4 * 5 + a5 * 6 + a6 * 7 + a7 * 8
+    doubles = quarters(g0) * 9 + quarters(g1) * 10 + quarters(g2) * 11 + quarters(g3) * 12 + quarters(g4) * 13 + quarters(g5) * 14 + quarters(g6) * 15 + quarters(g7) * 16
+    small = to_i64(b).must() * 17 + to_i64(h).must() * 18 + to_i64(w).must() * 19 + to_i64(u).must() * 22 + to_i64(c).must() * 23
+    flag: i64 @= 0
+
+    if t
+        flag @ 20
+    return ints + doubles + small + flag + to_i64(to_f64(s) * 2.0).must() * 21
+
+function records(a0: i64, a1: i64, a2: i64, a3: i64, a4: i64, a5: i64, a6: i64, r: R12, x: i64, o: R1, m: Mix, z: Nest) -> R12
+    ints = a0 + a1 * 2 + a2 * 3 + a3 * 4 + a4 * 5 + a5 * 6 + a6 * 7
+    fields = to_i64(r.a).must() * 8 + to_i64(r.b).must() * 9 + to_i64(r.c).must() * 10 + x * 11 + to_i64(o.a).must() * 12 + quarters(m.d) * 13 + m.i * 14
+    nested = to_i64(z.r.a).must() * 15 + to_i64(z.r.b).must() * 16 + to_i64(z.r.c).must() * 17 + to_i64(z.k[0]).must() * 18 + to_i64(z.k[1]).must() * 19 + to_i64(z.k[2]).must() * 20
+    return R12(a: to_i32(ints + fields + nested).must(), b: r.b, c: z.r.c)
+
+function points(d0: f64, d1: f64, d2: f64, d3: f64, d4: f64, d5: f64, d6: f64, p: Pt, q: Pt, n: i64) -> Pt
+    return Pt(x: d0 + d1 + d2 + d3 + d4 + d5 + d6 + p.x + q.x + to_f64(n), y: p.y * q.y)
+
+function main()
+    print("mixed wrong: ", mixed_call(f: mixed, n: 1000))
+    print("packed wrong: ", packed_call(f: packed, n: 1000))
+    print("records wrong: ", records_call(f: records, n: 1000))
+    print("points wrong: ", points_call(f: points, n: 1000))

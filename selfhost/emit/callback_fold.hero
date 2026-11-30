@@ -1,0 +1,114 @@
+# THE COUNT OF WHAT C PASSES A CALLBACK IN MEMORY (panel 263's R15, lane
+# widedirect; design.md §1.12, §4.19; `HERO_CB_FOLD`,
+# `runtime/heroes_runtime.h`). C is handed a callback's trampoline itself,
+# and no frame of the program's stands on C's stack while the callback runs,
+# wherever the stub knows exactly the bytes C passed the callback in memory:
+# it copies those from C's stack pointer and nothing above them, which may be
+# no stack. Until this lane the trampoline was handed only where every
+# argument travels in a register, and C called the thunk elsewhere, whose
+# frame then stood below C's frames on C's stack (lane r23measure: the
+# alternation with `wide`'s signature one past its deepest, five of the eight
+# arm64 builds).
+#
+# The count is the convention's own allocation, asked of clang one parameter
+# at a time: one enumerator a parameter, each folding the one before it with
+# the parameter's C word, so the state is named once and no macro expands it
+# twice. What clang cannot know from a C type, and this file can, is whether a
+# record names an integer: where a field it names is one, at any depth, no
+# convention can pass it in floating point registers whatever a member the
+# binding leaves unnamed holds (a `partial` record's, a union's other arm),
+# and the header counts it; where none is, the header counts nothing and C is
+# handed the thunk, as before.
+
+use ast
+use check/state
+use check/table
+use handles
+use ir/containers
+
+# The enumerator that names the state after `count` parameters of the thunk
+# `tag`, the last of which `HERO_CB_DOOR_IN` reads.
+function state_named(tag: str, count: i64) -> str
+    return "hero_cbk_" + tag + "_" + count.to_str()
+
+# The fold's lines: the result's state, then one a parameter, `words` the
+# head's C words (the result's first) and `integers` whether each names an
+# integer, in the same order.
+function lines(tag: str, words: [str], integers: [bool]) -> [str]
+    out: [str] @= ["enum {"]
+    first: str @= "HERO_CB_FOLD_VOID"
+
+    if words.len() > 0 && words[0] != "void"
+        first @ "HERO_CB_FOLD_IN(" + words[0] + ", " + flag(integers, at: 0) + ")"
+    out @ out.push("    " + state_named(tag: tag, count: 0) + " = " + first + ",")
+
+    for i in range(from: 1, to: words.len())
+        out @ out.push(
+            "    " + state_named(tag: tag, count: i) + " = HERO_CB_FOLD(" + state_named(tag: tag, count: i - 1) + ", " + words[i] + ", " + flag(integers, at: i) + "),"
+        )
+
+    out @ out.push("};")
+    return out
+
+function flag(integers: [bool], at: i64) -> str
+    if at < integers.len() && integers[at]
+        return "1"
+    return "0"
+
+# Whether the result and each parameter of `f` names an integer, the result's
+# first, as `lines` reads them.
+function integer_flags(c: state.Checked, decls: [ast.Decl], f: containers.Function) -> [bool]
+    out: [bool] @= [names_integer(c, decls, ty: f.result, depth: 0)]
+
+    for slot_id in f.params
+        out @ out.push(names_integer(c, decls, ty: f.slots[slot_id].ty, depth: 0))
+
+    return out
+
+# Whether `ty` is, or names at any depth, an integer, a `bool` or a pointer:
+# a handle, `ptr` and `cstr` are C pointers, and a `str` is the runtime's
+# `HeroStr`, a pointer and a length (`runtime/heroes_runtime.h`). A fixed
+# array names its element's; a record whatever one of its named fields names.
+# Every other type answers no, which only keeps the thunk, and so does a
+# depth no record reaches.
+function names_integer(c: state.Checked, decls: [ast.Decl], ty: i64, depth: i64) -> bool
+    if depth > 64
+        return false
+
+    return match table.get(c.types, ty)
+        .int_ty | .bool | .ptr | .cstr | .str => true
+        .fixed x => x.length > 0 && names_integer(c, decls, ty: x.element, depth: depth + 1)
+        .named n => record_names_integer(c, decls, decl: n.decl, depth: depth)
+        .float_ty | .unit | .array | .map | .fallible => false
+        .function_ty | .case_ty | .failure | .generic | .error => false
+        .thread_ty | .mailbox_ty => false
+
+function record_names_integer(c: state.Checked, decls: [ast.Decl], decl: i64, depth: i64) -> bool
+    if handles.is_handle(decls[decl])
+        return true
+
+    match decls[decl].kind
+        .record_decl rec =>
+            for field in rec.fields
+                written = state.written_type(c, field.ty)
+
+                if !written.is_err() && names_integer(c, decls, ty: written.must(), depth: depth + 1)
+                    return true
+        .constant_decl | .function_decl | .variant_decl | .test_decl => return false
+
+    return false
+
+test "the fold names one enumerator a parameter, each folding the one before"
+    got = lines(tag: "h_0cb_m_f", words: ["struct W24", "int64_t", "struct W24"], integers: [true, false, true])
+    assert got.len() == 5
+    assert got[0] == "enum {"
+    assert got[1] == "    hero_cbk_h_0cb_m_f_0 = HERO_CB_FOLD_IN(struct W24, 1),"
+    assert got[2] == "    hero_cbk_h_0cb_m_f_1 = HERO_CB_FOLD(hero_cbk_h_0cb_m_f_0, int64_t, 0),"
+    assert got[3] == "    hero_cbk_h_0cb_m_f_2 = HERO_CB_FOLD(hero_cbk_h_0cb_m_f_1, struct W24, 1),"
+    assert got[4] == "};"
+    assert state_named(tag: "h_0cb_m_f", count: 2) == "hero_cbk_h_0cb_m_f_2"
+
+test "a void result starts the fold empty, and a callback of no parameter has its one state"
+    got = lines(tag: "t", words: ["void"], integers: [false])
+    assert got.len() == 3
+    assert got[1] == "    hero_cbk_t_0 = HERO_CB_FOLD_VOID,"
