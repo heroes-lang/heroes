@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heroes: a language for the age of agents</title>
+<meta name="description" content="A language for the age of agents that catches common mistakes in generated code. Its compiler is written in Heroes, and programs can use C libraries.">
+<meta name="theme-color" content="#0a0e1b">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0e1b'/%3E%3Cg transform='translate(4.7 2.1) scale(.433)'%3E%3Cpath d='M 30 2L8 36H22L16 62L44 24H28Z' fill='%23e8622c'/%3E%3Cpath d='M 30 2L11.88 30H39.58L44 24H28Z' fill='%2393b2c3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="fonts/Inter-VariableFont_opsz,wght.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/LibreBodoni-Regular.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="fonts/LibreBodoni-Italic.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+
+<!-- One drawing, shown twice: the corridor of the book's cover at midnight
+     (top of the page) and at dawn (bottom). Generated as one-point
+     perspective; every fill is a CSS variable set by the instance. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="path" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8622c"/><stop offset=".55" stop-color="#e8622c" stop-opacity=".35"/><stop offset="1" stop-color="#e8622c" stop-opacity="0"/></linearGradient>
+<linearGradient id="path-day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeedb"/><stop offset=".3" stop-color="#f3b48a" stop-opacity=".7"/><stop offset=".75" stop-color="#e8622c" stop-opacity=".18"/><stop offset="1" stop-color="#e8622c" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#e8622c" stop-opacity=".5"/><stop offset=".45" stop-color="#e8622c" stop-opacity=".12"/><stop offset="1" stop-color="#e8622c" stop-opacity="0"/></radialGradient>
+<clipPath id="above"><rect x="-4" y="-12" width="42" height="27"/></clipPath>
+<g id="corridor">
+<polygon class="cf" points="-60,830 800,400 1660,830"/>
+<polygon class="cw" points="-60,-95 800,400 -60,830"/>
+<polygon class="cw" points="1660,-95 800,400 1660,830"/>
+<path class="cl" d="M 800 400L-600 830M800 400L-425 830M800 400L-250 830M800 400L-75 830M800 400L100 830M800 400L275 830M800 400L450 830M800 400L625 830M800 400L975 830M800 400L1150 830M800 400L1325 830M800 400L1500 830M800 400L1675 830M800 400L1850 830M800 400L2025 830M800 400L2200 830"/>
+<path class="cl" d="M 89.3 755.4L1510.7 755.4M212.6 693.7L1387.4 693.7M314.6 642.7L1285.4 642.7M398.8 600.6L1201.2 600.6M468.4 565.8L1131.6 565.8M526 537L1074 537M573.5 513.2L1026.5 513.2M612.8 493.6L987.2 493.6M645.3 477.3L954.7 477.3M672.2 463.9L927.8 463.9M694.4 452.8L905.6 452.8M712.7 443.7L887.3 443.7M727.8 436.1L872.2 436.1M740.4 429.8L859.6 429.8M750.7 424.6L849.3 424.6M759.3 420.4L840.7 420.4M766.3 416.8L833.7 416.8M772.2 413.9L827.8 413.9M777 411.5L823 411.5M781 409.5L819 409.5M784.3 407.9L815.7 407.9"/>
+<polygon class="cp" points="800,400 570,830 1030,830"/>
+<polygon class="c1" points="-60,-95 39.1,-38 39.1,780.5 -60,830"/>
+<polygon class="ce" points="39.1,-38 50.2,-31.6 50.2,774.9 39.1,780.5"/>
+<polygon class="c1 cr" points="-60,830 39.1,780.5 39.1,940.3 -60,1010.6"/>
+<polygon class="c1" points="1660,-95 1560.9,-38 1560.9,780.5 1660,830"/>
+<polygon class="ce" points="1560.9,-38 1549.8,-31.6 1549.8,774.9 1560.9,780.5"/>
+<polygon class="c1 cr" points="1660,830 1560.9,780.5 1560.9,940.3 1660,1010.6"/>
+<polygon class="c2" points="89.3,-9.1 171.1,38 171.1,714.4 89.3,755.4"/>
+<polygon class="ce" points="171.1,38 180.3,43.3 180.3,709.8 171.1,714.4"/>
+<polygon class="c2 cr" points="89.3,755.4 171.1,714.4 171.1,846.5 89.3,904.6"/>
+<polygon class="c2" points="1510.7,-9.1 1428.9,38 1428.9,714.4 1510.7,755.4"/>
+<polygon class="ce" points="1428.9,38 1419.7,43.3 1419.7,709.8 1428.9,714.4"/>
+<polygon class="c2 cr" points="1510.7,755.4 1428.9,714.4 1428.9,846.5 1510.7,904.6"/>
+<polygon class="c3" points="212.6,61.9 280.3,100.9 280.3,659.9 212.6,693.7"/>
+<polygon class="ce" points="280.3,100.9 287.9,105.2 287.9,656.1 280.3,659.9"/>
+<polygon class="c3 cr" points="212.6,693.7 280.3,659.9 280.3,769 212.6,817"/>
+<polygon class="c3" points="1387.4,61.9 1319.7,100.9 1319.7,659.9 1387.4,693.7"/>
+<polygon class="ce" points="1319.7,100.9 1312.1,105.2 1312.1,656.1 1319.7,659.9"/>
+<polygon class="c3 cr" points="1387.4,693.7 1319.7,659.9 1319.7,769 1387.4,817"/>
+<polygon class="c1" points="314.6,120.6 370.5,152.8 370.5,614.8 314.6,642.7"/>
+<polygon class="ce" points="370.5,152.8 376.8,156.4 376.8,611.6 370.5,614.8"/>
+<polygon class="c1 cr" points="314.6,642.7 370.5,614.8 370.5,705 314.6,744.7"/>
+<polygon class="c1" points="1285.4,120.6 1229.5,152.8 1229.5,614.8 1285.4,642.7"/>
+<polygon class="ce" points="1229.5,152.8 1223.2,156.4 1223.2,611.6 1229.5,614.8"/>
+<polygon class="c1 cr" points="1285.4,642.7 1229.5,614.8 1229.5,705 1285.4,744.7"/>
+<polygon class="c2" points="398.8,169.1 445,195.7 445,577.5 398.8,600.6"/>
+<polygon class="ce" points="445,195.7 450.2,198.7 450.2,574.9 445,577.5"/>
+<polygon class="c2 cr" points="398.8,600.6 445,577.5 445,652 398.8,684.8"/>
+<polygon class="c2" points="1201.2,169.1 1155,195.7 1155,577.5 1201.2,600.6"/>
+<polygon class="ce" points="1155,195.7 1149.8,198.7 1149.8,574.9 1155,577.5"/>
+<polygon class="c2 cr" points="1201.2,600.6 1155,577.5 1155,652 1201.2,684.8"/>
+<polygon class="c4" points="468.4,209.2 506.6,231.1 506.6,546.7 468.4,565.8"/>
+<polygon class="ce" points="506.6,231.1 510.9,233.6 510.9,544.5 506.6,546.7"/>
+<polygon class="c4 cr" points="468.4,565.8 506.6,546.7 506.6,608.3 468.4,635.4"/>
+<polygon class="c4" points="1131.6,209.2 1093.4,231.1 1093.4,546.7 1131.6,565.8"/>
+<polygon class="ce" points="1093.4,231.1 1089.1,233.6 1089.1,544.5 1093.4,546.7"/>
+<polygon class="c4 cr" points="1131.6,565.8 1093.4,546.7 1093.4,608.3 1131.6,635.4"/>
+<polygon class="c1" points="526,242.3 557.5,260.4 557.5,521.2 526,537"/>
+<polygon class="ce" points="557.5,260.4 561.1,262.5 561.1,519.5 557.5,521.2"/>
+<polygon class="c1 cr" points="526,537 557.5,521.2 557.5,572.1 526,594.6"/>
+<polygon class="c1" points="1074,242.3 1042.5,260.4 1042.5,521.2 1074,537"/>
+<polygon class="ce" points="1042.5,260.4 1038.9,262.5 1038.9,519.5 1042.5,521.2"/>
+<polygon class="c1 cr" points="1074,537 1042.5,521.2 1042.5,572.1 1074,594.6"/>
+<polygon class="c2" points="573.5,269.7 599.6,284.7 599.6,500.2 573.5,513.2"/>
+<polygon class="ce" points="599.6,284.7 602.6,286.4 602.6,498.7 599.6,500.2"/>
+<polygon class="c2 cr" points="573.5,513.2 599.6,500.2 599.6,542.3 573.5,560.8"/>
+<polygon class="c2" points="1026.5,269.7 1000.4,284.7 1000.4,500.2 1026.5,513.2"/>
+<polygon class="ce" points="1000.4,284.7 997.4,286.4 997.4,498.7 1000.4,500.2"/>
+<polygon class="c2 cr" points="1026.5,513.2 1000.4,500.2 1000.4,542.3 1026.5,560.8"/>
+<polygon class="c3" points="612.8,292.3 634.4,304.7 634.4,482.8 612.8,493.6"/>
+<polygon class="ce" points="634.4,304.7 636.8,306.1 636.8,481.6 634.4,482.8"/>
+<polygon class="c3 cr" points="612.8,493.6 634.4,482.8 634.4,517.6 612.8,532.9"/>
+<polygon class="c3" points="987.2,292.3 965.6,304.7 965.6,482.8 987.2,493.6"/>
+<polygon class="ce" points="965.6,304.7 963.2,306.1 963.2,481.6 965.6,482.8"/>
+<polygon class="c3 cr" points="987.2,493.6 965.6,482.8 965.6,517.6 987.2,532.9"/>
+<polygon class="c1" points="645.3,311 663.1,321.2 663.1,468.4 645.3,477.3"/>
+<polygon class="ce" points="663.1,321.2 665.1,322.4 665.1,467.4 663.1,468.4"/>
+<polygon class="c1 cr" points="645.3,477.3 663.1,468.4 663.1,497.2 645.3,509.8"/>
+<polygon class="c1" points="954.7,311 936.9,321.2 936.9,468.4 954.7,477.3"/>
+<polygon class="ce" points="936.9,321.2 934.9,322.4 934.9,467.4 936.9,468.4"/>
+<polygon class="c1 cr" points="954.7,477.3 936.9,468.4 936.9,497.2 954.7,509.8"/>
+<polygon class="c2" points="672.2,326.4 686.9,334.9 686.9,456.6 672.2,463.9"/>
+<polygon class="ce" points="686.9,334.9 688.5,335.9 688.5,455.7 686.9,456.6"/>
+<polygon class="c2 cr" points="672.2,463.9 686.9,456.6 686.9,480.3 672.2,490.8"/>
+<polygon class="c2" points="927.8,326.4 913.1,334.9 913.1,456.6 927.8,463.9"/>
+<polygon class="ce" points="913.1,334.9 911.5,335.9 911.5,455.7 913.1,456.6"/>
+<polygon class="c2 cr" points="927.8,463.9 913.1,456.6 913.1,480.3 927.8,490.8"/>
+<polygon class="c4" points="694.4,339.2 706.5,346.2 706.5,446.7 694.4,452.8"/>
+<polygon class="ce" points="706.5,346.2 707.9,347 707.9,446.1 706.5,446.7"/>
+<polygon class="c4 cr" points="694.4,452.8 706.5,446.7 706.5,466.4 694.4,475"/>
+<polygon class="c4" points="905.6,339.2 893.5,346.2 893.5,446.7 905.6,452.8"/>
+<polygon class="ce" points="893.5,346.2 892.1,347 892.1,446.1 893.5,446.7"/>
+<polygon class="c4 cr" points="905.6,452.8 893.5,446.7 893.5,466.4 905.6,475"/>
+<polygon class="c1" points="712.7,349.7 722.7,355.5 722.7,438.6 712.7,443.7"/>
+<polygon class="ce" points="722.7,355.5 723.9,356.2 723.9,438.1 722.7,438.6"/>
+<polygon class="c1 cr" points="712.7,443.7 722.7,438.6 722.7,454.9 712.7,462"/>
+<polygon class="c1" points="887.3,349.7 877.3,355.5 877.3,438.6 887.3,443.7"/>
+<polygon class="ce" points="877.3,355.5 876.1,356.2 876.1,438.1 877.3,438.6"/>
+<polygon class="c1 cr" points="887.3,443.7 877.3,438.6 877.3,454.9 887.3,462"/>
+<polygon class="c2" points="727.8,358.5 736.2,363.3 736.2,431.9 727.8,436.1"/>
+<polygon class="ce" points="736.2,363.3 737.1,363.8 737.1,431.5 736.2,431.9"/>
+<polygon class="c2 cr" points="727.8,436.1 736.2,431.9 736.2,445.3 727.8,451.2"/>
+<polygon class="c2" points="872.2,358.5 863.8,363.3 863.8,431.9 872.2,436.1"/>
+<polygon class="ce" points="863.8,363.3 862.9,363.8 862.9,431.5 863.8,431.9"/>
+<polygon class="c2 cr" points="872.2,436.1 863.8,431.9 863.8,445.3 872.2,451.2"/>
+<polygon class="c3" points="740.4,365.7 747.2,369.6 747.2,426.4 740.4,429.8"/>
+<polygon class="ce" points="747.2,369.6 748,370.1 748,426 747.2,426.4"/>
+<polygon class="c3 cr" points="740.4,429.8 747.2,426.4 747.2,437.5 740.4,442.3"/>
+<polygon class="c3" points="859.6,365.7 852.8,369.6 852.8,426.4 859.6,429.8"/>
+<polygon class="ce" points="852.8,369.6 852,370.1 852,426 852.8,426.4"/>
+<polygon class="c3 cr" points="859.6,429.8 852.8,426.4 852.8,437.5 859.6,442.3"/>
+<polygon class="c1" points="750.7,371.6 756.4,374.9 756.4,421.8 750.7,424.6"/>
+<polygon class="ce" points="756.4,374.9 757,375.3 757,421.5 756.4,421.8"/>
+<polygon class="c1 cr" points="750.7,424.6 756.4,421.8 756.4,431 750.7,435"/>
+<polygon class="c1" points="849.3,371.6 843.6,374.9 843.6,421.8 849.3,424.6"/>
+<polygon class="ce" points="843.6,374.9 843,375.3 843,421.5 843.6,421.8"/>
+<polygon class="c1 cr" points="849.3,424.6 843.6,421.8 843.6,431 849.3,435"/>
+<polygon class="c2" points="759.3,376.6 764,379.3 764,418 759.3,420.4"/>
+<polygon class="ce" points="764,379.3 764.5,379.6 764.5,417.8 764,418"/>
+<polygon class="c2 cr" points="759.3,420.4 764,418 764,425.6 759.3,428.9"/>
+<polygon class="c2" points="840.7,376.6 836,379.3 836,418 840.7,420.4"/>
+<polygon class="ce" points="836,379.3 835.5,379.6 835.5,417.8 836,418"/>
+<polygon class="c2 cr" points="840.7,420.4 836,418 836,425.6 840.7,428.9"/>
+<polygon class="c4" points="766.3,380.6 770.2,382.9 770.2,414.9 766.3,416.8"/>
+<polygon class="ce" points="770.2,382.9 770.7,383.1 770.7,414.7 770.2,414.9"/>
+<polygon class="c4 cr" points="766.3,416.8 770.2,414.9 770.2,421.1 766.3,423.9"/>
+<polygon class="c4" points="833.7,380.6 829.8,382.9 829.8,414.9 833.7,416.8"/>
+<polygon class="ce" points="829.8,382.9 829.3,383.1 829.3,414.7 829.8,414.9"/>
+<polygon class="c4 cr" points="833.7,416.8 829.8,414.9 829.8,421.1 833.7,423.9"/>
+<polygon class="c1" points="772.2,384 775.4,385.8 775.4,412.3 772.2,413.9"/>
+<polygon class="ce" points="775.4,385.8 775.7,386 775.7,412.1 775.4,412.3"/>
+<polygon class="c1 cr" points="772.2,413.9 775.4,412.3 775.4,417.5 772.2,419.8"/>
+<polygon class="c1" points="827.8,384 824.6,385.8 824.6,412.3 827.8,413.9"/>
+<polygon class="ce" points="824.6,385.8 824.3,386 824.3,412.1 824.6,412.3"/>
+<polygon class="c1 cr" points="827.8,413.9 824.6,412.3 824.6,417.5 827.8,419.8"/>
+<polygon class="c2" points="777,386.8 779.7,388.3 779.7,410.2 777,411.5"/>
+<polygon class="ce" points="779.7,388.3 780,388.5 780,410 779.7,410.2"/>
+<polygon class="c2 cr" points="777,411.5 779.7,410.2 779.7,414.4 777,416.3"/>
+<polygon class="c2" points="823,386.8 820.3,388.3 820.3,410.2 823,411.5"/>
+<polygon class="ce" points="820.3,388.3 820,388.5 820,410 820.3,410.2"/>
+<polygon class="c2 cr" points="823,411.5 820.3,410.2 820.3,414.4 823,416.3"/>
+<polygon class="c3" points="781,389.1 783.2,390.3 783.2,408.4 781,409.5"/>
+<polygon class="ce" points="783.2,390.3 783.4,390.5 783.4,408.3 783.2,408.4"/>
+<polygon class="c3 cr" points="781,409.5 783.2,408.4 783.2,411.9 781,413.5"/>
+<polygon class="c3" points="819,389.1 816.8,390.3 816.8,408.4 819,409.5"/>
+<polygon class="ce" points="816.8,390.3 816.6,390.5 816.6,408.3 816.8,408.4"/>
+<polygon class="c3 cr" points="819,409.5 816.8,408.4 816.8,411.9 819,413.5"/>
+</g>
+</defs>
+</svg>
+
+<div class="bar">
+  <nav class="site" aria-label="Site">
+    <a class="mark" href="index.html" aria-label="Heroes, home"><svg viewBox="7 1 38 62" aria-hidden="true"><path class="bolt" d="M 30 2L8 36H22L16 62L44 24H28Z"/><path class="sky" d="M 30 2L11.88 30H39.58L44 24H28Z"/></svg><span><span class="q">&ldquo;</span>Heroes<span class="q">&rdquo;</span></span></a>
+    <button class="menu-btn" type="button" popovertarget="site-links">Menu</button>
+    <ul class="links" id="site-links" popover>
+      <li><a href="/start/">Start</a></li>
+      <li><a href="chapter.html">Docs</a></li>
+      <li><a href="/examples/">Examples</a></li>
+      <li><a href="/spec/">Spec</a></li>
+      <li><a href="/rebel/">Rebel</a></li>
+      <li><a href="/why/">Why</a></li>
+      <li><a href="/project/">Project</a></li>
+      <li><a href="/about/">Author</a></li>
+      <li class="small-only"><a href="https://github.com/heroes-lang/heroes" rel="noopener">GitHub</a></li>
+    </ul>
+    <span class="ext"><a class="lang" href="/it/" hreflang="it" lang="it" title="Questa pagina in italiano">IT</a><a class="gh" href="https://github.com/heroes-lang/heroes" rel="noopener">GitHub</a></span>
+  </nav>
+</div>
+
+<header class="hero band" id="midnight">
+
+  <div class="in">
+    <p class="top"><span class="kicker">A language for the age of agents</span></p>
+    <h1><span class="q">&ldquo;</span>Heroes<span class="q">&rdquo;</span></h1>
+    <p class="promise">Decades of <span class="nw">programming-language</span> history, <em>condensed into fewer than 16K tokens.</em></p>
+    <p class="cta"><a class="btn sun" href="/spec/">Read the specification</a><a class="btn" href="/examples/">See the code</a></p>
+  </div>
+
+  <svg class="corridor night" viewBox="0 -100 1600 740" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <circle class="glow" cx="800" cy="400" r="560"/>
+    <circle class="disc" cx="800" cy="512" r="128"/>
+    <use href="#corridor"/>
+  </svg>
+</header>
+
+<main>
+
+<section class="hour band" style="--bg: var(--h1)" id="an-empty-file" aria-labelledby="h-file">
+  <div class="in">
+    <p class="clock"><span><span class="t">01<i>:</i>00</span></span></p>
+    <div class="prose">
+      <h2 id="h-file">It opens on an empty file</h2>
+      <p class="lede">Many of the mistakes LLMs make, the AI models that write code, simply don&rsquo;t compile here. It reads like Python and has all the power of C.</p>
+      <p>A file and a <code>main</code> function are enough to get started. You do not need a project file or an imported library to print a result.</p>
+      <p class="more"><a href="chapter.html">Chapter 1, a first program&nbsp;&rarr;</a></p>
+    </div>
+    <div class="side">
+      <figure class="file">
+        <figcaption><span>examples/gallery/00-first.hero</span><span class="lines">lines 7&ndash;8</span></figcaption>
+<pre style="--from: 6"><code><span class="l"><span class="k">function</span> <span class="d">main</span>()</span>
+<span class="l">    print((<span class="nu">2</span> + <span class="nu">3</span>) * <span class="nu">4</span>)<span class="caret" aria-hidden="true"></span></span></code></pre>
+      </figure>
+      <figure class="term">
+        <figcaption><span>terminal</span></figcaption>
+<pre class="keep"><code><span class="p">$ </span>heroes run examples/gallery/00-first.hero
+<span class="o">20</span></code></pre>
+      </figure>
+    </div>
+
+    <div class="wide">
+        <p class="stanza">
+          <span>No braces, no semicolons.</span>
+          <span>No interpreter, no virtual machine.</span>
+          <span>No null in your own types, no exceptions.</span>
+          <span>No garbage collector, no heavy runtime.</span>
+        </p>
+        <p>Mature enough to compile its own compiler. Small enough to fit in a prompt. What you write becomes a standalone executable.</p>
+    </div>
+    <div class="wide">
+      <ul class="figures">
+        <li>
+          <span class="n">16K</span>
+          <span class="what">tokens: the specification&rsquo;s ceiling</span>
+          <span class="how">The specification describes the whole language in about seven pages. A token is a piece of text a model reads or generates. A short specification leaves room in the prompt for your program.<br><a href="/spec/">the specification&nbsp;&rarr;</a></span>
+        </li>
+        <li>
+          <span class="n">0</span>
+          <span class="what">exceptions, garbage collector, null in your own types</span>
+          <span class="how">The code shows where a value may be missing or an operation may fail. Memory is freed automatically, without a garbage collector, a system that looks for unused data and can pause your program.<br><a href="/docs/failure-is-a-value/">how to handle errors&nbsp;&rarr;</a></span>
+        </li>
+        <li>
+          <span class="n">1</span>
+          <span class="what">command for all the tools</span>
+          <span class="how">One executable builds, runs, tests, formats and checks your code. It is written in Heroes.<br><a href="/project/#self-hosted">it compiles itself&nbsp;&rarr;</a></span>
+        </li>
+      </ul>
+    </div>
+    <div class="wide">
+      <p class="fine">The count behind the 16K is the model&rsquo;s own, taken through Claude&rsquo;s token-counting API and recorded with the model that produced it; a test holds the specification under that ceiling on every commit.</p>
+      <p class="fine curl">The whole language, in one file: <code>curl -L heroes-lang.org/spec.md</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="hour band" style="--bg: var(--h2)" id="answers" aria-labelledby="h-answers">
+  <div class="in">
+    <p class="clock"><span><span class="t">02<i>:</i>00</span><span class="nod"><a href="/about/thanks/#tracklist">sound and vision</a></span></span></p>
+    <div class="prose">
+      <blockquote class="epi">A compile-time error is an answer; a runtime error is an ambush.<cite><code>heroes this</code>, line 12</cite></blockquote>
+      <h2 id="h-answers">The compiler reports mistakes</h2>
+      <p>A model writes <code>totl</code> instead of <code>total</code>. In languages that let an assignment declare a variable, a typo like this can create a new variable. Heroes uses different syntax for declaring and updating variables: the compiler rejects the unknown name and suggests a correction.</p>
+      <p>The compiler also catches swapped labelled arguments, missing cases and keywords from other languages. Each message identifies the problem and its location in the code. When possible, it suggests a fix; fixes marked <code>certain</code> can be applied automatically.</p>
+      <p class="more"><a href="/docs/errors/">More error examples&nbsp;&rarr;</a></p>
+    </div>
+    <div class="side">
+      <figure class="term">
+        <figcaption><span>compiler output</span></figcaption>
+<pre><code><span class="msg"><span class="err">error</span>[unknown_name]: nothing named `totl` is in scope — did you mean `total`?</span>
+  at tests/golden/check/typo-not-a-new-binding.hero:10:9
+     |
+  10 |         totl @ total + x  <span class="c">#~ unknown_name</span>
+     |         <span class="hat">^^^^</span>
+  <span class="fix">fix (certain):</span> rename to `total`</code></pre>
+      </figure>
+      <figure class="file">
+        <figcaption><span>examples/gallery/02-tokens.hero</span><span class="lines">lines 7&ndash;25</span></figcaption>
+<pre style="--from: 6"><code><span class="l"><span class="k">variant</span> <span class="d">Token</span></span>
+<span class="l">    number</span>
+<span class="l">        value: <span class="ty">i64</span></span>
+<span class="l">    word</span>
+<span class="l">        text: <span class="ty">str</span></span>
+<span class="l">    plus</span>
+<span class="l">    times</span>
+<span class="l">    open</span>
+<span class="l">    close</span>
+<span class="l"></span>
+<span class="l"><span class="c"># What a token is called in a message.</span></span>
+<span class="l"><span class="k">function</span> <span class="d">name_of</span>(t: Token) -&gt; <span class="ty">str</span></span>
+<span class="l">    <span class="k">return</span> <span class="k">match</span> t</span>
+<span class="l">        .number _ =&gt; <span class="s">"a number"</span></span>
+<span class="l">        .word _   =&gt; <span class="s">"a word"</span></span>
+<span class="l">        .plus     =&gt; <span class="s">"`+`"</span></span>
+<span class="l">        .times    =&gt; <span class="s">"`*`"</span></span>
+<span class="l">        .open     =&gt; <span class="s">"`(`"</span></span>
+<span class="l">        .close    =&gt; <span class="s">"`)`"</span></span></code></pre>
+      </figure>
+      <p class="under">Leave a case out and it does not compile. <a href="/examples/gallery/02-tokens/">Read the example&nbsp;&rarr;</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="hour band" style="--bg: var(--h3)" id="thesis" aria-labelledby="h-thesis">
+  <div class="in">
+    <p class="clock"><span><span class="t">03<i>:</i>00</span></span></p>
+    <div class="wide">
+      <h2 id="h-thesis" class="sr">The thesis</h2>
+      <blockquote class="thesis">A language designed so that every plausible LLM mistake is a compile error will produce working programs in <span class="hl">fewer total tokens</span> than a conventional language, even if each program costs more tokens to write.<cite>The thesis</cite></blockquote>
+    </div>
+    <div class="wide cols">
+      <p>One part of the thesis has been tested. <code>heroes mutate</code> introduces one realistic mistake at a time into working programs and counts how many the compiler catches. It repeats the run with the Heroes-specific checks switched off. The rules that require an argument&rsquo;s name and refuse a reused one carry the difference: with them off, those mistakes compile. The same table names the mistakes no check catches.</p>
+      <p>The other part is the total number of tokens a working program costs, corrections included, with the Heroes-specific checks on and with them off. The instrument that measures it has run once, on tasks written and sealed before the run, under a prediction published first. With the Heroes-specific checks and without them, the models solved the same tasks within three tries: for the experiment, that result is called inconclusive. The figures are stated at the publication gate. A comparison with other languages comes after it.</p>
+    </div>
+    <div class="wide"><p class="more"><a href="/why/measured/">What is measured&nbsp;&rarr;</a><a href="/docs/errors/#measured">The available results&nbsp;&rarr;</a></p></div>
+  </div>
+</section>
+
+<section class="hour band" style="--bg: var(--h4)" id="c" aria-labelledby="h-c">
+  <div class="in">
+    <p class="clock"><span><span class="t">04<i>:</i>00</span></span></p>
+    <div class="prose">
+      <h2 id="h-c">Heroes uses C libraries</h2>
+      <p>Heroes uses C libraries for maths, files, sockets, databases and graphics. A few lines declare the library functions your program needs. Clang, the C compiler, checks these declarations against the library&rsquo;s header, the file that describes its functions and types. If the types do not match, compilation stops.</p>
+      <p>The examples include programs that use a database, call a graphics library and send a web request. Their pages also show recorded output where available.</p>
+      <p class="more"><a href="/examples/#c">Examples using C libraries&nbsp;&rarr;</a></p>
+    </div>
+    <div class="side">
+      <figure class="file">
+        <figcaption><span>examples/gallery/08-ffi.hero</span><span class="lines">lines 12&ndash;15</span></figcaption>
+<pre style="--from: 11"><code><span class="l"><span class="k">extern</span> <span class="s">"math.h"</span> <span class="k">link</span> <span class="s">"m"</span></span>
+<span class="l">    <span class="k">function</span> <span class="d">sqrt</span>(x: <span class="ty">f64</span>) -&gt; <span class="ty">f64</span></span>
+<span class="l">    <span class="k">function</span> <span class="d">pow</span>(base: <span class="ty">f64</span>, exponent: <span class="ty">f64</span>) -&gt; <span class="ty">f64</span></span>
+<span class="l">    <span class="k">function</span> <span class="d">floor</span>(x: <span class="ty">f64</span>) -&gt; <span class="ty">f64</span></span></code></pre>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="hour band" style="--bg: var(--h5)" id="rebel" aria-labelledby="h-rebel">
+  <div class="in">
+    <p class="clock"><span><span class="t">05<i>:</i>00</span><span class="nod"><a href="/about/thanks/#rebel-rebel">rebel rebel</a></span></span></p>
+    <div class="prose">
+      <h2 id="h-rebel">A library, if you want one</h2>
+      <p class="joke">Heroes has no standard library, unless you want to <a href="/rebel/">rebel</a>.</p>
+      <p>Rebel is the library this project writes for Heroes, from scratch and in Heroes: 187 packages, from text and time zones to the network, databases and cryptography. It is optional. The compiler is written without it, and a program that does not take it carries none of it.</p>
+      <p>With Rebel the project has written 31 applications, programs somebody would use. Each has a recorded demo session, which a check runs again and compares with the recording whenever Rebel or the program changes.</p>
+      <p class="more"><a href="/rebel/apps/">Every application&nbsp;&rarr;</a><a href="/rebel/packages/">The packages&nbsp;&rarr;</a></p>
+    </div>
+    <div class="side">
+      <ul class="apps">
+        <li><a class="name" href="/examples/rebel/minidb/">minidb</a> a small SQL database made the way SQLite is: tables, indexes, transactions and recovery after a crash.</li>
+        <li><a class="name" href="/examples/rebel/kvd/">kvd</a> a small Redis, a server that keeps values under names and speaks Redis&rsquo;s protocol.</li>
+        <li><a class="name" href="/examples/rebel/raftkv/">raftkv</a> a replicated store in the manner of etcd&rsquo;s, kept by Raft, the method by which several machines agree on one history of data, and put to the test in a simulated network.</li>
+        <li><a class="name" href="/examples/rebel/rv32/">rv32</a> a small RISC-V machine in the manner of QEMU&rsquo;s virt board, a program that plays the part of the processor, with its assembler and a debugger.</li>
+        <li><a class="name" href="/examples/rebel/langserver/">langserver</a> a language server, the program an editor asks for errors as you type, for Kite, a small language the program defines itself.</li>
+        <li><a class="name" href="/examples/rebel/auth/">auth</a> a small Keycloak; <a href="/examples/rebel/gateway/">gateway</a>, in the manner of Envoy and Kong; and <a href="/examples/rebel/notes/">notes</a>, a small blog and notes server: web services built on Rebel&rsquo;s router and its middleware.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="hour band" style="--bg: var(--h6)" id="run" aria-labelledby="h-run">
+  <div class="in">
+    <p class="clock"><span><span class="t">06<i>:</i>00</span><span class="nod"><a href="/about/thanks/#tracklist">speed of life</a></span></span></p>
+    <div class="prose">
+      <h2 id="h-run">Run it</h2>
+      <div class="notice"><p><b>Heroes is in beta: the language still changes.</b> The version you build here is <code>heroes 0.6.0</code>. Until 1.0.0, a change in the middle number can change the language itself, and a change in the last number never does. A program you write today may need small edits later.</p></div>
+      <p>The third line builds a compiler from a single C file. It takes under ten seconds on a MacBook Air, the machine every measurement here comes from. The Heroes compiler generated that C file, so clang is all you need. The fourth line has that compiler build today&rsquo;s from its own source, written in Heroes, in a few minutes. The line saying <code>failed</code> is the example refusing a character it cannot read.</p>
+      <p class="more"><a href="/start/">Getting started&nbsp;&rarr;</a><a href="chapter.html">The language, one idea at a time&nbsp;&rarr;</a></p>
+    </div>
+    <div class="side">
+      <figure class="term">
+        <figcaption><span>terminal</span><span class="lines">five commands</span></figcaption>
+<pre class="keep"><code><span class="p">$ </span>git clone https://github.com/heroes-lang/heroes
+<span class="p">$ </span>cd heroes
+<span class="p">$ </span>clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-seed
+<span class="p">$ </span>./heroes-seed build selfhost/main.hero -o heroes
+<span class="p">$ </span>./heroes run examples/gallery/03-fallible.hero
+<span class="o">read 42
+failed: not_a_digit (expected 0-9)
+20</span></code></pre>
+      </figure>
+      <p class="fine">With the same compiler, this line runs the demo of minidb, the SQL database written with Rebel, and prints byte for byte what <a href="/examples/rebel/minidb/">its page</a> shows:</p>
+      <figure class="term">
+<pre><code><span class="p">$ </span>./heroes run rebel/examples/minidb/main.hero -- demo &lt; rebel/examples/minidb/main.stdin</code></pre>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<div class="stripes" aria-hidden="true"></div>
+
+<section class="hour band dawn" id="dawn" aria-labelledby="h-who">
+  <div class="in">
+    <p class="clock"><span><span class="t">Dawn</span><span class="nod"><a href="/about/">moonage daydream</a></span></span></p>
+    <div class="prose">
+      <h2 id="h-who">Who is building it</h2>
+      <p>One person and an AI assistant. The person had never seriously written a compiler before this one, but had studied the history of programming languages and their compilers, and the book below came out of that study. The assistant follows rules stored in the repository, the project&rsquo;s archive. A panel of five judges reviews every language change; four can veto it. The author approves or rejects each decision.</p>
+      <p class="more"><a href="/about/">Who wrote this&nbsp;&rarr;</a><a href="/project/#panel">How changes are reviewed&nbsp;&rarr;</a></p>
+    </div>
+    <div class="side">
+      <blockquote class="words">
+        <p>The book came first. I finished it and something was missing: I had spent all that time with the people who built languages, and I had never built one.</p>
+        <cite>Giuseppe Arici, on why this language exists</cite>
+      </blockquote>
+      <div class="portrait">
+        <img src="images/giuseppe-arici.jpg" width="720" height="720" loading="lazy" decoding="async" alt="Giuseppe Arici, smiling, in a black cap and a black t-shirt.">
+        <p><b>Giuseppe Arici</b>Co-founder and CTO at Codermine, in Brescia. Writing software for over twenty years.</p>
+      </div>
+    </div>
+
+    <div class="wide book" id="book">
+      <a class="cover" href="https://www.amazon.it/Heroes-code-journey-programming-languages/dp/B0HHLBWWZH/" rel="noopener"><img src="images/cover-en.webp" width="800" height="1135" loading="lazy" decoding="async" alt="Heroes of code, front cover: the title over a corridor of orange and blue columns, a figure walking towards a low sun, and a lightning bolt across the sky."></a>
+      <div class="about">
+        <p class="label muted">From the same author <span aria-hidden="true">&middot;</span> lady stardust</p>
+        <h3><a href="https://www.amazon.it/Heroes-code-journey-programming-languages/dp/B0HHLBWWZH/" rel="noopener" style="text-decoration:none">Heroes of code</a></h3>
+        <p class="sub">A journey through the years that shook programming languages</p>
+        <p>A history of programming languages told as a dream journey with David Bowie as the guide. It opens at midnight, on an empty file. What follows is a dream journey through the rooms where it all started, Bletchley Park, MIT, Zurich, Bell Labs, Oslo, Silicon Valley, and the people who invented the way we talk to machines. At dawn the dream ends, the guide dissolves, and only the road is left.</p>
+        <p class="buy">If you want to support this language, buy the book.</p>
+        <p class="muted">Heroes asks nobody for money, so the book is what funds the time it is built in. Published on Amazon, in English and in Italian.</p>
+        <ul class="night-stats">
+          <li><b>21</b>narrative chapters</li>
+          <li><b>2</b>editions, Italian and English</li>
+          <li><b>1</b>night, midnight to dawn</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="road" id="road" aria-hidden="true">
+  <svg class="corridor day" viewBox="0 -100 1600 740" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <circle class="glow" cx="800" cy="400" r="620"/>
+    <circle class="disc" cx="800" cy="400" r="150"/>
+    <use href="#corridor"/>
+  </svg>
+</div>
+
+<footer class="foot">
+  <div class="in">
+    <p class="sign">Only the road is left.</p>
+    <div class="about-foot">
+      <p>This page keeps the book&rsquo;s hours: it opens at midnight and ends at dawn. The name is an homage to David Bowie&rsquo;s <i>&ldquo;Heroes&rdquo;</i> (1977), and the quotation marks are his. The sun at the end of the corridor comes from the cover of <i>Heroes of code</i>. <a href="/about/thanks/#tracklist">Some section headings carry a song title too</a>. You will never meet Bowie in an error message.</p>
+      <p>Heroes has no installer yet. Every decision, sitting and measurement is recorded in the <a href="https://github.com/heroes-lang/heroes" rel="noopener">repository</a>, which is open to read. The licence is Apache&nbsp;2.0, so you may use it, change it and build on it. Questions and problem reports are welcome there from anyone. <a href="https://github.com/heroes-lang/heroes/blob/main/CONTRIBUTING.md" rel="noopener">How to take part&nbsp;&rarr;</a></p>
+      <p>Built by <a href="https://giuseppearici.com/en/" rel="noopener">Giuseppe Arici</a>, CTO at Codermine, Brescia. Author of <a href="/about/"><i>Heroes of code</i></a>. Standing on <a href="/about/thanks/">a lot of other people&rsquo;s work</a>.</p>
+    </div>
+    <div>
+      <span class="label">Learn</span>
+      <ul><li><a href="/start/">Start</a></li><li><a href="chapter.html">Docs</a></li><li><a href="/examples/">Examples</a></li><li><a href="/spec/">Specification</a></li><li><a href="/spec.md">spec.md, in one file</a></li></ul>
+    </div>
+    <div>
+      <span class="label">Library</span>
+      <ul><li><a href="/rebel/">Rebel</a></li><li><a href="/rebel/packages/">Packages</a></li><li><a href="/rebel/apps/">Applications</a></li></ul>
+    </div>
+    <div>
+      <span class="label">Project</span>
+      <ul><li><a href="/why/">Why</a></li><li><a href="/project/">Project</a></li><li><a href="/log/">Build log</a></li><li><a href="/about/">Author</a></li><li><a href="/about/thanks/">Thanks</a></li><li><a href="/it/" lang="it" hreflang="it">Italiano</a></li></ul>
+    </div>
+    <p class="last"><a href="https://github.com/heroes-lang/heroes/releases/tag/v0.6.0" rel="noopener">heroes 0.6.0</a> &middot; &copy; 2026 Giuseppe Arici &middot; heroes-lang.org</p>
+  </div>
+</footer>
+
+</body>
+</html>
