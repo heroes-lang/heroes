@@ -173,12 +173,19 @@ standard library to obey; there is a Rebel to call, or not. Why is
 `docs/design.md` §1.11.
 
 Rebel's own programs show how far it reaches: more than thirty applications
-in [`rebel/examples/`](rebel/examples/INDEX.md), among them a small SQL
-database made the way SQLite is, a small Redis, a replicated store in the
-manner of etcd's under a simulated network, a small RISC-V machine in the
-manner of QEMU's `virt` board and a language server for Kite, a small
-language it defines itself, each with a recorded demo that a check runs
-again whenever Rebel or the program changes. Its packages, one row each
+in [`rebel/examples/`](rebel/examples/INDEX.md), more than 200,000 lines of
+Heroes in all. Many stand beside a program every developer knows and do the
+same kind of work, written in Heroes rather than wrapped around the
+original. Among them:
+- a SQL database engine made the way SQLite is;
+- a key-value server that speaks Redis's protocol;
+- version control in git's model;
+- a replicated store in the manner of etcd's, under a simulated network;
+- a RISC-V machine in the manner of QEMU's `virt` board;
+- a language server for Kite, a small language it defines itself.
+
+Each has a recorded demo that a check runs again whenever Rebel or the
+program changes. Its packages, one row each
 with its ledger against Go, Rust and Python, and its applications, each with
 the tool it is modelled on, are listed at
 [heroes-lang.org/rebel](https://heroes-lang.org/rebel/).

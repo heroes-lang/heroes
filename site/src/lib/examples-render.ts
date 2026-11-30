@@ -26,6 +26,7 @@ import { descriptionOf, shelfOf } from './descriptions.ts';
 import { groups } from '../data/examples.ts';
 import { readingOrder } from '../data/examples.ts';
 import { t, number, type Lang } from './i18n.ts';
+import { linesText, sizeFigure } from './sizes.ts';
 import { readText, isFile } from './repo.ts';
 
 export interface RenderedPage {
@@ -76,7 +77,7 @@ function footer(lang: Lang, group: Example['group'] = 'examples'): string {
 /** `671 lines · 3 modules · reads a file`, and only what is true. */
 function badges(example: Example, lang: Lang): string {
   const items: string[] = [];
-  items.push(`${number(example.lines, lang)} ${t('lines', lang)}`);
+  items.push(linesText(example.lines, lang));
   if (example.modules.length > 1) items.push(`${example.modules.length} ${t('modules', lang)}`);
   if (example.externs.length > 0) {
     const headers = [...new Set(example.externs)].filter((header) => header !== 'hero_os.h');
@@ -95,22 +96,20 @@ function badges(example: Example, lang: Lang): string {
 
 /** One `.hero` file as a figure, carrying the `data-src` the drift check reads. */
 function figure(file: SourceFile, lang: Lang): string {
-  const unit = file.lines === 1 ? t('line', lang) : t('lines', lang);
   return (
     `  <figure class="example" data-src="${file.path}">\n` +
     `<pre><code>${file.html.replace(/\n$/, '')}</code></pre>\n` +
-    `    <figcaption>${escape(file.path)}, ${number(file.lines, lang)} ${unit}</figcaption>\n` +
+    `    <figcaption>${escape(file.path)}, ${linesText(file.lines, lang)}</figcaption>\n` +
     `  </figure>`
   );
 }
 
 /** A data file the program reads: escaped, uncoloured, and named. */
 function inputFigure(file: SourceFile, lang: Lang): string {
-  const unit = file.lines === 1 ? t('line', lang) : t('lines', lang);
   return (
     `  <figure class="example data" data-src="${file.path}">\n` +
     `<pre><code>${file.html.replace(/\n$/, '')}</code></pre>\n` +
-    `    <figcaption>${escape(file.path)}, ${number(file.lines, lang)} ${unit}</figcaption>\n` +
+    `    <figcaption>${escape(file.path)}, ${linesText(file.lines, lang)}</figcaption>\n` +
     `  </figure>`
   );
 }
@@ -239,10 +238,9 @@ export function renderExamplePage(slug: string, lang: Lang): RenderedPage {
   parts.push(figure(first, lang));
 
   for (const module of rest) {
-    const unit = module.lines === 1 ? t('line', lang) : t('lines', lang);
     parts.push(
       `  <details class="module">\n` +
-        `    <summary><code>${escape(module.name)}</code> &middot; ${number(module.lines, lang)} ${unit}</summary>\n` +
+        `    <summary><code>${escape(module.name)}</code> &middot; ${linesText(module.lines, lang)}</summary>\n` +
         figure(module, lang) +
         `\n  </details>`
     );
@@ -257,10 +255,9 @@ export function renderExamplePage(slug: string, lang: Lang): RenderedPage {
     parts.push(inputFigure(example.catalogue, lang));
     for (const one of example.fetched) {
       for (const file of one.files) {
-        const unit = file.lines === 1 ? t('line', lang) : t('lines', lang);
         parts.push(
           `  <details class="module">\n` +
-            `    <summary><code>${escape(file.name)}</code> &middot; ${number(file.lines, lang)} ${unit}</summary>\n` +
+            `    <summary><code>${escape(file.name)}</code> &middot; ${linesText(file.lines, lang)}</summary>\n` +
             (file.path.endsWith('.hero') ? figure(file, lang) : inputFigure(file, lang)) +
             `\n  </details>`
         );
@@ -336,8 +333,8 @@ export function renderExamplesIndex(lang: Lang): RenderedPage {
   parts.push(
     `  <ul class="stats">\n` +
       `    <li><span class="n">${number(count.programs + count.gallery, lang)}</span><span class="what">${t('programs', lang)}</span></li>\n` +
-      `    <li><span class="n">${number(count.files, lang)}</span><span class="what">${t('files', lang)}</span></li>\n` +
-      `    <li><span class="n">${number(count.lines, lang)}</span><span class="what">${t('lines', lang)}</span></li>\n` +
+      `    <li><span class="n">${sizeFigure(count.files, lang)}</span><span class="what">${t('files', lang)}</span></li>\n` +
+      `    <li><span class="n">${sizeFigure(count.lines, lang)}</span><span class="what">${t('lines', lang)}</span></li>\n` +
       `  </ul>`
   );
 
@@ -346,7 +343,7 @@ export function renderExamplesIndex(lang: Lang): RenderedPage {
     const cards = group.slugs.map((slug) => {
       const example = all.find((one) => one.slug === slug)!;
       const description = descriptionOf(slug, lang);
-      const meta = [`${number(example.lines, lang)} ${t('lines', lang)}`];
+      const meta = [linesText(example.lines, lang)];
       if (example.modules.length > 1) meta.push(`${example.modules.length} ${t('modules', lang)}`);
       if (example.externs.filter((h) => h !== 'hero_os.h').length > 0) meta.push(t('bindsC', lang));
       if (example.threads) meta.push(t('threads', lang));

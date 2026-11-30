@@ -49,7 +49,11 @@ positioned to see.
 ## Constraints every seat inherits (not up for debate)
 
 - Writes stay inside `site/` — another session owns the rest of the tree.
-- No JavaScript **reaches the visitor**, no webfonts, no external assets;
+- No JavaScript **reaches the visitor**, no font from another server, no
+  external assets. The faces are open-licence files the site serves itself,
+  from `site/public/fonts/`, each beside its licence: the author chose route
+  3b on 2026-11-30, with its free faces in place of the Apple-only ones, and
+  this line said *no webfonts* until that day;
   light and dark come from `prefers-color-scheme` alone. **There IS a build
   step**: the site is an Astro project and the examples pages are generated
   from `examples/` at build time. This line used to say "no build step", which

@@ -27,6 +27,7 @@
 import { page } from './figures.ts';
 import { readText } from './repo.ts';
 import { number, type Lang } from './i18n.ts';
+import { linesText } from './sizes.ts';
 import { withoutTags } from './tags.ts';
 import { accepted, colouredReference, filesRoot, references, referenceUrl, rebelVersion, rows, REBEL_CATALOGUES, type Reference, type Row } from './reference.ts';
 import { applicationsByPackage, applicationsList, ledgerTotals, packageFacts } from './rebel-catalogue.ts';
@@ -251,10 +252,9 @@ export async function renderReferencePage(face: string, lang: Lang): Promise<Reb
       ? `  <p>\n    What <code>${command}</code> prints, byte for byte: each declaration of the package&rsquo;s face with its signature, the comment that documents it, the call a program writes and its examples, read from the package&rsquo;s own source. A program names it <code>use &lt;rebel&gt;/${escape(face)}</code>, once its catalogue lists it, as <a href="/docs/packages/">the chapter on packages</a> shows.\n  </p>`
       : `  <p>\n    Quello che stampa <code>${command}</code>, byte per byte: ogni dichiarazione della facciata del pacchetto con la sua firma, il commento che la documenta, la chiamata che un programma scrive e i suoi esempi, letti dal sorgente del pacchetto stesso. È in inglese, come i commenti da cui viene. Un programma lo nomina <code>use &lt;rebel&gt;/${escape(face)}</code>, una volta che il suo catalogo lo elenca, come mostra <a href="/it/docs/packages/">il capitolo sui pacchetti</a>.\n  </p>`
   );
-  const unit = lang === 'en' ? (lines === 1 ? 'line' : 'lines') : lines === 1 ? 'riga' : 'righe';
   parts.push(
     `  <figure class="example spec reference"${lang === 'it' ? ' lang="en"' : ''}>\n<pre><code>${coloured}</code></pre>\n` +
-      `    <figcaption>${command}, ${number(lines, lang)} ${unit}</figcaption>\n  </figure>`
+      `    <figcaption>${command}, ${linesText(lines, lang)}</figcaption>\n  </figure>`
   );
   parts.push(
     lang === 'en'

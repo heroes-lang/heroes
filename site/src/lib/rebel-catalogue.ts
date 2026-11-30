@@ -33,6 +33,7 @@ import { descriptionOf } from './descriptions.ts';
 import { filesRoot, rows, type Row } from './reference.ts';
 import { number, t, type Lang } from './i18n.ts';
 import { isFile, readText } from './repo.ts';
+import { linesText, significant } from './sizes.ts';
 
 function root(lang: Lang): string {
   return lang === 'it' ? '/it' : '';
@@ -121,7 +122,7 @@ function applicationCard(slug: string, kind: 'tool' | 'service', lang: Lang): st
   const packages = cataloguePackages(example).length;
   const facts: string[] = [
     lang === 'it' ? (kind === 'tool' ? 'strumento' : 'servizio') : kind,
-    `${number(example.lines, lang)} ${t('lines', lang)}`,
+    linesText(example.lines, lang),
     lang === 'it'
       ? `${number(packages, lang)} ${packages === 1 ? 'pacchetto' : 'pacchetti'} di Rebel`
       : `${number(packages, lang)} ${packages === 1 ? 'package' : 'packages'} of Rebel`,
@@ -233,15 +234,53 @@ export function packageFacts(row: Row, users: string[], lang: Lang): string {
   return parts.join(' &middot; ');
 }
 
+/** Far below today's total, far above what a walk that lost the tree would find. */
+const APPLICATION_LINES_FLOOR = 50_000;
+
 /**
- * The placeholders a fragment may carry: `{{rebelPackages}}` and
- * `{{rebelApplications}}`, the counts, read only where a page asks for one.
+ * The placeholders a fragment may carry, read only where a page asks for one:
+ * - `{{rebelPackages}}` and `{{rebelApplications}}`, the counts, exact, being
+ *   things a reader counts one by one;
+ * - `{{rebelApplicationLinesK}}`, every application's lines of Heroes added
+ *   up, in thousands, floored to two significant digits, which the page
+ *   prints with a `k` after "more than";
+ * - `{{linesK:<slug>}}`, one application's lines in thousands, floored to one
+ *   significant digit, printed the same way.
+ * The sizes follow `site/CLAUDE.md` § A number on the page is generated, or it
+ * is a threshold (the author, 2026-11-30, meant as: *cite orders of magnitude,
+ * such as 250k lines, never the count to the line*).
  */
 export function fillRebel(html: string, pagePath: string): string {
-  if (!html.includes('{{rebelPackages}}') && !html.includes('{{rebelApplications}}')) return html;
+  if (!html.includes('{{rebel') && !html.includes('{{linesK:')) return html;
   const lang: Lang = pagePath.startsWith('site/src/html/it/') ? 'it' : 'en';
   let out = html;
   if (out.includes('{{rebelPackages}}')) out = out.replaceAll('{{rebelPackages}}', number(rows().length, lang));
   if (out.includes('{{rebelApplications}}')) out = out.replaceAll('{{rebelApplications}}', number(applicationSlugs().length, lang));
+  if (out.includes('{{rebelApplicationLinesK}}')) {
+    const total = applicationSlugs().reduce((sum, slug) => sum + applicationLines(slug), 0);
+    if (total < APPLICATION_LINES_FLOOR) {
+      throw new Error(`${pagePath}: the applications add up to ${total} lines, under the floor of ${APPLICATION_LINES_FLOOR}; a walk that lost the tree stops the build instead of printing it.`);
+    }
+    out = out.replaceAll('{{rebelApplicationLinesK}}', number(significant(total, 2) / 1000, lang));
+  }
+  out = out.replace(/\{\{linesK:([a-z0-9-]+)\}\}/g, (_, slug: string) => {
+    const lines = applicationLines(slug);
+    if (lines < 1000) {
+      throw new Error(`${pagePath}: {{linesK:${slug}}} asks for thousands of lines, and ${slug} has ${lines}; write its size another way.`);
+    }
+    return number(significant(lines, 1) / 1000, lang);
+  });
+  if (/\{\{(rebel[A-Za-z]*|linesK:[^}]*)\}\}/.test(out)) {
+    throw new Error(`${pagePath}: a Rebel placeholder is left unfilled: ${out.match(/\{\{(rebel[A-Za-z]*|linesK:[^}]*)\}\}/)![0]}`);
+  }
   return out;
+}
+
+/**
+ * One application's lines of Heroes, as its own page counts them. A slug is
+ * `rebel/kvd` in the model and may be written `kvd` in a placeholder;
+ * `exampleBySlug` stops the build on a name it does not know.
+ */
+function applicationLines(slug: string): number {
+  return exampleBySlug(slug.startsWith('rebel/') ? slug : `rebel/${slug}`).lines;
 }

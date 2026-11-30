@@ -22,6 +22,7 @@
  */
 
 import { directoriesIn, filesIn, readText } from './repo.ts';
+import { number, t, type Lang } from './i18n.ts';
 
 const COMPILER_DIR = 'selfhost';
 const PANEL_DIR = 'docs/panel';
@@ -40,8 +41,43 @@ function heroFiles(dir: string): string[] {
   return here.concat(...directoriesIn(dir).map(heroFiles));
 }
 
-function floored(value: number, step: number): number {
+export function floored(value: number, step: number): number {
   return Math.floor(value / step) * step;
+}
+
+/**
+ * `value` floored to `digits` significant digits: 236,368 to 230,000 with
+ * two, 7,771 to 7,000 with one. `site/CLAUDE.md` § A number on the page is
+ * generated, or it is a threshold (the author, 2026-11-30): a size on the page
+ * is an order of magnitude, two digits for a total and one for one program,
+ * so the sentence stays true while the code grows and moves only when a step
+ * is crossed.
+ */
+export function significant(value: number, digits: number): number {
+  if (value < 1) return 0;
+  const step = 10 ** Math.max(0, Math.floor(Math.log10(value)) - (digits - 1));
+  return floored(value, step);
+}
+
+/**
+ * One program's or one file's lines as a page prints them: under a thousand,
+ * the count itself, since a short file's every line is there to see; from a
+ * thousand up, "more than 8k lines", floored to one significant digit. The
+ * one place every page goes through, so the rule has one implementation.
+ */
+export function linesText(lines: number, lang: Lang): string {
+  if (lines < 1000) return `${number(lines, lang)} ${t(lines === 1 ? 'line' : 'lines', lang)}`;
+  const k = number(significant(lines, 1) / 1000, lang);
+  return lang === 'it' ? `più di ${k}k ${t('lines', lang)}` : `more than ${k}k ${t('lines', lang)}`;
+}
+
+/**
+ * A size standing alone as a figure, as the examples' totals print it: under a
+ * thousand the count itself, from a thousand up floored to two significant
+ * digits and followed by a `+` (`230,000+`), the same rule as `linesText`.
+ */
+export function sizeFigure(value: number, lang: Lang): string {
+  return value < 1000 ? number(value, lang) : `${number(significant(value, 2), lang)}+`;
 }
 
 function atLeast(found: number, floor: number, what: string): number {

@@ -178,7 +178,7 @@ function name_of(t: Token) -&gt; str
           Rebel è la libreria che questo progetto scrive per Heroes, da zero e in Heroes: {{rebelPackages}} pacchetti, dal testo e dai fusi orari alla rete, ai database e alla crittografia. È facoltativa. Il compilatore è scritto senza, e un programma che non la prende non se ne porta dietro niente.
         </p>
         <p>
-          Con Rebel il progetto ha scritto {{rebelApplications}} applicazioni, programmi che qualcuno userebbe davvero. Ognuna ha una sessione dimostrativa registrata, che un controllo riesegue e confronta con la registrazione ogni volta che Rebel o il programma cambiano. Alcune:
+          Con Rebel il progetto ha scritto {{rebelApplications}} applicazioni, più di {{rebelApplicationLinesK}}k righe di Heroes in tutto. Molte stanno accanto a un programma che ogni sviluppatore conosce, SQLite, Redis, git, etcd, Keycloak, Envoy, Kafka, Meilisearch, e fanno lo stesso genere di lavoro, scritte in Heroes invece che costruite attorno all&rsquo;originale. Ognuna ha una sessione dimostrativa registrata, che un controllo riesegue e confronta con la registrazione ogni volta che Rebel o il programma cambiano. Alcune:
         </p>
         <p class="more">
           <a href="/it/rebel/apps/">Tutte le applicazioni, e a che cosa somiglia ognuna&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/it/rebel/packages/">i pacchetti, livello per livello&nbsp;&rarr;</a>
@@ -186,12 +186,13 @@ function name_of(t: Token) -&gt; str
       </div>
       <div class="side">
         <ul class="apps">
-          <li><a href="/it/examples/rebel/minidb/">minidb</a>, un piccolo database SQL fatto come SQLite: tabelle, indici, transazioni e la ripresa dopo un crash.</li>
-          <li><a href="/it/examples/rebel/kvd/">kvd</a>, un piccolo Redis, un server che conserva valori sotto un nome e ne parla il protocollo.</li>
-          <li><a href="/it/examples/rebel/raftkv/">raftkv</a>, un archivio replicato alla maniera di etcd, tenuto da Raft, il metodo con cui più macchine si accordano su una sola storia dei dati, e messo alla prova in una rete simulata.</li>
-          <li><a href="/it/examples/rebel/rv32/">rv32</a>, una piccola macchina RISC-V alla maniera della scheda virt di QEMU, un programma che fa la parte del processore, con il suo assembler e un debugger.</li>
-          <li><a href="/it/examples/rebel/langserver/">langserver</a>, un language server, il programma a cui un editor chiede gli errori mentre scrivi, per Kite, un piccolo linguaggio che il programma stesso definisce.</li>
-          <li><a href="/it/examples/rebel/auth/">auth</a>, un piccolo Keycloak, <a href="/it/examples/rebel/gateway/">gateway</a>, alla maniera di Envoy e Kong, e <a href="/it/examples/rebel/notes/">notes</a>, un piccolo server di blog e note: servizi web costruiti sul router di Rebel e sui suoi middleware, i passi che una richiesta attraversa prima della risposta.</li>
+          <li><a href="/it/examples/rebel/minidb/">minidb</a>, un motore di database SQL fatto come SQLite, più di {{linesK:minidb}}k righe: tabelle, indici, transazioni e la ripresa dopo un crash.</li>
+          <li><a href="/it/examples/rebel/kvd/">kvd</a>, un server chiave-valore alla maniera di Redis che ne parla il protocollo, più di {{linesK:kvd}}k righe con il suo client.</li>
+          <li><a href="/it/examples/rebel/vcs/">vcs</a>, un controllo di versione nel modello di git, costruito sugli oggetti e sul comportamento che git documenta, più di {{linesK:vcs}}k righe.</li>
+          <li><a href="/it/examples/rebel/raftkv/">raftkv</a>, un archivio replicato alla maniera di etcd, tenuto da Raft, il metodo con cui più macchine si accordano su una sola storia dei dati, e messo alla prova in una rete simulata: più di {{linesK:raftkv}}k righe.</li>
+          <li><a href="/it/examples/rebel/rv32/">rv32</a>, una macchina RISC-V alla maniera della scheda virt di QEMU, un programma che fa la parte del processore, con il suo assembler e un debugger: più di {{linesK:rv32}}k righe.</li>
+          <li><a href="/it/examples/rebel/langserver/">langserver</a>, un language server, il programma a cui un editor chiede gli errori mentre scrivi, per Kite, un piccolo linguaggio che il programma stesso definisce: più di {{linesK:langserver}}k righe.</li>
+          <li><a href="/it/examples/rebel/auth/">auth</a>, un server di identità alla maniera di Keycloak, <a href="/it/examples/rebel/gateway/">gateway</a>, alla maniera di Envoy e Kong, e <a href="/it/examples/rebel/notes/">notes</a>, un server di blog e note: servizi web costruiti sul router di Rebel e sui suoi middleware, i passi che una richiesta attraversa prima della risposta.</li>
         </ul>
       </div>
     </div>

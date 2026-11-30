@@ -175,7 +175,7 @@ function name_of(t: Token) -&gt; str
           Rebel is the library this project writes for Heroes, from scratch and in Heroes: {{rebelPackages}} packages, from text and time zones to the network, databases and cryptography. It is optional. The compiler is written without it, and a program that does not take it carries none of it.
         </p>
         <p>
-          With Rebel the project has written {{rebelApplications}} applications, programs somebody would use. Each has a recorded demo session, which a check runs again and compares with the recording whenever Rebel or the program changes. A few:
+          With Rebel the project has written {{rebelApplications}} applications, more than {{rebelApplicationLinesK}}k lines of Heroes in all. Many stand beside a program every developer knows, SQLite, Redis, git, etcd, Keycloak, Envoy, Kafka, Meilisearch, and do the same kind of work, written in Heroes rather than wrapped around the original. Each has a recorded demo session, which a check runs again and compares with the recording whenever Rebel or the program changes. A few:
         </p>
         <p class="more">
           <a href="/rebel/apps/">Every application, and what each one is modelled on&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/rebel/packages/">the packages, layer by layer&nbsp;&rarr;</a>
@@ -183,12 +183,13 @@ function name_of(t: Token) -&gt; str
       </div>
       <div class="side">
         <ul class="apps">
-          <li><a href="/examples/rebel/minidb/">minidb</a>, a small SQL database made the way SQLite is: tables, indexes, transactions and recovery after a crash.</li>
-          <li><a href="/examples/rebel/kvd/">kvd</a>, a small Redis, a server that keeps values under names and speaks Redis&rsquo;s protocol.</li>
-          <li><a href="/examples/rebel/raftkv/">raftkv</a>, a replicated store in the manner of etcd&rsquo;s, kept by Raft, the method by which several machines agree on one history of data, and put to the test in a simulated network.</li>
-          <li><a href="/examples/rebel/rv32/">rv32</a>, a small RISC-V machine in the manner of QEMU&rsquo;s virt board, a program that plays the part of the processor, with its assembler and a debugger.</li>
-          <li><a href="/examples/rebel/langserver/">langserver</a>, a language server, the program an editor asks for errors as you type, for Kite, a small language the program defines itself.</li>
-          <li><a href="/examples/rebel/auth/">auth</a>, a small Keycloak, <a href="/examples/rebel/gateway/">gateway</a>, in the manner of Envoy and Kong, and <a href="/examples/rebel/notes/">notes</a>, a small blog and notes server: web services built on Rebel&rsquo;s router and its middleware, the steps a request passes through before its answer.</li>
+          <li><a href="/examples/rebel/minidb/">minidb</a>, a SQL database engine made the way SQLite is, more than {{linesK:minidb}}k lines: tables, indexes, transactions and recovery after a crash.</li>
+          <li><a href="/examples/rebel/kvd/">kvd</a>, a key-value server in Redis&rsquo;s manner that speaks Redis&rsquo;s protocol, more than {{linesK:kvd}}k lines with its client.</li>
+          <li><a href="/examples/rebel/vcs/">vcs</a>, version control in git&rsquo;s model, built from the objects and the behaviour git documents, more than {{linesK:vcs}}k lines.</li>
+          <li><a href="/examples/rebel/raftkv/">raftkv</a>, a replicated store in the manner of etcd&rsquo;s, kept by Raft, the method by which several machines agree on one history of data, and put to the test in a simulated network: more than {{linesK:raftkv}}k lines.</li>
+          <li><a href="/examples/rebel/rv32/">rv32</a>, a RISC-V machine in the manner of QEMU&rsquo;s virt board, a program that plays the part of the processor, with its assembler and a debugger: more than {{linesK:rv32}}k lines.</li>
+          <li><a href="/examples/rebel/langserver/">langserver</a>, a language server, the program an editor asks for errors as you type, for Kite, a small language the program defines itself: more than {{linesK:langserver}}k lines.</li>
+          <li><a href="/examples/rebel/auth/">auth</a>, an identity server in Keycloak&rsquo;s manner, <a href="/examples/rebel/gateway/">gateway</a>, in the manner of Envoy and Kong, and <a href="/examples/rebel/notes/">notes</a>, a blog and notes server: web services built on Rebel&rsquo;s router and its middleware, the steps a request passes through before its answer.</li>
         </ul>
       </div>
     </div>
