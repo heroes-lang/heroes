@@ -1,33 +1,36 @@
-
+  <!-- Route 3b, "Midnight to dawn": the page keeps the book's hours. The name
+       at midnight over the corridor of the book's cover, an hour per section,
+       the sky turning at dawn, and the road the footer stands on. Every word
+       is the page's own; the structure and the clocks are the route's. -->
   <header class="hero">
-    <div>
-      <!-- the Aladdin Sane bolt (1973): red over blue, worn at a jaunty angle -->
-      <svg class="bolt" viewBox="0 0 48 64" aria-hidden="true">
-        <path fill="var(--blue)" d="M 30 2 L8 36 h14 L16 62 L44 24 h-16 z" transform="translate(3.5,3)"/>
-        <path fill="var(--red)"  d="M 30 2 L8 36 h14 L16 62 L44 24 h-16 z"/>
-      </svg>
+    <div class="in">
       <p class="kicker">Un linguaggio per l&rsquo;era degli agenti</p>
       <h1><span class="q">&ldquo;</span>Heroes<span class="q">&rdquo;</span></h1>
-      <p class="promise">
-    Decenni di storia dei linguaggi, <em>condensati in meno di 16K token</em>.
-  </p>
-      <p class="tagline">Si legge come Python e ha tutta la potenza del C. Molti
-      degli errori che fanno gli LLM, i modelli di AI che scrivono codice, qui
-      semplicemente non compilano. Niente
-      parentesi graffe, niente punti e virgola. Nessun interprete, nessuna
-      macchina virtuale. Niente null nei tuoi tipi, niente eccezioni. Nessun
-      garbage collector, nessun runtime pesante. Abbastanza maturo da compilare
-      il proprio compilatore. Abbastanza piccolo da stare in un prompt. Quello
-      che scrivi diventa un eseguibile standalone.</p>
+      <p class="promise">Decenni di storia dei linguaggi, <span class="turn"><em>condensati in meno di 16K token</em>.</span></p>
       <div class="cta">
         <a class="primary" href="/it/spec/">Leggi la specifica</a>
         <a class="ghost" href="/it/examples/">Guarda il codice</a>
       </div>
     </div>
-    <div>
-      <div class="demo">
-        <div class="bar">examples/gallery/02-tokens.hero</div>
-        <figure class="example" data-src="examples/gallery/02-tokens.hero" data-lines="7-25">
+    <svg class="corridor night" viewBox="0 -100 1600 740" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <circle class="glow" cx="800" cy="400" r="560"/>
+      <circle class="disc" cx="800" cy="512" r="128"/>
+      <use href="#road-corridor"/>
+    </svg>
+  </header>
+
+  <section class="hour hour-1">
+    <div class="in">
+      <p class="clock"><span><span class="t" aria-hidden="true">01<i>:</i>00</span></span></p>
+      <div class="prose">
+        <p class="lede">Si legge come Python e ha tutta la potenza del C. Molti
+        degli errori che fanno gli LLM, i modelli di AI che scrivono codice, qui
+        semplicemente non compilano.</p>
+      </div>
+      <div class="side">
+        <div class="demo">
+          <div class="bar">examples/gallery/02-tokens.hero</div>
+          <figure class="example" data-src="examples/gallery/02-tokens.hero" data-lines="7-25">
 <pre><code>variant Token
     number
         value: i64
@@ -47,105 +50,179 @@ function name_of(t: Token) -&gt; str
         .times    =&gt; "`*`"
         .open     =&gt; "`(`"
         .close    =&gt; "`)`"</code></pre>
-        </figure>
-        <p class="under">ometti un caso e non compila<span class="sep">&nbsp;&middot;</span> <a href="/it/examples/gallery/02-tokens/">leggi l&rsquo;esempio&nbsp;→</a></p>
+          </figure>
+          <p class="under">ometti un caso e non compila<span class="sep">&nbsp;&middot;</span> <a href="/it/examples/gallery/02-tokens/">leggi l&rsquo;esempio&nbsp;→</a></p>
+        </div>
+      </div>
+      <div class="wide">
+        <p class="stanza"><span><span class="no">Niente</span>
+        parentesi graffe, <span class="no">niente</span> punti e virgola.</span> <span><span class="no">Nessun</span> interprete, <span class="no">nessuna</span>
+        macchina virtuale.</span> <span><span class="no">Niente</span> null nei tuoi tipi, <span class="no">niente</span> eccezioni.</span> <span><span class="no">Nessun</span>
+        garbage collector, <span class="no">nessun</span> runtime pesante.</span></p>
+        <p class="coda">Abbastanza maturo da compilare
+        il proprio compilatore. Abbastanza piccolo da stare in un prompt. Quello
+        che scrivi diventa un eseguibile standalone.</p>
+      </div>
+      <div class="wide">
+        <ul class="figures">
+          <li>
+            <span class="n">{{ceilingK}}</span>
+            <span class="what">token: il tetto della specifica</span>
+            <span class="how">La specifica descrive tutto il linguaggio in circa sette pagine. Un token è un frammento di testo che il modello legge o genera. Con una specifica breve, nel prompt resta spazio per il tuo programma.
+            <a href="/it/spec/">la specifica&nbsp;&rarr;</a> <a href="/it/why/">perché è progettato così&nbsp;&rarr;</a> <a href="/it/why/faq/">domande frequenti&nbsp;&rarr;</a></span>
+          </li>
+          <li>
+            <span class="n">0</span>
+            <span class="what">eccezioni, garbage collector, null nei tuoi tipi</span>
+            <span class="how">Il codice indica dove un valore può mancare o un&rsquo;operazione può fallire. La memoria viene liberata automaticamente, senza un garbage collector, cioè un sistema che cerca i dati inutilizzati e può mettere in pausa il programma.
+            <a href="/it/docs/failure-is-a-value/">come gestire gli errori&nbsp;&rarr;</a></span>
+          </li>
+          <li>
+            <span class="n">1</span>
+            <span class="what">comando per tutti gli strumenti</span>
+            <span class="how">Un solo eseguibile permette di compilare, eseguire, testare, formattare e controllare il codice. È scritto in Heroes.
+            <a href="/it/project/#self-hosted">si compila da solo&nbsp;&rarr;</a></span>
+          </li>
+        </ul>
+      </div>
+      <div class="wide">
+        <p class="figures-note">Il conteggio dietro gli {{ceilingK}} è quello del modello stesso, preso attraverso l&rsquo;API di conteggio dei token di Claude e registrato insieme al modello che lo ha prodotto; un test tiene la specifica sotto quel tetto a ogni commit.</p>
+        <p class="whole-language">Tutto il linguaggio, in un file solo: <code class="cmd">curl -L heroes-lang.org/spec.md</code></p>
       </div>
     </div>
-  </header>
+  </section>
 
-  <ul class="figures">
-    <li>
-      <span class="n">{{ceilingK}}</span>
-      <span class="what">token: il tetto della specifica</span>
-      <span class="how">La specifica descrive tutto il linguaggio in circa sette pagine. Un token è un frammento di testo che il modello legge o genera. Con una specifica breve, nel prompt resta spazio per il tuo programma.
-      <a href="/it/spec/">la specifica&nbsp;&rarr;</a> <a href="/it/why/">perché è progettato così&nbsp;&rarr;</a> <a href="/it/why/faq/">domande frequenti&nbsp;&rarr;</a></span>
-    </li>
-    <li>
-      <span class="n">0</span>
-      <span class="what">eccezioni, garbage collector, null nei tuoi tipi</span>
-      <span class="how">Il codice indica dove un valore può mancare o un&rsquo;operazione può fallire. La memoria viene liberata automaticamente, senza un garbage collector, cioè un sistema che cerca i dati inutilizzati e può mettere in pausa il programma.
-      <a href="/it/docs/failure-is-a-value/">come gestire gli errori&nbsp;&rarr;</a></span>
-    </li>
-    <li>
-      <span class="n">1</span>
-      <span class="what">comando per tutti gli strumenti</span>
-      <span class="how">Un solo eseguibile permette di compilare, eseguire, testare, formattare e controllare il codice. È scritto in Heroes.
-      <a href="/it/project/#self-hosted">si compila da solo&nbsp;&rarr;</a></span>
-    </li>
-  </ul>
-  <p class="figures-note">Il conteggio dietro gli {{ceilingK}} è quello del modello stesso, preso attraverso l&rsquo;API di conteggio dei token di Claude e registrato insieme al modello che lo ha prodotto; un test tiene la specifica sotto quel tetto a ogni commit.</p>
-  <p class="whole-language">Tutto il linguaggio, in un file solo: <code class="cmd">curl -L heroes-lang.org/spec.md</code></p>
-
-  <h2>Il compilatore segnala gli errori</h2>
-  <p>
-    Un modello scrive <code>totl</code> al posto di <code>total</code>. Nei linguaggi che permettono di dichiarare una variabile assegnandole un valore, un refuso del genere può creare una nuova variabile. Heroes distingue la dichiarazione dalla modifica: il compilatore rifiuta il nome sconosciuto e suggerisce la correzione:
-  </p>
-  <pre class="diag"><code><span class="msg"><span class="k">error</span>[unknown_name]: nothing named `totl` is in scope — did you mean `total`?</span>
+  <section class="hour hour-2">
+    <div class="in">
+      <p class="clock"><span><span class="t" aria-hidden="true">02<i>:</i>00</span></span></p>
+      <div class="prose">
+        <h2>Il compilatore segnala gli errori</h2>
+        <p>
+          Un modello scrive <code>totl</code> al posto di <code>total</code>. Nei linguaggi che permettono di dichiarare una variabile assegnandole un valore, un refuso del genere può creare una nuova variabile. Heroes distingue la dichiarazione dalla modifica: il compilatore rifiuta il nome sconosciuto e suggerisce la correzione:
+        </p>
+        <p>
+          Il compilatore segnala anche gli argomenti con etichetta scambiati, i casi mancanti e le parole chiave prese da altri linguaggi. Ogni messaggio indica il problema e la posizione nel codice. Quando può, suggerisce una correzione; quelle contrassegnate da <code>certain</code> si possono applicare automaticamente.
+        </p>
+        <p class="more"><a href="/it/docs/errors/">Altri esempi di errori&nbsp;&rarr;</a></p>
+      </div>
+      <div class="side">
+        <pre class="diag"><code><span class="msg"><span class="k">error</span>[unknown_name]: nothing named `totl` is in scope — did you mean `total`?</span>
   at tests/golden/check/typo-not-a-new-binding.hero:10:9
      |
   10 |         totl @ total + x  <span class="c">#~ unknown_name</span>
      |         ^^^^
   fix (certain): rename to `total`</code></pre>
-  <p>
-    Il compilatore segnala anche gli argomenti con etichetta scambiati, i casi mancanti e le parole chiave prese da altri linguaggi. Ogni messaggio indica il problema e la posizione nel codice. Quando può, suggerisce una correzione; quelle contrassegnate da <code>certain</code> si possono applicare automaticamente. <a href="/it/docs/errors/">Altri esempi di errori&nbsp;&rarr;</a>
-  </p>
+      </div>
+    </div>
+  </section>
 
-  <h2>Heroes usa le librerie C</h2>
-  <p>
-    Per funzioni matematiche, file, socket, database e grafica, Heroes usa librerie C. Bastano poche righe per dichiarare le funzioni di una libreria nel tuo programma. Clang, il compilatore C, verifica queste dichiarazioni sull&rsquo;header della libreria, il file che ne descrive funzioni e tipi. Se i tipi non corrispondono, la compilazione si ferma.
-  </p>
-  <figure class="example" data-src="examples/gallery/08-ffi.hero" data-lines="12-15">
+  <section class="hour hour-3">
+    <div class="in">
+      <p class="clock"><span><span class="t" aria-hidden="true">03<i>:</i>00</span></span></p>
+      <div class="wide">
+        <h2>La tesi</h2>
+        <blockquote class="thesis">
+          Un linguaggio progettato perché ogni sbaglio plausibile di un modello sia
+          un errore di compilazione produrrà programmi funzionanti spendendo <span class="hl">meno
+          token in totale</span> di un linguaggio convenzionale, anche se ogni singolo
+          programma costa più token da scrivere.
+        </blockquote>
+      </div>
+      <div class="wide cols">
+        <p>
+          Una parte della tesi è già stata verificata. <code>heroes mutate</code> introduce un errore realistico alla volta in programmi funzionanti e conta quanti errori rileva il compilatore. Ripete poi la prova con i controlli specifici di Heroes disattivati. La differenza sta nelle regole che chiedono il nome di un argomento e vietano di riusare un nome già dichiarato: senza quelle, quegli errori compilano. La stessa tabella dice anche quali errori nessun controllo prende.
+        </p>
+        <p>
+          L&rsquo;altra parte è il numero totale di token che costa un programma funzionante, correzioni comprese, con i controlli specifici di Heroes accesi e con gli stessi controlli spenti. Lo strumento che lo misura ha fatto un giro, su compiti scritti e sigillati prima, con una previsione pubblicata prima. Con i controlli specifici di Heroes e senza, i modelli hanno risolto gli stessi compiti entro tre tentativi: per l&rsquo;esperimento, questo risultato si chiama non conclusivo. Le cifre si dichiarano alla soglia di pubblicazione. Il confronto con altri linguaggi viene dopo.
+        </p>
+      </div>
+      <div class="wide"><p class="more"><a href="/it/why/measured/">Cosa è misurato&nbsp;&rarr;</a> <a href="/it/docs/errors/#measured">I risultati disponibili&nbsp;&rarr;</a></p></div>
+    </div>
+  </section>
+
+  <section class="hour hour-4">
+    <div class="in">
+      <p class="clock"><span><span class="t" aria-hidden="true">04<i>:</i>00</span></span></p>
+      <div class="prose">
+        <h2>Heroes usa le librerie C</h2>
+        <p>
+          Per funzioni matematiche, file, socket, database e grafica, Heroes usa librerie C. Bastano poche righe per dichiarare le funzioni di una libreria nel tuo programma. Clang, il compilatore C, verifica queste dichiarazioni sull&rsquo;header della libreria, il file che ne descrive funzioni e tipi. Se i tipi non corrispondono, la compilazione si ferma.
+        </p>
+        <p>
+          Tra gli esempi trovi programmi che usano un database, chiamano una libreria grafica e inviano una richiesta web. Le pagine mostrano anche l&rsquo;output registrato, quando disponibile.
+        </p>
+        <p class="more"><a href="/it/examples/#c">Gli esempi con librerie C&nbsp;&rarr;</a></p>
+      </div>
+      <div class="side">
+        <figure class="example" data-src="examples/gallery/08-ffi.hero" data-lines="12-15">
 <pre><code>extern "math.h" link "m"
     function sqrt(x: f64) -&gt; f64
     function pow(base: f64, exponent: f64) -&gt; f64
     function floor(x: f64) -&gt; f64</code></pre>
-    <figcaption>examples/gallery/08-ffi.hero, righe 12&ndash;15</figcaption>
-  </figure>
-  <p>
-    Tra gli esempi trovi programmi che usano un database, chiamano una libreria grafica e inviano una richiesta web. Le pagine mostrano anche l&rsquo;output registrato, quando disponibile. <a href="/it/examples/#c">Gli esempi con librerie C&nbsp;&rarr;</a>
-  </p>
+          <figcaption>examples/gallery/08-ffi.hero, righe 12&ndash;15</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
 
-  <h2 id="rebel">Una libreria, se la vuoi <span class="nod">&middot; <a href="/it/about/thanks/#rebel-rebel">rebel rebel</a> &middot;</span></h2>
-  <p class="joke">Heroes non ha una libreria standard, a meno che tu non voglia <a href="/it/rebel/">ribellarti</a>.</p>
-  <p>
-    Rebel è la libreria che questo progetto scrive per Heroes, da zero e in Heroes: {{rebelPackages}} pacchetti, dal testo e dai fusi orari alla rete, ai database e alla crittografia. È facoltativa. Il compilatore è scritto senza, e un programma che non la prende non se ne porta dietro niente.
-  </p>
-  <p>
-    Con Rebel il progetto ha scritto {{rebelApplications}} applicazioni, programmi che qualcuno userebbe davvero. Ognuna ha una sessione dimostrativa registrata, che un controllo riesegue e confronta con la registrazione ogni volta che Rebel o il programma cambiano. Alcune:
-  </p>
-  <ul class="apps">
-    <li><a href="/it/examples/rebel/minidb/">minidb</a>, un piccolo database SQL fatto come SQLite: tabelle, indici, transazioni e la ripresa dopo un crash.</li>
-    <li><a href="/it/examples/rebel/kvd/">kvd</a>, un piccolo Redis, un server che conserva valori sotto un nome e ne parla il protocollo.</li>
-    <li><a href="/it/examples/rebel/raftkv/">raftkv</a>, un archivio replicato alla maniera di etcd, tenuto da Raft, il metodo con cui più macchine si accordano su una sola storia dei dati, e messo alla prova in una rete simulata.</li>
-    <li><a href="/it/examples/rebel/rv32/">rv32</a>, una piccola macchina RISC-V alla maniera della scheda virt di QEMU, un programma che fa la parte del processore, con il suo assembler e un debugger.</li>
-    <li><a href="/it/examples/rebel/langserver/">langserver</a>, un language server, il programma a cui un editor chiede gli errori mentre scrivi, per Kite, un piccolo linguaggio che il programma stesso definisce.</li>
-    <li><a href="/it/examples/rebel/auth/">auth</a>, un piccolo Keycloak, <a href="/it/examples/rebel/gateway/">gateway</a>, alla maniera di Envoy e Kong, e <a href="/it/examples/rebel/notes/">notes</a>, un piccolo server di blog e note: servizi web costruiti sul router di Rebel e sui suoi middleware, i passi che una richiesta attraversa prima della risposta.</li>
-  </ul>
-  <p>
-    <a href="/it/rebel/apps/">Tutte le applicazioni, e a che cosa somiglia ognuna&nbsp;&rarr;</a>&nbsp;&middot; <a href="/it/rebel/packages/">i pacchetti, livello per livello&nbsp;&rarr;</a>
-  </p>
+  <!-- The Rebel hour. Its words are the coordinator's to rewrite (the plan's
+       step 7, on the applications built with Rebel): everything between this
+       comment and the next is that section and nothing else. -->
+  <section class="hour hour-5">
+    <div class="in">
+      <p class="clock"><span><span class="t" aria-hidden="true">05<i>:</i>00</span><span class="nod">&middot; <a href="/it/about/thanks/#rebel-rebel">rebel rebel</a> &middot;</span></span></p>
+      <div class="prose">
+        <h2 id="rebel">Una libreria, se la vuoi</h2>
+        <p class="joke">Heroes non ha una libreria standard, a meno che tu non voglia <a href="/it/rebel/">ribellarti</a>.</p>
+        <p>
+          Rebel è la libreria che questo progetto scrive per Heroes, da zero e in Heroes: {{rebelPackages}} pacchetti, dal testo e dai fusi orari alla rete, ai database e alla crittografia. È facoltativa. Il compilatore è scritto senza, e un programma che non la prende non se ne porta dietro niente.
+        </p>
+        <p>
+          Con Rebel il progetto ha scritto {{rebelApplications}} applicazioni, programmi che qualcuno userebbe davvero. Ognuna ha una sessione dimostrativa registrata, che un controllo riesegue e confronta con la registrazione ogni volta che Rebel o il programma cambiano. Alcune:
+        </p>
+        <p class="more">
+          <a href="/it/rebel/apps/">Tutte le applicazioni, e a che cosa somiglia ognuna&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/it/rebel/packages/">i pacchetti, livello per livello&nbsp;&rarr;</a>
+        </p>
+      </div>
+      <div class="side">
+        <ul class="apps">
+          <li><a href="/it/examples/rebel/minidb/">minidb</a>, un piccolo database SQL fatto come SQLite: tabelle, indici, transazioni e la ripresa dopo un crash.</li>
+          <li><a href="/it/examples/rebel/kvd/">kvd</a>, un piccolo Redis, un server che conserva valori sotto un nome e ne parla il protocollo.</li>
+          <li><a href="/it/examples/rebel/raftkv/">raftkv</a>, un archivio replicato alla maniera di etcd, tenuto da Raft, il metodo con cui più macchine si accordano su una sola storia dei dati, e messo alla prova in una rete simulata.</li>
+          <li><a href="/it/examples/rebel/rv32/">rv32</a>, una piccola macchina RISC-V alla maniera della scheda virt di QEMU, un programma che fa la parte del processore, con il suo assembler e un debugger.</li>
+          <li><a href="/it/examples/rebel/langserver/">langserver</a>, un language server, il programma a cui un editor chiede gli errori mentre scrivi, per Kite, un piccolo linguaggio che il programma stesso definisce.</li>
+          <li><a href="/it/examples/rebel/auth/">auth</a>, un piccolo Keycloak, <a href="/it/examples/rebel/gateway/">gateway</a>, alla maniera di Envoy e Kong, e <a href="/it/examples/rebel/notes/">notes</a>, un piccolo server di blog e note: servizi web costruiti sul router di Rebel e sui suoi middleware, i passi che una richiesta attraversa prima della risposta.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <!-- The end of the Rebel hour. -->
 
-  <h2>La tesi</h2>
-  <blockquote>
-    Un linguaggio progettato perché ogni sbaglio plausibile di un modello sia
-    un errore di compilazione produrrà programmi funzionanti spendendo meno
-    token in totale di un linguaggio convenzionale, anche se ogni singolo
-    programma costa più token da scrivere.
-  </blockquote>
-  <p>
-    Una parte della tesi è già stata verificata. <code>heroes mutate</code> introduce un errore realistico alla volta in programmi funzionanti e conta quanti errori rileva il compilatore. Ripete poi la prova con i controlli specifici di Heroes disattivati. La differenza sta nelle regole che chiedono il nome di un argomento e vietano di riusare un nome già dichiarato: senza quelle, quegli errori compilano. La stessa tabella dice anche quali errori nessun controllo prende.
-  </p>
-  <p>
-    L&rsquo;altra parte è il numero totale di token che costa un programma funzionante, correzioni comprese, con i controlli specifici di Heroes accesi e con gli stessi controlli spenti. Lo strumento che lo misura ha fatto un giro, su compiti scritti e sigillati prima, con una previsione pubblicata prima. Con i controlli specifici di Heroes e senza, i modelli hanno risolto gli stessi compiti entro tre tentativi: per l&rsquo;esperimento, questo risultato si chiama non conclusivo. Le cifre si dichiarano alla soglia di pubblicazione. Il confronto con altri linguaggi viene dopo. <a href="/it/why/measured/">Cosa è misurato&nbsp;&rarr;</a> <a href="/it/docs/errors/#measured">I risultati disponibili&nbsp;&rarr;</a>
-  </p>
-
-  <h2>Eseguilo <span class="nod">&middot; speed of life &middot;</span></h2>
-  <div class="notice">
-    <p>
-    <b>Heroes è in beta: il linguaggio cambia ancora.</b> La versione che compili qui sotto è <code>heroes {{version}}</code>. Fino alla 1.0.0 un cambio del numero di mezzo può cambiare il linguaggio stesso, mentre un cambio dell&rsquo;ultimo numero non lo cambia mai. Un programma che scrivi oggi potrebbe richiedere piccole modifiche più avanti.
-  </p>
-  </div>
-  <pre><code>$ git clone https://github.com/heroes-lang/heroes
+  <section class="hour hour-6">
+    <div class="in">
+      <p class="clock"><span><span class="t" aria-hidden="true">06<i>:</i>00</span><span class="nod">&middot; speed of life &middot;</span></span></p>
+      <div class="prose">
+        <h2>Eseguilo</h2>
+        <div class="notice">
+          <p>
+          <b>Heroes è in beta: il linguaggio cambia ancora.</b> La versione che compili qui sotto è <code>heroes {{version}}</code>. Fino alla 1.0.0 un cambio del numero di mezzo può cambiare il linguaggio stesso, mentre un cambio dell&rsquo;ultimo numero non lo cambia mai. Un programma che scrivi oggi potrebbe richiedere piccole modifiche più avanti.
+        </p>
+        </div>
+        <p>
+          La terza riga costruisce un compilatore da un solo file C. Richiede meno di dieci secondi su un MacBook Air, la macchina da cui viene ogni misura di
+          questo sito. Quel file C è stato generato dal compilatore Heroes, quindi clang è l&rsquo;unica cosa
+          che ti serve. La quarta riga fa costruire a quel compilatore quello di oggi,
+          dai suoi sorgenti scritti in Heroes, in qualche minuto. La riga che dice
+          <code>failed</code> è l&rsquo;esempio che rifiuta un carattere che non sa
+          leggere.
+        </p>
+        <p class="more"><a href="/it/start/">La guida per iniziare&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/it/docs/">il linguaggio, un&rsquo;idea alla volta&nbsp;&rarr;</a></p>
+        <p>
+          Con lo stesso compilatore, <code>./heroes run rebel/examples/minidb/main.hero -- demo &lt; rebel/examples/minidb/main.stdin</code> esegue la dimostrazione di minidb, il database SQL scritto con Rebel, e stampa byte per byte quello che mostra <a href="/it/examples/rebel/minidb/">la sua pagina</a>.
+        </p>
+      </div>
+      <div class="side">
+        <pre class="term"><code>$ git clone https://github.com/heroes-lang/heroes
 $ cd heroes
 $ clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-seed
 $ ./heroes-seed build selfhost/main.hero -o heroes
@@ -153,42 +230,44 @@ $ ./heroes run examples/gallery/03-fallible.hero
 read 42
 failed: not_a_digit (expected 0-9)
 20</code></pre>
-  <p>
-    La terza riga costruisce un compilatore da un solo file C. Richiede meno di dieci secondi su un MacBook Air, la macchina da cui viene ogni misura di
-    questo sito. Quel file C è stato generato dal compilatore Heroes, quindi clang è l&rsquo;unica cosa
-    che ti serve. La quarta riga fa costruire a quel compilatore quello di oggi,
-    dai suoi sorgenti scritti in Heroes, in qualche minuto. La riga che dice
-    <code>failed</code> è l&rsquo;esempio che rifiuta un carattere che non sa
-    leggere.
-    <a href="/it/start/">La guida per iniziare&nbsp;&rarr;</a>&nbsp;&middot; <a href="/it/docs/">il linguaggio, un&rsquo;idea alla volta&nbsp;&rarr;</a>
-  </p>
-  <p>
-    Con lo stesso compilatore, <code>./heroes run rebel/examples/minidb/main.hero -- demo &lt; rebel/examples/minidb/main.stdin</code> esegue la dimostrazione di minidb, il database SQL scritto con Rebel, e stampa byte per byte quello che mostra <a href="/it/examples/rebel/minidb/">la sua pagina</a>.
-  </p>
-
-  <h2>Chi lo sta costruendo</h2>
-  <p>
-    Una persona e un assistente AI. La persona non aveva mai scritto sul serio un compilatore prima di questo, ma aveva studiato la storia dei linguaggi e dei compilatori, e da quello studio è nato il libro qui sotto. L&rsquo;assistente segue regole scritte nel repository, l&rsquo;archivio del progetto. Ogni modifica al linguaggio viene esaminata da un panel di cinque giudici, quattro dei quali possono porre un veto. L&rsquo;autore approva o respinge ogni decisione. <a href="/it/about/">Chi ha scritto tutto questo&nbsp;&rarr;</a>&nbsp;&middot; <a href="/it/project/#panel">come si valutano le modifiche&nbsp;&rarr;</a>
-  </p>
-
-  <aside class="book">
-    <a class="book-cover" href="https://www.amazon.it/Gli-eroi-del-codice-programmazione/dp/B0HHL2YQ1S/">
-      <img src="/images/book/cover-it.webp" width="800" height="1135" loading="lazy" decoding="async"
-           alt="Gli eroi del codice, copertina: il titolo sopra un corridoio di colonne arancioni e blu, una figura che cammina verso un sole basso, e un fulmine che attraversa il cielo."></a>
-    <div>
-      <p><b>Dallo stesso autore.</b>
-      <a href="https://www.amazon.it/Gli-eroi-del-codice-programmazione/dp/B0HHL2YQ1S/"><i>Gli eroi del codice</i></a>,
-      sottotitolo <i>Viaggio negli anni che sconvolsero i linguaggi di
-      programmazione</i>: una storia dei linguaggi raccontata come un viaggio
-      onirico con David Bowie a fare da guida. Si apre a mezzanotte, su un file
-      vuoto.</p>
-      <p class="book-buy"><b>Se vuoi sostenere questo linguaggio, compra il
-      libro.</b> Heroes non chiede soldi a nessuno, quindi il libro è quello
-      che finanzia il tempo in cui viene costruito. Pubblicato su Amazon, in
-      italiano e in inglese.
-      <a href="/it/about/">Di cosa parla&nbsp;&rarr;</a></p>
+      </div>
     </div>
-  </aside>
+  </section>
+
+  <div class="stripes" aria-hidden="true"></div>
+
+  <section class="hour dawn">
+    <div class="in">
+      <p class="clock"><span><span class="t" aria-hidden="true">Alba</span></span></p>
+      <div class="prose">
+        <h2>Chi lo sta costruendo</h2>
+        <p>
+          Una persona e un assistente AI. La persona non aveva mai scritto sul serio un compilatore prima di questo, ma aveva studiato la storia dei linguaggi e dei compilatori, e da quello studio è nato il libro qui sotto. L&rsquo;assistente segue regole scritte nel repository, l&rsquo;archivio del progetto. Ogni modifica al linguaggio viene esaminata da un panel di cinque giudici, quattro dei quali possono porre un veto. L&rsquo;autore approva o respinge ogni decisione.
+        </p>
+        <p class="more"><a href="/it/about/">Chi ha scritto tutto questo&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/it/project/#panel">come si valutano le modifiche&nbsp;&rarr;</a></p>
+      </div>
+      <div class="side">
+        <aside class="book">
+          <a class="book-cover" href="https://www.amazon.it/Gli-eroi-del-codice-programmazione/dp/B0HHL2YQ1S/">
+            <img src="/images/book/cover-it.webp" width="800" height="1135" loading="lazy" decoding="async"
+                 alt="Gli eroi del codice, copertina: il titolo sopra un corridoio di colonne arancioni e blu, una figura che cammina verso un sole basso, e un fulmine che attraversa il cielo."></a>
+          <div>
+            <p><b>Dallo stesso autore.</b>
+            <a href="https://www.amazon.it/Gli-eroi-del-codice-programmazione/dp/B0HHL2YQ1S/"><i>Gli eroi del codice</i></a>,
+            sottotitolo <i>Viaggio negli anni che sconvolsero i linguaggi di
+            programmazione</i>: una storia dei linguaggi raccontata come un viaggio
+            onirico con David Bowie a fare da guida. Si apre a mezzanotte, su un file
+            vuoto.</p>
+            <p class="book-buy"><b>Se vuoi sostenere questo linguaggio, compra il
+            libro.</b> Heroes non chiede soldi a nessuno, quindi il libro è quello
+            che finanzia il tempo in cui viene costruito. Pubblicato su Amazon, in
+            italiano e in inglese.
+            <a href="/it/about/">Di cosa parla&nbsp;&rarr;</a></p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
 
   <footer>
     <p>Heroes non ha ancora un installer. Per compilarlo servono un compilatore C e un comando. Ogni

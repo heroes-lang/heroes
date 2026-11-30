@@ -53,9 +53,33 @@ const { url } = Astro.props;
 const lang = url.startsWith('/it/') || url === '/it/' ? 'it' : 'en';
 const byline = (lang === 'it' ? bylineIt : bylineEn).trim();
 const release = version();
+
+// The road, in route 3b: the corridor of the book's cover (Corridor.astro) at
+// dawn, standing under the page's last line, and the footer standing on it, a
+// band of the cover's dark columns. On the home the road is cream, the end of
+// the night the page has walked through; elsewhere it stands on the page's own
+// ground, lighter or darker with the reader's theme. The drawing is
+// `aria-hidden`: it says nothing a reader needs, and the footer's words follow
+// it in the order they always had.
+//
+// What is NOT here and is in the prototype: the closing line over the footer
+// and the three columns of links. Both are new copy, and this stage keeps every
+// word the site said and adds none; whether they come is the author's choice.
+const home = url === '/' || url === '/it/';
 ---
-<footer>
-  <slot />
-  <Fragment set:html={byline} />
-  <p><a target="_blank" rel="noopener" href={`https://github.com/heroes-lang/heroes/releases/tag/v${release}`}>heroes {release}</a> &middot; &copy; 2026 Giuseppe Arici &middot; heroes-lang.org</p>
+<div class="road" aria-hidden="true">
+  <svg class="corridor day" viewBox={home ? '0 -100 1600 740' : '0 -100 1600 600'} preserveAspectRatio="xMidYMax slice" focusable="false">
+    <circle class="glow" cx="800" cy="400" r="620"/>
+    <circle class="disc" cx="800" cy="400" r="150"/>
+    <use href="#road-corridor"/>
+  </svg>
+</div>
+<footer class="foot">
+  <div class="in">
+    <div class="about-foot">
+      <slot />
+      <Fragment set:html={byline} />
+    </div>
+    <p class="last"><a target="_blank" rel="noopener" href={`https://github.com/heroes-lang/heroes/releases/tag/v${release}`}>heroes {release}</a> &middot; &copy; 2026 Giuseppe Arici &middot; heroes-lang.org</p>
+  </div>
 </footer>

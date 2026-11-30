@@ -1,221 +1,827 @@
 /* ---------------------------------------------------------------------------
-   heroes-lang.org — the one stylesheet, shared by every page.
+   heroes-lang.org: the one stylesheet, shared by every page.
 
-   Register and rules: site/README.md § Style guide. 70s-glam Bowie with
-   discipline — near-black stage / cream daylight, the bolt's red and blue as
-   the only loud colours, gold for the quotation marks, poster-condensed caps
-   on the system stack (never a webfont), Georgia serif body.
+   ROUTE 3B, "MIDNIGHT TO DAWN" (the author's choice of route, 2026-11-30). The
+   book the language grew out of runs one night, from midnight to dawn, and its
+   cover is a corridor of slate and orange columns that ends in a low sun. The
+   home page is that night, an hour per section; every other page is one of the
+   book's pages, read by lamplight or by morning, the reader's theme deciding
+   which. One colour shouts: the sun. The approved prototype is
+   `site/variants/midnight-to-dawn/`, and its own stylesheet carries the
+   measurements behind every choice below that this file does not repeat.
 
    Why a file and not a <style> block per page: the site is more than a hundred
-   pages now, with its documentation written rather than promised, and a
-   duplicated palette drifts invisibly, one page's dark mode going stale with
-   nothing to fail. There is a build step today and one file still beats it:
-   one palette, one place. This is the only cross-page asset; the bolt is
-   inline SVG, written once in the layout and served in every page, because it
-   is markup.
+   pages, and a duplicated palette drifts invisibly, one page's dark mode going
+   stale with nothing to fail. One palette, one place.
 
-   The art direction, in one paragraph, so a later edit knows what it is
-   editing. The page is a stage: one light source (the red/blue wash behind the
-   marquee), one motif (the 1973 bolt, used as mark, as section bullet, as the
-   pin on the build log, and once more on the line above the footer), one
-   quotation colour (gold, which is why the section nods — song titles, which
-   are quotations — are gold and not grey). Everything else is paper and ink.
-   Restraint is the whole discipline here: an accent used everywhere is an
-   accent used nowhere.
+   THIS FILE IS IN TWO HALVES, and the line between them is a stage of work.
+   The first half is route 3b whole: the faces, the tokens, the bar, the home
+   and the road every page ends on. The second half is the stylesheet the
+   pages other than the home were written against, every rule and class kept,
+   with its colours and faces taken from the tokens of the first half, so the
+   chapters, the examples and the reading pages read in the new chrome while
+   their own templates wait for the next stage. A rule in the second half is
+   the old one unless its comment says what changed.
 
    Sections:
-     1  tokens — colour, measure, motion
-     2  base — reset, body, selection, texture
-     3  shell — the page grid, and the two layouts
-     4  nav
-     5  headings, marquee, nods
-     6  prose — paragraphs, lists, quotes, links
-     7  code — panels, syntax, diagnostics, tables
-     8  home — hero, demo card, figures, cta, cards
-     9  subpage heads, docs, chapters
-    10  the build log
-    11  the zen
-    12  stats, the fixpoint, the panel page
-    13  the examples, one page per program, generated from examples/
-    14  footer
-    15  focus, motion, print
+     1  faces
+     2  tokens: the night, the cover, the faces, the measure, the type scale,
+        and the page by theme
+     3  base
+     4  the bar: the mark, the links, the Menu
+     5  the home: the hero, the hours, the code at midnight, the dawn, the book
+     6  the road and the footer
+     --- the pages stage B has not reached ---
+     7  shell, headings, prose, code, subpage heads, the log, the zen, stats,
+        the examples, focus and print, the chain
    --------------------------------------------------------------------------- */
 
-/* == 1. tokens ============================================================ */
+/* == 1. faces ============================================================= */
+
+/* Every face the page shows is served from fonts/, under a free licence read
+   in the file beside it, so a visitor on Windows or Android sees the page the
+   author approved. Each file is a subset (Latin, the Italian accents, the
+   marks the site's text uses) in woff2. The faces were chosen by shared ink
+   against the Apple faces they replace, word by word on the page's own text;
+   the numbers are the prototype's (`site/variants/midnight-to-dawn/style.css`).
+
+   `font-display` is chosen per job. The quotation marks block: two glyphs that
+   ARE the name's typography, preloaded by BaseLayout, and a fallback mark in
+   another face would be the wrong name for a moment. The display face and
+   Inter swap: they set the first screen, and a heading in a fallback beats a
+   blank one. The reading face and the code face take `fallback`: a late file
+   never reflows a paragraph somebody has started to read. */
+
+/* The name's quotation marks: Old Standard Bold, SIL Open Font License 1.1.
+   Of six free Didones its marks come nearest Didot Bold's, which the author
+   approved (0.841 shared ink, against 0.755 for Theano Didot). Only the two
+   marks are in the file. */
+@font-face { font-family: "Old Standard"; src: url("/fonts/old-standard-bold-quotes.woff2") format("woff2");
+             font-weight: 700; unicode-range: U+201C-201D; font-display: block; }
+
+/* --f-display: Libre Bodoni for Didot, SIL OFL 1.1. Of nine free display
+   serifs it shares the most ink with Didot over roman and italic together
+   (0.411 and 0.335). `size-adjust` brings its ink to Didot's height, so the
+   sizes tuned on Didot hold. The arrows come from XCharter, since Libre Bodoni
+   has none. */
+@font-face { font-family: "Libre Bodoni"; src: url("/fonts/libre-bodoni-regular.woff2") format("woff2");
+             font-weight: 400; font-style: normal; size-adjust: 95.5%; font-display: swap; }
+@font-face { font-family: "Libre Bodoni"; src: url("/fonts/libre-bodoni-italic.woff2") format("woff2");
+             font-weight: 400; font-style: italic; size-adjust: 96.3%; font-display: swap; }
+@font-face { font-family: "Libre Bodoni"; src: url("/fonts/xcharter-roman.woff2") format("woff2");
+             font-weight: 400; font-style: normal; unicode-range: U+2190-2193; font-display: swap; }
+@font-face { font-family: "Libre Bodoni"; src: url("/fonts/xcharter-roman.woff2") format("woff2");
+             font-weight: 400; font-style: italic; unicode-range: U+2190-2193; font-display: swap; }
+
+/* --f-text: XCharter, Bitstream Charter extended, Bitstream's free licence:
+   Charter itself (0.892 roman, 0.869 italic, 0.99 per glyph). */
+@font-face { font-family: "XCharter"; src: url("/fonts/xcharter-roman.woff2") format("woff2");
+             font-weight: 400; font-style: normal; font-display: fallback; }
+@font-face { font-family: "XCharter"; src: url("/fonts/xcharter-italic.woff2") format("woff2");
+             font-weight: 400; font-style: italic; font-display: fallback; }
+@font-face { font-family: "XCharter"; src: url("/fonts/xcharter-bold.woff2") format("woff2");
+             font-weight: 700; font-style: normal; font-display: fallback; }
+
+/* --f-name and --f-label: Inter, one variable file with both its axes,
+   weight 100 to 900 and optical size 14 to 32, SIL OFL 1.1. One sans family
+   on the page: the name at its display size, the labels at their text size. */
+@font-face { font-family: "Inter"; src: url("/fonts/inter.woff2") format("woff2");
+             font-weight: 100 900; font-style: normal; font-display: swap; }
+
+/* --f-mono: DejaVu Sans Mono, Bitstream Vera's licence and public-domain
+   changes. It is Menlo's own source, and the studio's typographer measured it
+   the closest to Menlo of every free monospace (0.92 on bold). */
+@font-face { font-family: "DejaVu Sans Mono"; src: url("/fonts/dejavu-sans-mono.woff2") format("woff2");
+             font-weight: 400; font-style: normal; font-display: fallback; }
+@font-face { font-family: "DejaVu Sans Mono"; src: url("/fonts/dejavu-sans-mono-oblique.woff2") format("woff2");
+             font-weight: 400; font-style: italic; font-display: fallback; }
+@font-face { font-family: "DejaVu Sans Mono"; src: url("/fonts/dejavu-sans-mono-bold.woff2") format("woff2");
+             font-weight: 700; font-style: normal; font-display: fallback; }
+
+/* == 2. tokens ============================================================ */
 
 :root {
   color-scheme: dark light;
 
-  /* Ink and paper. Two greys between background and card, so a panel can sit
-     on the stage without a border doing all the work. */
-  --bg: #0b0b10;
-  --stage: #101017;
-  --card: #14141d;
-  --line: #262633;
-  --line-soft: #1c1c26;
-  --fg: #efece4;
-  --dim: #9d998f;
+  /* -- the night, an hour at a time: the home's bands -- */
+  --h0: #0a0e1b;
+  --h1: #0c1121;
+  --h2: #0f1528;
+  --h3: #121a30;
+  --h4: #161f38;
+  --h5: #1b2541;
+  --h6: #222c4b;
 
-  /* The bolt's two colours, plus gold. `--link` is a separate token from
-     `--blue` on purpose: the bolt's blue is a graphic colour and fails text
-     contrast at body size on this background, so links get a lifted one.
-     A colour that carries meaning and a colour that draws a shape are two
-     different jobs, and one token cannot hold both. */
-  --red: #ef4a52;
-  --blue: #3f7bff;
-  --link: #7aa2ff;
-  --gold: #e8b552;
-  /* The display gold is the same ink at quotation-mark size. In dark they are
-     one colour (#e8b552 measures 10.44:1 and needs no help); light splits them,
-     because a token bound by 11px text is brown at 90px. */
-  --gold-display: var(--gold);
-  --code: #d6dcf2;
+  /* -- the cover's colours -- */
+  --cream: #ece5d5;          /* the cover's sky */
+  --paper: #f4efe4;
+  --ink: #1a2130;            /* the cover's dark columns */
+  --slate: #4e6a7a;          /* the cover's blue columns */
+  --slate-lt: #93b2c3;
+  --lavender: #b6a6d6;
+  --peach: #f0a77e;
+  --sun: #e8622c;            /* the one colour that shouts */
+  --sun-ink: #b4461a;        /* the sun as text on cream */
 
-  /* The author's portrait is printed as two plates: `--plate-dark` for the
-     shadows, `--plate-light` for the highlights. Blue and cream rather than blue
-     and red, because the red/blue pair is the home hero's wash, and § The visual
-     system spends it there and nowhere else.
+  --night-text: #e9e2d2;
+  --night-muted: #a3abbf;
+  --night-dim: #6f7a94;
+  --day-muted: #545d72;
 
-     `--plate-light` is live: it is the ground a cut-out prints on. The dark one
-     is recorded here rather than used, because an SVG filter cannot read a custom
-     property and the values live in the page's own `#duotone` tables — change
-     one and change the other. */
-  --plate-dark: #101c38;
-  --plate-light: #f2ead9;
+  /* -- the code at midnight: every code block is the night, in both themes -- */
+  --code-ink: #e8e1d1;
+  --code-bright: #fbf4e6;
+  --code-comment: #7d88a2;
+  --code-edge: rgba(147, 178, 195, .16);
+  --code-rule: rgba(147, 178, 195, .13);
 
-  /* Measure and rhythm. Every vertical space on the page is a multiple of
-     0.4rem, so nothing is arbitrary. */
-  --gutter: clamp(1.15rem, 4vw, 2rem);
-  --shell: 64rem;            /* the nav bar's width, constant on every page */
-  --radius: 10px;
-  --radius-sm: 6px;
+  /* -- the faces -- */
+  --f-display: "Libre Bodoni", "Bodoni 72", Didot, "Times New Roman", serif;
+  --f-text: XCharter, Charter, "Bitstream Charter", Georgia, serif;
+  --f-label: Inter, system-ui, sans-serif;
+  --f-name: Inter, system-ui, sans-serif;
+  --f-quote: "Old Standard", Didot, serif;
+  --f-mono: "DejaVu Sans Mono", Menlo, Consolas, monospace;
 
-  /* The 1973 bolt, as a mask rather than a coloured image: a mask inherits
-     `background-color`, so the same declaration follows the theme instead of
-     freezing one hex per palette. */
+  /* -- the measure -- */
+  /* The bar's height, measured on the prototype: 67.4px on the home and 68.4px
+     on a page whose bar has a rule under it, from 1024px up; 60.4 and 61.4px
+     below, where the links fold into the Menu. The token is the next whole
+     pixel past the taller, and the anchors and the sticky offsets read it. */
+  --bar-h: 69px;
+  --gutter: clamp(16px, 4.4vw, 72px);
+  --frame: 1640px;           /* the widest the bar and the hours run */
+  --radius: 3px;
+  --radius-sm: 2px;
+
+  /* -- the type scale: one token per role, the prototype's values -- */
+  --text-size: clamp(17.5px, 0.55vw + 11px, 20px);   /* reading text */
+  --fs-label: 12px;                                   /* caps labels, the bar */
+  --fs-more: 12.5px;                                  /* the links under a section */
+  --fs-mark: 25px;                                    /* the name in the bar */
+  --fs-name: clamp(min(92px, 21vw), 16.4vw, 330px);   /* the name on the home */
+  --fs-promise: clamp(24px, 2.35vw, 42px);
+  --fs-clock: clamp(40px, 4.4vw, 78px);
+  --fs-nod: 19px;
+  --fs-hour: clamp(38px, 4.1vw, 70px);                /* an hour's heading */
+  --fs-lede: clamp(21px, 1.7vw, 29px);
+  --fs-stanza: clamp(27px, 3.3vw, 58px);
+  --fs-figure: clamp(84px, 8.4vw, 150px);
+  --fs-figure-what: 23px;
+  --fs-thesis: clamp(30px, 3.3vw, 58px);
+  --fs-joke: clamp(28px, 2.6vw, 44px);
+  --fs-book: clamp(21px, 1.7vw, 27px);
+  --fs-under: 20px;
+  --fs-code: clamp(13px, 0.35vw + 9px, 15px);
+  --fs-caption: 12px;
+
+  /* The 1973 bolt and the note on a nod that is a link, as masks rather than
+     coloured images: a mask inherits `background-color`, so one declaration
+     follows the theme. The bolt still pins the build log's entries and sits
+     behind a reading page's title; the note's `viewBox` is cropped to its ink,
+     which is what makes it 8px of glyph rather than 6. */
   --bolt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath d='M 14 0 L2 18 h8 L7 32 L22 12 h-9 z'/%3E%3C/svg%3E");
-
-  /* The mark on a nod that is a link, drawn for the same reason the bolt is.
-     A note CHARACTER would arrive from whatever face each platform falls back
-     to, because the heading stack is condensed Latin text and carries no music
-     symbol, and it would be a blank box where none of them carries it. Drawn,
-     it inherits `background-color` and no screen reader announces it. */
-  /* The `viewBox` is cropped to the ink, and that is the whole finding: at
-     `0 0 24 32` the drawing occupied y 5 to 28, so `mask: … / contain` scaled
-     to the empty 32 and drew a 6.0px glyph inside a 9.5px box, which survives
-     at 2x and is a smudge at 1x. Cropped, the same drawing measures 8.0px in
-     the same space, a third more glyph for one string. */
   --note: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0.8 5 22.4 23'%3E%3Cellipse cx='6' cy='24' rx='5.2' ry='4'/%3E%3Cellipse cx='18' cy='21' rx='5.2' ry='4'/%3E%3Cpath d='M 9.5 8h2.5v16H9.5z'/%3E%3Cpath d='M 20.5 5h2.5v16h-2.5z'/%3E%3Cpath d='M 9.5 8 L22.5 5 v3 l-13 3 z'/%3E%3C/svg%3E");
 
-  /* Printed-poster grain. One 160px tile, generated in the file, so it costs
-     no request and no JavaScript. Kept under 4% — it should be felt, not
-     seen; a visible texture on a page of code is noise in both senses. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-  --grain-opacity: 0.035;
+  /* Printed-poster grain, one 220px tile generated in the file: no request. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .42 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* -- the page, by theme --
+     The names the second half's rules were written with, given 3b's values:
+     a page at night is the prototype's chapter at night, a page by day its
+     chapter by day. `--red` is the accent and so the sun; `--blue` and
+     `--gold`, which were the bolt's blue and the quotation gold, are the
+     cover's slate, the colour the prototype gives a nod; `--link` is the text,
+     because a link here is the text with the sun under it. Dark is the
+     default, as it was. */
+  --bg: #0d1222;
+  --stage: #10172a;
+  --card: #141b30;
+  --line: #2b3142;
+  --line-soft: #1d2333;
+  --fg: #e6dfcf;
+  --dim: #9aa3b8;
+  --red: var(--sun);
+  --blue: var(--slate-lt);
+  --link: var(--fg);
+  --gold: var(--slate-lt);
+  --gold-display: var(--slate-lt);
+  --code: var(--code-ink);
+  --code-bg: #070a14;
+  --plate-dark: #101c38;
+  --plate-light: #f2ead9;
 }
 
 @media (prefers-color-scheme: light) {
   :root {
-    --bg: #f7f2e9;
-    --stage: #fffdf7;
-    --card: #f1ebdd;
-    --line: #dbd2be;
-    --line-soft: #e7e0d0;
-    --fg: #17150f;
-    --dim: #6a6559;
-    --red: #c2262b;
-    --blue: #1f4fd8;
-    --link: #1a45c4;
-    --gold: #8a5a00;
-    --gold-display: #b87d20;
-    --code: #23345a;
+    --bg: #f3eee3;
+    --stage: #f8f4eb;
+    --card: #ebe4d5;
+    --line: #d4cfc4;
+    --line-soft: #e4ded2;
+    --fg: #1d2332;
+    --dim: #596278;
+    --red: var(--sun-ink);
+    --blue: var(--slate);
+    --gold: var(--slate);
+    --gold-display: var(--slate);
+    --code-bg: #141b2d;
+    --code-edge: transparent;
     --plate-light: #f6efe0;
-    --grain-opacity: 0.05;
   }
 }
 
-/* == 2. base ============================================================== */
+/* The home is the night whatever the reader's theme, and so is every code
+   block on every page: the same names, given the night's values in the scope
+   that needs them, so a rule written once for the page reads right inside
+   them too. */
+body.home {
+  color-scheme: dark;
+  --bg: var(--h0);
+  --stage: var(--h1);
+  --card: #060913;
+  --line: rgba(236, 229, 213, .16);
+  --line-soft: rgba(236, 229, 213, .10);
+  --fg: var(--night-text);
+  --dim: var(--night-muted);
+  --red: var(--sun);
+  --blue: var(--slate-lt);
+  --gold: var(--slate-lt);
+  --gold-display: var(--slate-lt);
+  --code-bg: #060913;
+  --code-edge: rgba(147, 178, 195, .16);
+}
+pre, .demo {
+  color-scheme: dark;
+  --card: var(--code-bg);
+  --line: var(--code-edge);
+  --line-soft: var(--code-rule);
+  --fg: var(--code-ink);
+  --dim: var(--code-comment);
+  --red: var(--sun);
+  --blue: var(--slate-lt);
+  --gold: var(--peach);
+}
 
-* { box-sizing: border-box; }
+/* == 3. base ============================================================== */
 
-/* The stage light behind the hero is absolutely positioned and deliberately
-   wider than the page, which makes it part of the document's scroll width:
-   without this, a phone scrolls sideways into empty gradient. `clip` rather
-   than `hidden` because `hidden` would make the body a scroll container and
-   take the sticky nav down with it. */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* `clip` and not `hidden`, because `hidden` would make the body a scroll
+   container and take the sticky bar down with it. The corridor's glow is wider
+   than the page on purpose, and this is what keeps a phone from scrolling
+   sideways into it. */
 html, body { overflow-x: clip; }
 
-/* The nav is sticky at `top: 0`, so a fragment scrolled to the top of the
-   scrollport arrives UNDERNEATH it: the row a reader was sent to is the one
-   row they cannot see. This was true of every anchor on the site before any
-   of them was a nod, `/project/#panel` and `/project/#zen` included, and both
-   are linked from the page that carries the tracklist.
-   TWO VALUES, BECAUSE THE NAV HAS TWO HEIGHTS AND NOTHING BETWEEN THEM: the
-   design seat measured it at 18 widths and it is 51.02px from 1400 down to
-   801 and 81.16px at 800 and below, which is its own `max-width: 800px` query.
-   The first version of this rule was one value, 5.5rem, reasoned from the box
-   rather than measured against a scroll, and it left 36.72px of dead space at
-   1200 and 6.69px at 390, where the row hugged the nav. These two were
-   re-measured from a real fragment scroll and leave one line's leading in each
-   band, 16.72px and 18.69px. */
-html { scroll-padding-top: 4.25rem; }
-@media (max-width: 800px) {
-  html { scroll-padding-top: 6.25rem; }
+@media (max-width: 1023px) { :root { --bar-h: 62px; } }
+/* A link to a place on the page lands it below the sticky bar, not under it. */
+html {
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--bar-h) + 22px);
 }
 
 body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 1.0625rem/1.72 Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  font-family: var(--f-text);
+  font-size: var(--text-size);
+  line-height: 1.62;
+  font-kerning: normal;
   font-synthesis-weight: none;
   text-rendering: optimizeLegibility;
+  hanging-punctuation: first;
 }
-/* Light text on a dark stage renders heavier than it measures; this is the
-   one place where smoothing is a typographic decision and not a preference. */
+/* Light text on a dark ground renders heavier than it measures. */
 @media (prefers-color-scheme: dark) {
   body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 }
+body.home { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 
-/* The grain sits above everything and receives nothing — a texture that eats
-   a click is a bug wearing a costume. */
-body::after {
-  content: '';
-  position: fixed; inset: 0; z-index: 9999;
-  background: var(--grain) repeat;
-  opacity: var(--grain-opacity);
-  pointer-events: none;
-}
-
-::selection { background: var(--red); color: #fff; }
+::selection { background: var(--sun); color: #fff; }
 
 /* `height: auto` is not decoration: without it an image whose own rule has not
-   loaded takes the column's width from `max-width` and keeps the HEIGHT
-   attribute from its tag, which renders it stretched rather than merely large.
-   Found on 2026-09-08 on the book cover, 800x1135, against a cached stylesheet.
-   `svg` keeps its own sizing, because the inline marks here set width and
-   height in CSS on purpose. */
+   loaded keeps the HEIGHT attribute from its tag and renders stretched. */
 img { max-width: 100%; height: auto; }
 svg { max-width: 100%; }
 
-/* == 3. shell ============================================================= */
+/* A link is the text it sits in, underlined in the sun. */
+a {
+  color: inherit;
+  text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: .2em;
+  text-decoration-color: color-mix(in srgb, var(--red) 75%, transparent);
+  transition: color 120ms ease, text-decoration-color 120ms ease;
+}
+a:hover { color: var(--red); text-decoration-color: currentColor; }
+
+/* == 4. the bar =========================================================== */
+
+/* The nav is one component, `src/components/SiteNav.astro`: keep the entries
+   and their order there. The bar stays on screen: on the home a strip of the
+   midnight sky, grain and all, so over the hero it is the hero and over the
+   later hours a night above them; on every other page the page's own ground,
+   with a rule under it. */
+.topbar { position: sticky; top: 0; z-index: 30; }
+body.home .topbar {
+  background-color: color-mix(in srgb, var(--h0) 92%, transparent);
+  background-image: var(--grain); background-size: 220px;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+body.doc .topbar {
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+/* The row's line height is pinned rather than inherited, so the bar is the
+   same height over a page whose body text sets its own. */
+nav.site {
+  position: relative; width: 100%; max-width: var(--frame); margin: 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px;
+  padding: 18px var(--gutter);
+  font-family: var(--f-label); font-weight: 600; font-size: var(--fs-label); line-height: 1.62;
+  letter-spacing: .15em; text-transform: uppercase; color: var(--fg);
+}
+nav.site a { color: inherit; text-decoration: none; }
+
+/* The name is one wordmark everywhere: the name's face in lower case,
+   semibold, untracked, between the curled quotation marks of the album's
+   title, the identity's one ornament. The source keeps "Heroes"; the case is
+   the style's, so a screen reader and a copy still read the name. */
+.mark {
+  display: inline-flex; align-items: center; gap: 10px; margin-right: auto;
+  font-family: var(--f-name); font-optical-sizing: auto; font-style: normal; font-weight: 600;
+  font-size: var(--fs-mark); line-height: 1; letter-spacing: normal; text-transform: lowercase;
+}
+/* Old Standard's marks are 1.10 times Didot's at one size and reach lower
+   (ink 386 to 730 thousandths above the baseline, Didot 415 to 728): at
+   0.91em and raised 0.07em they cover Didot's exact box, so the marks keep
+   the size and place the author approved. */
+.mark .q, .hero h1 .q {
+  font-family: var(--f-quote); font-weight: 700; font-size: .91em;
+  position: relative; top: -.07em; vertical-align: baseline;
+}
+/* The bolt of the book's cover: the site's zigzag, slate above the elbow and
+   the sun below it. The slate is the cover's on daylight and the lighter slate
+   at night, where the cover's own would sink into the dark. */
+.mark { --bolt-sky: var(--slate-lt); }
+@media (prefers-color-scheme: light) { body.doc .mark { --bolt-sky: var(--slate); } }
+.mark svg { width: auto; height: 26px; overflow: visible; display: block; }
+.mark .bolt { fill: var(--sun); }
+.mark .sky { fill: var(--bolt-sky); }
+
+.links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 0; list-style: none; }
+/* The links are a popover, opened by the Menu button below 1024px. Wider, they
+   are the row they always were, so the popover's own box (fixed, centred,
+   bordered, in the system's colours) is undone here. */
+.links[popover] {
+  position: static; inset: auto; width: auto; height: auto; margin: 0; padding: 0;
+  border: 0; background: none; color: inherit; overflow: visible;
+}
+.menu-btn, .links .small-only { display: none; }
+.menu-btn {
+  font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer;
+  background: none; border: 1px solid currentColor; border-radius: 2px; padding: 8px 11px 7px;
+}
+.menu-btn:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
+nav.site:has(.links:popover-open) .menu-btn { color: var(--red); }
+.links a { opacity: .82; padding-block: 6px; transition: opacity 120ms ease, color 120ms ease; }
+.links a:hover, .links a[aria-current] { opacity: 1; }
+.links a[aria-current], .links a.here { color: var(--red); opacity: 1; }
+.ext { display: flex; gap: 18px; align-items: center; }
+.ext a { padding: 6px 0; }
+/* The edition's badge keeps a box, because a bare `IT` reads as an
+   abbreviation in the prose rather than as something you can press. */
+.ext .lang { border: 1px solid currentColor; padding: 3px 7px 2px; border-radius: 2px; opacity: .8; }
+.ext .lang:hover { opacity: 1; color: var(--red); }
+
+/* From 1024 to 1279px the row is at its tightest: nine entries, the badge and
+   GitHub, in the longer Italian labels too. The gaps close a little there
+   rather than letting a label wrap, measured every 10px with `navscan`. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  nav.site { column-gap: 20px; }
+  .links { column-gap: 16px; }
+  .ext { gap: 14px; }
+}
+
+/* Below 1024px: one row (the name, the badge, Menu), the links in a panel
+   under the bar, two columns of full-width targets. GitHub moves into the
+   panel: the row has no room for it at 390px. */
+@media (max-width: 1023px) {
+  nav.site { flex-wrap: nowrap; gap: 16px; padding-block: 12px; }
+  .ext { order: 2; }
+  .ext .gh { display: none; }
+  .menu-btn { order: 3; display: inline-block; }
+  .links:not(:popover-open) { display: none; }
+  .links:popover-open {
+    position: fixed; inset: calc(var(--bar-h) - 2px) 0 auto 0; width: 100%; height: auto;
+    max-height: calc(100dvh - var(--bar-h)); overflow: auto; margin: 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--gutter);
+    padding: 4px var(--gutter) 20px; font-size: 13px; letter-spacing: .14em; color: var(--fg);
+    background-color: var(--bg);
+    border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  }
+  body.home .links:popover-open { background-color: var(--h0); background-image: var(--grain); background-size: 220px; }
+  .links .small-only { display: block; }
+  /* each link a full-width target at least 44px tall */
+  .links:popover-open a {
+    display: block; padding-block: 14px;
+    border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  }
+}
+
+/* == 5. the home: the night =============================================== */
+
+main.home { display: block; max-width: none; margin: 0; padding: 0; }
+
+.hero, .hour {
+  background-color: var(--band);
+  background-image: var(--grain); background-size: 220px;
+}
+
+/* -- the hero: the name at midnight, over the corridor -- */
+.hero { --band: var(--h0); position: relative; overflow: clip; }
+.hero .in {
+  position: relative; z-index: 2; max-width: var(--frame); margin: 0 auto;
+  padding: clamp(28px, 7vh, 96px) var(--gutter) 0; text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+}
+.hero .kicker {
+  margin: 0; color: var(--night-muted);
+  font-family: var(--f-label); font-weight: 600; font-size: var(--fs-label); line-height: 1.4;
+  letter-spacing: .16em; text-transform: uppercase;
+}
+/* The author's own setting, tried in the browser: the name's size, 16.4vw up
+   to 330px. Its floor is 92px, or 21vw where 92px would not fit: lower case
+   in this face is wide, and 21vw keeps the name inside the phone's gutters
+   down to a 320px screen. */
+.hero h1 {
+  margin: .14em 0 0; font-family: var(--f-name); font-optical-sizing: auto; font-style: normal; font-weight: 600;
+  font-size: var(--fs-name); line-height: .86; letter-spacing: normal;
+  text-transform: lowercase; text-wrap: nowrap; color: var(--cream);
+  text-shadow: 0 0 60px rgba(10, 14, 27, .9);
+}
+.hero h1 .q { color: var(--sun); }
+/* Two lines, cut after "history,": the italic half is a line of its own, so
+   the cut is the sentence's and not the window's. A line wraps further only
+   where the screen is too narrow to hold it. The full stop rides with the
+   italic, inside the second line. */
+.promise {
+  margin: .5em auto .95em; max-width: 30em; font-family: var(--f-display); font-weight: 400;
+  font-size: var(--fs-promise); line-height: 1.14; letter-spacing: -.005em; text-wrap: balance;
+}
+.promise .turn { display: block; }
+.promise em { color: var(--cream); }
+.nw { white-space: nowrap; }
+.cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 0; }
+.cta a {
+  display: inline-block; font-family: var(--f-label); font-weight: 600; font-size: var(--fs-more);
+  letter-spacing: .15em; text-transform: uppercase; text-decoration: none; line-height: 1;
+  padding: 16px 22px 15px; border: 1px solid color-mix(in srgb, currentColor 55%, transparent); border-radius: 2px;
+  background: color-mix(in srgb, var(--h0) 70%, transparent); color: var(--night-text);
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.cta a.primary { background: var(--sun); border-color: var(--sun); color: var(--h0); }
+.cta a.primary:hover { background: var(--cream); border-color: var(--cream); color: var(--h0); }
+.cta a.ghost:hover { color: var(--sun); }
+
+/* The corridor: one drawing (`Corridor.astro`), its colours set here per
+   instance. At night under the name, at dawn as the road. */
+.corridor { display: block; width: 100%; overflow: visible; }
+.corridor.night {
+  height: clamp(250px, 76vw, 440px); margin-top: 28px;
+  --cw: #060913; --c1: #142036; --c2: #4b2617; --c3: #0d1424; --c4: #1d2a44; --ce: #27344f;
+  --cf: var(--h1); --cl: rgba(147, 178, 195, .07); --rf: .28; --path: .16;
+}
+@media (min-width: 1000px) {
+  .hero { min-height: max(100svh, calc(46.25vw + 330px)); }
+  .corridor.night { position: absolute; left: 0; right: 0; bottom: 0; height: 46.25vw; margin: 0; z-index: 1; }
+}
+#road-corridor .cw { fill: var(--cw); }
+#road-corridor .cf { fill: var(--cf); }
+#road-corridor .c1 { fill: var(--c1); }
+#road-corridor .c2 { fill: var(--c2); }
+#road-corridor .c3 { fill: var(--c3); }
+#road-corridor .c4 { fill: var(--c4); }
+#road-corridor .ce { fill: var(--ce); }
+#road-corridor .cr { opacity: var(--rf); }
+#road-corridor .cl { stroke: var(--cl); stroke-width: 1.2; fill: none; }
+#road-corridor .cp { fill: var(--pathfill, url(#road-path)); opacity: var(--path); }
+.corridor .disc { fill: var(--sun); }
+.corridor .glow { fill: url(#road-glow); }
+.corridor-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* -- an hour -- */
+.hour-1 { --band: var(--h1); }
+.hour-2 { --band: var(--h2); }
+.hour-3 { --band: var(--h3); }
+.hour-4 { --band: var(--h4); }
+.hour-5 { --band: var(--h5); }
+.hour-6 { --band: var(--h6); }
+.hour { padding-block: clamp(64px, 6.6vw, 112px); }
+.hour .in {
+  max-width: var(--frame); margin: 0 auto; padding-inline: var(--gutter);
+  display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 28px;
+}
+.clock { margin: 0; }
+.clock .t {
+  display: block; font-family: var(--f-display); font-weight: 400; font-size: var(--fs-clock);
+  line-height: .9; letter-spacing: -.01em; color: var(--cream); font-variant-numeric: lining-nums;
+}
+.clock .t i { font-style: normal; color: var(--sun); }
+.clock .nod {
+  display: block; margin-top: 10px; font-family: var(--f-display); font-style: italic; font-weight: 400;
+  font-size: var(--fs-nod); line-height: 1.2; letter-spacing: normal; text-transform: none; color: var(--slate-lt);
+}
+.clock .nod a { text-decoration: none; }
+.clock .nod a:hover { text-decoration-line: underline; }
+/* An hour's heading: the display face, never the caps of the second half. */
+.hour h2 {
+  display: block; position: static; margin: 0 0 .5em; padding: 0; border: 0; border-image: none;
+  font-family: var(--f-display); font-weight: 400; font-size: var(--fs-hour);
+  line-height: 1.0; letter-spacing: -.012em; text-transform: none; color: var(--cream); text-wrap: balance;
+}
+.hour h2::before, .hour h2::after { content: none; }
+.hour .prose > p { margin: 0 0 1em; max-width: 36em; }
+.hour .prose > :last-child { margin-bottom: 0; }
+.hour p.lede {
+  margin: 0; max-width: 24em; font-family: var(--f-display); font-style: italic; font-weight: 400;
+  font-size: var(--fs-lede); line-height: 1.3; color: var(--night-muted); text-wrap: pretty;
+}
+/* The links under a section, set as a row of labels with the sun under them. */
+.hour .more {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px;
+  font-family: var(--f-label); font-weight: 600; font-size: var(--fs-more); line-height: 1.6;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--dim);
+}
+.hour .more a {
+  white-space: nowrap; color: var(--fg); text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--sun) 70%, transparent); padding-bottom: 2px;
+}
+.hour .more a:hover { color: var(--sun); }
+/* The middot the copy puts between two links stays in the source and is not
+   drawn here: in a row of labels the gap is the separator, and a wrapped row
+   left the dot alone at the end of one line or the head of the next, a mark
+   pointing at nothing (rendered at 390px and at 1440px). */
+.hour .more .sep { display: none; }
+.side { min-width: 0; }
+.side > * + * { margin-top: 22px; }
+@media (min-width: 1000px) {
+  .hour .in {
+    grid-template-columns: [clock] minmax(120px, 1.1fr) [prose] minmax(0, 3.9fr) [side] minmax(0, 5fr);
+    column-gap: clamp(36px, 3.6vw, 76px); row-gap: 0; align-items: start;
+  }
+  .hour .in > .wide { margin-top: clamp(44px, 4vw, 64px); }
+  .hour .clock { grid-column: clock; grid-row: 1 / span 6; align-self: stretch; }
+  .hour .clock > span { position: sticky; top: calc(var(--bar-h) + 28px); display: block; }
+  .hour .prose { grid-column: prose; }
+  .hour .side { grid-column: side; }
+  .hour .wide { grid-column: prose / -1; }
+  .hour-3 .in > .wide:first-of-type { margin-top: 0; }
+}
+
+/* -- 01:00: the refusals, set as lines, and the three numbers -- */
+/* Every refusal word is in the sun, at the head of a line and in mid-line
+   alike (the author, 2026-11-30): the refusals are the stanza's rhyme. */
+.stanza {
+  margin: 0 0 .5em; font-family: var(--f-display); font-weight: 400; font-size: var(--fs-stanza);
+  line-height: 1.1; letter-spacing: -.01em; color: var(--cream);
+}
+.stanza > span { display: block; }
+.stanza .no { color: var(--sun); }
+.coda {
+  font-family: var(--f-display); font-style: italic; font-size: var(--fs-lede); line-height: 1.3;
+  color: var(--night-muted); max-width: 30em; margin: 0;
+}
+.figures {
+  list-style: none; margin: 8px 0 0; padding: 34px 0 0; display: grid; gap: 40px;
+  grid-template-columns: minmax(0, 1fr); border-top: 1px solid rgba(236, 229, 213, .16);
+}
+.figures li { margin: 0; }
+.figures .n {
+  display: block; font-family: var(--f-display); font-weight: 400; font-size: var(--fs-figure);
+  line-height: .86; letter-spacing: -.03em; color: var(--cream); font-variant-numeric: lining-nums;
+}
+.figures .what {
+  display: block; margin: 14px 0 10px; font-family: var(--f-display); font-style: italic;
+  font-size: var(--fs-figure-what); line-height: 1.2; color: var(--cream);
+}
+.figures .how { display: block; font-size: .9em; color: var(--night-muted); line-height: 1.55; }
+.figures .how a { display: table; margin-top: 6px; white-space: nowrap; }
+@media (min-width: 760px) {
+  .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3vw, 56px); }
+}
+.figures-note { margin: 0 0 1em; font-size: .86em; color: var(--night-muted); max-width: 48em; }
+.whole-language { margin: 6px 0 0; font-size: .86em; color: var(--night-muted); }
+.whole-language code.cmd {
+  display: inline-block; margin-top: 6px; background: #060914; border: 1px solid rgba(147, 178, 195, .18);
+  padding: 7px 12px; border-radius: 2px; box-shadow: none; color: var(--cream); font-size: .82em; white-space: nowrap;
+}
+
+/* -- the code at midnight: the home's blocks -- */
+/* A file: the night's darkest ground, a hairline edge, its name in a caption
+   row on top. The demo carries its name in `.bar`; a figure carries it in its
+   figcaption, which the source puts after the code (`figures.ts` reads it
+   there) and the flex order moves to the top. */
+.demo, .home figure.example {
+  margin: 0; background: var(--code-bg); border: 1px solid var(--code-edge); border-radius: var(--radius);
+  overflow: hidden; color: var(--code-ink);
+}
+.demo .bar, .home figure.example figcaption {
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 10px 18px 9px; border-bottom: 1px solid var(--code-rule);
+  font-family: var(--f-mono); font-size: var(--fs-caption); line-height: 1.5; letter-spacing: 0;
+  color: var(--night-muted); text-align: left;
+}
+.home figure.example { display: flex; flex-direction: column; }
+.home figure.example figcaption { order: -1; }
+.home figure.example figcaption::before { content: none; }
+.demo figure.example { margin: 0; border: 0; border-radius: 0; }
+.demo figure.example figcaption { display: none; }
+.demo pre, .demo figure.example pre, .home figure.example pre {
+  margin: 0; border: 0; border-radius: 0; background: transparent; background-image: none;
+  padding: 16px 20px 18px; font-size: var(--fs-code); line-height: 1.62;
+}
+.demo .under {
+  margin: 0; padding: 0 20px 14px; font-family: var(--f-mono); font-size: var(--fs-caption);
+  line-height: 1.5; color: var(--night-muted);
+}
+.demo .under a { white-space: nowrap; text-decoration: none; }
+.demo .under a:hover { color: var(--sun); }
+.demo .under .sep { white-space: nowrap; }
+@media (max-width: 560px) { .demo .under .sep { display: none; } }
+/* A terminal: darker still, and it wraps rather than hiding a command off to
+   the right, except where the screen holds the lines whole. */
+.home .side pre {
+  margin: 0; border-radius: var(--radius); font-size: var(--fs-code); line-height: 1.62;
+  padding: 16px 20px 18px;
+}
+.home pre.term { background-color: #03050b; border-color: rgba(147, 178, 195, .10); white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 760px) { .home pre.term { white-space: pre; overflow-wrap: normal; } }
+.home pre.diag { background-color: #03050b; border-color: rgba(147, 178, 195, .10); }
+pre.diag .msg { color: var(--code-bright); font-weight: 700; }
+pre.diag .k { color: var(--sun); font-weight: 700; }
+
+/* -- 03:00: the thesis -- */
+.hour-3 h2 {
+  margin: 0 0 18px; font-family: var(--f-label); font-weight: 600; font-size: var(--fs-label);
+  line-height: 1.4; letter-spacing: .16em; text-transform: uppercase; color: var(--night-muted);
+}
+.thesis {
+  position: static; margin: 0; padding: 0; border: 0;
+  font-family: var(--f-display); font-style: italic; font-weight: 400;
+  font-size: var(--fs-thesis); line-height: 1.1; letter-spacing: -.01em; color: var(--cream); text-wrap: pretty;
+}
+.thesis::before { content: none; }
+.thesis .hl { color: var(--sun); }
+.cols { display: grid; gap: 1em clamp(36px, 3.6vw, 76px); grid-template-columns: minmax(0, 1fr); }
+.cols p { margin: 0; }
+@media (min-width: 1000px) {
+  .cols { grid-template-columns: minmax(0, 3.9fr) minmax(0, 5fr); }
+  .hour .cols p { max-width: none; }
+}
+
+/* -- 05:00: Rebel -- */
+.joke {
+  font-family: var(--f-display); font-style: italic; font-size: var(--fs-joke); line-height: 1.12;
+  color: var(--cream); text-wrap: balance;
+}
+.hour p.joke { margin: 0 0 .7em; max-width: none; }
+.joke a { text-decoration-color: var(--sun); }
+.apps { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(236, 229, 213, .16); }
+.apps li {
+  padding: 14px 0 15px; border-bottom: 1px solid rgba(236, 229, 213, .10);
+  font-size: .92em; line-height: 1.5; color: var(--night-muted);
+}
+.apps li > a:first-child {
+  font-family: var(--f-display); font-style: italic; font-size: 1.45em; color: var(--cream);
+  text-decoration: none;
+}
+.apps li > a:first-child:hover { color: var(--sun); }
+
+/* -- 06:00: run it -- */
+.hour .notice { margin: 0 0 1.4em; padding: 2px 0 2px 20px; border-left: 3px solid var(--sun); color: var(--fg); }
+.hour .notice p { margin: 0; }
+.hour .notice b { color: var(--cream); }
+
+/* -- dawn -- */
+.stripes {
+  height: clamp(150px, 16vw, 250px); background-size: 220px, auto;
+  background-image: var(--grain), linear-gradient(to bottom,
+    var(--h6) 0 26%, #303a5c 26% 44%, #4b4767 44% 58%, #6f5672 58% 70%, #9b6473 70% 80%,
+    #c4776d 80% 88%, #df9775 88% 94%, #ebbd93 94% 98%, var(--cream) 98% 100%);
+}
+/* The day's names, in the scope of the dawn, so a rule of the second half
+   that lands inside it (an inline code's tint) reads the morning. */
+.dawn {
+  --band: var(--cream); color: var(--ink); color-scheme: light;
+  --fg: var(--ink); --dim: var(--day-muted); --red: var(--sun-ink);
+  --line: rgba(26, 33, 48, .2); --line-soft: rgba(26, 33, 48, .12);
+}
+.dawn .clock .t { color: var(--ink); font-style: italic; }
+.dawn h2 { color: var(--ink); }
+.dawn .clock .nod { color: var(--slate); }
+.dawn a:hover { color: var(--sun-ink); }
+.hour.dawn { padding-bottom: clamp(56px, 6vw, 96px); }
+.dawn .more a { color: var(--ink); border-bottom-color: var(--sun-ink); }
+.dawn .more a:hover { color: var(--sun-ink); }
+
+/* -- the book, from the same author -- */
+.home .book {
+  display: grid; gap: 24px clamp(20px, 2vw, 36px); grid-template-columns: minmax(0, 1fr); align-items: start;
+  margin: 0; padding: 0; background: none; border: 0; border-radius: 0;
+}
+.home .book .book-cover { display: block; line-height: 0; }
+.home .book .book-cover img {
+  width: min(100%, 240px); height: auto; aspect-ratio: 800 / 1135; border-radius: 1px;
+  box-shadow: 0 1px 0 rgba(26, 33, 48, .1), 0 24px 48px -22px rgba(26, 33, 48, .55);
+}
+.home .book p { margin: 0 0 1em; max-width: 36em; }
+.home .book p:first-child {
+  font-family: var(--f-display); font-size: var(--fs-book); line-height: 1.25; color: var(--ink); text-wrap: pretty;
+}
+.home .book p:first-child b {
+  display: block; margin-bottom: 12px; font-family: var(--f-label); font-weight: 600; font-size: var(--fs-label);
+  line-height: 1.4; letter-spacing: .16em; text-transform: uppercase; color: var(--day-muted);
+}
+.home .book p:first-child a { text-decoration-color: var(--sun-ink); }
+.home .book .book-buy { color: var(--day-muted); }
+.home .book .book-buy b { color: var(--ink); }
+@media (min-width: 560px) {
+  .home .book { grid-template-columns: minmax(150px, 2fr) minmax(0, 3fr); }
+}
+
+/* == 6. the road and the footer =========================================== */
+
+/* The same corridor, at dawn, and the footer standing on it. On the home the
+   road is cream, the end of the night; on every other page it stands on the
+   page's own ground. */
+.road { background: var(--bg); overflow: clip; }
+body.home .road { background: var(--cream); }
+.corridor.day {
+  height: clamp(300px, 46vw, 820px); min-height: 300px;
+  --cw: #1a2130; --c1: #4e6a7a; --c2: #e2622a; --c3: #232c3d; --c4: #7896a5; --ce: #efe6d4;
+  --cf: #141a27; --cl: rgba(236, 229, 213, .10); --rf: .34; --path: .85; --pathfill: url(#road-path-day);
+}
+body.doc .corridor.day { height: 37.5vw; min-height: 240px; max-height: 760px; }
+@media (prefers-color-scheme: dark) {
+  body.doc .corridor.day { --c3: #1b2232; --ce: #c9c0ad; }
+}
+
+.foot { background: #141a27; color: #d9d2c2; --red: var(--sun); }
+.foot .in {
+  max-width: var(--frame); margin: 0 auto; padding: clamp(28px, 3vw, 44px) var(--gutter) 48px;
+  display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr);
+}
+.foot p { margin: 0 0 .9em; font-size: .86em; line-height: 1.6; max-width: 44em; color: #b9b5ab; }
+.foot .about-foot > :last-child { margin-bottom: 0; }
+.foot a { color: #e9e2d2; }
+.foot a:hover { color: var(--sun); }
+.foot code { color: #e9e2d2; font-size: .9em; background: none; box-shadow: none; }
+.foot .last {
+  border-top: 1px solid rgba(236, 229, 213, .12); padding-top: 18px; margin: 0; max-width: none;
+  font-family: var(--f-label); font-weight: 600; font-size: 11.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: #8d93a3;
+}
+.foot .last a { color: inherit; text-decoration: none; }
+.foot .last a:hover { color: var(--sun); }
+@media (min-width: 1000px) {
+  .foot .in {
+    grid-template-columns: [clock] minmax(120px, 1.1fr) [prose] minmax(0, 3.9fr) [side] minmax(0, 5fr);
+    column-gap: clamp(36px, 3.6vw, 76px);
+  }
+  .foot .about-foot { grid-column: prose / -1; }
+  .foot .last { grid-column: 1 / -1; }
+}
+
+/* ===========================================================================
+   THE PAGES STAGE B HAS NOT REACHED. Every rule below was written for the
+   site before route 3b and is kept so the chapters, the examples and the
+   reading pages keep their shape. What changed in them: the colours are the
+   tokens above, the faces are 3b's (the reading face XCharter, the display
+   face Libre Bodoni for titles and section heads, Inter for the caps labels,
+   DejaVu Sans Mono for code), every code block is the night, and the stray
+   brace that dropped `h1.page` is gone. The home's old rules, the old bar and
+   the old footer are gone too: their places are above.
+   =========================================================================== */
+
+/* == 7.1 shell ========================================================== */
 
 /* Two layouts, and the difference is deliberate.
 
    A reading page (why, errors, self-hosted, zen, log, docs, panel) is a column
    of prose at the book measure, with code and figures allowed to bleed out
-   symmetrically into a wider track — the editorial move that lets a 70-column
+   symmetrically into a wider track, the editorial move that lets a 70-column
    diagnostic keep its alignment without stretching the prose to 110 characters
    a line.
 
-   The home page is a stage instead: one left-hand axis, everything ranged off
-   it, prose held short inside a wide frame. Centring the landing would put the
-   hero on one axis and the paragraphs on another. */
+   The home page is the night of route 3b, and its rules are in the first
+   half of this file. */
 
 /* Three tracks, and the middle one is the only one with a size: the two
    flexible tracks either side are the bleed, and they are what disappears
-   first when the screen gets narrow. Sizing the bleed instead — the obvious
-   way round — makes a phone keep 88px of empty margin and squeeze the prose
+   first when the screen gets narrow. Sizing the bleed instead, the obvious
+   way round, makes a phone keep 88px of empty margin and squeeze the prose
    into what is left, which is what the first cut of this did. */
 main {
   --measure: 38rem;          /* the reading column */
@@ -237,11 +843,10 @@ main > ul.cards,
 main > ol.chapters,
 main > ol.tracks,
 main > ul.seats,
-main > .next,
-main > footer { grid-column: wide; }
+main > .next { grid-column: wide; }
 
 /* A section rule and a page title are the page's architecture, so they measure
-   the wide track and not the reading column — otherwise every hairline stops
+   the wide track and not the reading column: otherwise every hairline stops
    short of the code blocks under it and the page reads as two grids. The text
    inside them is pushed back onto the reading column by a padding that goes to
    zero the moment the track is narrower than the measure. */
@@ -260,7 +865,7 @@ main:not(.home) > h2 { counter-increment: sec; }
 main:not(.home) > h2::after {
   content: counter(sec, decimal-leading-zero);
   position: absolute; left: 0.1rem; top: 1.35rem;
-  font-weight: 700; font-size: 2.1rem; line-height: 1;
+  font-family: var(--f-display); font-weight: 400; font-size: 2.3rem; line-height: 1;
   /* Measured at 1.36:1 dark and 1.30:1 light, which is not a wayfinding
      device: on a dimmed screen it is not there at all. 22% is still quiet. */
   color: color-mix(in srgb, var(--fg) 22%, transparent);
@@ -268,148 +873,39 @@ main:not(.home) > h2::after {
 }
 @media (max-width: 900px) { main:not(.home) > h2::after { display: none; } }
 
-main.home {
-  display: block;
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 0 var(--gutter) 6rem;
-}
-/* Prose on the stage stays at the book measure even though the frame is wide:
-   108 characters a line is not readable, and a landing page is still reading. */
-main.home > p,
-main.home > blockquote,
-main.home > footer p { max-width: 41rem; }
 
-/* == 4. nav =============================================================== */
+/* == 7.2 headings ======================================================= */
 
-/* The nav is one component, `src/components/SiteNav.astro`, rather than markup
-   repeated in every page. Keep the items and their order in sync there; the
-   current page marks itself with class="here". */
-
-nav.site {
-  position: sticky; top: 0; z-index: 20;
-  border-bottom: 1px solid var(--line-soft);
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  backdrop-filter: saturate(140%) blur(12px);
-  -webkit-backdrop-filter: saturate(140%) blur(12px);
-}
-/* The gaps were 1.6rem here and 1.2rem between the items until Rebel took
-   Log's place in the row (2026-11-27): five letters where there were three
-   widened the English row by 16px, and 1.4rem and 1.1rem give it back, with
-   0.85rem between the items on a phone, so the row holds one line and scrolls
-   where it did (site/README.md, the nav). */
-nav.site > div {
-  max-width: var(--shell); margin: 0 auto;
-  padding: 0.65rem var(--gutter);
-  display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap;
-}
-nav.site .mark {
-  display: flex; align-items: center; gap: 0.5rem; text-decoration: none;
-  color: var(--fg);
-  font-family: 'Avenir Next Condensed', 'HelveticaNeue-CondensedBold', 'Helvetica Neue', 'Roboto Condensed', 'Arial Narrow', sans-serif;
-  font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
-  font-size: 1.05rem;
-}
-nav.site .mark svg {
-  width: 0.85rem; height: 1.15rem; display: block;
-  transition: transform 160ms ease;
-}
-nav.site .mark:hover svg { transform: rotate(8deg) scale(1.12); }
-nav.site ul {
-  display: flex; gap: 1.1rem; list-style: none; margin: 0; padding: 0;
-  flex-wrap: wrap;
-}
-nav.site a:not(.mark) {
-  font: 0.775rem/1.6 ui-monospace, 'SF Mono', Menlo, monospace;
-  color: var(--dim); text-decoration: none; letter-spacing: 0.04em;
-  padding-bottom: 2px; border-bottom: 1px solid transparent;
-  transition: color 120ms ease, border-color 120ms ease;
-}
-nav.site a:not(.mark):hover { color: var(--fg); border-bottom-color: var(--line); }
-/* The current page is named twice — colour and a rule under it — because
-   colour alone is a signal a third of readers get less of. */
-nav.site a.here { color: var(--red); border-bottom-color: var(--red); }
-nav.site .out { margin-left: auto; }
-
-/* The language switch. There are two editions of the same site, so the control
-   is a two-letter badge beside the outbound link rather than a tenth item in
-   the row: the row is full at nine (see the README), and a language is not a
-   page. It takes over the auto margin so the pair sits right together, and it
-   keeps a box because a bare `IT` in the dim colour reads as an abbreviation
-   in the prose rather than as something you can press. */
-nav.site a.lang {
-  margin-left: auto;
-  padding: 0.16rem 0.42rem; border: 1px solid var(--line); border-radius: 3px;
-}
-nav.site a.lang:hover { color: var(--red); border-color: var(--red); }
-nav.site a.lang + .out { margin-left: 0; }
-
-/* Sticky chrome has a budget on a phone: four wrapped rows was 19% of the
-   viewport, and eight items wrap to three rows on their own. So on narrow
-   screens the item list takes a single line of its own and scrolls sideways,
-   with the mark and GitHub sharing the row above it (`.out` keeps its auto
-   margin, `ul` is ordered last and takes the full width). Two fixed rows
-   instead of three, no item hidden, and the item clipped at the right edge is
-   the affordance that says the row continues. */
-@media (max-width: 800px) {
-  nav.site > div { gap: 0.45rem 0.9rem; padding-block: 0.55rem; }
-  nav.site .mark { font-size: 0.95rem; }
-  nav.site a:not(.mark) { font-size: 0.74rem; letter-spacing: 0.02em; }
-  nav.site ul {
-    order: 3; width: 100%; flex-wrap: nowrap; gap: 0.85rem;
-    overflow-x: auto; overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    /* The clipped item WAS the affordance, by the note above, and rendered at
-       390px it reads as a rendering bug: "Autho", sliced flat. The row
-       dissolves at its right edge instead, which is the sentence the code
-       blocks already say with their scroll edge. Honest limit: CSS alone
-       cannot make this scroll-aware, so once the row is scrolled the left item
-       is cut flat again. A right-only fade is the whole of what is available
-       without JavaScript. */
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.2rem), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 2.2rem), transparent);
-  }
-  nav.site ul::-webkit-scrollbar { display: none; }
-  nav.site ul li { flex: none; }
-}
-
-/* == 5. headings ========================================================== */
-
-/* The poster face. Condensed caps from the system stack — never a webfont,
-   so the page paints on the first byte and owes nobody a request. */
-h1, h2, h3, .cta a, .stats .n, .figures .n, .seats .who {
-  font-family: 'Avenir Next Condensed', 'HelveticaNeue-CondensedBold', 'Helvetica Neue', 'Roboto Condensed', 'Arial Narrow', sans-serif;
-}
+/* The faces of route 3b: a title and a section head in the display face, a
+   caps label in Inter. Until 3b this was the poster face, condensed caps from
+   the system stack, for every heading. */
+h1, h2, .stats .n { font-family: var(--f-display); }
+h3, .seats .who { font-family: var(--f-label); }
 
 header { position: relative; }
 
+/* A page's title: the display face's italic, as a chapter of the prototype
+   sets it, and no longer poster caps. */
 h1 {
-  font-weight: 700; text-transform: uppercase; letter-spacing: 0.01em;
-  font-size: clamp(3rem, 9vw, 4.6rem); margin: 0; line-height: 0.95;
+  font-weight: 400; font-style: italic; text-transform: none; letter-spacing: -0.02em;
+  font-size: clamp(2.6rem, 7vw, 4.4rem); margin: 0; line-height: 0.98;
   text-wrap: balance;
 }
-/* Bowie's own quotation marks, in the album's own irony. */
-h1 .q {
-  /* The DISPLAY gold: `--gold` is bound by 11px nods and reads as mustard at
-     90px on paper, measured. In dark the two are one colour. */
-  color: var(--gold-display); font-size: 0.82em; vertical-align: 0.05em;
-}
-
-.bolt {
-  position: absolute; top: -1.6rem; right: 0.2rem; width: 4.4rem; height: auto;
-  transform: rotate(8deg); pointer-events: none;
-}
+/* The line under a title: the display face, a size between the title and the
+   text, as the prototype's standfirst. */
 .tagline {
-  font-size: 1.2rem; color: var(--dim); margin: 0.9rem 0 0; font-style: italic;
+  font-family: var(--f-display); font-size: 1.35rem; line-height: 1.3;
+  color: var(--dim); margin: 0.9rem 0 0; font-style: italic;
 }
 
 /* Section headings read as a tracklist: the title on the left, the song nod
-   ranged right on the same line, a hairline above. Gold on the nod because a
-   song title is a quotation, and gold is this site's quotation colour. */
+   ranged right on the same line, a hairline above. In route 3b the title is
+   the display face in the text's own colour, as a chapter of the prototype
+   sets it, and the nod is the cover's slate. */
 h2 {
   position: relative;
-  font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;
-  font-size: 1.18rem; color: var(--red); margin: 3.4rem 0 1.1rem;
+  font-weight: 400; text-transform: none; letter-spacing: -0.01em; line-height: 1.12;
+  font-size: clamp(1.65rem, 2.6vw, 2.15rem); color: var(--fg); margin: 3.4rem 0 1.1rem;
   /* `nowrap`, and the last fix of this got the scope wrong. The heading text
      is an anonymous flex item whose hypothetical size is its max-content
      width, so a heading long enough to wrap became a SECOND flex line and left
@@ -418,32 +914,25 @@ h2 {
      at 1200px on /docs/errors/ section 03. */
   display: flex; align-items: baseline; gap: 0.6rem 1rem; flex-wrap: nowrap;
   padding-top: 1.5rem;
+  /* A plain hairline: until 3b it carried the bolt's red and blue, and in 3b
+     one colour shouts, the sun on the line below. */
   border-top: 1px solid var(--line);
-  /* The rule over a section is not a neutral hairline: it carries the two
-     stage colours, fading out before it reaches the end of the measure. */
-  border-image: linear-gradient(90deg,
-      color-mix(in srgb, var(--red) 70%, transparent),
-      color-mix(in srgb, var(--blue) 45%, transparent) 38%,
-      var(--line) 72%) 1;
 }
 main > h2:first-of-type { padding-top: 0; border-top: 0; margin-top: 2.6rem; }
 /* The counter is offset from the padding box, and the first heading drops its
    1.5rem of padding without the counter following: measured, `01` sat 24px
    below its heading on every reading page while `02` onward sat level. */
 main:not(.home) > h2:first-of-type::after { top: -0.15rem; }
-main.home > h2 { margin-top: 4.2rem; }
 
+/* The mark before a section's title was the bolt; in 3b it is the sun on the
+   horizon, the half disc the prototype draws under a chapter's title. */
 h2::before {
-  content: ''; flex: none; width: 0.7em; height: 0.95em;
-  background-color: var(--blue);
-  -webkit-mask: var(--bolt) no-repeat center / contain;
-  mask: var(--bolt) no-repeat center / contain;
-  transform: translateY(0.08em);
+  content: ''; flex: none; width: 0.6em; height: 0.3em;
+  border-radius: 0.3em 0.3em 0 0; background-color: var(--red);
 }
 h2 .nod {
-  margin-left: auto; font-size: 0.68rem; letter-spacing: 0.22em;
-  color: color-mix(in srgb, var(--gold) 78%, var(--dim));
-  font-weight: 400; white-space: nowrap;
+  margin-left: auto; font-size: 1.05rem; letter-spacing: normal; font-style: italic;
+  color: var(--gold); font-weight: 400; white-space: nowrap;
 }
 
 /* A nod is a link now, and it goes to its own row in the tracklist, where the
@@ -475,8 +964,8 @@ h2 .nod {
 }
 
 h3 {
-  font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
-  font-size: 0.92rem; color: var(--fg); margin: 2.6rem 0 0.6rem;
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em;
+  font-size: 0.8rem; line-height: 1.5; color: var(--fg); margin: 2.6rem 0 0.6rem;
 }
 
 /* Code keeps its own case inside a heading, and the language decides that
@@ -484,20 +973,14 @@ h3 {
    compiler answers to. The poster styling is the page's; the spelling is the
    program's, and where they disagree the program wins. */
 h1 code, h2 code, h3 code, .cards h3 code, dt code {
-  text-transform: none; letter-spacing: 0;
+  text-transform: none; letter-spacing: 0; font-style: normal;
 }
 
-/* == 6. prose ============================================================= */
+/* == 7.3 prose ========================================================== */
 
 p { margin: 0 0 1.3rem; }
 
-a {
-  color: var(--link);
-  text-decoration-thickness: 1px; text-underline-offset: 3px;
-  text-decoration-color: color-mix(in srgb, var(--link) 45%, transparent);
-  transition: text-decoration-color 120ms ease, color 120ms ease;
-}
-a:hover { text-decoration-color: currentColor; }
+/* A link is the first half's rule: the text, with the sun under it. */
 
 b, strong { font-weight: 700; }
 
@@ -508,10 +991,10 @@ blockquote {
   position: relative;
   margin: 1.8rem 0; padding: 0.2rem 0 0.2rem 1.6rem;
   border-left: 2px solid var(--gold);
-  font-size: 1.2rem; line-height: 1.5; font-style: italic;
+  font-family: var(--f-display); font-size: 1.45rem; line-height: 1.3; font-style: italic;
   text-wrap: pretty;
 }
-/* The mark sits behind the first line, inside the quote's own box — outside it
+/* The mark sits behind the first line, inside the quote's own box; outside it
    it read as a stray glyph floating in the margin. */
 blockquote::before {
   content: '\201C';
@@ -552,7 +1035,7 @@ dl.why dt {
 dl.why dt::before {
   content: counter(q, decimal-leading-zero);
   position: absolute; left: 0; top: 1.45rem;
-  font: 0.74rem/1.4 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.74rem/1.4 var(--f-mono);
   color: var(--red); letter-spacing: 0.06em;
 }
 dl.why dd {
@@ -590,24 +1073,8 @@ dl.why dd {
 .notice p { margin: 0.7rem 0; }
 .notice b { color: var(--fg); }
 
-/* The author's book, on the two landings and nowhere else. A card rather than a
-   bar across the top: this site sells nothing, so the one block that points
-   outward sits low on the page, where the author has just been introduced, and
-   a reader who does not care scrolls past it. Gold on the left, like a notice,
-   because it is an aside and not a claim about the language. */
-.book {
-  margin: 2.2rem 0;
-  padding: 1.1rem 1.35rem;
-  background-color: var(--card);
-  border: 1px solid var(--line);
-  border-left: 2px solid var(--gold);
-  border-radius: var(--radius);
-}
-.book { display: flex; gap: 1.35rem; align-items: flex-start; }
-.book > div { flex: 1 1 auto; min-width: 0; }
-.book p { margin: 0; text-wrap: pretty; }
-.book p + p { margin-top: 0.65rem; }
-.book b { color: var(--fg); }
+/* The author's book on the two landings is the dawn's, in the first half.
+   What stays here is what the About page uses. */
 .book-buy { color: var(--dim); }
 
 /* The cover, small on purpose: it is a token of a book and not a poster, and it
@@ -640,7 +1107,7 @@ dl.why dd {
   .book-cover img, .book-plate .book-cover img { width: 96px; }
 }
 
-/* == 7. code ============================================================== */
+/* == 7.4 code =========================================================== */
 
 pre {
   background-color: var(--card);
@@ -650,7 +1117,7 @@ pre {
   margin: 1.6rem 0;
   overflow-x: auto; overscroll-behavior-x: contain;
   tab-size: 4;
-  font: 0.845rem/1.6 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.845rem/1.6 var(--f-mono);
   color: var(--code);
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
@@ -684,7 +1151,7 @@ pre::-webkit-scrollbar { height: 8px; }
 pre::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
 
 code {
-  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-family: var(--f-mono);
   font-size: 0.9em;
 }
 /* Inline code inside prose is a different object from a code block: it is a
@@ -706,39 +1173,41 @@ p > code, li > code, dd > code, dt > code, figcaption code {
 
 /* ------- syntax colouring, done in markup rather than by a script ----------
    The token classes are the lexer's own tables, not a guess: `.k` is
-   `lexer/keywords.rs::keyword`, `.t` is spec § Types. Three accents only, as
-   the style guide demands — red for the words the language reserves, blue for
-   its types, gold for literals, which is the same gold as the quotation marks.
+   `lexer/keywords.rs::keyword`, `.t` is spec § Types. Every code block is the
+   night in route 3b, so the colours are the prototype's own, whatever the
+   page's theme: the cover's light slate for the words the language reserves,
+   lavender for its types, peach for literals, a muted italic for comments,
+   and the name a declaration gives bold in the brightest ink.
 
    A user's own type (`Point`) is deliberately NOT coloured. Doing so would mean
-   guessing from the capital letter, and the spec mandates no such convention —
+   guessing from the capital letter, and the spec mandates no such convention:
    `snake_case` at spec:136 is about error codes and nothing else. That is a
    premise about the world rather than a fact about the token, so it stays out. */
-pre .c { color: var(--dim); }                      /* comments */
-pre .k { color: var(--red); }                      /* keywords */
-pre .t { color: var(--blue); }                     /* built-in types */
-pre .s, pre .n { color: var(--gold); }             /* strings, chars, numbers */
-pre .h { color: var(--red); font-style: italic; }  /* ??? — a hole is a question */
+pre .c { color: var(--code-comment); font-style: italic; } /* comments */
+pre .k { color: var(--slate-lt); }                 /* keywords */
+pre .t { color: var(--lavender); }                 /* built-in types */
+pre .s, pre .n { color: var(--peach); }            /* strings, chars, numbers */
+pre .h { color: var(--sun); font-style: italic; }  /* ???, a hole is a question */
 /* Since 2026-10-24, the highlighter's four classes more (`src/lib/highlight.ts`).
    A name a declaration gives is bold in the text's own colour, the one word a
    reader looks for in a signature. An escape inside a literal is the literal's
    gold, bold, so `\n` reads as one thing. What the lexer refuses carries the
    one mark every reader already knows for wrong, a wavy red line under the
    text, never a background, so it stays selectable and copies as it is. */
-pre .d { font-weight: 700; color: var(--fg); }
-pre .e { font-weight: 700; color: var(--gold); }
-pre .x { text-decoration: underline wavy var(--red); text-decoration-skip-ink: none; text-underline-offset: 0.2em; }
+pre .d { font-weight: 700; color: var(--code-bright); }
+pre .e { font-weight: 700; color: var(--peach); }
+pre .x { text-decoration: underline wavy var(--sun); text-decoration-skip-ink: none; text-underline-offset: 0.2em; }
 /* Markdown, on the one page that serves a markdown document verbatim: a heading
    takes the keyword red, because a heading is to a document what a keyword is to
    a program; a code span or fence takes the literal gold it already has inside a
    Heroes block; a table's pipes and rules are dim furniture; and `**bold**` is
    bold, keeping its asterisks, because the page shows the source a reader
    pastes and not a rendering of it (`site/src/lib/markdown.ts`). */
-pre .b { font-weight: 700; color: var(--fg); }
+pre .b { font-weight: 700; color: var(--code-bright); }
 
 /* Real diagnostics have long message lines and short caret lines. Wrapping
-   lets the message reflow into the column while the caret rows — which are
-   short — keep the alignment that makes them mean anything. */
+   lets the message reflow into the column while the caret rows, which are
+   short, keep the alignment that makes them mean anything. */
 /* A diagnostic is a figure and not prose: the caret's meaning IS its column,
    so the block scrolls rather than reflows. The rule here used to be
    `pre-wrap`, on the premise that the message lines reflow while the short
@@ -760,7 +1229,7 @@ pre.diag .msg { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* A measured table, set as one row of monospace text. `.hi` is the row the
    prose singles out: caught none of the time, in either arm. It is marked
-   rather than recoloured, because the number is not an error — it is the
+   rather than recoloured, because the number is not an error: it is the
    honest row, and the page says so. */
 pre.table { font-size: 0.8rem; }
 pre.table .hi {
@@ -776,7 +1245,7 @@ pre.table .hi {
 figure.example { margin: 1.8rem 0; }
 figure.example pre { margin: 0 0 0.45rem; }
 figure.example figcaption {
-  font: 0.74rem/1.5 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.74rem/1.5 var(--f-mono);
   color: var(--dim); text-align: right; text-wrap: balance;
 }
 figure.example figcaption::before { content: '\21B3\00A0'; color: var(--dim); }
@@ -789,191 +1258,8 @@ figure.example figcaption::before { content: '\21B3\00A0'; color: var(--dim); }
    `figure.example pre` rule below by specificity, so one rule covers both. */
 figure.example.record pre { white-space: pre-wrap; overflow-wrap: break-word; }
 
-/* == 8. home ============================================================== */
 
-/* The hero is a two-column stage: the promise on the left, and on the right a
-   real program in the page's own furniture. Under it, three numbers that make
-   the claim checkable. */
-.hero {
-  position: relative;
-  padding: 3.4rem 0 3rem;
-  display: grid; grid-template-columns: 1.02fr 1fr; gap: 3rem;
-  align-items: center;
-}
-.hero > div { min-width: 0; }
-.hero > div:first-child { position: relative; }
-
-/* One light source, thrown from the bolt's own colours and raked along the
-   bolt's own angle. Two washes and a beam between them — the beam is what
-   stops it reading as a generic gradient. */
-.hero::before {
-  content: ''; position: absolute; z-index: -1;
-  top: -7rem; left: -22%; right: -22%; height: 145%;
-  background:
-    radial-gradient(34rem 20rem at 20% 30%, color-mix(in srgb, var(--red) 22%, transparent), transparent 68%),
-    radial-gradient(30rem 19rem at 76% 66%, color-mix(in srgb, var(--blue) 19%, transparent), transparent 68%),
-    linear-gradient(97deg, transparent 38%, color-mix(in srgb, var(--red) 7%, transparent) 47%, color-mix(in srgb, var(--blue) 7%, transparent) 53%, transparent 62%);
-  pointer-events: none;
-}
-@media (prefers-color-scheme: light) { .hero::before { opacity: 0.72; } }
-
-/* Says what this is before it says what it is called — a visitor who has never
-   heard the name should not have to infer the category. */
-.hero .kicker {
-  display: flex; align-items: center; gap: 0.6rem;
-  margin: 0 0 0.8rem;
-  font: 0.75rem/1.6 ui-monospace, 'SF Mono', Menlo, monospace;
-  /* 0.16em rather than 0.2: the Italian kicker is six characters longer than
-     the English and wrapped, putting COMPILATO alone on a second line under a
-     rule that marked only the first. Measured, it was about nine pixels short. */
-  letter-spacing: 0.16em; text-transform: uppercase; color: var(--blue);
-}
-.hero .kicker::before {
-  content: ''; width: 1.7rem; height: 1px; background: var(--blue); flex: none;
-}
-/* The name is set clean: no shadow, no misregistration, nothing behind the
-   letters (author instruction 2026-08-18). The two-plate print effect that used
-   to sit here — red plate a hair left, blue a hair right — is gone, and with it
-   the `h1 .q` override that existed only to keep the gold quotation marks out
-   of it. The red and blue still carry the page: they are in the wash behind the
-   hero and in the bolt. */
-.hero h1 {
-  font-size: clamp(3.4rem, 8.4vw, 5.6rem);
-}
-.hero .promise {
-  font-size: clamp(1.3rem, 2.6vw, 1.6rem); line-height: 1.28;
-  margin: 1.2rem 0 0.6rem; font-weight: 700; text-wrap: balance;
-}
-.hero .promise em { color: var(--red); font-style: normal; }
-/* The home's Rebel section opens on the author's joke (2026-11-27), set as the
-   promise under the name is set: larger than the prose, bold, balanced. Its
-   one link is the verb, so the library's name arrives as the punchline. */
-main.home > p.joke {
-  font-size: clamp(1.15rem, 2.2vw, 1.4rem); line-height: 1.3;
-  margin: 1.2rem 0 1rem; font-weight: 700; text-wrap: balance;
-}
-/* Its list of applications keeps the prose's measure, as a paragraph does. */
-main.home > ul.apps { max-width: 41rem; }
-.hero .tagline { font-size: 1.02rem; margin: 0.7rem 0 0; max-width: 30rem; }
-.hero .bolt {
-  position: static; display: block; width: 2.8rem; height: auto;
-  margin: 0 0 1rem; transform: rotate(8deg);
-  filter: drop-shadow(0 0 1.6rem color-mix(in srgb, var(--red) 35%, transparent));
-}
-
-/* the demo card: a code panel, in the page's own furniture */
-.demo {
-  border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--stage); overflow: hidden;
-  box-shadow: 0 1.4rem 3rem -1.6rem rgba(0,0,0,0.55);
-}
-.demo .bar {
-  display: flex; align-items: center; gap: 0.55rem;
-  padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--line-soft);
-  background: color-mix(in srgb, var(--card) 60%, transparent);
-  font: 0.71rem/1.5 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--dim);
-}
-/* No window chrome. The bar names the file, and a poster is not a window; the
-   three dots also spent gold on decoration, and gold on this site is the
-   quotation colour and nothing else (site/README.md § The visual system). One
-   red mark stays, because the bolt's red is what marks a panel as this site's. */
-.demo .bar::before {
-  content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%;
-  background: var(--red); flex: none;
-  margin-right: 0.65rem;
-}
-/* The demo card's `bar` names the file, so it is that block's caption and the
-   figure carries no second one. */
-.demo figure.example { margin: 0; }
-.demo figure.example figcaption { display: none; }
-.demo pre {
-  border: 0; border-radius: 0; margin: 0;
-  background: transparent; background-image: none;
-  font-size: 0.79rem; line-height: 1.55;
-}
-.demo .under {
-  padding: 0 0.95rem 0.85rem; margin: 0;
-  font: 0.71rem/1.5 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--dim);
-}
-.demo .under a { text-decoration: none; }
-
-/* Three numbers, set as a band with hairlines above and below and rules
-   between them: a strip of evidence rather than three loose facts. */
-.figures {
-  display: grid; grid-template-columns: repeat(3, 1fr);
-  margin: 1.5rem 0 0; padding: 0; list-style: none;
-  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
-}
-.figures li {
-  margin: 0; padding: 1.15rem 1.4rem 1.15rem 0;
-}
-.figures li + li {
-  border-left: 1px solid var(--line-soft); padding-left: 1.4rem;
-}
-.figures .n {
-  display: block; color: var(--red); font-size: 1.5rem; line-height: 1.1;
-  font-weight: 700; letter-spacing: 0.01em; font-variant-numeric: tabular-nums;
-}
-.figures .what {
-  /* Two lines reserved, so a longer label in one edition cannot knock the three
-     columns out of line in the other: measured on the Italian home, where the
-     first label wraps and the other two do not. */
-  min-height: calc(2 * 1.45 * 0.72rem);
-  display: block; margin-top: 0.3rem;
-  font: 0.72rem/1.45 ui-monospace, 'SF Mono', Menlo, monospace;
-  color: var(--dim);
-  text-wrap: balance;
-}
-/* Each number says in one sentence what was counted. A bare figure on a
-   landing page is a boast; a figure with its method is evidence. */
-.figures .how {
-  display: block; margin-top: 0.6rem;
-  font-size: 0.88rem; line-height: 1.55;
-  color: color-mix(in srgb, var(--fg) 76%, var(--dim));
-}
-/* Stacked as a list rather than run on with a separator: the card is about
-   230px wide and the English pair can never share a line, so the middot that
-   bound them opened line two, right under a hero whose bullets are dashes. */
-.figures .how a { white-space: nowrap; display: block; }
-/* The caption under the home's demo is text, then a mark, then a link, so the
-   `&nbsp;` pass that bound every arrow to its word could not reach this one:
-   the mark's left neighbour is not an element. Under 560px the two halves
-   already stack, and a `&middot;` at the end of a line is a mark pointing at
-   nothing, so it goes away there (design seat, 2026-09-10). */
-.demo .under .sep { white-space: nowrap; }
-@media (max-width: 560px) { .demo .under .sep { display: none; } }
-/* The method behind the first number, under the band rather than inside its
-   cell: in the cell it ran ten lines beside three and six, and the hairline hung
-   five empty lines under the third figure (design seat, 2026-09-09). */
-.figures-note {
-  margin: 0.9rem 0 0; max-width: 41rem;
-  font-size: 0.88rem; line-height: 1.55;
-  color: color-mix(in srgb, var(--fg) 76%, var(--dim));
-}
-@media (max-width: 620px) {
-  .figures { grid-template-columns: 1fr; }
-  .figures li + li { border-left: 0; border-top: 1px solid var(--line-soft); padding-left: 0; }
-}
-
-.cta { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 2rem 0 0; }
-.cta a {
-  display: inline-block; padding: 0.55rem 1.25rem; border-radius: 999px;
-  text-decoration: none; border: 1px solid var(--red);
-  font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em;
-  font-size: 0.9rem;
-  transition: transform 140ms ease, background-color 140ms ease,
-              color 140ms ease, box-shadow 140ms ease;
-}
-.cta a.primary {
-  background: var(--red); color: var(--bg); border-color: var(--red);
-}
-.cta a.primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0.7rem 1.6rem -0.6rem color-mix(in srgb, var(--red) 75%, transparent);
-}
-.cta a.ghost { color: var(--red); }
-.cta a.ghost:hover { background: var(--red); color: var(--bg); transform: translateY(-2px); }
-
+/* -- the cards, from the old home section: the examples index uses them -- */
 .cards {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: 1.4rem; margin: 1.6rem 0 0; padding: 0; list-style: none;
@@ -984,7 +1270,7 @@ main.home > ul.apps { max-width: 41rem; }
   display: flex; flex-direction: column; position: relative; overflow: hidden;
   transition: border-color 160ms ease, transform 160ms ease;
 }
-/* A card lights up along its top edge on hover — the stage light again, at
+/* A card lights up along its top edge on hover, the stage light again, at
    the scale of one object. */
 .cards li::before {
   content: ''; position: absolute; inset: 0 0 auto; height: 2px;
@@ -997,7 +1283,7 @@ main.home > ul.apps { max-width: 41rem; }
 .cards p { margin: 0 0 1rem; font-size: 0.95rem; line-height: 1.6; }
 .cards a.more {
   margin-top: auto;
-  font: 0.73rem/1.5 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.73rem/1.5 var(--f-mono);
   text-decoration: none; letter-spacing: 0.05em;
 }
 .cards a.more::after { content: ' \2192'; }
@@ -1006,10 +1292,8 @@ main.home > ul.apps { max-width: 41rem; }
    version it used to carry (author instruction 2026-09-08): a label over the
    one command that works today, the same lockup at 390 and at 1400. It had no
    rule at all and happened to break into two lines at 1200. */
-.whole-language { margin: 1rem 0 0; font-size: 0.95rem; color: var(--dim); }
-.whole-language code.cmd { display: block; width: max-content; margin-top: 0.3rem; color: var(--code); }
 
-/* == 9. subpage heads, docs =============================================== */
+/* == 7.5 subpage heads, docs ============================================ */
 
 /* A title, not a marquee: the reading pages announce themselves once and then
    get out of the way. */
@@ -1035,7 +1319,7 @@ main.home > ul.apps { max-width: 41rem; }
 /* The author's portrait, printed as two inks.
 
    A real duotone maps every tone to a colour between two plates, and CSS blend
-   modes cannot do that — `lighten` and `multiply` only clamp the ends and leave
+   modes cannot do that: `lighten` and `multiply` only clamp the ends and leave
    the midtones grey, which is a warm photograph rather than a duotone. So the
    mapping is an SVG filter, inline in the page the way the bolt is: one
    `feColorMatrix` takes the photograph to luminance, and one
@@ -1046,7 +1330,7 @@ main.home > ul.apps { max-width: 41rem; }
    A filter cannot read a custom property, so the two inks are written into the
    filter's own tables; `--plate-light` here is the same colour, and it is what
    the transparent corners of a cut-out print on. */
-/* The text runs alongside it, which is what a float is for — and a float needs
+/* The text runs alongside it, which is what a float is for, and a float needs
    a block container, because `main` is a grid and a grid item ignores `float`
    outright. Hence `.byline`, holding the portrait and the lede and nothing else:
    the `h2` under it stays a direct child of `main`, because the section counter
@@ -1077,20 +1361,23 @@ main.home > ul.apps { max-width: 41rem; }
 }
 
 /* The filter carries the whole photograph, so a browser that cannot resolve it
-   would show it untouched rather than broken — the graceful direction. */
+   would show it untouched rather than broken, the graceful direction. */
 svg.ink { position: absolute; width: 0; height: 0; overflow: hidden; }
-}
+/* A stray `}` stood on the line under the rule above until route 3b, and a
+   stray brace at the top level swallows the rule after it: `h1.page` was never
+   applied, and every reading page's title fell back to the bare `h1` at
+   73.6px (measured on the live site, 2026-11-29). The brace is gone, so the
+   rule below is read for the first time. */
 h1.page {
-  font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em;
-  font-size: clamp(2.1rem, 6.5vw, 3rem); margin: 0; line-height: 1.06;
+  font-weight: 400; font-style: italic; text-transform: none; letter-spacing: -0.02em;
+  font-size: clamp(2.4rem, 6.5vw, 3.8rem); margin: 0; line-height: 1.02;
 }
 .page-head .nod {
-  display: block; font: 0.7rem/1.6 ui-monospace, 'SF Mono', Menlo, monospace;
-  letter-spacing: 0.22em; margin-top: 0.45rem;
-  color: color-mix(in srgb, var(--gold) 78%, var(--dim));
+  display: block; font-family: var(--f-display); font-style: italic; font-size: 1.05rem;
+  line-height: 1.4; margin-top: 0.45rem; color: var(--gold);
 }
 .page-head .lede {
-  font-size: 1.15rem; color: var(--dim); font-style: italic; margin: 0.8rem 0 0;
+  font-family: var(--f-display); font-size: 1.3rem; color: var(--dim); font-style: italic; margin: 0.8rem 0 0;
 }
 main p.lede {
   font-size: 1.32rem; line-height: 1.45; color: var(--fg); font-style: normal;
@@ -1101,16 +1388,19 @@ main p.lede {
 main p.lede code { white-space: nowrap; }
 
 .crumb {
-  font: 0.78rem/1.6 ui-monospace, 'SF Mono', Menlo, monospace;
+  font-family: var(--f-label); font-weight: 600; font-size: 0.72rem; line-height: 1.6;
+  letter-spacing: 0.14em; text-transform: uppercase;
   color: var(--dim); margin: 0 0 2.2rem;
 }
+.crumb a { text-decoration: none; }
+.crumb a:hover { text-decoration-line: underline; }
 h1.chapter {
   /* A path is the title on 132 pages, so it has to survive the longest one at
      360px. 5.5vw never reaches the 2rem floor there, so the floor was the bug. */
-  font-size: clamp(1.5rem, 7vw, 2.5rem); letter-spacing: 0.005em;
-  text-transform: none; line-height: 1.15;
-  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
-  font-weight: 700; text-wrap: balance;
+  font-size: clamp(1.9rem, 7vw, 3.2rem); letter-spacing: -0.015em;
+  text-transform: none; line-height: 1.05;
+  font-family: var(--f-display); font-style: italic;
+  font-weight: 400; text-wrap: balance;
   margin: 0 0 0.6rem;
 }
 /* A chapter's standfirst is a unit with its title, and needs air under it
@@ -1128,14 +1418,14 @@ ol.chapters li:hover { background: color-mix(in srgb, var(--card) 60%, transpare
 ol.chapters li::before {
   content: counter(ch, decimal-leading-zero);
   position: absolute; left: 0.3rem; top: 0.8rem; color: var(--dim);
-  font: 0.78rem/1.6 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.78rem/1.6 var(--f-mono);
 }
 ol.chapters .src {
-  display: block; font: 0.73rem/1.5 ui-monospace, 'SF Mono', Menlo, monospace;
+  display: block; font: 0.73rem/1.5 var(--f-mono);
   color: var(--dim); margin-top: 0.15rem;
 }
 ol.chapters .soon {
-  font: 0.66rem/1.4 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.66rem/1.4 var(--f-mono);
   text-transform: uppercase; letter-spacing: 0.12em;
   color: var(--dim); margin-left: 0.5rem; white-space: nowrap;
   border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.5rem;
@@ -1167,7 +1457,7 @@ ol.chapters li.todo { color: var(--dim); }
   font-size: 0.9rem; color: var(--dim);
 }
 
-/* == 10. the build log ==================================================== */
+/* == 7.6 the build log ================================================== */
 
 ol.log { list-style: none; padding: 0; margin: 1.6rem 0 0; }
 ol.log li {
@@ -1175,7 +1465,7 @@ ol.log li {
   border-left: 1px solid var(--line);
   text-wrap: pretty;
 }
-/* The bolt pins every entry to the line — the motif doing a job, which is the
+/* The bolt pins every entry to the line, the motif doing a job, which is the
    only way it is allowed on this site. */
 ol.log li::before {
   content: ''; position: absolute; left: -6px; top: 1.75rem;
@@ -1189,7 +1479,7 @@ ol.log li::before {
    already says newest first. Recency is marked by weight instead. */
 ol.log li:first-child .when { color: var(--fg); }
 ol.log .when {
-  font: 0.74rem/1.6 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.74rem/1.6 var(--f-mono);
   color: var(--dim); display: block;
   text-transform: uppercase; letter-spacing: 0.1em;
   margin-bottom: 0.35rem;
@@ -1204,14 +1494,14 @@ ol.log b {
 /* Its own line: trailing a paragraph it reads as a stray link in the prose. */
 ol.log a.more {
   display: block; margin-top: 0.7rem;
-  font: 0.73rem/1.5 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.73rem/1.5 var(--f-mono);
   text-decoration: none; letter-spacing: 0.05em;
 }
 ol.log a.more::after { content: ' \2192'; }
 
-/* == 11. the zen ========================================================== */
+/* == 7.7 the zen ========================================================== */
 
-/* The compiler's own text (`heroes this`), quoted verbatim — including the
+/* The compiler's own text (`heroes this`), quoted verbatim, including the
    lyric fragments, which are the binary's packaging and not the site's copy.
    Numbered the way the command numbers them, and set larger than body copy:
    twenty lines are the one page here that is read like a poster. */
@@ -1225,7 +1515,7 @@ ol.zen li::before {
   content: counter(zen, decimal-leading-zero);
   position: absolute; left: 0; top: 0.85rem; width: 2rem; text-align: right;
   color: color-mix(in srgb, var(--red) 70%, transparent);
-  font: 700 0.85rem/1 'Avenir Next Condensed', 'Helvetica Neue', 'Arial Narrow', sans-serif;
+  font: 700 0.85rem/1 var(--f-label);
   letter-spacing: 0.08em;
   transition: color 140ms ease;
 }
@@ -1236,7 +1526,7 @@ ol.zen li:nth-child(1), ol.zen li:nth-child(20) {
 }
 ol.zen li:nth-child(1)::before, ol.zen li:nth-child(20)::before { color: var(--gold); }
 
-/* == 12. stats, fixpoint, panel =========================================== */
+/* == 7.8 stats, fixpoint, panel ========================================== */
 
 .stats {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
@@ -1251,7 +1541,7 @@ ol.zen li:nth-child(1)::before, ol.zen li:nth-child(20)::before { color: var(--g
   font-weight: 700; letter-spacing: 0.01em; font-variant-numeric: tabular-nums;
 }
 .stats .what {
-  font: 0.73rem/1.45 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.73rem/1.45 var(--f-mono);
   color: var(--dim); display: block; margin-top: 0.35rem;
   text-wrap: balance;
 }
@@ -1280,7 +1570,7 @@ ul.seats .who {
 }
 ul.seats .veto {
   display: block; margin-top: 0.25rem;
-  font: 0.66rem/1.4 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.66rem/1.4 var(--f-mono);
   text-transform: uppercase; letter-spacing: 0.1em; color: var(--red);
 }
 ul.seats .no-veto { color: var(--dim); }
@@ -1320,7 +1610,7 @@ ol.tracks li::before {
   content: counter(tr, decimal-leading-zero);
   /* `0.3rem` and not `0`, so the reserved left border never crosses the `0`. */
   position: absolute; left: 0.3rem; top: 0.62rem;
-  font: 0.71rem/1.4 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.71rem/1.4 var(--f-mono);
   /* Mixed toward `--dim`, not toward transparent. At 0.71rem this is normal
      text and owes 4.5:1, and the transparent mix composited on `--bg` measures
      3.59:1 in light and 3.44:1 in dark: under AA in both themes, and unnoticed
@@ -1332,7 +1622,7 @@ ol.tracks li::before {
 /* Where the record is named. Under 620px `space-between` leaves it at the start
    of its own line, so this needs no breakpoint of its own. */
 ol.tracks .from {
-  font: 0.73rem/1.5 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.73rem/1.5 var(--f-mono);
   color: var(--dim); text-align: right;
 }
 /* Arrival. A red left edge, and the two objections to one are both answered by
@@ -1367,7 +1657,7 @@ ul.lineage li::before {
 }
 ul.lineage b { color: var(--fg); }
 
-/* == 13. the examples ===================================================== */
+/* == 7.9 the examples ==================================================== */
 
 /* These pages are generated from `examples/` at build time, one per program in
    both editions, so everything here has to hold for 66 pages nobody proofreads
@@ -1382,7 +1672,7 @@ ul.badges {
 }
 ul.badges li {
   margin: 0; white-space: nowrap;
-  font: 0.66rem/1.5 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.66rem/1.5 var(--f-mono);
   text-transform: uppercase; letter-spacing: 0.1em; color: var(--dim);
   border: 1px solid var(--line); border-radius: 999px; padding: 0.15rem 0.6rem;
 }
@@ -1411,7 +1701,7 @@ details.module {
 }
 details.module summary {
   cursor: pointer; padding: 0.6rem 0.1rem;
-  font: 0.74rem/1.5 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--dim);
+  font: 0.74rem/1.5 var(--f-mono); color: var(--dim);
 }
 details.module summary:hover { color: var(--fg); }
 details.module summary code {
@@ -1426,19 +1716,19 @@ figure.example.data pre { color: var(--dim); }
 
 /* The index's cards gain one monospace line of facts under the name. */
 .cards .meta {
-  font: 0.7rem/1.5 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.7rem/1.5 var(--f-mono);
   color: var(--dim); margin: 0 0 0.7rem;
 }
 /* And so does each package on Rebel's catalogue, under what it holds: its
    ledger's three counts, the C under it, the applications that take it. */
 dl.packages .facts {
   display: block; margin-top: 0.35rem;
-  font: 0.7rem/1.6 ui-monospace, 'SF Mono', Menlo, monospace; color: var(--dim);
+  font: 0.7rem/1.6 var(--f-mono); color: var(--dim);
 }
 
 /* The fingerprint, and the command that reproduces it. */
 p.fingerprint {
-  font: 0.72rem/1.7 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.72rem/1.7 var(--f-mono);
   color: var(--dim); margin: 2rem 0 0;
 }
 p.fingerprint .hash {
@@ -1455,7 +1745,7 @@ p.fingerprint .hash {
    button that brings a visitor here says "see the code" and the shelves are
    below three paragraphs of prose. */
 p.shelves {
-  font: 0.78rem/1.9 ui-monospace, 'SF Mono', Menlo, monospace;
+  font: 0.78rem/1.9 var(--f-mono);
   color: var(--dim); margin: 1.6rem 0 0; text-wrap: pretty;
 }
 /* A shelf name is one object. Broken across a line, "Files" and "and the
@@ -1539,23 +1829,15 @@ figure.example.spec button.copy:focus-visible { background: var(--red); color: v
    `--window-size=390` screenshot silently renders at 590 and clips. */
 @media (max-width: 700px) {
   /* A long heading wraps as one flex item and leaves `::before` behind, so the
-     bolt sits alone on a line above its own title. Inline instead, and the nod
+     mark sits alone on a line above its own title. Inline instead, and the nod
      drops below rather than fighting for the same row. */
   h2 { display: block; }
-  h2::before { display: inline-block; margin-right: 0.55rem; vertical-align: -0.08em; }
+  h2::before { display: inline-block; margin-right: 0.55rem; vertical-align: 0.05em; }
   h2 .nod { display: block; margin: 0.35rem 0 0; }
 }
 
-@media (max-width: 620px) {
-  /* Stacked, a pill sized by its own text reads as an accident beside a pill
-     sized by different text. One column, both full width, and the fill against
-     the outline is what says which is which. */
-  .cta { display: grid; grid-template-columns: 1fr; gap: 0.7rem; }
-  .cta a { text-align: center; }
-}
-
-/* The caption under the home's demo broke as "read this one" then a lone
-   arrow. An arrow on its own line is not a link, it is a stray glyph. */
+/* The caption under a demo broke as "read this one" then a lone arrow. An
+   arrow on its own line is not a link, it is a stray glyph. */
 .demo .under a { white-space: nowrap; }
 
 /* A paragraph that opens with inline code lost its left margin, because the
@@ -1578,33 +1860,7 @@ h1.chapter code { overflow-wrap: anywhere; font-size: 0.72em; }
    of one line and `L …` at the start of the next and split the tint in two. */
 code.cmd { white-space: nowrap; }
 
-/* == 14. footer =========================================================== */
-
-/* One line, raked from red to blue, with the bolt sitting on it: the last
-   appearance of the motif, and the page's full stop. */
-footer {
-  position: relative; margin-top: 5rem; padding-top: 2.6rem;
-  color: var(--dim); font-size: 0.9rem; line-height: 1.6;
-}
-footer::before {
-  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--red) 24%, var(--blue) 76%, transparent);
-  opacity: 0.5;
-}
-footer::after {
-  content: ''; position: absolute; top: -7px; left: 50%;
-  width: 10px; height: 14px; transform: translateX(-50%) rotate(8deg);
-  background-color: var(--red);
-  -webkit-mask: var(--bolt) no-repeat center / contain;
-  mask: var(--bolt) no-repeat center / contain;
-}
-footer p { margin: 0 0 0.9rem; }
-/* No opacity on the copyright line: at 80% the light theme read 3.48:1, under
-   AA; the smaller size already marks it as the quiet line. */
-footer p:last-child { margin: 0; font-size: 0.82rem; }
-footer a { color: var(--link); }
-
-/* == 15. focus, motion, print ============================================ */
+/* == 7.10 focus, motion, print ========================================== */
 
 /* Nothing on this site was focusable-visible before: a keyboard reader had to
    guess where they were. */
@@ -1633,18 +1889,16 @@ pre:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
   /* The specification keeps wrapping at every width: it is the one block whose
      lines are sentences (author instruction 2026-09-11). */
   figure.example.spec pre { white-space: pre-wrap; }
-  .hero { grid-template-columns: 1fr; gap: 2rem; padding: 2.4rem 0 2rem; }
   blockquote::before { display: none; }
 }
-@media (max-width: 820px) {
-  .hero { grid-template-columns: 1fr; gap: 2.2rem; }
-  .hero .tagline { max-width: none; }
-}
 
+/* On paper the night is ink on white: the bar, the corridor and the sky go,
+   and a code block keeps its frame and loses its ground. */
 @media print {
-  body::after, nav.site, .hero::before { display: none; }
-  body { background: #fff; color: #000; font-size: 11pt; }
-  pre { background: #f4f4f4; border-color: #ccc; }
+  .topbar, .road, .stripes, .corridor { display: none; }
+  body, .hero, .hour, .foot { background: #fff; color: #000; font-size: 11pt; }
+  pre, .demo { background: #f4f4f4; border-color: #ccc; color: #000; }
+  pre *, .demo * { color: inherit; }
   a { color: #000; }
 }
 

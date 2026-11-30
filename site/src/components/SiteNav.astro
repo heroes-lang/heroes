@@ -101,6 +101,29 @@ const other =
 // scrolls sideways from 500px where it did from 505px; the Italian, narrower
 // with `Rebel` than with `Diario`, from 879px and 564px where it did from
 // 909px and 593px.
+//
+// **The row in route 3b, "Midnight to dawn"** (the author's choice of route,
+// 2026-11-30; the prototype is `site/variants/midnight-to-dawn/`). Three things
+// changed and the entries did not:
+//
+// - **The bar stays on screen.** The nav sits in `.topbar`, sticky at the top:
+//   on the home a strip of the midnight sky, on every other page the page's own
+//   ground with a rule under it. Its height is what `--bar-h` in `style.css`
+//   says, and the anchors and the sticky offsets are taken from that token.
+// - **Below 1024px the links are a popover**, opened by the Menu button with
+//   the browser's own `popover` attribute and no script: one row holds the
+//   mark, the edition's badge and the button, and the links open in a panel
+//   under it, two columns of full-width targets. GitHub moves into the panel
+//   there, as its last entry, because the row has no room for it at 390px.
+// - **The mark is the book's**: the bolt in two tones, slate above the elbow
+//   and the sun below it, then the name in Inter, lower case by the stylesheet,
+//   between the quotation marks of the album's title. The source keeps
+//   `Heroes`, so a screen reader and a copy read the name; the marks are
+//   `aria-hidden` for the same reason, and the name is all the link says.
+//
+// `here` stays on the current entry, and `aria-current` joins it: `page` where
+// the entry IS the page, `true` where the page sits under it (a chapter under
+// Docs), so the state is said to a screen reader and not only in colour.
 const entries = [
   { key: 'start', slug: 'start', en: 'Start', it: 'Inizia' },
   { key: 'docs', slug: 'docs', en: 'Docs', it: 'Docs' },
@@ -124,18 +147,32 @@ const entries = [
   // put the Italian row on two lines at 900px where the English held one.
   { key: 'thanks', slug: 'about/thanks', en: 'Thanks', it: 'Grazie' },
 ];
+
+// What the GitHub link says on hover, in the edition's language. Written once,
+// because the link stands twice: in the row from 1024px up, and as the last
+// entry of the Menu's panel below it.
+const github = lang === 'it'
+  ? 'Il codice del compilatore, la specifica e tutti i registri del progetto'
+  : 'The compiler, the specification and every record the project keeps';
 ---
+<div class="topbar">
 <nav class="site">
-  <div>
-    <a class="mark" href={`${root}/`}>
-      <svg viewBox="0 0 24 32" aria-hidden="true"><path fill="var(--red)" d="M 14 0 L2 18 h8 L7 32 L22 12 h-9 z"/></svg>
-      <span>Heroes</span>
-    </a>
-    <ul>
-      {entries.map((e) => (
-        <li><a class={e.key === current ? 'here' : undefined} href={`${root}/${e.slug}/`}>{lang === 'it' ? e.it : e.en}</a></li>
-      ))}
-    </ul>
+  <a class="mark" href={`${root}/`}>
+    <svg viewBox="7 1 38 62" aria-hidden="true"><path class="bolt" d="M 30 2 L 8 36 H 22 L 16 62 L 44 24 H 28 Z"/><path class="sky" d="M 30 2 L 11.88 30 H 39.58 L 44 24 H 28 Z"/></svg>
+    <span><span class="q" aria-hidden="true">&ldquo;</span>Heroes<span class="q" aria-hidden="true">&rdquo;</span></span>
+  </a>
+  <button class="menu-btn" type="button" popovertarget="site-links">Menu</button>
+  <ul class="links" id="site-links" popover>
+    {entries.map((e) => {
+      const href = `${root}/${e.slug}/`;
+      const here = e.key === current;
+      return (
+        <li><a class={here ? 'here' : undefined} aria-current={here ? (href === url ? 'page' : 'true') : undefined} href={href}>{lang === 'it' ? e.it : e.en}</a></li>
+      );
+    })}
+    <li class="small-only"><a class="out" target="_blank" rel="noopener" href="https://github.com/heroes-lang/heroes" title={github}>GitHub</a></li>
+  </ul>
+  <span class="ext">
     {lang === 'en'
       ? <a class="lang" href={other} hreflang="it" lang="it" title="Questa pagina in italiano">IT</a>
       : <a class="lang" href={other} hreflang="en" lang="en" title="This page in English">EN</a>}
@@ -169,9 +206,7 @@ const entries = [
          outbound link on the site gets them: the nav is a component and the
          byline is a partial, so neither passes through `page()`. Two places by
          hand, so that the rule itself keeps its no exceptions. -->
-    <a class="out" target="_blank" rel="noopener" href="https://github.com/heroes-lang/heroes"
-       title={lang === 'it'
-         ? 'Il codice del compilatore, la specifica e tutti i registri del progetto'
-         : 'The compiler, the specification and every record the project keeps'}>GitHub</a>
-  </div>
+    <a class="out gh" target="_blank" rel="noopener" href="https://github.com/heroes-lang/heroes" title={github}>GitHub</a>
+  </span>
 </nav>
+</div>
