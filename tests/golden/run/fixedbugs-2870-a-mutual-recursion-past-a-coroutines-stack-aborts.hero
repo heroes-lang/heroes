@@ -14,6 +14,13 @@
 # `makecontext` was handed whose lowest address lies nearest above it is asked
 # the same two witnesses, and the walk that names the function is bounded by
 # that stack.
+# Pinned again 2026-11-30 (defect d-lane-pin2870-1): which of the two holds
+# the frame that crosses the guard at `-O0` is the room the callback's stack
+# had, counted in pairs of their frames, so a platform or the runtime's own
+# frames move it: 16 bytes less room on this Mac told `pong` where it told
+# `ping`, and push 3's CI on Linux x86-64 told `pong`. The clause names both
+# from the first by name whichever ran out, so `-O0` is held to the clause,
+# and `-O2` to `ping`, the one frame clang leaves (`!panic at -O2:`).
 extern "fixedbugs-2870-a-coroutines-guarded-stack.h"
     function gs_run(cb: (function(i64) -> i64), n: i64) -> i64
 

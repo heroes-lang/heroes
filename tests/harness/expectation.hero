@@ -80,6 +80,28 @@
 # `called from` lines held to them, as many and in the same order; a case
 # that declares none is judged as before, its calls unread.
 #
+# AND AN ABORT MAY SAY OTHER WORDS AT -O2, since defect d-lane-pin2870-1
+# (2026-11-30):
+#
+#   !panic at -O2: <message>   what stderr must carry at `-O2` in place of
+#                              the `!panic:` message, which `-O0` is held to
+#
+# between the `!sanitizer:` line and the `!called:`, `!at:` and `!panic:`
+# lines, and only before a `!panic:`. The stack guard names the frames it
+# walks (`runtime/parts/stack.c`), and at `-O2` clang folds a function into
+# its caller where it can, so the mutual recursion of
+# `run/fixedbugs-2870-a-mutual-recursion-past-a-coroutines-stack-aborts` is
+# told `in ...ping, inside the recursion of ...ping and ...pong` at `-O0`, or
+# `in ...pong`, as the room its stack had falls, and `in ...ping` alone at
+# `-O2`, every frame there being `ping` (this Mac and Linux arm64, measured
+# 2026-11-30). One message for every level could pin only what both say,
+# `stack exhausted in ...p`, which a runtime that lost the recursion passes.
+# The `-O2` runs are `run` and `run --sanitize`; every other run is held to
+# the `!panic:` message. A form asks `for_level` before `unmet`, and `unmet`
+# refuses a case whose `-O2` line no form resolved, so a form that does not
+# ask (only `suite_run` asks today) refuses such a case rather than holding
+# its `-O2` run to the `-O0` words, or its `-O0` run to the `-O2` ones.
+#
 # AND A SILENT ENDING IS SILENT ON STDERR TOO, since panel 175's landing
 # (2026-09-23). This header said so from the day it was ported, *exit 0 with
 # a silent stderr*, and `unmet` checked the exit code alone, so a program that
@@ -111,6 +133,10 @@ record Expectation
     # `, in ` on its `called from` line, when the case declares them with
     # `!called:` (panel 253's R5); none declared, none read.
     calls: [str]
+    # What the abort must say at `-O2` in place of the `!panic:` message, when
+    # the case declares it with `!panic at -O2:` (defect d-lane-pin2870-1),
+    # until `for_level` resolves it.
+    optimised: str?
 
 # Splits an expectation file into the stdout it promises and how it ends.
 #
@@ -185,6 +211,27 @@ function split(text: str) -> Expectation?
         calls @ calls.push(taken[back])
         back @ back - 1
 
+    # What the abort says at `-O2` sits above the calls and the place, below
+    # the sanitiser line, and only before an abort's ending (defect
+    # d-lane-pin2870-1).
+    optimised: str? @= fail(code: "none", msg: "no line for -O2")
+
+    if kept.len() > 0 && strings.has_prefix(s: kept[kept.len() - 1], prefix: O2_LINE)
+        words = strings.trimmed(strings.without_prefix(text: kept[kept.len() - 1], prefix: O2_LINE))
+
+        match ending
+            .panics _ => _ = 0
+            .silent | .exits _ =>
+                return fail(
+                    code: "bad_expectation",
+                    msg: "`" + O2_LINE + words + "` names what an abort says at -O2, and this case does not end with a `!panic:`"
+                )
+
+        if words.len() == 0
+            return fail(code: "bad_expectation", msg: "`!panic at -O2:` names no text")
+        optimised @ ok(words)
+        kept @ kept.slice(from: 0, to: kept.len() - 1)
+
     # The sanitiser line sits BEFORE the ending, so it is read after the
     # ending has been taken off: a case declares both, and the two judge
     # different runs (panel 173).
@@ -212,7 +259,31 @@ function split(text: str) -> Expectation?
     # output and no case could say it.
     if kept.len() > 0
         out @ out + "\n"
-    return ok(Expectation(stdout: out, ending: ending, sanitizer: sanitizer, place: place, calls: calls))
+    return ok(
+        Expectation(stdout: out, ending: ending, sanitizer: sanitizer, place: place, calls: calls, optimised: optimised)
+    )
+
+# The line naming what an abort says at `-O2`.
+constant O2_LINE: str
+    "!panic at -O2: "
+
+# The expectation one run is held to, `optimised` where it built at `-O2`
+# (`run` and `run --sanitize`): the case's `!panic at -O2:` message in place
+# of its `!panic:` one there, the case as written at every other level, and
+# the line resolved either way, so `unmet` judges it.
+function for_level(e: Expectation, optimised: bool) -> Expectation
+    ending: Ending @= e.ending
+
+    if optimised && !e.optimised.is_err()
+        ending @ .panics(message: e.optimised.must())
+    return Expectation(
+        stdout: e.stdout,
+        ending: ending,
+        sanitizer: e.sanitizer,
+        place: e.place,
+        calls: e.calls,
+        optimised: fail(code: "none", msg: "resolved for its level")
+    )
 
 # What a run must satisfy, as one verdict. `where` names the
 # configuration, so a failure says which of the three disagreed with the
@@ -221,6 +292,14 @@ function split(text: str) -> Expectation?
 # was killed (golden.rs:62, paid for by a CI round trip on the first
 # Linux run this project ever had).
 function unmet(e: Expectation, out: str, err: str, code: i64) -> str?
+    # A case that says other words at `-O2` is judged only by a form that
+    # asked its run's level (`for_level`), never by the `-O0` words at every
+    # level in silence.
+    if !e.optimised.is_err()
+        return ok(
+            "names what its abort says at -O2 (`!panic at -O2: " + e.optimised.must() + "`), and this form judged it without asking its run's level (`expectation.for_level`)"
+        )
+
     if out != e.stdout
         return ok(
             "printed something else\n--- expected ---\n" + e.stdout + "--- actual ---\n" + out + "--- it ended: exit " + code.to_str() + ", and its stderr was ---\n" + err + "--- end ---"
@@ -404,3 +483,41 @@ test "an abort's calls are held where the case names them, in order, and only be
     assert split("1\n!called: deep.main\n").is_err()
     assert split("1\n!called: deep.main\n!exit: 3\n").is_err()
     assert split("1\n!panic: x\n").must().calls.len() == 0
+
+# Defect d-lane-pin2870-1's line: a mutual recursion is told with its clause at
+# `-O0` and in the one frame clang left at `-O2`, so each level is held to its
+# own words, the `-O0` ones wherever the line is not asked, and a form that
+# never asked the level is refused rather than holding either run to the
+# other's words.
+test "an abort's words at -O2 hold the -O2 runs alone, and only before a `!panic:`"
+    e = split(
+        "!sanitizer: stack-overflow\n!panic at -O2: stack exhausted in m.ping\n!at: m.hero:3:5\n!panic: inside the recursion of m.ping and m.pong\n"
+    ).must()
+    assert e.stdout == ""
+    assert e.optimised.must() == "stack exhausted in m.ping"
+    assert e.place.must() == "m.hero:3:5"
+    framed = "panic: stack exhausted in m.pong, inside the recursion of m.ping and m.pong\n  at m.hero:3:5, in m.pong\n"
+    folded = "panic: stack exhausted in m.ping\n  at m.hero:3:5, in m.ping\n"
+    other = "panic: stack exhausted in m.pong\n  at m.hero:3:5, in m.pong\n"
+    plain = for_level(e, optimised: false)
+    o2 = for_level(e, optimised: true)
+    assert plain.sanitizer.must() == "stack-overflow" && o2.sanitizer.must() == "stack-overflow"
+    assert plain.optimised.is_err() && o2.optimised.is_err()
+    assert unmet(plain, out: "", err: framed, code: 134).is_err()
+    assert !unmet(plain, out: "", err: folded, code: 134).is_err()
+    assert unmet(o2, out: "", err: folded, code: 134).is_err()
+    assert !unmet(o2, out: "", err: other, code: 134).is_err()
+    assert !unmet(o2, out: "", err: folded, code: 0).is_err()
+    assert !unmet(o2, out: "", err: "panic: stack exhausted in m.ping\n  at m.hero:9:5, in m.ping\n", code: 134).is_err()
+    assert strings.contains(s: unmet(e, out: "", err: framed, code: 134).must(), substr: "expectation.for_level")
+
+    # A case with no such line reads the same at every level.
+    once = split("1\n!panic: x\n").must()
+    assert once.optimised.is_err()
+    assert for_level(once, optimised: true) == for_level(once, optimised: false)
+    assert for_level(once, optimised: true).ending == .panics(message: "x")
+
+    # Only before an abort's ending, and never empty.
+    assert split("1\n!panic at -O2: x\n").is_err()
+    assert split("1\n!panic at -O2: x\n!exit: 3\n").is_err()
+    assert split("1\n!panic at -O2:  \n!panic: y\n").is_err()
