@@ -1,0 +1,161 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A first program: Heroes documentation</title><meta name="description" content="Write a main function, run a Heroes program and learn how indentation, comments and modules organise the code."><link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="canonical" href="https://heroes-lang.org/docs/a-first-program/"><link rel="alternate" hreflang="en" href="https://heroes-lang.org/docs/a-first-program/"><link rel="alternate" hreflang="it" href="https://heroes-lang.org/it/docs/a-first-program/"><link rel="alternate" hreflang="x-default" href="https://heroes-lang.org/docs/a-first-program/"><meta name="theme-color" content="#0b0b10" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f7f2e6" media="(prefers-color-scheme: light)"><meta name="author" content="Giuseppe Arici"><meta name="application-name" content="Heroes"><meta name="apple-mobile-web-app-title" content="Heroes"><meta name="color-scheme" content="dark light"><!-- `index, follow` is the default, so it is written here for the three that
+     are NOT: an unbounded snippet, a large image preview, and no video cap.
+     Without them a crawler picks conservative defaults and the share card and
+     the description are cropped by somebody else's guess. The `noindex` branch
+     is the two 404 pages, and the block at the top of this file says why. --><meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"><meta property="og:type" content="article"><meta property="og:site_name" content="Heroes"><meta property="og:title" content="A first program: Heroes documentation"><meta property="og:description" content="Write a main function, run a Heroes program and learn how indentation, comments and modules organise the code."><meta property="og:url" content="https://heroes-lang.org/docs/a-first-program/"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="it_IT"><meta property="og:image" content="https://heroes-lang.org/images/card/docs-en.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Heroes, a language for the age of agents"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="A first program: Heroes documentation"><meta name="twitter:description" content="Write a main function, run a Heroes program and learn how indentation, comments and modules organise the code."><meta name="twitter:image" content="https://heroes-lang.org/images/card/docs-en.png"><meta name="twitter:image:alt" content="Heroes, a language for the age of agents"><link rel="author" href="https://giuseppearici.com/"><link rel="sitemap" type="application/xml" href="/sitemap-index.xml"><link rel="alternate" type="application/atom+xml" title="Heroes: the build log" href="/log.xml"><link rel="alternate" type="text/markdown" title="Heroes: the whole language in one file" href="/spec.md"><link rel="preload" href="style.css" as="style"><link rel="stylesheet" href="style.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"A first program: Heroes documentation","description":"Write a main function, run a Heroes program and learn how indentation, comments and modules organise the code.","url":"https://heroes-lang.org/docs/a-first-program/","inLanguage":"en","image":"https://heroes-lang.org/images/card/docs-en.png","isPartOf":{"@type":"WebSite","name":"Heroes","url":"https://heroes-lang.org/"},"author":{"@type":"Person","name":"Giuseppe Arici","url":"https://giuseppearici.com/"},"publisher":{"@type":"Person","name":"Giuseppe Arici","url":"https://giuseppearici.com/"},"headline":"A first program: Heroes documentation"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Heroes","item":"https://heroes-lang.org/"},{"@type":"ListItem","position":2,"name":"docs","item":"https://heroes-lang.org/docs/"},{"@type":"ListItem","position":3,"name":"a first program","item":"https://heroes-lang.org/docs/a-first-program/"}]}</script></head><body><nav class="site"><div><a class="mark" href="index.html"><svg viewBox="0 0 24 32" aria-hidden="true"><path fill="var(--red)" d="M 14 0 L2 18 h8 L7 32 L22 12 h-9 z"></path></svg><span>Heroes</span></a><ul><li><a href="/start/">Start</a></li><li><a class="here" href="/docs/">Docs</a></li><li><a href="/examples/">Examples</a></li><li><a href="/spec/">Spec</a></li><li><a href="/rebel/">Rebel</a></li><li><a href="/why/">Why</a></li><li><a href="/project/">Project</a></li><li><a href="/about/">Author</a></li><li><a href="/about/thanks/">Thanks</a></li></ul><a class="lang" href="/it/docs/a-first-program/" hreflang="it" lang="it" title="Questa pagina in italiano">IT</a><!-- **The repository opened, and the repair was what this comment said it
+         would be: deleting the word.** The caveat below did its job for the
+         days it was needed and is kept because it records why the link was
+         never repointed, which is the decision that made today cost nothing.
+         The `title` now says what is on the other side instead of when it will
+         be reachable.
+
+         The address stays, and the warning becomes visible.
+         `site/README.md` § Launch order records the author's decision that
+         these links stay clickable: the addresses are final, so a live link is
+         a door that is not open rather than a wrong address, and the day the
+         repository opens there is nothing to put back. What the marketing seat
+         measured is the other half of it: the only warning here was a `title`,
+         which does not exist on a phone and which nobody hovers before clicking
+         a link they mean to click, so 171 of 180 pages carried this with no
+         visible caveat at all. The word in the link says it now, and the day
+         the repository opens the repair is deleting two words. Repointing the
+         link is the seat's own proposal and it is the author's to take, because
+         it is their decision it would reverse.
+
+         The word was `soon` and `presto`, which is a DURATION claim, and
+         site/README.md forbids those outright: a duration is a boast and this
+         one had no date behind it. Every other caveat on this site states a
+         CONDITION instead, "it opens with the code", which cannot go stale. So
+         does this one now. Found by the marketing seat. --><!-- `target` and `rel` are written here rather than added by
+         `fillOutbound` in `src/lib/figures.ts`, which is where every other
+         outbound link on the site gets them: the nav is a component and the
+         byline is a partial, so neither passes through `page()`. Two places by
+         hand, so that the rule itself keeps its no exceptions. --><a class="out" target="_blank" rel="noopener" href="https://github.com/heroes-lang/heroes" title="The compiler, the specification and every record the project keeps">GitHub</a></div></nav><main>
+  <p class="crumb"><a href="index.html">Heroes</a> / <a href="/docs/">Docs</a> / chapter 1</p>
+
+  <h1 class="chapter">A first program</h1>
+  <p class="tagline">
+    A file and a <code>main</code> function are enough to get started.
+  </p>
+
+  <p>
+    Your first Heroes program needs one file with a <code>main</code> function. You do not need a project file or an imported library to print a result.
+  </p>
+
+  <h3>The whole program</h3>
+  <figure class="example" data-src="examples/gallery/00-first.hero" data-lines="7-8">
+<pre><code><span class="k">function</span> <span class="d">main</span>()
+    print((<span class="n">2</span> + <span class="n">3</span>) * <span class="n">4</span>)</code></pre>
+    <figcaption>examples/gallery/00-first.hero, lines 7&ndash;8</figcaption>
+  </figure>
+  <pre><code>$ heroes run examples/gallery/00-first.hero
+20</code></pre>
+  <p>
+    <code>function main()</code> defines where the program starts. It takes no arguments and returns no value, so there is no return type after the parentheses. A function that returns an integer declares it with <code>-&gt; i64</code>. <code>print</code> is built in: it prints its arguments one after another, then starts a new line.
+  </p>
+
+  <h3>What is not in that file</h3>
+  <p>
+    The file contains only the code the program needs. These rules reduce how much information you need to look up elsewhere:
+  </p>
+  <ul>
+    <li>No import or include line. <code>print</code>, <code>len</code> and the
+    rest of the built-ins are always available.</li>
+    <li>No class is needed to hold the functions, and no namespace block is needed to group names. The file already groups them.</li>
+    <li>No semicolons and no braces. Line breaks separate statements. Indentation shows which lines belong to a block.</li>
+    <li>No project configuration or build script. Give the compiler the source filename.</li>
+    <li>No forward declarations. Declaration order never matters, so two
+    functions can call each other without either being announced first.</li>
+  </ul>
+
+  <h3>The indentation <em>is</em> the structure</h3>
+  <p>
+    Indent each block by four spaces relative to the line that opens it. The rule applies at every level. A different indentation produces this error:
+  </p>
+  <pre><code>$ heroes check hello.hero
+error[indentation_not_multiple_of_4]: indentation must be exactly 4 spaces per level; found 2
+  at hello.hero:2:1
+    |
+  2 |   print("hi")
+    | ^^</code></pre>
+  <p>
+    Tabs produce a separate error. Consistent indentation makes versions of a file easier to compare. <code>heroes fmt</code> prints code in the language&rsquo;s standard format. Files already in that format remain unchanged, byte for byte.
+  </p>
+  <p>
+    The rule is older than it looks. Python did not invent it: it took it from
+    ABC, a teaching language from the same lab, and Guido van Rossum says so
+    himself in Python&rsquo;s own documentation, calling ABC
+    <i>the origin of many Python features, including the use of indentation for
+    statement grouping</i>. Heroes takes the same idea and makes it stricter,
+    because a rule with one spelling is a rule a model cannot get subtly wrong:
+    exactly four spaces, never a tab.
+  </p>
+
+  <h3>Comments are where the documentation lives</h3>
+  <p>
+    Write documentation in comments. <code>#</code> starts a comment that ends at the end of the line. Comments may contain Markdown, a text format for headings, lists and other elements. <code>##</code> opens a section:
+  </p>
+  <figure class="example" data-src="examples/gallery/01-points.hero" data-lines="1-4">
+<pre><code><span class="c">## Points</span>
+<span class="c">#</span>
+<span class="c"># Records, their constructors, and UFCS. Every field is named at the call</span>
+<span class="c"># site, always — `Point(3, 4)` does not exist.</span></code></pre>
+    <figcaption>examples/gallery/01-points.hero, lines 1&ndash;4</figcaption>
+  </figure>
+  <p>
+    A comment directly above a declaration documents it, with no extra markers:
+  </p>
+  <figure class="example" data-src="examples/gallery/01-points.hero" data-lines="6-9">
+<pre><code><span class="c"># A position on the integer grid.</span>
+<span class="k">record</span> <span class="d">Point</span>
+    x: <span class="t">i64</span>
+    y: <span class="t">i64</span></code></pre>
+    <figcaption>examples/gallery/01-points.hero, lines 6&ndash;9</figcaption>
+  </figure>
+
+  <h3>One file is one module</h3>
+  <p>
+    When you need more than one file, organize them into modules. <code>use</code> makes another module available:
+  </p>
+  <figure class="example" data-src="examples/calculator/main.hero" data-lines="31-31">
+<pre><code><span class="k">use</span> eval</code></pre>
+    <figcaption>examples/calculator/main.hero, line 31</figcaption>
+  </figure>
+  <p>
+    This line associates the name <code>eval</code> with <code>eval.hero</code> in the same directory. Prefix a function with that name to use it: <code>eval.calculate(text, env)</code>. Each module needs its own <code>use</code> line; there is no wildcard import to bring in all its names at once. You can rename a module with <code>as</code>, as <a href="/docs/modules/">chapter 12</a> shows. The prefix and the <code>use</code> line tell you which file to consult.
+  </p>
+
+  <h3>The verbs</h3>
+  <p>
+    The <code>heroes</code> command provides these subcommands, each with a specific task:
+  </p>
+  <pre><code>$ heroes check program.hero    <span class="c"># names and types, no binary</span>
+$ heroes run program.hero      <span class="c"># compile and execute</span>
+$ heroes build program.hero    <span class="c"># compile only</span>
+$ heroes test program.hero     <span class="c"># run the file's tests</span>
+$ heroes fmt program.hero      <span class="c"># print the canonical form</span></code></pre>
+  <p>
+    Tests are part of the language. The points file shown above contains two:
+  </p>
+  <pre><code>$ heroes test examples/gallery/01-points.hero
+ok   "the 3-4-5 triangle"
+ok   "a rectangle keeps its size when it moves"
+2 tests, all passed</code></pre>
+
+  <p class="next">
+    Next: <b><a href="/docs/errors/">Errors</a></b>,
+    learn how to group data and name arguments in calls.
+    <a href="/docs/">Back to the chapter list</a>.
+  </p>
+
+  <p class="next away">
+    Run a program of your own: <a href="/start/">it takes five commands</a>. Or
+    take <a href="/spec/">the whole language in one file</a>, and
+    <a href="/examples/">every program already written in it</a>.
+  </p>
+<footer><p>Every code block on this page is a slice of a file in the repository:
+    <code>examples/gallery/00-first.hero</code>,
+    <code>examples/gallery/01-points.hero</code> and
+    <code>examples/calculator/main.hero</code>.</p><p>Built by <a href="https://giuseppearici.com/en/" target="_blank" rel="noopener">Giuseppe Arici</a>, CTO at Codermine, Brescia. Author of
+    <a href="/about/"><i>Heroes of code</i></a>. Standing on
+    <a href="/about/thanks/">a lot of other people&rsquo;s work</a>.</p><p><a target="_blank" rel="noopener" href="https://github.com/heroes-lang/heroes/releases/tag/v0.6.0">heroes 0.6.0</a> &middot; &copy; 2026 Giuseppe Arici &middot; heroes-lang.org</p></footer></main></body></html>
