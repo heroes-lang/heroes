@@ -135,12 +135,105 @@ static hero_fiber_finish_fn hero_fiber_real_finish(void) {
 }
 #endif
 
+/* THE FAKE STACKS A JUMP OUT OF CALLBACKS LEAVES (defect d-lane-route-sig2-3).
+ * Where use-after-return detection is on (Linux's default; Darwin's sanitizer
+ * leaves it off unless `ASAN_OPTIONS` asks), the sanitizer keeps one fake
+ * stack current for the thread, which every instrumented frame takes its
+ * locals from, made at the first frame that asks; a told switch hands it on
+ * (`__sanitizer_start_switch_fiber` keeps it where it is given a place, and
+ * destroys it where it is given none; `__sanitizer_finish_switch_fiber`
+ * installs the one it is handed). A callback's runtime stack takes one of
+ * its own, and its entry keeps C's (`parts/cbstack.c`, `fake_c`), so where a
+ * jump out of a handler leaves the callback for C's stack, the fake stack
+ * current at the jump is the runtime stack's, and handed on, as every told
+ * switch was until this defect, C's stack took it and C's own was kept by
+ * nothing: one fake stack lost a jump, never unmapped (Linux arm64
+ * `--sanitize`, the watchdog on each of four threads: the address space grew
+ * by 67 GiB over 8,000 jumps). And the sanitizer marks a fake stack being made
+ * by the value 1 where its pointer stands; an alarm taken while the runtime
+ * stack's was made, its jump handed the 1 on, the making abandoned, and the
+ * thread's end destroyed the 1 as a fake stack (*SEGV on unknown address
+ * 0x000000000059* in `__asan::FakeStack::Destroy`; 816 to 984 tells a run
+ * carried one, this lane's count) or, on x86-64, its next frame took locals
+ * from it (`__asan_stack_malloc_1`, the CI's Linux x86-64 leg). So: the jump's
+ * hook (`hero_cb_jumped`) owes, before the jump, the fake stack the stack it
+ * lands on had and the one current at the jump where the callback it
+ * abandons owned it (`hero_fiber_owe`); the telling of the landing gives the
+ * first back and dooms the second (`hero_fiber_tell`), destroyed once nothing
+ * of the jump returns (`hero_fiber_settle`); the abandoned callbacks' others,
+ * current nowhere, the hook destroys at once (`hero_fiber_drop`); a 1 is
+ * never handed on; and the runtime's own stacks take theirs where they are
+ * told, every signal held (`hero_cb_r_to`, `hero_cb_claimed`), so no handler
+ * interrupts their making. */
+
+/* A fake stack nothing will run on again and current nowhere, destroyed: made
+ * current by a switch told back to back, dropped by one that keeps nothing,
+ * and the one current before given back, the stack the sanitizer names left as
+ * it was (the first finish says it); every signal held from the first call to
+ * the last. The current one is never destroyed here, nor NULL, nor a 1, nor
+ * anything inside a switch of the program's own. No frame of its own: the
+ * fake stacks it hands about are those an instrumented frame takes from. */
+__attribute__((no_sanitize("address"))) static void hero_fiber_drop(HeroSignalStack *own, void *fake) {
+    if (own == NULL || own->fiber_open || (uintptr_t)fake <= 1) return;
+    hero_fiber_start_fn start = hero_fiber_real_start();
+    hero_fiber_finish_fn finish = hero_fiber_real_finish();
+    if (start == NULL || finish == NULL) return;
+    sigset_t all, was;
+    sigfillset(&all);
+    if (pthread_sigmask(SIG_SETMASK, &all, &was) != 0) return;
+    void *cur = NULL;
+    const void *lo = NULL;
+    size_t size = 0;
+    start(&cur, (const void *)own->fiber_lo, (size_t)(own->fiber_hi - own->fiber_lo));
+    if (cur == fake) {
+        finish(cur, NULL, NULL);
+    } else {
+        finish(fake, &lo, &size);
+        start(NULL, lo, size);
+        finish((uintptr_t)cur <= 1 ? NULL : cur, NULL, NULL);
+    }
+    pthread_sigmask(SIG_SETMASK, &was, NULL);
+}
+
+/* The fake stack a landing left current nowhere (`fiber_doomed`), destroyed:
+ * called where no frame the jump left will return, or once a later switch or
+ * callback begins; kept while a switch of the program's own is open. */
+__attribute__((no_sanitize("address"))) static void hero_fiber_settle(HeroSignalStack *own) {
+    if (own == NULL || own->fiber_doomed == NULL || own->fiber_open) return;
+    void *f = own->fiber_doomed;
+    own->fiber_doomed = NULL;
+    hero_fiber_drop(own, f);
+}
+
+/* What a jump out of callbacks owes until its landing is told, from its hook,
+ * every signal held: `dead`, the fake stack current at the jump where the
+ * callback it abandons owned it, NULL for none; `land`, the fake stack the
+ * stack of C's `[lo, hi)` it lands on had, kept by the abandoned callback's
+ * entry, `hi` 0 where the landing is not known. */
+static void hero_fiber_owe(void *dead, void *land, uintptr_t lo, uintptr_t hi) {
+    HeroSignalStack *own = HERO_FIBER_OWN();
+    if (own == NULL) return;
+    own->fiber_dead = dead;
+    own->fiber_land = land;
+    own->fiber_land_lo = lo;
+    own->fiber_land_hi = hi;
+    own->fiber_owed = hi > lo;
+}
+
 /* The stack `[lo, hi)` told to the sanitizer as the one this thread runs on
  * now, where it is not the one told last and no switch of the program's is
  * open; every signal blocked from the start to the record of what was told.
  * The first switch told on a thread gives the sanitizer's own extent of the
- * thread's stack. */
-static void hero_fiber_tell(HeroSignalStack *own, uintptr_t lo, uintptr_t hi) {
+ * thread's stack. The fake stack current is handed on, but where the landing
+ * `t` (0 for none) lies on the stack a jump's hook owed (`hero_fiber_owe`):
+ * there the stack takes its own back where the one current is the abandoned
+ * callback's, or none, or a 1, and the abandoned one is doomed
+ * (`hero_fiber_settle`). A 1 is never handed on: the jump abandoned its
+ * making. A doom left by an earlier telling is settled first, before the
+ * switch begins. No frame of its own: it may make the fake stack its caller
+ * took from current nowhere. */
+__attribute__((no_sanitize("address"))) static void hero_fiber_tell(HeroSignalStack *own, uintptr_t lo, uintptr_t hi,
+                                                                    uintptr_t t) {
     if (own == NULL || own->fiber_open || hi <= lo || (own->fiber_lo == lo && own->fiber_hi == hi)) return;
     hero_fiber_start_fn start = hero_fiber_real_start();
     hero_fiber_finish_fn finish = hero_fiber_real_finish();
@@ -148,11 +241,20 @@ static void hero_fiber_tell(HeroSignalStack *own, uintptr_t lo, uintptr_t hi) {
     sigset_t all, was;
     sigfillset(&all);
     if (pthread_sigmask(SIG_SETMASK, &all, &was) != 0) return;
+    hero_fiber_settle(own);
     void *fake = NULL;
     const void *old_lo = NULL;
     size_t old_size = 0;
     start(&fake, (const void *)lo, (size_t)(hi - lo));
-    finish(fake, &old_lo, &old_size);
+    void *take = fake;
+    bool owed = own->fiber_owed && t != 0 && t - 1 >= own->fiber_land_lo && t - 1 < own->fiber_land_hi;
+    if (owed && ((uintptr_t)fake <= 1 || fake == own->fiber_dead)) {
+        if ((uintptr_t)fake > 1 && fake != own->fiber_land) own->fiber_doomed = fake;
+        take = own->fiber_land;
+    }
+    if ((uintptr_t)take == 1) take = NULL;
+    own->fiber_owed = 0;
+    finish(take, &old_lo, &old_size);
     if (!own->fiber_known) {
         own->fiber_own_lo = (uintptr_t)old_lo;
         own->fiber_own_hi = (uintptr_t)old_lo + old_size;
@@ -167,7 +269,7 @@ static void hero_fiber_tell(HeroSignalStack *own, uintptr_t lo, uintptr_t hi) {
  * where no switch was ever told on this thread, the sanitizer holding it
  * still. */
 static void hero_fiber_tell_own(HeroSignalStack *own) {
-    if (own != NULL && own->fiber_known) hero_fiber_tell(own, own->fiber_own_lo, own->fiber_own_hi);
+    if (own != NULL && own->fiber_known) hero_fiber_tell(own, own->fiber_own_lo, own->fiber_own_hi, 0);
 }
 
 /* The stack the stack pointer `t` lies on told, rule 4's reading (0, or a
@@ -194,10 +296,16 @@ static bool hero_fiber_aim(HeroSignalStack *own, uintptr_t t, uintptr_t *lo, uin
     return true;
 }
 
+/* A switch or a jump to the stack pointer `t` told, where it is not the
+ * setjmp family's (`hero_fiber_leap`): a `setcontext`, a `swapcontext`'s two
+ * halves, a coroutine's end. What a jump's hook owed is settled by its
+ * telling or not at all; a doom it leaves waits, since the frames that called
+ * this return. */
 static void hero_fiber_jump(uintptr_t t) {
     HeroSignalStack *own = HERO_FIBER_OWN();
     uintptr_t lo = 0, hi = 0;
-    if (hero_fiber_aim(own, t, &lo, &hi)) hero_fiber_tell(own, lo, hi);
+    if (hero_fiber_aim(own, t, &lo, &hi)) hero_fiber_tell(own, lo, hi, t);
+    if (own != NULL) own->fiber_owed = 0;
 }
 
 /* The stack the caller's frame lies on told: a wrapper whose switch has come
@@ -246,6 +354,7 @@ typedef struct {
     void *env;
     int val;
     bool tell;
+    uintptr_t t;
     uintptr_t lo;
     uintptr_t hi;
     sigset_t was;
@@ -282,8 +391,13 @@ __asm__(".text\n.p2align 4\n.globl " HERO_FIBER_SYM "\n" HERO_FIBER_HIDE HERO_FI
 #error "a jump is moved onto the stack it lands on on AArch64 and x86-64 alone"
 #endif
 
+/* On the stack it lands on: told there, and what the telling doomed
+ * destroyed, since nothing of the jump returns from here (defect
+ * d-lane-route-sig2-3). */
 __attribute__((noreturn, no_sanitize("address"))) static void hero_fiber_landed(HeroFiberLeap *l) {
-    if (l->tell) hero_fiber_tell(l->own, l->lo, l->hi);
+    if (l->tell) hero_fiber_tell(l->own, l->lo, l->hi, l->t);
+    if (l->own != NULL) l->own->fiber_owed = 0;
+    hero_fiber_settle(l->own);
     pthread_sigmask(SIG_SETMASK, &l->was, NULL);
     l->real(l->env, l->val);
     __builtin_unreachable();
@@ -303,17 +417,21 @@ __attribute__((noreturn, noinline, no_sanitize("address"))) static void hero_fib
     l.real = real;
     l.env = env;
     l.val = val;
+    l.t = t;
     l.lo = 0;
     l.hi = 0;
     l.tell = hero_fiber_aim(l.own, t, &l.lo, &l.hi);
     if (!l.tell && (l.own == NULL || l.own->fiber_open || t == 0 ||
                     (!HERO_FIBER_STACK(l.own, t, &l.lo, &l.hi) && !hero_cb_bounds_of(t - 1, &l.lo, &l.hi)))) {
+        if (l.own != NULL) l.own->fiber_owed = 0;
         real(env, val);
         __builtin_unreachable();
     }
     uintptr_t at = (t - HERO_FIBER_GAP) & ~(uintptr_t)15;
     if ((here >= l.lo && here < l.hi) || t - 1 < l.lo || t > l.hi || at < l.lo || at - l.lo < HERO_FIBER_ROOM) {
-        if (l.tell) hero_fiber_tell(l.own, l.lo, l.hi);
+        if (l.tell) hero_fiber_tell(l.own, l.lo, l.hi, t);
+        if (l.own != NULL) l.own->fiber_owed = 0;
+        hero_fiber_settle(l.own);
         real(env, val);
         __builtin_unreachable();
     }
@@ -377,9 +495,23 @@ void __wrap___sanitizer_finish_switch_fiber(void *fake_stack_save, const void **
 /* At the program's end, the thread's own stack told again where a
  * coroutine's was told last, before LeakSanitizer's own check, which the
  * sanitizer registered before any constructor of the program's ran. */
-static void hero_fiber_at_exit(void) { hero_fiber_tell_own(HERO_FIBER_OWN()); }
+static void hero_fiber_at_exit(void) {
+    HeroSignalStack *own = HERO_FIBER_OWN();
+    hero_fiber_tell_own(own);
+    hero_fiber_settle(own);
+}
 
 __attribute__((constructor)) static void hero_fiber_arm(void) { atexit(hero_fiber_at_exit); }
+
+/* For `parts/cbstack.c`: this thread's doom settled, and an abandoned
+ * callback's fake stack destroyed (`hero_fiber_drop`). */
+static void hero_fiber_settle_own(void) { hero_fiber_settle(HERO_FIBER_OWN()); }
+/* Whether the stack told last lies inside `[lo, hi)`. */
+static bool hero_fiber_told_within(uintptr_t lo, uintptr_t hi) {
+    const HeroSignalStack *own = HERO_FIBER_OWN();
+    return own != NULL && own->fiber_hi > own->fiber_lo && own->fiber_lo >= lo && own->fiber_hi <= hi;
+}
+static void hero_fiber_drop_own(void *fake) { hero_fiber_drop(HERO_FIBER_OWN(), fake); }
 
 #else
 

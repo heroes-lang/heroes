@@ -531,6 +531,21 @@ typedef struct {
     uintptr_t fiber_own_hi;
     int fiber_known;
     int fiber_open;
+    /* What a jump out of callbacks owes the sanitizer's fake stacks until it
+     * lands (defect d-lane-route-sig2-3, `parts/sigfiber.c`'s
+     * `hero_fiber_owe`): `fiber_owed` while it stands; the fake stack current
+     * at the jump where the callback the jump abandons owned it
+     * (`fiber_dead`, NULL for none); and the fake stack of the stack of C's it
+     * lands on, `fiber_land`, kept by the callback's entry for the stack
+     * `[fiber_land_lo, fiber_land_hi)`, empty where the landing is not known.
+     * And `fiber_doomed`, a fake stack a landing left current nowhere, until
+     * it is destroyed where no frame of the jump returns. */
+    int fiber_owed;
+    void *fiber_dead;
+    void *fiber_land;
+    uintptr_t fiber_land_lo;
+    uintptr_t fiber_land_hi;
+    void *fiber_doomed;
 #endif
 #if defined(HERO_SIG_WRAPS)
     /* B': the handlers this thread is inside, innermost last, `depth` past the
