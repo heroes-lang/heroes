@@ -219,7 +219,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs417everyfunctionval
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_twice, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_twice, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_twice, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.twice", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_twice_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_twice_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_twice_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_twice, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_twice, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_twice, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.twice", 1, hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_twice_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_twice(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_twice, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_twice))(h0_n);
 }
@@ -246,7 +250,7 @@ void h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_main(void) { h_0fn_
     t51 = h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_STEPS(); t75 = h14_own14; h14_own14 = t51; hero_array_decref(t75); t52 = ((__INT64_TYPE__)0); t53 = ((void)((t51 == ((void *)0) || t52 < 0 || t52 >= t51->len) ? hero_panic_index_at(t51, t52, "fixedbugs-417-every-function-value-is-named-before-c-is-written.hero", "fixedbugs-417-every-function-value-is-named-before-c-is-written.main", 67, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t51) != sizeof(h_0fn_48ac9712) ? hero_unreachable() : (void)0), ((h_0fn_48ac9712 const *)(const void *)(t51 + 1))[t52]); t54 = ((__INT64_TYPE__)17); t55 = t53(t54); t56 = h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_STEPS(); t76 = h15_own15; h15_own15 = t56; hero_array_decref(t76); t57 = ((__INT64_TYPE__)1); t58 = ((void)((t56 == ((void *)0) || t57 < 0 || t57 >= t56->len) ? hero_panic_index_at(t56, t57, "fixedbugs-417-every-function-value-is-named-before-c-is-written.hero", "fixedbugs-417-every-function-value-is-named-before-c-is-written.main", 67, 26) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t56) != sizeof(h_0fn_48ac9712) ? hero_unreachable() : (void)0), ((h_0fn_48ac9712 const *)(const void *)(t56 + 1))[t57]); t59 = ((__INT64_TYPE__)1); t60 = t58(t59); if (__builtin_add_overflow(t55, t60, &t61)) hero_panic_overflow_at("fixedbugs-417-every-function-value-is-named-before-c-is-written.hero", "fixedbugs-417-every-function-value-is-named-before-c-is-written.main", 67, 11); hero_print_int(t61); hero_print_end();
     t62 = h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87; t63 = ((__INT64_TYPE__)18); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-417-every-function-value-is-named-before-c-is-written.hero", "fixedbugs-417-every-function-value-is-named-before-c-is-written.main", 68, 15}; t64 = hero_ccd_h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t62), t63); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h7_spawned = t64;
     t65 = h7_spawned; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-417-every-function-value-is-named-before-c-is-written.hero", "fixedbugs-417-every-function-value-is-named-before-c-is-written.main", 69, 11}; t66 = hero_ccd_h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_hero_thread_join(t65); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } hero_print_int(t66); hero_print_end();
-#line 250 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
+#line 254 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
     hero_map_release_at(&h5_m);
     h_0opt_30514ebf_release(hero_slot_escape(&h6_f0));
     hero_str_release_at(&h8_own8);
@@ -261,7 +265,7 @@ void h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_main(void) { h_0fn_
 hero_bb2:
 #line 66 "tests/golden/run/fixedbugs-417-every-function-value-is-named-before-c-is-written.hero"
     t45 = h6_f0; t46 = t45.hero_as.hero_err;
-#line 265 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
+#line 269 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
     hero_panic_must_at(t46, "fixedbugs-417-every-function-value-is-named-before-c-is-written.hero", "fixedbugs-417-every-function-value-is-named-before-c-is-written.main", 66, 11);
     hero_unreachable();
 }
@@ -269,7 +273,7 @@ hero_bb2:
 #line 19 "tests/golden/run/fixedbugs-417-every-function-value-is-named-before-c-is-written.hero"
 /* ident<i64> */ HERO_TU_LOCAL int64_t h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87(int64_t h0_x) { hero_thread_guard("fixedbugs417everyfunctionvalueisnamedbeforeciswritten.ident"); HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; return t1;
-#line 273 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
+#line 277 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87);
@@ -279,7 +283,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs417everyfunctionval
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.ident", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.ident", 1, hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87(int64_t h0_x) {
     return ((int64_t (*)(int64_t h0_x))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87))(h0_x);
 }
@@ -288,7 +296,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 /* outer<i64> */ HERO_TU_LOCAL int64_t h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1b9a87(int64_t h0_x) { hero_thread_guard("fixedbugs417everyfunctionvalueisnamedbeforeciswritten.outer"); h_0fn_48ac9712 h1_f; HERO_NODEBUG h_0fn_48ac9712 t1, t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87; h1_f = t1;
     t2 = h1_f; t3 = h0_x; t4 = t2(t3); return t4;
-#line 292 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
+#line 300 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1b9a87);
@@ -298,7 +306,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs417everyfunctionval
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1b9a87, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1b9a87, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1b9a87, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.outer", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1b9a87_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1b9a87_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1b9a87_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1b9a87, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1b9a87, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1b9a87, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.outer", 1, hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1b9a87_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1b9a87(int64_t h0_x) {
     return ((int64_t (*)(int64_t h0_x))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1b9a87, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1b9a87))(h0_x);
 }
@@ -307,7 +319,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 /* outer<str> */ HERO_TU_LOCAL HeroStr h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1e58d9(HeroStr h0_x) { hero_thread_guard("fixedbugs417everyfunctionvalueisnamedbeforeciswritten.outer"); h_0fn_6f1dc5d7 h1_f; HERO_NODEBUG HeroStr h2_own2 = {0}, t3, t4, t5; HERO_NODEBUG h_0fn_6f1dc5d7 t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9; h1_f = t1;
     t2 = h1_f; t3 = h0_x; t4 = t2(t3); t5 = h2_own2; h2_own2 = t4; hero_str_decref(t5);
-#line 311 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
+#line 323 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
     hero_str_incref(t4);
     hero_str_release_at(&h2_own2);
     return t4;
@@ -320,7 +332,11 @@ __attribute__((__noinline__)) static HeroStr h_0rcb_fixedbugs417everyfunctionval
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1e58d9, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1e58d9, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1e58d9, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.outer", 1, HERO_CB_KIND(HeroStr), HERO_CB_KIND(HeroStr));
+enum {
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1e58d9_0 = HERO_CB_FOLD_IN(HeroStr, 1),
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1e58d9_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1e58d9_0, HeroStr, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1e58d9, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1e58d9, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1e58d9, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.outer", 1, hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1e58d9_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroStr h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1e58d9(HeroStr h0_x) {
     return ((HeroStr (*)(HeroStr h0_x))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1e58d9, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0outer_1e58d9))(h0_x);
 }
@@ -333,7 +349,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroSt
     t6 = h2_f; t7 = h0_x; t8 = h1_n; t9 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-417-every-function-value-is-named-before-c-is-written.hero", "fixedbugs-417-every-function-value-is-named-before-c-is-written.down", 36, 17); t11 = t6(t7, t10); h3_ret0 = t11; goto hero_bb4; hero_bb2:
 #line 34
     t4 = h0_x; h3_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 337 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
+#line 353 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
     t12 = h3_ret0;
     return t12;
 }
@@ -345,7 +361,12 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs417everyfunctionval
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1b9a87, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1b9a87, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1b9a87, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.down", 2, HERO_CB_KIND(int64_t) + HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1b9a87_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1b9a87_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1b9a87_0, int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1b9a87_2 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1b9a87_1, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1b9a87, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1b9a87, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1b9a87, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.down", 2, hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1b9a87_2);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1b9a87(int64_t h0_x, int64_t h1_n) {
     return ((int64_t (*)(int64_t h0_x, int64_t h1_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1b9a87, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1b9a87))(h0_x, h1_n);
 }
@@ -358,7 +379,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
     t6 = h2_f; t7 = h0_x; t8 = h1_n; t9 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-417-every-function-value-is-named-before-c-is-written.hero", "fixedbugs-417-every-function-value-is-named-before-c-is-written.down", 36, 17); t11 = t6(t7, t10); t13 = h4_own4; h4_own4 = t11; hero_str_decref(t13); h3_ret0 = t11; goto hero_bb4; hero_bb2:
 #line 34
     t4 = h0_x; h3_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 362 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
+#line 383 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
     t12 = h3_ret0;
     hero_str_incref(t12);
     hero_str_release_at(&h4_own4);
@@ -372,7 +393,12 @@ __attribute__((__noinline__)) static HeroStr h_0rcb_fixedbugs417everyfunctionval
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1e58d9, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1e58d9, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1e58d9, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.down", 2, HERO_CB_KIND(HeroStr) + HERO_CB_KIND(int64_t), HERO_CB_KIND(HeroStr));
+enum {
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1e58d9_0 = HERO_CB_FOLD_IN(HeroStr, 1),
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1e58d9_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1e58d9_0, HeroStr, 1),
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1e58d9_2 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1e58d9_1, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1e58d9, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1e58d9, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1e58d9, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.down", 2, hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1e58d9_2);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroStr h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1e58d9(HeroStr h0_x, int64_t h1_n) {
     return ((HeroStr (*)(HeroStr h0_x, int64_t h1_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1e58d9, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0down_1e58d9))(h0_x, h1_n);
 }
@@ -381,14 +407,14 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroSt
 /* pick<i64> */ HERO_TU_LOCAL h_0fn_48ac9712 h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0pick_1b9a87(int64_t h0_x) { HERO_NODEBUG h_0fn_48ac9712 t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
 #line 41
     t2 = h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87; return t2;
-#line 385 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
+#line 411 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
 }
 
 #line 39 "tests/golden/run/fixedbugs-417-every-function-value-is-named-before-c-is-written.hero"
 /* pick<str> */ HERO_TU_LOCAL h_0fn_6f1dc5d7 h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0pick_1e58d9(HeroStr h0_x) { HERO_NODEBUG h_0fn_6f1dc5d7 t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
 #line 41
     t2 = h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9; return t2;
-#line 392 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
+#line 418 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
 }
 
 #line 44 "tests/golden/run/fixedbugs-417-every-function-value-is-named-before-c-is-written.hero"
@@ -396,7 +422,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroSt
     t1 = h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1b9a87; h1_f = t1;
 #line 47
     t3 = h0_x; return t3;
-#line 400 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
+#line 426 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
 }
 
 #line 44 "tests/golden/run/fixedbugs-417-every-function-value-is-named-before-c-is-written.hero"
@@ -404,7 +430,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroSt
     t1 = h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9; h1_f = t1;
 #line 47
     t3 = h0_x;
-#line 408 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
+#line 434 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
     hero_str_incref(t3);
     return t3;
 }
@@ -412,7 +438,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroSt
 #line 19 "tests/golden/run/fixedbugs-417-every-function-value-is-named-before-c-is-written.hero"
 /* ident<P> */ HERO_TU_LOCAL h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_P h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_292e47f2(h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_P h0_x) { hero_thread_guard("fixedbugs417everyfunctionvalueisnamedbeforeciswritten.ident"); HERO_NODEBUG h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_P t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; return t1;
-#line 416 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
+#line 442 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_292e47f2);
@@ -422,7 +448,11 @@ __attribute__((__noinline__)) static h_fixedbugs417everyfunctionvalueisnamedbefo
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_292e47f2, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_292e47f2, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_292e47f2, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.ident", 1, HERO_CB_KIND(h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_P), HERO_CB_KIND(h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_P));
+enum {
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_292e47f2_0 = HERO_CB_FOLD_IN(h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_P, 1),
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_292e47f2_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_292e47f2_0, h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_P, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_292e47f2, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_292e47f2, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_292e47f2, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.ident", 1, hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_292e47f2_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_P h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_292e47f2(h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_P h0_x) {
     return ((h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_P (*)(h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_P h0_x))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_292e47f2, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_292e47f2))(h0_x);
 }
@@ -430,7 +460,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) h_fixe
 #line 19 "tests/golden/run/fixedbugs-417-every-function-value-is-named-before-c-is-written.hero"
 /* ident<str> */ HERO_TU_LOCAL HeroStr h_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9(HeroStr h0_x) { hero_thread_guard("fixedbugs417everyfunctionvalueisnamedbeforeciswritten.ident"); HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x;
-#line 434 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
+#line 464 "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -442,7 +472,11 @@ __attribute__((__noinline__)) static HeroStr h_0rcb_fixedbugs417everyfunctionval
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.ident", 1, HERO_CB_KIND(HeroStr), HERO_CB_KIND(HeroStr));
+enum {
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9_0 = HERO_CB_FOLD_IN(HeroStr, 1),
+    hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9_0, HeroStr, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9, hero_cbd_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9, "fixedbugs417everyfunctionvalueisnamedbeforeciswritten.ident", 1, hero_cbk_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) HeroStr h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9(HeroStr h0_x) {
     return ((HeroStr (*)(HeroStr h0_x))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9, h_0rcb_fixedbugs417everyfunctionvalueisnamedbeforeciswritten_0ident_1e58d9))(h0_x);
 }

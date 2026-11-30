@@ -381,7 +381,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs396twothreadslendat
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs396twothreadslendatonce_worker, hero_cbd_h_0cb_fixedbugs396twothreadslendatonce_worker, h_0rcb_fixedbugs396twothreadslendatonce_worker, "fixedbugs396twothreadslendatonce.worker", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs396twothreadslendatonce_worker_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs396twothreadslendatonce_worker_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs396twothreadslendatonce_worker_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs396twothreadslendatonce_worker, hero_cbd_h_0cb_fixedbugs396twothreadslendatonce_worker, h_0rcb_fixedbugs396twothreadslendatonce_worker, "fixedbugs396twothreadslendatonce.worker", 1, hero_cbk_h_0cb_fixedbugs396twothreadslendatonce_worker_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs396twothreadslendatonce_worker(int64_t h0_seed) {
     return ((int64_t (*)(int64_t h0_seed))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs396twothreadslendatonce_worker, h_0rcb_fixedbugs396twothreadslendatonce_worker))(h0_seed);
 }
@@ -392,7 +396,7 @@ void h_fixedbugs396twothreadslendatonce_main(void) { int64_t h0_a; int64_t h1_b;
     t4 = h_fixedbugs396twothreadslendatonce_worker; t5 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.main", 37, 9}; t6 = hero_ccd_h_fixedbugs396twothreadslendatonce_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t4), t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h1_b = t6;
     t7 = ((__INT64_TYPE__)3); t8 = h_fixedbugs396twothreadslendatonce_worker(t7); h2_here = t8;
     t9 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.main", 39, 11}; t10 = hero_ccd_h_fixedbugs396twothreadslendatonce_hero_thread_join(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } t11 = HERO_STR_LIT(hero_str_20); t12 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-396-two-threads-lend-at-once.hero", "fixedbugs-396-two-threads-lend-at-once.main", 39, 45}; t13 = hero_ccd_h_fixedbugs396twothreadslendatonce_hero_thread_join(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } t14 = HERO_STR_LIT(hero_str_20); t15 = h2_here; hero_print_int(t10); hero_print_str(t11); hero_print_int(t13); hero_print_str(t14); hero_print_int(t15); hero_print_end(); return;
-#line 396 "fixedbugs396twothreadslendatonce.c"
+#line 400 "fixedbugs396twothreadslendatonce.c"
 }
 HERO_TU_LOCAL void h_0opt_1ec004_retain(const h_0opt_1ec004 *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

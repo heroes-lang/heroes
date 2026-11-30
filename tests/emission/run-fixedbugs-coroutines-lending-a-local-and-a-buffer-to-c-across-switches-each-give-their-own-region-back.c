@@ -519,7 +519,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run, hero_cbd_h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run, h_0rcb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run, "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.run", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run, hero_cbd_h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run, h_0rcb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run, "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.run", 1, hero_cbk_h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run, h_0rcb_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_run))(h0_k);
 }
@@ -536,7 +540,7 @@ void h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheiro
     t15 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 106, 9}; t16 = hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_resume(t15); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cr_resume"); hero_unwind_returned(__builtin_frame_address(0)); } h1_b = t16;
     t17 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", "fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.main", 107, 9}; t18 = hero_ccd_h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_cr_resume(t17); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cr_resume"); hero_unwind_returned(__builtin_frame_address(0)); } h2_c = t18;
     t19 = HERO_STR_LIT(hero_str_74ec6011); t20 = h2_c; t21 = HERO_STR_LIT(hero_str_20); t22 = h0_a; t23 = HERO_STR_LIT(hero_str_20); t24 = h1_b; hero_print_str(t19); hero_print_int(t20); hero_print_str(t21); hero_print_int(t22); hero_print_str(t23); hero_print_int(t24); hero_print_end(); return;
-#line 540 "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.c"
+#line 544 "fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_0E0_eq(const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E0 *hero_a, const h_fixedbugscoroutineslendingalocalandabuffertocacrossswitcheseachgivetheirownregionback_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

@@ -677,7 +677,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_theplatformlayerstopsaserver
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve, hero_cbd_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve, h_0rcb_theplatformlayerstopsaserveronarequesttoend_serve, "theplatformlayerstopsaserveronarequesttoend.serve", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve_1 = HERO_CB_FOLD(hero_cbk_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve, hero_cbd_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve, h_0rcb_theplatformlayerstopsaserveronarequesttoend_serve, "theplatformlayerstopsaserveronarequesttoend.serve", 1, hero_cbk_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_theplatformlayerstopsaserveronarequesttoend_serve(int64_t h0_port) {
     return ((int64_t (*)(int64_t h0_port))HERO_CB_IN(hero_cbt_h_0cb_theplatformlayerstopsaserveronarequesttoend_serve, h_0rcb_theplatformlayerstopsaserveronarequesttoend_serve))(h0_port);
 }
@@ -694,7 +698,7 @@ void h_theplatformlayerstopsaserveronarequesttoend_main(void) { int64_t h0_worke
     t30 = h1_kind; t31 = h_theplatformlayerstopsaserveronarequesttoend_HERO_NET_STOPPED(); t32 = t30 == t31; t33 = HERO_STR_LIT(hero_str_37366225); t34 = hero_bool_to_str(t32); t51 = h12_own12; h12_own12 = t34; hero_str_decref(t51); t35 = hero_str_concat(t33, t34); t52 = h13_own13; h13_own13 = t35; hero_str_decref(t52); hero_print_str(t35); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-a-request-to-end.hero", "the-platform-layer-stops-a-server-on-a-request-to-end.main", 64, 32}; t36 = hero_ccd_h_theplatformlayerstopsaserveronarequesttoend_hero_net_stop_asked(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_stop_asked"); } t37 = HERO_STR_LIT(hero_str_24f6e4c); t38 = hero_int_to_str(t36); t53 = h14_own14; h14_own14 = t38; hero_str_decref(t53); t39 = hero_str_concat(t37, t38); t54 = h15_own15; h15_own15 = t39; hero_str_decref(t54); hero_print_str(t39); hero_print_end();
     t40 = HERO_STR_LIT(hero_str_2af20233); hero_print_str(t40); hero_print_end();
-#line 698 "theplatformlayerstopsaserveronarequesttoend.c"
+#line 702 "theplatformlayerstopsaserveronarequesttoend.c"
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);

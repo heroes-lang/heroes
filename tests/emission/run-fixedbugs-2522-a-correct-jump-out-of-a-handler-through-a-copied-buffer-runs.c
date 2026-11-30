@@ -359,7 +359,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_answer, hero_cbd_h_0cb_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_answer, h_0rcb_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_answer, "fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns.answer", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_answer_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_answer_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_answer_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_answer, hero_cbd_h_0cb_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_answer, h_0rcb_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_answer, "fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns.answer", 1, hero_cbk_h_0cb_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_answer_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_answer(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_answer, h_0rcb_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_answer))(h0_n);
 }
@@ -369,7 +373,7 @@ void h_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_main(void)
     t1 = HERO_STR_LIT(hero_str_522fdfd0); t2 = h_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-correct-jump-out-of-a-handler-through-a-copied-buffer-runs.hero", "fixedbugs-2522-a-correct-jump-out-of-a-handler-through-a-copied-buffer-runs.main", 29, 25}; t3 = hero_ccd_h_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_copied_install(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "copied_install"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end();
     t4 = HERO_STR_LIT(hero_str_4337eb9d); t5 = h_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-correct-jump-out-of-a-handler-through-a-copied-buffer-runs.hero", "fixedbugs-2522-a-correct-jump-out-of-a-handler-through-a-copied-buffer-runs.main", 30, 23}; t6 = hero_ccd_h_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_copied_escape(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "copied_escape"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t4); hero_print_int(t6); hero_print_end();
     t7 = HERO_STR_LIT(hero_str_2492bde0); t8 = h_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-correct-jump-out-of-a-handler-through-a-copied-buffer-runs.hero", "fixedbugs-2522-a-correct-jump-out-of-a-handler-through-a-copied-buffer-runs.main", 31, 22}; t9 = hero_ccd_h_fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns_copied_call((h_0fn_48ac9712)hero_callback_of((void (*)(void))t8)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "copied_call"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t7); hero_print_int(t9); hero_print_end(); return;
-#line 373 "fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns.c"
+#line 377 "fixedbugs2522acorrectjumpoutofahandlerthroughacopiedbufferruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

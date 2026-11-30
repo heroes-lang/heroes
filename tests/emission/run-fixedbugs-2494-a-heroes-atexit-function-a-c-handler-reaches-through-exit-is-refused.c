@@ -365,7 +365,10 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end();
     hero_callback_left();
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end, hero_cbd_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end, h_0rcb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end, "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.at_end", 0, 0, 0);
+enum {
+    hero_cbk_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end_0 = HERO_CB_FOLD_VOID,
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end, hero_cbd_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end, h_0rcb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end, "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.at_end", 0, hero_cbk_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end_0);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end(void) {
     ((void (*)(void))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end, h_0rcb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end))();
 }
@@ -376,7 +379,7 @@ void h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_ma
     t4 = HERO_STR_LIT(hero_str_e7f9532); t5 = h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero", "fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.main", 26, 26}; t6 = hero_ccd_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_install(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "leaving_install"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t4); hero_print_int(t6); hero_print_end();
     t7 = HERO_STR_LIT(hero_str_3ea721c7); t8 = h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero", "fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.main", 27, 23}; t9 = hero_ccd_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_raise(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "leaving_raise"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t7); hero_print_int(t9); hero_print_end();
     t10 = HERO_STR_LIT(hero_str_19cafbb3); hero_print_str(t10); hero_print_end(); return;
-#line 380 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
+#line 383 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

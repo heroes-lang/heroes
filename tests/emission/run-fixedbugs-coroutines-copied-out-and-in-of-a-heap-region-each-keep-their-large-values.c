@@ -471,7 +471,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_run, hero_cbd_h_0cb_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_run, h_0rcb_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_run, "fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues.run", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_run_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_run_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_run_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_run, hero_cbd_h_0cb_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_run, h_0rcb_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_run, "fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues.run", 1, hero_cbk_h_0cb_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_run_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_run(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_run, h_0rcb_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_run))(h0_k);
 }
@@ -493,7 +497,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugscoroutinescopiedoutandinofaheap
     t13 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-copied-out-and-in-of-a-heap-region-each-keep-their-large-values.hero", "fixedbugs-coroutines-copied-out-and-in-of-a-heap-region-each-keep-their-large-values.body", 89, 9}; t14 = hero_ccd_h_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_cpo_resume(t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cpo_resume"); hero_unwind_returned(__builtin_frame_address(0)); } h3_a = t14;
     t15 = HERO_STR_LIT(hero_str_55ad8127); t16 = h1_mine.f_a.f_a.f_a.f_a.f_a.f_x; t17 = HERO_STR_LIT(hero_str_615dce4b); t18 = h3_a; t19 = HERO_STR_LIT(hero_str_20); t20 = h2_b; hero_print_str(t15); hero_print_int(t16); hero_print_str(t17); hero_print_int(t18); hero_print_str(t19); hero_print_int(t20); hero_print_end();
     t21 = h1_mine.f_h.f_h.f_h.f_h.f_h.f_x; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_mine); return t21;
-#line 497 "fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues.c"
+#line 501 "fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues.c"
 }
 #undef h1_mine
 #undef t2
@@ -501,7 +505,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugscoroutinescopiedoutandinofaheap
 #line 93 "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-a-heap-region-each-keep-their-large-values.hero"
 void h_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_2eb11980); t2 = ((__INT64_TYPE__)7); t3 = h_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_body(t2); hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
-#line 505 "fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues.c"
+#line 509 "fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_0E0_eq(const h_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_E0 *hero_a, const h_fixedbugscoroutinescopiedoutandinofaheapregioneachkeeptheirlargevalues_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

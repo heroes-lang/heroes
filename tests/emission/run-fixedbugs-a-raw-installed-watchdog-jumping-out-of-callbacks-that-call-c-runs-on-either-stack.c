@@ -330,7 +330,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched, hero_cbd_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched, h_0rcb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched, "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.touched", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched, hero_cbd_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched, h_0rcb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched, "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.touched", 1, hero_cbk_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched, h_0rcb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched))(h0_n);
 }
@@ -347,7 +351,7 @@ int64_t h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneith
     t23 = h2_i; t24 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t23, t24, &t25)) hero_panic_overflow_at("fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.hero", "fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.spin", 45, 13); h2_i = t25; goto hero_bb1; hero_bb3:
 #line 47
     t26 = h1_x; t27 = ((__INT64_TYPE__)255); t28 = t26 & t27; return t28;
-#line 351 "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.c"
+#line 355 "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin);
@@ -357,7 +361,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin, hero_cbd_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin, h_0rcb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin, "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.spin", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin, hero_cbd_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin, h_0rcb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin, "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.spin", 1, hero_cbk_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin, h_0rcb_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin))(h0_n);
 }
@@ -367,7 +375,7 @@ void h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneithers
     t1 = HERO_STR_LIT(hero_str_69dca954); t2 = h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched; t3 = ((__INT64_TYPE__)10000); t4 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.hero", "fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.main", 50, 41}; t5 = hero_ccd_h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_jrs_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3, t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jrs_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t5); hero_print_end();
     t6 = HERO_STR_LIT(hero_str_6d7ae6aa); t7 = h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched; t8 = ((__INT64_TYPE__)10000); t9 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.hero", "fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.main", 51, 37}; t10 = hero_ccd_h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_jrs_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t7), t8, t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jrs_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t6); hero_print_int(t10); hero_print_end();
     t11 = HERO_STR_LIT(hero_str_7479332e); t12 = h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_spin; t13 = h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_touched; t14 = ((__INT64_TYPE__)1000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.hero", "fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack.main", 52, 52}; t15 = hero_ccd_h_fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack_jrs_unseen_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t12), (h_0fn_48ac9712)hero_callback_of((void (*)(void))t13), t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jrs_unseen_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t11); hero_print_int(t15); hero_print_end(); return;
-#line 371 "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.c"
+#line 379 "fixedbugsarawinstalledwatchdogjumpingoutofcallbacksthatcallcrunsoneitherstack.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

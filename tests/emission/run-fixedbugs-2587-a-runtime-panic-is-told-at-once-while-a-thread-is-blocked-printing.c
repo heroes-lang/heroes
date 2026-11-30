@@ -337,7 +337,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2587aruntimepanicis
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_talk, hero_cbd_h_0cb_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_talk, h_0rcb_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_talk, "fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting.talk", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_talk_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_talk_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_talk_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_talk, hero_cbd_h_0cb_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_talk, h_0rcb_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_talk, "fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting.talk", 1, hero_cbk_h_0cb_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_talk_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_talk(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_talk, h_0rcb_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_talk))(h0_n);
 }
@@ -348,7 +352,7 @@ void h_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_main(
     t4 = h_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_talk; t5 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2587-a-runtime-panic-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-runtime-panic-is-told-at-once-while-a-thread-is-blocked-printing.main", 29, 13}; t6 = hero_ccd_h_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t4), t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_t = t6;
     t7 = ((__UINT64_TYPE__)200000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2587-a-runtime-panic-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-runtime-panic-is-told-at-once-while-a-thread-is-blocked-printing.main", 30, 13}; (void)hero_ccd_h_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_usleep(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "usleep"); }
     t9 = h0_t; t10 = ((__INT64_TYPE__)1000); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-2587-a-runtime-panic-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-runtime-panic-is-told-at-once-while-a-thread-is-blocked-printing.main", 31, 38); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2587-a-runtime-panic-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-a-runtime-panic-is-told-at-once-while-a-thread-is-blocked-printing.main", 31, 13}; (void)hero_ccd_h_fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting_hero_thread_join(t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 352 "fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting.c"
+#line 356 "fixedbugs2587aruntimepanicistoldatoncewhileathreadisblockedprinting.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

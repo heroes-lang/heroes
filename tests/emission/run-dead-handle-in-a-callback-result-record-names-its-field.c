@@ -402,7 +402,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_handle_alive(hero_result.b, "the result of the callback `deadhandleinacallbackresultrecordnamesitsfield.give`, at `.b`");
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give, hero_cbd_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give, h_0rcb_deadhandleinacallbackresultrecordnamesitsfield_give, "deadhandleinacallbackresultrecordnamesitsfield.give", 1, HERO_CB_KIND(int32_t), HERO_CB_KIND(struct pair));
+enum {
+    hero_cbk_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give_0 = HERO_CB_FOLD_IN(struct pair, 1),
+    hero_cbk_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give_1 = HERO_CB_FOLD(hero_cbk_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give_0, int32_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give, hero_cbd_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give, h_0rcb_deadhandleinacallbackresultrecordnamesitsfield_give, "deadhandleinacallbackresultrecordnamesitsfield.give", 1, hero_cbk_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) struct pair h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give(int32_t h0_k) {
     return ((struct pair (*)(int32_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_deadhandleinacallbackresultrecordnamesitsfield_give, h_0rcb_deadhandleinacallbackresultrecordnamesitsfield_give))(h0_k);
 }
@@ -410,7 +414,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) struct
 #line 26 "tests/golden/run/dead-handle-in-a-callback-result-record-names-its-field.hero"
 void h_deadhandleinacallbackresultrecordnamesitsfield_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_22e3cba1 t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_21c9984d); t2 = h_deadhandleinacallbackresultrecordnamesitsfield_give; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-in-a-callback-result-record-names-its-field.hero", "dead-handle-in-a-callback-result-record-names-its-field.main", 27, 23}; t3 = hero_ccd_h_deadhandleinacallbackresultrecordnamesitsfield_ask_pair((h_0fn_22e3cba1)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ask_pair"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
-#line 414 "deadhandleinacallbackresultrecordnamesitsfield.c"
+#line 418 "deadhandleinacallbackresultrecordnamesitsfield.c"
 }
 HERO_TU_LOCAL _Bool h_deadhandleinacallbackresultrecordnamesitsfield_0Node_eq(node * const *hero_a, node * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

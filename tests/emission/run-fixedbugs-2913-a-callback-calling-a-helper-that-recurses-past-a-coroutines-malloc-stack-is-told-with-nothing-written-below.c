@@ -294,7 +294,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_enter, hero_cbd_h_0cb_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_enter, h_0rcb_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_enter, "fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow.enter", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_enter_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_enter_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_enter_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_enter, hero_cbd_h_0cb_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_enter, h_0rcb_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_enter, "fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow.enter", 1, hero_cbk_h_0cb_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_enter_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_enter(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_enter, h_0rcb_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_enter))(h0_n);
 }
@@ -302,7 +306,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 28 "tests/golden/run/fixedbugs-2913-a-callback-calling-a-helper-that-recurses-past-a-coroutines-malloc-stack-is-told-with-nothing-written-below.hero"
 void h_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t4, t5, t6; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_31361e06); t2 = ((__INT64_TYPE__)4); t3 = h_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_enter; t4 = ((__INT64_TYPE__)100000); t5 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-a-callback-calling-a-helper-that-recurses-past-a-coroutines-malloc-stack-is-told-with-nothing-written-below.hero", "fixedbugs-2913-a-callback-calling-a-helper-that-recurses-past-a-coroutines-malloc-stack-is-told-with-nothing-written-below.main", 29, 30}; t6 = hero_ccd_h_fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow_canary_run(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3), t4, t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "canary_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t6); hero_print_end(); return;
-#line 306 "fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow.c"
+#line 310 "fixedbugs2913acallbackcallingahelperthatrecursespastacoroutinesmallocstackistoldwithnothingwrittenbelow.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

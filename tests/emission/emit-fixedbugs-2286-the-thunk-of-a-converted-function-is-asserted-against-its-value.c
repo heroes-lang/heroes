@@ -299,7 +299,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_ro_value_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_make, hero_cbd_h_0cb_ro_value_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_make, h_0rcb_ro_value_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_make, "fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue.make", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(struct fixedbugs_2286_small));
+enum {
+    hero_cbk_h_0cb_ro_value_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_make_0 = HERO_CB_FOLD_IN(struct fixedbugs_2286_small, 1),
+    hero_cbk_h_0cb_ro_value_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_make_1 = HERO_CB_FOLD(hero_cbk_h_0cb_ro_value_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_make_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_ro_value_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_make, hero_cbd_h_0cb_ro_value_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_make, h_0rcb_ro_value_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_make, "fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue.make", 1, hero_cbk_h_0cb_ro_value_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_make_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) struct fixedbugs_2286_small h_0cb_ro_value_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_make(int64_t h0_n) {
     return ((struct fixedbugs_2286_small (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_ro_value_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_make, h_0rcb_ro_value_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_make))(h0_n);
 }
@@ -313,7 +317,7 @@ __attribute__((__unused__)) struct fixedbugs_2286_small hero_value_h_fixedbugs22
 #line 18 "tests/golden/emit/fixedbugs-2286-the-thunk-of-a-converted-function-is-asserted-against-its-value.hero"
 void h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_main(void) { HERO_NODEBUG h_0fn_42b7cb7f t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_value_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_make; t2 = ((__INT64_TYPE__)3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2286-the-thunk-of-a-converted-function-is-asserted-against-its-value.hero", "fixedbugs-2286-the-thunk-of-a-converted-function-is-asserted-against-its-value.main", 19, 11}; t3 = hero_ccd_h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_fixedbugs_2286_apply((h_0fn_42b7cb7f)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2286_apply"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t3); hero_print_end(); return;
-#line 317 "fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue.c"
+#line 321 "fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_0Small_eq(const struct fixedbugs_2286_small *hero_a, const struct fixedbugs_2286_small *hero_b) {
     hero_panic("h_fixedbugs2286thethunkofaconvertedfunctionisassertedagainstitsvalue_0Small_eq: a partial record has no structural equality");

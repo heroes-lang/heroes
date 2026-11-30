@@ -375,7 +375,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugscreturningintothepr
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway_body, hero_cbd_h_0cb_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway_body, h_0rcb_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway_body, "fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway_body_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway_body_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway_body_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway_body, hero_cbd_h_0cb_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway_body, h_0rcb_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway_body, "fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway.body", 1, hero_cbk_h_0cb_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway_body_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway_body, h_0rcb_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway_body))(h0_n);
 }
@@ -394,7 +398,7 @@ void h_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaw
     t15 = HERO_STR_LIT(hero_str_4c34fc9a); t16 = h1_acc; t17 = HERO_STR_LIT(hero_str_60ce50e4); hero_print_str(t15); hero_print_int(t16); hero_print_str(t17); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-returning-into-the-program-is-refused-only-on-the-thread-whose-handler-is-away.hero", "fixedbugs-c-returning-into-the-program-is-refused-only-on-the-thread-whose-handler-is-away.main", 48, 9}; (void)hero_ccd_h_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway_cr_release(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cr_release"); }
     t19 = HERO_STR_LIT(hero_str_224cdab1); t20 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-c-returning-into-the-program-is-refused-only-on-the-thread-whose-handler-is-away.hero", "fixedbugs-c-returning-into-the-program-is-refused-only-on-the-thread-whose-handler-is-away.main", 49, 22}; t21 = hero_ccd_h_fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway_hero_thread_join(t20); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } hero_print_str(t19); hero_print_int(t21); hero_print_end(); return;
-#line 398 "fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway.c"
+#line 402 "fixedbugscreturningintotheprogramisrefusedonlyonthethreadwhosehandlerisaway.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

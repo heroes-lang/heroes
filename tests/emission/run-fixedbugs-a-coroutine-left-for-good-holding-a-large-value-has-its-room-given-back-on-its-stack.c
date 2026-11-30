@@ -490,7 +490,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before, hero_cbd_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before, h_0rcb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before, "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.before", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before, hero_cbd_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before, h_0rcb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before, "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.before", 1, hero_cbk_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before, h_0rcb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_before))(h0_k);
 }
@@ -507,7 +511,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugsacoroutineleftforgoodholdingala
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.after", 97, 5}; (void)hero_ccd_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_yield(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cr_yield"); hero_unwind_returned(__builtin_frame_address(0)); }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.after", 98, 5}; (void)hero_ccd_h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_cr_quit(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cr_quit"); hero_unwind_returned(__builtin_frame_address(0)); }
     t5 = h1_v.f_a.f_a.f_a.f_a.f_a.f_x; hero_frame_give(hero_big_t4); hero_frame_give(hero_big_h1_v); return t5;
-#line 511 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
+#line 515 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
 }
 #undef h1_v
 #undef t4
@@ -519,7 +523,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after, hero_cbd_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after, h_0rcb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after, "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.after", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after, hero_cbd_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after, h_0rcb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after, "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.after", 1, hero_cbk_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after, h_0rcb_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_after))(h0_k);
 }
@@ -534,7 +542,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugsacoroutineleftforgoodholdingala
     h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *const hero_big_h1_m = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5)); HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *const hero_big_t2 = (h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5 *)hero_frame_take(sizeof(h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack_e5(&t2, t1); h1_m = t2;
     t3 = h1_m.f_h.f_h.f_h.f_h.f_h.f_x; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_m); return t3;
-#line 538 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
+#line 546 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
 }
 #undef h1_m
 #undef t2
@@ -566,7 +574,7 @@ __attribute__((__noinline__)) void h_fixedbugsacoroutineleftforgoodholdingalarge
     t51 = h6_i1; t52 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t51, t52, &t53)) hero_panic_overflow_at("fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", "fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.main", 115, 9); h6_i1 = t53; goto hero_bb5; hero_bb8:
 #line 120
     t54 = HERO_STR_LIT(hero_str_5a4fc54e); t55 = h0_total; t56 = HERO_STR_LIT(hero_str_20); t57 = h1_big.f_b.f_b.f_b.f_b.f_x; hero_print_str(t54); hero_print_int(t55); hero_print_str(t56); hero_print_int(t57); hero_print_end();
-#line 570 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
+#line 578 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
     hero_array_release_at(&h2_xs0);
     hero_array_release_at(&h5_xs1);
     hero_array_release_at(&h8_own8);
@@ -586,7 +594,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 590 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
+#line 598 "fixedbugsacoroutineleftforgoodholdingalargevaluehasitsroomgivenbackonitsstack.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);

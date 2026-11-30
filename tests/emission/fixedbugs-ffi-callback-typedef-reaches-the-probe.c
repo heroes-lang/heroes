@@ -280,7 +280,10 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     h_fficallbacktypedefreachestheprobe_bye();
     hero_callback_left();
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fficallbacktypedefreachestheprobe_bye, hero_cbd_h_0cb_fficallbacktypedefreachestheprobe_bye, h_0rcb_fficallbacktypedefreachestheprobe_bye, "fficallbacktypedefreachestheprobe.bye", 0, 0, 0);
+enum {
+    hero_cbk_h_0cb_fficallbacktypedefreachestheprobe_bye_0 = HERO_CB_FOLD_VOID,
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fficallbacktypedefreachestheprobe_bye, hero_cbd_h_0cb_fficallbacktypedefreachestheprobe_bye, h_0rcb_fficallbacktypedefreachestheprobe_bye, "fficallbacktypedefreachestheprobe.bye", 0, hero_cbk_h_0cb_fficallbacktypedefreachestheprobe_bye_0);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h_0cb_fficallbacktypedefreachestheprobe_bye(void) {
     ((void (*)(void))HERO_CB_IN(hero_cbt_h_0cb_fficallbacktypedefreachestheprobe_bye, h_0rcb_fficallbacktypedefreachestheprobe_bye))();
 }
@@ -289,7 +292,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h
 void h_fficallbacktypedefreachestheprobe_main(void) { HERO_NODEBUG h_0fn_294870dd t1; HERO_NODEBUG int32_t t2, t3; HERO_NODEBUG _Bool t4; HERO_NODEBUG HeroStr t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fficallbacktypedefreachestheprobe_bye; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-callback-typedef-reaches-the-probe.hero", "ffi-callback-typedef-reaches-the-probe.main", 31, 8}; t2 = hero_ccd_h_fficallbacktypedefreachestheprobe_atexit((h_0fn_294870dd)hero_callback_of((void (*)(void))t1)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "atexit"); hero_unwind_returned(__builtin_frame_address(0)); } t3 = ((__INT64_TYPE__)0); t4 = t2 != t3; if (t4) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
     t5 = HERO_STR_LIT(hero_str_7bcd5f24); hero_print_str(t5); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 293 "fficallbacktypedefreachestheprobe.c"
+#line 296 "fficallbacktypedefreachestheprobe.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

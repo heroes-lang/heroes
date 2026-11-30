@@ -285,7 +285,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer, hero_cbd_h_0cb_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer, h_0rcb_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer, "fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns.answer", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer, hero_cbd_h_0cb_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer, h_0rcb_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer, "fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns.answer", 1, hero_cbk_h_0cb_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer, h_0rcb_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer))(h0_n);
 }
@@ -296,7 +300,7 @@ void h_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_main(void) { HERO_
     t8 = HERO_STR_LIT(hero_str_3a80852); t9 = ((__INT64_TYPE__)0); t10 = ((__INT64_TYPE__)1); t11 = ((__INT64_TYPE__)0); t12 = ((__INT64_TYPE__)0); t13 = h_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.hero", "fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.main", 40, 55}; t14 = hero_ccd_h_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_ck_run(t9, t10, t11, t12, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t13)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ck_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t8); hero_print_int(t14); hero_print_end();
     t15 = HERO_STR_LIT(hero_str_4c08d9d8); t16 = ((__INT64_TYPE__)0); t17 = ((__INT64_TYPE__)0); t18 = ((__INT64_TYPE__)1); t19 = ((__INT64_TYPE__)0); t20 = h_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.hero", "fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.main", 41, 60}; t21 = hero_ccd_h_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_ck_run(t16, t17, t18, t19, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t20)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ck_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t15); hero_print_int(t21); hero_print_end();
     t22 = HERO_STR_LIT(hero_str_6b1cdb46); t23 = ((__INT64_TYPE__)0); t24 = ((__INT64_TYPE__)1); t25 = ((__INT64_TYPE__)1); t26 = ((__INT64_TYPE__)0); t27 = h_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.hero", "fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.main", 42, 60}; t28 = hero_ccd_h_fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns_ck_run(t23, t24, t25, t26, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t27)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ck_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t22); hero_print_int(t28); hero_print_end(); return;
-#line 300 "fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns.c"
+#line 304 "fixedbugs2872ahandleronacoroutinesstackleftbyajumpruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

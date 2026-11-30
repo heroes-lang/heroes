@@ -217,7 +217,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_main_inside_for(int64_t h0_s
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_inside_for, hero_cbd_h_0cb_main_inside_for, h_0rcb_main_inside_for, "main.inside_for", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_main_inside_for_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_main_inside_for_1 = HERO_CB_FOLD(hero_cbk_h_0cb_main_inside_for_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_inside_for, hero_cbd_h_0cb_main_inside_for, h_0rcb_main_inside_for, "main.inside_for", 1, hero_cbk_h_0cb_main_inside_for_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_main_inside_for(int64_t h0_seed) {
     return ((int64_t (*)(int64_t h0_seed))HERO_CB_IN(hero_cbt_h_0cb_main_inside_for, h_0rcb_main_inside_for))(h0_seed);
 }
@@ -239,7 +243,7 @@ double h_main_estimate(void) { HeroArrayHeader * h0_handles = {0}; int64_t h1_i;
     t28 = h4_i0; t29 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("main.hero", "main.estimate", 68, 9); h4_i0 = t30; goto hero_bb4; hero_bb7:
 #line 71
     t31 = h2_hits; t32 = ((__INT64_TYPE__)4); if (__builtin_mul_overflow(t31, t32, &t33)) hero_panic_overflow_at("main.hero", "main.estimate", 71, 19); t34 = hero_int_to_f64(t33); t35 = h_main_THREADS(); t36 = h_main_DARTS(); if (__builtin_mul_overflow(t35, t36, &t37)) hero_panic_overflow_at("main.hero", "main.estimate", 71, 38); t38 = hero_int_to_f64(t37); t39 = t34 / t38;
-#line 243 "main.c"
+#line 247 "main.c"
     hero_array_release_at(&h0_handles);
     hero_array_release_at(&h3_xs0);
     hero_array_release_at(&h6_own6);
@@ -249,7 +253,7 @@ double h_main_estimate(void) { HeroArrayHeader * h0_handles = {0}; int64_t h1_i;
 #line 73 "examples/montecarlo/main.hero"
 void h_main_main(void) { HERO_NODEBUG HeroStr t1, t5, t7; HERO_NODEBUG int64_t t2, t3, t4, t6; HERO_NODEBUG double t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_5a3c82c4); t2 = h_main_THREADS(); t3 = h_main_DARTS(); if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("main.hero", "main.main", 74, 23); t5 = HERO_STR_LIT(hero_str_37603379); t6 = h_main_THREADS(); t7 = HERO_STR_LIT(hero_str_4348212d); t8 = h_main_estimate(); hero_print_str(t1); hero_print_int(t4); hero_print_str(t5); hero_print_int(t6); hero_print_str(t7); hero_print_f64(t8); hero_print_end(); return;
-#line 253 "main.c"
+#line 257 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

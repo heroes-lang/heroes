@@ -620,7 +620,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_theplatformlayerstopsaserver
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve, hero_cbd_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve, h_0rcb_theplatformlayerstopsaserveronaninterrupt_serve, "theplatformlayerstopsaserveronaninterrupt.serve", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve_1 = HERO_CB_FOLD(hero_cbk_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve, hero_cbd_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve, h_0rcb_theplatformlayerstopsaserveronaninterrupt_serve, "theplatformlayerstopsaserveronaninterrupt.serve", 1, hero_cbk_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_theplatformlayerstopsaserveronaninterrupt_serve(int64_t h0_port) {
     return ((int64_t (*)(int64_t h0_port))HERO_CB_IN(hero_cbt_h_0cb_theplatformlayerstopsaserveronaninterrupt_serve, h_0rcb_theplatformlayerstopsaserveronaninterrupt_serve))(h0_port);
 }
@@ -635,7 +639,7 @@ void h_theplatformlayerstopsaserveronaninterrupt_main(void) { int64_t h0_worker;
     t21 = h1_kind; t22 = h_theplatformlayerstopsaserveronaninterrupt_HERO_NET_STOPPED(); t23 = t21 == t22; t24 = HERO_STR_LIT(hero_str_37366225); t25 = hero_bool_to_str(t23); t38 = h8_own8; h8_own8 = t25; hero_str_decref(t38); t26 = hero_str_concat(t24, t25); t39 = h9_own9; h9_own9 = t26; hero_str_decref(t39); hero_print_str(t26); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-stops-a-server-on-an-interrupt.hero", "the-platform-layer-stops-a-server-on-an-interrupt.main", 62, 32}; t27 = hero_ccd_h_theplatformlayerstopsaserveronaninterrupt_hero_net_stop_asked(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_stop_asked"); } t28 = HERO_STR_LIT(hero_str_24f6e4c); t29 = hero_int_to_str(t27); t40 = h10_own10; h10_own10 = t29; hero_str_decref(t40); t30 = hero_str_concat(t28, t29); t41 = h11_own11; h11_own11 = t30; hero_str_decref(t41); hero_print_str(t30); hero_print_end();
     t31 = HERO_STR_LIT(hero_str_2af20233); hero_print_str(t31); hero_print_end();
-#line 639 "theplatformlayerstopsaserveronaninterrupt.c"
+#line 643 "theplatformlayerstopsaserveronaninterrupt.c"
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);

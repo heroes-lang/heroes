@@ -176,7 +176,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2287fourthreadsouto
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down, hero_cbd_h_0cb_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down, h_0rcb_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down, "fixedbugs2287fourthreadsoutofstackatoncetellonewholeline.down", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down, hero_cbd_h_0cb_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down, h_0rcb_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down, "fixedbugs2287fourthreadsoutofstackatoncetellonewholeline.down", 1, hero_cbk_h_0cb_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down, h_0rcb_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down))(h0_n);
 }
@@ -188,7 +192,7 @@ void h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_main(void) { int
     t7 = h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down; t8 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.hero", "fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.main", 26, 9}; t9 = hero_ccd_h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t7), t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h2_c = t9;
     t10 = ((__INT64_TYPE__)1); t11 = h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_down(t10); h3_here = t11;
     t12 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.hero", "fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.main", 28, 11}; t13 = hero_ccd_h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_hero_thread_join(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } t14 = HERO_STR_LIT(hero_str_20); t15 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.hero", "fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.main", 28, 45}; t16 = hero_ccd_h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_hero_thread_join(t15); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } t17 = HERO_STR_LIT(hero_str_20); t18 = h2_c; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.hero", "fixedbugs-2287-four-threads-out-of-stack-at-once-tell-one-whole-line.main", 28, 79}; t19 = hero_ccd_h_fixedbugs2287fourthreadsoutofstackatoncetellonewholeline_hero_thread_join(t18); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } t20 = HERO_STR_LIT(hero_str_20); t21 = h3_here; hero_print_int(t13); hero_print_str(t14); hero_print_int(t16); hero_print_str(t17); hero_print_int(t19); hero_print_str(t20); hero_print_int(t21); hero_print_end(); return;
-#line 192 "fixedbugs2287fourthreadsoutofstackatoncetellonewholeline.c"
+#line 196 "fixedbugs2287fourthreadsoutofstackatoncetellonewholeline.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

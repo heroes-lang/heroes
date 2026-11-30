@@ -448,7 +448,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_inner, hero_cbd_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_inner, h_0rcb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_inner, "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.inner", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_inner_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_inner_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_inner_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_inner, hero_cbd_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_inner, h_0rcb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_inner, "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.inner", 1, hero_cbk_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_inner_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_inner(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_inner, h_0rcb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_inner))(h0_n);
 }
@@ -464,7 +468,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2752nestedcallbacksholdingroomj
     t1 = h0_n; h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_e5(&t2, t1); h1_v = t2;
     t3 = h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_inner; t4 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.hero", "fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.outer", 96, 11}; t5 = hero_ccd_h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_lv_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t3), t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_try"); hero_unwind_returned(__builtin_frame_address(0)); } h2_got = t5;
     t6 = h2_got; t7 = h1_v.f_d.f_d.f_d.f_d.f_d.f_x; if (__builtin_add_overflow(t6, t7, &t8)) hero_panic_overflow_at("fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.hero", "fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.outer", 97, 12); t9 = h0_n; if (__builtin_sub_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.hero", "fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.outer", 97, 12); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v); return t10;
-#line 468 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
+#line 472 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
 }
 #undef h1_v
 #undef t2
@@ -476,7 +480,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_outer, hero_cbd_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_outer, h_0rcb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_outer, "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.outer", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_outer_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_outer_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_outer_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_outer, hero_cbd_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_outer, h_0rcb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_outer, "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.outer", 1, hero_cbk_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_outer_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_outer(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_outer, h_0rcb_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_outer))(h0_n);
 }
@@ -491,7 +499,7 @@ void h_fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback_main
     t18 = h2_i0; t19 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t18, t19, &t20)) hero_panic_overflow_at("fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.hero", "fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back.main", 102, 9); h2_i0 = t20; goto hero_bb1; hero_bb4:
 #line 105
     t21 = HERO_STR_LIT(hero_str_25365b27); t22 = h0_total; hero_print_str(t21); hero_print_int(t22); hero_print_end();
-#line 495 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
+#line 503 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
     hero_array_release_at(&h1_xs0);
     hero_array_release_at(&h4_own4);
     return;
@@ -505,7 +513,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 509 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
+#line 517 "fixedbugs2752nestedcallbacksholdingroomjumpedtoeitherlevelgiveitback.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);

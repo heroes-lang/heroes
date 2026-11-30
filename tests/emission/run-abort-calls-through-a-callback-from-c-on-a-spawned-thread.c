@@ -333,7 +333,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_pick, hero_cbd_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_pick, h_0rcb_abortcallsthroughacallbackfromconaspawnedthread_pick, "abortcallsthroughacallbackfromconaspawnedthread.pick", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_pick_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_pick_1 = HERO_CB_FOLD(hero_cbk_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_pick_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_pick, hero_cbd_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_pick, h_0rcb_abortcallsthroughacallbackfromconaspawnedthread_pick, "abortcallsthroughacallbackfromconaspawnedthread.pick", 1, hero_cbk_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_pick_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_abortcallsthroughacallbackfromconaspawnedthread_pick(int64_t h0_at) {
     return ((int64_t (*)(int64_t h0_at))HERO_CB_IN(hero_cbt_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_pick, h_0rcb_abortcallsthroughacallbackfromconaspawnedthread_pick))(h0_at);
 }
@@ -341,7 +345,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 21 "tests/golden/run/abort-calls-through-a-callback-from-c-on-a-spawned-thread.hero"
 int64_t h_abortcallsthroughacallbackfromconaspawnedthread_middle(int64_t h0_x) { hero_thread_guard("abortcallsthroughacallbackfromconaspawnedthread.middle"); HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_abortcallsthroughacallbackfromconaspawnedthread_pick; t2 = h0_x; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-calls-through-a-callback-from-c-on-a-spawned-thread.hero", "abort-calls-through-a-callback-from-c-on-a-spawned-thread.middle", 22, 12}; t3 = hero_ccd_h_abortcallsthroughacallbackfromconaspawnedthread_abort_calls_through((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "abort_calls_through"); hero_unwind_returned(__builtin_frame_address(0)); } return t3;
-#line 345 "abortcallsthroughacallbackfromconaspawnedthread.c"
+#line 349 "abortcallsthroughacallbackfromconaspawnedthread.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_middle);
@@ -351,7 +355,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_middle, hero_cbd_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_middle, h_0rcb_abortcallsthroughacallbackfromconaspawnedthread_middle, "abortcallsthroughacallbackfromconaspawnedthread.middle", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_middle_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_middle_1 = HERO_CB_FOLD(hero_cbk_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_middle_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_middle, hero_cbd_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_middle, h_0rcb_abortcallsthroughacallbackfromconaspawnedthread_middle, "abortcallsthroughacallbackfromconaspawnedthread.middle", 1, hero_cbk_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_middle_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_abortcallsthroughacallbackfromconaspawnedthread_middle(int64_t h0_x) {
     return ((int64_t (*)(int64_t h0_x))HERO_CB_IN(hero_cbt_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_middle, h_0rcb_abortcallsthroughacallbackfromconaspawnedthread_middle))(h0_x);
 }
@@ -359,7 +367,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 24 "tests/golden/run/abort-calls-through-a-callback-from-c-on-a-spawned-thread.hero"
 int64_t h_abortcallsthroughacallbackfromconaspawnedthread_worker(int64_t h0_at) { hero_thread_guard("abortcallsthroughacallbackfromconaspawnedthread.worker"); HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_abortcallsthroughacallbackfromconaspawnedthread_middle; t2 = h0_at; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-calls-through-a-callback-from-c-on-a-spawned-thread.hero", "abort-calls-through-a-callback-from-c-on-a-spawned-thread.worker", 25, 12}; t3 = hero_ccd_h_abortcallsthroughacallbackfromconaspawnedthread_abort_calls_through((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "abort_calls_through"); hero_unwind_returned(__builtin_frame_address(0)); } return t3;
-#line 363 "abortcallsthroughacallbackfromconaspawnedthread.c"
+#line 371 "abortcallsthroughacallbackfromconaspawnedthread.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_worker);
@@ -369,7 +377,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_worker, hero_cbd_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_worker, h_0rcb_abortcallsthroughacallbackfromconaspawnedthread_worker, "abortcallsthroughacallbackfromconaspawnedthread.worker", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_worker_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_worker_1 = HERO_CB_FOLD(hero_cbk_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_worker_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_worker, hero_cbd_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_worker, h_0rcb_abortcallsthroughacallbackfromconaspawnedthread_worker, "abortcallsthroughacallbackfromconaspawnedthread.worker", 1, hero_cbk_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_worker_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_abortcallsthroughacallbackfromconaspawnedthread_worker(int64_t h0_at) {
     return ((int64_t (*)(int64_t h0_at))HERO_CB_IN(hero_cbt_h_0cb_abortcallsthroughacallbackfromconaspawnedthread_worker, h_0rcb_abortcallsthroughacallbackfromconaspawnedthread_worker))(h0_at);
 }
@@ -378,7 +390,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_abortcallsthroughacallbackfromconaspawnedthread_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     t2 = h_abortcallsthroughacallbackfromconaspawnedthread_worker; t3 = ((__INT64_TYPE__)9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-calls-through-a-callback-from-c-on-a-spawned-thread.hero", "abort-calls-through-a-callback-from-c-on-a-spawned-thread.main", 29, 28}; t4 = hero_ccd_h_abortcallsthroughacallbackfromconaspawnedthread_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-calls-through-a-callback-from-c-on-a-spawned-thread.hero", "abort-calls-through-a-callback-from-c-on-a-spawned-thread.main", 29, 11}; t5 = hero_ccd_h_abortcallsthroughacallbackfromconaspawnedthread_hero_thread_join(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } hero_print_int(t5); hero_print_end(); return;
-#line 382 "abortcallsthroughacallbackfromconaspawnedthread.c"
+#line 394 "abortcallsthroughacallbackfromconaspawnedthread.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

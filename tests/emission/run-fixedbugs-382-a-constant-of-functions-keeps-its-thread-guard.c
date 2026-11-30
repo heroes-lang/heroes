@@ -192,7 +192,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs382aconstantoffunct
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_twice, hero_cbd_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_twice, h_0rcb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_twice, "fixedbugs382aconstantoffunctionskeepsitsthreadguard.twice", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_twice_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_twice_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_twice_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_twice, hero_cbd_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_twice, h_0rcb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_twice, "fixedbugs382aconstantoffunctionskeepsitsthreadguard.twice", 1, hero_cbk_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_twice_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_twice(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_twice, h_0rcb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_twice))(h0_n);
 }
@@ -200,7 +204,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 19 "tests/golden/run/fixedbugs-382-a-constant-of-functions-keeps-its-thread-guard.hero"
 int64_t h_fixedbugs382aconstantoffunctionskeepsitsthreadguard_thrice(int64_t h0_n) { hero_thread_guard("fixedbugs382aconstantoffunctionskeepsitsthreadguard.thrice"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)3); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-382-a-constant-of-functions-keeps-its-thread-guard.hero", "fixedbugs-382-a-constant-of-functions-keeps-its-thread-guard.thrice", 20, 12); return t3;
-#line 204 "fixedbugs382aconstantoffunctionskeepsitsthreadguard.c"
+#line 208 "fixedbugs382aconstantoffunctionskeepsitsthreadguard.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_thrice);
@@ -210,7 +214,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs382aconstantoffunct
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_thrice, hero_cbd_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_thrice, h_0rcb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_thrice, "fixedbugs382aconstantoffunctionskeepsitsthreadguard.thrice", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_thrice_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_thrice_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_thrice_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_thrice, hero_cbd_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_thrice, h_0rcb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_thrice, "fixedbugs382aconstantoffunctionskeepsitsthreadguard.thrice", 1, hero_cbk_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_thrice_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_thrice(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_thrice, h_0rcb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_thrice))(h0_n);
 }
@@ -225,7 +233,7 @@ int64_t h_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker(int64_t h0_
     t16 = h3_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("fixedbugs-382-a-constant-of-functions-keeps-its-thread-guard.hero", "fixedbugs-382-a-constant-of-functions-keeps-its-thread-guard.worker", 25, 9); h3_i0 = t18; goto hero_bb1; hero_bb4:
 #line 28
     t19 = h1_total;
-#line 229 "fixedbugs382aconstantoffunctionskeepsitsthreadguard.c"
+#line 237 "fixedbugs382aconstantoffunctionskeepsitsthreadguard.c"
     hero_array_release_at(&h2_xs0);
     hero_array_release_at(&h5_own5);
     return t19;
@@ -238,7 +246,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs382aconstantoffunct
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker, hero_cbd_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker, h_0rcb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker, "fixedbugs382aconstantoffunctionskeepsitsthreadguard.worker", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker, hero_cbd_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker, h_0rcb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker, "fixedbugs382aconstantoffunctionskeepsitsthreadguard.worker", 1, hero_cbk_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker, h_0rcb_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker))(h0_n);
 }
@@ -247,7 +259,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_fixedbugs382aconstantoffunctionskeepsitsthreadguard_main(void) { int64_t h0_spawned; HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *h2_own2 = {0}, *t10, *t16, *t18, *t19; HERO_NODEBUG h_0fn_48ac9712 t1, t12; HERO_NODEBUG int64_t t2, t3, t4, t5, t7, t8, t11, t13, t14, t17; HERO_NODEBUG HeroStr t6, t9, t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker; t2 = ((__INT64_TYPE__)5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-382-a-constant-of-functions-keeps-its-thread-guard.hero", "fixedbugs-382-a-constant-of-functions-keeps-its-thread-guard.main", 31, 15}; t3 = hero_ccd_h_fixedbugs382aconstantoffunctionskeepsitsthreadguard_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h0_spawned = t3;
     t4 = ((__INT64_TYPE__)7); t5 = h_fixedbugs382aconstantoffunctionskeepsitsthreadguard_worker(t4); t6 = HERO_STR_LIT(hero_str_20); t7 = h0_spawned; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-382-a-constant-of-functions-keeps-its-thread-guard.hero", "fixedbugs-382-a-constant-of-functions-keeps-its-thread-guard.main", 32, 27}; t8 = hero_ccd_h_fixedbugs382aconstantoffunctionskeepsitsthreadguard_hero_thread_join(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } t9 = HERO_STR_LIT(hero_str_20); t10 = h_fixedbugs382aconstantoffunctionskeepsitsthreadguard_STEPS(); t18 = h1_own1; h1_own1 = t10; hero_array_decref(t18); t11 = ((__INT64_TYPE__)1); t12 = ((void)((t10 == ((void *)0) || t11 < 0 || t11 >= t10->len) ? hero_panic_index_at(t10, t11, "fixedbugs-382-a-constant-of-functions-keeps-its-thread-guard.hero", "fixedbugs-382-a-constant-of-functions-keeps-its-thread-guard.main", 32, 67) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t10) != sizeof(h_0fn_48ac9712) ? hero_unreachable() : (void)0), ((h_0fn_48ac9712 const *)(const void *)(t10 + 1))[t11]); t13 = ((__INT64_TYPE__)4); t14 = t12(t13); t15 = HERO_STR_LIT(hero_str_20); t16 = h_fixedbugs382aconstantoffunctionskeepsitsthreadguard_STEPS(); t19 = h2_own2; h2_own2 = t16; hero_array_decref(t19); t17 = ((void)(t16 == ((void *)0) ? ((void)hero_array_len(t16), hero_unreachable()) : (void)0), t16->len); hero_print_int(t5); hero_print_str(t6); hero_print_int(t8); hero_print_str(t9); hero_print_int(t14); hero_print_str(t15); hero_print_int(t17); hero_print_end();
-#line 251 "fixedbugs382aconstantoffunctionskeepsitsthreadguard.c"
+#line 263 "fixedbugs382aconstantoffunctionskeepsitsthreadguard.c"
     hero_array_release_at(&h1_own1);
     hero_array_release_at(&h2_own2);
     return;

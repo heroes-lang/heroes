@@ -334,7 +334,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_plus_one, hero_cbd_h_0cb_main_plus_one, h_0rcb_main_plus_one, "main.plus_one", 1, HERO_CB_KIND(int32_t), HERO_CB_KIND(int32_t));
+enum {
+    hero_cbk_h_0cb_main_plus_one_0 = HERO_CB_FOLD_IN(int32_t, 1),
+    hero_cbk_h_0cb_main_plus_one_1 = HERO_CB_FOLD(hero_cbk_h_0cb_main_plus_one_0, int32_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_plus_one, hero_cbd_h_0cb_main_plus_one, h_0rcb_main_plus_one, "main.plus_one", 1, hero_cbk_h_0cb_main_plus_one_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int32_t h_0cb_main_plus_one(int32_t h0_n) {
     return ((int32_t (*)(int32_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_main_plus_one, h_0rcb_main_plus_one))(h0_n);
 }
@@ -345,13 +349,13 @@ void h_main_main(void) { h_0fn_59857e3b h0_f; HERO_NODEBUG h_0fn_59857e3b t1, t3
     t3 = h_vals_absolute(); h0_f = t3;
     t4 = h0_f; t5 = ((__INT64_TYPE__)-7); t6 = t4(t5); hero_print_int(t6); hero_print_end();
     t7 = h_main_plus_one; t8 = ((__INT64_TYPE__)-7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 32, 11}; t9 = hero_ccd_h_main_call_back2913((h_0fn_59857e3b)hero_callback_of((void (*)(void))t7), t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "call_back2913"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t9); hero_print_end(); return;
-#line 349 "main.c"
+#line 353 "main.c"
 }
 
 #line 8 "tests/golden/run/fixedbugs-2913-a-bound-function-made-a-value-in-one-module-is-the-function-c-compares-in-another.case/vals.hero"
 h_0fn_59857e3b h_vals_absolute(void) { HERO_NODEBUG h_0fn_59857e3b t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_value_abs; return t1;
-#line 355 "main.c"
+#line 359 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

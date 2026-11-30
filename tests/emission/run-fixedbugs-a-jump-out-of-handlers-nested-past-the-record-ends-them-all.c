@@ -282,7 +282,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_depth_of, hero_cbd_h_0cb_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_depth_of, h_0rcb_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_depth_of, "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.depth_of", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_depth_of_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_depth_of_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_depth_of_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_depth_of, hero_cbd_h_0cb_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_depth_of, h_0rcb_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_depth_of, "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.depth_of", 1, hero_cbk_h_0cb_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_depth_of_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_depth_of(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_depth_of, h_0rcb_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_depth_of))(h0_n);
 }
@@ -293,7 +297,7 @@ void h_fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall_main(void) { HE
     t12 = ((__INT64_TYPE__)4); t13 = ((__INT64_TYPE__)8); t14 = ((__INT64_TYPE__)9); t15 = ((__INT64_TYPE__)12); t16 = ((__INT64_TYPE__)40); t17 = hero_array_new(&hero_desc_int, 5); hero_array_push_owned(&t17, &t12); hero_array_push_owned(&t17, &t13); hero_array_push_owned(&t17, &t14); hero_array_push_owned(&t17, &t15); hero_array_push_owned(&t17, &t16); t44 = h7_own7; h7_own7 = t17; hero_array_decref(t44); t45 = h3_xs1; hero_array_incref(t17); h3_xs1 = t17; hero_array_decref(t45); t18 = ((__INT64_TYPE__)0); h4_i1 = t18; goto hero_bb5; hero_bb3:
 #line 28
     t39 = h1_i0; t40 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t39, t40, &t41)) hero_panic_overflow_at("fixedbugs-a-jump-out-of-handlers-nested-past-the-record-ends-them-all.hero", "fixedbugs-a-jump-out-of-handlers-nested-past-the-record-ends-them-all.main", 28, 9); h1_i0 = t41; goto hero_bb1; hero_bb4:
-#line 297 "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.c"
+#line 301 "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.c"
     hero_array_release_at(&h0_xs0);
     hero_array_release_at(&h3_xs1);
     hero_array_release_at(&h6_own6);
@@ -313,7 +317,7 @@ hero_bb5:
     hero_print_str(t26); hero_print_int(t27); hero_print_str(t28); hero_print_int(t29); hero_print_str(t30); hero_print_int(t35); hero_print_end(); goto hero_bb7; hero_bb7:
 #line 29
     t36 = h4_i1; t37 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t36, t37, &t38)) hero_panic_overflow_at("fixedbugs-a-jump-out-of-handlers-nested-past-the-record-ends-them-all.hero", "fixedbugs-a-jump-out-of-handlers-nested-past-the-record-ends-them-all.main", 29, 13); h4_i1 = t38; goto hero_bb5; hero_bb8: goto hero_bb3;
-#line 317 "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.c"
+#line 321 "fixedbugsajumpoutofhandlersnestedpasttherecordendsthemall.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
