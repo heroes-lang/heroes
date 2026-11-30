@@ -176,9 +176,52 @@ static hero_unwind_mutex hero_unwind_lock = SRWLOCK_INIT;
 static void hero_unwind_take(void) { AcquireSRWLockExclusive(&hero_unwind_lock); }
 static void hero_unwind_drop(void) { ReleaseSRWLockExclusive(&hero_unwind_lock); }
 #else
+/* THE LOCK IS HELD WITH THE THREAD'S SIGNALS HELD (defect d-lane-sigjudge-2).
+ * A handler a program's C installs past this runtime and leaving by a jump
+ * this runtime never sees may leave a callback at any instruction
+ * (`run/fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-...`),
+ * and one that left a frame holding this lock left it held for good: in Linux
+ * arm64 under `--sanitize -O0` the next callback to place its code waited for
+ * it with nothing said, 5 runs of 56 (lane sigjudge's lock probe: the one take
+ * the run made, by the first callback's `hero_unwind_place`, never dropped).
+ * So every signal but a fault's is held from before the lock is taken to
+ * after it is given back, as `parts/cbstack.c` holds its own windows (on
+ * Darwin a window of deferral for the handlers the runtime's trampoline
+ * enters, the mask for the rest), the mask the thread had kept beside the
+ * lock, read and written by its holder alone. */
 static pthread_mutex_t hero_unwind_lock = PTHREAD_MUTEX_INITIALIZER;
-static void hero_unwind_take(void) { pthread_mutex_lock(&hero_unwind_lock); }
-static void hero_unwind_drop(void) { pthread_mutex_unlock(&hero_unwind_lock); }
+static sigset_t hero_unwind_was;
+#if defined(HERO_CB_SWITCHED)
+/* `parts/cbstack.c`, later in this unit. */
+static void hero_cb_hold_all(sigset_t *was);
+static void hero_cb_let_all(const sigset_t *was);
+#define HERO_UNWIND_HOLD(was) hero_cb_hold_all(was)
+#define HERO_UNWIND_LET(was) hero_cb_let_all(was)
+#else
+static void hero_unwind_hold(sigset_t *was) {
+    sigset_t every;
+    sigfillset(&every);
+    sigdelset(&every, SIGSEGV);
+    sigdelset(&every, SIGBUS);
+    sigdelset(&every, SIGILL);
+    sigdelset(&every, SIGFPE);
+    sigdelset(&every, SIGTRAP);
+    pthread_sigmask(SIG_SETMASK, &every, was);
+}
+#define HERO_UNWIND_HOLD(was) hero_unwind_hold(was)
+#define HERO_UNWIND_LET(was) pthread_sigmask(SIG_SETMASK, (was), NULL)
+#endif
+static void hero_unwind_take(void) {
+    sigset_t was;
+    HERO_UNWIND_HOLD(&was);
+    pthread_mutex_lock(&hero_unwind_lock);
+    hero_unwind_was = was;
+}
+static void hero_unwind_drop(void) {
+    sigset_t was = hero_unwind_was;
+    pthread_mutex_unlock(&hero_unwind_lock);
+    HERO_UNWIND_LET(&was);
+}
 #endif
 
 /* Every group waiting, the newest first, under the lock. */

@@ -391,15 +391,28 @@ __asm__(".text\n.p2align 4\n.globl " HERO_FIBER_SYM "\n" HERO_FIBER_HIDE HERO_FI
 #error "a jump is moved onto the stack it lands on on AArch64 and x86-64 alone"
 #endif
 
-/* On the stack it lands on: told there, and what the telling doomed
+/* On the stack the jump lands on: told there, and what the telling doomed
  * destroyed, since nothing of the jump returns from here (defect
- * d-lane-route-sig2-3). */
-__attribute__((noreturn, no_sanitize("address"))) static void hero_fiber_landed(HeroFiberLeap *l) {
-    if (l->tell) hero_fiber_tell(l->own, l->lo, l->hi, l->t);
-    if (l->own != NULL) l->own->fiber_owed = 0;
-    hero_fiber_settle(l->own);
-    pthread_sigmask(SIG_SETMASK, &l->was, NULL);
-    l->real(l->env, l->val);
+ * d-lane-route-sig2-3). THE MOVE'S RECORD IS COPIED INTO THIS FRAME
+ * BEFORE THE MASK IS GIVEN BACK (defect d-lane-sigjudge-1): it lies in
+ * `hero_fiber_leap`'s frame on the stack the jump left, and on Linux, whose
+ * kernel reads "on the alternate stack" from the stack pointer, a signal let
+ * in by the give-back is delivered at the alternate stack's top, over that
+ * frame. Read there after the give-back, the record read the jump's function
+ * as null where a second alarm's handler had returned in between (Linux arm64
+ * `--sanitize -O0`, lane sigjudge's
+ * `run/fixedbugs-a-handler-returning-inside-a-watchdogs-jump-off-...`: 4 runs
+ * of 30, ASan's SEGV at pc 0 called from here; a probe comparing the record
+ * across the give-back told it changed in exactly its 5 failing runs of 30;
+ * copied first, 30 of 30). */
+__attribute__((noreturn, no_sanitize("address"))) static void hero_fiber_landed(HeroFiberLeap *from) {
+    HeroFiberLeap l;
+    memcpy(&l, from, sizeof l);
+    if (l.tell) hero_fiber_tell(l.own, l.lo, l.hi, l.t);
+    if (l.own != NULL) l.own->fiber_owed = 0;
+    hero_fiber_settle(l.own);
+    pthread_sigmask(SIG_SETMASK, &l.was, NULL);
+    l.real(l.env, l.val);
     __builtin_unreachable();
 }
 

@@ -1,0 +1,34 @@
+# Fixed 2026-11-30, defect d-lane-sighold-2, lane sigjudge (step 249a): a
+# watchdog on `main` whose alarm repeats every 100 microseconds (1
+# millisecond under Linux's sanitizer) `siglongjmp`s from an alternate stack
+# back into its loop 20,000 times (2,000 there), beside a second alarm whose
+# handler, on the same alternate stack, counts and returns. Correct C, by
+# spec section 13: every jump lands back in the loop's function, which the
+# signal interrupted, and the second handler only counts.
+# Symptom: on this Mac at -O0, 5 runs of 10 ended by SIGSEGV with nothing
+# said (in `_longjmp`, a pointer read back failing its authentication, the
+# crash report of lane sigjudge's probe of the same shape); and the probe at
+# -O2, 2 runs of 10 refused at C's return, the watchdog's handler said to be
+# left by a jump off its stack to anywhere but back into the call the signal
+# interrupted.
+# Cause: the runtime's jump on Darwin gave the buffer's mask back, then the
+# thread's on-the-alternate-stack flag, and only then moved the stack
+# pointer, so a second alarm taken between the two was delivered at the
+# alternate stack's top over the live frames of the jump, and returned into
+# frames it had overwritten; Darwin's kernel keeps that flag where Linux
+# reads the stack pointer.
+# Fix: a jump leaving the alternate stack moves onto the stack it lands on
+# first, every signal but a fault's held, then gives the mask back and jumps
+# from there.
+# And in Linux arm64 under `--sanitize -O0`, defect d-lane-sigjudge-1 (step
+# 249d): 4 runs of 30 ended by AddressSanitizer's SEGV at pc 0, the
+# sanitizer's own move reading its record from the alternate stack after
+# giving the mask back, where Linux delivered the second alarm over it; the
+# record is copied first.
+# MUST RUN, every jump made and the second handler returned.
+extern "fixedbugs-a-handler-returning-inside-a-watchdogs-jump-off-the-alternate-stack-resumes-the-jump-whole.h"
+    function hz_run() -> i64
+    function hz_returned() -> i64
+
+function main()
+    print("every jump made ", hz_run(), ", the second alarm's handler returned ", hz_returned())
