@@ -147,6 +147,221 @@ void (*hero_cb_value_given(void (*f)(void)))(void) {
     return f;
 }
 
+#if defined(__APPLE__)
+/* ON DARWIN A HOLD OF THIS FILE DEFERS A SIGNAL, NEVER MASKS IT (defect
+ * d-lane-ci13-triage-2; lane sighold, step 247a). Darwin's kernel hands a
+ * signal sent to the process to a thread when it is sent: the first thread
+ * whose mask lets it through, else the process's first thread, where it waits
+ * for that thread alone (this lane's `route.c`, this Mac: a worker holding
+ * every signal while `main` held SIGUSR1, a `kill` to the process, 20 rounds
+ * of 20 pending on `main` and handled there once `main` let it through, none
+ * on the worker; a hold of SIGUSR1 alone the same). Linux keeps such a signal
+ * for the process, taken by the first thread that lets it through. So a
+ * thread this runtime holds for a few instructions (a callback's switch of
+ * stacks under the sanitizer, a stack mapped or given back) took a signal the
+ * program left to it alone away from it for good: case 2496 under
+ * `--sanitize` read 179 to 199 of its 200 rounds, 10 runs of 10, each
+ * missing round a signal pending on `main` right after its sending (the
+ * lane's probe, `sigpending` read there, 6 runs of 6), and 200 of 200 with
+ * the switch's hold compiled out.
+ * So on Darwin a hold counts a window open on its thread (`depth`) and holds
+ * by the mask only the signals whose handler the runtime's trampoline does
+ * not enter (`hero_cb_held_by_mask`), the mask they joined read into the
+ * hold's slot. Every handler a program's C installs through the C library is
+ * entered through that trampoline (`parts/rebind.c`), which asks first
+ * whether a window is open on its thread, and if one is
+ * (`hero_cb_held_defer`) keeps the delivery's information, holds the signal
+ * in the mask the kernel gives back at the handler's return, sends it again
+ * to its own thread and returns, the program's handler not called. The hold's
+ * give-back sets the mask from its slot, the window closed, and the signal is
+ * taken there, on the thread the kernel chose, where the stack pointer and
+ * the sanitizer name one stack; its handler is handed the information kept
+ * (`hero_cb_held_take`), the second sending's own naming no sender (the
+ * lane's `defer.c`, this Mac: 50 rounds of 50 taken on the worker, the kept
+ * `si_pid` the sender's, the second sending's 0). A fault's five signals are
+ * never deferred, as they are never held. A thread with no record keyed (one
+ * this runtime never claimed) holds every signal by the mask as before. What
+ * it does not reach, said: a signal still held by the mask, its handler
+ * installed past the trampoline (`parts/rebind.c`'s list: a raw `__sigaction`
+ * naming a trampoline of its own, an interposer's own installs) or its action
+ * the default, goes on Darwin to another thread as before when every other
+ * thread holds it; a raw install over an action the trampoline entered is
+ * not seen, so its handler runs inside a window as it would outside one; and
+ * a signal deferred and then ignored by the program before the window closes
+ * leaves its information kept for the next delivery of that signal on the
+ * thread. */
+#include <sys/syscall.h>
+#define HERO_CB_DEFERS 1
+typedef struct {
+    int64_t depth;         /* the windows open on this thread, counted by the stubs at offset 0 */
+    uint32_t deferred;     /* bit n - 1: signal n deferred, its information kept below */
+    siginfo_t info[NSIG];  /* each deferred signal's information as the kernel gave it */
+} HeroCbHeld;
+_Static_assert(__builtin_offsetof(HeroCbHeld, depth) == 0, "the stubs count the windows at the record's start");
+/* The key whose slot names the thread's record, read by the stubs with no call
+ * (`HERO_CB_HOLD`), as the decision stack's key is; made with that key, once. */
+static __attribute__((used)) _Atomic pthread_key_t hero_cb_hkey = 0;
+static _Thread_local HeroCbHeld hero_cb_held;
+/* The signals a hold on Darwin still holds by the mask: every signal but a
+ * fault's whose action the runtime's install has not given its trampoline
+ * (`hero_cb_held_seen`), since a handler the trampoline never enters cannot
+ * be deferred, and one installed by a raw system call and jumping out of a
+ * window left the sanitizer's switch begun (this lane's first form, deferral
+ * alone: `run/fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-
+ * that-call-c-runs-on-either-stack` at `--sanitize` ended in *starting fiber
+ * switch while in fiber switch*, exit 137). Signal n is bit n - 1, the kernel
+ * reading the low 32 bits; SIGKILL and SIGSTOP no mask holds. */
+#define HERO_CB_HELD_BIT(n) ((uint64_t)1 << ((n) - 1))
+static __attribute__((used)) _Atomic uint64_t hero_cb_held_by_mask =
+    ~(HERO_CB_HELD_BIT(SIGSEGV) | HERO_CB_HELD_BIT(SIGBUS) | HERO_CB_HELD_BIT(SIGILL) | HERO_CB_HELD_BIT(SIGFPE) |
+      HERO_CB_HELD_BIT(SIGTRAP));
+
+/* `parts/rebind_install.c`'s install, once it has asked the kernel for the
+ * action of `sig`: deferred where the kernel took the trampoline's install,
+ * held by the mask again where the action is the default, ignored or
+ * anything else; a fault's signal never held. */
+static void hero_cb_held_seen(int sig, bool trampolined) {
+    if (sig <= 0 || sig >= NSIG || sig > 64) return;
+    if (sig == SIGSEGV || sig == SIGBUS || sig == SIGILL || sig == SIGFPE || sig == SIGTRAP) return;
+    if (trampolined) {
+        atomic_fetch_and_explicit(&hero_cb_held_by_mask, ~HERO_CB_HELD_BIT(sig), memory_order_release);
+    } else {
+        atomic_fetch_or_explicit(&hero_cb_held_by_mask, HERO_CB_HELD_BIT(sig), memory_order_release);
+    }
+}
+
+/* The thread's record, NULL where none is keyed: a thread-local read never,
+ * since this is asked inside a signal (`parts/rebind_entries.c`'s
+ * `hero_rebind_own`, the same rule). */
+__attribute__((no_sanitize("address"))) static HeroCbHeld *hero_cb_held_here(void) {
+    pthread_key_t key = atomic_load_explicit(&hero_cb_hkey, memory_order_relaxed);
+    return key == 0 ? NULL : (HeroCbHeld *)pthread_getspecific(key);
+}
+
+/* The system's own calls, with no frame of their own and nothing the
+ * sanitizer intercepts, since a window is where it may not be entered: the
+ * calling thread's mask changed by `how`, and a signal sent to the calling
+ * thread alone. */
+__attribute__((always_inline)) static inline void hero_cb_held_mask(int how, const uint32_t *set, uint32_t *old) {
+#if defined(__aarch64__)
+    register uintptr_t x0 __asm__("x0") = (uintptr_t)how;
+    register const uint32_t *x1 __asm__("x1") = set;
+    register uint32_t *x2 __asm__("x2") = old;
+    register uintptr_t x16 __asm__("x16") = SYS___pthread_sigmask;
+    __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x2), "r"(x16) : "memory", "cc");
+#else
+    uintptr_t ax = 0x2000000 + SYS___pthread_sigmask;
+    uintptr_t dx = (uintptr_t)old;
+    __asm__ volatile("syscall" : "+a"(ax), "+d"(dx) : "D"((uintptr_t)how), "S"(set) : "rcx", "r11", "memory", "cc");
+#endif
+}
+__attribute__((always_inline)) static inline void hero_cb_held_send(int sig) {
+    uintptr_t port = (uintptr_t)pthread_mach_thread_np(pthread_self());
+#if defined(__aarch64__)
+    register uintptr_t x0 __asm__("x0") = port;
+    register uintptr_t x1 __asm__("x1") = (uintptr_t)sig;
+    register uintptr_t x16 __asm__("x16") = SYS___pthread_kill;
+    __asm__ volatile("svc #0x80" : "+r"(x0), "+r"(x1) : "r"(x16) : "memory", "cc");
+#else
+    uintptr_t ax = 0x2000000 + SYS___pthread_kill;
+    uintptr_t dx = 0;
+    __asm__ volatile("syscall" : "+a"(ax), "+d"(dx) : "D"(port), "S"((uintptr_t)sig) : "rcx", "r11", "memory", "cc");
+#endif
+}
+
+/* A fault's own signal, which no hold of this runtime holds or defers. */
+__attribute__((no_sanitize("address"))) static bool hero_cb_held_fault(int sig) {
+    return sig == SIGSEGV || sig == SIGBUS || sig == SIGILL || sig == SIGFPE || sig == SIGTRAP;
+}
+
+/* A window opened by C (`hero_cb_hold_all`, and the door's half under the
+ * sanitizer): the signals `hero_cb_held_by_mask` names held, the mask they
+ * joined read into `was`, then the window counted; false where the thread has
+ * no record, the caller holding every signal by the mask. */
+static bool hero_cb_held_open(uint32_t *was) {
+    HeroCbHeld *h = hero_cb_held_here();
+    if (h == NULL) return false;
+    uint64_t held = atomic_load_explicit(&hero_cb_held_by_mask, memory_order_acquire);
+    hero_cb_held_mask(SIG_BLOCK, (const uint32_t *)&held, was);
+    h->depth += 1;
+    atomic_signal_fence(memory_order_seq_cst);
+    return true;
+}
+
+/* And closed, before its mask is given back: a signal deferred inside it is
+ * taken at that give-back, or at the next close where an outer window stands. */
+static void hero_cb_held_close(void) {
+    HeroCbHeld *h = hero_cb_held_here();
+    atomic_signal_fence(memory_order_seq_cst);
+    if (h != NULL && h->depth > 0) h->depth -= 1;
+    atomic_signal_fence(memory_order_seq_cst);
+}
+
+/* THE TRAMPOLINE'S FIRST QUESTION (`parts/rebind_entries.c`): a delivery
+ * inside a window, deferred as this block's comment says; true where it was,
+ * the trampoline then returning to the code the signal interrupted. A signal
+ * already deferred in this window keeps the first information, as a pending
+ * signal keeps its first sending. A one-shot action (`SA_RESETHAND`) the
+ * delivery set back to the default is put back as it stood, the trampoline
+ * the runtime's, so the second sending finds the program's handler (this
+ * Mac, the lane's `reset.c`: such an action reads `SIG_DFL` inside its
+ * handler, its mask and `SA_ONSTACK` and `SA_RESTART` kept). Until defect
+ * d-lane-sighold-1 is repaired no one-shot reaches here as one: the install
+ * that puts the trampoline in reads the action back from the kernel, which
+ * does not report the flag, and drops it.
+ * The signal is held on this thread before it is sent again, so an action of
+ * `SA_NODEFER` takes nothing inside this handler. Not instrumented: a window
+ * is where the sanitizer may not be entered. */
+__attribute__((no_sanitize("address"))) static bool hero_cb_held_defer(hero_rebind_catcher catcher, int style, int sig,
+                                                                       const siginfo_t *info, void *context) {
+    (void)style;
+    HeroCbHeld *h = hero_cb_held_here();
+    if (h == NULL || h->depth <= 0 || context == NULL || sig <= 0 || sig >= NSIG || hero_cb_held_fault(sig)) {
+        return false;
+    }
+    uint32_t bit = (uint32_t)1 << (sig - 1);
+    if ((h->deferred & bit) == 0) {
+        volatile unsigned char *to = (volatile unsigned char *)&h->info[sig];
+        const volatile unsigned char *from = (const volatile unsigned char *)info;
+        for (size_t i = 0; i < sizeof(siginfo_t); i += 1) to[i] = info != NULL ? from[i] : 0;
+        atomic_signal_fence(memory_order_seq_cst);
+        h->deferred |= bit;
+    }
+    struct sigaction now;
+    if (catcher != NULL && __sigaction(sig, NULL, &now) == 0 && now.sa_handler == SIG_DFL) {
+        struct __sigaction again;
+        volatile unsigned char *z = (volatile unsigned char *)&again;
+        for (size_t i = 0; i < sizeof again; i += 1) z[i] = 0;
+        again.__sigaction_u.__sa_sigaction = catcher;
+        again.sa_tramp = (void (*)(void *, int, int, siginfo_t *, void *))(void *)hero_rebind_tramp;
+        again.sa_mask = now.sa_mask;
+        again.sa_flags = now.sa_flags | SA_RESETHAND | SA_SIGINFO | HERO_REBIND_TOKEN_CHECKED;
+        (void)__sigaction(sig, &again, NULL);
+    }
+    uint32_t one = bit;
+    hero_cb_held_mask(SIG_BLOCK, &one, NULL);
+    ((ucontext_t *)context)->uc_sigmask |= bit;
+    hero_cb_held_send(sig);
+    return true;
+}
+
+/* THE TRAMPOLINE'S SECOND QUESTION: the information kept for `sig`, written
+ * into `into` and dropped, where a deferral kept one; this delivery is its
+ * second sending, or one merged with it as a pending signal merges. */
+__attribute__((no_sanitize("address"))) static bool hero_cb_held_take(int sig, siginfo_t *into) {
+    HeroCbHeld *h = hero_cb_held_here();
+    if (h == NULL || sig <= 0 || sig >= NSIG) return false;
+    uint32_t bit = (uint32_t)1 << (sig - 1);
+    if ((h->deferred & bit) == 0) return false;
+    volatile unsigned char *to = (volatile unsigned char *)into;
+    const volatile unsigned char *from = (const volatile unsigned char *)&h->info[sig];
+    for (size_t i = 0; i < sizeof(siginfo_t); i += 1) to[i] = from[i];
+    atomic_signal_fence(memory_order_seq_cst);
+    h->deferred &= ~bit;
+    return true;
+}
+#endif
+
 #if defined(HERO_CB_SWITCHED)
 
 #if defined(__has_feature)
@@ -251,6 +466,20 @@ __attribute__((constructor)) static void hero_cb_every_learned(void) {
     pthread_sigmask(SIG_SETMASK, &was, NULL);
     if (held != 0) hero_cb_every_signal = held;
 }
+/* The stubs' hold and give-back (`HERO_CB_HOLD`, `HERO_CB_LET`) made from C, the mask kept at `slot`: on
+ * Darwin a window of deferral where the thread has a record (the block above `HeroCbHeld`), else the mask. */
+static void hero_cb_hold_slot(uint64_t *slot) {
+#if defined(HERO_CB_DEFERS)
+    if (hero_cb_held_open((uint32_t *)slot)) return;
+#endif
+    hero_cb_sigs(&hero_cb_every_signal, slot);
+}
+static void hero_cb_let_slot(const uint64_t *slot) {
+#if defined(HERO_CB_DEFERS)
+    hero_cb_held_close();
+#endif
+    hero_cb_sigs(slot, NULL);
+}
 #if defined(__aarch64__)
 #if defined(__APPLE__)
 #define HERO_CB_SIGS_CALL "mov x16, #" HERO_CB_STR(SYS___pthread_sigmask) "\nsvc #0x80\n"
@@ -261,8 +490,32 @@ __attribute__((constructor)) static void hero_cb_every_learned(void) {
 #endif
 /* Every signal held, the mask it replaced written at the address in register `at` (not x0 or x1); and that
  * mask given back. Each takes x0 to x3 and x8 (Linux) or x16 (Darwin), and writes nothing on the stack. */
+#if defined(__APPLE__)
+/* Darwin's (the block above `HeroCbHeld`): the thread's record from its key's slot into x3, or a branch to
+ * `none` where no key is made or the thread has none; then the hold holds the signals `hero_cb_held_by_mask`
+ * names, the mask they joined written into the slot, and counts the window, and the give-back uncounts it
+ * before the mask is set from the slot. A thread with no record holds every signal by the mask. The
+ * system's call writes x0 and x1 alone, so x2 and x3 outlive it. */
+#define HERO_CB_RECORD_OF(none)                                                                         \
+    "adrp x3, _hero_cb_hkey@PAGE\n"                                                                     \
+    "ldr x3, [x3, _hero_cb_hkey@PAGEOFF]\n"                                                             \
+    "cbz x3, " none "\n"                                                                                \
+    "mrs x16, TPIDRRO_EL0\n"                                                                            \
+    "and x16, x16, #-8\n"                                                                               \
+    "ldr x3, [x16, x3, lsl #3]\n"                                                                       \
+    "cbz x3, " none "\n"
+#define HERO_CB_HOLD(at)                                                                                \
+    "mov x2, " at "\n" HERO_CB_RECORD_OF("61f") "mov x0, #" HERO_CB_STR(SIG_BLOCK) "\n"                   \
+    "adrp x1, _hero_cb_held_by_mask@PAGE\nadd x1, x1, _hero_cb_held_by_mask@PAGEOFF\n" HERO_CB_SIGS_CALL     \
+    "ldr x16, [x3]\nadd x16, x16, #1\nstr x16, [x3]\nb 62f\n"                                             \
+    "61:\nmov x0, #" HERO_CB_STR(SIG_SETMASK) "\n" HERO_CB_EVERY HERO_CB_SIGS_CALL "62:\n"
+#define HERO_CB_LET(at)                                                                                 \
+    "mov x1, " at "\n" HERO_CB_RECORD_OF("63f") "ldr x16, [x3]\ncbz x16, 63f\nsub x16, x16, #1\n"          \
+    "str x16, [x3]\n63:\nmov x0, #" HERO_CB_STR(SIG_SETMASK) "\nmov x2, #0\n" HERO_CB_SIGS_CALL
+#else
 #define HERO_CB_HOLD(at) "mov x0, #" HERO_CB_STR(SIG_SETMASK) "\n" HERO_CB_EVERY "mov x2, " at "\n" HERO_CB_SIGS_CALL
 #define HERO_CB_LET(at) "mov x0, #" HERO_CB_STR(SIG_SETMASK) "\nmov x1, " at "\nmov x2, #0\n" HERO_CB_SIGS_CALL
+#endif
 #else
 #if defined(__APPLE__)
 #define HERO_CB_SIGS_CALL "movl $(0x2000000 + " HERO_CB_STR(SYS___pthread_sigmask) "), %eax\nsyscall\n"
@@ -272,8 +525,29 @@ __attribute__((constructor)) static void hero_cb_every_learned(void) {
 #define HERO_CB_EVERY "leaq hero_cb_every_signal(%rip), %rsi\n"
 #endif
 /* The same, `at` a memory operand: each takes rax, rcx, rdx, rsi, rdi, r10 and r11. */
+#if defined(__APPLE__)
+/* Darwin's, as AArch64's above: the record into rax, or a branch to `none`; the slot's address kept in r10
+ * across the system's call, which writes rax and rdx (and the instruction rcx and r11). */
+#define HERO_CB_RECORD_OF(none)                                                                         \
+    "movq _hero_cb_hkey(%rip), %rax\n"                                                                  \
+    "testq %rax, %rax\n"                                                                                \
+    "jz " none "\n"                                                                                     \
+    "movq %gs:(,%rax,8), %rax\n"                                                                        \
+    "testq %rax, %rax\n"                                                                                \
+    "jz " none "\n"
+#define HERO_CB_HOLD(at)                                                                                \
+    "leaq " at ", %r10\n" HERO_CB_RECORD_OF("61f") "movl $" HERO_CB_STR(SIG_BLOCK) ", %edi\n"             \
+    "leaq _hero_cb_held_by_mask(%rip), %rsi\nmovq %r10, %rdx\n" HERO_CB_SIGS_CALL HERO_CB_RECORD_OF("62f")    \
+    "incq (%rax)\njmp 62f\n"                                                                            \
+    "61:\nmovl $" HERO_CB_STR(SIG_SETMASK) ", %edi\n" HERO_CB_EVERY "movq %r10, %rdx\n" HERO_CB_SIGS_CALL    \
+    "62:\n"
+#define HERO_CB_LET(at)                                                                                 \
+    "leaq " at ", %rsi\n" HERO_CB_RECORD_OF("63f") "cmpq $0, (%rax)\nje 63f\ndecq (%rax)\n63:\n"          \
+    "movl $" HERO_CB_STR(SIG_SETMASK) ", %edi\nxorl %edx, %edx\n" HERO_CB_SIGS_CALL
+#else
 #define HERO_CB_HOLD(at) "movl $" HERO_CB_STR(SIG_SETMASK) ", %edi\n" HERO_CB_EVERY "leaq " at ", %rdx\n" HERO_CB_SIGS_CALL
 #define HERO_CB_LET(at) "movl $" HERO_CB_STR(SIG_SETMASK) ", %edi\nleaq " at ", %rsi\nxorl %edx, %edx\n" HERO_CB_SIGS_CALL
+#endif
 #endif
 #define HERO_CB_HELD(words) words
 /* Where a door's record keeps that mask (`HeroCbDoor.mask`), which its switch reads by this offset. */
@@ -1130,6 +1404,10 @@ __attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_
 #define HERO_CB_ORDER() atomic_signal_fence(memory_order_seq_cst)
 #if !defined(_WIN32)
 static void hero_cb_hold_all(sigset_t *was) {
+#if defined(HERO_CB_DEFERS)
+    /* Darwin: a window of deferral, never the mask (the block above `HeroCbHeld`). */
+    if (hero_cb_held_open((uint32_t *)was)) return;
+#endif
     sigset_t every;
     sigfillset(&every);
     sigdelset(&every, SIGSEGV);
@@ -1138,6 +1416,15 @@ static void hero_cb_hold_all(sigset_t *was) {
     sigdelset(&every, SIGFPE);
     sigdelset(&every, SIGTRAP);
     pthread_sigmask(SIG_SETMASK, &every, was);
+}
+
+/* And given back: on Darwin the window closed first, a signal deferred inside
+ * it then taken here, or at the close of a window standing around it. */
+static void hero_cb_let_all(const sigset_t *was) {
+#if defined(HERO_CB_DEFERS)
+    hero_cb_held_close();
+#endif
+    pthread_sigmask(SIG_SETMASK, was, NULL);
 }
 #endif
 
@@ -1166,7 +1453,7 @@ static HeroCbStack *hero_cb_take(HeroCbThread *t, size_t size) {
     s->saved = 0;
     t->taking = s;
 #if !defined(_WIN32)
-    pthread_sigmask(SIG_SETMASK, &was, NULL);
+    hero_cb_let_all(&was);
 #endif
     return s;
 }
@@ -1225,7 +1512,7 @@ __attribute__((noinline)) static void hero_cb_unmap_retired(HeroCbThread *t) {
         atomic_fetch_sub(&hero_cb_stacks_mapped, 1);
     }
 #if !defined(_WIN32)
-    pthread_sigmask(SIG_SETMASK, &was, NULL);
+    hero_cb_let_all(&was);
 #endif
 }
 
@@ -1767,6 +2054,17 @@ static void hero_cb_dkey_make(void) {
         }
     }
     hero_cb_dkey = key;
+#if defined(HERO_CB_DEFERS)
+    /* The key of the thread's record of deferred signals, made beside it, never
+     * 0 for the same reason. */
+    pthread_key_t held = 0;
+    while (held == 0) {
+        if (pthread_key_create(&held, NULL) != 0) {
+            hero_cb_refuse("the system refused this runtime a thread key for the signals its holds defer");
+        }
+    }
+    atomic_store_explicit(&hero_cb_hkey, held, memory_order_release);
+#endif
 }
 
 /* `parts/thread.c`'s claim: this thread's decision stack, and the addresses
@@ -1775,6 +2073,14 @@ static void hero_cb_claimed(void) {
     hero_cb_thread.current_at = &hero_cb_current;
     hero_cb_thread.own = &hero_signal_stack;
     pthread_once(&hero_cb_dkey_once, hero_cb_dkey_make);
+#if defined(HERO_CB_DEFERS)
+    /* The thread's record named in its key's slot, every window of the thread's
+     * holds from here on counted there (the block above `HeroCbHeld`); a slot
+     * the system refuses leaves the thread holding by the mask. */
+    if (pthread_getspecific(atomic_load_explicit(&hero_cb_hkey, memory_order_relaxed)) == NULL) {
+        (void)pthread_setspecific(atomic_load_explicit(&hero_cb_hkey, memory_order_relaxed), &hero_cb_held);
+    }
+#endif
     if (pthread_getspecific(hero_cb_dkey) != NULL) return;
     size_t page = hero_cb_page();
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
@@ -2874,7 +3180,7 @@ void *hero_cb_door_open(HeroCbDoorSpace *space, void *x) {
 #if defined(HERO_CB_ASAN) && !defined(_WIN32)
     /* Every signal held from here until the switch's stack pointer stands
      * on C's stack (`HERO_CB_HOLD`'s comment), the door half open meanwhile. */
-    hero_cb_sigs(&hero_cb_every_signal, &d->mask);
+    hero_cb_hold_slot(&d->mask);
 #endif
 #if !defined(_WIN32)
     /* A DOOR OPENS ONLY WHERE ITS CALLBACK RUNS (defect d-lane-sigdoor-1). The
@@ -2967,7 +3273,7 @@ void hero_cb_door_close(HeroCbDoorSpace *space) {
     if (d->owner == NULL) {
         /* Made where the door is (`hero_cb_door_open`): nothing to close. */
 #if defined(HERO_CB_ASAN) && !defined(_WIN32)
-        hero_cb_sigs(&d->mask, NULL);
+        hero_cb_let_slot(&d->mask);
 #endif
         return;
     }
@@ -2982,7 +3288,7 @@ void hero_cb_door_close(HeroCbDoorSpace *space) {
 #if defined(HERO_CB_ASAN) && !defined(_WIN32)
     /* The signals held since the switch's stack pointer left C's stack given
      * back, the switch told and the door closed. */
-    hero_cb_sigs(&d->mask, NULL);
+    hero_cb_let_slot(&d->mask);
 #endif
 }
 
@@ -3575,7 +3881,7 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
         spares += 1;
     }
     t->spare_count = spares;
-    pthread_sigmask(SIG_SETMASK, &was, NULL);
+    hero_cb_let_all(&was);
 }
 #if defined(HERO_CB_TEST_HOOKS)
 /* THE TESTS' HOOK, built only where the build defines `HERO_CB_TEST_HOOKS`

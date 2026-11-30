@@ -49,20 +49,28 @@ static _Atomic(hero_rebind_interrupt_fn) hero_rebind_real_siginterrupt = NULL;
 
 /* -- installs ---------------------------------------------------------- */
 
+/* `parts/cbstack.c`, below: whether a hold of that file defers `sig` or holds
+ * it by the mask (defect d-lane-ci13-triage-2). */
+static void hero_cb_held_seen(int sig, bool trampolined);
+
 /* The kernel's own action for `sig`, asked raw, given back with this file's
  * trampoline where it runs a function; a default or an ignore is left as it
- * is. */
+ * is. Either way `parts/cbstack.c`'s holds are told whether the trampoline
+ * now enters its handler. */
 static void hero_rebind_retramp(int sig) {
     struct sigaction now;
     if (sig <= 0 || sig >= NSIG || __sigaction(sig, NULL, &now) != 0) return;
-    if (now.sa_handler == SIG_DFL || now.sa_handler == SIG_IGN) return;
+    if (now.sa_handler == SIG_DFL || now.sa_handler == SIG_IGN) {
+        hero_cb_held_seen(sig, false);
+        return;
+    }
     struct __sigaction mine;
     memset(&mine, 0, sizeof mine);
     mine.__sigaction_u.__sa_handler = now.sa_handler;
     mine.sa_tramp = (void (*)(void *, int, int, siginfo_t *, void *))(void *)hero_rebind_tramp;
     mine.sa_mask = now.sa_mask;
     mine.sa_flags = now.sa_flags | HERO_REBIND_TOKEN_CHECKED;
-    (void)__sigaction(sig, &mine, NULL);
+    hero_cb_held_seen(sig, __sigaction(sig, &mine, NULL) == 0);
 }
 
 static int hero_rebind_sigaction(int sig, const struct sigaction *act, struct sigaction *old) {
