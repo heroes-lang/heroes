@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,19 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("close_ends_accept")
+#undef close_ends_accept
+#pragma push_macro("close_ends_recv")
+#undef close_ends_recv
+#pragma push_macro("close_ends_send")
+#undef close_ends_send
+#pragma push_macro("close_ends_two_waits")
+#undef close_ends_two_waits
 #include "heroes_standard.h"
+#pragma pop_macro("close_ends_accept")
+#pragma pop_macro("close_ends_recv")
+#pragma pop_macro("close_ends_send")
+#pragma pop_macro("close_ends_two_waits")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -163,7 +176,7 @@ HERO_STR_STATIC(hero_str_68bd66f, "a close ends a recv another thread waits in: 
 HERO_STR_STATIC(hero_str_39264e1f, "a close ends a send another thread waits in for room: ");
 HERO_STR_STATIC(hero_str_5502f204, "a close ends two calls waiting on one socket at once: ");
 
-#line 167 "theplatformlayerendsacallitssocketcloses.c"
+#line 180 "theplatformlayerendsacallitssocketcloses.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -213,31 +226,31 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 217 "theplatformlayerendsacallitssocketcloses.c"
+#line 230 "theplatformlayerendsacallitssocketcloses.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_theplatformlayerendsacallitssocketcloses_main(void);
 
 #line 22 "tests/golden/run/the-platform-layer-ends-a-call-its-socket-closes.hero"
 void h_theplatformlayerendsacallitssocketcloses_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, t2, t3, t4, t6, t7, t8, t10, t11, t12, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24; HERO_NODEBUG int64_t t1, t5, t9, t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-call-its-socket-closes.hero", "the-platform-layer-ends-a-call-its-socket-closes.main", 23, 62}; t1 = close_ends_accept(); } t2 = HERO_STR_LIT(hero_str_442ba4f0); t3 = hero_int_to_str(t1); t17 = h0_own0; h0_own0 = t3; hero_str_decref(t17); t4 = hero_str_concat(t2, t3); t18 = h1_own1; h1_own1 = t4; hero_str_decref(t18); hero_print_str(t4); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-call-its-socket-closes.hero", "the-platform-layer-ends-a-call-its-socket-closes.main", 24, 59}; t5 = close_ends_recv(); } t6 = HERO_STR_LIT(hero_str_68bd66f); t7 = hero_int_to_str(t5); t19 = h2_own2; h2_own2 = t7; hero_str_decref(t19); t8 = hero_str_concat(t6, t7); t20 = h3_own3; h3_own3 = t8; hero_str_decref(t20); hero_print_str(t8); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-call-its-socket-closes.hero", "the-platform-layer-ends-a-call-its-socket-closes.main", 25, 68}; t9 = close_ends_send(); } t10 = HERO_STR_LIT(hero_str_39264e1f); t11 = hero_int_to_str(t9); t21 = h4_own4; h4_own4 = t11; hero_str_decref(t21); t12 = hero_str_concat(t10, t11); t22 = h5_own5; h5_own5 = t12; hero_str_decref(t22); hero_print_str(t12); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-call-its-socket-closes.hero", "the-platform-layer-ends-a-call-its-socket-closes.main", 26, 68}; t13 = close_ends_two_waits(); } t14 = HERO_STR_LIT(hero_str_5502f204); t15 = hero_int_to_str(t13); t23 = h6_own6; h6_own6 = t15; hero_str_decref(t23); t16 = hero_str_concat(t14, t15); t24 = h7_own7; h7_own7 = t16; hero_str_decref(t24); hero_print_str(t16); hero_print_end();
-#line 241 "theplatformlayerendsacallitssocketcloses.c"
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-call-its-socket-closes.hero", "the-platform-layer-ends-a-call-its-socket-closes.main", 23, 62}; t1 = close_ends_accept(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "close_ends_accept"); } t2 = HERO_STR_LIT(hero_str_442ba4f0); t3 = hero_int_to_str(t1); t17 = h0_own0; h0_own0 = t3; hero_str_decref(t17); t4 = hero_str_concat(t2, t3); t18 = h1_own1; h1_own1 = t4; hero_str_decref(t18); hero_print_str(t4); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-call-its-socket-closes.hero", "the-platform-layer-ends-a-call-its-socket-closes.main", 24, 59}; t5 = close_ends_recv(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "close_ends_recv"); } t6 = HERO_STR_LIT(hero_str_68bd66f); t7 = hero_int_to_str(t5); t19 = h2_own2; h2_own2 = t7; hero_str_decref(t19); t8 = hero_str_concat(t6, t7); t20 = h3_own3; h3_own3 = t8; hero_str_decref(t20); hero_print_str(t8); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-call-its-socket-closes.hero", "the-platform-layer-ends-a-call-its-socket-closes.main", 25, 68}; t9 = close_ends_send(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "close_ends_send"); } t10 = HERO_STR_LIT(hero_str_39264e1f); t11 = hero_int_to_str(t9); t21 = h4_own4; h4_own4 = t11; hero_str_decref(t21); t12 = hero_str_concat(t10, t11); t22 = h5_own5; h5_own5 = t12; hero_str_decref(t22); hero_print_str(t12); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-call-its-socket-closes.hero", "the-platform-layer-ends-a-call-its-socket-closes.main", 26, 68}; t13 = close_ends_two_waits(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "close_ends_two_waits"); } t14 = HERO_STR_LIT(hero_str_5502f204); t15 = hero_int_to_str(t13); t23 = h6_own6; h6_own6 = t15; hero_str_decref(t23); t16 = hero_str_concat(t14, t15); t24 = h7_own7; h7_own7 = t16; hero_str_decref(t24); hero_print_str(t16); hero_print_end();
+#line 254 "theplatformlayerendsacallitssocketcloses.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -249,7 +262,7 @@ void h_theplatformlayerendsacallitssocketcloses_main(void) { HERO_NODEBUG HeroSt
     return;
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -257,31 +270,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -289,31 +302,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -321,27 +334,27 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 

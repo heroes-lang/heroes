@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,10 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("atexit")
+#undef atexit
 #include "heroes_standard.h"
+#pragma pop_macro("atexit")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -158,7 +162,8 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return he
 HERO_STR_STATIC(hero_str_19e7c2, "bye");
 HERO_STR_STATIC(hero_str_7bcd5f24, "atexit refused the handler");
 
-#line 162 "fficallbacktypedefreachestheprobe.c"
+#line 166 "fficallbacktypedefreachestheprobe.c"
+/* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef void (*h_0fn_294870dd)(void);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -211,53 +216,83 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 215 "fficallbacktypedefreachestheprobe.c"
+#line 220 "fficallbacktypedefreachestheprobe.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_fficallbacktypedefreachestheprobe_bye(void);
 void h_fficallbacktypedefreachestheprobe_main(void);
 void h_fficallbacktypedefreachestheprobe_bye(void);
 void h_0cb_fficallbacktypedefreachestheprobe_bye(void);
+void hero_cbt_h_0cb_fficallbacktypedefreachestheprobe_bye(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fficallbacktypedefreachestheprobe_bye);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fficallbacktypedefreachestheprobe_bye) return (void (*)(void))h_0cb_fficallbacktypedefreachestheprobe_bye;
-    return hero_f;
+    if (hero_f == (void (*)(void))h_fficallbacktypedefreachestheprobe_bye) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fficallbacktypedefreachestheprobe_bye, h_0cb_fficallbacktypedefreachestheprobe_bye, hero_cbd_h_0cb_fficallbacktypedefreachestheprobe_bye);
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fficallbacktypedefreachestheprobe_atexit { void *hero_b; h_0fn_294870dd hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fficallbacktypedefreachestheprobe_atexit(void *hero_p) {
+    struct hero_ccx_h_fficallbacktypedefreachestheprobe_atexit *hero_v = (struct hero_ccx_h_fficallbacktypedefreachestheprobe_atexit *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return atexit(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int32_t hero_ccd_h_fficallbacktypedefreachestheprobe_atexit(h_0fn_294870dd hero_a0) {
+    if (hero_cb_current == 0) return atexit(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fficallbacktypedefreachestheprobe_atexit hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int32_t hero_r = ((int32_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fficallbacktypedefreachestheprobe_atexit, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
 #line 27 "tests/golden/fixedbugs/ffi-callback-typedef-reaches-the-probe.hero"
 void h_fficallbacktypedefreachestheprobe_bye(void) { hero_thread_guard("fficallbacktypedefreachestheprobe.bye"); HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_19e7c2); hero_print_str(t1); hero_print_end(); return;
-#line 245 "fficallbacktypedefreachestheprobe.c"
+#line 275 "fficallbacktypedefreachestheprobe.c"
 }
 
-__attribute__((__noinline__)) void h_0cb_fficallbacktypedefreachestheprobe_bye(void) {
-    hero_callback_entered("fficallbacktypedefreachestheprobe.bye", __builtin_return_address(0), __builtin_frame_address(0));
+HERO_CB_DESC(hero_cbd_h_0cb_fficallbacktypedefreachestheprobe_bye);
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static void h_0rcb_fficallbacktypedefreachestheprobe_bye(void) {
+    HERO_CB_ENTERED("fficallbacktypedefreachestheprobe.bye", hero_cbd_h_0cb_fficallbacktypedefreachestheprobe_bye); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fficallbacktypedefreachestheprobe_bye);
     h_fficallbacktypedefreachestheprobe_bye();
     hero_callback_left();
 }
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fficallbacktypedefreachestheprobe_bye, hero_cbd_h_0cb_fficallbacktypedefreachestheprobe_bye, h_0rcb_fficallbacktypedefreachestheprobe_bye, "fficallbacktypedefreachestheprobe.bye", 0, 0, 0);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h_0cb_fficallbacktypedefreachestheprobe_bye(void) {
+    ((void (*)(void))HERO_CB_IN(hero_cbt_h_0cb_fficallbacktypedefreachestheprobe_bye, h_0rcb_fficallbacktypedefreachestheprobe_bye))();
+}
 
 #line 30 "tests/golden/fixedbugs/ffi-callback-typedef-reaches-the-probe.hero"
-void h_fficallbacktypedefreachestheprobe_main(void) { HERO_NODEBUG h_0fn_294870dd t1; HERO_NODEBUG int32_t t2, t3; HERO_NODEBUG bool t4; HERO_NODEBUG HeroStr t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fficallbacktypedefreachestheprobe_bye; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-callback-typedef-reaches-the-probe.hero", "ffi-callback-typedef-reaches-the-probe.main", 31, 8}; t2 = atexit((h_0fn_294870dd)hero_callback_of((void (*)(void))t1)); } t3 = INT64_C(0); t4 = t2 != t3; if (t4) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
+void h_fficallbacktypedefreachestheprobe_main(void) { HERO_NODEBUG h_0fn_294870dd t1; HERO_NODEBUG int32_t t2, t3; HERO_NODEBUG _Bool t4; HERO_NODEBUG HeroStr t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h_fficallbacktypedefreachestheprobe_bye; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-callback-typedef-reaches-the-probe.hero", "ffi-callback-typedef-reaches-the-probe.main", 31, 8}; t2 = hero_ccd_h_fficallbacktypedefreachestheprobe_atexit((h_0fn_294870dd)hero_callback_of((void (*)(void))t1)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "atexit"); hero_unwind_returned(__builtin_frame_address(0)); } t3 = ((__INT64_TYPE__)0); t4 = t2 != t3; if (t4) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
     t5 = HERO_STR_LIT(hero_str_7bcd5f24); hero_print_str(t5); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 258 "fficallbacktypedefreachestheprobe.c"
+#line 293 "fficallbacktypedefreachestheprobe.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -265,31 +300,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -297,31 +332,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -329,29 +364,47 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v) {
+    h_0opt_f87774a_release((h_0opt_f87774a *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_f87774a), h_0opt_f87774a_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v) {
+    h_0opt_a8ea2_release((h_0opt_a8ea2 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v) {
+    h_0opt_e201354_release((h_0opt_e201354 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
+}
 
 HeroStr hero_program_sources(void) { return hero_str_from_bytes("{\sources}", 16); }
 int main(int hero_argc, char **hero_argv) {

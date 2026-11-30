@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,10 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("lib_recovered")
+#undef lib_recovered
 #include "heroes_standard.h"
+#pragma pop_macro("lib_recovered")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -160,7 +164,7 @@ HERO_STR_STATIC(hero_str_7819573, "a call returned from: ");
 HERO_STR_STATIC(hero_str_54403098, "a read jumped out of: ");
 HERO_STR_STATIC(hero_str_61ad2cc7, "the first again: ");
 
-#line 164 "fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson.c"
+#line 168 "fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -212,7 +216,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 216 "fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson.c"
+#line 220 "fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -232,11 +236,11 @@ void h_fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson_main(void);
 
 #line 26 "tests/golden/run/fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.hero"
 void h_fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson_main(void) { HERO_NODEBUG HeroStr t1, t4, t7, t10; HERO_NODEBUG int64_t t2, t3, t5, t6, t8, t9, t11, t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_4cb15848); t2 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.hero", "fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.main", 27, 36}; t3 = lib_recovered(t2); } hero_print_str(t1); hero_print_int(t3); hero_print_end();
-    t4 = HERO_STR_LIT(hero_str_7819573); t5 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.hero", "fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.main", 28, 37}; t6 = lib_recovered(t5); } hero_print_str(t4); hero_print_int(t6); hero_print_end();
-    t7 = HERO_STR_LIT(hero_str_54403098); t8 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.hero", "fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.main", 29, 37}; t9 = lib_recovered(t8); } hero_print_str(t7); hero_print_int(t9); hero_print_end();
-    t10 = HERO_STR_LIT(hero_str_61ad2cc7); t11 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.hero", "fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.main", 30, 32}; t12 = lib_recovered(t11); } hero_print_str(t10); hero_print_int(t12); hero_print_end(); return;
-#line 240 "fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson.c"
+    t1 = HERO_STR_LIT(hero_str_4cb15848); t2 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.hero", "fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.main", 27, 36}; t3 = lib_recovered(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_recovered"); } hero_print_str(t1); hero_print_int(t3); hero_print_end();
+    t4 = HERO_STR_LIT(hero_str_7819573); t5 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.hero", "fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.main", 28, 37}; t6 = lib_recovered(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_recovered"); } hero_print_str(t4); hero_print_int(t6); hero_print_end();
+    t7 = HERO_STR_LIT(hero_str_54403098); t8 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.hero", "fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.main", 29, 37}; t9 = lib_recovered(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_recovered"); } hero_print_str(t7); hero_print_int(t9); hero_print_end();
+    t10 = HERO_STR_LIT(hero_str_61ad2cc7); t11 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.hero", "fixedbugs-2558-what-a-library-recovers-on-a-thread-of-its-own-goes-on.main", 30, 32}; t12 = lib_recovered(t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lib_recovered"); } hero_print_str(t10); hero_print_int(t12); hero_print_end(); return;
+#line 244 "fixedbugs2558whatalibraryrecoversonathreadofitsowngoeson.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

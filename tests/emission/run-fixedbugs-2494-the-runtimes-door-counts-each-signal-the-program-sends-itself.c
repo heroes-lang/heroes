@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -108,7 +109,25 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("SIGINT")
+#undef SIGINT
+#pragma push_macro("SIGSEGV")
+#undef SIGSEGV
+#pragma push_macro("SIGUSR1")
+#undef SIGUSR1
+#pragma push_macro("SIGUSR2")
+#undef SIGUSR2
+#pragma push_macro("getpid")
+#undef getpid
+#pragma push_macro("kill")
+#undef kill
 #include "heroes_standard.h"
+#pragma pop_macro("SIGINT")
+#pragma pop_macro("SIGSEGV")
+#pragma pop_macro("SIGUSR1")
+#pragma pop_macro("SIGUSR2")
+#pragma pop_macro("getpid")
+#pragma pop_macro("kill")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -170,7 +189,7 @@ HERO_STR_STATIC(hero_str_2079e02e, "taken again: ");
 HERO_STR_STATIC(hero_str_6eb6eca4, "SIGUSR2, never watched, taken: ");
 HERO_STR_STATIC(hero_str_50dc6885, "a descriptor to wait on: ");
 
-#line 174 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 193 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -225,20 +244,20 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 229 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 248 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR1(void);
@@ -249,7 +268,7 @@ void h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_main(vo
 
 #line 18 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
 int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR1(void) {
-#line 253 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 272 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
     _Static_assert(HERO_RET_I32(SIGUSR1), "heroes-ffi-return SIGUSR1 i32");
     _Static_assert(__builtin_constant_p(SIGUSR1), "heroes-ffi-const SIGUSR1");
 #pragma clang diagnostic push
@@ -261,7 +280,7 @@ int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGU
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 18 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
     return SIGUSR1;
-#line 265 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 284 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -279,7 +298,7 @@ int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGU
 
 #line 19 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
 int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR2(void) {
-#line 283 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 302 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
     _Static_assert(HERO_RET_I32(SIGUSR2), "heroes-ffi-return SIGUSR2 i32");
     _Static_assert(__builtin_constant_p(SIGUSR2), "heroes-ffi-const SIGUSR2");
 #pragma clang diagnostic push
@@ -291,7 +310,7 @@ int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGU
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 19 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
     return SIGUSR2;
-#line 295 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 314 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -309,7 +328,7 @@ int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGU
 
 #line 20 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
 int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGINT(void) {
-#line 313 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 332 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
     _Static_assert(HERO_RET_I32(SIGINT), "heroes-ffi-return SIGINT i32");
     _Static_assert(__builtin_constant_p(SIGINT), "heroes-ffi-const SIGINT");
 #pragma clang diagnostic push
@@ -321,7 +340,7 @@ int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGI
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 20 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
     return SIGINT;
-#line 325 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 344 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -339,7 +358,7 @@ int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGI
 
 #line 21 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
 int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGSEGV(void) {
-#line 343 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 362 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
     _Static_assert(HERO_RET_I32(SIGSEGV), "heroes-ffi-return SIGSEGV i32");
     _Static_assert(__builtin_constant_p(SIGSEGV), "heroes-ffi-const SIGSEGV");
 #pragma clang diagnostic push
@@ -351,7 +370,7 @@ int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGS
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 21 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
     return SIGSEGV;
-#line 355 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+#line 374 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -368,25 +387,25 @@ int32_t h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGS
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
 #line 29 "tests/golden/run/fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero"
-void h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_main(void) { int64_t h0_sent; HERO_NODEBUG HeroStr t1, t3, t6, t9, t22, t24, t27, t30, t33; HERO_NODEBUG int32_t t2, t4, t7, t10, t16, t17, t25, t28, t31, t34, t35; HERO_NODEBUG int64_t t5, t8, t11, t12, t13, t14, t19, t20, t21, t23, t26, t29, t32; HERO_NODEBUG bool t15, t36; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_a54949b); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 30, 46}; t2 = hero_signal_fd(); } hero_print_str(t1); hero_print_int(t2); hero_print_end();
-    t3 = HERO_STR_LIT(hero_str_5591d1ec); t4 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGINT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 31, 44}; t5 = hero_signal_watch(t4); } hero_print_str(t3); hero_print_int(t5); hero_print_end();
-    t6 = HERO_STR_LIT(hero_str_2a6f131f); t7 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGSEGV(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 32, 44}; t8 = hero_signal_watch(t7); } hero_print_str(t6); hero_print_int(t8); hero_print_end();
-    t9 = HERO_STR_LIT(hero_str_4488aac9); t10 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 33, 33}; t11 = hero_signal_watch(t10); } hero_print_str(t9); hero_print_int(t11); hero_print_end();
-    t12 = INT64_C(0); h0_sent = t12; goto hero_bb1; hero_bb1:
+void h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_main(void) { int64_t h0_sent; HERO_NODEBUG HeroStr t1, t3, t6, t9, t22, t24, t27, t30, t33; HERO_NODEBUG int32_t t2, t4, t7, t10, t16, t17, t25, t28, t31, t34, t35; HERO_NODEBUG int64_t t5, t8, t11, t12, t13, t14, t19, t20, t21, t23, t26, t29, t32; HERO_NODEBUG _Bool t15, t36; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = HERO_STR_LIT(hero_str_a54949b); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 30, 46}; t2 = hero_signal_fd(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_signal_fd"); } hero_print_str(t1); hero_print_int(t2); hero_print_end();
+    t3 = HERO_STR_LIT(hero_str_5591d1ec); t4 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGINT(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 31, 44}; t5 = hero_signal_watch(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_signal_watch"); } hero_print_str(t3); hero_print_int(t5); hero_print_end();
+    t6 = HERO_STR_LIT(hero_str_2a6f131f); t7 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGSEGV(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 32, 44}; t8 = hero_signal_watch(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_signal_watch"); } hero_print_str(t6); hero_print_int(t8); hero_print_end();
+    t9 = HERO_STR_LIT(hero_str_4488aac9); t10 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 33, 33}; t11 = hero_signal_watch(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_signal_watch"); } hero_print_str(t9); hero_print_int(t11); hero_print_end();
+    t12 = ((__INT64_TYPE__)0); h0_sent = t12; goto hero_bb1; hero_bb1:
 #line 36
-    t13 = h0_sent; t14 = INT64_C(5); t15 = t13 < t14; if (t15) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 37, 23}; t16 = getpid(); } t17 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 37, 13}; (void)kill(t16, t17); }
-    t19 = h0_sent; t20 = INT64_C(1); if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 38, 16); h0_sent = t21; goto hero_bb1; hero_bb3:
+    t13 = h0_sent; t14 = ((__INT64_TYPE__)5); t15 = t13 < t14; if (t15) goto hero_bb2; else goto hero_bb3; hero_bb2:
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 37, 23}; t16 = getpid(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "getpid"); } t17 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 37, 13}; (void)kill(t16, t17); if (hero_c_watched != 0) hero_c_returned(&hero_here, "kill"); }
+    t19 = h0_sent; t20 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 38, 16); h0_sent = t21; goto hero_bb1; hero_bb3:
 #line 40
-    t22 = HERO_STR_LIT(hero_str_704e8df3); t23 = h0_sent; t24 = HERO_STR_LIT(hero_str_49b60778); t25 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 40, 38}; t26 = hero_signal_take(t25); } hero_print_str(t22); hero_print_int(t23); hero_print_str(t24); hero_print_int(t26); hero_print_end();
-    t27 = HERO_STR_LIT(hero_str_2079e02e); t28 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 41, 28}; t29 = hero_signal_take(t28); } hero_print_str(t27); hero_print_int(t29); hero_print_end();
-    t30 = HERO_STR_LIT(hero_str_6eb6eca4); t31 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR2(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 42, 46}; t32 = hero_signal_take(t31); } hero_print_str(t30); hero_print_int(t32); hero_print_end();
-    t33 = HERO_STR_LIT(hero_str_50dc6885); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 43, 40}; t34 = hero_signal_fd(); } t35 = INT64_C(0); t36 = t34 >= t35; hero_print_str(t33); hero_print_bool(t36); hero_print_end(); return;
-#line 387 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
+    t22 = HERO_STR_LIT(hero_str_704e8df3); t23 = h0_sent; t24 = HERO_STR_LIT(hero_str_49b60778); t25 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 40, 38}; t26 = hero_signal_take(t25); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_signal_take"); } hero_print_str(t22); hero_print_int(t23); hero_print_str(t24); hero_print_int(t26); hero_print_end();
+    t27 = HERO_STR_LIT(hero_str_2079e02e); t28 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 41, 28}; t29 = hero_signal_take(t28); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_signal_take"); } hero_print_str(t27); hero_print_int(t29); hero_print_end();
+    t30 = HERO_STR_LIT(hero_str_6eb6eca4); t31 = h_fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself_SIGUSR2(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 42, 46}; t32 = hero_signal_take(t31); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_signal_take"); } hero_print_str(t30); hero_print_int(t32); hero_print_end();
+    t33 = HERO_STR_LIT(hero_str_50dc6885); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.hero", "fixedbugs-2494-the-runtimes-door-counts-each-signal-the-program-sends-itself.main", 43, 40}; t34 = hero_signal_fd(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_signal_fd"); } t35 = ((__INT64_TYPE__)0); t36 = t34 >= t35; hero_print_str(t33); hero_print_bool(t36); hero_print_end(); return;
+#line 406 "fixedbugs2494theruntimesdoorcountseachsignaltheprogramsendsitself.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -394,31 +413,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -426,31 +445,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -458,27 +477,27 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 

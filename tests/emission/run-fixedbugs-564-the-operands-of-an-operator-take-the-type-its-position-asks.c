@@ -92,15 +92,15 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_show(uint8_t h0_v);
@@ -125,24 +125,24 @@ void h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_wide(float 
 
 #line 30 "tests/golden/run/fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero"
 void h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_annotated(void) { uint8_t h0_y; uint8_t h1_e; float h2_d; int8_t h3_n; uint8_t h4_p; uint8_t h5_g; HeroArrayHeader * h6_xs = {0}; uint64_t h7_top; HERO_NODEBUG HeroArrayHeader *h8_own8 = {0}, *t42, *t48, *t54, *t55; HERO_NODEBUG uint8_t t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36, t37, t38, t39, t40, t41, t44, t45, t46; HERO_NODEBUG float t14, t15, t16, t17, t18, t19, t20; HERO_NODEBUG int8_t t21, t22, t23, t24, t25; HERO_NODEBUG int64_t t49; HERO_NODEBUG uint64_t t50, t51, t52, t53; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = UINT64_C(2); t2 = UINT64_C(3); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 31, 13); h0_y = t3;
+    t1 = ((__UINT64_TYPE__)2); t2 = ((__UINT64_TYPE__)3); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 31, 13); h0_y = t3;
     t4 = h0_y; hero_print_int(t4); hero_print_end();
-    t5 = UINT64_C(2); t6 = UINT64_C(3); if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 33, 13); h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_show(t7);
-    t8 = UINT64_C(2); t9 = UINT64_C(3); t10 = UINT64_C(4); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 34, 18); if (__builtin_mul_overflow(t8, t11, &t12)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 34, 13); h1_e = t12;
+    t5 = ((__UINT64_TYPE__)2); t6 = ((__UINT64_TYPE__)3); if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 33, 13); h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_show(t7);
+    t8 = ((__UINT64_TYPE__)2); t9 = ((__UINT64_TYPE__)3); t10 = ((__UINT64_TYPE__)4); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 34, 18); if (__builtin_mul_overflow(t8, t11, &t12)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 34, 13); h1_e = t12;
     t13 = h1_e; hero_print_int(t13); hero_print_end();
     t14 = 0x1p-1; t15 = 0x1p+1; t16 = t14 * t15; h2_d = t16;
     t17 = h2_d; hero_print_f32(t17); hero_print_end();
     t18 = 0x1p-2; t19 = 0x1p+1; t20 = t18 * t19; h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_wide(t20);
-    t21 = INT64_C(2); t22 = INT64_C(3); if (__builtin_add_overflow(t21, t22, &t23)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 39, 15); if (__builtin_sub_overflow(INT64_C(0), t23, &t24)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 39, 13); h3_n = t24;
+    t21 = ((__INT64_TYPE__)2); t22 = ((__INT64_TYPE__)3); if (__builtin_add_overflow(t21, t22, &t23)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 39, 15); if (__builtin_sub_overflow(((__INT64_TYPE__)0), t23, &t24)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 39, 13); h3_n = t24;
     t25 = h3_n; hero_print_int(t25); hero_print_end();
-    t26 = UINT64_C(2); t27 = UINT64_C(3); t28 = UINT64_C(4); if (__builtin_mul_overflow(t27, t28, &t29)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 41, 17); if (__builtin_add_overflow(t26, t29, &t30)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 41, 13); t31 = UINT64_C(1); if (__builtin_sub_overflow(t30, t31, &t32)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 41, 13); h4_p = t32;
+    t26 = ((__UINT64_TYPE__)2); t27 = ((__UINT64_TYPE__)3); t28 = ((__UINT64_TYPE__)4); if (__builtin_mul_overflow(t27, t28, &t29)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 41, 17); if (__builtin_add_overflow(t26, t29, &t30)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 41, 13); t31 = ((__UINT64_TYPE__)1); if (__builtin_sub_overflow(t30, t31, &t32)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 41, 13); h4_p = t32;
     t33 = h4_p; hero_print_int(t33); hero_print_end();
-    t34 = UINT64_C(2); t35 = UINT64_C(3); if (__builtin_add_overflow(t34, t35, &t36)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 43, 14); t37 = UINT64_C(4); t38 = UINT64_C(1); if (__builtin_sub_overflow(t37, t38, &t39)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 43, 24); if (__builtin_mul_overflow(t36, t39, &t40)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 43, 13); h5_g = t40;
+    t34 = ((__UINT64_TYPE__)2); t35 = ((__UINT64_TYPE__)3); if (__builtin_add_overflow(t34, t35, &t36)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 43, 14); t37 = ((__UINT64_TYPE__)4); t38 = ((__UINT64_TYPE__)1); if (__builtin_sub_overflow(t37, t38, &t39)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 43, 24); if (__builtin_mul_overflow(t36, t39, &t40)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 43, 13); h5_g = t40;
     t41 = h5_g; hero_print_int(t41); hero_print_end();
     t42 = hero_array_new(&hero_desc_u8, 1); t54 = h8_own8; h8_own8 = t42; hero_array_decref(t54); t55 = h6_xs; hero_array_incref(t42); h6_xs = t42; hero_array_decref(t55);
-    t44 = UINT64_C(2); t45 = UINT64_C(3); if (__builtin_add_overflow(t44, t45, &t46)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 46, 18); hero_array_push_owned(&h6_xs, &t46);
-    t48 = h6_xs; t49 = ((void)(t48 == NULL ? ((void)hero_array_len(t48), hero_unreachable()) : (void)0), t48->len); hero_print_int(t49); hero_print_end();
-    t50 = UINT64_C(18446744073709551615); t51 = UINT64_C(1); if (__builtin_sub_overflow(t50, t51, &t52)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 48, 16); h7_top = t52;
+    t44 = ((__UINT64_TYPE__)2); t45 = ((__UINT64_TYPE__)3); if (__builtin_add_overflow(t44, t45, &t46)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 46, 18); hero_array_push_owned(&h6_xs, &t46);
+    t48 = h6_xs; t49 = ((void)(t48 == ((void *)0) ? ((void)hero_array_len(t48), hero_unreachable()) : (void)0), t48->len); hero_print_int(t49); hero_print_end();
+    t50 = ((__UINT64_TYPE__)18446744073709551615U); t51 = ((__UINT64_TYPE__)1); if (__builtin_sub_overflow(t50, t51, &t52)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.annotated", 48, 16); h7_top = t52;
     t53 = h7_top; hero_print_uint(t53); hero_print_end();
 #line 148 "fixedbugs564theoperandsofanoperatortakethetypeitspositionasks.c"
     hero_array_release_at(&h6_xs);
@@ -151,24 +151,24 @@ void h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_annotated(v
 }
 
 #line 51 "tests/golden/run/fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero"
-void h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_branches(void) { bool h0_c; int64_t h1_k; HERO_NODEBUG uint8_t h2_r0, h5_r1, t4, t5, t6, t7, t8, t9, t14, t15, t16, t17, t18, t19, t20, t21; uint8_t h3_y; HERO_NODEBUG int64_t h4_s0, t2, t10, t11, t12; uint8_t h6_z; HERO_NODEBUG bool t1, t3, t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+void h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_branches(void) { _Bool h0_c; int64_t h1_k; HERO_NODEBUG uint8_t h2_r0, h5_r1, t4, t5, t6, t7, t8, t9, t14, t15, t16, t17, t18, t19, t20, t21; uint8_t h3_y; HERO_NODEBUG int64_t h4_s0, t2, t10, t11, t12; uint8_t h6_z; HERO_NODEBUG _Bool t1, t3, t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = true; h0_c = t1;
-    t2 = INT64_C(1); h1_k = t2;
+    t2 = ((__INT64_TYPE__)1); h1_k = t2;
 #line 55
     t3 = h0_c; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1: t8 = h2_r0; h3_y = t8;
 #line 59
     t9 = h3_y; hero_print_int(t9); hero_print_end();
 #line 61
     t10 = h1_k; h4_s0 = t10; t11 = h4_s0;
-    t12 = INT64_C(1);
+    t12 = ((__INT64_TYPE__)1);
 #line 61
     t13 = t11 == t12; if (t13) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 56
-    t4 = UINT64_C(2); t5 = UINT64_C(3); if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.branches", 56, 9);
+    t4 = ((__UINT64_TYPE__)2); t5 = ((__UINT64_TYPE__)3); if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.branches", 56, 9);
 #line 55
     h2_r0 = t6; goto hero_bb1; hero_bb3:
 #line 58
-    t7 = UINT64_C(4);
+    t7 = ((__UINT64_TYPE__)4);
 #line 55
     h2_r0 = t7; goto hero_bb1; hero_bb4:
 #line 61
@@ -176,24 +176,24 @@ void h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_branches(vo
 #line 65
     t21 = h6_z; hero_print_int(t21); hero_print_end(); return; hero_bb5:
 #line 62
-    t14 = UINT64_C(2); t15 = UINT64_C(3); if (__builtin_mul_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.branches", 62, 14);
+    t14 = ((__UINT64_TYPE__)2); t15 = ((__UINT64_TYPE__)3); if (__builtin_mul_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.branches", 62, 14);
 #line 61
     h5_r1 = t16; goto hero_bb4; hero_bb6: goto hero_bb7; hero_bb7:
 #line 63
-    t17 = UINT64_C(4); t18 = UINT64_C(1); if (__builtin_sub_overflow(t17, t18, &t19)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.branches", 63, 14);
+    t17 = ((__UINT64_TYPE__)4); t18 = ((__UINT64_TYPE__)1); if (__builtin_sub_overflow(t17, t18, &t19)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.branches", 63, 14);
 #line 61
     h5_r1 = t19; goto hero_bb4;
 #line 187 "fixedbugs564theoperandsofanoperatortakethetypeitspositionasks.c"
 }
 
 #line 67 "tests/golden/run/fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero"
-void h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_beside(void) { uint8_t h0_b8; HERO_NODEBUG uint8_t t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26; HERO_NODEBUG bool t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = UINT64_C(2); h0_b8 = t1;
-    t2 = UINT64_C(200); t3 = UINT64_C(2); t4 = h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_0first_3c17(t2, t3); t5 = h0_b8; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.beside", 69, 11); hero_print_int(t6); hero_print_end();
-    t7 = h0_b8; t8 = UINT64_C(200); t9 = UINT64_C(2); t10 = h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_0first_3c17(t8, t9); if (__builtin_add_overflow(t7, t10, &t11)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.beside", 70, 11); hero_print_int(t11); hero_print_end();
-    t12 = UINT64_C(1); t13 = UINT64_C(2); t14 = h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_0first_3c17(t12, t13); t15 = h0_b8; t16 = t14 == t15; hero_print_bool(t16); hero_print_end();
-    t17 = h0_b8; t18 = UINT64_C(2); t19 = UINT64_C(3); if (__builtin_add_overflow(t18, t19, &t20)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.beside", 72, 17); if (__builtin_add_overflow(t17, t20, &t21)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.beside", 72, 11); hero_print_int(t21); hero_print_end();
-    t22 = UINT64_C(2); t23 = UINT64_C(3); if (__builtin_add_overflow(t22, t23, &t24)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.beside", 73, 12); t25 = h0_b8; if (__builtin_mul_overflow(t24, t25, &t26)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.beside", 73, 11); hero_print_int(t26); hero_print_end(); return;
+void h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_beside(void) { uint8_t h0_b8; HERO_NODEBUG uint8_t t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26; HERO_NODEBUG _Bool t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = ((__UINT64_TYPE__)2); h0_b8 = t1;
+    t2 = ((__UINT64_TYPE__)200); t3 = ((__UINT64_TYPE__)2); t4 = h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_0first_3c17(t2, t3); t5 = h0_b8; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.beside", 69, 11); hero_print_int(t6); hero_print_end();
+    t7 = h0_b8; t8 = ((__UINT64_TYPE__)200); t9 = ((__UINT64_TYPE__)2); t10 = h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_0first_3c17(t8, t9); if (__builtin_add_overflow(t7, t10, &t11)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.beside", 70, 11); hero_print_int(t11); hero_print_end();
+    t12 = ((__UINT64_TYPE__)1); t13 = ((__UINT64_TYPE__)2); t14 = h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_0first_3c17(t12, t13); t15 = h0_b8; t16 = t14 == t15; hero_print_bool(t16); hero_print_end();
+    t17 = h0_b8; t18 = ((__UINT64_TYPE__)2); t19 = ((__UINT64_TYPE__)3); if (__builtin_add_overflow(t18, t19, &t20)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.beside", 72, 17); if (__builtin_add_overflow(t17, t20, &t21)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.beside", 72, 11); hero_print_int(t21); hero_print_end();
+    t22 = ((__UINT64_TYPE__)2); t23 = ((__UINT64_TYPE__)3); if (__builtin_add_overflow(t22, t23, &t24)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.beside", 73, 12); t25 = h0_b8; if (__builtin_mul_overflow(t24, t25, &t26)) hero_panic_overflow_at("fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.beside", 73, 11); hero_print_int(t26); hero_print_end(); return;
 #line 198 "fixedbugs564theoperandsofanoperatortakethetypeitspositionasks.c"
 }
 
@@ -208,14 +208,14 @@ void h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_main(void) 
 #line 20 "tests/golden/run/fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero"
 /* first<u8> */ HERO_TU_LOCAL uint8_t h_fixedbugs564theoperandsofanoperatortakethetypeitspositionasks_0first_3c17(uint8_t h0_a, uint8_t h1_b) { HeroArrayHeader * h2_pair = {0}; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *t3, *t4, *t7, *t8; HERO_NODEBUG uint8_t t1, t2, t6; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; t3 = hero_array_new(&hero_desc_u8, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t7 = h3_own3; h3_own3 = t3; hero_array_decref(t7); t8 = h2_pair; hero_array_incref(t3); h2_pair = t3; hero_array_decref(t8);
-    t4 = h2_pair; t5 = INT64_C(0); t6 = ((void)((t4 == NULL || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.first", 22, 12) : (void)0), (void)(t4->elem->size != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t4 + 1))[t5]);
+    t4 = h2_pair; t5 = ((__INT64_TYPE__)0); t6 = ((void)((t4 == ((void *)0) || t5 < 0 || t5 >= t4->len) ? hero_panic_index_at(t4, t5, "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.hero", "fixedbugs-564-the-operands-of-an-operator-take-the-type-its-position-asks.first", 22, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t4) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t4 + 1))[t5]);
 #line 213 "fixedbugs564theoperandsofanoperatortakethetypeitspositionasks.c"
     hero_array_release_at(&h2_pair);
     hero_array_release_at(&h3_own3);
     return t6;
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -223,31 +223,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -255,31 +255,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -287,27 +287,27 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 

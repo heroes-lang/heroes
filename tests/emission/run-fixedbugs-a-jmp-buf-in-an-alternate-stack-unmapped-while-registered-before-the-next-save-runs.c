@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,10 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("ur_run")
+#undef ur_run
 #include "heroes_standard.h"
+#pragma pop_macro("ur_run")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -157,7 +161,7 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return he
 
 HERO_STR_STATIC(hero_str_5159b5fb, "ur_2: ");
 
-#line 161 "fixedbugsajmpbufinanalternatestackunmappedwhileregisteredbeforethenextsaveruns.c"
+#line 165 "fixedbugsajmpbufinanalternatestackunmappedwhileregisteredbeforethenextsaveruns.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -209,7 +213,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 213 "fixedbugsajmpbufinanalternatestackunmappedwhileregisteredbeforethenextsaveruns.c"
+#line 217 "fixedbugsajmpbufinanalternatestackunmappedwhileregisteredbeforethenextsaveruns.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -229,8 +233,8 @@ void h_fixedbugsajmpbufinanalternatestackunmappedwhileregisteredbeforethenextsav
 
 #line 21 "tests/golden/run/fixedbugs-a-jmp-buf-in-an-alternate-stack-unmapped-while-registered-before-the-next-save-runs.hero"
 void h_fixedbugsajmpbufinanalternatestackunmappedwhileregisteredbeforethenextsaveruns_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int32_t t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_5159b5fb); t2 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-jmp-buf-in-an-alternate-stack-unmapped-while-registered-before-the-next-save-runs.hero", "fixedbugs-a-jmp-buf-in-an-alternate-stack-unmapped-while-registered-before-the-next-save-runs.main", 22, 21}; t3 = ur_run(t2); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
-#line 234 "fixedbugsajmpbufinanalternatestackunmappedwhileregisteredbeforethenextsaveruns.c"
+    t1 = HERO_STR_LIT(hero_str_5159b5fb); t2 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-jmp-buf-in-an-alternate-stack-unmapped-while-registered-before-the-next-save-runs.hero", "fixedbugs-a-jmp-buf-in-an-alternate-stack-unmapped-while-registered-before-the-next-save-runs.main", 22, 21}; t3 = ur_run(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ur_run"); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
+#line 238 "fixedbugsajmpbufinanalternatestackunmappedwhileregisteredbeforethenextsaveruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -108,7 +109,28 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("add_one2519")
+#undef add_one2519
+#pragma push_macro("calloc")
+#undef calloc
+#pragma push_macro("free")
+#undef free
+#pragma push_macro("is_add_one2519")
+#undef is_add_one2519
+#pragma push_macro("read2519")
+#undef read2519
+#pragma push_macro("set_two2519")
+#undef set_two2519
+#pragma push_macro("twice2519")
+#undef twice2519
 #include "heroes_standard.h"
+#pragma pop_macro("add_one2519")
+#pragma pop_macro("calloc")
+#pragma pop_macro("free")
+#pragma pop_macro("is_add_one2519")
+#pragma pop_macro("read2519")
+#pragma pop_macro("set_two2519")
+#pragma pop_macro("twice2519")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -162,7 +184,7 @@ _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
 _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
 
-#line 166 "fixedbugs2519aboundfunctionisavalueoftheprogramsowntype.c"
+#line 188 "fixedbugs2519aboundfunctionisavalueoftheprogramsowntype.c"
 typedef int32_t (*h_0fn_59857e3b)(int32_t);
 typedef int32_t (*h_0fn_184a1c8d)(void *);
 typedef uint64_t (*h_0fn_1ff62725)(uint64_t);
@@ -224,24 +246,38 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 228 "fixedbugs2519aboundfunctionisavalueoftheprogramsowntype.c"
+#line 250 "fixedbugs2519aboundfunctionisavalueoftheprogramsowntype.c"
 #pragma clang diagnostic pop
 
-__attribute__((__unused__)) static int32_t hero_value_add_one2519(int32_t hero_a0) { return (add_one2519)(hero_a0); }
-__attribute__((__unused__)) static int32_t hero_value_set_two2519(void * hero_a0) { return (set_two2519)(hero_a0); }
-__attribute__((__unused__)) static uint64_t hero_value_twice2519(uint64_t hero_a0) { return (twice2519)(hero_a0); }
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_add_one2519(int32_t hero_a0);
+__attribute__((__unused__)) static int32_t hero_value_add_one2519(int32_t hero_a0) { return (hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_add_one2519)(hero_a0); }
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_set_two2519(void * hero_a0);
+__attribute__((__unused__)) static int32_t hero_value_set_two2519(void * hero_a0) { return (hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_set_two2519)(hero_a0); }
+__attribute__((__unused__)) static uint64_t hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_twice2519(uint64_t hero_a0);
+__attribute__((__unused__)) static uint64_t hero_value_twice2519(uint64_t hero_a0) { return (hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_twice2519)(hero_a0); }
+static void (*hero_cbv_pairs[6])(void);
+static HeroCbValues hero_cbv_list;
+__attribute__((__constructor__)) static void hero_cbv_add(void) {
+    hero_cbv_pairs[0] = (void (*)(void))hero_value_add_one2519;
+    hero_cbv_pairs[1] = (void (*)(void))__builtin_choose_expr(__builtin_types_compatible_p(__typeof__(&hero_value_add_one2519), __typeof__(&add_one2519)), add_one2519, hero_value_add_one2519);
+    hero_cbv_pairs[2] = (void (*)(void))hero_value_set_two2519;
+    hero_cbv_pairs[3] = (void (*)(void))__builtin_choose_expr(__builtin_types_compatible_p(__typeof__(&hero_value_set_two2519), __typeof__(&set_two2519)), set_two2519, hero_value_set_two2519);
+    hero_cbv_pairs[4] = (void (*)(void))hero_value_twice2519;
+    hero_cbv_pairs[5] = (void (*)(void))__builtin_choose_expr(__builtin_types_compatible_p(__typeof__(&hero_value_twice2519), __typeof__(&twice2519)), twice2519, hero_value_twice2519);
+    hero_cb_values_add(&hero_cbv_list, hero_cbv_pairs, 3);
+}
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int32_t h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_through(h_0fn_184a1c8d h0_f, void * h1_p);
@@ -249,34 +285,146 @@ uint64_t h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_doubled(h_0fn
 void h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_main(void);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    return hero_f;
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_calloc { void *hero_b; uint64_t hero_a0; uint64_t hero_a1; };
+__attribute__((__no_sanitize__("undefined"))) static void * hero_ccr_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_calloc(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_calloc *hero_v = (struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_calloc *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return (void *)calloc(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static void * hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_calloc(uint64_t hero_a0, uint64_t hero_a1) {
+    if (hero_cb_current == 0) return (void *)calloc(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_calloc hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    void * hero_r = ((void * (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_calloc, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_set_two2519 { void *hero_b; void * hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_set_two2519(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_set_two2519 *hero_v = (struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_set_two2519 *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return set_two2519(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_set_two2519(void * hero_a0) {
+    if (hero_cb_current == 0) return set_two2519(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_set_two2519 hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int32_t hero_r = ((int32_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_set_two2519, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_read2519 { void *hero_b; void * hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static uint32_t hero_ccr_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_read2519(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_read2519 *hero_v = (struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_read2519 *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return read2519(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static uint32_t hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_read2519(void * hero_a0) {
+    if (hero_cb_current == 0) return read2519(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_read2519 hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    uint32_t hero_r = ((uint32_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_read2519, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_twice2519 { void *hero_b; uint64_t hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static uint64_t hero_ccr_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_twice2519(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_twice2519 *hero_v = (struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_twice2519 *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return twice2519(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static uint64_t hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_twice2519(uint64_t hero_a0) {
+    if (hero_cb_current == 0) return twice2519(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_twice2519 hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    uint64_t hero_r = ((uint64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_twice2519, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_add_one2519 { void *hero_b; int32_t hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_add_one2519(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_add_one2519 *hero_v = (struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_add_one2519 *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return add_one2519(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_add_one2519(int32_t hero_a0) {
+    if (hero_cb_current == 0) return add_one2519(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_add_one2519 hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int32_t hero_r = ((int32_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_add_one2519, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_is_add_one2519 { void *hero_b; h_0fn_59857e3b hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_is_add_one2519(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_is_add_one2519 *hero_v = (struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_is_add_one2519 *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return is_add_one2519(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_is_add_one2519(h_0fn_59857e3b hero_a0) {
+    if (hero_cb_current == 0) return is_add_one2519(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_is_add_one2519 hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int32_t hero_r = ((int32_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_is_add_one2519, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_free { void *hero_b; void * hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_free(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_free *hero_v = (struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_free *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    (void)free(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_free(void * hero_a0) {
+    if (hero_cb_current == 0) { (void)free(hero_a0); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_free hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_free, hero_c);
+    hero_cb_door_close(&hero_h);
 }
 
 
 #line 29 "tests/golden/run/fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero"
 int32_t h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_through(h_0fn_184a1c8d h0_f, void * h1_p) { HERO_NODEBUG h_0fn_184a1c8d t1; HERO_NODEBUG void *t2; HERO_NODEBUG int32_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = h1_p; t3 = t1(t2); return t3;
-#line 260 "fixedbugs2519aboundfunctionisavalueoftheprogramsowntype.c"
+#line 408 "fixedbugs2519aboundfunctionisavalueoftheprogramsowntype.c"
 }
 
 #line 32 "tests/golden/run/fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero"
 uint64_t h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_doubled(h_0fn_1ff62725 h0_f, uint64_t h1_n) { HERO_NODEBUG h_0fn_1ff62725 t1; HERO_NODEBUG uint64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_f; t2 = h1_n; t3 = t1(t2); return t3;
-#line 266 "fixedbugs2519aboundfunctionisavalueoftheprogramsowntype.c"
+#line 414 "fixedbugs2519aboundfunctionisavalueoftheprogramsowntype.c"
 }
 
 #line 35 "tests/golden/run/fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero"
 void h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_main(void) { void * h0_held; HERO_NODEBUG uint64_t t1, t2, t10, t11; HERO_NODEBUG void *t3, *t5, *t7, *t14; HERO_NODEBUG h_0fn_184a1c8d t4; HERO_NODEBUG int32_t t6, t13; HERO_NODEBUG uint32_t t8; HERO_NODEBUG h_0fn_1ff62725 t9; HERO_NODEBUG h_0fn_59857e3b t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = UINT64_C(1); t2 = UINT64_C(4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 36, 12}; t3 = (void *)calloc(t1, t2); } h0_held = t3;
-    t4 = __builtin_choose_expr(__builtin_types_compatible_p(__typeof__(t4), __typeof__(&set_two2519)), set_two2519, hero_value_set_two2519); t5 = h0_held; t6 = h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_through(t4, t5); hero_print_int(t6); hero_print_end();
-    t7 = h0_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 38, 11}; t8 = read2519(t7); } hero_print_int(t8); hero_print_end();
-    t9 = __builtin_choose_expr(__builtin_types_compatible_p(__typeof__(t9), __typeof__(&twice2519)), twice2519, hero_value_twice2519); t10 = UINT64_C(21); t11 = h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_doubled(t9, t10); hero_print_uint(t11); hero_print_end();
-    t12 = __builtin_choose_expr(__builtin_types_compatible_p(__typeof__(t12), __typeof__(&add_one2519)), add_one2519, hero_value_add_one2519); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 40, 11}; t13 = is_add_one2519((h_0fn_59857e3b)hero_callback_of((void (*)(void))t12)); } hero_print_int(t13); hero_print_end();
-    t14 = h0_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 41, 5}; (void)free(t14); } return;
-#line 277 "fixedbugs2519aboundfunctionisavalueoftheprogramsowntype.c"
+    t1 = ((__UINT64_TYPE__)1); t2 = ((__UINT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 36, 12}; t3 = (void *)hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_calloc(t1, t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "calloc"); } h0_held = t3;
+    t4 = hero_value_set_two2519; t5 = h0_held; t6 = h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_through(t4, t5); hero_print_int(t6); hero_print_end();
+    t7 = h0_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 38, 11}; t8 = hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_read2519(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "read2519"); } hero_print_int(t8); hero_print_end();
+    t9 = hero_value_twice2519; t10 = ((__UINT64_TYPE__)21); t11 = h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_doubled(t9, t10); hero_print_uint(t11); hero_print_end();
+    t12 = hero_value_add_one2519; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 40, 11}; t13 = hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_is_add_one2519((h_0fn_59857e3b)hero_callback_of((void (*)(void))t12)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "is_add_one2519"); } hero_print_int(t13); hero_print_end();
+    t14 = h0_held; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.hero", "fixedbugs-2519-a-bound-function-is-a-value-of-the-programs-own-type.main", 41, 5}; (void)hero_ccd_h_fixedbugs2519aboundfunctionisavalueoftheprogramsowntype_free(t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "free"); } return;
+#line 425 "fixedbugs2519aboundfunctionisavalueoftheprogramsowntype.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -284,31 +432,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -316,31 +464,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -348,27 +496,27 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 

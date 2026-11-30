@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -114,9 +115,30 @@ typedef t1 hero_bound_type_t1;
 #undef a
 #pragma push_macro("b")
 #undef b
+#pragma push_macro("bump")
+#undef bump
+#pragma push_macro("get")
+#undef get
+#pragma push_macro("inner")
+#undef inner
+#pragma push_macro("make")
+#undef make
+#pragma push_macro("outer")
+#undef outer
+#pragma push_macro("sum")
+#undef sum
+#pragma push_macro("t1")
+#undef t1
 #include "heroes_standard.h"
 #pragma pop_macro("a")
 #pragma pop_macro("b")
+#pragma pop_macro("bump")
+#pragma pop_macro("get")
+#pragma pop_macro("inner")
+#pragma pop_macro("make")
+#pragma pop_macro("outer")
+#pragma pop_macro("sum")
+#pragma pop_macro("t1")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -133,11 +155,11 @@ _Static_assert(__builtin_classify_type(((hero_bound_type_t1 *)0)->a) == 1 && siz
 #line 16
 _Static_assert(_Generic(&((outer *)0)->inner, hero_bound_type_t1 *: 1, default: 0) && sizeof(((outer *)0)->inner) == sizeof(hero_bound_type_t1), "heroes-ffi-field outer inner");
 _Static_assert(__builtin_classify_type(((outer *)0)->b) == 1 && sizeof(((outer *)0)->b) == sizeof(int64_t) && (_Generic(((outer *)0)->b, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field outer b");
-#line 137 "fixedbugs2389aboundrecordnamedasatemporarybuilds.c"
+#line 159 "fixedbugs2389aboundrecordnamedasatemporarybuilds.c"
 
 #line 15 "tests/golden/run/fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero"
 _Static_assert(__builtin_classify_type(*(outer *)0) != 13, "heroes-ffi-union outer inner b");
-#line 141 "fixedbugs2389aboundrecordnamedasatemporarybuilds.c"
+#line 163 "fixedbugs2389aboundrecordnamedasatemporarybuilds.c"
 _Static_assert(__builtin_classify_type(*(union { int hero_a; float hero_b; } *)0) == 13, "a union must classify as 13, or every heroes-ffi-union assertion above is vacuous");
 _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)0) == 12, "a struct must classify as 12, or every heroes-ffi-union assertion above refuses every record");
 
@@ -235,24 +257,24 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 239 "fixedbugs2389aboundrecordnamedasatemporarybuilds.c"
+#line 261 "fixedbugs2389aboundrecordnamedasatemporarybuilds.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0t1_eq(const hero_bound_type_t1 *hero_a, const hero_bound_type_t1 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0t1_eq(const hero_bound_type_t1 *hero_a, const hero_bound_type_t1 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0t1_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0outer_eq(const outer *hero_a, const outer *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0outer_eq(const outer *hero_a, const outer *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0outer_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_fixedbugs2389aboundrecordnamedasatemporarybuilds_main(void);
@@ -275,32 +297,32 @@ void h_fixedbugs2389aboundrecordnamedasatemporarybuilds_main(void) {
 #define h2_n (*hero_lend_h2_n)
 #line 23
     hero_bound_type_t1 h0_r; hero_bound_type_t1 h1_m; hero_bound_type_t1 *const hero_lend_h2_n = (hero_bound_type_t1 *)hero_lend_local(sizeof(hero_bound_type_t1), "fixedbugs2389aboundrecordnamedasatemporarybuilds.main", "n"); outer h3_o; HERO_NODEBUG int64_t t1, t4, t5, t7, t8, t9, t10, t12, t13, t15, t18, t19, t20, t21; HERO_NODEBUG hero_bound_type_t1 t2, t3, t6, t11, t14; HERO_NODEBUG outer t16, t17; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(42); t2 = (hero_bound_type_t1){.a = t1}; h0_r = t2; hero_pad_fill(&h0_r, sizeof(hero_bound_type_t1), 1, hero_pad_g_0, hero_pad_n_0);
-    t3 = h0_r; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 25, 11}; t4 = get(t3); } hero_print_int(t4); hero_print_end();
-    t5 = INT64_C(41); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 26, 9}; t6 = make(t5); } h1_m = t6; hero_pad_fill(&h1_m, sizeof(hero_bound_type_t1), 1, hero_pad_g_0, hero_pad_n_0);
-    t7 = h1_m.a; t8 = INT64_C(1); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 27, 11); hero_print_int(t9); hero_print_end();
-    t10 = INT64_C(41); t11 = (hero_bound_type_t1){.a = t10}; h2_n = t11; hero_pad_fill(&h2_n, sizeof(hero_bound_type_t1), 1, hero_pad_g_0, hero_pad_n_0);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 29, 5}; hero_lend_local_name(hero_lend_h2_n, "bump", "v"); hero_pad_fill(&h2_n, sizeof(hero_bound_type_t1), 1, hero_pad_g_0, hero_pad_n_0); (void)bump(&h2_n); }
+    t1 = ((__INT64_TYPE__)42); t2 = (hero_bound_type_t1){.a = t1}; h0_r = t2; hero_pad_fill(&h0_r, sizeof(hero_bound_type_t1), 1, hero_pad_g_0, hero_pad_n_0);
+    t3 = h0_r; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 25, 11}; t4 = get(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "get"); } hero_print_int(t4); hero_print_end();
+    t5 = ((__INT64_TYPE__)41); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 26, 9}; t6 = make(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make"); } h1_m = t6; hero_pad_fill(&h1_m, sizeof(hero_bound_type_t1), 1, hero_pad_g_0, hero_pad_n_0);
+    t7 = h1_m.a; t8 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 27, 11); hero_print_int(t9); hero_print_end();
+    t10 = ((__INT64_TYPE__)41); t11 = (hero_bound_type_t1){.a = t10}; h2_n = t11; hero_pad_fill(&h2_n, sizeof(hero_bound_type_t1), 1, hero_pad_g_0, hero_pad_n_0);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 29, 5}; hero_lend_local_name(hero_lend_h2_n, "bump", "v"); hero_pad_fill(&h2_n, sizeof(hero_bound_type_t1), 1, hero_pad_g_0, hero_pad_n_0); (void)bump(&h2_n); if (hero_c_watched != 0) hero_c_returned(&hero_here, "bump"); }
     t12 = h2_n.a; hero_print_int(t12); hero_print_end();
-    t13 = INT64_C(40); t14 = (hero_bound_type_t1){.a = t13}; t15 = INT64_C(2); t16 = (outer){.inner = t14, .b = t15}; h3_o = t16; hero_pad_fill(&h3_o, sizeof(outer), 1, hero_pad_g_1, hero_pad_n_1);
-    t17 = h3_o; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 32, 11}; t18 = sum(t17); } hero_print_int(t18); hero_print_end();
-    t19 = h3_o.inner.a; t20 = INT64_C(2); if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 33, 11); hero_print_int(t21); hero_print_end(); hero_lend_local_give(hero_lend_h2_n); return;
-#line 289 "fixedbugs2389aboundrecordnamedasatemporarybuilds.c"
+    t13 = ((__INT64_TYPE__)40); t14 = (hero_bound_type_t1){.a = t13}; t15 = ((__INT64_TYPE__)2); t16 = (outer){.inner = t14, .b = t15}; h3_o = t16; hero_pad_fill(&h3_o, sizeof(outer), 1, hero_pad_g_1, hero_pad_n_1);
+    t17 = h3_o; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 32, 11}; t18 = sum(t17); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sum"); } hero_print_int(t18); hero_print_end();
+    t19 = h3_o.inner.a; t20 = ((__INT64_TYPE__)2); if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.hero", "fixedbugs-2389-a-bound-record-named-as-a-temporary-builds.main", 33, 11); hero_print_int(t21); hero_print_end(); hero_lend_local_give(hero_lend_h2_n); return;
+#line 311 "fixedbugs2389aboundrecordnamedasatemporarybuilds.c"
 }
 #undef h2_n
-HERO_TU_LOCAL bool h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0t1_eq(const hero_bound_type_t1 *hero_a, const hero_bound_type_t1 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0t1_eq(const hero_bound_type_t1 *hero_a, const hero_bound_type_t1 *hero_b) {
     if (!(hero_a->a == hero_b->a)) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0t1_hash(const void *hero_elem) {
     const hero_bound_type_t1 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->a)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->a)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0outer_eq(const outer *hero_a, const outer *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0outer_eq(const outer *hero_a, const outer *hero_b) {
     if (!(h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0t1_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->b == hero_b->b)) return false;
     return true;
@@ -308,14 +330,14 @@ HERO_TU_LOCAL bool h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0outer_eq(
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0outer_hash(const void *hero_elem) {
     const outer *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0t1_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->b)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2389aboundrecordnamedasatemporarybuilds_0t1_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->b)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -323,31 +345,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -355,31 +377,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -387,27 +409,27 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 

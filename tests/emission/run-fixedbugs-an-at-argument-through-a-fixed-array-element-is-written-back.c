@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -110,16 +111,34 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("Cell")
+#undef Cell
+#pragma push_macro("Holder")
+#undef Holder
 #pragma push_macro("a")
 #undef a
 #pragma push_macro("cell")
 #undef cell
+#pragma push_macro("holder")
+#undef holder
+#pragma push_macro("put_seven")
+#undef put_seven
 #pragma push_macro("v")
 #undef v
+#pragma push_macro("w")
+#undef w
+#pragma push_macro("xs")
+#undef xs
 #include "heroes_standard.h"
+#pragma pop_macro("Cell")
+#pragma pop_macro("Holder")
 #pragma pop_macro("a")
 #pragma pop_macro("cell")
+#pragma pop_macro("holder")
+#pragma pop_macro("put_seven")
 #pragma pop_macro("v")
+#pragma pop_macro("w")
+#pragma pop_macro("xs")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -137,13 +156,13 @@ _Static_assert(__builtin_classify_type(((struct cell *)0)->w) == 1 && sizeof(((s
 #line 21
 _Static_assert(sizeof(struct holder) - __builtin_offsetof(struct holder, xs) != 0, "heroes-ffi-flex Holder xs"); _Static_assert(_Generic(&((struct holder *)0)->xs, struct cell (*)[3]: 1, default: 0) && sizeof(struct holder) - __builtin_offsetof(struct holder, xs) >= sizeof(struct cell[3]), "heroes-ffi-field Holder xs");
 _Static_assert(sizeof(struct holder) - __builtin_offsetof(struct holder, a) != 0, "heroes-ffi-flex Holder a"); _Static_assert(_Generic(&((struct holder *)0)->a, _Bool (*)[4]: (sizeof(_Bool) == sizeof(int64_t) && (((_Bool)-1 < 0) == ((int64_t)-1 < 0))), char (*)[4]: (sizeof(char) == sizeof(int64_t) && (((char)-1 < 0) == ((int64_t)-1 < 0))), signed char (*)[4]: (sizeof(signed char) == sizeof(int64_t) && (((signed char)-1 < 0) == ((int64_t)-1 < 0))), short (*)[4]: (sizeof(short) == sizeof(int64_t) && (((short)-1 < 0) == ((int64_t)-1 < 0))), int (*)[4]: (sizeof(int) == sizeof(int64_t) && (((int)-1 < 0) == ((int64_t)-1 < 0))), long (*)[4]: (sizeof(long) == sizeof(int64_t) && (((long)-1 < 0) == ((int64_t)-1 < 0))), long long (*)[4]: (sizeof(long long) == sizeof(int64_t) && (((long long)-1 < 0) == ((int64_t)-1 < 0))), unsigned char (*)[4]: (sizeof(unsigned char) == sizeof(int64_t) && (((unsigned char)-1 < 0) == ((int64_t)-1 < 0))), unsigned short (*)[4]: (sizeof(unsigned short) == sizeof(int64_t) && (((unsigned short)-1 < 0) == ((int64_t)-1 < 0))), unsigned int (*)[4]: (sizeof(unsigned int) == sizeof(int64_t) && (((unsigned int)-1 < 0) == ((int64_t)-1 < 0))), unsigned long (*)[4]: (sizeof(unsigned long) == sizeof(int64_t) && (((unsigned long)-1 < 0) == ((int64_t)-1 < 0))), unsigned long long (*)[4]: (sizeof(unsigned long long) == sizeof(int64_t) && (((unsigned long long)-1 < 0) == ((int64_t)-1 < 0))), default: 0), "heroes-ffi-field Holder a");
-#line 141 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
+#line 160 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
 
 #line 17 "tests/golden/run/fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero"
 _Static_assert(__builtin_classify_type(*(struct cell *)0) != 13, "heroes-ffi-union Cell v w");
 #line 20
 _Static_assert(__builtin_classify_type(*(struct holder *)0) != 13, "heroes-ffi-union Holder xs a");
-#line 147 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
+#line 166 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
 _Static_assert(__builtin_classify_type(*(union { int hero_a; float hero_b; } *)0) == 13, "a union must classify as 13, or every heroes-ffi-union assertion above is vacuous");
 _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)0) == 12, "a struct must classify as 12, or every heroes-ffi-union assertion above refuses every record");
 
@@ -236,24 +255,24 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 240 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
+#line 259 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_eq(const struct cell *hero_a, const struct cell *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_eq(const struct cell *hero_a, const struct cell *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Holder_eq(const struct holder *hero_a, const struct holder *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Holder_eq(const struct holder *hero_a, const struct holder *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Holder_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_inc(int64_t *ph0_x);
@@ -274,27 +293,27 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 25 "tests/golden/run/fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero"
 void h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_inc(int64_t *ph0_x) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = (*ph0_x); t2 = INT64_C(1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.inc", 26, 9); (*ph0_x) = t3; return;
-#line 279 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
+    t1 = (*ph0_x); t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.inc", 26, 9); (*ph0_x) = t3; return;
+#line 298 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero"
 void h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_widen(struct cell *ph0_c) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = (*ph0_c).w; t2 = INT64_C(10); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.widen", 29, 11); (*ph0_c).w = t3; return;
-#line 285 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
+    t1 = (*ph0_c).w; t2 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.widen", 29, 11); (*ph0_c).w = t3; return;
+#line 304 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
 }
 
 #line 31 "tests/golden/run/fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero"
 void h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_main(void) { struct holder h0_h; HERO_NODEBUG int64_t t1, t2, t4, t5, t7, t8, t11, t12, t13, t14, t17, t18, t19, t20, t21, t22, t24, t25, t27, t28, t30, t31, t33, t34, t36, t37; HERO_NODEBUG struct cell t3, t6, t9; HERO_NODEBUG struct holder t16; HERO_NODEBUG HeroStr t23, t26, t29, t32, t35; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(1); t2 = INT64_C(2); t3 = (struct cell){.v = t1, .w = t2}; t4 = INT64_C(3); t5 = INT64_C(4); t6 = (struct cell){.v = t4, .w = t5}; t7 = INT64_C(5); t8 = INT64_C(6); t9 = (struct cell){.v = t7, .w = t8}; t11 = INT64_C(1); t12 = INT64_C(2); t13 = INT64_C(3); t14 = INT64_C(4); t16 = (struct holder){.xs = {t3, t6, t9}, .a = {t11, t12, t13, t14}}; h0_h = t16; hero_pad_fill(&h0_h, sizeof(struct holder), 1, hero_pad_g_1, hero_pad_n_1); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h0_h) + hero_pad_k0 * sizeof(struct holder) + __builtin_offsetof(struct holder, xs), sizeof(struct cell), sizeof(((struct holder *)0)->xs) / sizeof(struct cell), hero_pad_g_0, hero_pad_n_0); }
-    t17 = INT64_C(2); h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_inc(&h0_h.a[((uint64_t)(t17) >= UINT64_C(4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 33, 5), (int64_t)0) : (t17))]);
-    t18 = INT64_C(1); h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_inc(&h0_h.xs[((uint64_t)(t18) >= UINT64_C(3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 34, 5), (int64_t)0) : (t18))].v);
-    t19 = INT64_C(2); h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_widen(&h0_h.xs[((uint64_t)(t19) >= UINT64_C(3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 35, 5), (int64_t)0) : (t19))]);
-    t20 = INT64_C(0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 36, 5}; (void)put_seven((void *)&h0_h.a[((uint64_t)(t20) >= UINT64_C(4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 36, 5), (int64_t)0) : (t20))]); }
-    t21 = INT64_C(0); t22 = h0_h.a[((uint64_t)(t21) >= UINT64_C(4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 11), (int64_t)0) : (t21))]; t23 = HERO_STR_LIT(hero_str_20); t24 = INT64_C(1); t25 = h0_h.a[((uint64_t)(t24) >= UINT64_C(4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 24), (int64_t)0) : (t24))]; t26 = HERO_STR_LIT(hero_str_20); t27 = INT64_C(2); t28 = h0_h.a[((uint64_t)(t27) >= UINT64_C(4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 37), (int64_t)0) : (t27))]; t29 = HERO_STR_LIT(hero_str_20); t30 = INT64_C(1); t31 = h0_h.xs[((uint64_t)(t30) >= UINT64_C(3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 50), (int64_t)0) : (t30))].v; t32 = HERO_STR_LIT(hero_str_20); t33 = INT64_C(2); t34 = h0_h.xs[((uint64_t)(t33) >= UINT64_C(3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 66), (int64_t)0) : (t33))].v; t35 = HERO_STR_LIT(hero_str_20); t36 = INT64_C(2); t37 = h0_h.xs[((uint64_t)(t36) >= UINT64_C(3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 82), (int64_t)0) : (t36))].w; hero_print_int(t22); hero_print_str(t23); hero_print_int(t25); hero_print_str(t26); hero_print_int(t28); hero_print_str(t29); hero_print_int(t31); hero_print_str(t32); hero_print_int(t34); hero_print_str(t35); hero_print_int(t37); hero_print_end(); return;
-#line 296 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
+    t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = (struct cell){.v = t1, .w = t2}; t4 = ((__INT64_TYPE__)3); t5 = ((__INT64_TYPE__)4); t6 = (struct cell){.v = t4, .w = t5}; t7 = ((__INT64_TYPE__)5); t8 = ((__INT64_TYPE__)6); t9 = (struct cell){.v = t7, .w = t8}; t11 = ((__INT64_TYPE__)1); t12 = ((__INT64_TYPE__)2); t13 = ((__INT64_TYPE__)3); t14 = ((__INT64_TYPE__)4); t16 = (struct holder){.xs = {t3, t6, t9}, .a = {t11, t12, t13, t14}}; h0_h = t16; hero_pad_fill(&h0_h, sizeof(struct holder), 1, hero_pad_g_1, hero_pad_n_1); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h0_h) + hero_pad_k0 * sizeof(struct holder) + __builtin_offsetof(struct holder, xs), sizeof(struct cell), sizeof(((struct holder *)0)->xs) / sizeof(struct cell), hero_pad_g_0, hero_pad_n_0); }
+    t17 = ((__INT64_TYPE__)2); h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_inc(&h0_h.a[((uint64_t)(t17) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 33, 5), (int64_t)0) : (t17))]);
+    t18 = ((__INT64_TYPE__)1); h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_inc(&h0_h.xs[((uint64_t)(t18) >= ((__UINT64_TYPE__)3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 34, 5), (int64_t)0) : (t18))].v);
+    t19 = ((__INT64_TYPE__)2); h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_widen(&h0_h.xs[((uint64_t)(t19) >= ((__UINT64_TYPE__)3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 35, 5), (int64_t)0) : (t19))]);
+    t20 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 36, 5}; (void)put_seven((void *)&h0_h.a[((uint64_t)(t20) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 36, 5), (int64_t)0) : (t20))]); if (hero_c_watched != 0) hero_c_returned(&hero_here, "put_seven"); }
+    t21 = ((__INT64_TYPE__)0); t22 = h0_h.a[((uint64_t)(t21) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 11), (int64_t)0) : (t21))]; t23 = HERO_STR_LIT(hero_str_20); t24 = ((__INT64_TYPE__)1); t25 = h0_h.a[((uint64_t)(t24) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 24), (int64_t)0) : (t24))]; t26 = HERO_STR_LIT(hero_str_20); t27 = ((__INT64_TYPE__)2); t28 = h0_h.a[((uint64_t)(t27) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 37), (int64_t)0) : (t27))]; t29 = HERO_STR_LIT(hero_str_20); t30 = ((__INT64_TYPE__)1); t31 = h0_h.xs[((uint64_t)(t30) >= ((__UINT64_TYPE__)3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 50), (int64_t)0) : (t30))].v; t32 = HERO_STR_LIT(hero_str_20); t33 = ((__INT64_TYPE__)2); t34 = h0_h.xs[((uint64_t)(t33) >= ((__UINT64_TYPE__)3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 66), (int64_t)0) : (t33))].v; t35 = HERO_STR_LIT(hero_str_20); t36 = ((__INT64_TYPE__)2); t37 = h0_h.xs[((uint64_t)(t36) >= ((__UINT64_TYPE__)3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.hero", "fixedbugs-an-at-argument-through-a-fixed-array-element-is-written-back.main", 37, 82), (int64_t)0) : (t36))].w; hero_print_int(t22); hero_print_str(t23); hero_print_int(t25); hero_print_str(t26); hero_print_int(t28); hero_print_str(t29); hero_print_int(t31); hero_print_str(t32); hero_print_int(t34); hero_print_str(t35); hero_print_int(t37); hero_print_end(); return;
+#line 315 "fixedbugsanatargumentthroughafixedarrayelementiswrittenback.c"
 }
-HERO_TU_LOCAL bool h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_eq(const struct cell *hero_a, const struct cell *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_eq(const struct cell *hero_a, const struct cell *hero_b) {
     if (!(hero_a->v == hero_b->v)) return false;
     if (!(hero_a->w == hero_b->w)) return false;
     return true;
@@ -302,13 +321,13 @@ HERO_TU_LOCAL bool h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback
 
 HERO_TU_LOCAL uint64_t h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_hash(const void *hero_elem) {
     const struct cell *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->v)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->w)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->v)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->w)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Holder_eq(const struct holder *hero_a, const struct holder *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Holder_eq(const struct holder *hero_a, const struct holder *hero_b) {
     if (!((h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_eq(&hero_a->xs[0], &hero_b->xs[0]) && h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_eq(&hero_a->xs[1], &hero_b->xs[1]) && h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_eq(&hero_a->xs[2], &hero_b->xs[2])))) return false;
     if (!((hero_a->a[0] == hero_b->a[0] && hero_a->a[1] == hero_b->a[1] && hero_a->a[2] == hero_b->a[2] && hero_a->a[3] == hero_b->a[3]))) return false;
     return true;
@@ -316,19 +335,19 @@ HERO_TU_LOCAL bool h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback
 
 HERO_TU_LOCAL uint64_t h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Holder_hash(const void *hero_elem) {
     const struct holder *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_hash(&hero_v->xs[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_hash(&hero_v->xs[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_hash(&hero_v->xs[2])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->a[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->a[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->a[2])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->a[3])) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_hash(&hero_v->xs[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_hash(&hero_v->xs[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugsanatargumentthroughafixedarrayelementiswrittenback_0Cell_hash(&hero_v->xs[2])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->a[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->a[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->a[2])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->a[3])) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -336,31 +355,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -368,31 +387,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -400,27 +419,27 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 

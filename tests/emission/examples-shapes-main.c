@@ -106,23 +106,23 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 #line 107 "main.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_geompoint_0Point_eq(const h_geompoint_Point *hero_a, const h_geompoint_Point *hero_b);
+HERO_TU_LOCAL _Bool h_geompoint_0Point_eq(const h_geompoint_Point *hero_a, const h_geompoint_Point *hero_b);
 HERO_TU_LOCAL uint64_t h_geompoint_0Point_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_fbbb698_retain(const h_0opt_fbbb698 *hero_v);
 HERO_TU_LOCAL void h_0opt_fbbb698_release(h_0opt_fbbb698 *hero_v);
-HERO_TU_LOCAL bool h_0opt_fbbb698_eq(const h_0opt_fbbb698 *hero_a, const h_0opt_fbbb698 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_fbbb698_eq(const h_0opt_fbbb698 *hero_a, const h_0opt_fbbb698 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_fbbb698_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_main_main(void);
@@ -138,12 +138,12 @@ int64_t h_scale_factor(void);
 
 #line 25 "examples/shapes/main.hero"
 void h_main_main(void) { h_geompoint_Point h0_corner; h_geompoint_Point h1_far; HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, t16, t19, t22, t23; HERO_NODEBUG int64_t t1, t2, t4, t5, t9, t12, t15, t17, t18, t20, t21; HERO_NODEBUG h_geompoint_Point t3, t6, t7, t8, t10, t11, t13, t14; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(0); t2 = INT64_C(0); t3 = (h_geompoint_Point){.f_x = t1, .f_y = t2}; h0_corner = t3;
-    t4 = INT64_C(4); t5 = INT64_C(3); t6 = (h_geompoint_Point){.f_x = t4, .f_y = t5}; h1_far = t6;
+    t1 = ((__INT64_TYPE__)0); t2 = ((__INT64_TYPE__)0); t3 = (h_geompoint_Point){.f_x = t1, .f_y = t2}; h0_corner = t3;
+    t4 = ((__INT64_TYPE__)4); t5 = ((__INT64_TYPE__)3); t6 = (h_geompoint_Point){.f_x = t4, .f_y = t5}; h1_far = t6;
     t7 = h0_corner; t8 = h1_far; t9 = h_geomarea_rect(t7, t8); hero_print_int(t9); hero_print_end();
     t10 = h0_corner; t11 = h1_far; t12 = h_geomarea_perimeter(t10, t11); hero_print_int(t12); hero_print_end();
     t13 = h0_corner; t14 = h1_far; t15 = h_geompoint_span(t13, t14); t16 = h_renderascii_bar(t15); t22 = h2_own2; h2_own2 = t16; hero_str_decref(t22); hero_print_str(t16); hero_print_end();
-    t17 = INT64_C(3); t18 = INT64_C(2); t19 = h_renderascii_frame(t17, t18); t23 = h3_own3; h3_own3 = t19; hero_str_decref(t23); hero_print_str(t19); hero_print_end();
+    t17 = ((__INT64_TYPE__)3); t18 = ((__INT64_TYPE__)2); t19 = h_renderascii_frame(t17, t18); t23 = h3_own3; h3_own3 = t19; hero_str_decref(t23); hero_print_str(t19); hero_print_end();
 #line 38
     t20 = h_scale_factor(); hero_print_int(t20); hero_print_end();
     t21 = h_renderscale_factor(); hero_print_int(t21); hero_print_end();
@@ -161,7 +161,7 @@ int64_t h_geomarea_rect(h_geompoint_Point h0_a, h_geompoint_Point h1_b) { HERO_N
 
 #line 13 "examples/shapes/geom/area.hero"
 int64_t h_geomarea_perimeter(h_geompoint_Point h0_a, h_geompoint_Point h1_b) { HERO_NODEBUG int64_t t1, t4, t7, t8, t9; HERO_NODEBUG h_geompoint_Point t2, t3, t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(2); t2 = h0_a; t3 = h1_b; t4 = h_geompoint_span(t2, t3); t5 = h0_a; t6 = h1_b; t7 = h_geomarea_height(t5, t6); if (__builtin_add_overflow(t4, t7, &t8)) hero_panic_overflow_at("geom/area.hero", "area.perimeter", 14, 17); if (__builtin_mul_overflow(t1, t8, &t9)) hero_panic_overflow_at("geom/area.hero", "area.perimeter", 14, 12); return t9;
+    t1 = ((__INT64_TYPE__)2); t2 = h0_a; t3 = h1_b; t4 = h_geompoint_span(t2, t3); t5 = h0_a; t6 = h1_b; t7 = h_geomarea_height(t5, t6); if (__builtin_add_overflow(t4, t7, &t8)) hero_panic_overflow_at("geom/area.hero", "area.perimeter", 14, 17); if (__builtin_mul_overflow(t1, t8, &t9)) hero_panic_overflow_at("geom/area.hero", "area.perimeter", 14, 12); return t9;
 #line 166 "main.c"
 }
 
@@ -174,24 +174,24 @@ int64_t h_geomarea_height(h_geompoint_Point h0_a, h_geompoint_Point h1_b) { h_ge
 }
 
 #line 14 "examples/shapes/geom/point.hero"
-int64_t h_geompoint_span(h_geompoint_Point h0_from, h_geompoint_Point h1_to) { int64_t h2_dx; HERO_NODEBUG int64_t h3_ret0, t1, t2, t3, t4, t5, t7, t8, t9, t10, t11; HERO_NODEBUG bool t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+int64_t h_geompoint_span(h_geompoint_Point h0_from, h_geompoint_Point h1_to) { int64_t h2_dx; HERO_NODEBUG int64_t h3_ret0, t1, t2, t3, t4, t5, t7, t8, t9, t10, t11; HERO_NODEBUG _Bool t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_to.f_x; t2 = h0_from.f_x; if (__builtin_sub_overflow(t1, t2, &t3)) hero_panic_overflow_at("geom/point.hero", "point.span", 15, 10); h2_dx = t3;
 #line 17
-    t4 = h2_dx; t5 = INT64_C(0); t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
+    t4 = h2_dx; t5 = ((__INT64_TYPE__)0); t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 19
     t10 = h2_dx; h3_ret0 = t10; goto hero_bb4; hero_bb2:
 #line 18
-    t7 = INT64_C(0); t8 = h2_dx; if (__builtin_sub_overflow(t7, t8, &t9)) hero_panic_overflow_at("geom/point.hero", "point.span", 18, 16); h3_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
+    t7 = ((__INT64_TYPE__)0); t8 = h2_dx; if (__builtin_sub_overflow(t7, t8, &t9)) hero_panic_overflow_at("geom/point.hero", "point.span", 18, 16); h3_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
 #line 186 "main.c"
     t11 = h3_ret0;
     return t11;
 }
 
 #line 14 "examples/shapes/render/ascii.hero"
-HeroStr h_renderascii_bar(int64_t h0_width) { h_geompoint_Point h1_origin; h_geompoint_Point h2_tip; HERO_NODEBUG h_0opt_fbbb698 h3_f0 = {0}, h4_own4 = {0}, t11, t12, t16, t18, t21, t22; HERO_NODEBUG HeroStr h5_own5 = {0}, t7, t20, t23; HERO_NODEBUG int64_t t1, t2, t4, t5, t10, t13, t14; HERO_NODEBUG h_geompoint_Point t3, t6, t8, t9; HERO_NODEBUG bool t15; HERO_NODEBUG HeroFailure t17; HERO_NODEBUG uint64_t t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(0); t2 = INT64_C(0); t3 = (h_geompoint_Point){.f_x = t1, .f_y = t2}; h1_origin = t3;
-    t4 = h0_width; t5 = INT64_C(0); t6 = (h_geompoint_Point){.f_x = t4, .f_y = t5}; h2_tip = t6;
-    t7 = HERO_STR_LIT(hero_str_23); t8 = h1_origin; t9 = h2_tip; t10 = h_geompoint_span(t8, t9); if (t10 >= 0LL) { t11 = (h_0opt_fbbb698){.hero_tag = INT64_C(0), .hero_as.hero_ok = (uint64_t)t10}; } else { t11 = (h_0opt_fbbb698){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t21 = h4_own4; h4_own4 = t11; h_0opt_fbbb698_release(&t21); t22 = h3_f0; h_0opt_fbbb698_retain(&t11); h3_f0 = t11; h_0opt_fbbb698_release(&t22); t12 = h3_f0; t13 = t12.hero_tag; t14 = INT64_C(0); t15 = t13 == t14; if (t15) goto hero_bb1; else goto hero_bb2; hero_bb1: t18 = h3_f0; t19 = t18.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"render/ascii.hero", "ascii.bar", 17, 12}; t20 = hero_str_repeat_at(t7, t19, &hero_here); } t23 = h5_own5; h5_own5 = t20; hero_str_decref(t23);
+HeroStr h_renderascii_bar(int64_t h0_width) { h_geompoint_Point h1_origin; h_geompoint_Point h2_tip; HERO_NODEBUG h_0opt_fbbb698 h3_f0 = {0}, h4_own4 = {0}, t11, t12, t16, t18, t21, t22; HERO_NODEBUG HeroStr h5_own5 = {0}, t7, t20, t23; HERO_NODEBUG int64_t t1, t2, t4, t5, t10, t13, t14; HERO_NODEBUG h_geompoint_Point t3, t6, t8, t9; HERO_NODEBUG _Bool t15; HERO_NODEBUG HeroFailure t17; HERO_NODEBUG uint64_t t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = ((__INT64_TYPE__)0); t2 = ((__INT64_TYPE__)0); t3 = (h_geompoint_Point){.f_x = t1, .f_y = t2}; h1_origin = t3;
+    t4 = h0_width; t5 = ((__INT64_TYPE__)0); t6 = (h_geompoint_Point){.f_x = t4, .f_y = t5}; h2_tip = t6;
+    t7 = HERO_STR_LIT(hero_str_23); t8 = h1_origin; t9 = h2_tip; t10 = h_geompoint_span(t8, t9); if (t10 >= 0LL) { t11 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t10}; } else { t11 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t21 = h4_own4; h4_own4 = t11; h_0opt_fbbb698_release(&t21); t22 = h3_f0; h_0opt_fbbb698_retain(&t11); h3_f0 = t11; h_0opt_fbbb698_release(&t22); t12 = h3_f0; t13 = t12.hero_tag; t14 = ((__INT64_TYPE__)0); t15 = t13 == t14; if (t15) goto hero_bb1; else goto hero_bb2; hero_bb1: t18 = h3_f0; t19 = t18.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"render/ascii.hero", "ascii.bar", 17, 12}; t20 = hero_str_repeat_at(t7, t19, &hero_here); } t23 = h5_own5; h5_own5 = t20; hero_str_decref(t23);
 #line 196 "main.c"
     hero_str_incref(t20);
     h_0opt_fbbb698_release(hero_slot_escape(&h3_f0));
@@ -207,13 +207,13 @@ hero_bb2:
 }
 
 #line 19 "examples/shapes/render/ascii.hero"
-HeroStr h_renderascii_frame(int64_t h0_width, int64_t h1_height) { HeroArrayHeader * h2_rows = {0}; int64_t h3_at; HERO_NODEBUG HeroStr h4_own4 = {0}, h6_own6 = {0}, h7_own7 = {0}, t2, t10, t16, t17, t18, t21, t22; HERO_NODEBUG HeroArrayHeader *h5_own5 = {0}, *t3, *t15, *t19, *t20; HERO_NODEBUG int64_t t1, t4, t5, t6, t9, t12, t13, t14; HERO_NODEBUG bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+HeroStr h_renderascii_frame(int64_t h0_width, int64_t h1_height) { HeroArrayHeader * h2_rows = {0}; int64_t h3_at; HERO_NODEBUG HeroStr h4_own4 = {0}, h6_own6 = {0}, h7_own7 = {0}, t2, t10, t16, t17, t18, t21, t22; HERO_NODEBUG HeroArrayHeader *h5_own5 = {0}, *t3, *t15, *t19, *t20; HERO_NODEBUG int64_t t1, t4, t5, t6, t9, t12, t13, t14; HERO_NODEBUG _Bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_width; t2 = h_renderascii_bar(t1); t18 = h4_own4; h4_own4 = t2; hero_str_decref(t18); t3 = hero_array_new(&hero_desc_str, 1); hero_array_push_owned(&t3, &t2); t19 = h5_own5; h5_own5 = t3; hero_array_decref(t19); t20 = h2_rows; hero_array_incref(t3); h2_rows = t3; hero_array_decref(t20);
-    t4 = INT64_C(1); h3_at = t4; goto hero_bb1; hero_bb1:
+    t4 = ((__INT64_TYPE__)1); h3_at = t4; goto hero_bb1; hero_bb1:
 #line 23
     t5 = h3_at; t6 = h1_height; t7 = t5 < t6; if (t7) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t9 = h0_width; t10 = h_renderascii_bar(t9); t21 = h6_own6; h6_own6 = t10; hero_str_decref(t21); hero_array_push_owned(&h2_rows, &t10);
-    t12 = h3_at; t13 = INT64_C(1); if (__builtin_add_overflow(t12, t13, &t14)) hero_panic_overflow_at("render/ascii.hero", "ascii.frame", 25, 14); h3_at = t14; goto hero_bb1; hero_bb3:
+    t12 = h3_at; t13 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t12, t13, &t14)) hero_panic_overflow_at("render/ascii.hero", "ascii.frame", 25, 14); h3_at = t14; goto hero_bb1; hero_bb3:
 #line 27
     t15 = h2_rows; t16 = HERO_STR_LIT(hero_str_a); t17 = hero_str_join(t15, t16); t22 = h7_own7; h7_own7 = t17; hero_str_decref(t22);
 #line 220 "main.c"
@@ -234,16 +234,16 @@ int64_t h_renderascii_scaled(int64_t h0_width) { HERO_NODEBUG int64_t t1, t2, t3
 
 #line 12 "examples/shapes/render/scale.hero"
 int64_t h_renderscale_factor(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(3); return t1;
+    t1 = ((__INT64_TYPE__)3); return t1;
 #line 239 "main.c"
 }
 
 #line 19 "examples/shapes/scale.hero"
 int64_t h_scale_factor(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(10); return t1;
+    t1 = ((__INT64_TYPE__)10); return t1;
 #line 245 "main.c"
 }
-HERO_TU_LOCAL bool h_geompoint_0Point_eq(const h_geompoint_Point *hero_a, const h_geompoint_Point *hero_b) {
+HERO_TU_LOCAL _Bool h_geompoint_0Point_eq(const h_geompoint_Point *hero_a, const h_geompoint_Point *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;
     if (!(hero_a->f_y == hero_b->f_y)) return false;
     return true;
@@ -251,14 +251,14 @@ HERO_TU_LOCAL bool h_geompoint_0Point_eq(const h_geompoint_Point *hero_a, const 
 
 HERO_TU_LOCAL uint64_t h_geompoint_0Point_hash(const void *hero_elem) {
     const h_geompoint_Point *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_x)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->f_y)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_x)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->f_y)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_fbbb698_retain(const h_0opt_fbbb698 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -266,31 +266,31 @@ HERO_TU_LOCAL void h_0opt_fbbb698_retain(const h_0opt_fbbb698 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_fbbb698_release(h_0opt_fbbb698 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_fbbb698_eq(const h_0opt_fbbb698 *hero_a, const h_0opt_fbbb698 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_fbbb698_eq(const h_0opt_fbbb698 *hero_a, const h_0opt_fbbb698 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_u64)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_u64)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_fbbb698_hash(const void *hero_elem) {
     const h_0opt_fbbb698 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_u64)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_u64)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -298,31 +298,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -330,31 +330,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -362,27 +362,27 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 

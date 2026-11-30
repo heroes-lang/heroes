@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -108,10 +109,16 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("U")
+#undef U
 #pragma push_macro("i")
 #undef i
+#pragma push_macro("make_u")
+#undef make_u
 #include "heroes_standard.h"
+#pragma pop_macro("U")
 #pragma pop_macro("i")
+#pragma pop_macro("make_u")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -125,11 +132,11 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 
 #line 10 "tests/golden/run/fixedbugs-151-a-union-compared-sixteen-deep-by-an-arm-as-wide-builds.hero"
 _Static_assert(__builtin_classify_type(((U *)0)->i) == 1 && sizeof(((U *)0)->i) == sizeof(int32_t) && (_Generic(((U *)0)->i, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field U i");
-#line 129 "fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds.c"
+#line 136 "fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds.c"
 
 #line 9 "tests/golden/run/fixedbugs-151-a-union-compared-sixteen-deep-by-an-arm-as-wide-builds.hero"
 _Static_assert(__builtin_classify_type(*(U *)0) != 13 || sizeof(((U *)0)->i) == sizeof(U), "heroes-ffi-union-narrow U i");
-#line 133 "fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds.c"
+#line 140 "fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds.c"
 _Static_assert(__builtin_classify_type(*(union { int hero_a; float hero_b; } *)0) == 13, "a union must classify as 13, or every heroes-ffi-union assertion above is vacuous");
 _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)0) == 12, "a struct must classify as 12, or every heroes-ffi-union assertion above refuses every record");
 
@@ -287,54 +294,54 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 291 "fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds.c"
+#line 298 "fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0U_eq(const U *hero_a, const U *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0U_eq(const U *hero_a, const U *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0U_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R0_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R0 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R0 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R0_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R0 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R0 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R0_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R1_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R1 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R1 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R1_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R1 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R1 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R1_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R2_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R2 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R2 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R2_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R2 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R2 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R2_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R3_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R3 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R3 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R3_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R3 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R3 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R3_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R4_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R4 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R4 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R4_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R4 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R4 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R4_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R5_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R5 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R5 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R5_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R5 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R5 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R5_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R6_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R6 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R6 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R6_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R6 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R6 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R6_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R7_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R7 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R7 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R7_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R7 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R7 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R7_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R8_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R8 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R8 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R8_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R8 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R8 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R8_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R9_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R9 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R9 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R9_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R9 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R9 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R9_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R10_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R10 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R10 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R10_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R10 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R10 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R10_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R11_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R11 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R11 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R11_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R11 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R11 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R11_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R12_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R12 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R12 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R12_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R12 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R12 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R12_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R13_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R13 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R13 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R13_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R13 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R13 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R13_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R14_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R14 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R14 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R14_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R14 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R14 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R14_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R15_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R15_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R15_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15 h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_deep(int32_t h0_i);
@@ -342,7 +349,7 @@ void h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_main(void);
 
 #line 61 "tests/golden/run/fixedbugs-151-a-union-compared-sixteen-deep-by-an-arm-as-wide-builds.hero"
 h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15 h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_deep(int32_t h0_i) { h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R0 h1_r0; h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R1 h2_r1; h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R2 h3_r2; h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R3 h4_r3; h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R4 h5_r4; h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R5 h6_r5; h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R6 h7_r6; h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R7 h8_r7; h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R8 h9_r8; h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R9 h10_r9; h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R10 h11_r10; h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R11 h12_r11; h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R12 h13_r12; h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R13 h14_r13; h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R14 h15_r14; HERO_NODEBUG int32_t t1; HERO_NODEBUG U t2; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R0 t3, t4; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R1 t5, t6; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R2 t7, t8; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R3 t9, t10; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R4 t11, t12; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R5 t13, t14; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R6 t15, t16; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R7 t17, t18; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R8 t19, t20; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R9 t21, t22; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R10 t23, t24; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R11 t25, t26; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R12 t27, t28; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R13 t29, t30; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R14 t31, t32; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15 t33; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_i; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-a-union-compared-sixteen-deep-by-an-arm-as-wide-builds.hero", "fixedbugs-151-a-union-compared-sixteen-deep-by-an-arm-as-wide-builds.deep", 62, 16}; t2 = make_u(t1); } t3 = (h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R0){.f_u = t2}; h1_r0 = t3;
+    t1 = h0_i; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-151-a-union-compared-sixteen-deep-by-an-arm-as-wide-builds.hero", "fixedbugs-151-a-union-compared-sixteen-deep-by-an-arm-as-wide-builds.deep", 62, 16}; t2 = make_u(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "make_u"); } t3 = (h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R0){.f_u = t2}; h1_r0 = t3;
     t4 = h1_r0; t5 = (h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R1){.f_inner = t4}; h2_r1 = t5;
     t6 = h2_r1; t7 = (h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R2){.f_inner = t6}; h3_r2 = t7;
     t8 = h3_r2; t9 = (h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R3){.f_inner = t8}; h4_r3 = t9;
@@ -358,220 +365,220 @@ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15 h_fixedbugs151aun
     t28 = h13_r12; t29 = (h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R13){.f_inner = t28}; h14_r13 = t29;
     t30 = h14_r13; t31 = (h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R14){.f_inner = t30}; h15_r14 = t31;
     t32 = h15_r14; t33 = (h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15){.f_inner = t32}; return t33;
-#line 362 "fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds.c"
+#line 369 "fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds.c"
 }
 
 #line 79 "tests/golden/run/fixedbugs-151-a-union-compared-sixteen-deep-by-an-arm-as-wide-builds.hero"
-void h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_main(void) { HERO_NODEBUG int32_t t1, t3, t7, t9; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15 t2, t4, t8, t10; HERO_NODEBUG bool t5, t11; HERO_NODEBUG HeroStr t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(3); t2 = h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_deep(t1); t3 = INT64_C(3); t4 = h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_deep(t3); t5 = h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R15_eq(&t2, &t4); t6 = HERO_STR_LIT(hero_str_20); t7 = INT64_C(3); t8 = h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_deep(t7); t9 = INT64_C(4); t10 = h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_deep(t9); t11 = h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R15_eq(&t8, &t10); hero_print_bool(t5); hero_print_str(t6); hero_print_bool(t11); hero_print_end(); return;
-#line 368 "fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds.c"
+void h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_main(void) { HERO_NODEBUG int32_t t1, t3, t7, t9; HERO_NODEBUG h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15 t2, t4, t8, t10; HERO_NODEBUG _Bool t5, t11; HERO_NODEBUG HeroStr t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = ((__INT64_TYPE__)3); t2 = h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_deep(t1); t3 = ((__INT64_TYPE__)3); t4 = h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_deep(t3); t5 = h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R15_eq(&t2, &t4); t6 = HERO_STR_LIT(hero_str_20); t7 = ((__INT64_TYPE__)3); t8 = h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_deep(t7); t9 = ((__INT64_TYPE__)4); t10 = h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_deep(t9); t11 = h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R15_eq(&t8, &t10); hero_print_bool(t5); hero_print_str(t6); hero_print_bool(t11); hero_print_end(); return;
+#line 375 "fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds.c"
 }
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0U_eq(const U *hero_a, const U *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0U_eq(const U *hero_a, const U *hero_b) {
     if (!(hero_a->i == hero_b->i)) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0U_hash(const void *hero_elem) {
     const U *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->i)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->i)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R0_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R0 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R0 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R0_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R0 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R0 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0U_eq(&hero_a->f_u, &hero_b->f_u))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R0_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R0 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0U_hash(&hero_v->f_u)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0U_hash(&hero_v->f_u)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R1_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R1 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R1 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R1_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R1 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R1 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R0_eq(&hero_a->f_inner, &hero_b->f_inner))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R1_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R1 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R0_hash(&hero_v->f_inner)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R0_hash(&hero_v->f_inner)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R2_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R2 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R2 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R2_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R2 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R2 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R1_eq(&hero_a->f_inner, &hero_b->f_inner))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R2_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R2 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R1_hash(&hero_v->f_inner)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R1_hash(&hero_v->f_inner)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R3_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R3 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R3 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R3_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R3 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R3 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R2_eq(&hero_a->f_inner, &hero_b->f_inner))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R3_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R3 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R2_hash(&hero_v->f_inner)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R2_hash(&hero_v->f_inner)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R4_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R4 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R4 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R4_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R4 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R4 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R3_eq(&hero_a->f_inner, &hero_b->f_inner))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R4_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R4 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R3_hash(&hero_v->f_inner)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R3_hash(&hero_v->f_inner)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R5_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R5 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R5 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R5_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R5 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R5 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R4_eq(&hero_a->f_inner, &hero_b->f_inner))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R5_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R5 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R4_hash(&hero_v->f_inner)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R4_hash(&hero_v->f_inner)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R6_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R6 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R6 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R6_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R6 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R6 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R5_eq(&hero_a->f_inner, &hero_b->f_inner))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R6_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R6 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R5_hash(&hero_v->f_inner)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R5_hash(&hero_v->f_inner)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R7_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R7 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R7 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R7_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R7 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R7 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R6_eq(&hero_a->f_inner, &hero_b->f_inner))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R7_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R7 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R6_hash(&hero_v->f_inner)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R6_hash(&hero_v->f_inner)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R8_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R8 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R8 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R8_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R8 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R8 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R7_eq(&hero_a->f_inner, &hero_b->f_inner))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R8_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R8 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R7_hash(&hero_v->f_inner)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R7_hash(&hero_v->f_inner)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R9_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R9 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R9 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R9_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R9 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R9 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R8_eq(&hero_a->f_inner, &hero_b->f_inner))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R9_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R9 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R8_hash(&hero_v->f_inner)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R8_hash(&hero_v->f_inner)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R10_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R10 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R10 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R10_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R10 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R10 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R9_eq(&hero_a->f_inner, &hero_b->f_inner))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R10_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R10 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R9_hash(&hero_v->f_inner)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R9_hash(&hero_v->f_inner)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R11_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R11 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R11 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R11_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R11 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R11 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R10_eq(&hero_a->f_inner, &hero_b->f_inner))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R11_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R11 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R10_hash(&hero_v->f_inner)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R10_hash(&hero_v->f_inner)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R12_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R12 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R12 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R12_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R12 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R12 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R11_eq(&hero_a->f_inner, &hero_b->f_inner))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R12_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R12 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R11_hash(&hero_v->f_inner)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R11_hash(&hero_v->f_inner)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R13_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R13 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R13 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R13_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R13 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R13 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R12_eq(&hero_a->f_inner, &hero_b->f_inner))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R13_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R13 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R12_hash(&hero_v->f_inner)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R12_hash(&hero_v->f_inner)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R14_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R14 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R14 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R14_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R14 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R14 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R13_eq(&hero_a->f_inner, &hero_b->f_inner))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R14_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R14 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R13_hash(&hero_v->f_inner)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R13_hash(&hero_v->f_inner)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R15_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R15_eq(const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15 *hero_a, const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15 *hero_b) {
     if (!(h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R14_eq(&hero_a->f_inner, &hero_b->f_inner))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R15_hash(const void *hero_elem) {
     const h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_R15 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R14_hash(&hero_v->f_inner)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs151aunioncomparedsixteendeepbyanarmaswidebuilds_0R14_hash(&hero_v->f_inner)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -579,31 +586,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -611,31 +618,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -643,27 +650,27 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 

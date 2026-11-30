@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,25 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("Json")
+#undef Json
+#pragma push_macro("Obj")
+#undef Obj
+#pragma push_macro("obj_add")
+#undef obj_add
+#pragma push_macro("obj_delete")
+#undef obj_delete
+#pragma push_macro("obj_new")
+#undef obj_new
+#pragma push_macro("one")
+#undef one
 #include "heroes_standard.h"
+#pragma pop_macro("Json")
+#pragma pop_macro("Obj")
+#pragma pop_macro("obj_add")
+#pragma pop_macro("obj_delete")
+#pragma pop_macro("obj_new")
+#pragma pop_macro("one")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -161,7 +180,7 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return he
 
 HERO_STR_STATIC(hero_str_62, "b");
 
-#line 165 "placeadeadhandlehandedtocnamesthecall.c"
+#line 184 "placeadeadhandlehandedtocnamesthecall.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -214,52 +233,52 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 218 "placeadeadhandlehandedtocnamesthecall.c"
+#line 237 "placeadeadhandlehandedtocnamesthecall.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_placeadeadhandlehandedtocnamesthecall_0Json_eq(Obj * const *hero_a, Obj * const *hero_b);
+HERO_TU_LOCAL _Bool h_placeadeadhandlehandedtocnamesthecall_0Json_eq(Obj * const *hero_a, Obj * const *hero_b);
 HERO_TU_LOCAL uint64_t h_placeadeadhandlehandedtocnamesthecall_0Json_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_placeadeadhandlehandedtocnamesthecall_main(void);
 
 #line 12 "tests/golden/run/place-a-dead-handle-handed-to-c-names-the-call.hero"
-void h_placeadeadhandlehandedtocnamesthecall_main(void) { Obj * h0_a; Obj * h1_b; HERO_NODEBUG Obj *t1, *t2, *t6, *t7, *t10, *t12; HERO_NODEBUG int64_t t3, t4; HERO_NODEBUG bool t5; HERO_NODEBUG HeroStr t8; HERO_NODEBUG const char *t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 13, 9}; t1 = obj_new(); hero_handle_acquired_at(t1, "obj_delete", &hero_here); } h0_a = t1;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 14, 9}; t2 = obj_new(); hero_handle_acquired_at(t2, "obj_delete", &hero_here); } h1_b = t2;
+void h_placeadeadhandlehandedtocnamesthecall_main(void) { Obj * h0_a; Obj * h1_b; HERO_NODEBUG Obj *t1, *t2, *t6, *t7, *t10, *t12; HERO_NODEBUG int64_t t3, t4; HERO_NODEBUG _Bool t5; HERO_NODEBUG HeroStr t8; HERO_NODEBUG const char *t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 13, 9}; t1 = obj_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_new"); hero_handle_acquired_at(t1, "obj_delete", &hero_here); } h0_a = t1;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 14, 9}; t2 = obj_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_new"); hero_handle_acquired_at(t2, "obj_delete", &hero_here); } h1_b = t2;
 #line 16
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 16, 8}; t3 = one(); } t4 = INT64_C(1); t5 = t3 == t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb1:
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 16, 8}; t3 = one(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "one"); } t4 = ((__INT64_TYPE__)1); t5 = t3 == t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 18
-    t7 = h0_a; t8 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 18, 36}; t9 = hero_str_lend_at(t8, &hero_here); } t10 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 18, 9}; { hero_handle_alive_at(t7, "the argument `object` of `obj_add`", &hero_here); hero_handle_alive_at(t10, "the argument `item` of `obj_add`", &hero_here); HERO_NODEBUG uint64_t hero_life_2_0 = hero_handle_ending_at(t10, "obj_add", NULL, &hero_here); (void)obj_add(t7, hero_cstr_nonnull_at(t9, &hero_here), t10); if (hero_handle_ended(t10, hero_life_2_0) && h1_b == t10) h1_b = hero_handle_dead(); } }
-    t12 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 19, 5}; { hero_handle_alive_at(t12, "the argument `item` of `obj_delete`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t12, "obj_delete", NULL, &hero_here); (void)obj_delete(t12); if (hero_handle_ended(t12, hero_life_0_0) && h0_a == t12) h0_a = hero_handle_dead(); } } return; hero_bb2:
+    t7 = h0_a; t8 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 18, 36}; t9 = hero_str_lend_at(t8, &hero_here); } t10 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 18, 9}; { hero_handle_alive_at(t7, "the argument `object` of `obj_add`", &hero_here); hero_handle_alive_at(t10, "the argument `item` of `obj_add`", &hero_here); HERO_NODEBUG uint64_t hero_life_2_0 = hero_handle_ending_at(t10, "obj_add", ((void *)0), &hero_here); (void)obj_add(t7, hero_cstr_nonnull_at(t9, &hero_here), t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_add"); if (hero_handle_ended(t10, hero_life_2_0) && h1_b == t10) h1_b = hero_handle_dead(); } }
+    t12 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 19, 5}; { hero_handle_alive_at(t12, "the argument `item` of `obj_delete`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t12, "obj_delete", ((void *)0), &hero_here); (void)obj_delete(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_delete"); if (hero_handle_ended(t12, hero_life_0_0) && h0_a == t12) h0_a = hero_handle_dead(); } } return; hero_bb2:
 #line 17
-    t6 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 17, 9}; { hero_handle_alive_at(t6, "the argument `item` of `obj_delete`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t6, "obj_delete", NULL, &hero_here); (void)obj_delete(t6); if (hero_handle_ended(t6, hero_life_0_0) && h1_b == t6) h1_b = hero_handle_dead(); } } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 249 "placeadeadhandlehandedtocnamesthecall.c"
+    t6 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-dead-handle-handed-to-c-names-the-call.hero", "place-a-dead-handle-handed-to-c-names-the-call.main", 17, 9}; { hero_handle_alive_at(t6, "the argument `item` of `obj_delete`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t6, "obj_delete", ((void *)0), &hero_here); (void)obj_delete(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "obj_delete"); if (hero_handle_ended(t6, hero_life_0_0) && h1_b == t6) h1_b = hero_handle_dead(); } } goto hero_bb1; hero_bb3: goto hero_bb1;
+#line 268 "placeadeadhandlehandedtocnamesthecall.c"
 }
-HERO_TU_LOCAL bool h_placeadeadhandlehandedtocnamesthecall_0Json_eq(Obj * const *hero_a, Obj * const *hero_b) {
+HERO_TU_LOCAL _Bool h_placeadeadhandlehandedtocnamesthecall_0Json_eq(Obj * const *hero_a, Obj * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
 }
 
 HERO_TU_LOCAL uint64_t h_placeadeadhandlehandedtocnamesthecall_0Json_hash(const void *hero_elem) {
     Obj * const *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -267,31 +286,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -299,31 +318,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -331,27 +350,27 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 

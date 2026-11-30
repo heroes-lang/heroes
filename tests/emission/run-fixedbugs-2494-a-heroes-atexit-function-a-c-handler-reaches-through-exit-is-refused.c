@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -109,7 +110,19 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("SIGUSR1")
+#undef SIGUSR1
+#pragma push_macro("atexit")
+#undef atexit
+#pragma push_macro("leaving_install")
+#undef leaving_install
+#pragma push_macro("leaving_raise")
+#undef leaving_raise
 #include "heroes_standard.h"
+#pragma pop_macro("SIGUSR1")
+#pragma pop_macro("atexit")
+#pragma pop_macro("leaving_install")
+#pragma pop_macro("leaving_raise")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -165,7 +178,8 @@ HERO_STR_STATIC(hero_str_e7f9532, "installed: ");
 HERO_STR_STATIC(hero_str_3ea721c7, "raised: ");
 HERO_STR_STATIC(hero_str_19cafbb3, "never reached");
 
-#line 169 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
+#line 182 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
+/* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef void (*h_0fn_294870dd)(void);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -221,20 +235,26 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 225 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
+#line 239 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int32_t h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_SIGUSR1(void);
@@ -242,16 +262,67 @@ void h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at
 void h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_main(void);
 void h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end(void);
 void h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end(void);
+void hero_cbt_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end) return (void (*)(void))h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end;
-    return hero_f;
+    if (hero_f == (void (*)(void))h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end, h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end, hero_cbd_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end);
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_atexit { void *hero_b; h_0fn_294870dd hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_atexit(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_atexit *hero_v = (struct hero_ccx_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_atexit *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return atexit(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_atexit(h_0fn_294870dd hero_a0) {
+    if (hero_cb_current == 0) return atexit(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_atexit hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int32_t hero_r = ((int32_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_atexit, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_install { void *hero_b; int32_t hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_install(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_install *hero_v = (struct hero_ccx_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_install *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return leaving_install(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_install(int32_t hero_a0) {
+    if (hero_cb_current == 0) return leaving_install(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_install hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int32_t hero_r = ((int32_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_install, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_raise { void *hero_b; int32_t hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_raise(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_raise *hero_v = (struct hero_ccx_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_raise *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return leaving_raise(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_raise(int32_t hero_a0) {
+    if (hero_cb_current == 0) return leaving_raise(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_raise hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int32_t hero_r = ((int32_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_raise, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
 #line 19 "tests/golden/run/fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero"
 int32_t h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_SIGUSR1(void) {
-#line 255 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
+#line 326 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
     _Static_assert(HERO_RET_I32(SIGUSR1), "heroes-ffi-return SIGUSR1 i32");
     _Static_assert(__builtin_constant_p(SIGUSR1), "heroes-ffi-const SIGUSR1");
 #pragma clang diagnostic push
@@ -263,7 +334,7 @@ int32_t h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 19 "tests/golden/run/fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero"
     return SIGUSR1;
-#line 267 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
+#line 338 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -280,30 +351,35 @@ int32_t h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
 #line 21 "tests/golden/run/fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero"
-void h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end(void) { hero_thread_guard("fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.at_end"); HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, t4, t5, t6, t7, t8; HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(41); t2 = INT64_C(1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero", "fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.at_end", 22, 39); t4 = HERO_STR_LIT(hero_str_107fe385); t5 = hero_int_to_str(t3); t7 = h0_own0; h0_own0 = t5; hero_str_decref(t7); t6 = hero_str_concat(t4, t5); t8 = h1_own1; h1_own1 = t6; hero_str_decref(t8); hero_print_str(t6); hero_print_end();
-#line 286 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
+__attribute__((__no_sanitize__("address"))) void h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end(void) { hero_thread_guard("fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.at_end"); HERO_NODEBUG HeroStr h0_own0 __attribute__((__cleanup__(hero_unwind_str))) = {0}, h1_own1 __attribute__((__cleanup__(hero_unwind_str))) = {0}, t4, t5, t6, t7, t8; HERO_NODEBUG int64_t t1, t2, t3; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = ((__INT64_TYPE__)41); t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero", "fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.at_end", 22, 39); t4 = HERO_STR_LIT(hero_str_107fe385); t5 = hero_int_to_str(t3); t7 = h0_own0; h0_own0 = t5; hero_str_decref(t7); t6 = hero_str_concat(t4, t5); t8 = h1_own1; h1_own1 = t6; hero_str_decref(t8); hero_print_str(t6); hero_print_end();
+#line 357 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     return;
 }
 
-__attribute__((__noinline__)) void h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end(void) {
-    hero_callback_entered("fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.at_end", __builtin_return_address(0), __builtin_frame_address(0));
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end);
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static void h_0rcb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end(void) {
+    HERO_CB_ENTERED("fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.at_end", hero_cbd_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end);
     h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end();
     hero_callback_left();
+}
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end, hero_cbd_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end, h_0rcb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end, "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.at_end", 0, 0, 0);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end(void) {
+    ((void (*)(void))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end, h_0rcb_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end))();
 }
 
 #line 24 "tests/golden/run/fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero"
 void h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_main(void) { HERO_NODEBUG HeroStr t1, t4, t7, t10; HERO_NODEBUG h_0fn_294870dd t2; HERO_NODEBUG int32_t t3, t5, t6, t8, t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_23929d25); t2 = h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero", "fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.main", 25, 27}; t3 = atexit((h_0fn_294870dd)hero_callback_of((void (*)(void))t2)); } hero_print_str(t1); hero_print_int(t3); hero_print_end();
-    t4 = HERO_STR_LIT(hero_str_e7f9532); t5 = h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero", "fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.main", 26, 26}; t6 = leaving_install(t5); } hero_print_str(t4); hero_print_int(t6); hero_print_end();
-    t7 = HERO_STR_LIT(hero_str_3ea721c7); t8 = h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero", "fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.main", 27, 23}; t9 = leaving_raise(t8); } hero_print_str(t7); hero_print_int(t9); hero_print_end();
+    t1 = HERO_STR_LIT(hero_str_23929d25); t2 = h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_at_end; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero", "fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.main", 25, 27}; t3 = hero_ccd_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_atexit((h_0fn_294870dd)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "atexit"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end();
+    t4 = HERO_STR_LIT(hero_str_e7f9532); t5 = h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero", "fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.main", 26, 26}; t6 = hero_ccd_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_install(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "leaving_install"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t4); hero_print_int(t6); hero_print_end();
+    t7 = HERO_STR_LIT(hero_str_3ea721c7); t8 = h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.hero", "fixedbugs-2494-a-heroes-atexit-function-a-c-handler-reaches-through-exit-is-refused.main", 27, 23}; t9 = hero_ccd_h_fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused_leaving_raise(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "leaving_raise"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t7); hero_print_int(t9); hero_print_end();
     t10 = HERO_STR_LIT(hero_str_19cafbb3); hero_print_str(t10); hero_print_end(); return;
-#line 304 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
+#line 380 "fixedbugs2494aheroesatexitfunctionachandlerreachesthroughexitisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -311,31 +387,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -343,31 +419,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -375,29 +451,47 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v) {
+    h_0opt_f87774a_release((h_0opt_f87774a *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_f87774a), h_0opt_f87774a_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v) {
+    h_0opt_a8ea2_release((h_0opt_a8ea2 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v) {
+    h_0opt_e201354_release((h_0opt_e201354 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
+}
 
 HeroStr hero_program_sources(void) { return hero_str_from_bytes("{\sources}", 16); }
 int main(int hero_argc, char **hero_argv) {

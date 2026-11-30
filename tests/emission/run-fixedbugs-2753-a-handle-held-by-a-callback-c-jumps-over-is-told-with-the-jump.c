@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,25 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("Slot")
+#undef Slot
+#pragma push_macro("hj_throw")
+#undef hj_throw
+#pragma push_macro("hj_try")
+#undef hj_try
+#pragma push_macro("slot_close")
+#undef slot_close
+#pragma push_macro("slot_open")
+#undef slot_open
+#pragma push_macro("slot_value")
+#undef slot_value
 #include "heroes_standard.h"
+#pragma pop_macro("Slot")
+#pragma pop_macro("hj_throw")
+#pragma pop_macro("hj_try")
+#pragma pop_macro("slot_close")
+#pragma pop_macro("slot_open")
+#pragma pop_macro("slot_value")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -162,7 +181,8 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return he
 
 HERO_STR_STATIC(hero_str_25322baa, "result ");
 
-#line 166 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
+#line 185 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
+/* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -218,21 +238,27 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 222 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
+#line 242 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_0Slot_eq(Slot * const *hero_a, Slot * const *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_0Slot_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
@@ -240,34 +266,120 @@ int64_t h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(in
 void h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_main(void);
 int64_t h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(int64_t h0_n);
 int64_t h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body) return (void (*)(void))h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body;
-    return hero_f;
+    if (hero_f == (void (*)(void))h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, hero_cbd_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body);
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_open { void *hero_b; int64_t hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static Slot * hero_ccr_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_open(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_open *hero_v = (struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_open *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return slot_open(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static Slot * hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_open(int64_t hero_a0) {
+    if (hero_cb_current == 0) return slot_open(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_open hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    Slot * hero_r = ((Slot * (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_open, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_value { void *hero_b; Slot * hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_value(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_value *hero_v = (struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_value *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return slot_value(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_value(Slot * hero_a0) {
+    if (hero_cb_current == 0) return slot_value(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_value hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_value, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_throw { void *hero_b; };
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_throw(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_throw *hero_v = (struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_throw *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    (void)hj_throw();
+}
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_throw(void) {
+    if (hero_cb_current == 0) { (void)hj_throw(); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_throw hero_v = {0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_throw, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_close { void *hero_b; Slot * hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_close(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_close *hero_v = (struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_close *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    (void)slot_close(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_close(Slot * hero_a0) {
+    if (hero_cb_current == 0) { (void)slot_close(hero_a0); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_close hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_close, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_try { void *hero_b; h_0fn_48ac9712 hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_try(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_try *hero_v = (struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_try *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return hj_try(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_try(h_0fn_48ac9712 hero_a0) {
+    if (hero_cb_current == 0) return hj_try(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_try hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_try, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
 #line 24 "tests/golden/run/fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero"
 int64_t h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(int64_t h0_n) { hero_thread_guard("fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.body"); Slot * h1_a; int64_t h2_v; HERO_NODEBUG int64_t t1, t4, t6; HERO_NODEBUG Slot *t2, *t3, *t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.body", 25, 9}; t2 = slot_open(t1); hero_handle_acquired_at(t2, "slot_close", &hero_here); } h1_a = t2;
-    t3 = h1_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.body", 26, 9}; hero_handle_alive_at(t3, "the argument `s` of `slot_value`", &hero_here); t4 = slot_value(t3); } h2_v = t4;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.body", 27, 5}; (void)hj_throw(); }
-    t5 = h1_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.body", 28, 5}; { hero_handle_alive_at(t5, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t5, "slot_close", ((void *)0), &hero_here); (void)slot_close(t5); if (hero_handle_ended(t5, hero_life_0_0) && h1_a == t5) h1_a = hero_handle_dead(); } }
+    t1 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.body", 25, 9}; t2 = hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_open(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_open"); hero_unwind_returned(__builtin_frame_address(0)); hero_handle_acquired_at(t2, "slot_close", &hero_here); } h1_a = t2;
+    t3 = h1_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.body", 26, 9}; hero_handle_alive_at(t3, "the argument `s` of `slot_value`", &hero_here); t4 = hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_value(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_value"); hero_unwind_returned(__builtin_frame_address(0)); } h2_v = t4;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.body", 27, 5}; (void)hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_throw(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hj_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
+    t5 = h1_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.body", 28, 5}; { hero_handle_alive_at(t5, "the argument `s` of `slot_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t5, "slot_close", ((void *)0), &hero_here); (void)hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_slot_close(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "slot_close"); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t5, hero_life_0_0) && h1_a == t5) h1_a = hero_handle_dead(); } }
     t6 = h2_v; return t6;
-#line 258 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
+#line 365 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
 }
 
-__attribute__((__noinline__)) int64_t h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.body", __builtin_return_address(0), __builtin_frame_address(0));
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body);
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(int64_t h0_n) {
+    HERO_CB_ENTERED("fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.body", hero_cbd_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body);
     int64_t hero_result = h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(h0_n);
     hero_callback_left();
     return hero_result;
 }
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, hero_cbd_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, h_0rcb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body(int64_t h0_n) {
+    return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body, h_0rcb_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body))(h0_n);
+}
 
 #line 31 "tests/golden/run/fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero"
 void h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_25322baa); t2 = h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.main", 32, 22}; t3 = hj_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
-#line 271 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
+    t1 = HERO_STR_LIT(hero_str_25322baa); t2 = h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.hero", "fixedbugs-2753-a-handle-held-by-a-callback-c-jumps-over-is-told-with-the-jump.main", 32, 22}; t3 = hero_ccd_h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_hj_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hj_try"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
+#line 383 "fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2753ahandleheldbyacallbackcjumpsoveristoldwiththejump_0Slot_eq(Slot * const *hero_a, Slot * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
@@ -376,6 +488,24 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v) {
+    h_0opt_f87774a_release((h_0opt_f87774a *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_f87774a), h_0opt_f87774a_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v) {
+    h_0opt_a8ea2_release((h_0opt_a8ea2 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v) {
+    h_0opt_e201354_release((h_0opt_e201354 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
+}
 
 HeroStr hero_program_sources(void) { return hero_str_from_bytes("{\sources}", 16); }
 int main(int hero_argc, char **hero_argv) {

@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -111,19 +112,157 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("D0")
+#undef D0
+#pragma push_macro("D1")
+#undef D1
+#pragma push_macro("D10")
+#undef D10
+#pragma push_macro("D11")
+#undef D11
+#pragma push_macro("D12")
+#undef D12
+#pragma push_macro("D13")
+#undef D13
+#pragma push_macro("D14")
+#undef D14
+#pragma push_macro("D15")
+#undef D15
+#pragma push_macro("D16")
+#undef D16
+#pragma push_macro("D17")
+#undef D17
+#pragma push_macro("D18")
+#undef D18
+#pragma push_macro("D19")
+#undef D19
+#pragma push_macro("D2")
+#undef D2
+#pragma push_macro("D20")
+#undef D20
+#pragma push_macro("D21")
+#undef D21
+#pragma push_macro("D22")
+#undef D22
+#pragma push_macro("D23")
+#undef D23
+#pragma push_macro("D24")
+#undef D24
+#pragma push_macro("D25")
+#undef D25
+#pragma push_macro("D26")
+#undef D26
+#pragma push_macro("D27")
+#undef D27
+#pragma push_macro("D28")
+#undef D28
+#pragma push_macro("D29")
+#undef D29
+#pragma push_macro("D3")
+#undef D3
+#pragma push_macro("D30")
+#undef D30
+#pragma push_macro("D31")
+#undef D31
+#pragma push_macro("D32")
+#undef D32
+#pragma push_macro("D33")
+#undef D33
+#pragma push_macro("D34")
+#undef D34
+#pragma push_macro("D35")
+#undef D35
+#pragma push_macro("D36")
+#undef D36
+#pragma push_macro("D37")
+#undef D37
+#pragma push_macro("D38")
+#undef D38
+#pragma push_macro("D39")
+#undef D39
+#pragma push_macro("D4")
+#undef D4
+#pragma push_macro("D5")
+#undef D5
+#pragma push_macro("D6")
+#undef D6
+#pragma push_macro("D7")
+#undef D7
+#pragma push_macro("D8")
+#undef D8
+#pragma push_macro("D9")
+#undef D9
+#pragma push_macro("W")
+#undef W
+#pragma push_macro("deep")
+#undef deep
 #pragma push_macro("f")
 #undef f
 #pragma push_macro("i")
 #undef i
+#pragma push_macro("inner")
+#undef inner
 #pragma push_macro("n")
 #undef n
+#pragma push_macro("pair")
+#undef pair
+#pragma push_macro("tag")
+#undef tag
 #pragma push_macro("v")
 #undef v
+#pragma push_macro("w_deepest")
+#undef w_deepest
 #include "heroes_standard.h"
+#pragma pop_macro("D0")
+#pragma pop_macro("D1")
+#pragma pop_macro("D10")
+#pragma pop_macro("D11")
+#pragma pop_macro("D12")
+#pragma pop_macro("D13")
+#pragma pop_macro("D14")
+#pragma pop_macro("D15")
+#pragma pop_macro("D16")
+#pragma pop_macro("D17")
+#pragma pop_macro("D18")
+#pragma pop_macro("D19")
+#pragma pop_macro("D2")
+#pragma pop_macro("D20")
+#pragma pop_macro("D21")
+#pragma pop_macro("D22")
+#pragma pop_macro("D23")
+#pragma pop_macro("D24")
+#pragma pop_macro("D25")
+#pragma pop_macro("D26")
+#pragma pop_macro("D27")
+#pragma pop_macro("D28")
+#pragma pop_macro("D29")
+#pragma pop_macro("D3")
+#pragma pop_macro("D30")
+#pragma pop_macro("D31")
+#pragma pop_macro("D32")
+#pragma pop_macro("D33")
+#pragma pop_macro("D34")
+#pragma pop_macro("D35")
+#pragma pop_macro("D36")
+#pragma pop_macro("D37")
+#pragma pop_macro("D38")
+#pragma pop_macro("D39")
+#pragma pop_macro("D4")
+#pragma pop_macro("D5")
+#pragma pop_macro("D6")
+#pragma pop_macro("D7")
+#pragma pop_macro("D8")
+#pragma pop_macro("D9")
+#pragma pop_macro("W")
+#pragma pop_macro("deep")
 #pragma pop_macro("f")
 #pragma pop_macro("i")
+#pragma pop_macro("inner")
 #pragma pop_macro("n")
+#pragma pop_macro("pair")
+#pragma pop_macro("tag")
 #pragma pop_macro("v")
+#pragma pop_macro("w_deepest")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -260,7 +399,7 @@ _Static_assert(__builtin_classify_type(((D39 *)0)->n) == 1 && sizeof(((D39 *)0)-
 _Static_assert(_Generic(&((W *)0)->deep, D39 *: 1, default: 0) && sizeof(((W *)0)->deep) == sizeof(D39), "heroes-ffi-field W deep");
 _Static_assert(sizeof(W) - __builtin_offsetof(W, pair) != 0, "heroes-ffi-flex W pair"); _Static_assert(_Generic(&((W *)0)->pair, D38 (*)[2]: 1, default: 0) && sizeof(W) - __builtin_offsetof(W, pair) >= sizeof(D38[2]), "heroes-ffi-field W pair");
 _Static_assert(__builtin_classify_type(((W *)0)->tag) == 1 && sizeof(((W *)0)->tag) == sizeof(int32_t) && (_Generic(((W *)0)->tag, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field W tag");
-#line 264 "fixedbugs2058restzeropastthedepthiswritteninc11.c"
+#line 403 "fixedbugs2058restzeropastthedepthiswritteninc11.c"
 
 #define HERO_RET_INT(c) (HERO_C_INTEGER(c) && (HERO_C_UNSIGNED(c) ? sizeof(c) < 8 : sizeof(c) <= 8))
 #define HERO_C_INTEGER(c) _Generic((c), _Bool:1, char:1, signed char:1, short:1, int:1, long:1, long long:1, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, default:0)
@@ -349,102 +488,102 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 353 "fixedbugs2058restzeropastthedepthiswritteninc11.c"
+#line 492 "fixedbugs2058restzeropastthedepthiswritteninc11.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D0_eq(const D0 *hero_a, const D0 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D0_eq(const D0 *hero_a, const D0 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D0_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D1_eq(const D1 *hero_a, const D1 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D1_eq(const D1 *hero_a, const D1 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D1_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D2_eq(const D2 *hero_a, const D2 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D2_eq(const D2 *hero_a, const D2 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D2_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D3_eq(const D3 *hero_a, const D3 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D3_eq(const D3 *hero_a, const D3 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D3_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D4_eq(const D4 *hero_a, const D4 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D4_eq(const D4 *hero_a, const D4 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D4_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D5_eq(const D5 *hero_a, const D5 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D5_eq(const D5 *hero_a, const D5 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D5_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D6_eq(const D6 *hero_a, const D6 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D6_eq(const D6 *hero_a, const D6 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D6_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D7_eq(const D7 *hero_a, const D7 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D7_eq(const D7 *hero_a, const D7 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D7_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D8_eq(const D8 *hero_a, const D8 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D8_eq(const D8 *hero_a, const D8 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D8_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D9_eq(const D9 *hero_a, const D9 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D9_eq(const D9 *hero_a, const D9 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D9_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D10_eq(const D10 *hero_a, const D10 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D10_eq(const D10 *hero_a, const D10 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D10_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D11_eq(const D11 *hero_a, const D11 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D11_eq(const D11 *hero_a, const D11 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D11_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D12_eq(const D12 *hero_a, const D12 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D12_eq(const D12 *hero_a, const D12 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D12_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D13_eq(const D13 *hero_a, const D13 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D13_eq(const D13 *hero_a, const D13 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D13_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D14_eq(const D14 *hero_a, const D14 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D14_eq(const D14 *hero_a, const D14 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D14_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D15_eq(const D15 *hero_a, const D15 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D15_eq(const D15 *hero_a, const D15 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D15_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D16_eq(const D16 *hero_a, const D16 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D16_eq(const D16 *hero_a, const D16 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D16_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D17_eq(const D17 *hero_a, const D17 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D17_eq(const D17 *hero_a, const D17 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D17_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D18_eq(const D18 *hero_a, const D18 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D18_eq(const D18 *hero_a, const D18 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D18_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D19_eq(const D19 *hero_a, const D19 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D19_eq(const D19 *hero_a, const D19 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D19_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D20_eq(const D20 *hero_a, const D20 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D20_eq(const D20 *hero_a, const D20 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D20_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D21_eq(const D21 *hero_a, const D21 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D21_eq(const D21 *hero_a, const D21 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D21_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D22_eq(const D22 *hero_a, const D22 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D22_eq(const D22 *hero_a, const D22 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D22_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D23_eq(const D23 *hero_a, const D23 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D23_eq(const D23 *hero_a, const D23 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D23_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D24_eq(const D24 *hero_a, const D24 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D24_eq(const D24 *hero_a, const D24 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D24_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D25_eq(const D25 *hero_a, const D25 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D25_eq(const D25 *hero_a, const D25 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D25_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D26_eq(const D26 *hero_a, const D26 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D26_eq(const D26 *hero_a, const D26 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D26_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D27_eq(const D27 *hero_a, const D27 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D27_eq(const D27 *hero_a, const D27 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D27_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D28_eq(const D28 *hero_a, const D28 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D28_eq(const D28 *hero_a, const D28 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D28_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D29_eq(const D29 *hero_a, const D29 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D29_eq(const D29 *hero_a, const D29 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D29_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D30_eq(const D30 *hero_a, const D30 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D30_eq(const D30 *hero_a, const D30 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D30_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D31_eq(const D31 *hero_a, const D31 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D31_eq(const D31 *hero_a, const D31 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D31_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D32_eq(const D32 *hero_a, const D32 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D32_eq(const D32 *hero_a, const D32 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D32_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D33_eq(const D33 *hero_a, const D33 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D33_eq(const D33 *hero_a, const D33 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D33_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D34_eq(const D34 *hero_a, const D34 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D34_eq(const D34 *hero_a, const D34 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D34_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D35_eq(const D35 *hero_a, const D35 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D35_eq(const D35 *hero_a, const D35 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D35_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D36_eq(const D36 *hero_a, const D36 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D36_eq(const D36 *hero_a, const D36 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D36_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D37_eq(const D37 *hero_a, const D37 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D37_eq(const D37 *hero_a, const D37 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D37_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_eq(const D38 *hero_a, const D38 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_eq(const D38 *hero_a, const D38 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D39_eq(const D39 *hero_a, const D39 *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D39_eq(const D39 *hero_a, const D39 *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D39_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0W_eq(const W *hero_a, const W *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0W_eq(const W *hero_a, const W *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0W_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_fixedbugs2058restzeropastthedepthiswritteninc11_main(void);
@@ -525,15 +664,15 @@ void h_fixedbugs2058restzeropastthedepthiswritteninc11_main(void) {
 #define h0_w (*hero_lend_h0_w)
 #line 143
     W *const hero_lend_h0_w = (W *)hero_lend_local(sizeof(W), "fixedbugs2058restzeropastthedepthiswritteninc11.main", "w"); D33 h1_d; HERO_NODEBUG int32_t t1, t3, t5, t7; HERO_NODEBUG W t2; HERO_NODEBUG int64_t t4; HERO_NODEBUG D33 t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(7); t2 = *(W *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.tag = t1; h0_w = t2; hero_pad_fill(&h0_w, sizeof(W), 1, hero_pad_g_40, hero_pad_n_40); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h0_w) + hero_pad_k0 * sizeof(W) + __builtin_offsetof(W, pair), sizeof(D38), sizeof(((W *)0)->pair) / sizeof(D38), hero_pad_g_38, hero_pad_n_38); }
+    t1 = ((__INT64_TYPE__)7); t2 = *(W *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.tag = t1; h0_w = t2; hero_pad_fill(&h0_w, sizeof(W), 1, hero_pad_g_40, hero_pad_n_40); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h0_w) + hero_pad_k0 * sizeof(W) + __builtin_offsetof(W, pair), sizeof(D38), sizeof(((W *)0)->pair) / sizeof(D38), hero_pad_g_38, hero_pad_n_38); }
     t3 = h0_w.tag; hero_print_int(t3); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2058-rest-zero-past-the-depth-is-written-in-c11.hero", "fixedbugs-2058-rest-zero-past-the-depth-is-written-in-c11.main", 146, 11}; hero_lend_local_name(hero_lend_h0_w, "w_deepest", "w"); hero_pad_fill(&h0_w, sizeof(W), 1, hero_pad_g_40, hero_pad_n_40); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h0_w) + hero_pad_k0 * sizeof(W) + __builtin_offsetof(W, pair), sizeof(D38), sizeof(((W *)0)->pair) / sizeof(D38), hero_pad_g_38, hero_pad_n_38); } t4 = w_deepest(&h0_w); } hero_print_int(t4); hero_print_end();
-    t5 = INT64_C(3); t6 = *(D33 *)__builtin_memset(&t6, 0, sizeof t6); __builtin_memset(&t6, 0, sizeof t6); t6.n = t5; h1_d = t6; hero_pad_fill(&h1_d, sizeof(D33), 1, hero_pad_g_33, hero_pad_n_33);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2058-rest-zero-past-the-depth-is-written-in-c11.hero", "fixedbugs-2058-rest-zero-past-the-depth-is-written-in-c11.main", 146, 11}; hero_lend_local_name(hero_lend_h0_w, "w_deepest", "w"); hero_pad_fill(&h0_w, sizeof(W), 1, hero_pad_g_40, hero_pad_n_40); for (size_t hero_pad_k0 = 0; hero_pad_k0 < 1; hero_pad_k0++) { hero_pad_fill((unsigned char *)(&h0_w) + hero_pad_k0 * sizeof(W) + __builtin_offsetof(W, pair), sizeof(D38), sizeof(((W *)0)->pair) / sizeof(D38), hero_pad_g_38, hero_pad_n_38); } t4 = w_deepest(&h0_w); if (hero_c_watched != 0) hero_c_returned(&hero_here, "w_deepest"); } hero_print_int(t4); hero_print_end();
+    t5 = ((__INT64_TYPE__)3); t6 = *(D33 *)__builtin_memset(&t6, 0, sizeof t6); __builtin_memset(&t6, 0, sizeof t6); t6.n = t5; h1_d = t6; hero_pad_fill(&h1_d, sizeof(D33), 1, hero_pad_g_33, hero_pad_n_33);
     t7 = h1_d.n; hero_print_int(t7); hero_print_end(); hero_lend_local_give(hero_lend_h0_w); return;
-#line 534 "fixedbugs2058restzeropastthedepthiswritteninc11.c"
+#line 673 "fixedbugs2058restzeropastthedepthiswritteninc11.c"
 }
 #undef h0_w
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D0_eq(const D0 *hero_a, const D0 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D0_eq(const D0 *hero_a, const D0 *hero_b) {
     if (!(hero_a->i == hero_b->i)) return false;
     if (!(hero_a->f == hero_b->f)) return false;
     if (!(hero_a->v == hero_b->v)) return false;
@@ -542,14 +681,14 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D0_eq(cons
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D0_hash(const void *hero_elem) {
     const D0 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->i)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_f32)->hash(&hero_v->f)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->v)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->i)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->f)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->v)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D1_eq(const D1 *hero_a, const D1 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D1_eq(const D1 *hero_a, const D1 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D0_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -557,13 +696,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D1_eq(cons
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D1_hash(const void *hero_elem) {
     const D1 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D0_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D0_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D2_eq(const D2 *hero_a, const D2 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D2_eq(const D2 *hero_a, const D2 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D1_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -571,13 +710,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D2_eq(cons
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D2_hash(const void *hero_elem) {
     const D2 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D1_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D1_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D3_eq(const D3 *hero_a, const D3 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D3_eq(const D3 *hero_a, const D3 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D2_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -585,13 +724,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D3_eq(cons
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D3_hash(const void *hero_elem) {
     const D3 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D2_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D2_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D4_eq(const D4 *hero_a, const D4 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D4_eq(const D4 *hero_a, const D4 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D3_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -599,13 +738,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D4_eq(cons
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D4_hash(const void *hero_elem) {
     const D4 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D3_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D3_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D5_eq(const D5 *hero_a, const D5 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D5_eq(const D5 *hero_a, const D5 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D4_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -613,13 +752,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D5_eq(cons
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D5_hash(const void *hero_elem) {
     const D5 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D4_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D4_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D6_eq(const D6 *hero_a, const D6 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D6_eq(const D6 *hero_a, const D6 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D5_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -627,13 +766,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D6_eq(cons
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D6_hash(const void *hero_elem) {
     const D6 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D5_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D5_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D7_eq(const D7 *hero_a, const D7 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D7_eq(const D7 *hero_a, const D7 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D6_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -641,13 +780,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D7_eq(cons
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D7_hash(const void *hero_elem) {
     const D7 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D6_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D6_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D8_eq(const D8 *hero_a, const D8 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D8_eq(const D8 *hero_a, const D8 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D7_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -655,13 +794,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D8_eq(cons
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D8_hash(const void *hero_elem) {
     const D8 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D7_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D7_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D9_eq(const D9 *hero_a, const D9 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D9_eq(const D9 *hero_a, const D9 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D8_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -669,13 +808,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D9_eq(cons
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D9_hash(const void *hero_elem) {
     const D9 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D8_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D8_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D10_eq(const D10 *hero_a, const D10 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D10_eq(const D10 *hero_a, const D10 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D9_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -683,13 +822,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D10_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D10_hash(const void *hero_elem) {
     const D10 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D9_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D9_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D11_eq(const D11 *hero_a, const D11 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D11_eq(const D11 *hero_a, const D11 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D10_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -697,13 +836,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D11_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D11_hash(const void *hero_elem) {
     const D11 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D10_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D10_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D12_eq(const D12 *hero_a, const D12 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D12_eq(const D12 *hero_a, const D12 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D11_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -711,13 +850,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D12_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D12_hash(const void *hero_elem) {
     const D12 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D11_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D11_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D13_eq(const D13 *hero_a, const D13 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D13_eq(const D13 *hero_a, const D13 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D12_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -725,13 +864,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D13_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D13_hash(const void *hero_elem) {
     const D13 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D12_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D12_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D14_eq(const D14 *hero_a, const D14 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D14_eq(const D14 *hero_a, const D14 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D13_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -739,13 +878,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D14_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D14_hash(const void *hero_elem) {
     const D14 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D13_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D13_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D15_eq(const D15 *hero_a, const D15 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D15_eq(const D15 *hero_a, const D15 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D14_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -753,13 +892,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D15_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D15_hash(const void *hero_elem) {
     const D15 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D14_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D14_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D16_eq(const D16 *hero_a, const D16 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D16_eq(const D16 *hero_a, const D16 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D15_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -767,13 +906,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D16_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D16_hash(const void *hero_elem) {
     const D16 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D15_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D15_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D17_eq(const D17 *hero_a, const D17 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D17_eq(const D17 *hero_a, const D17 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D16_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -781,13 +920,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D17_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D17_hash(const void *hero_elem) {
     const D17 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D16_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D16_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D18_eq(const D18 *hero_a, const D18 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D18_eq(const D18 *hero_a, const D18 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D17_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -795,13 +934,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D18_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D18_hash(const void *hero_elem) {
     const D18 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D17_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D17_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D19_eq(const D19 *hero_a, const D19 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D19_eq(const D19 *hero_a, const D19 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D18_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -809,13 +948,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D19_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D19_hash(const void *hero_elem) {
     const D19 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D18_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D18_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D20_eq(const D20 *hero_a, const D20 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D20_eq(const D20 *hero_a, const D20 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D19_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -823,13 +962,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D20_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D20_hash(const void *hero_elem) {
     const D20 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D19_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D19_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D21_eq(const D21 *hero_a, const D21 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D21_eq(const D21 *hero_a, const D21 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D20_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -837,13 +976,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D21_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D21_hash(const void *hero_elem) {
     const D21 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D20_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D20_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D22_eq(const D22 *hero_a, const D22 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D22_eq(const D22 *hero_a, const D22 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D21_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -851,13 +990,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D22_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D22_hash(const void *hero_elem) {
     const D22 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D21_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D21_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D23_eq(const D23 *hero_a, const D23 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D23_eq(const D23 *hero_a, const D23 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D22_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -865,13 +1004,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D23_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D23_hash(const void *hero_elem) {
     const D23 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D22_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D22_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D24_eq(const D24 *hero_a, const D24 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D24_eq(const D24 *hero_a, const D24 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D23_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -879,13 +1018,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D24_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D24_hash(const void *hero_elem) {
     const D24 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D23_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D23_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D25_eq(const D25 *hero_a, const D25 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D25_eq(const D25 *hero_a, const D25 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D24_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -893,13 +1032,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D25_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D25_hash(const void *hero_elem) {
     const D25 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D24_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D24_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D26_eq(const D26 *hero_a, const D26 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D26_eq(const D26 *hero_a, const D26 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D25_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -907,13 +1046,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D26_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D26_hash(const void *hero_elem) {
     const D26 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D25_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D25_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D27_eq(const D27 *hero_a, const D27 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D27_eq(const D27 *hero_a, const D27 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D26_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -921,13 +1060,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D27_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D27_hash(const void *hero_elem) {
     const D27 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D26_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D26_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D28_eq(const D28 *hero_a, const D28 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D28_eq(const D28 *hero_a, const D28 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D27_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -935,13 +1074,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D28_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D28_hash(const void *hero_elem) {
     const D28 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D27_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D27_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D29_eq(const D29 *hero_a, const D29 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D29_eq(const D29 *hero_a, const D29 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D28_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -949,13 +1088,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D29_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D29_hash(const void *hero_elem) {
     const D29 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D28_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D28_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D30_eq(const D30 *hero_a, const D30 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D30_eq(const D30 *hero_a, const D30 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D29_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -963,13 +1102,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D30_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D30_hash(const void *hero_elem) {
     const D30 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D29_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D29_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D31_eq(const D31 *hero_a, const D31 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D31_eq(const D31 *hero_a, const D31 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D30_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -977,13 +1116,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D31_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D31_hash(const void *hero_elem) {
     const D31 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D30_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D30_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D32_eq(const D32 *hero_a, const D32 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D32_eq(const D32 *hero_a, const D32 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D31_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -991,13 +1130,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D32_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D32_hash(const void *hero_elem) {
     const D32 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D31_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D31_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D33_eq(const D33 *hero_a, const D33 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D33_eq(const D33 *hero_a, const D33 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D32_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -1005,13 +1144,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D33_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D33_hash(const void *hero_elem) {
     const D33 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D32_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D32_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D34_eq(const D34 *hero_a, const D34 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D34_eq(const D34 *hero_a, const D34 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D33_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -1019,13 +1158,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D34_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D34_hash(const void *hero_elem) {
     const D34 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D33_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D33_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D35_eq(const D35 *hero_a, const D35 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D35_eq(const D35 *hero_a, const D35 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D34_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -1033,13 +1172,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D35_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D35_hash(const void *hero_elem) {
     const D35 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D34_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D34_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D36_eq(const D36 *hero_a, const D36 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D36_eq(const D36 *hero_a, const D36 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D35_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -1047,13 +1186,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D36_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D36_hash(const void *hero_elem) {
     const D36 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D35_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D35_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D37_eq(const D37 *hero_a, const D37 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D37_eq(const D37 *hero_a, const D37 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D36_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -1061,13 +1200,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D37_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D37_hash(const void *hero_elem) {
     const D37 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D36_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D36_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_eq(const D38 *hero_a, const D38 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_eq(const D38 *hero_a, const D38 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D37_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -1075,13 +1214,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_hash(const void *hero_elem) {
     const D38 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D37_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D37_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D39_eq(const D39 *hero_a, const D39 *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D39_eq(const D39 *hero_a, const D39 *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_eq(&hero_a->inner, &hero_b->inner))) return false;
     if (!(hero_a->n == hero_b->n)) return false;
     return true;
@@ -1089,13 +1228,13 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0D39_eq(con
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0D39_hash(const void *hero_elem) {
     const D39 *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_hash(&hero_v->inner)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->n)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_hash(&hero_v->inner)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->n)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0W_eq(const W *hero_a, const W *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0W_eq(const W *hero_a, const W *hero_b) {
     if (!(h_fixedbugs2058restzeropastthedepthiswritteninc11_0D39_eq(&hero_a->deep, &hero_b->deep))) return false;
     if (!((h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_eq(&hero_a->pair[0], &hero_b->pair[0]) && h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_eq(&hero_a->pair[1], &hero_b->pair[1])))) return false;
     if (!(hero_a->tag == hero_b->tag)) return false;
@@ -1104,16 +1243,16 @@ HERO_TU_LOCAL bool h_fixedbugs2058restzeropastthedepthiswritteninc11_0W_eq(const
 
 HERO_TU_LOCAL uint64_t h_fixedbugs2058restzeropastthedepthiswritteninc11_0W_hash(const void *hero_elem) {
     const W *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D39_hash(&hero_v->deep)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_hash(&hero_v->pair[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_hash(&hero_v->pair[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->tag)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D39_hash(&hero_v->deep)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_hash(&hero_v->pair[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ h_fixedbugs2058restzeropastthedepthiswritteninc11_0D38_hash(&hero_v->pair[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->tag)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -1121,31 +1260,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -1153,31 +1292,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -1185,27 +1324,27 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 

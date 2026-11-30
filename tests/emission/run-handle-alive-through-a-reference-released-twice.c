@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,25 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("Cert")
+#undef Cert
+#pragma push_macro("cert_free")
+#undef cert_free
+#pragma push_macro("cert_new")
+#undef cert_new
+#pragma push_macro("cert_refs")
+#undef cert_refs
+#pragma push_macro("cert_up_ref")
+#undef cert_up_ref
+#pragma push_macro("x509")
+#undef x509
 #include "heroes_standard.h"
+#pragma pop_macro("Cert")
+#pragma pop_macro("cert_free")
+#pragma pop_macro("cert_new")
+#pragma pop_macro("cert_refs")
+#pragma pop_macro("cert_up_ref")
+#pragma pop_macro("x509")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -164,7 +183,7 @@ HERO_STR_STATIC(hero_str_11f05721, " refs: ");
 HERO_STR_STATIC(hero_str_7b9bb5d3, "refs: ");
 HERO_STR_STATIC(hero_str_58753951, "released twice, as C expects");
 
-#line 168 "handlealivethroughareferencereleasedtwice.c"
+#line 187 "handlealivethroughareferencereleasedtwice.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -218,50 +237,50 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 222 "handlealivethroughareferencereleasedtwice.c"
+#line 241 "handlealivethroughareferencereleasedtwice.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_handlealivethroughareferencereleasedtwice_0Cert_eq(x509 * const *hero_a, x509 * const *hero_b);
+HERO_TU_LOCAL _Bool h_handlealivethroughareferencereleasedtwice_0Cert_eq(x509 * const *hero_a, x509 * const *hero_b);
 HERO_TU_LOCAL uint64_t h_handlealivethroughareferencereleasedtwice_0Cert_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_handlealivethroughareferencereleasedtwice_main(void);
 
 #line 15 "tests/golden/run/handle-alive-through-a-reference-released-twice.hero"
 void h_handlealivethroughareferencereleasedtwice_main(void) { x509 * h0_cert; int32_t h1_rc; HERO_NODEBUG x509 *t1, *t2, *t7, *t9, *t11, *t13; HERO_NODEBUG int32_t t3, t5; HERO_NODEBUG HeroStr t4, t6, t10, t14; HERO_NODEBUG int64_t t8, t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-through-a-reference-released-twice.hero", "handle-alive-through-a-reference-released-twice.main", 16, 12}; t1 = cert_new(); hero_handle_acquired_at(t1, "cert_free", &hero_here); } h0_cert = t1;
-    t2 = h0_cert; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-through-a-reference-released-twice.hero", "handle-alive-through-a-reference-released-twice.main", 17, 10}; hero_handle_alive_at(t2, "the argument `a` of `cert_up_ref`", &hero_here); t3 = cert_up_ref(t2); hero_handle_retained_at(t2, "cert_free", 0, &hero_here); if (t3 == 1LL) { } else { } } h1_rc = t3;
-    t4 = HERO_STR_LIT(hero_str_56a606ee); t5 = h1_rc; t6 = HERO_STR_LIT(hero_str_11f05721); t7 = h0_cert; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-through-a-reference-released-twice.hero", "handle-alive-through-a-reference-released-twice.main", 18, 38}; hero_handle_alive_at(t7, "the argument `a` of `cert_refs`", &hero_here); t8 = cert_refs(t7); } hero_print_str(t4); hero_print_int(t5); hero_print_str(t6); hero_print_int(t8); hero_print_end();
-    t9 = h0_cert; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-through-a-reference-released-twice.hero", "handle-alive-through-a-reference-released-twice.main", 19, 5}; { hero_handle_alive_at(t9, "the argument `a` of `cert_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t9, "cert_free", NULL, &hero_here); (void)cert_free(t9); if (hero_handle_ended(t9, hero_life_0_0) && h0_cert == t9) h0_cert = hero_handle_dead(); } }
-    t10 = HERO_STR_LIT(hero_str_7b9bb5d3); t11 = h0_cert; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-through-a-reference-released-twice.hero", "handle-alive-through-a-reference-released-twice.main", 20, 21}; hero_handle_alive_at(t11, "the argument `a` of `cert_refs`", &hero_here); t12 = cert_refs(t11); } hero_print_str(t10); hero_print_int(t12); hero_print_end();
-    t13 = h0_cert; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-through-a-reference-released-twice.hero", "handle-alive-through-a-reference-released-twice.main", 21, 5}; { hero_handle_alive_at(t13, "the argument `a` of `cert_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t13, "cert_free", NULL, &hero_here); (void)cert_free(t13); if (hero_handle_ended(t13, hero_life_0_0) && h0_cert == t13) h0_cert = hero_handle_dead(); } }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-through-a-reference-released-twice.hero", "handle-alive-through-a-reference-released-twice.main", 16, 12}; t1 = cert_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cert_new"); hero_handle_acquired_at(t1, "cert_free", &hero_here); } h0_cert = t1;
+    t2 = h0_cert; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-through-a-reference-released-twice.hero", "handle-alive-through-a-reference-released-twice.main", 17, 10}; hero_handle_alive_at(t2, "the argument `a` of `cert_up_ref`", &hero_here); t3 = cert_up_ref(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cert_up_ref"); hero_handle_retained_at(t2, "cert_free", 0, &hero_here); if (t3 == 1LL) { } else { } } h1_rc = t3;
+    t4 = HERO_STR_LIT(hero_str_56a606ee); t5 = h1_rc; t6 = HERO_STR_LIT(hero_str_11f05721); t7 = h0_cert; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-through-a-reference-released-twice.hero", "handle-alive-through-a-reference-released-twice.main", 18, 38}; hero_handle_alive_at(t7, "the argument `a` of `cert_refs`", &hero_here); t8 = cert_refs(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cert_refs"); } hero_print_str(t4); hero_print_int(t5); hero_print_str(t6); hero_print_int(t8); hero_print_end();
+    t9 = h0_cert; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-through-a-reference-released-twice.hero", "handle-alive-through-a-reference-released-twice.main", 19, 5}; { hero_handle_alive_at(t9, "the argument `a` of `cert_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t9, "cert_free", ((void *)0), &hero_here); (void)cert_free(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cert_free"); if (hero_handle_ended(t9, hero_life_0_0) && h0_cert == t9) h0_cert = hero_handle_dead(); } }
+    t10 = HERO_STR_LIT(hero_str_7b9bb5d3); t11 = h0_cert; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-through-a-reference-released-twice.hero", "handle-alive-through-a-reference-released-twice.main", 20, 21}; hero_handle_alive_at(t11, "the argument `a` of `cert_refs`", &hero_here); t12 = cert_refs(t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cert_refs"); } hero_print_str(t10); hero_print_int(t12); hero_print_end();
+    t13 = h0_cert; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"handle-alive-through-a-reference-released-twice.hero", "handle-alive-through-a-reference-released-twice.main", 21, 5}; { hero_handle_alive_at(t13, "the argument `a` of `cert_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t13, "cert_free", ((void *)0), &hero_here); (void)cert_free(t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cert_free"); if (hero_handle_ended(t13, hero_life_0_0) && h0_cert == t13) h0_cert = hero_handle_dead(); } }
     t14 = HERO_STR_LIT(hero_str_58753951); hero_print_str(t14); hero_print_end(); return;
-#line 251 "handlealivethroughareferencereleasedtwice.c"
+#line 270 "handlealivethroughareferencereleasedtwice.c"
 }
-HERO_TU_LOCAL bool h_handlealivethroughareferencereleasedtwice_0Cert_eq(x509 * const *hero_a, x509 * const *hero_b) {
+HERO_TU_LOCAL _Bool h_handlealivethroughareferencereleasedtwice_0Cert_eq(x509 * const *hero_a, x509 * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);
 }
 
 HERO_TU_LOCAL uint64_t h_handlealivethroughareferencereleasedtwice_0Cert_hash(const void *hero_elem) {
     x509 * const *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ (uint64_t)(uintptr_t)*hero_v) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -269,31 +288,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -301,31 +320,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -333,27 +352,27 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 

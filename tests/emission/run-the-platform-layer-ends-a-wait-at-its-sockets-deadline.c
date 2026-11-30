@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -107,7 +108,28 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("deadline_ends_a_quiet_wait")
+#undef deadline_ends_a_quiet_wait
+#pragma push_macro("deadline_forever_takes_it_away")
+#undef deadline_forever_takes_it_away
+#pragma push_macro("deadline_lets_an_early_byte_through")
+#undef deadline_lets_an_early_byte_through
+#pragma push_macro("deadline_reaches_a_call_already_waiting")
+#undef deadline_reaches_a_call_already_waiting
+#pragma push_macro("deadline_refusals")
+#undef deadline_refusals
+#pragma push_macro("deadline_spares_what_is_there_and_crosses_as_a_number")
+#undef deadline_spares_what_is_there_and_crosses_as_a_number
+#pragma push_macro("deadline_zero_ends_a_wait_at_once")
+#undef deadline_zero_ends_a_wait_at_once
 #include "heroes_standard.h"
+#pragma pop_macro("deadline_ends_a_quiet_wait")
+#pragma pop_macro("deadline_forever_takes_it_away")
+#pragma pop_macro("deadline_lets_an_early_byte_through")
+#pragma pop_macro("deadline_reaches_a_call_already_waiting")
+#pragma pop_macro("deadline_refusals")
+#pragma pop_macro("deadline_spares_what_is_there_and_crosses_as_a_number")
+#pragma pop_macro("deadline_zero_ends_a_wait_at_once")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -169,7 +191,7 @@ HERO_STR_STATIC(hero_str_3c0811a5, "a deadline of 0 ends a wait at once, a waiti
 HERO_STR_STATIC(hero_str_305a81ef, "a call that need not wait is spared, and the deadline crosses as a number: ");
 HERO_STR_STATIC(hero_str_6065e141, "a time below -1 and a closed socket are refused, HERO_NET_FOREVER taken: ");
 
-#line 173 "theplatformlayerendsawaitatitssocketsdeadline.c"
+#line 195 "theplatformlayerendsawaitatitssocketsdeadline.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -219,41 +241,41 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 223 "theplatformlayerendsawaitatitssocketsdeadline.c"
+#line 245 "theplatformlayerendsawaitatitssocketsdeadline.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_theplatformlayerendsawaitatitssocketsdeadline_main(void);
 
 #line 29 "tests/golden/run/the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero"
 void h_theplatformlayerendsawaitatitssocketsdeadline_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, h10_own10 = {0}, h11_own11 = {0}, h12_own12 = {0}, h13_own13 = {0}, t2, t3, t4, t6, t7, t8, t10, t11, t12, t14, t15, t16, t18, t19, t20, t22, t23, t24, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36, t37, t38, t39, t40, t41, t42; HERO_NODEBUG int64_t t1, t5, t9, t13, t17, t21, t25; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero", "the-platform-layer-ends-a-wait-at-its-sockets-deadline.main", 30, 67}; t1 = deadline_ends_a_quiet_wait(); } t2 = HERO_STR_LIT(hero_str_57d4b3b2); t3 = hero_int_to_str(t1); t29 = h0_own0; h0_own0 = t3; hero_str_decref(t29); t4 = hero_str_concat(t2, t3); t30 = h1_own1; h1_own1 = t4; hero_str_decref(t30); hero_print_str(t4); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero", "the-platform-layer-ends-a-wait-at-its-sockets-deadline.main", 31, 59}; t5 = deadline_lets_an_early_byte_through(); } t6 = HERO_STR_LIT(hero_str_5ea15c28); t7 = hero_int_to_str(t5); t31 = h2_own2; h2_own2 = t7; hero_str_decref(t31); t8 = hero_str_concat(t6, t7); t32 = h3_own3; h3_own3 = t8; hero_str_decref(t32); hero_print_str(t8); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero", "the-platform-layer-ends-a-wait-at-its-sockets-deadline.main", 32, 57}; t9 = deadline_reaches_a_call_already_waiting(); } t10 = HERO_STR_LIT(hero_str_5135b1be); t11 = hero_int_to_str(t9); t33 = h4_own4; h4_own4 = t11; hero_str_decref(t33); t12 = hero_str_concat(t10, t11); t34 = h5_own5; h5_own5 = t12; hero_str_decref(t34); hero_print_str(t12); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero", "the-platform-layer-ends-a-wait-at-its-sockets-deadline.main", 33, 60}; t13 = deadline_forever_takes_it_away(); } t14 = HERO_STR_LIT(hero_str_9829f10); t15 = hero_int_to_str(t13); t35 = h6_own6; h6_own6 = t15; hero_str_decref(t35); t16 = hero_str_concat(t14, t15); t36 = h7_own7; h7_own7 = t16; hero_str_decref(t36); hero_print_str(t16); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero", "the-platform-layer-ends-a-wait-at-its-sockets-deadline.main", 30, 67}; t1 = deadline_ends_a_quiet_wait(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "deadline_ends_a_quiet_wait"); } t2 = HERO_STR_LIT(hero_str_57d4b3b2); t3 = hero_int_to_str(t1); t29 = h0_own0; h0_own0 = t3; hero_str_decref(t29); t4 = hero_str_concat(t2, t3); t30 = h1_own1; h1_own1 = t4; hero_str_decref(t30); hero_print_str(t4); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero", "the-platform-layer-ends-a-wait-at-its-sockets-deadline.main", 31, 59}; t5 = deadline_lets_an_early_byte_through(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "deadline_lets_an_early_byte_through"); } t6 = HERO_STR_LIT(hero_str_5ea15c28); t7 = hero_int_to_str(t5); t31 = h2_own2; h2_own2 = t7; hero_str_decref(t31); t8 = hero_str_concat(t6, t7); t32 = h3_own3; h3_own3 = t8; hero_str_decref(t32); hero_print_str(t8); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero", "the-platform-layer-ends-a-wait-at-its-sockets-deadline.main", 32, 57}; t9 = deadline_reaches_a_call_already_waiting(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "deadline_reaches_a_call_already_waiting"); } t10 = HERO_STR_LIT(hero_str_5135b1be); t11 = hero_int_to_str(t9); t33 = h4_own4; h4_own4 = t11; hero_str_decref(t33); t12 = hero_str_concat(t10, t11); t34 = h5_own5; h5_own5 = t12; hero_str_decref(t34); hero_print_str(t12); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero", "the-platform-layer-ends-a-wait-at-its-sockets-deadline.main", 33, 60}; t13 = deadline_forever_takes_it_away(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "deadline_forever_takes_it_away"); } t14 = HERO_STR_LIT(hero_str_9829f10); t15 = hero_int_to_str(t13); t35 = h6_own6; h6_own6 = t15; hero_str_decref(t35); t16 = hero_str_concat(t14, t15); t36 = h7_own7; h7_own7 = t16; hero_str_decref(t36); hero_print_str(t16); hero_print_end();
 #line 35
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero", "the-platform-layer-ends-a-wait-at-its-sockets-deadline.main", 35, 93}; t17 = deadline_zero_ends_a_wait_at_once(); } t18 = HERO_STR_LIT(hero_str_3c0811a5); t19 = hero_int_to_str(t17); t37 = h8_own8; h8_own8 = t19; hero_str_decref(t37); t20 = hero_str_concat(t18, t19); t38 = h9_own9; h9_own9 = t20; hero_str_decref(t38);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero", "the-platform-layer-ends-a-wait-at-its-sockets-deadline.main", 35, 93}; t17 = deadline_zero_ends_a_wait_at_once(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "deadline_zero_ends_a_wait_at_once"); } t18 = HERO_STR_LIT(hero_str_3c0811a5); t19 = hero_int_to_str(t17); t37 = h8_own8; h8_own8 = t19; hero_str_decref(t37); t20 = hero_str_concat(t18, t19); t38 = h9_own9; h9_own9 = t20; hero_str_decref(t38);
 #line 34
     hero_print_str(t20); hero_print_end();
 #line 38
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero", "the-platform-layer-ends-a-wait-at-its-sockets-deadline.main", 38, 87}; t21 = deadline_spares_what_is_there_and_crosses_as_a_number(); } t22 = HERO_STR_LIT(hero_str_305a81ef); t23 = hero_int_to_str(t21); t39 = h10_own10; h10_own10 = t23; hero_str_decref(t39); t24 = hero_str_concat(t22, t23); t40 = h11_own11; h11_own11 = t24; hero_str_decref(t40);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero", "the-platform-layer-ends-a-wait-at-its-sockets-deadline.main", 38, 87}; t21 = deadline_spares_what_is_there_and_crosses_as_a_number(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "deadline_spares_what_is_there_and_crosses_as_a_number"); } t22 = HERO_STR_LIT(hero_str_305a81ef); t23 = hero_int_to_str(t21); t39 = h10_own10; h10_own10 = t23; hero_str_decref(t39); t24 = hero_str_concat(t22, t23); t40 = h11_own11; h11_own11 = t24; hero_str_decref(t40);
 #line 37
     hero_print_str(t24); hero_print_end();
 #line 40
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero", "the-platform-layer-ends-a-wait-at-its-sockets-deadline.main", 40, 87}; t25 = deadline_refusals(); } t26 = HERO_STR_LIT(hero_str_6065e141); t27 = hero_int_to_str(t25); t41 = h12_own12; h12_own12 = t27; hero_str_decref(t41); t28 = hero_str_concat(t26, t27); t42 = h13_own13; h13_own13 = t28; hero_str_decref(t42); hero_print_str(t28); hero_print_end();
-#line 257 "theplatformlayerendsawaitatitssocketsdeadline.c"
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-a-wait-at-its-sockets-deadline.hero", "the-platform-layer-ends-a-wait-at-its-sockets-deadline.main", 40, 87}; t25 = deadline_refusals(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "deadline_refusals"); } t26 = HERO_STR_LIT(hero_str_6065e141); t27 = hero_int_to_str(t25); t41 = h12_own12; h12_own12 = t27; hero_str_decref(t41); t28 = hero_str_concat(t26, t27); t42 = h13_own13; h13_own13 = t28; hero_str_decref(t42); hero_print_str(t28); hero_print_end();
+#line 279 "theplatformlayerendsawaitatitssocketsdeadline.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -271,7 +293,7 @@ void h_theplatformlayerendsawaitatitssocketsdeadline_main(void) { HERO_NODEBUG H
     return;
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -279,31 +301,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -311,31 +333,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -343,27 +365,27 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 

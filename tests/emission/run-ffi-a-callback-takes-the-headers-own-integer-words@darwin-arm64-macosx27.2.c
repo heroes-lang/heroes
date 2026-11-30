@@ -245,8 +245,10 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 
 static void (*hero_callback_of(void (*hero_f)(void)))(void);
 static void (*hero_callback_of_v286b39c(void (*hero_f)(void)))(void);
-__attribute__((__unused__)) static int64_t hero_value_call_ll(h_0fn_48ac9712 hero_a0, int64_t hero_a1) { return (call_ll)((h_0fn_48ac9712)hero_callback_of((void (*)(void))(hero_a0)), hero_a1); }
-__attribute__((__unused__)) static uint64_t hero_value_call_size(h_0fn_1ff62725 hero_a0, uint64_t hero_a1) { return (call_size)((unsigned long (*)(unsigned long))hero_callback_of_v286b39c((void (*)(void))(hero_a0)), hero_a1); }
+__attribute__((__unused__)) static int64_t hero_ccd_h_ffiacallbacktakestheheadersownintegerwords_call_ll(h_0fn_48ac9712 hero_a0, int64_t hero_a1);
+__attribute__((__unused__)) static int64_t hero_value_call_ll(h_0fn_48ac9712 hero_a0, int64_t hero_a1) { return (hero_ccd_h_ffiacallbacktakestheheadersownintegerwords_call_ll)((h_0fn_48ac9712)hero_callback_of((void (*)(void))(hero_a0)), hero_a1); }
+__attribute__((__unused__)) static uint64_t hero_ccd_h_ffiacallbacktakestheheadersownintegerwords_call_size(unsigned long (*hero_a0)(unsigned long), uint64_t hero_a1);
+__attribute__((__unused__)) static uint64_t hero_value_call_size(h_0fn_1ff62725 hero_a0, uint64_t hero_a1) { return (hero_ccd_h_ffiacallbacktakestheheadersownintegerwords_call_size)((unsigned long (*)(unsigned long))hero_callback_of_v286b39c((void (*)(void))(hero_a0)), hero_a1); }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
@@ -278,57 +280,160 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c);
 int64_t h_ffiacallbacktakestheheadersownintegerwords_twice(int64_t h0_x);
 int64_t h_0cb_ffiacallbacktakestheheadersownintegerwords_twice(int64_t h0_x);
+void hero_cbt_h_0cb_ffiacallbacktakestheheadersownintegerwords_twice(void);
+HERO_CB_DESC(hero_cbd_h_0cb_ffiacallbacktakestheheadersownintegerwords_twice);
 uint64_t h_ffiacallbacktakestheheadersownintegerwords_thrice(uint64_t h0_x);
 uint64_t h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice(uint64_t h0_x);
+void hero_cbt_h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice(void);
+HERO_CB_DESC(hero_cbd_h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice);
 void h_ffiacallbacktakestheheadersownintegerwords_seen(void * h0_, int32_t h1_op, const char * h2_base, const char * h3_table, int64_t h4_row);
 void h_0cb_ffiacallbacktakestheheadersownintegerwords_seen(void * h0_, int32_t h1_op, const char * h2_base, const char * h3_table, int64_t h4_row);
+void hero_cbt_h_0cb_ffiacallbacktakestheheadersownintegerwords_seen(void);
+HERO_CB_DESC(hero_cbd_h_0cb_ffiacallbacktakestheheadersownintegerwords_seen);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_ffiacallbacktakestheheadersownintegerwords_twice) return (void (*)(void))h_0cb_ffiacallbacktakestheheadersownintegerwords_twice;
-    if (hero_f == (void (*)(void))h_ffiacallbacktakestheheadersownintegerwords_thrice) return (void (*)(void))h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice;
-    if (hero_f == (void (*)(void))h_ffiacallbacktakestheheadersownintegerwords_seen) return (void (*)(void))h_0cb_ffiacallbacktakestheheadersownintegerwords_seen;
-    return hero_f;
+    if (hero_f == (void (*)(void))h_ffiacallbacktakestheheadersownintegerwords_twice) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_ffiacallbacktakestheheadersownintegerwords_twice, h_0cb_ffiacallbacktakestheheadersownintegerwords_twice, hero_cbd_h_0cb_ffiacallbacktakestheheadersownintegerwords_twice);
+    if (hero_f == (void (*)(void))h_ffiacallbacktakestheheadersownintegerwords_thrice) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice, h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice, hero_cbd_h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice);
+    if (hero_f == (void (*)(void))h_ffiacallbacktakestheheadersownintegerwords_seen) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_ffiacallbacktakestheheadersownintegerwords_seen, h_0cb_ffiacallbacktakestheheadersownintegerwords_seen, hero_cbd_h_0cb_ffiacallbacktakestheheadersownintegerwords_seen);
+    return hero_cb_value_given(hero_f);
 }
 
 unsigned long h_0cv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice(unsigned long h0_x);
+void hero_cbt_h_0cv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice(void);
+HERO_CB_DESC(hero_cbd_h_0cv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice);
 __attribute__((__unused__)) static void (*hero_callback_of_v286b39c(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_ffiacallbacktakestheheadersownintegerwords_thrice) return (void (*)(void))h_0cv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice;
-    return hero_f;
+    if (hero_f == (void (*)(void))h_ffiacallbacktakestheheadersownintegerwords_thrice) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice, h_0cv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice, hero_cbd_h_0cv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice);
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_ll { void *hero_b; h_0fn_48ac9712 hero_a0; int64_t hero_a1; };
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_ffiacallbacktakestheheadersownintegerwords_call_ll(void *hero_p) {
+    struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_ll *hero_v = (struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_ll *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return call_ll(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_ffiacallbacktakestheheadersownintegerwords_call_ll(h_0fn_48ac9712 hero_a0, int64_t hero_a1) {
+    if (hero_cb_current == 0) return call_ll(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_ll hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_ffiacallbacktakestheheadersownintegerwords_call_ll, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_ull { void *hero_b; h_0fn_1ff62725 hero_a0; uint64_t hero_a1; };
+__attribute__((__no_sanitize__("undefined"))) static uint64_t hero_ccr_h_ffiacallbacktakestheheadersownintegerwords_call_ull(void *hero_p) {
+    struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_ull *hero_v = (struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_ull *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return call_ull(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static uint64_t hero_ccd_h_ffiacallbacktakestheheadersownintegerwords_call_ull(h_0fn_1ff62725 hero_a0, uint64_t hero_a1) {
+    if (hero_cb_current == 0) return call_ull(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_ull hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    uint64_t hero_r = ((uint64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_ffiacallbacktakestheheadersownintegerwords_call_ull, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_size { void *hero_b; unsigned long (*hero_a0)(unsigned long); uint64_t hero_a1; };
+__attribute__((__no_sanitize__("undefined"))) static uint64_t hero_ccr_h_ffiacallbacktakestheheadersownintegerwords_call_size(void *hero_p) {
+    struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_size *hero_v = (struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_size *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return call_size(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static uint64_t hero_ccd_h_ffiacallbacktakestheheadersownintegerwords_call_size(unsigned long (*hero_a0)(unsigned long), uint64_t hero_a1) {
+    if (hero_cb_current == 0) return call_size(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_size hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    uint64_t hero_r = ((uint64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_ffiacallbacktakestheheadersownintegerwords_call_size, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_hook { void *hero_b; h_0fn_8aa06d hero_a0; void * hero_a1; };
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_ffiacallbacktakestheheadersownintegerwords_call_hook(void *hero_p) {
+    struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_hook *hero_v = (struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_hook *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    (void)call_hook(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static void hero_ccd_h_ffiacallbacktakestheheadersownintegerwords_call_hook(h_0fn_8aa06d hero_a0, void * hero_a1) {
+    if (hero_cb_current == 0) { (void)call_hook(hero_a0, hero_a1); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_ffiacallbacktakestheheadersownintegerwords_call_hook hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_ffiacallbacktakestheheadersownintegerwords_call_hook, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_library_hero_str_try_from_cstr { void *hero_b; const char * hero_a0; int64_t * hero_a1; };
+__attribute__((__no_sanitize__("undefined"))) static HeroStr hero_ccr_h_library_hero_str_try_from_cstr(void *hero_p) {
+    struct hero_ccx_h_library_hero_str_try_from_cstr *hero_v = (struct hero_ccx_h_library_hero_str_try_from_cstr *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return hero_str_try_from_cstr(hero_v->hero_a0, (void *)hero_v->hero_a1);
+}
+__attribute__((__unused__)) static HeroStr hero_ccd_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) {
+    if (hero_cb_current == 0) return hero_str_try_from_cstr(hero_a0, (void *)hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_library_hero_str_try_from_cstr hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    HeroStr hero_r = ((HeroStr (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_library_hero_str_try_from_cstr, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
 #line 21 "tests/golden/run/ffi-a-callback-takes-the-headers-own-integer-words.hero"
 int64_t h_ffiacallbacktakestheheadersownintegerwords_twice(int64_t h0_x) { hero_thread_guard("ffiacallbacktakestheheadersownintegerwords.twice"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = h0_x; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("ffi-a-callback-takes-the-headers-own-integer-words.hero", "ffi-a-callback-takes-the-headers-own-integer-words.twice", 22, 12); return t3;
-#line 305 "ffiacallbacktakestheheadersownintegerwords.c"
+#line 395 "ffiacallbacktakestheheadersownintegerwords.c"
 }
 
-__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) int64_t h_0cb_ffiacallbacktakestheheadersownintegerwords_twice(int64_t h0_x) {
-    hero_callback_entered("ffiacallbacktakestheheadersownintegerwords.twice", __builtin_return_address(0), __builtin_frame_address(0)); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0cb_ffiacallbacktakestheheadersownintegerwords_twice);
+HERO_CB_DESC(hero_cbd_h_0cb_ffiacallbacktakestheheadersownintegerwords_twice);
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_ffiacallbacktakestheheadersownintegerwords_twice(int64_t h0_x) {
+    HERO_CB_ENTERED("ffiacallbacktakestheheadersownintegerwords.twice", hero_cbd_h_0cb_ffiacallbacktakestheheadersownintegerwords_twice); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_ffiacallbacktakestheheadersownintegerwords_twice);
     int64_t hero_result = h_ffiacallbacktakestheheadersownintegerwords_twice(h0_x);
     hero_callback_left();
     return hero_result;
+}
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_ffiacallbacktakestheheadersownintegerwords_twice, hero_cbd_h_0cb_ffiacallbacktakestheheadersownintegerwords_twice, h_0rcb_ffiacallbacktakestheheadersownintegerwords_twice, "ffiacallbacktakestheheadersownintegerwords.twice", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_ffiacallbacktakestheheadersownintegerwords_twice(int64_t h0_x) {
+    return ((int64_t (*)(int64_t h0_x))HERO_CB_IN(hero_cbt_h_0cb_ffiacallbacktakestheheadersownintegerwords_twice, h_0rcb_ffiacallbacktakestheheadersownintegerwords_twice))(h0_x);
 }
 
 #line 24 "tests/golden/run/ffi-a-callback-takes-the-headers-own-integer-words.hero"
 uint64_t h_ffiacallbacktakestheheadersownintegerwords_thrice(uint64_t h0_x) { hero_thread_guard("ffiacallbacktakestheheadersownintegerwords.thrice"); HERO_NODEBUG uint64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_x; t2 = ((__UINT64_TYPE__)3); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("ffi-a-callback-takes-the-headers-own-integer-words.hero", "ffi-a-callback-takes-the-headers-own-integer-words.thrice", 25, 12); return t3;
-#line 318 "ffiacallbacktakestheheadersownintegerwords.c"
+#line 413 "ffiacallbacktakestheheadersownintegerwords.c"
 }
 
-__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) uint64_t h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice(uint64_t h0_x) {
-    hero_callback_entered("ffiacallbacktakestheheadersownintegerwords.thrice", __builtin_return_address(0), __builtin_frame_address(0)); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice);
+HERO_CB_DESC(hero_cbd_h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice);
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static uint64_t h_0rcb_ffiacallbacktakestheheadersownintegerwords_thrice(uint64_t h0_x) {
+    HERO_CB_ENTERED("ffiacallbacktakestheheadersownintegerwords.thrice", hero_cbd_h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_ffiacallbacktakestheheadersownintegerwords_thrice);
     uint64_t hero_result = h_ffiacallbacktakestheheadersownintegerwords_thrice(h0_x);
     hero_callback_left();
     return hero_result;
 }
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice, hero_cbd_h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice, h_0rcb_ffiacallbacktakestheheadersownintegerwords_thrice, "ffiacallbacktakestheheadersownintegerwords.thrice", 1, HERO_CB_KIND(uint64_t), HERO_CB_KIND(uint64_t));
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) uint64_t h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice(uint64_t h0_x) {
+    return ((uint64_t (*)(uint64_t h0_x))HERO_CB_IN(hero_cbt_h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice, h_0rcb_ffiacallbacktakestheheadersownintegerwords_thrice))(h0_x);
+}
 
-__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) unsigned long h_0cv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice(unsigned long h0_x) {
-    hero_callback_entered("ffiacallbacktakestheheadersownintegerwords.thrice", __builtin_return_address(0), __builtin_frame_address(0)); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0cb_ffiacallbacktakestheheadersownintegerwords_thrice);
+HERO_CB_DESC(hero_cbd_h_0cv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice);
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static unsigned long h_0rcv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice(unsigned long h0_x) {
+    HERO_CB_ENTERED("ffiacallbacktakestheheadersownintegerwords.thrice", hero_cbd_h_0cv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice);
     uint64_t hero_result = h_ffiacallbacktakestheheadersownintegerwords_thrice((uint64_t)h0_x);
     hero_callback_left();
     return (unsigned long)hero_result;
+}
+HERO_CB_DOOR_IN(hero_cbt_h_0cv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice, hero_cbd_h_0cv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice, h_0rcv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice, "ffiacallbacktakestheheadersownintegerwords.thrice", 1, HERO_CB_KIND(unsigned long), HERO_CB_KIND(unsigned long));
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) unsigned long h_0cv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice(unsigned long h0_x) {
+    return ((unsigned long (*)(unsigned long h0_x))HERO_CB_IN(hero_cbt_h_0cv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice, h_0rcv286b39c_ffiacallbacktakestheheadersownintegerwords_thrice))(h0_x);
 }
 
 #line 27 "tests/golden/run/ffi-a-callback-takes-the-headers-own-integer-words.hero"
@@ -336,7 +441,7 @@ __attribute__((__no_sanitize__("address"))) void h_ffiacallbacktakestheheadersow
     t1 = h1_op; hero_print_int(t1); hero_print_end();
     t2 = h2_base; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-callback-takes-the-headers-own-integer-words.hero", "ffi-a-callback-takes-the-headers-own-integer-words.seen", 29, 11}; t3 = h_library_validated(t2, &hero_here); } t26 = h9_own9; h9_own9 = t3; h_0opt_f87774a_release(&t26); t27 = h5_f0; h_0opt_f87774a_retain(&t3); h5_f0 = t3; h_0opt_f87774a_release(&t27); t4 = h5_f0; t5 = t4.hero_tag; t6 = ((__INT64_TYPE__)0); t7 = t5 == t6; if (t7) goto hero_bb1; else goto hero_bb2; hero_bb1: t8 = h5_f0; t9 = t8.hero_as.hero_ok; t28 = h6_r0; hero_str_incref(t9); h6_r0 = t9; hero_str_decref(t28); goto hero_bb3; hero_bb2: t10 = HERO_STR_LIT(hero_str_3f); t29 = h6_r0; hero_str_incref(t10); h6_r0 = t10; hero_str_decref(t29); goto hero_bb3; hero_bb3: t11 = h6_r0; t12 = HERO_STR_LIT(hero_str_2e); t13 = hero_str_concat(t11, t12); t30 = h10_own10; h10_own10 = t13; hero_str_decref(t30); t14 = h3_table; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-callback-takes-the-headers-own-integer-words.hero", "ffi-a-callback-takes-the-headers-own-integer-words.seen", 29, 49}; t15 = h_library_validated(t14, &hero_here); } t31 = h11_own11; h11_own11 = t15; h_0opt_f87774a_release(&t31); t32 = h7_f1; h_0opt_f87774a_retain(&t15); h7_f1 = t15; h_0opt_f87774a_release(&t32); t16 = h7_f1; t17 = t16.hero_tag; t18 = ((__INT64_TYPE__)0); t19 = t17 == t18; if (t19) goto hero_bb4; else goto hero_bb5; hero_bb4: t20 = h7_f1; t21 = t20.hero_as.hero_ok; t33 = h8_r1; hero_str_incref(t21); h8_r1 = t21; hero_str_decref(t33); goto hero_bb6; hero_bb5: t22 = HERO_STR_LIT(hero_str_3f); t34 = h8_r1; hero_str_incref(t22); h8_r1 = t22; hero_str_decref(t34); goto hero_bb6; hero_bb6: t23 = h8_r1; t24 = hero_str_concat(t13, t23); t35 = h12_own12; h12_own12 = t24; hero_str_decref(t35); hero_print_str(t24); hero_print_end();
     t25 = h4_row; hero_print_int(t25); hero_print_end();
-#line 340 "ffiacallbacktakestheheadersownintegerwords.c"
+#line 445 "ffiacallbacktakestheheadersownintegerwords.c"
     h_0opt_f87774a_release(hero_slot_escape(&h5_f0));
     hero_str_release_at(&h6_r0);
     h_0opt_f87774a_release(hero_slot_escape(&h7_f1));
@@ -348,38 +453,43 @@ __attribute__((__no_sanitize__("address"))) void h_ffiacallbacktakestheheadersow
     return;
 }
 
-__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) void h_0cb_ffiacallbacktakestheheadersownintegerwords_seen(void * h0_, int32_t h1_op, const char * h2_base, const char * h3_table, int64_t h4_row) {
-    hero_callback_entered("ffiacallbacktakestheheadersownintegerwords.seen", __builtin_return_address(0), __builtin_frame_address(0)); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0cb_ffiacallbacktakestheheadersownintegerwords_seen);
+HERO_CB_DESC(hero_cbd_h_0cb_ffiacallbacktakestheheadersownintegerwords_seen);
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static void h_0rcb_ffiacallbacktakestheheadersownintegerwords_seen(void * h0_, int32_t h1_op, const char * h2_base, const char * h3_table, int64_t h4_row) {
+    HERO_CB_ENTERED("ffiacallbacktakestheheadersownintegerwords.seen", hero_cbd_h_0cb_ffiacallbacktakestheheadersownintegerwords_seen); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_ffiacallbacktakestheheadersownintegerwords_seen);
     h_ffiacallbacktakestheheadersownintegerwords_seen(h0_, h1_op, h2_base, h3_table, h4_row);
     hero_callback_left();
+}
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_ffiacallbacktakestheheadersownintegerwords_seen, hero_cbd_h_0cb_ffiacallbacktakestheheadersownintegerwords_seen, h_0rcb_ffiacallbacktakestheheadersownintegerwords_seen, "ffiacallbacktakestheheadersownintegerwords.seen", 5, HERO_CB_KIND(void *) + HERO_CB_KIND(int32_t) + HERO_CB_KIND(const char *) + HERO_CB_KIND(const char *) + HERO_CB_KIND(int64_t), 0);
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h_0cb_ffiacallbacktakestheheadersownintegerwords_seen(void * h0_, int32_t h1_op, const char * h2_base, const char * h3_table, int64_t h4_row) {
+    ((void (*)(void * h0_, int32_t h1_op, const char * h2_base, const char * h3_table, int64_t h4_row))HERO_CB_IN(hero_cbt_h_0cb_ffiacallbacktakestheheadersownintegerwords_seen, h_0rcb_ffiacallbacktakestheheadersownintegerwords_seen))(h0_, h1_op, h2_base, h3_table, h4_row);
 }
 
 #line 34 "tests/golden/run/ffi-a-callback-takes-the-headers-own-integer-words.hero"
 int64_t h_ffiacallbacktakestheheadersownintegerwords_through(h_0fn_1472136c h0_g) { HERO_NODEBUG h_0fn_1472136c t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_g; t2 = h_ffiacallbacktakestheheadersownintegerwords_twice; t3 = ((__INT64_TYPE__)5); t4 = t1(t2, t3); return t4;
-#line 361 "ffiacallbacktakestheheadersownintegerwords.c"
+#line 471 "ffiacallbacktakestheheadersownintegerwords.c"
 }
 
 #line 37 "tests/golden/run/ffi-a-callback-takes-the-headers-own-integer-words.hero"
 uint64_t h_ffiacallbacktakestheheadersownintegerwords_through_size(h_0fn_6511bfce h0_g) { HERO_NODEBUG h_0fn_6511bfce t1; HERO_NODEBUG h_0fn_1ff62725 t2; HERO_NODEBUG uint64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_g; t2 = h_ffiacallbacktakestheheadersownintegerwords_thrice; t3 = ((__UINT64_TYPE__)7); t4 = t1(t2, t3); return t4;
-#line 367 "ffiacallbacktakestheheadersownintegerwords.c"
+#line 477 "ffiacallbacktakestheheadersownintegerwords.c"
 }
 
 #line 40 "tests/golden/run/ffi-a-callback-takes-the-headers-own-integer-words.hero"
 void h_ffiacallbacktakestheheadersownintegerwords_main(void) { HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3, t13; HERO_NODEBUG h_0fn_1ff62725 t4, t7; HERO_NODEBUG uint64_t t5, t6, t8, t9, t15; HERO_NODEBUG h_0fn_1d7ea0dc t10; HERO_NODEBUG void *t11; HERO_NODEBUG h_0fn_1472136c t12; HERO_NODEBUG h_0fn_6511bfce t14; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_ffiacallbacktakestheheadersownintegerwords_twice; t2 = ((__INT64_TYPE__)4611686018427387903); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-callback-takes-the-headers-own-integer-words.hero", "ffi-a-callback-takes-the-headers-own-integer-words.main", 41, 11}; t3 = call_ll((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t3); hero_print_end();
-    t4 = h_ffiacallbacktakestheheadersownintegerwords_thrice; t5 = ((__UINT64_TYPE__)6148914691236517205); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-callback-takes-the-headers-own-integer-words.hero", "ffi-a-callback-takes-the-headers-own-integer-words.main", 42, 11}; t6 = call_ull((h_0fn_1ff62725)hero_callback_of((void (*)(void))t4), t5); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_uint(t6); hero_print_end();
-    t7 = h_ffiacallbacktakestheheadersownintegerwords_thrice; t8 = ((__UINT64_TYPE__)14); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-callback-takes-the-headers-own-integer-words.hero", "ffi-a-callback-takes-the-headers-own-integer-words.main", 43, 11}; t9 = call_size((unsigned long (*)(unsigned long))hero_callback_of_v286b39c((void (*)(void))t7), t8); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_uint(t9); hero_print_end();
-    t10 = h_ffiacallbacktakestheheadersownintegerwords_seen; t11 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-callback-takes-the-headers-own-integer-words.hero", "ffi-a-callback-takes-the-headers-own-integer-words.main", 44, 5}; (void)call_hook((h_0fn_8aa06d)hero_callback_of((void (*)(void))t10), t11); hero_unwind_returned(__builtin_frame_address(0)); }
+    t1 = h_ffiacallbacktakestheheadersownintegerwords_twice; t2 = ((__INT64_TYPE__)4611686018427387903); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-callback-takes-the-headers-own-integer-words.hero", "ffi-a-callback-takes-the-headers-own-integer-words.main", 41, 11}; t3 = hero_ccd_h_ffiacallbacktakestheheadersownintegerwords_call_ll((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "call_ll"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t3); hero_print_end();
+    t4 = h_ffiacallbacktakestheheadersownintegerwords_thrice; t5 = ((__UINT64_TYPE__)6148914691236517205); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-callback-takes-the-headers-own-integer-words.hero", "ffi-a-callback-takes-the-headers-own-integer-words.main", 42, 11}; t6 = hero_ccd_h_ffiacallbacktakestheheadersownintegerwords_call_ull((h_0fn_1ff62725)hero_callback_of((void (*)(void))t4), t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "call_ull"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_uint(t6); hero_print_end();
+    t7 = h_ffiacallbacktakestheheadersownintegerwords_thrice; t8 = ((__UINT64_TYPE__)14); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-callback-takes-the-headers-own-integer-words.hero", "ffi-a-callback-takes-the-headers-own-integer-words.main", 43, 11}; t9 = hero_ccd_h_ffiacallbacktakestheheadersownintegerwords_call_size((unsigned long (*)(unsigned long))hero_callback_of_v286b39c((void (*)(void))t7), t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "call_size"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_uint(t9); hero_print_end();
+    t10 = h_ffiacallbacktakestheheadersownintegerwords_seen; t11 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-a-callback-takes-the-headers-own-integer-words.hero", "ffi-a-callback-takes-the-headers-own-integer-words.main", 44, 5}; (void)hero_ccd_h_ffiacallbacktakestheheadersownintegerwords_call_hook((h_0fn_8aa06d)hero_callback_of((void (*)(void))t10), t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "call_hook"); hero_unwind_returned(__builtin_frame_address(0)); }
     t12 = hero_value_call_ll; t13 = h_ffiacallbacktakestheheadersownintegerwords_through(t12); hero_print_int(t13); hero_print_end();
     t14 = hero_value_call_size; t15 = h_ffiacallbacktakestheheadersownintegerwords_through_size(t14); hero_print_uint(t15); hero_print_end(); return;
-#line 378 "ffiacallbacktakestheheadersownintegerwords.c"
+#line 488 "ffiacallbacktakestheheadersownintegerwords.c"
 }
 
 #line 122 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 383 "ffiacallbacktakestheheadersownintegerwords.c"
+#line 493 "ffiacallbacktakestheheadersownintegerwords.c"
 }
 
 #line 152 "<heroes library>"
@@ -391,7 +501,7 @@ __attribute__((__no_sanitize__("address"))) h_0opt_f87774a h_library_validated(c
     t1 = h0_c; t2 = ((void *)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 155
     t7 = ((__INT64_TYPE__)0); h1_status = t7;
-    t8 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_status, "hero_str_try_from_cstr", "status"); t9 = hero_str_try_from_cstr(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h1_status); } t19 = h4_own4; h4_own4 = t9; hero_str_decref(t19); t20 = h2_text; hero_str_incref(t9); h2_text = t9; hero_str_decref(t20);
+    t8 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_status, "hero_str_try_from_cstr", "status"); t9 = hero_ccd_h_library_hero_str_try_from_cstr(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h1_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr"); } t19 = h4_own4; h4_own4 = t9; hero_str_decref(t19); t20 = h2_text; hero_str_incref(t9); h2_text = t9; hero_str_decref(t20);
     t10 = h1_status; t11 = h_library_HERO_STR_OK(); t12 = t10 == t11; if (t12) goto hero_bb5; else goto hero_bb6; hero_bb2:
 #line 154
     t4 = HERO_STR_LIT(hero_str_4a05a740); t5 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t21 = h5_own5; h5_own5 = t6; h_0opt_f87774a_release(&t21); h3_ret0 = t6; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
@@ -399,7 +509,7 @@ __attribute__((__no_sanitize__("address"))) h_0opt_f87774a h_library_validated(c
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 158
     t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 403 "ffiacallbacktakestheheadersownintegerwords.c"
+#line 513 "ffiacallbacktakestheheadersownintegerwords.c"
     t18 = h3_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h2_text);

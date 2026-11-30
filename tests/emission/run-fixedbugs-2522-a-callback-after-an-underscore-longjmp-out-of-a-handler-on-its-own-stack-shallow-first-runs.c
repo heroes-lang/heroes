@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -108,7 +109,22 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("SIGUSR1")
+#undef SIGUSR1
+#pragma push_macro("depth_deep")
+#undef depth_deep
+#pragma push_macro("depth_escape")
+#undef depth_escape
+#pragma push_macro("depth_install")
+#undef depth_install
+#pragma push_macro("depth_shallow")
+#undef depth_shallow
 #include "heroes_standard.h"
+#pragma pop_macro("SIGUSR1")
+#pragma pop_macro("depth_deep")
+#pragma pop_macro("depth_escape")
+#pragma pop_macro("depth_install")
+#pragma pop_macro("depth_shallow")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -164,7 +180,8 @@ HERO_STR_STATIC(hero_str_4337eb9d, "escaped ");
 HERO_STR_STATIC(hero_str_50e4e0db, "shallow ");
 HERO_STR_STATIC(hero_str_68fe81d5, "deep ");
 
-#line 168 "fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.c"
+#line 184 "fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.c"
+/* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef int64_t (*h_0fn_48ac9712)(int64_t);
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -220,20 +237,26 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 224 "fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.c"
+#line 241 "fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int32_t h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_SIGUSR1(void);
@@ -241,16 +264,83 @@ int64_t h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownsta
 void h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_main(void);
 int64_t h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer(int64_t h0_n);
 int64_t h_0cb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer) return (void (*)(void))h_0cb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer;
-    return hero_f;
+    if (hero_f == (void (*)(void))h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer, h_0cb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer, hero_cbd_h_0cb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer);
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_install { void *hero_b; int32_t hero_a0; int32_t hero_a1; };
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_install(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_install *hero_v = (struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_install *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return depth_install(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_install(int32_t hero_a0, int32_t hero_a1) {
+    if (hero_cb_current == 0) return depth_install(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_install hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int32_t hero_r = ((int32_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_install, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_escape { void *hero_b; int32_t hero_a0; int32_t hero_a1; };
+__attribute__((__no_sanitize__("undefined"))) static int32_t hero_ccr_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_escape(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_escape *hero_v = (struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_escape *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return depth_escape(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static int32_t hero_ccd_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_escape(int32_t hero_a0, int32_t hero_a1) {
+    if (hero_cb_current == 0) return depth_escape(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_escape hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int32_t hero_r = ((int32_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_escape, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_shallow { void *hero_b; h_0fn_48ac9712 hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_shallow(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_shallow *hero_v = (struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_shallow *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return depth_shallow(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_shallow(h_0fn_48ac9712 hero_a0) {
+    if (hero_cb_current == 0) return depth_shallow(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_shallow hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_shallow, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_deep { void *hero_b; int32_t hero_a0; h_0fn_48ac9712 hero_a1; };
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_deep(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_deep *hero_v = (struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_deep *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return depth_deep(hero_v->hero_a0, hero_v->hero_a1);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_deep(int32_t hero_a0, h_0fn_48ac9712 hero_a1) {
+    if (hero_cb_current == 0) return depth_deep(hero_a0, hero_a1);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_deep hero_v = {0, hero_a0, hero_a1};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_deep, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
 #line 16 "tests/golden/run/fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero"
 int32_t h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_SIGUSR1(void) {
-#line 254 "fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.c"
+#line 344 "fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.c"
     _Static_assert(HERO_RET_I32(SIGUSR1), "heroes-ffi-return SIGUSR1 i32");
     _Static_assert(__builtin_constant_p(SIGUSR1), "heroes-ffi-const SIGUSR1");
 #pragma clang diagnostic push
@@ -262,7 +352,7 @@ int32_t h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownsta
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 16 "tests/golden/run/fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero"
     return SIGUSR1;
-#line 266 "fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.c"
+#line 356 "fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -280,27 +370,32 @@ int32_t h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownsta
 
 #line 18 "tests/golden/run/fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero"
 int64_t h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer(int64_t h0_n) { hero_thread_guard("fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.answer"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; t2 = INT64_C(1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero", "fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.answer", 19, 12); return t3;
-#line 285 "fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.c"
+    t1 = h0_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero", "fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.answer", 19, 12); return t3;
+#line 375 "fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.c"
 }
 
-__attribute__((__noinline__)) int64_t h_0cb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer(int64_t h0_n) {
-    hero_callback_entered("fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.answer", __builtin_return_address(0), __builtin_frame_address(0));
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer);
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer(int64_t h0_n) {
+    HERO_CB_ENTERED("fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.answer", hero_cbd_h_0cb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer);
     int64_t hero_result = h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer(h0_n);
     hero_callback_left();
     return hero_result;
 }
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer, hero_cbd_h_0cb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer, h_0rcb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer, "fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.answer", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer(int64_t h0_n) {
+    return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer, h_0rcb_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer))(h0_n);
+}
 
 #line 21 "tests/golden/run/fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero"
 void h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_main(void) { HERO_NODEBUG HeroStr t1, t5, t9, t12; HERO_NODEBUG int32_t t2, t3, t4, t6, t7, t8, t13; HERO_NODEBUG h_0fn_48ac9712 t10, t14; HERO_NODEBUG int64_t t11, t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_522fdfd0); t2 = h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_SIGUSR1(); t3 = INT64_C(0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero", "fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.main", 22, 25}; t4 = depth_install(t2, t3); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
-    t5 = HERO_STR_LIT(hero_str_4337eb9d); t6 = h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_SIGUSR1(); t7 = INT64_C(2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero", "fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.main", 23, 23}; t8 = depth_escape(t6, t7); } hero_print_str(t5); hero_print_int(t8); hero_print_end();
-    t9 = HERO_STR_LIT(hero_str_50e4e0db); t10 = h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero", "fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.main", 24, 23}; t11 = depth_shallow((h_0fn_48ac9712)hero_callback_of((void (*)(void))t10)); } hero_print_str(t9); hero_print_int(t11); hero_print_end();
-    t12 = HERO_STR_LIT(hero_str_68fe81d5); t13 = INT64_C(32); t14 = h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero", "fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.main", 25, 20}; t15 = depth_deep(t13, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t14)); } hero_print_str(t12); hero_print_int(t15); hero_print_end(); return;
-#line 301 "fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.c"
+    t1 = HERO_STR_LIT(hero_str_522fdfd0); t2 = h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_SIGUSR1(); t3 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero", "fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.main", 22, 25}; t4 = hero_ccd_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_install(t2, t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "depth_install"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
+    t5 = HERO_STR_LIT(hero_str_4337eb9d); t6 = h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_SIGUSR1(); t7 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero", "fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.main", 23, 23}; t8 = hero_ccd_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_escape(t6, t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "depth_escape"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t5); hero_print_int(t8); hero_print_end();
+    t9 = HERO_STR_LIT(hero_str_50e4e0db); t10 = h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero", "fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.main", 24, 23}; t11 = hero_ccd_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_shallow((h_0fn_48ac9712)hero_callback_of((void (*)(void))t10)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "depth_shallow"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t9); hero_print_int(t11); hero_print_end();
+    t12 = HERO_STR_LIT(hero_str_68fe81d5); t13 = ((__INT64_TYPE__)32); t14 = h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero", "fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.main", 25, 20}; t15 = hero_ccd_h_fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns_depth_deep(t13, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t14)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "depth_deep"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t12); hero_print_int(t15); hero_print_end(); return;
+#line 396 "fixedbugs2522acallbackafteranunderscorelongjmpoutofahandleronitsownstackshallowfirstruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -308,31 +403,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -340,31 +435,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -372,29 +467,47 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v) {
+    h_0opt_f87774a_release((h_0opt_f87774a *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_f87774a), h_0opt_f87774a_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v) {
+    h_0opt_a8ea2_release((h_0opt_a8ea2 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v) {
+    h_0opt_e201354_release((h_0opt_e201354 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
+}
 
 HeroStr hero_program_sources(void) { return hero_str_from_bytes("{\sources}", 16); }
 int main(int hero_argc, char **hero_argv) {

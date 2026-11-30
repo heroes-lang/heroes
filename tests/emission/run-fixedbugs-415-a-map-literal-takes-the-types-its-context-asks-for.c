@@ -170,47 +170,47 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 #line 171 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_eq(const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Op *hero_a, const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Op *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_eq(const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Op *hero_a, const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Op *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Holder_retain(const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder *hero_v);
 HERO_TU_LOCAL void h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Holder_release(h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder *hero_v);
-HERO_TU_LOCAL bool h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Holder_eq(const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder *hero_a, const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Holder_eq(const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder *hero_a, const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Holder_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_1ec004_retain(const h_0opt_1ec004 *hero_v);
 HERO_TU_LOCAL void h_0opt_1ec004_release(h_0opt_1ec004 *hero_v);
-HERO_TU_LOCAL bool h_0opt_1ec004_eq(const h_0opt_1ec004 *hero_a, const h_0opt_1ec004 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_1ec004_eq(const h_0opt_1ec004 *hero_a, const h_0opt_1ec004 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_1ec004_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_74e50e7b_retain(const h_0opt_74e50e7b *hero_v);
 HERO_TU_LOCAL void h_0opt_74e50e7b_release(h_0opt_74e50e7b *hero_v);
-HERO_TU_LOCAL bool h_0opt_74e50e7b_eq(const h_0opt_74e50e7b *hero_a, const h_0opt_74e50e7b *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_74e50e7b_eq(const h_0opt_74e50e7b *hero_a, const h_0opt_74e50e7b *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_74e50e7b_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_4d1c207c_retain(const h_0opt_4d1c207c *hero_v);
 HERO_TU_LOCAL void h_0opt_4d1c207c_release(h_0opt_4d1c207c *hero_v);
-HERO_TU_LOCAL bool h_0opt_4d1c207c_eq(const h_0opt_4d1c207c *hero_a, const h_0opt_4d1c207c *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_4d1c207c_eq(const h_0opt_4d1c207c *hero_a, const h_0opt_4d1c207c *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_4d1c207c_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_78ca30ae_retain(const h_0opt_78ca30ae *hero_v);
 HERO_TU_LOCAL void h_0opt_78ca30ae_release(h_0opt_78ca30ae *hero_v);
-HERO_TU_LOCAL bool h_0opt_78ca30ae_eq(const h_0opt_78ca30ae *hero_a, const h_0opt_78ca30ae *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_78ca30ae_eq(const h_0opt_78ca30ae *hero_a, const h_0opt_78ca30ae *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_78ca30ae_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_db86062_retain(const h_0opt_db86062 *hero_v);
 HERO_TU_LOCAL void h_0opt_db86062_release(h_0opt_db86062 *hero_v);
-HERO_TU_LOCAL bool h_0opt_db86062_eq(const h_0opt_db86062 *hero_a, const h_0opt_db86062 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_db86062_eq(const h_0opt_db86062 *hero_a, const h_0opt_db86062 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_db86062_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_30514ebf_retain(const h_0opt_30514ebf *hero_v);
 HERO_TU_LOCAL void h_0opt_30514ebf_release(h_0opt_30514ebf *hero_v);
-HERO_TU_LOCAL bool h_0opt_30514ebf_eq(const h_0opt_30514ebf *hero_a, const h_0opt_30514ebf *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_30514ebf_eq(const h_0opt_30514ebf *hero_a, const h_0opt_30514ebf *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_30514ebf_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 
 static void h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_desc_copy(void *hero_dst, const void *hero_src) {
@@ -219,7 +219,7 @@ static void h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_desc_cop
 static void h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_desc_drop(void *hero_elem) {
     (void)hero_elem;
 }
-static bool h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_desc_eq(const void *hero_a, const void *hero_b) {
+static _Bool h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_eq((const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Op *)hero_a, (const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Op *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_desc = {
@@ -237,13 +237,13 @@ void h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_main(void);
 HERO_TU_LOCAL int64_t h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0ident_1b9a87(int64_t h0_x);
 
 #line 25 "tests/golden/run/fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero"
-uint8_t h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_total(HeroMapHeader * h0_m) { uint8_t h1_sum; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h6_own6 = {0}, *t3, *t6, *t9, *t29, *t30; HERO_NODEBUG int64_t h3_i0, t4, t5, t7, t10, t17, t18, t25, t26, t27; HeroStr h4_k = {0}; HERO_NODEBUG h_0opt_1ec004 h5_f0 = {0}, h7_own7 = {0}, t15, t16, t20, t22, t32, t33; HERO_NODEBUG uint8_t t1, t12, t23, t24, t28; HERO_NODEBUG HeroMapHeader *t2, *t13; HERO_NODEBUG bool t8, t19; HERO_NODEBUG HeroStr t11, t14, t31; HERO_NODEBUG HeroFailure t21; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = UINT64_C(0); h1_sum = t1;
+uint8_t h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_total(HeroMapHeader * h0_m) { uint8_t h1_sum; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h6_own6 = {0}, *t3, *t6, *t9, *t29, *t30; HERO_NODEBUG int64_t h3_i0, t4, t5, t7, t10, t17, t18, t25, t26, t27; HeroStr h4_k = {0}; HERO_NODEBUG h_0opt_1ec004 h5_f0 = {0}, h7_own7 = {0}, t15, t16, t20, t22, t32, t33; HERO_NODEBUG uint8_t t1, t12, t23, t24, t28; HERO_NODEBUG HeroMapHeader *t2, *t13; HERO_NODEBUG _Bool t8, t19; HERO_NODEBUG HeroStr t11, t14, t31; HERO_NODEBUG HeroFailure t21; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = ((__UINT64_TYPE__)0); h1_sum = t1;
 #line 28
-    t2 = h0_m; t3 = hero_map_keys(t2); t29 = h6_own6; h6_own6 = t3; hero_array_decref(t29); t30 = h2_xs0; hero_array_incref(t3); h2_xs0 = t3; hero_array_decref(t30); t4 = INT64_C(0); h3_i0 = t4; goto hero_bb1; hero_bb1: t5 = h3_i0; t6 = h2_xs0; t7 = ((void)(t6 == NULL ? ((void)hero_array_len(t6), hero_unreachable()) : (void)0), t6->len); t8 = t5 < t7; if (t8) goto hero_bb2; else goto hero_bb4; hero_bb2: t9 = h2_xs0; t10 = h3_i0; t11 = ((void)((t9 == NULL || t10 < 0 || t10 >= t9->len) ? hero_panic_index_at(t9, t10, "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.total", 28, 9) : (void)0), (void)(t9->elem->size != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t9 + 1))[t10]); t31 = h4_k; hero_str_incref(t11); h4_k = t11; hero_str_decref(t31);
-    t12 = h1_sum; t13 = h0_m; t14 = h4_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.total", 29, 21}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t13, &t14, &hero_here); if (hero_found == NULL) { t15 = (h_0opt_1ec004){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t15 = (h_0opt_1ec004){.hero_tag = INT64_C(0)}; (&hero_desc_u8)->copy(&t15.hero_as.hero_ok, hero_found); } } t32 = h7_own7; h7_own7 = t15; h_0opt_1ec004_release(&t32); t33 = h5_f0; h_0opt_1ec004_retain(&t15); h5_f0 = t15; h_0opt_1ec004_release(&t33); t16 = h5_f0; t17 = t16.hero_tag; t18 = INT64_C(0); t19 = t17 == t18; if (t19) goto hero_bb5; else goto hero_bb6; hero_bb3:
+    t2 = h0_m; t3 = hero_map_keys(t2); t29 = h6_own6; h6_own6 = t3; hero_array_decref(t29); t30 = h2_xs0; hero_array_incref(t3); h2_xs0 = t3; hero_array_decref(t30); t4 = ((__INT64_TYPE__)0); h3_i0 = t4; goto hero_bb1; hero_bb1: t5 = h3_i0; t6 = h2_xs0; t7 = ((void)(t6 == ((void *)0) ? ((void)hero_array_len(t6), hero_unreachable()) : (void)0), t6->len); t8 = t5 < t7; if (t8) goto hero_bb2; else goto hero_bb4; hero_bb2: t9 = h2_xs0; t10 = h3_i0; t11 = ((void)((t9 == ((void *)0) || t10 < 0 || t10 >= t9->len) ? hero_panic_index_at(t9, t10, "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.total", 28, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t9) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t9 + 1))[t10]); t31 = h4_k; hero_str_incref(t11); h4_k = t11; hero_str_decref(t31);
+    t12 = h1_sum; t13 = h0_m; t14 = h4_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.total", 29, 21}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t13, &t14, &hero_here); if (hero_found == ((void *)0)) { t15 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t15 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_u8)(&t15.hero_as.hero_ok, hero_found); } } t32 = h7_own7; h7_own7 = t15; h_0opt_1ec004_release(&t32); t33 = h5_f0; h_0opt_1ec004_retain(&t15); h5_f0 = t15; h_0opt_1ec004_release(&t33); t16 = h5_f0; t17 = t16.hero_tag; t18 = ((__INT64_TYPE__)0); t19 = t17 == t18; if (t19) goto hero_bb5; else goto hero_bb6; hero_bb3:
 #line 28
-    t25 = h3_i0; t26 = INT64_C(1); if (__builtin_add_overflow(t25, t26, &t27)) hero_panic_overflow_at("fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.total", 28, 9); h3_i0 = t27; goto hero_bb1; hero_bb4:
+    t25 = h3_i0; t26 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t25, t26, &t27)) hero_panic_overflow_at("fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.total", 28, 9); h3_i0 = t27; goto hero_bb1; hero_bb4:
 #line 31
     t28 = h1_sum;
 #line 250 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
@@ -263,7 +263,7 @@ hero_bb5:
 
 #line 33 "tests/golden/run/fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero"
 HeroMapHeader * h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_made(void) { HERO_NODEBUG HeroMapHeader *h0_own0 = {0}, *t3, *t4; HERO_NODEBUG HeroStr t1; HERO_NODEBUG uint8_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_78); t2 = UINT64_C(7); t3 = hero_map_new(&hero_desc_str, &hero_desc_u8, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.made", 34, 12}; hero_map_put_at(t3, &t1, &t2, &hero_here); } t4 = h0_own0; h0_own0 = t3; hero_map_decref(t4);
+    t1 = HERO_STR_LIT(hero_str_78); t2 = ((__UINT64_TYPE__)7); t3 = hero_map_new(&hero_desc_str, &hero_desc_u8, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.made", 34, 12}; hero_map_put_at(t3, &t1, &t2, &hero_here); } t4 = h0_own0; h0_own0 = t3; hero_map_decref(t4);
 #line 268 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
     hero_map_incref(t3);
     hero_map_release_at(&h0_own0);
@@ -272,7 +272,7 @@ HeroMapHeader * h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_made(voi
 
 #line 36 "tests/golden/run/fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero"
 h_0opt_74e50e7b h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_maybe(void) { HERO_NODEBUG HeroMapHeader *h0_own0 = {0}, *t3, *t5; HERO_NODEBUG h_0opt_74e50e7b h1_own1 = {0}, t4, t6; HERO_NODEBUG HeroStr t1; HERO_NODEBUG uint8_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_79); t2 = UINT64_C(8); t3 = hero_map_new(&hero_desc_str, &hero_desc_u8, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.maybe", 37, 15}; hero_map_put_at(t3, &t1, &t2, &hero_here); } t5 = h0_own0; h0_own0 = t3; hero_map_decref(t5); hero_map_incref(t3); t4 = (h_0opt_74e50e7b){.hero_tag = INT64_C(0), .hero_as.hero_ok = t3}; t6 = h1_own1; h1_own1 = t4; h_0opt_74e50e7b_release(&t6);
+    t1 = HERO_STR_LIT(hero_str_79); t2 = ((__UINT64_TYPE__)8); t3 = hero_map_new(&hero_desc_str, &hero_desc_u8, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.maybe", 37, 15}; hero_map_put_at(t3, &t1, &t2, &hero_here); } t5 = h0_own0; h0_own0 = t3; hero_map_decref(t5); hero_map_incref(t3); t4 = (h_0opt_74e50e7b){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t3}; t6 = h1_own1; h1_own1 = t4; h_0opt_74e50e7b_release(&t6);
 #line 277 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
     h_0opt_74e50e7b_retain(&t4);
     hero_map_release_at(&h0_own0);
@@ -281,12 +281,12 @@ h_0opt_74e50e7b h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_maybe(vo
 }
 
 #line 39 "tests/golden/run/fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero"
-void h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_main(void) { HeroMapHeader * h0_m = {0}; HERO_NODEBUG h_0opt_1ec004 h1_f0 = {0}, h3_f1 = {0}, h5_f2 = {0}, h6_f3 = {0}, h8_f5 = {0}, h26_own26 = {0}, h29_own29 = {0}, h33_own33 = {0}, h35_own35 = {0}, h37_own37 = {0}, t6, t7, t11, t13, t23, t24, t28, t30, t44, t45, t49, t51, t55, t56, t60, t62, t74, t75, t79, t81, t201, t202, t207, t208, t213, t214, t216, t217, t220, t221; HeroMapHeader * h2_cell = {0}; h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder h4_h = {0}; HERO_NODEBUG h_0opt_74e50e7b h7_f4 = {0}, h36_own36 = {0}, t64, t65, t69, t71, t218, t219; HeroMapHeader * h9_nested = {0}; HERO_NODEBUG h_0opt_4d1c207c h10_f6 = {0}, h11_f7 = {0}, h41_own41 = {0}, h42_own42 = {0}, t92, t93, t97, t99, t105, t106, t110, t112, t226, t227, t228, t229; HeroMapHeader * h12_names = {0}; uint8_t h13_eleven; HERO_NODEBUG h_0opt_f87774a h14_f8 = {0}, h44_own44 = {0}, t121, t122, t126, t128, t232, t233; HeroMapHeader * h15_ops = {0}; HERO_NODEBUG h_0opt_78ca30ae h16_f9 = {0}, h46_own46 = {0}, t137, t138, t142, t144, t236, t237; HERO_NODEBUG h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Op h17_s0, t131, t133, t145, t146; HeroMapHeader * h18_halves = {0}; HERO_NODEBUG h_0opt_db86062 h19_f10 = {0}, h48_own48 = {0}, t155, t156, t160, t162, t240, t241; HeroMapHeader * h20_calls = {0}; HERO_NODEBUG h_0opt_30514ebf h21_f11 = {0}, h50_own50 = {0}, t169, t170, t174, t176, t244, t245; HeroMapHeader * h22_none = {0}; HeroMapHeader * h23_plain = {0}; HERO_NODEBUG h_0opt_e201354 h24_f12 = {0}, h53_own53 = {0}, t188, t189, t193, t195, t250, t251; HERO_NODEBUG HeroMapHeader *h25_own25 = {0}, *h27_own27 = {0}, *h28_own28 = {0}, *h30_own30 = {0}, *h31_own31 = {0}, *h34_own34 = {0}, *h40_own40 = {0}, *h43_own43 = {0}, *h45_own45 = {0}, *h47_own47 = {0}, *h49_own49 = {0}, *h51_own51 = {0}, *h52_own52 = {0}, *t3, *t4, *t17, *t20, *t21, *t36, *t40, *t42, *t53, *t72, *t89, *t90, *t103, *t117, *t119, *t134, *t135, *t152, *t153, *t166, *t167, *t180, *t181, *t185, *t186, *t199, *t200, *t203, *t204, *t205, *t206, *t209, *t210, *t215, *t224, *t225, *t230, *t231, *t234, *t235, *t238, *t239, *t242, *t243, *t246, *t247, *t248, *t249; HERO_NODEBUG h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder h32_own32 = {0}, t41, t211, t212; HERO_NODEBUG HeroArrayHeader *h38_own38 = {0}, *h39_own39 = {0}, *t86, *t88, *t100, *t113, *t222, *t223; HERO_NODEBUG HeroStr t1, t5, t15, t18, t22, t32, t34, t38, t43, t54, t73, t83, t87, t91, t104, t116, t129, t130, t132, t136, t148, t149, t150, t154, t164, t168, t183, t187; HERO_NODEBUG uint8_t t2, t14, t16, t19, t31, t33, t35, t37, t39, t52, t63, t82, t84, t85, t102, t115, t118, t120; HERO_NODEBUG int64_t t8, t9, t25, t26, t46, t47, t57, t58, t66, t67, t76, t77, t94, t95, t101, t107, t108, t114, t123, t124, t139, t140, t147, t157, t158, t171, t172, t178, t179, t182, t184, t190, t191, t196, t197, t198; HERO_NODEBUG bool t10, t27, t48, t59, t68, t78, t96, t109, t125, t141, t159, t173, t192; HERO_NODEBUG HeroFailure t12, t29, t50, t61, t70, t80, t98, t111, t127, t143, t161, t175, t194; HERO_NODEBUG float t151, t163; HERO_NODEBUG h_0fn_48ac9712 t165, t177; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_61); t2 = UINT64_C(1); t3 = hero_map_new(&hero_desc_str, &hero_desc_u8, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 40, 20}; hero_map_put_at(t3, &t1, &t2, &hero_here); } t199 = h25_own25; h25_own25 = t3; hero_map_decref(t199); t200 = h0_m; hero_map_incref(t3); h0_m = t3; hero_map_decref(t200);
-    t4 = h0_m; t5 = HERO_STR_LIT(hero_str_61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 41, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t4, &t5, &hero_here); if (hero_found == NULL) { t6 = (h_0opt_1ec004){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t6 = (h_0opt_1ec004){.hero_tag = INT64_C(0)}; (&hero_desc_u8)->copy(&t6.hero_as.hero_ok, hero_found); } } t201 = h26_own26; h26_own26 = t6; h_0opt_1ec004_release(&t201); t202 = h1_f0; h_0opt_1ec004_retain(&t6); h1_f0 = t6; h_0opt_1ec004_release(&t202); t7 = h1_f0; t8 = t7.hero_tag; t9 = INT64_C(0); t10 = t8 == t9; if (t10) goto hero_bb1; else goto hero_bb2; hero_bb1: t13 = h1_f0; t14 = t13.hero_as.hero_ok; hero_print_int(t14); hero_print_end();
-    t15 = HERO_STR_LIT(hero_str_62); t16 = UINT64_C(2); t17 = hero_map_new(&hero_desc_str, &hero_desc_u8, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 42, 24}; hero_map_put_at(t17, &t15, &t16, &hero_here); } t203 = h27_own27; h27_own27 = t17; hero_map_decref(t203); t204 = h2_cell; hero_map_incref(t17); h2_cell = t17; hero_map_decref(t204);
-    t18 = HERO_STR_LIT(hero_str_62); t19 = UINT64_C(3); t20 = hero_map_new(&hero_desc_str, &hero_desc_u8, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 43, 12}; hero_map_put_at(t20, &t18, &t19, &hero_here); } t205 = h28_own28; h28_own28 = t20; hero_map_decref(t205); t206 = h2_cell; hero_map_incref(t20); h2_cell = t20; hero_map_decref(t206);
-    t21 = h2_cell; t22 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 44, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t21, &t22, &hero_here); if (hero_found == NULL) { t23 = (h_0opt_1ec004){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t23 = (h_0opt_1ec004){.hero_tag = INT64_C(0)}; (&hero_desc_u8)->copy(&t23.hero_as.hero_ok, hero_found); } } t207 = h29_own29; h29_own29 = t23; h_0opt_1ec004_release(&t207); t208 = h3_f1; h_0opt_1ec004_retain(&t23); h3_f1 = t23; h_0opt_1ec004_release(&t208); t24 = h3_f1; t25 = t24.hero_tag; t26 = INT64_C(0); t27 = t25 == t26; if (t27) goto hero_bb3; else goto hero_bb4; hero_bb2:
+void h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_main(void) { HeroMapHeader * h0_m = {0}; HERO_NODEBUG h_0opt_1ec004 h1_f0 = {0}, h3_f1 = {0}, h5_f2 = {0}, h6_f3 = {0}, h8_f5 = {0}, h26_own26 = {0}, h29_own29 = {0}, h33_own33 = {0}, h35_own35 = {0}, h37_own37 = {0}, t6, t7, t11, t13, t23, t24, t28, t30, t44, t45, t49, t51, t55, t56, t60, t62, t74, t75, t79, t81, t201, t202, t207, t208, t213, t214, t216, t217, t220, t221; HeroMapHeader * h2_cell = {0}; h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder h4_h = {0}; HERO_NODEBUG h_0opt_74e50e7b h7_f4 = {0}, h36_own36 = {0}, t64, t65, t69, t71, t218, t219; HeroMapHeader * h9_nested = {0}; HERO_NODEBUG h_0opt_4d1c207c h10_f6 = {0}, h11_f7 = {0}, h41_own41 = {0}, h42_own42 = {0}, t92, t93, t97, t99, t105, t106, t110, t112, t226, t227, t228, t229; HeroMapHeader * h12_names = {0}; uint8_t h13_eleven; HERO_NODEBUG h_0opt_f87774a h14_f8 = {0}, h44_own44 = {0}, t121, t122, t126, t128, t232, t233; HeroMapHeader * h15_ops = {0}; HERO_NODEBUG h_0opt_78ca30ae h16_f9 = {0}, h46_own46 = {0}, t137, t138, t142, t144, t236, t237; HERO_NODEBUG h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Op h17_s0, t131, t133, t145, t146; HeroMapHeader * h18_halves = {0}; HERO_NODEBUG h_0opt_db86062 h19_f10 = {0}, h48_own48 = {0}, t155, t156, t160, t162, t240, t241; HeroMapHeader * h20_calls = {0}; HERO_NODEBUG h_0opt_30514ebf h21_f11 = {0}, h50_own50 = {0}, t169, t170, t174, t176, t244, t245; HeroMapHeader * h22_none = {0}; HeroMapHeader * h23_plain = {0}; HERO_NODEBUG h_0opt_e201354 h24_f12 = {0}, h53_own53 = {0}, t188, t189, t193, t195, t250, t251; HERO_NODEBUG HeroMapHeader *h25_own25 = {0}, *h27_own27 = {0}, *h28_own28 = {0}, *h30_own30 = {0}, *h31_own31 = {0}, *h34_own34 = {0}, *h40_own40 = {0}, *h43_own43 = {0}, *h45_own45 = {0}, *h47_own47 = {0}, *h49_own49 = {0}, *h51_own51 = {0}, *h52_own52 = {0}, *t3, *t4, *t17, *t20, *t21, *t36, *t40, *t42, *t53, *t72, *t89, *t90, *t103, *t117, *t119, *t134, *t135, *t152, *t153, *t166, *t167, *t180, *t181, *t185, *t186, *t199, *t200, *t203, *t204, *t205, *t206, *t209, *t210, *t215, *t224, *t225, *t230, *t231, *t234, *t235, *t238, *t239, *t242, *t243, *t246, *t247, *t248, *t249; HERO_NODEBUG h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder h32_own32 = {0}, t41, t211, t212; HERO_NODEBUG HeroArrayHeader *h38_own38 = {0}, *h39_own39 = {0}, *t86, *t88, *t100, *t113, *t222, *t223; HERO_NODEBUG HeroStr t1, t5, t15, t18, t22, t32, t34, t38, t43, t54, t73, t83, t87, t91, t104, t116, t129, t130, t132, t136, t148, t149, t150, t154, t164, t168, t183, t187; HERO_NODEBUG uint8_t t2, t14, t16, t19, t31, t33, t35, t37, t39, t52, t63, t82, t84, t85, t102, t115, t118, t120; HERO_NODEBUG int64_t t8, t9, t25, t26, t46, t47, t57, t58, t66, t67, t76, t77, t94, t95, t101, t107, t108, t114, t123, t124, t139, t140, t147, t157, t158, t171, t172, t178, t179, t182, t184, t190, t191, t196, t197, t198; HERO_NODEBUG _Bool t10, t27, t48, t59, t68, t78, t96, t109, t125, t141, t159, t173, t192; HERO_NODEBUG HeroFailure t12, t29, t50, t61, t70, t80, t98, t111, t127, t143, t161, t175, t194; HERO_NODEBUG float t151, t163; HERO_NODEBUG h_0fn_48ac9712 t165, t177; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = HERO_STR_LIT(hero_str_61); t2 = ((__UINT64_TYPE__)1); t3 = hero_map_new(&hero_desc_str, &hero_desc_u8, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 40, 20}; hero_map_put_at(t3, &t1, &t2, &hero_here); } t199 = h25_own25; h25_own25 = t3; hero_map_decref(t199); t200 = h0_m; hero_map_incref(t3); h0_m = t3; hero_map_decref(t200);
+    t4 = h0_m; t5 = HERO_STR_LIT(hero_str_61); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 41, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t4, &t5, &hero_here); if (hero_found == ((void *)0)) { t6 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t6 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_u8)(&t6.hero_as.hero_ok, hero_found); } } t201 = h26_own26; h26_own26 = t6; h_0opt_1ec004_release(&t201); t202 = h1_f0; h_0opt_1ec004_retain(&t6); h1_f0 = t6; h_0opt_1ec004_release(&t202); t7 = h1_f0; t8 = t7.hero_tag; t9 = ((__INT64_TYPE__)0); t10 = t8 == t9; if (t10) goto hero_bb1; else goto hero_bb2; hero_bb1: t13 = h1_f0; t14 = t13.hero_as.hero_ok; hero_print_int(t14); hero_print_end();
+    t15 = HERO_STR_LIT(hero_str_62); t16 = ((__UINT64_TYPE__)2); t17 = hero_map_new(&hero_desc_str, &hero_desc_u8, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 42, 24}; hero_map_put_at(t17, &t15, &t16, &hero_here); } t203 = h27_own27; h27_own27 = t17; hero_map_decref(t203); t204 = h2_cell; hero_map_incref(t17); h2_cell = t17; hero_map_decref(t204);
+    t18 = HERO_STR_LIT(hero_str_62); t19 = ((__UINT64_TYPE__)3); t20 = hero_map_new(&hero_desc_str, &hero_desc_u8, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 43, 12}; hero_map_put_at(t20, &t18, &t19, &hero_here); } t205 = h28_own28; h28_own28 = t20; hero_map_decref(t205); t206 = h2_cell; hero_map_incref(t20); h2_cell = t20; hero_map_decref(t206);
+    t21 = h2_cell; t22 = HERO_STR_LIT(hero_str_62); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 44, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t21, &t22, &hero_here); if (hero_found == ((void *)0)) { t23 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t23 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_u8)(&t23.hero_as.hero_ok, hero_found); } } t207 = h29_own29; h29_own29 = t23; h_0opt_1ec004_release(&t207); t208 = h3_f1; h_0opt_1ec004_retain(&t23); h3_f1 = t23; h_0opt_1ec004_release(&t208); t24 = h3_f1; t25 = t24.hero_tag; t26 = ((__INT64_TYPE__)0); t27 = t25 == t26; if (t27) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 41
     t11 = h1_f0; t12 = t11.hero_as.hero_err;
 #line 293 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
@@ -295,9 +295,9 @@ void h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_main(void) { HeroMa
 hero_bb3:
 #line 44 "tests/golden/run/fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero"
     t30 = h3_f1; t31 = t30.hero_as.hero_ok; hero_print_int(t31); hero_print_end();
-    t32 = HERO_STR_LIT(hero_str_63); t33 = UINT64_C(4); t34 = HERO_STR_LIT(hero_str_64); t35 = UINT64_C(1); t36 = hero_map_new(&hero_desc_str, &hero_desc_u8, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 45, 17}; hero_map_put_at(t36, &t32, &t33, &hero_here); hero_map_put_at(t36, &t34, &t35, &hero_here); } t209 = h30_own30; h30_own30 = t36; hero_map_decref(t209); t37 = h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_total(t36); hero_print_int(t37); hero_print_end();
-    t38 = HERO_STR_LIT(hero_str_65); t39 = UINT64_C(6); t40 = hero_map_new(&hero_desc_str, &hero_desc_u8, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 46, 24}; hero_map_put_at(t40, &t38, &t39, &hero_here); } t210 = h31_own31; h31_own31 = t40; hero_map_decref(t210); hero_map_incref(t40); t41 = (h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder){.f_counts = t40}; t211 = h32_own32; h32_own32 = t41; h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Holder_release(&t211); t212 = h4_h; h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Holder_retain(&t41); h4_h = t41; h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Holder_release(&t212);
-    t42 = h4_h.f_counts; t43 = HERO_STR_LIT(hero_str_65); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 47, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t42, &t43, &hero_here); if (hero_found == NULL) { t44 = (h_0opt_1ec004){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t44 = (h_0opt_1ec004){.hero_tag = INT64_C(0)}; (&hero_desc_u8)->copy(&t44.hero_as.hero_ok, hero_found); } } t213 = h33_own33; h33_own33 = t44; h_0opt_1ec004_release(&t213); t214 = h5_f2; h_0opt_1ec004_retain(&t44); h5_f2 = t44; h_0opt_1ec004_release(&t214); t45 = h5_f2; t46 = t45.hero_tag; t47 = INT64_C(0); t48 = t46 == t47; if (t48) goto hero_bb5; else goto hero_bb6; hero_bb4:
+    t32 = HERO_STR_LIT(hero_str_63); t33 = ((__UINT64_TYPE__)4); t34 = HERO_STR_LIT(hero_str_64); t35 = ((__UINT64_TYPE__)1); t36 = hero_map_new(&hero_desc_str, &hero_desc_u8, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 45, 17}; hero_map_put_at(t36, &t32, &t33, &hero_here); hero_map_put_at(t36, &t34, &t35, &hero_here); } t209 = h30_own30; h30_own30 = t36; hero_map_decref(t209); t37 = h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_total(t36); hero_print_int(t37); hero_print_end();
+    t38 = HERO_STR_LIT(hero_str_65); t39 = ((__UINT64_TYPE__)6); t40 = hero_map_new(&hero_desc_str, &hero_desc_u8, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 46, 24}; hero_map_put_at(t40, &t38, &t39, &hero_here); } t210 = h31_own31; h31_own31 = t40; hero_map_decref(t210); hero_map_incref(t40); t41 = (h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder){.f_counts = t40}; t211 = h32_own32; h32_own32 = t41; h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Holder_release(&t211); t212 = h4_h; h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Holder_retain(&t41); h4_h = t41; h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Holder_release(&t212);
+    t42 = h4_h.f_counts; t43 = HERO_STR_LIT(hero_str_65); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 47, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t42, &t43, &hero_here); if (hero_found == ((void *)0)) { t44 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t44 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_u8)(&t44.hero_as.hero_ok, hero_found); } } t213 = h33_own33; h33_own33 = t44; h_0opt_1ec004_release(&t213); t214 = h5_f2; h_0opt_1ec004_retain(&t44); h5_f2 = t44; h_0opt_1ec004_release(&t214); t45 = h5_f2; t46 = t45.hero_tag; t47 = ((__INT64_TYPE__)0); t48 = t46 == t47; if (t48) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 44
     t28 = h3_f1; t29 = t28.hero_as.hero_err;
 #line 304 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
@@ -306,7 +306,7 @@ hero_bb3:
 hero_bb5:
 #line 47 "tests/golden/run/fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero"
     t51 = h5_f2; t52 = t51.hero_as.hero_ok; hero_print_int(t52); hero_print_end();
-    t53 = h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_made(); t215 = h34_own34; h34_own34 = t53; hero_map_decref(t215); t54 = HERO_STR_LIT(hero_str_78); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 48, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t53, &t54, &hero_here); if (hero_found == NULL) { t55 = (h_0opt_1ec004){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t55 = (h_0opt_1ec004){.hero_tag = INT64_C(0)}; (&hero_desc_u8)->copy(&t55.hero_as.hero_ok, hero_found); } } t216 = h35_own35; h35_own35 = t55; h_0opt_1ec004_release(&t216); t217 = h6_f3; h_0opt_1ec004_retain(&t55); h6_f3 = t55; h_0opt_1ec004_release(&t217); t56 = h6_f3; t57 = t56.hero_tag; t58 = INT64_C(0); t59 = t57 == t58; if (t59) goto hero_bb7; else goto hero_bb8; hero_bb6:
+    t53 = h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_made(); t215 = h34_own34; h34_own34 = t53; hero_map_decref(t215); t54 = HERO_STR_LIT(hero_str_78); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 48, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t53, &t54, &hero_here); if (hero_found == ((void *)0)) { t55 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t55 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_u8)(&t55.hero_as.hero_ok, hero_found); } } t216 = h35_own35; h35_own35 = t55; h_0opt_1ec004_release(&t216); t217 = h6_f3; h_0opt_1ec004_retain(&t55); h6_f3 = t55; h_0opt_1ec004_release(&t217); t56 = h6_f3; t57 = t56.hero_tag; t58 = ((__INT64_TYPE__)0); t59 = t57 == t58; if (t59) goto hero_bb7; else goto hero_bb8; hero_bb6:
 #line 47
     t49 = h5_f2; t50 = t49.hero_as.hero_err;
 #line 313 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
@@ -315,7 +315,7 @@ hero_bb5:
 hero_bb7:
 #line 48 "tests/golden/run/fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero"
     t62 = h6_f3; t63 = t62.hero_as.hero_ok; hero_print_int(t63); hero_print_end();
-    t64 = h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_maybe(); t218 = h36_own36; h36_own36 = t64; h_0opt_74e50e7b_release(&t218); t219 = h7_f4; h_0opt_74e50e7b_retain(&t64); h7_f4 = t64; h_0opt_74e50e7b_release(&t219); t65 = h7_f4; t66 = t65.hero_tag; t67 = INT64_C(0); t68 = t66 == t67; if (t68) goto hero_bb9; else goto hero_bb10; hero_bb8:
+    t64 = h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_maybe(); t218 = h36_own36; h36_own36 = t64; h_0opt_74e50e7b_release(&t218); t219 = h7_f4; h_0opt_74e50e7b_retain(&t64); h7_f4 = t64; h_0opt_74e50e7b_release(&t219); t65 = h7_f4; t66 = t65.hero_tag; t67 = ((__INT64_TYPE__)0); t68 = t66 == t67; if (t68) goto hero_bb9; else goto hero_bb10; hero_bb8:
 #line 48
     t60 = h6_f3; t61 = t60.hero_as.hero_err;
 #line 322 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
@@ -323,15 +323,15 @@ hero_bb7:
     hero_unreachable();
 hero_bb9:
 #line 49 "tests/golden/run/fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero"
-    t71 = h7_f4; t72 = t71.hero_as.hero_ok; t73 = HERO_STR_LIT(hero_str_79); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 49, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t72, &t73, &hero_here); if (hero_found == NULL) { t74 = (h_0opt_1ec004){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t74 = (h_0opt_1ec004){.hero_tag = INT64_C(0)}; (&hero_desc_u8)->copy(&t74.hero_as.hero_ok, hero_found); } } t220 = h37_own37; h37_own37 = t74; h_0opt_1ec004_release(&t220); t221 = h8_f5; h_0opt_1ec004_retain(&t74); h8_f5 = t74; h_0opt_1ec004_release(&t221); t75 = h8_f5; t76 = t75.hero_tag; t77 = INT64_C(0); t78 = t76 == t77; if (t78) goto hero_bb11; else goto hero_bb12; hero_bb10: t69 = h7_f4; t70 = t69.hero_as.hero_err;
+    t71 = h7_f4; t72 = t71.hero_as.hero_ok; t73 = HERO_STR_LIT(hero_str_79); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 49, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t72, &t73, &hero_here); if (hero_found == ((void *)0)) { t74 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t74 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_u8)(&t74.hero_as.hero_ok, hero_found); } } t220 = h37_own37; h37_own37 = t74; h_0opt_1ec004_release(&t220); t221 = h8_f5; h_0opt_1ec004_retain(&t74); h8_f5 = t74; h_0opt_1ec004_release(&t221); t75 = h8_f5; t76 = t75.hero_tag; t77 = ((__INT64_TYPE__)0); t78 = t76 == t77; if (t78) goto hero_bb11; else goto hero_bb12; hero_bb10: t69 = h7_f4; t70 = t69.hero_as.hero_err;
 #line 328 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
     hero_panic_must_at(t70, "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 49, 11);
     hero_unreachable();
 hero_bb11:
 #line 49 "tests/golden/run/fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero"
     t81 = h8_f5; t82 = t81.hero_as.hero_ok; hero_print_int(t82); hero_print_end();
-    t83 = HERO_STR_LIT(hero_str_66); t84 = UINT64_C(9); t85 = UINT64_C(10); t86 = hero_array_new(&hero_desc_u8, 2); hero_array_push_owned(&t86, &t84); hero_array_push_owned(&t86, &t85); t222 = h38_own38; h38_own38 = t86; hero_array_decref(t222); t87 = HERO_STR_LIT(hero_str_67); t88 = hero_array_new(&hero_desc_u8, 1); t223 = h39_own39; h39_own39 = t88; hero_array_decref(t223); t89 = hero_map_new(&hero_desc_str, &hero_desc_array, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 50, 27}; hero_map_put_at(t89, &t83, &t86, &hero_here); hero_map_put_at(t89, &t87, &t88, &hero_here); } t224 = h40_own40; h40_own40 = t89; hero_map_decref(t224); t225 = h9_nested; hero_map_incref(t89); h9_nested = t89; hero_map_decref(t225);
-    t90 = h9_nested; t91 = HERO_STR_LIT(hero_str_66); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 51, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t90, &t91, &hero_here); if (hero_found == NULL) { t92 = (h_0opt_4d1c207c){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t92 = (h_0opt_4d1c207c){.hero_tag = INT64_C(0)}; (&hero_desc_array)->copy(&t92.hero_as.hero_ok, hero_found); } } t226 = h41_own41; h41_own41 = t92; h_0opt_4d1c207c_release(&t226); t227 = h10_f6; h_0opt_4d1c207c_retain(&t92); h10_f6 = t92; h_0opt_4d1c207c_release(&t227); t93 = h10_f6; t94 = t93.hero_tag; t95 = INT64_C(0); t96 = t94 == t95; if (t96) goto hero_bb13; else goto hero_bb14; hero_bb12:
+    t83 = HERO_STR_LIT(hero_str_66); t84 = ((__UINT64_TYPE__)9); t85 = ((__UINT64_TYPE__)10); t86 = hero_array_new(&hero_desc_u8, 2); hero_array_push_owned(&t86, &t84); hero_array_push_owned(&t86, &t85); t222 = h38_own38; h38_own38 = t86; hero_array_decref(t222); t87 = HERO_STR_LIT(hero_str_67); t88 = hero_array_new(&hero_desc_u8, 1); t223 = h39_own39; h39_own39 = t88; hero_array_decref(t223); t89 = hero_map_new(&hero_desc_str, &hero_desc_array, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 50, 27}; hero_map_put_at(t89, &t83, &t86, &hero_here); hero_map_put_at(t89, &t87, &t88, &hero_here); } t224 = h40_own40; h40_own40 = t89; hero_map_decref(t224); t225 = h9_nested; hero_map_incref(t89); h9_nested = t89; hero_map_decref(t225);
+    t90 = h9_nested; t91 = HERO_STR_LIT(hero_str_66); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 51, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t90, &t91, &hero_here); if (hero_found == ((void *)0)) { t92 = (h_0opt_4d1c207c){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t92 = (h_0opt_4d1c207c){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_array)(&t92.hero_as.hero_ok, hero_found); } } t226 = h41_own41; h41_own41 = t92; h_0opt_4d1c207c_release(&t226); t227 = h10_f6; h_0opt_4d1c207c_retain(&t92); h10_f6 = t92; h_0opt_4d1c207c_release(&t227); t93 = h10_f6; t94 = t93.hero_tag; t95 = ((__INT64_TYPE__)0); t96 = t94 == t95; if (t96) goto hero_bb13; else goto hero_bb14; hero_bb12:
 #line 49
     t79 = h8_f5; t80 = t79.hero_as.hero_err;
 #line 338 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
@@ -339,8 +339,8 @@ hero_bb11:
     hero_unreachable();
 hero_bb13:
 #line 51 "tests/golden/run/fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero"
-    t99 = h10_f6; t100 = t99.hero_as.hero_ok; t101 = INT64_C(1); t102 = ((void)((t100 == NULL || t101 < 0 || t101 >= t100->len) ? hero_panic_index_at(t100, t101, "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 51, 11) : (void)0), (void)(t100->elem->size != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t100 + 1))[t101]); hero_print_int(t102); hero_print_end();
-    t103 = h9_nested; t104 = HERO_STR_LIT(hero_str_67); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 52, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t103, &t104, &hero_here); if (hero_found == NULL) { t105 = (h_0opt_4d1c207c){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t105 = (h_0opt_4d1c207c){.hero_tag = INT64_C(0)}; (&hero_desc_array)->copy(&t105.hero_as.hero_ok, hero_found); } } t228 = h42_own42; h42_own42 = t105; h_0opt_4d1c207c_release(&t228); t229 = h11_f7; h_0opt_4d1c207c_retain(&t105); h11_f7 = t105; h_0opt_4d1c207c_release(&t229); t106 = h11_f7; t107 = t106.hero_tag; t108 = INT64_C(0); t109 = t107 == t108; if (t109) goto hero_bb15; else goto hero_bb16; hero_bb14:
+    t99 = h10_f6; t100 = t99.hero_as.hero_ok; t101 = ((__INT64_TYPE__)1); t102 = ((void)((t100 == ((void *)0) || t101 < 0 || t101 >= t100->len) ? hero_panic_index_at(t100, t101, "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 51, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t100) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t100 + 1))[t101]); hero_print_int(t102); hero_print_end();
+    t103 = h9_nested; t104 = HERO_STR_LIT(hero_str_67); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 52, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t103, &t104, &hero_here); if (hero_found == ((void *)0)) { t105 = (h_0opt_4d1c207c){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t105 = (h_0opt_4d1c207c){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_array)(&t105.hero_as.hero_ok, hero_found); } } t228 = h42_own42; h42_own42 = t105; h_0opt_4d1c207c_release(&t228); t229 = h11_f7; h_0opt_4d1c207c_retain(&t105); h11_f7 = t105; h_0opt_4d1c207c_release(&t229); t106 = h11_f7; t107 = t106.hero_tag; t108 = ((__INT64_TYPE__)0); t109 = t107 == t108; if (t109) goto hero_bb15; else goto hero_bb16; hero_bb14:
 #line 51
     t97 = h10_f6; t98 = t97.hero_as.hero_err;
 #line 347 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
@@ -348,10 +348,10 @@ hero_bb13:
     hero_unreachable();
 hero_bb15:
 #line 52 "tests/golden/run/fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero"
-    t112 = h11_f7; t113 = t112.hero_as.hero_ok; t114 = ((void)(t113 == NULL ? ((void)hero_array_len(t113), hero_unreachable()) : (void)0), t113->len); hero_print_int(t114); hero_print_end();
-    t115 = UINT64_C(11); t116 = HERO_STR_LIT(hero_str_30a26e1a); t117 = hero_map_new(&hero_desc_u8, &hero_desc_str, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 53, 24}; hero_map_put_at(t117, &t115, &t116, &hero_here); } t230 = h43_own43; h43_own43 = t117; hero_map_decref(t230); t231 = h12_names; hero_map_incref(t117); h12_names = t117; hero_map_decref(t231);
-    t118 = UINT64_C(11); h13_eleven = t118;
-    t119 = h12_names; t120 = h13_eleven; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 55, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t119, &t120, &hero_here); if (hero_found == NULL) { t121 = (h_0opt_f87774a){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t121 = (h_0opt_f87774a){.hero_tag = INT64_C(0)}; (&hero_desc_str)->copy(&t121.hero_as.hero_ok, hero_found); } } t232 = h44_own44; h44_own44 = t121; h_0opt_f87774a_release(&t232); t233 = h14_f8; h_0opt_f87774a_retain(&t121); h14_f8 = t121; h_0opt_f87774a_release(&t233); t122 = h14_f8; t123 = t122.hero_tag; t124 = INT64_C(0); t125 = t123 == t124; if (t125) goto hero_bb17; else goto hero_bb18; hero_bb16:
+    t112 = h11_f7; t113 = t112.hero_as.hero_ok; t114 = ((void)(t113 == ((void *)0) ? ((void)hero_array_len(t113), hero_unreachable()) : (void)0), t113->len); hero_print_int(t114); hero_print_end();
+    t115 = ((__UINT64_TYPE__)11); t116 = HERO_STR_LIT(hero_str_30a26e1a); t117 = hero_map_new(&hero_desc_u8, &hero_desc_str, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 53, 24}; hero_map_put_at(t117, &t115, &t116, &hero_here); } t230 = h43_own43; h43_own43 = t117; hero_map_decref(t230); t231 = h12_names; hero_map_incref(t117); h12_names = t117; hero_map_decref(t231);
+    t118 = ((__UINT64_TYPE__)11); h13_eleven = t118;
+    t119 = h12_names; t120 = h13_eleven; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 55, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t119, &t120, &hero_here); if (hero_found == ((void *)0)) { t121 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t121 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_str)(&t121.hero_as.hero_ok, hero_found); } } t232 = h44_own44; h44_own44 = t121; h_0opt_f87774a_release(&t232); t233 = h14_f8; h_0opt_f87774a_retain(&t121); h14_f8 = t121; h_0opt_f87774a_release(&t233); t122 = h14_f8; t123 = t122.hero_tag; t124 = ((__INT64_TYPE__)0); t125 = t123 == t124; if (t125) goto hero_bb17; else goto hero_bb18; hero_bb16:
 #line 52
     t110 = h11_f7; t111 = t110.hero_as.hero_err;
 #line 358 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
@@ -362,7 +362,7 @@ hero_bb17:
     t128 = h14_f8; t129 = t128.hero_as.hero_ok; hero_print_str(t129); hero_print_end();
     t130 = HERO_STR_LIT(hero_str_70); t131 = (h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Op){.hero_tag = h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_tag_plus}; t132 = HERO_STR_LIT(hero_str_71); t133 = (h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Op){.hero_tag = h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_tag_minus}; t134 = hero_map_new(&hero_desc_str, &h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_desc, 2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 56, 22}; hero_map_put_at(t134, &t130, &t131, &hero_here); hero_map_put_at(t134, &t132, &t133, &hero_here); } t234 = h45_own45; h45_own45 = t134; hero_map_decref(t234); t235 = h15_ops; hero_map_incref(t134); h15_ops = t134; hero_map_decref(t235);
 #line 58
-    t135 = h15_ops; t136 = HERO_STR_LIT(hero_str_71); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 58, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t135, &t136, &hero_here); if (hero_found == NULL) { t137 = (h_0opt_78ca30ae){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t137 = (h_0opt_78ca30ae){.hero_tag = INT64_C(0)}; (&h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_desc)->copy(&t137.hero_as.hero_ok, hero_found); } } t236 = h46_own46; h46_own46 = t137; h_0opt_78ca30ae_release(&t236); t237 = h16_f9; h_0opt_78ca30ae_retain(&t137); h16_f9 = t137; h_0opt_78ca30ae_release(&t237); t138 = h16_f9; t139 = t138.hero_tag; t140 = INT64_C(0); t141 = t139 == t140; if (t141) goto hero_bb19; else goto hero_bb20; hero_bb18:
+    t135 = h15_ops; t136 = HERO_STR_LIT(hero_str_71); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 58, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t135, &t136, &hero_here); if (hero_found == ((void *)0)) { t137 = (h_0opt_78ca30ae){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t137 = (h_0opt_78ca30ae){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_desc)(&t137.hero_as.hero_ok, hero_found); } } t236 = h46_own46; h46_own46 = t137; h_0opt_78ca30ae_release(&t236); t237 = h16_f9; h_0opt_78ca30ae_retain(&t137); h16_f9 = t137; h_0opt_78ca30ae_release(&t237); t138 = h16_f9; t139 = t138.hero_tag; t140 = ((__INT64_TYPE__)0); t141 = t139 == t140; if (t141) goto hero_bb19; else goto hero_bb20; hero_bb18:
 #line 55
     t126 = h14_f8; t127 = t126.hero_as.hero_err;
 #line 369 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
@@ -377,14 +377,14 @@ hero_bb19:
 hero_bb21:
 #line 62 "tests/golden/run/fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero"
     t150 = HERO_STR_LIT(hero_str_68); t151 = 0x1.9p+3; t152 = hero_map_new(&hero_desc_str, &hero_desc_f32, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 62, 26}; hero_map_put_at(t152, &t150, &t151, &hero_here); } t238 = h47_own47; h47_own47 = t152; hero_map_decref(t238); t239 = h18_halves; hero_map_incref(t152); h18_halves = t152; hero_map_decref(t239);
-    t153 = h18_halves; t154 = HERO_STR_LIT(hero_str_68); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 63, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t153, &t154, &hero_here); if (hero_found == NULL) { t155 = (h_0opt_db86062){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t155 = (h_0opt_db86062){.hero_tag = INT64_C(0)}; (&hero_desc_f32)->copy(&t155.hero_as.hero_ok, hero_found); } } t240 = h48_own48; h48_own48 = t155; h_0opt_db86062_release(&t240); t241 = h19_f10; h_0opt_db86062_retain(&t155); h19_f10 = t155; h_0opt_db86062_release(&t241); t156 = h19_f10; t157 = t156.hero_tag; t158 = INT64_C(0); t159 = t157 == t158; if (t159) goto hero_bb24; else goto hero_bb25; hero_bb22:
+    t153 = h18_halves; t154 = HERO_STR_LIT(hero_str_68); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 63, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t153, &t154, &hero_here); if (hero_found == ((void *)0)) { t155 = (h_0opt_db86062){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t155 = (h_0opt_db86062){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_f32)(&t155.hero_as.hero_ok, hero_found); } } t240 = h48_own48; h48_own48 = t155; h_0opt_db86062_release(&t240); t241 = h19_f10; h_0opt_db86062_retain(&t155); h19_f10 = t155; h_0opt_db86062_release(&t241); t156 = h19_f10; t157 = t156.hero_tag; t158 = ((__INT64_TYPE__)0); t159 = t157 == t158; if (t159) goto hero_bb24; else goto hero_bb25; hero_bb22:
 #line 59
     t148 = HERO_STR_LIT(hero_str_f1e77ee); hero_print_str(t148); hero_print_end(); goto hero_bb21; hero_bb23:
     t149 = HERO_STR_LIT(hero_str_7857f4f); hero_print_str(t149); hero_print_end(); goto hero_bb21; hero_bb24:
 #line 63
     t162 = h19_f10; t163 = t162.hero_as.hero_ok; hero_print_f32(t163); hero_print_end();
     t164 = HERO_STR_LIT(hero_str_69); t165 = h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0ident_1b9a87; t166 = hero_map_new(&hero_desc_str, &hero_desc_func, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 64, 44}; hero_map_put_at(t166, &t164, &t165, &hero_here); } t242 = h49_own49; h49_own49 = t166; hero_map_decref(t242); t243 = h20_calls; hero_map_incref(t166); h20_calls = t166; hero_map_decref(t243);
-    t167 = h20_calls; t168 = HERO_STR_LIT(hero_str_69); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 65, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t167, &t168, &hero_here); if (hero_found == NULL) { t169 = (h_0opt_30514ebf){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t169 = (h_0opt_30514ebf){.hero_tag = INT64_C(0)}; (&hero_desc_func)->copy(&t169.hero_as.hero_ok, hero_found); } } t244 = h50_own50; h50_own50 = t169; h_0opt_30514ebf_release(&t244); t245 = h21_f11; h_0opt_30514ebf_retain(&t169); h21_f11 = t169; h_0opt_30514ebf_release(&t245); t170 = h21_f11; t171 = t170.hero_tag; t172 = INT64_C(0); t173 = t171 == t172; if (t173) goto hero_bb26; else goto hero_bb27; hero_bb25:
+    t167 = h20_calls; t168 = HERO_STR_LIT(hero_str_69); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 65, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t167, &t168, &hero_here); if (hero_found == ((void *)0)) { t169 = (h_0opt_30514ebf){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t169 = (h_0opt_30514ebf){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_func)(&t169.hero_as.hero_ok, hero_found); } } t244 = h50_own50; h50_own50 = t169; h_0opt_30514ebf_release(&t244); t245 = h21_f11; h_0opt_30514ebf_retain(&t169); h21_f11 = t169; h_0opt_30514ebf_release(&t245); t170 = h21_f11; t171 = t170.hero_tag; t172 = ((__INT64_TYPE__)0); t173 = t171 == t172; if (t173) goto hero_bb26; else goto hero_bb27; hero_bb25:
 #line 63
     t160 = h19_f10; t161 = t160.hero_as.hero_err;
 #line 391 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
@@ -392,11 +392,11 @@ hero_bb21:
     hero_unreachable();
 hero_bb26:
 #line 65 "tests/golden/run/fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero"
-    t176 = h21_f11; t177 = t176.hero_as.hero_ok; t178 = INT64_C(13); t179 = t177(t178); hero_print_int(t179); hero_print_end();
+    t176 = h21_f11; t177 = t176.hero_as.hero_ok; t178 = ((__INT64_TYPE__)13); t179 = t177(t178); hero_print_int(t179); hero_print_end();
     t180 = hero_map_new(&hero_desc_str, &hero_desc_u8, 0); t246 = h51_own51; h51_own51 = t180; hero_map_decref(t246); t247 = h22_none; hero_map_incref(t180); h22_none = t180; hero_map_decref(t247);
     t181 = h22_none; t182 = hero_map_len(t181); hero_print_int(t182); hero_print_end();
-    t183 = HERO_STR_LIT(hero_str_6a); t184 = INT64_C(1); t185 = hero_map_new(&hero_desc_str, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 68, 13}; hero_map_put_at(t185, &t183, &t184, &hero_here); } t248 = h52_own52; h52_own52 = t185; hero_map_decref(t248); t249 = h23_plain; hero_map_incref(t185); h23_plain = t185; hero_map_decref(t249);
-    t186 = h23_plain; t187 = HERO_STR_LIT(hero_str_6a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 69, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t186, &t187, &hero_here); if (hero_found == NULL) { t188 = (h_0opt_e201354){.hero_tag = INT64_C(1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t188 = (h_0opt_e201354){.hero_tag = INT64_C(0)}; (&hero_desc_int)->copy(&t188.hero_as.hero_ok, hero_found); } } t250 = h53_own53; h53_own53 = t188; h_0opt_e201354_release(&t250); t251 = h24_f12; h_0opt_e201354_retain(&t188); h24_f12 = t188; h_0opt_e201354_release(&t251); t189 = h24_f12; t190 = t189.hero_tag; t191 = INT64_C(0); t192 = t190 == t191; if (t192) goto hero_bb28; else goto hero_bb29; hero_bb27:
+    t183 = HERO_STR_LIT(hero_str_6a); t184 = ((__INT64_TYPE__)1); t185 = hero_map_new(&hero_desc_str, &hero_desc_int, 1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 68, 13}; hero_map_put_at(t185, &t183, &t184, &hero_here); } t248 = h52_own52; h52_own52 = t185; hero_map_decref(t248); t249 = h23_plain; hero_map_incref(t185); h23_plain = t185; hero_map_decref(t249);
+    t186 = h23_plain; t187 = HERO_STR_LIT(hero_str_6a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 69, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t186, &t187, &hero_here); if (hero_found == ((void *)0)) { t188 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t188 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t188.hero_as.hero_ok, hero_found); } } t250 = h53_own53; h53_own53 = t188; h_0opt_e201354_release(&t250); t251 = h24_f12; h_0opt_e201354_retain(&t188); h24_f12 = t188; h_0opt_e201354_release(&t251); t189 = h24_f12; t190 = t189.hero_tag; t191 = ((__INT64_TYPE__)0); t192 = t190 == t191; if (t192) goto hero_bb28; else goto hero_bb29; hero_bb27:
 #line 65
     t174 = h21_f11; t175 = t174.hero_as.hero_err;
 #line 403 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
@@ -404,7 +404,7 @@ hero_bb26:
     hero_unreachable();
 hero_bb28:
 #line 69 "tests/golden/run/fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero"
-    t195 = h24_f12; t196 = t195.hero_as.hero_ok; t197 = INT64_C(1000000000000); if (__builtin_mul_overflow(t196, t197, &t198)) hero_panic_overflow_at("fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 69, 11); hero_print_int(t198); hero_print_end();
+    t195 = h24_f12; t196 = t195.hero_as.hero_ok; t197 = ((__INT64_TYPE__)1000000000000); if (__builtin_mul_overflow(t196, t197, &t198)) hero_panic_overflow_at("fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.hero", "fixedbugs-415-a-map-literal-takes-the-types-its-context-asks-for.main", 69, 11); hero_print_int(t198); hero_print_end();
 #line 409 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
     hero_map_release_at(&h0_m);
     h_0opt_1ec004_release(hero_slot_escape(&h1_f0));
@@ -472,7 +472,7 @@ hero_bb29:
     t1 = h0_x; return t1;
 #line 474 "fixedbugs415amapliteraltakesthetypesitscontextasksfor.c"
 }
-HERO_TU_LOCAL bool h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_eq(const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Op *hero_a, const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Op *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_eq(const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Op *hero_a, const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Op *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
     switch (hero_a->hero_tag) {
         case h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_tag_plus: return true;
@@ -483,8 +483,8 @@ HERO_TU_LOCAL bool h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_e
 
 HERO_TU_LOCAL uint64_t h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_hash(const void *hero_elem) {
     const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Op *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
     switch (hero_v->hero_tag) {
         case h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_tag_plus: return hero_h;
         case h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_tag_minus: return hero_h;
@@ -500,20 +500,20 @@ HERO_TU_LOCAL void h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Hold
     hero_map_decref(hero_v->f_counts);
 }
 
-HERO_TU_LOCAL bool h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Holder_eq(const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder *hero_a, const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Holder_eq(const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder *hero_a, const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder *hero_b) {
     if (!(hero_map_eq(hero_a->f_counts, hero_b->f_counts))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Holder_hash(const void *hero_elem) {
     const h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_Holder *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_map)->hash(&hero_v->f_counts)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_map)(&hero_v->f_counts)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_1ec004_retain(const h_0opt_1ec004 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -521,31 +521,31 @@ HERO_TU_LOCAL void h_0opt_1ec004_retain(const h_0opt_1ec004 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_1ec004_release(h_0opt_1ec004 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_1ec004_eq(const h_0opt_1ec004 *hero_a, const h_0opt_1ec004 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_1ec004_eq(const h_0opt_1ec004 *hero_a, const h_0opt_1ec004 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_u8)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_u8)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_1ec004_hash(const void *hero_elem) {
     const h_0opt_1ec004 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_u8)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_74e50e7b_retain(const h_0opt_74e50e7b *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_map_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -553,31 +553,31 @@ HERO_TU_LOCAL void h_0opt_74e50e7b_retain(const h_0opt_74e50e7b *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_74e50e7b_release(h_0opt_74e50e7b *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_map_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_74e50e7b_eq(const h_0opt_74e50e7b *hero_a, const h_0opt_74e50e7b *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_74e50e7b_eq(const h_0opt_74e50e7b *hero_a, const h_0opt_74e50e7b *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_map)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_map)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_74e50e7b_hash(const void *hero_elem) {
     const h_0opt_74e50e7b *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_map)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_map)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_4d1c207c_retain(const h_0opt_4d1c207c *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_array_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -585,31 +585,31 @@ HERO_TU_LOCAL void h_0opt_4d1c207c_retain(const h_0opt_4d1c207c *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_4d1c207c_release(h_0opt_4d1c207c *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_array_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_4d1c207c_eq(const h_0opt_4d1c207c *hero_a, const h_0opt_4d1c207c *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_4d1c207c_eq(const h_0opt_4d1c207c *hero_a, const h_0opt_4d1c207c *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_array)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_array)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_4d1c207c_hash(const void *hero_elem) {
     const h_0opt_4d1c207c *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_array)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_array)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -617,31 +617,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_78ca30ae_retain(const h_0opt_78ca30ae *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -649,31 +649,31 @@ HERO_TU_LOCAL void h_0opt_78ca30ae_retain(const h_0opt_78ca30ae *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_78ca30ae_release(h_0opt_78ca30ae *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_78ca30ae_eq(const h_0opt_78ca30ae *hero_a, const h_0opt_78ca30ae *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_78ca30ae_eq(const h_0opt_78ca30ae *hero_a, const h_0opt_78ca30ae *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_desc)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_desc)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_78ca30ae_hash(const void *hero_elem) {
     const h_0opt_78ca30ae *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_desc)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&h_fixedbugs415amapliteraltakesthetypesitscontextasksfor_0Op_desc)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_db86062_retain(const h_0opt_db86062 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -681,31 +681,31 @@ HERO_TU_LOCAL void h_0opt_db86062_retain(const h_0opt_db86062 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_db86062_release(h_0opt_db86062 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_db86062_eq(const h_0opt_db86062 *hero_a, const h_0opt_db86062 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_db86062_eq(const h_0opt_db86062 *hero_a, const h_0opt_db86062 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_f32)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_f32)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_db86062_hash(const void *hero_elem) {
     const h_0opt_db86062 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_f32)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_f32)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_30514ebf_retain(const h_0opt_30514ebf *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -713,31 +713,31 @@ HERO_TU_LOCAL void h_0opt_30514ebf_retain(const h_0opt_30514ebf *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_30514ebf_release(h_0opt_30514ebf *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_30514ebf_eq(const h_0opt_30514ebf *hero_a, const h_0opt_30514ebf *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_30514ebf_eq(const h_0opt_30514ebf *hero_a, const h_0opt_30514ebf *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_func)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_func)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_30514ebf_hash(const void *hero_elem) {
     const h_0opt_30514ebf *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_func)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_func)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -745,31 +745,31 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -777,25 +777,25 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }

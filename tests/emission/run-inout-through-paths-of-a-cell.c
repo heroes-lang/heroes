@@ -109,19 +109,19 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 
 HERO_TU_LOCAL void h_inoutthroughpathsofacell_0Bag_retain(const h_inoutthroughpathsofacell_Bag *hero_v);
 HERO_TU_LOCAL void h_inoutthroughpathsofacell_0Bag_release(h_inoutthroughpathsofacell_Bag *hero_v);
-HERO_TU_LOCAL bool h_inoutthroughpathsofacell_0Bag_eq(const h_inoutthroughpathsofacell_Bag *hero_a, const h_inoutthroughpathsofacell_Bag *hero_b);
+HERO_TU_LOCAL _Bool h_inoutthroughpathsofacell_0Bag_eq(const h_inoutthroughpathsofacell_Bag *hero_a, const h_inoutthroughpathsofacell_Bag *hero_b);
 HERO_TU_LOCAL uint64_t h_inoutthroughpathsofacell_0Bag_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 static void h_inoutthroughpathsofacell_0Bag_desc_copy(void *hero_dst, const void *hero_src) {
@@ -131,7 +131,7 @@ static void h_inoutthroughpathsofacell_0Bag_desc_copy(void *hero_dst, const void
 static void h_inoutthroughpathsofacell_0Bag_desc_drop(void *hero_elem) {
     h_inoutthroughpathsofacell_0Bag_release((h_inoutthroughpathsofacell_Bag *)hero_elem);
 }
-static bool h_inoutthroughpathsofacell_0Bag_desc_eq(const void *hero_a, const void *hero_b) {
+static _Bool h_inoutthroughpathsofacell_0Bag_desc_eq(const void *hero_a, const void *hero_b) {
     return h_inoutthroughpathsofacell_0Bag_eq((const h_inoutthroughpathsofacell_Bag *)hero_a, (const h_inoutthroughpathsofacell_Bag *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_inoutthroughpathsofacell_0Bag_desc = {
@@ -175,7 +175,7 @@ void h_inoutthroughpathsofacell_swap(h_inoutthroughpathsofacell_Bag *ph0_a, h_in
 #line 38 "tests/golden/run/inout-through-paths-of-a-cell.hero"
 int64_t h_inoutthroughpathsofacell_pick(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_f1da595); hero_print_str(t1); hero_print_end();
-    t2 = INT64_C(0); return t2;
+    t2 = ((__INT64_TYPE__)0); return t2;
 #line 180 "inoutthroughpathsofacell.c"
 }
 
@@ -183,18 +183,18 @@ int64_t h_inoutthroughpathsofacell_pick(void) { HERO_NODEBUG HeroStr t1; HERO_NO
 void h_inoutthroughpathsofacell_main(void) { h_inoutthroughpathsofacell_Bag h0_b = {0}; HeroArrayHeader * h1_bs = {0}; HeroArrayHeader * h2_cs = {0}; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *h5_own5 = {0}, *h7_own7 = {0}, *h9_own9 = {0}, *h10_own10 = {0}, *h12_own12 = {0}, *t2, *t5, *t8, *t12, *t14, *t17, *t20, *t24, *t27, *t33, *t35, *t38, *t41, *t43, *t46, *t50, *t53, *t55, *t58, *t60, *t62, *t63, *t64, *t66, *t67; HERO_NODEBUG h_inoutthroughpathsofacell_Bag h4_own4 = {0}, h6_own6 = {0}, h8_own8 = {0}, h11_own11 = {0}, t3, t9, t13, t19, t26, t34, t40, t45, t52, t56, t57, t59, t61, t65; HERO_NODEBUG HeroStr t1, t4, t7, t10, t11, t16, t23, t29, t30, t31, t32, t49; HERO_NODEBUG int64_t t6, t15, t18, t21, t22, t25, t28, t36, t37, t39, t42, t44, t47, t48, t51, t54; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_61); t2 = hero_array_new(&hero_desc_str, 1); hero_array_push_owned(&t2, &t1); t55 = h3_own3; h3_own3 = t2; hero_array_decref(t55); hero_array_incref(t2); t3 = (h_inoutthroughpathsofacell_Bag){.f_items = t2}; t56 = h4_own4; h4_own4 = t3; h_inoutthroughpathsofacell_0Bag_release(&t56); t57 = h0_b; h_inoutthroughpathsofacell_0Bag_retain(&t3); h0_b = t3; h_inoutthroughpathsofacell_0Bag_release(&t57);
     t4 = HERO_STR_LIT(hero_str_78); h_inoutthroughpathsofacell_add_items(&h0_b.f_items, t4);
-    t5 = h0_b.f_items; t6 = ((void)(t5 == NULL ? ((void)hero_array_len(t5), hero_unreachable()) : (void)0), t5->len); hero_print_int(t6); hero_print_end();
+    t5 = h0_b.f_items; t6 = ((void)(t5 == ((void *)0) ? ((void)hero_array_len(t5), hero_unreachable()) : (void)0), t5->len); hero_print_int(t6); hero_print_end();
     t7 = HERO_STR_LIT(hero_str_61); t8 = hero_array_new(&hero_desc_str, 1); hero_array_push_owned(&t8, &t7); t58 = h5_own5; h5_own5 = t8; hero_array_decref(t58); hero_array_incref(t8); t9 = (h_inoutthroughpathsofacell_Bag){.f_items = t8}; t59 = h6_own6; h6_own6 = t9; h_inoutthroughpathsofacell_0Bag_release(&t59); t10 = HERO_STR_LIT(hero_str_62); t11 = HERO_STR_LIT(hero_str_63); t12 = hero_array_new(&hero_desc_str, 2); hero_array_push_owned(&t12, &t10); hero_array_push_owned(&t12, &t11); t60 = h7_own7; h7_own7 = t12; hero_array_decref(t60); hero_array_incref(t12); t13 = (h_inoutthroughpathsofacell_Bag){.f_items = t12}; t61 = h8_own8; h8_own8 = t13; h_inoutthroughpathsofacell_0Bag_release(&t61); t14 = hero_array_new(&h_inoutthroughpathsofacell_0Bag_desc, 2); hero_array_push_owned(&t14, &t9); hero_array_push_owned(&t14, &t13); t62 = h9_own9; h9_own9 = t14; hero_array_decref(t62); t63 = h1_bs; hero_array_incref(t14); h1_bs = t14; hero_array_decref(t63);
-    t15 = INT64_C(0); t16 = HERO_STR_LIT(hero_str_79); hero_array_unshare(&(h1_bs)); h_inoutthroughpathsofacell_add(&(*((void)((h1_bs == NULL || t15 < 0 || t15 >= h1_bs->len) ? hero_panic_index_at(h1_bs, t15, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 47, 5) : (void)0), (void)(h1_bs->elem->size != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), (h_inoutthroughpathsofacell_Bag *)(void *)(h1_bs + 1) + t15)), t16);
-    t17 = h1_bs; t18 = INT64_C(0); t19 = ((void)((t17 == NULL || t18 < 0 || t18 >= t17->len) ? hero_panic_index_at(t17, t18, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 48, 11) : (void)0), (void)(t17->elem->size != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), ((h_inoutthroughpathsofacell_Bag const *)(const void *)(t17 + 1))[t18]); t20 = t19.f_items; t21 = ((void)(t20 == NULL ? ((void)hero_array_len(t20), hero_unreachable()) : (void)0), t20->len); hero_print_int(t21); hero_print_end();
-    t22 = INT64_C(1); t23 = HERO_STR_LIT(hero_str_7a); hero_array_unshare(&(h1_bs)); h_inoutthroughpathsofacell_add_items(&(*((void)((h1_bs == NULL || t22 < 0 || t22 >= h1_bs->len) ? hero_panic_index_at(h1_bs, t22, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 49, 5) : (void)0), (void)(h1_bs->elem->size != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), (h_inoutthroughpathsofacell_Bag *)(void *)(h1_bs + 1) + t22)).f_items, t23);
-    t24 = h1_bs; t25 = INT64_C(1); t26 = ((void)((t24 == NULL || t25 < 0 || t25 >= t24->len) ? hero_panic_index_at(t24, t25, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 50, 11) : (void)0), (void)(t24->elem->size != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), ((h_inoutthroughpathsofacell_Bag const *)(const void *)(t24 + 1))[t25]); t27 = t26.f_items; t28 = ((void)(t27 == NULL ? ((void)hero_array_len(t27), hero_unreachable()) : (void)0), t27->len); hero_print_int(t28); hero_print_end();
+    t15 = ((__INT64_TYPE__)0); t16 = HERO_STR_LIT(hero_str_79); hero_array_unshare(&(h1_bs)); h_inoutthroughpathsofacell_add(&(*((void)((h1_bs == ((void *)0) || t15 < 0 || t15 >= h1_bs->len) ? hero_panic_index_at(h1_bs, t15, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 47, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h1_bs) != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), (h_inoutthroughpathsofacell_Bag *)(void *)(h1_bs + 1) + t15)), t16);
+    t17 = h1_bs; t18 = ((__INT64_TYPE__)0); t19 = ((void)((t17 == ((void *)0) || t18 < 0 || t18 >= t17->len) ? hero_panic_index_at(t17, t18, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 48, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t17) != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), ((h_inoutthroughpathsofacell_Bag const *)(const void *)(t17 + 1))[t18]); t20 = t19.f_items; t21 = ((void)(t20 == ((void *)0) ? ((void)hero_array_len(t20), hero_unreachable()) : (void)0), t20->len); hero_print_int(t21); hero_print_end();
+    t22 = ((__INT64_TYPE__)1); t23 = HERO_STR_LIT(hero_str_7a); hero_array_unshare(&(h1_bs)); h_inoutthroughpathsofacell_add_items(&(*((void)((h1_bs == ((void *)0) || t22 < 0 || t22 >= h1_bs->len) ? hero_panic_index_at(h1_bs, t22, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 49, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h1_bs) != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), (h_inoutthroughpathsofacell_Bag *)(void *)(h1_bs + 1) + t22)).f_items, t23);
+    t24 = h1_bs; t25 = ((__INT64_TYPE__)1); t26 = ((void)((t24 == ((void *)0) || t25 < 0 || t25 >= t24->len) ? hero_panic_index_at(t24, t25, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 50, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t24) != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), ((h_inoutthroughpathsofacell_Bag const *)(const void *)(t24 + 1))[t25]); t27 = t26.f_items; t28 = ((void)(t27 == ((void *)0) ? ((void)hero_array_len(t27), hero_unreachable()) : (void)0), t27->len); hero_print_int(t28); hero_print_end();
     t29 = HERO_STR_LIT(hero_str_64); t30 = HERO_STR_LIT(hero_str_65); t31 = HERO_STR_LIT(hero_str_66); t32 = HERO_STR_LIT(hero_str_67); t33 = hero_array_new(&hero_desc_str, 4); hero_array_push_owned(&t33, &t29); hero_array_push_owned(&t33, &t30); hero_array_push_owned(&t33, &t31); hero_array_push_owned(&t33, &t32); t64 = h10_own10; h10_own10 = t33; hero_array_decref(t64); hero_array_incref(t33); t34 = (h_inoutthroughpathsofacell_Bag){.f_items = t33}; t65 = h11_own11; h11_own11 = t34; h_inoutthroughpathsofacell_0Bag_release(&t65); t35 = hero_array_new(&h_inoutthroughpathsofacell_0Bag_desc, 1); hero_array_push_owned(&t35, &t34); t66 = h12_own12; h12_own12 = t35; hero_array_decref(t66); t67 = h2_cs; hero_array_incref(t35); h2_cs = t35; hero_array_decref(t67);
-    t36 = INT64_C(0); t37 = INT64_C(0); hero_array_unshare(&(h1_bs)); hero_array_unshare(&(h2_cs)); h_inoutthroughpathsofacell_swap(&(*((void)((h1_bs == NULL || t36 < 0 || t36 >= h1_bs->len) ? hero_panic_index_at(h1_bs, t36, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 52, 5) : (void)0), (void)(h1_bs->elem->size != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), (h_inoutthroughpathsofacell_Bag *)(void *)(h1_bs + 1) + t36)), &(*((void)((h2_cs == NULL || t37 < 0 || t37 >= h2_cs->len) ? hero_panic_index_at(h2_cs, t37, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 52, 5) : (void)0), (void)(h2_cs->elem->size != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), (h_inoutthroughpathsofacell_Bag *)(void *)(h2_cs + 1) + t37)));
-    t38 = h1_bs; t39 = INT64_C(0); t40 = ((void)((t38 == NULL || t39 < 0 || t39 >= t38->len) ? hero_panic_index_at(t38, t39, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 53, 11) : (void)0), (void)(t38->elem->size != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), ((h_inoutthroughpathsofacell_Bag const *)(const void *)(t38 + 1))[t39]); t41 = t40.f_items; t42 = ((void)(t41 == NULL ? ((void)hero_array_len(t41), hero_unreachable()) : (void)0), t41->len); hero_print_int(t42); hero_print_end();
-    t43 = h2_cs; t44 = INT64_C(0); t45 = ((void)((t43 == NULL || t44 < 0 || t44 >= t43->len) ? hero_panic_index_at(t43, t44, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 54, 11) : (void)0), (void)(t43->elem->size != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), ((h_inoutthroughpathsofacell_Bag const *)(const void *)(t43 + 1))[t44]); t46 = t45.f_items; t47 = ((void)(t46 == NULL ? ((void)hero_array_len(t46), hero_unreachable()) : (void)0), t46->len); hero_print_int(t47); hero_print_end();
-    t48 = h_inoutthroughpathsofacell_pick(); t49 = HERO_STR_LIT(hero_str_77); hero_array_unshare(&(h1_bs)); h_inoutthroughpathsofacell_add(&(*((void)((h1_bs == NULL || t48 < 0 || t48 >= h1_bs->len) ? hero_panic_index_at(h1_bs, t48, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 55, 5) : (void)0), (void)(h1_bs->elem->size != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), (h_inoutthroughpathsofacell_Bag *)(void *)(h1_bs + 1) + t48)), t49);
-    t50 = h1_bs; t51 = INT64_C(0); t52 = ((void)((t50 == NULL || t51 < 0 || t51 >= t50->len) ? hero_panic_index_at(t50, t51, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 56, 11) : (void)0), (void)(t50->elem->size != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), ((h_inoutthroughpathsofacell_Bag const *)(const void *)(t50 + 1))[t51]); t53 = t52.f_items; t54 = ((void)(t53 == NULL ? ((void)hero_array_len(t53), hero_unreachable()) : (void)0), t53->len); hero_print_int(t54); hero_print_end();
+    t36 = ((__INT64_TYPE__)0); t37 = ((__INT64_TYPE__)0); hero_array_unshare(&(h1_bs)); hero_array_unshare(&(h2_cs)); h_inoutthroughpathsofacell_swap(&(*((void)((h1_bs == ((void *)0) || t36 < 0 || t36 >= h1_bs->len) ? hero_panic_index_at(h1_bs, t36, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 52, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h1_bs) != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), (h_inoutthroughpathsofacell_Bag *)(void *)(h1_bs + 1) + t36)), &(*((void)((h2_cs == ((void *)0) || t37 < 0 || t37 >= h2_cs->len) ? hero_panic_index_at(h2_cs, t37, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 52, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h2_cs) != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), (h_inoutthroughpathsofacell_Bag *)(void *)(h2_cs + 1) + t37)));
+    t38 = h1_bs; t39 = ((__INT64_TYPE__)0); t40 = ((void)((t38 == ((void *)0) || t39 < 0 || t39 >= t38->len) ? hero_panic_index_at(t38, t39, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 53, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t38) != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), ((h_inoutthroughpathsofacell_Bag const *)(const void *)(t38 + 1))[t39]); t41 = t40.f_items; t42 = ((void)(t41 == ((void *)0) ? ((void)hero_array_len(t41), hero_unreachable()) : (void)0), t41->len); hero_print_int(t42); hero_print_end();
+    t43 = h2_cs; t44 = ((__INT64_TYPE__)0); t45 = ((void)((t43 == ((void *)0) || t44 < 0 || t44 >= t43->len) ? hero_panic_index_at(t43, t44, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 54, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t43) != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), ((h_inoutthroughpathsofacell_Bag const *)(const void *)(t43 + 1))[t44]); t46 = t45.f_items; t47 = ((void)(t46 == ((void *)0) ? ((void)hero_array_len(t46), hero_unreachable()) : (void)0), t46->len); hero_print_int(t47); hero_print_end();
+    t48 = h_inoutthroughpathsofacell_pick(); t49 = HERO_STR_LIT(hero_str_77); hero_array_unshare(&(h1_bs)); h_inoutthroughpathsofacell_add(&(*((void)((h1_bs == ((void *)0) || t48 < 0 || t48 >= h1_bs->len) ? hero_panic_index_at(h1_bs, t48, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 55, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h1_bs) != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), (h_inoutthroughpathsofacell_Bag *)(void *)(h1_bs + 1) + t48)), t49);
+    t50 = h1_bs; t51 = ((__INT64_TYPE__)0); t52 = ((void)((t50 == ((void *)0) || t51 < 0 || t51 >= t50->len) ? hero_panic_index_at(t50, t51, "inout-through-paths-of-a-cell.hero", "inout-through-paths-of-a-cell.main", 56, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t50) != sizeof(h_inoutthroughpathsofacell_Bag) ? hero_unreachable() : (void)0), ((h_inoutthroughpathsofacell_Bag const *)(const void *)(t50 + 1))[t51]); t53 = t52.f_items; t54 = ((void)(t53 == ((void *)0) ? ((void)hero_array_len(t53), hero_unreachable()) : (void)0), t53->len); hero_print_int(t54); hero_print_end();
 #line 199 "inoutthroughpathsofacell.c"
     h_inoutthroughpathsofacell_0Bag_release(hero_slot_escape(&h0_b));
     hero_array_release_at(&h1_bs);
@@ -219,20 +219,20 @@ HERO_TU_LOCAL void h_inoutthroughpathsofacell_0Bag_release(h_inoutthroughpathsof
     hero_array_decref(hero_v->f_items);
 }
 
-HERO_TU_LOCAL bool h_inoutthroughpathsofacell_0Bag_eq(const h_inoutthroughpathsofacell_Bag *hero_a, const h_inoutthroughpathsofacell_Bag *hero_b) {
+HERO_TU_LOCAL _Bool h_inoutthroughpathsofacell_0Bag_eq(const h_inoutthroughpathsofacell_Bag *hero_a, const h_inoutthroughpathsofacell_Bag *hero_b) {
     if (!(hero_array_eq(hero_a->f_items, hero_b->f_items))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_inoutthroughpathsofacell_0Bag_hash(const void *hero_elem) {
     const h_inoutthroughpathsofacell_Bag *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_array)->hash(&hero_v->f_items)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_array)(&hero_v->f_items)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -240,31 +240,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -272,31 +272,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -304,27 +304,27 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 

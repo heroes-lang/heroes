@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -109,13 +110,52 @@
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wattribute-warning"
+#pragma push_macro("HELD_LEN")
+#undef HELD_LEN
+#pragma push_macro("Held")
+#undef Held
+#pragma push_macro("Pair")
+#undef Pair
 #pragma push_macro("a")
 #undef a
+#pragma push_macro("after")
+#undef after
 #pragma push_macro("b")
 #undef b
+#pragma push_macro("buf")
+#undef buf
+#pragma push_macro("fill16")
+#undef fill16
+#pragma push_macro("fill16_const")
+#undef fill16_const
+#pragma push_macro("fill16_hex")
+#undef fill16_hex
+#pragma push_macro("fill16_under")
+#undef fill16_under
+#pragma push_macro("fill_ints4")
+#undef fill_ints4
+#pragma push_macro("fill_pair")
+#undef fill_pair
+#pragma push_macro("held")
+#undef held
+#pragma push_macro("pair")
+#undef pair
 #include "heroes_standard.h"
+#pragma pop_macro("HELD_LEN")
+#pragma pop_macro("Held")
+#pragma pop_macro("Pair")
 #pragma pop_macro("a")
+#pragma pop_macro("after")
 #pragma pop_macro("b")
+#pragma pop_macro("buf")
+#pragma pop_macro("fill16")
+#pragma pop_macro("fill16_const")
+#pragma pop_macro("fill16_hex")
+#pragma pop_macro("fill16_under")
+#pragma pop_macro("fill_ints4")
+#pragma pop_macro("fill_pair")
+#pragma pop_macro("held")
+#pragma pop_macro("pair")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -133,13 +173,13 @@ _Static_assert(__builtin_classify_type(((struct held *)0)->after) == 1 && sizeof
 #line 19
 _Static_assert(__builtin_classify_type(((struct pair *)0)->a) == 1 && sizeof(((struct pair *)0)->a) == sizeof(int32_t) && (_Generic(((struct pair *)0)->a, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Pair a");
 _Static_assert(__builtin_classify_type(((struct pair *)0)->b) == 1 && sizeof(((struct pair *)0)->b) == sizeof(int32_t) && (_Generic(((struct pair *)0)->b, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field Pair b");
-#line 137 "fficountedbyastatedextent.c"
+#line 177 "fficountedbyastatedextent.c"
 
 #line 15 "tests/golden/run/ffi-counted-by-a-stated-extent.hero"
 _Static_assert(__builtin_classify_type(*(struct held *)0) != 13, "heroes-ffi-union Held buf after");
 #line 18
 _Static_assert(__builtin_classify_type(*(struct pair *)0) != 13, "heroes-ffi-union Pair a b");
-#line 143 "fficountedbyastatedextent.c"
+#line 183 "fficountedbyastatedextent.c"
 _Static_assert(__builtin_classify_type(*(union { int hero_a; float hero_b; } *)0) == 13, "a union must classify as 13, or every heroes-ffi-union assertion above is vacuous");
 _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)0) == 12, "a struct must classify as 12, or every heroes-ffi-union assertion above refuses every record");
 
@@ -242,24 +282,24 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 246 "fficountedbyastatedextent.c"
+#line 286 "fficountedbyastatedextent.c"
 #pragma clang diagnostic pop
 
-HERO_TU_LOCAL bool h_fficountedbyastatedextent_0Held_eq(const struct held *hero_a, const struct held *hero_b);
+HERO_TU_LOCAL _Bool h_fficountedbyastatedextent_0Held_eq(const struct held *hero_a, const struct held *hero_b);
 HERO_TU_LOCAL uint64_t h_fficountedbyastatedextent_0Held_hash(const void *hero_elem);
-HERO_TU_LOCAL bool h_fficountedbyastatedextent_0Pair_eq(const struct pair *hero_a, const struct pair *hero_b);
+HERO_TU_LOCAL _Bool h_fficountedbyastatedextent_0Pair_eq(const struct pair *hero_a, const struct pair *hero_b);
 HERO_TU_LOCAL uint64_t h_fficountedbyastatedextent_0Pair_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int64_t h_fficountedbyastatedextent_HELD_LEN(void);
@@ -280,7 +320,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 14 "tests/golden/run/ffi-counted-by-a-stated-extent.hero"
 int64_t h_fficountedbyastatedextent_HELD_LEN(void) {
-#line 284 "fficountedbyastatedextent.c"
+#line 324 "fficountedbyastatedextent.c"
     _Static_assert(HERO_RET_INT(HELD_LEN), "heroes-ffi-return HELD_LEN i64");
     _Static_assert(__builtin_constant_p(HELD_LEN), "heroes-ffi-const HELD_LEN");
 #pragma clang diagnostic push
@@ -292,7 +332,7 @@ int64_t h_fficountedbyastatedextent_HELD_LEN(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 14 "tests/golden/run/ffi-counted-by-a-stated-extent.hero"
     return HELD_LEN;
-#line 296 "fficountedbyastatedextent.c"
+#line 336 "fficountedbyastatedextent.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -310,8 +350,8 @@ int64_t h_fficountedbyastatedextent_HELD_LEN(void) {
 
 #line 28 "tests/golden/run/ffi-counted-by-a-stated-extent.hero"
 struct held h_fficountedbyastatedextent_zero(void) { HERO_NODEBUG uint8_t t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16; HERO_NODEBUG int64_t t18; HERO_NODEBUG struct held t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = UINT64_C(0); t2 = UINT64_C(0); t3 = UINT64_C(0); t4 = UINT64_C(0); t5 = UINT64_C(0); t6 = UINT64_C(0); t7 = UINT64_C(0); t8 = UINT64_C(0); t9 = UINT64_C(0); t10 = UINT64_C(0); t11 = UINT64_C(0); t12 = UINT64_C(0); t13 = UINT64_C(0); t14 = UINT64_C(0); t15 = UINT64_C(0); t16 = UINT64_C(0); t18 = INT64_C(7); t19 = (struct held){.buf = {t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16}, .after = t18}; return t19;
-#line 315 "fficountedbyastatedextent.c"
+    t1 = ((__UINT64_TYPE__)0); t2 = ((__UINT64_TYPE__)0); t3 = ((__UINT64_TYPE__)0); t4 = ((__UINT64_TYPE__)0); t5 = ((__UINT64_TYPE__)0); t6 = ((__UINT64_TYPE__)0); t7 = ((__UINT64_TYPE__)0); t8 = ((__UINT64_TYPE__)0); t9 = ((__UINT64_TYPE__)0); t10 = ((__UINT64_TYPE__)0); t11 = ((__UINT64_TYPE__)0); t12 = ((__UINT64_TYPE__)0); t13 = ((__UINT64_TYPE__)0); t14 = ((__UINT64_TYPE__)0); t15 = ((__UINT64_TYPE__)0); t16 = ((__UINT64_TYPE__)0); t18 = ((__INT64_TYPE__)7); t19 = (struct held){.buf = {t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16}, .after = t18}; return t19;
+#line 355 "fficountedbyastatedextent.c"
 }
 
 #line 31 "tests/golden/run/ffi-counted-by-a-stated-extent.hero"
@@ -321,27 +361,27 @@ void h_fficountedbyastatedextent_main(void) {
 #line 31
     struct held h0_h; struct pair *const hero_lend_h1_pair = (struct pair *)hero_lend_local(sizeof(struct pair), "fficountedbyastatedextent.main", "pair"); HERO_NODEBUG struct held t1, t12, t23, t31, t39; HERO_NODEBUG void *t4, *t15, *t26, *t34, *t42; HERO_NODEBUG int64_t t5, t8, t11, t16, t19, t22, t27, t30, t35, t38, t43, t46, t49; HERO_NODEBUG uint8_t t6, t9, t17, t20, t28, t36, t44, t47; HERO_NODEBUG HeroStr t7, t10, t18, t21, t29, t37, t45, t48, t54; HERO_NODEBUG int32_t t50, t51, t53, t55; HERO_NODEBUG struct pair t52; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fficountedbyastatedextent_zero(); h0_h = t1; hero_pad_fill(&h0_h, sizeof(struct held), 1, hero_pad_g_1, hero_pad_n_1);
-    t4 = (void *)(h0_h.buf); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 33, 5}; _Static_assert(sizeof(*(unsigned char *)0) != 1 || ((uint64_t)(16) <= (uint64_t)sizeof(h0_h.buf)), "heroes-ffi-extent-stated fill16 p 16 1499 1510 16 bytes unsigned char *"); _Static_assert(sizeof(*(unsigned char *)0) == 1 || ((uint64_t)(16) <= (uint64_t)(sizeof(h0_h.buf) / sizeof(*(unsigned char *)0))), "heroes-ffi-extent-stated fill16 p 16 1499 1510 16 unit unsigned char *"); (void)fill16(t4); }
-    t5 = INT64_C(0); t6 = h0_h.buf[((uint64_t)(t5) >= UINT64_C(16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 34, 11), (int64_t)0) : (t5))]; t7 = HERO_STR_LIT(hero_str_20); t8 = INT64_C(15); t9 = h0_h.buf[((uint64_t)(t8) >= UINT64_C(16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 34, 26), (int64_t)0) : (t8))]; t10 = HERO_STR_LIT(hero_str_20); t11 = h0_h.after; hero_print_int(t6); hero_print_str(t7); hero_print_int(t9); hero_print_str(t10); hero_print_int(t11); hero_print_end();
+    t4 = (void *)(h0_h.buf); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 33, 5}; _Static_assert(sizeof(*(unsigned char *)0) != 1 || ((uint64_t)(16) <= (uint64_t)sizeof(h0_h.buf)), "heroes-ffi-extent-stated fill16 p 16 1499 1510 16 bytes unsigned char *"); _Static_assert(sizeof(*(unsigned char *)0) == 1 || ((uint64_t)(16) <= (uint64_t)(sizeof(h0_h.buf) / sizeof(*(unsigned char *)0))), "heroes-ffi-extent-stated fill16 p 16 1499 1510 16 unit unsigned char *"); (void)fill16(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fill16"); }
+    t5 = ((__INT64_TYPE__)0); t6 = h0_h.buf[((uint64_t)(t5) >= ((__UINT64_TYPE__)16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 34, 11), (int64_t)0) : (t5))]; t7 = HERO_STR_LIT(hero_str_20); t8 = ((__INT64_TYPE__)15); t9 = h0_h.buf[((uint64_t)(t8) >= ((__UINT64_TYPE__)16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 34, 26), (int64_t)0) : (t8))]; t10 = HERO_STR_LIT(hero_str_20); t11 = h0_h.after; hero_print_int(t6); hero_print_str(t7); hero_print_int(t9); hero_print_str(t10); hero_print_int(t11); hero_print_end();
     t12 = h_fficountedbyastatedextent_zero(); h0_h = t12; hero_pad_fill(&h0_h, sizeof(struct held), 1, hero_pad_g_1, hero_pad_n_1);
-    t15 = (void *)(h0_h.buf); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 36, 5}; _Static_assert(sizeof(*(unsigned char *)0) != 1 || ((uint64_t)(HELD_LEN) <= (uint64_t)sizeof(h0_h.buf)), "heroes-ffi-extent-stated fill16_const p HELD_LEN 1597 1608 16 bytes unsigned char *"); _Static_assert(sizeof(*(unsigned char *)0) == 1 || ((uint64_t)(HELD_LEN) <= (uint64_t)(sizeof(h0_h.buf) / sizeof(*(unsigned char *)0))), "heroes-ffi-extent-stated fill16_const p HELD_LEN 1597 1608 16 unit unsigned char *"); (void)fill16_const(t15); }
-    t16 = INT64_C(0); t17 = h0_h.buf[((uint64_t)(t16) >= UINT64_C(16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 37, 11), (int64_t)0) : (t16))]; t18 = HERO_STR_LIT(hero_str_20); t19 = INT64_C(15); t20 = h0_h.buf[((uint64_t)(t19) >= UINT64_C(16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 37, 26), (int64_t)0) : (t19))]; t21 = HERO_STR_LIT(hero_str_20); t22 = h0_h.after; hero_print_int(t17); hero_print_str(t18); hero_print_int(t20); hero_print_str(t21); hero_print_int(t22); hero_print_end();
+    t15 = (void *)(h0_h.buf); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 36, 5}; _Static_assert(sizeof(*(unsigned char *)0) != 1 || ((uint64_t)(HELD_LEN) <= (uint64_t)sizeof(h0_h.buf)), "heroes-ffi-extent-stated fill16_const p HELD_LEN 1597 1608 16 bytes unsigned char *"); _Static_assert(sizeof(*(unsigned char *)0) == 1 || ((uint64_t)(HELD_LEN) <= (uint64_t)(sizeof(h0_h.buf) / sizeof(*(unsigned char *)0))), "heroes-ffi-extent-stated fill16_const p HELD_LEN 1597 1608 16 unit unsigned char *"); (void)fill16_const(t15); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fill16_const"); }
+    t16 = ((__INT64_TYPE__)0); t17 = h0_h.buf[((uint64_t)(t16) >= ((__UINT64_TYPE__)16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 37, 11), (int64_t)0) : (t16))]; t18 = HERO_STR_LIT(hero_str_20); t19 = ((__INT64_TYPE__)15); t20 = h0_h.buf[((uint64_t)(t19) >= ((__UINT64_TYPE__)16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 37, 26), (int64_t)0) : (t19))]; t21 = HERO_STR_LIT(hero_str_20); t22 = h0_h.after; hero_print_int(t17); hero_print_str(t18); hero_print_int(t20); hero_print_str(t21); hero_print_int(t22); hero_print_end();
     t23 = h_fficountedbyastatedextent_zero(); h0_h = t23; hero_pad_fill(&h0_h, sizeof(struct held), 1, hero_pad_g_1, hero_pad_n_1);
-    t26 = (void *)(h0_h.buf); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 39, 5}; _Static_assert(sizeof(*(unsigned char *)0) != 1 || ((uint64_t)(16) <= (uint64_t)sizeof(h0_h.buf)), "heroes-ffi-extent-stated fill16_under p 1_6 1695 1706 16 bytes unsigned char *"); _Static_assert(sizeof(*(unsigned char *)0) == 1 || ((uint64_t)(16) <= (uint64_t)(sizeof(h0_h.buf) / sizeof(*(unsigned char *)0))), "heroes-ffi-extent-stated fill16_under p 1_6 1695 1706 16 unit unsigned char *"); (void)fill16_under(t26); }
-    t27 = INT64_C(15); t28 = h0_h.buf[((uint64_t)(t27) >= UINT64_C(16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 40, 11), (int64_t)0) : (t27))]; t29 = HERO_STR_LIT(hero_str_20); t30 = h0_h.after; hero_print_int(t28); hero_print_str(t29); hero_print_int(t30); hero_print_end();
+    t26 = (void *)(h0_h.buf); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 39, 5}; _Static_assert(sizeof(*(unsigned char *)0) != 1 || ((uint64_t)(16) <= (uint64_t)sizeof(h0_h.buf)), "heroes-ffi-extent-stated fill16_under p 1_6 1695 1706 16 bytes unsigned char *"); _Static_assert(sizeof(*(unsigned char *)0) == 1 || ((uint64_t)(16) <= (uint64_t)(sizeof(h0_h.buf) / sizeof(*(unsigned char *)0))), "heroes-ffi-extent-stated fill16_under p 1_6 1695 1706 16 unit unsigned char *"); (void)fill16_under(t26); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fill16_under"); }
+    t27 = ((__INT64_TYPE__)15); t28 = h0_h.buf[((uint64_t)(t27) >= ((__UINT64_TYPE__)16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 40, 11), (int64_t)0) : (t27))]; t29 = HERO_STR_LIT(hero_str_20); t30 = h0_h.after; hero_print_int(t28); hero_print_str(t29); hero_print_int(t30); hero_print_end();
     t31 = h_fficountedbyastatedextent_zero(); h0_h = t31; hero_pad_fill(&h0_h, sizeof(struct held), 1, hero_pad_g_1, hero_pad_n_1);
-    t34 = (void *)(h0_h.buf); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 42, 5}; _Static_assert(sizeof(*(void *)0) != 1 || ((uint64_t)(16) <= (uint64_t)sizeof(h0_h.buf)), "heroes-ffi-extent-stated fill16_hex p 0x10 1776 1787 16 bytes void *"); _Static_assert(sizeof(*(void *)0) == 1 || ((uint64_t)(16) <= (uint64_t)(sizeof(h0_h.buf) / sizeof(*(void *)0))), "heroes-ffi-extent-stated fill16_hex p 0x10 1776 1787 16 unit void *"); (void)fill16_hex(t34); }
-    t35 = INT64_C(15); t36 = h0_h.buf[((uint64_t)(t35) >= UINT64_C(16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 43, 11), (int64_t)0) : (t35))]; t37 = HERO_STR_LIT(hero_str_20); t38 = h0_h.after; hero_print_int(t36); hero_print_str(t37); hero_print_int(t38); hero_print_end();
+    t34 = (void *)(h0_h.buf); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 42, 5}; _Static_assert(sizeof(*(void *)0) != 1 || ((uint64_t)(16) <= (uint64_t)sizeof(h0_h.buf)), "heroes-ffi-extent-stated fill16_hex p 0x10 1776 1787 16 bytes void *"); _Static_assert(sizeof(*(void *)0) == 1 || ((uint64_t)(16) <= (uint64_t)(sizeof(h0_h.buf) / sizeof(*(void *)0))), "heroes-ffi-extent-stated fill16_hex p 0x10 1776 1787 16 unit void *"); (void)fill16_hex(t34); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fill16_hex"); }
+    t35 = ((__INT64_TYPE__)15); t36 = h0_h.buf[((uint64_t)(t35) >= ((__UINT64_TYPE__)16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 43, 11), (int64_t)0) : (t35))]; t37 = HERO_STR_LIT(hero_str_20); t38 = h0_h.after; hero_print_int(t36); hero_print_str(t37); hero_print_int(t38); hero_print_end();
     t39 = h_fficountedbyastatedextent_zero(); h0_h = t39; hero_pad_fill(&h0_h, sizeof(struct held), 1, hero_pad_g_1, hero_pad_n_1);
-    t42 = (void *)(h0_h.buf); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 45, 5}; _Static_assert(sizeof(*(int32_t *)0) != 1 || ((uint64_t)(4) <= (uint64_t)sizeof(h0_h.buf)), "heroes-ffi-extent-stated fill_ints4 p 4 1857 1868 16 bytes int32_t *"); _Static_assert(sizeof(*(int32_t *)0) == 1 || ((uint64_t)(4) <= (uint64_t)(sizeof(h0_h.buf) / sizeof(*(int32_t *)0))), "heroes-ffi-extent-stated fill_ints4 p 4 1857 1868 16 unit int32_t *"); (void)fill_ints4(t42); }
-    t43 = INT64_C(0); t44 = h0_h.buf[((uint64_t)(t43) >= UINT64_C(16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 46, 11), (int64_t)0) : (t43))]; t45 = HERO_STR_LIT(hero_str_20); t46 = INT64_C(12); t47 = h0_h.buf[((uint64_t)(t46) >= UINT64_C(16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 46, 26), (int64_t)0) : (t46))]; t48 = HERO_STR_LIT(hero_str_20); t49 = h0_h.after; hero_print_int(t44); hero_print_str(t45); hero_print_int(t47); hero_print_str(t48); hero_print_int(t49); hero_print_end();
-    t50 = INT64_C(0); t51 = INT64_C(0); t52 = (struct pair){.a = t50, .b = t51}; h1_pair = t52; hero_pad_fill(&h1_pair, sizeof(struct pair), 1, hero_pad_g_2, hero_pad_n_2);
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 48, 5}; _Static_assert(sizeof(*(struct pair *)0) != 1 || ((uint64_t)(1) <= (uint64_t)sizeof(h1_pair)), "heroes-ffi-extent-stated-record fill_pair p 1 1959 1975 0 bytes struct pair *"); _Static_assert(sizeof(*(struct pair *)0) == 1 || ((uint64_t)(1) <= (uint64_t)(sizeof(h1_pair) / sizeof(*(struct pair *)0))), "heroes-ffi-extent-stated-record fill_pair p 1 1959 1975 0 unit struct pair *"); hero_lend_local_name(hero_lend_h1_pair, "fill_pair", "p"); hero_pad_fill(&h1_pair, sizeof(struct pair), 1, hero_pad_g_2, hero_pad_n_2); (void)fill_pair(&h1_pair); }
+    t42 = (void *)(h0_h.buf); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 45, 5}; _Static_assert(sizeof(*(int32_t *)0) != 1 || ((uint64_t)(4) <= (uint64_t)sizeof(h0_h.buf)), "heroes-ffi-extent-stated fill_ints4 p 4 1857 1868 16 bytes int32_t *"); _Static_assert(sizeof(*(int32_t *)0) == 1 || ((uint64_t)(4) <= (uint64_t)(sizeof(h0_h.buf) / sizeof(*(int32_t *)0))), "heroes-ffi-extent-stated fill_ints4 p 4 1857 1868 16 unit int32_t *"); (void)fill_ints4(t42); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fill_ints4"); }
+    t43 = ((__INT64_TYPE__)0); t44 = h0_h.buf[((uint64_t)(t43) >= ((__UINT64_TYPE__)16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 46, 11), (int64_t)0) : (t43))]; t45 = HERO_STR_LIT(hero_str_20); t46 = ((__INT64_TYPE__)12); t47 = h0_h.buf[((uint64_t)(t46) >= ((__UINT64_TYPE__)16) ? (hero_panic_at("index out of range for a fixed array", "ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 46, 26), (int64_t)0) : (t46))]; t48 = HERO_STR_LIT(hero_str_20); t49 = h0_h.after; hero_print_int(t44); hero_print_str(t45); hero_print_int(t47); hero_print_str(t48); hero_print_int(t49); hero_print_end();
+    t50 = ((__INT64_TYPE__)0); t51 = ((__INT64_TYPE__)0); t52 = (struct pair){.a = t50, .b = t51}; h1_pair = t52; hero_pad_fill(&h1_pair, sizeof(struct pair), 1, hero_pad_g_2, hero_pad_n_2);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-counted-by-a-stated-extent.hero", "ffi-counted-by-a-stated-extent.main", 48, 5}; _Static_assert(sizeof(*(struct pair *)0) != 1 || ((uint64_t)(1) <= (uint64_t)sizeof(h1_pair)), "heroes-ffi-extent-stated-record fill_pair p 1 1959 1975 0 bytes struct pair *"); _Static_assert(sizeof(*(struct pair *)0) == 1 || ((uint64_t)(1) <= (uint64_t)(sizeof(h1_pair) / sizeof(*(struct pair *)0))), "heroes-ffi-extent-stated-record fill_pair p 1 1959 1975 0 unit struct pair *"); hero_lend_local_name(hero_lend_h1_pair, "fill_pair", "p"); hero_pad_fill(&h1_pair, sizeof(struct pair), 1, hero_pad_g_2, hero_pad_n_2); (void)fill_pair(&h1_pair); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fill_pair"); }
     t53 = h1_pair.a; t54 = HERO_STR_LIT(hero_str_20); t55 = h1_pair.b; hero_print_int(t53); hero_print_str(t54); hero_print_int(t55); hero_print_end(); hero_lend_local_give(hero_lend_h1_pair); return;
-#line 342 "fficountedbyastatedextent.c"
+#line 382 "fficountedbyastatedextent.c"
 }
 #undef h1_pair
-HERO_TU_LOCAL bool h_fficountedbyastatedextent_0Held_eq(const struct held *hero_a, const struct held *hero_b) {
+HERO_TU_LOCAL _Bool h_fficountedbyastatedextent_0Held_eq(const struct held *hero_a, const struct held *hero_b) {
     if (!((hero_a->buf[0] == hero_b->buf[0] && hero_a->buf[1] == hero_b->buf[1] && hero_a->buf[2] == hero_b->buf[2] && hero_a->buf[3] == hero_b->buf[3] && hero_a->buf[4] == hero_b->buf[4] && hero_a->buf[5] == hero_b->buf[5] && hero_a->buf[6] == hero_b->buf[6] && hero_a->buf[7] == hero_b->buf[7] && hero_a->buf[8] == hero_b->buf[8] && hero_a->buf[9] == hero_b->buf[9] && hero_a->buf[10] == hero_b->buf[10] && hero_a->buf[11] == hero_b->buf[11] && hero_a->buf[12] == hero_b->buf[12] && hero_a->buf[13] == hero_b->buf[13] && hero_a->buf[14] == hero_b->buf[14] && hero_a->buf[15] == hero_b->buf[15]))) return false;
     if (!(hero_a->after == hero_b->after)) return false;
     return true;
@@ -349,28 +389,28 @@ HERO_TU_LOCAL bool h_fficountedbyastatedextent_0Held_eq(const struct held *hero_
 
 HERO_TU_LOCAL uint64_t h_fficountedbyastatedextent_0Held_hash(const void *hero_elem) {
     const struct held *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[0])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[1])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[2])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[3])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[4])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[5])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[6])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[7])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[8])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[9])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[10])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[11])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[12])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[13])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[14])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_u8)->hash(&hero_v->buf[15])) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_int)->hash(&hero_v->after)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[0])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[1])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[2])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[3])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[4])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[5])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[6])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[7])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[8])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[9])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[10])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[11])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[12])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[13])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[14])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_u8)(&hero_v->buf[15])) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->after)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
-HERO_TU_LOCAL bool h_fficountedbyastatedextent_0Pair_eq(const struct pair *hero_a, const struct pair *hero_b) {
+HERO_TU_LOCAL _Bool h_fficountedbyastatedextent_0Pair_eq(const struct pair *hero_a, const struct pair *hero_b) {
     if (!(hero_a->a == hero_b->a)) return false;
     if (!(hero_a->b == hero_b->b)) return false;
     return true;
@@ -378,14 +418,14 @@ HERO_TU_LOCAL bool h_fficountedbyastatedextent_0Pair_eq(const struct pair *hero_
 
 HERO_TU_LOCAL uint64_t h_fficountedbyastatedextent_0Pair_hash(const void *hero_elem) {
     const struct pair *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->a)) * UINT64_C(0x100000001b3);
-    hero_h = (hero_h ^ (&hero_desc_i32)->hash(&hero_v->b)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->a)) * ((__UINT64_TYPE__)0x100000001b3);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_i32)(&hero_v->b)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -393,31 +433,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -425,31 +465,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -457,27 +497,27 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 

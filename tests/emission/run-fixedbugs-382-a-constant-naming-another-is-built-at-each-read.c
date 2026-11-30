@@ -109,23 +109,23 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_fr
 
 HERO_TU_LOCAL void h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_retain(const h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line *hero_v);
 HERO_TU_LOCAL void h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_release(h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line *hero_v);
-HERO_TU_LOCAL bool h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_eq(const h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line *hero_a, const h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_eq(const h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line *hero_a, const h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_retain(const h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape *hero_v);
 HERO_TU_LOCAL void h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_release(h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape *hero_v);
-HERO_TU_LOCAL bool h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_eq(const h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape *hero_a, const h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape *hero_b);
+HERO_TU_LOCAL _Bool h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_eq(const h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape *hero_a, const h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape *hero_b);
 HERO_TU_LOCAL uint64_t h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 static void h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_desc_copy(void *hero_dst, const void *hero_src) {
@@ -135,7 +135,7 @@ static void h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_desc_co
 static void h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_desc_drop(void *hero_elem) {
     h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_release((h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape *)hero_elem);
 }
-static bool h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_desc_eq(const void *hero_a, const void *hero_b) {
+static _Bool h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_desc_eq(const void *hero_a, const void *hero_b) {
     return h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_eq((const h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape *)hero_a, (const h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape *)hero_b);
 }
 HERO_TU_QUIET static const HeroDesc h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_desc = {
@@ -157,20 +157,20 @@ void h_fixedbugs382aconstantnaminganotherisbuiltateachread_main(void);
 
 #line 14 "tests/golden/run/fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero"
 int64_t h_fixedbugs382aconstantnaminganotherisbuiltateachread_BASE(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(40); return t1;
+    t1 = ((__INT64_TYPE__)40); return t1;
 #line 162 "fixedbugs382aconstantnaminganotherisbuiltateachread.c"
 }
 
 #if HERO_STATIC_CONSTANTS
 #line 17 "tests/golden/run/fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero"
-HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382aconstantnaminganotherisbuiltateachread_INNER_3, int64_t, &hero_desc_int, 2, INT64_C(1), INT64_C(2)); HeroArrayHeader * h_fixedbugs382aconstantnaminganotherisbuiltateachread_INNER(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382aconstantnaminganotherisbuiltateachread_INNER_3);
+HERO_ARRAY_STATIC(hero_constant_h_fixedbugs382aconstantnaminganotherisbuiltateachread_INNER_3, int64_t, &hero_desc_int, 2, ((__INT64_TYPE__)1), ((__INT64_TYPE__)2)); HeroArrayHeader * h_fixedbugs382aconstantnaminganotherisbuiltateachread_INNER(void) { return HERO_ARRAY_LIT(hero_constant_h_fixedbugs382aconstantnaminganotherisbuiltateachread_INNER_3);
 #line 168 "fixedbugs382aconstantnaminganotherisbuiltateachread.c"
 }
 #else
 
 #line 17 "tests/golden/run/fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero"
 HeroArrayHeader * h_fixedbugs382aconstantnaminganotherisbuiltateachread_INNER(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t3, *t4; HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(1); t2 = INT64_C(2); t3 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t4 = h0_own0; h0_own0 = t3; hero_array_decref(t4);
+    t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t4 = h0_own0; h0_own0 = t3; hero_array_decref(t4);
 #line 175 "fixedbugs382aconstantnaminganotherisbuiltateachread.c"
     hero_array_incref(t3);
     hero_array_release_at(&h0_own0);
@@ -200,7 +200,7 @@ HeroArrayHeader * h_fixedbugs382aconstantnaminganotherisbuiltateachread_ALIAS(vo
 
 #line 26 "tests/golden/run/fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero"
 HeroArrayHeader * h_fixedbugs382aconstantnaminganotherisbuiltateachread_SCALED(void) { HERO_NODEBUG HeroArrayHeader *h0_own0 = {0}, *t3, *t4; HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_BASE(); t2 = INT64_C(2); t3 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t4 = h0_own0; h0_own0 = t3; hero_array_decref(t4);
+    t1 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_BASE(); t2 = ((__INT64_TYPE__)2); t3 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t3, &t1); hero_array_push_owned(&t3, &t2); t4 = h0_own0; h0_own0 = t3; hero_array_decref(t4);
 #line 205 "fixedbugs382aconstantnaminganotherisbuiltateachread.c"
     hero_array_incref(t3);
     hero_array_release_at(&h0_own0);
@@ -219,8 +219,8 @@ HeroArrayHeader * h_fixedbugs382aconstantnaminganotherisbuiltateachread_SHAPES(v
 }
 
 #line 32 "tests/golden/run/fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero"
-HeroArrayHeader * h_fixedbugs382aconstantnaminganotherisbuiltateachread_PICK(void) { HERO_NODEBUG HeroArrayHeader *h0_r0 = {0}, *h1_own1 = {0}, *h2_own2 = {0}, *t8, *t9, *t10, *t11, *t12, *t13, *t14; HERO_NODEBUG int64_t t1, t2, t4, t5, t6, t7; HERO_NODEBUG bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_BASE(); t2 = INT64_C(10); t3 = t1 > t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1: t10 = h0_r0;
+HeroArrayHeader * h_fixedbugs382aconstantnaminganotherisbuiltateachread_PICK(void) { HERO_NODEBUG HeroArrayHeader *h0_r0 = {0}, *h1_own1 = {0}, *h2_own2 = {0}, *t8, *t9, *t10, *t11, *t12, *t13, *t14; HERO_NODEBUG int64_t t1, t2, t4, t5, t6, t7; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_BASE(); t2 = ((__INT64_TYPE__)10); t3 = t1 > t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1: t10 = h0_r0;
 #line 225 "fixedbugs382aconstantnaminganotherisbuiltateachread.c"
     hero_array_incref(t10);
     hero_array_release_at(&h0_r0);
@@ -229,7 +229,7 @@ HeroArrayHeader * h_fixedbugs382aconstantnaminganotherisbuiltateachread_PICK(voi
     return t10;
 hero_bb2:
 #line 34 "tests/golden/run/fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero"
-    t4 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_BASE(); t5 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_BASE(); t6 = INT64_C(2); if (__builtin_mul_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.PICK", 34, 16); t8 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t8, &t4); hero_array_push_owned(&t8, &t7); t11 = h1_own1; h1_own1 = t8; hero_array_decref(t11);
+    t4 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_BASE(); t5 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_BASE(); t6 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.PICK", 34, 16); t8 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t8, &t4); hero_array_push_owned(&t8, &t7); t11 = h1_own1; h1_own1 = t8; hero_array_decref(t11);
 #line 33
     t12 = h0_r0; hero_array_incref(t8); h0_r0 = t8; hero_array_decref(t12); goto hero_bb1; hero_bb3:
 #line 36
@@ -240,21 +240,21 @@ hero_bb2:
 }
 
 #line 38 "tests/golden/run/fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero"
-void h_fixedbugs382aconstantnaminganotherisbuiltateachread_main(void) { int64_t h0_total; int64_t h1_at; HERO_NODEBUG h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape h2_s0 = {0}, t52, t53, t55, t100; h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line h3_l = {0}; HeroArrayHeader * h4_copy = {0}; HERO_NODEBUG HeroArrayHeader *h5_own5 = {0}, *h6_own6 = {0}, *h7_own7 = {0}, *h8_own8 = {0}, *h9_own9 = {0}, *h10_own10 = {0}, *h11_own11 = {0}, *h12_own12 = {0}, *h13_own13 = {0}, *h14_own14 = {0}, *h15_own15 = {0}, *h16_own16 = {0}, *h17_own17 = {0}, *h18_own18 = {0}, *h19_own19 = {0}, *t7, *t11, *t15, *t19, *t25, *t34, *t36, *t37, *t40, *t41, *t44, *t48, *t50, *t57, *t61, *t62, *t64, *t68, *t70, *t74, *t76, *t80, *t84, *t86, *t89, *t90, *t91, *t92, *t93, *t94, *t95, *t96, *t97, *t98, *t99, *t101, *t102, *t103, *t104, *t106; HERO_NODEBUG int64_t t1, t2, t3, t4, t6, t8, t9, t10, t12, t13, t14, t16, t17, t18, t20, t21, t22, t23, t24, t26, t27, t28, t29, t30, t31, t32, t35, t45, t46, t49, t51, t54, t58, t59, t65, t66, t67, t69, t71, t72, t75, t77, t78, t81, t82, t85, t87, t88; HERO_NODEBUG bool t5, t38, t42, t63; HERO_NODEBUG HeroStr t33, t39, t43, t47, t60, t73, t79, t83; HERO_NODEBUG h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line t56, t105; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = INT64_C(0); h0_total = t1;
-    t2 = INT64_C(0); h1_at = t2; goto hero_bb1; hero_bb1:
+void h_fixedbugs382aconstantnaminganotherisbuiltateachread_main(void) { int64_t h0_total; int64_t h1_at; HERO_NODEBUG h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape h2_s0 = {0}, t52, t53, t55, t100; h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line h3_l = {0}; HeroArrayHeader * h4_copy = {0}; HERO_NODEBUG HeroArrayHeader *h5_own5 = {0}, *h6_own6 = {0}, *h7_own7 = {0}, *h8_own8 = {0}, *h9_own9 = {0}, *h10_own10 = {0}, *h11_own11 = {0}, *h12_own12 = {0}, *h13_own13 = {0}, *h14_own14 = {0}, *h15_own15 = {0}, *h16_own16 = {0}, *h17_own17 = {0}, *h18_own18 = {0}, *h19_own19 = {0}, *t7, *t11, *t15, *t19, *t25, *t34, *t36, *t37, *t40, *t41, *t44, *t48, *t50, *t57, *t61, *t62, *t64, *t68, *t70, *t74, *t76, *t80, *t84, *t86, *t89, *t90, *t91, *t92, *t93, *t94, *t95, *t96, *t97, *t98, *t99, *t101, *t102, *t103, *t104, *t106; HERO_NODEBUG int64_t t1, t2, t3, t4, t6, t8, t9, t10, t12, t13, t14, t16, t17, t18, t20, t21, t22, t23, t24, t26, t27, t28, t29, t30, t31, t32, t35, t45, t46, t49, t51, t54, t58, t59, t65, t66, t67, t69, t71, t72, t75, t77, t78, t81, t82, t85, t87, t88; HERO_NODEBUG _Bool t5, t38, t42, t63; HERO_NODEBUG HeroStr t33, t39, t43, t47, t60, t73, t79, t83; HERO_NODEBUG h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line t56, t105; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = ((__INT64_TYPE__)0); h0_total = t1;
+    t2 = ((__INT64_TYPE__)0); h1_at = t2; goto hero_bb1; hero_bb1:
 #line 42
-    t3 = h1_at; t4 = INT64_C(100); t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t6 = h0_total; t7 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_OUTER(); t89 = h5_own5; h5_own5 = t7; hero_array_decref(t89); t8 = h1_at; t9 = INT64_C(2); if (t9 == 0) hero_panic_at("division by zero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 31); if (t8 == INT64_MIN && t9 == INT64_C(-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 31); t10 = t8 % t9; t11 = ((void)((t7 == NULL || t10 < 0 || t10 >= t7->len) ? hero_panic_index_at(t7, t10, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 25) : (void)0), (void)(t7->elem->size != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t7 + 1))[t10]); t12 = INT64_C(1); t13 = ((void)((t11 == NULL || t12 < 0 || t12 >= t11->len) ? hero_panic_index_at(t11, t12, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 25) : (void)0), (void)(t11->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t11 + 1))[t12]); if (__builtin_add_overflow(t6, t13, &t14)) hero_panic_overflow_at("fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 17); t15 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_ALIAS(); t90 = h6_own6; h6_own6 = t15; hero_array_decref(t90); t16 = INT64_C(0); t17 = ((void)((t15 == NULL || t16 < 0 || t16 >= t15->len) ? hero_panic_index_at(t15, t16, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 44) : (void)0), (void)(t15->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t15 + 1))[t16]); if (__builtin_add_overflow(t14, t17, &t18)) hero_panic_overflow_at("fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 17); t19 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_SCALED(); t91 = h7_own7; h7_own7 = t19; hero_array_decref(t91); t20 = h1_at; t21 = INT64_C(2); if (t21 == 0) hero_panic_at("division by zero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 62); if (t20 == INT64_MIN && t21 == INT64_C(-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 62); t22 = t20 % t21; t23 = ((void)((t19 == NULL || t22 < 0 || t22 >= t19->len) ? hero_panic_index_at(t19, t22, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 55) : (void)0), (void)(t19->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t19 + 1))[t22]); if (__builtin_add_overflow(t18, t23, &t24)) hero_panic_overflow_at("fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 17); t25 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_PICK(); t92 = h8_own8; h8_own8 = t25; hero_array_decref(t92); t26 = INT64_C(1); t27 = ((void)((t25 == NULL || t26 < 0 || t26 >= t25->len) ? hero_panic_index_at(t25, t26, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 72) : (void)0), (void)(t25->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t25 + 1))[t26]); if (__builtin_add_overflow(t24, t27, &t28)) hero_panic_overflow_at("fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 17); h0_total = t28;
-    t29 = h1_at; t30 = INT64_C(1); if (__builtin_add_overflow(t29, t30, &t31)) hero_panic_overflow_at("fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 44, 14); h1_at = t31; goto hero_bb1; hero_bb3:
+    t3 = h1_at; t4 = ((__INT64_TYPE__)100); t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
+    t6 = h0_total; t7 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_OUTER(); t89 = h5_own5; h5_own5 = t7; hero_array_decref(t89); t8 = h1_at; t9 = ((__INT64_TYPE__)2); if (t9 == 0) hero_panic_at("division by zero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 31); if (t8 == (-__INT64_MAX__ - 1) && t9 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 31); t10 = t8 % t9; t11 = ((void)((t7 == ((void *)0) || t10 < 0 || t10 >= t7->len) ? hero_panic_index_at(t7, t10, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 25) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t7) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t7 + 1))[t10]); t12 = ((__INT64_TYPE__)1); t13 = ((void)((t11 == ((void *)0) || t12 < 0 || t12 >= t11->len) ? hero_panic_index_at(t11, t12, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 25) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t11) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t11 + 1))[t12]); if (__builtin_add_overflow(t6, t13, &t14)) hero_panic_overflow_at("fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 17); t15 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_ALIAS(); t90 = h6_own6; h6_own6 = t15; hero_array_decref(t90); t16 = ((__INT64_TYPE__)0); t17 = ((void)((t15 == ((void *)0) || t16 < 0 || t16 >= t15->len) ? hero_panic_index_at(t15, t16, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 44) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t15) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t15 + 1))[t16]); if (__builtin_add_overflow(t14, t17, &t18)) hero_panic_overflow_at("fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 17); t19 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_SCALED(); t91 = h7_own7; h7_own7 = t19; hero_array_decref(t91); t20 = h1_at; t21 = ((__INT64_TYPE__)2); if (t21 == 0) hero_panic_at("division by zero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 62); if (t20 == (-__INT64_MAX__ - 1) && t21 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 62); t22 = t20 % t21; t23 = ((void)((t19 == ((void *)0) || t22 < 0 || t22 >= t19->len) ? hero_panic_index_at(t19, t22, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 55) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t19) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t19 + 1))[t22]); if (__builtin_add_overflow(t18, t23, &t24)) hero_panic_overflow_at("fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 17); t25 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_PICK(); t92 = h8_own8; h8_own8 = t25; hero_array_decref(t92); t26 = ((__INT64_TYPE__)1); t27 = ((void)((t25 == ((void *)0) || t26 < 0 || t26 >= t25->len) ? hero_panic_index_at(t25, t26, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 72) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t25) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t25 + 1))[t26]); if (__builtin_add_overflow(t24, t27, &t28)) hero_panic_overflow_at("fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 43, 17); h0_total = t28;
+    t29 = h1_at; t30 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t29, t30, &t31)) hero_panic_overflow_at("fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 44, 14); h1_at = t31; goto hero_bb1; hero_bb3:
 #line 46
-    t32 = h0_total; t33 = HERO_STR_LIT(hero_str_20); t34 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_OUTER(); t93 = h9_own9; h9_own9 = t34; hero_array_decref(t93); t35 = INT64_C(1); t36 = ((void)((t34 == NULL || t35 < 0 || t35 >= t34->len) ? hero_panic_index_at(t34, t35, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 46, 23) : (void)0), (void)(t34->elem->size != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t34 + 1))[t35]); t37 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_INNER(); t94 = h10_own10; h10_own10 = t37; hero_array_decref(t94); t38 = hero_array_eq(t36, t37); t39 = HERO_STR_LIT(hero_str_20); t40 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_ALIAS(); t95 = h11_own11; h11_own11 = t40; hero_array_decref(t95); t41 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_INNER(); t96 = h12_own12; h12_own12 = t41; hero_array_decref(t96); t42 = hero_array_eq(t40, t41); t43 = HERO_STR_LIT(hero_str_20); t44 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_SCALED(); t97 = h13_own13; h13_own13 = t44; hero_array_decref(t97); t45 = INT64_C(0); t46 = ((void)((t44 == NULL || t45 < 0 || t45 >= t44->len) ? hero_panic_index_at(t44, t45, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 46, 68) : (void)0), (void)(t44->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t44 + 1))[t45]); t47 = HERO_STR_LIT(hero_str_20); t48 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_PICK(); t98 = h14_own14; h14_own14 = t48; hero_array_decref(t98); t49 = ((void)(t48 == NULL ? ((void)hero_array_len(t48), hero_unreachable()) : (void)0), t48->len); hero_print_int(t32); hero_print_str(t33); hero_print_bool(t38); hero_print_str(t39); hero_print_bool(t42); hero_print_str(t43); hero_print_int(t46); hero_print_str(t47); hero_print_int(t49); hero_print_end();
+    t32 = h0_total; t33 = HERO_STR_LIT(hero_str_20); t34 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_OUTER(); t93 = h9_own9; h9_own9 = t34; hero_array_decref(t93); t35 = ((__INT64_TYPE__)1); t36 = ((void)((t34 == ((void *)0) || t35 < 0 || t35 >= t34->len) ? hero_panic_index_at(t34, t35, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 46, 23) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t34) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t34 + 1))[t35]); t37 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_INNER(); t94 = h10_own10; h10_own10 = t37; hero_array_decref(t94); t38 = hero_array_eq(t36, t37); t39 = HERO_STR_LIT(hero_str_20); t40 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_ALIAS(); t95 = h11_own11; h11_own11 = t40; hero_array_decref(t95); t41 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_INNER(); t96 = h12_own12; h12_own12 = t41; hero_array_decref(t96); t42 = hero_array_eq(t40, t41); t43 = HERO_STR_LIT(hero_str_20); t44 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_SCALED(); t97 = h13_own13; h13_own13 = t44; hero_array_decref(t97); t45 = ((__INT64_TYPE__)0); t46 = ((void)((t44 == ((void *)0) || t45 < 0 || t45 >= t44->len) ? hero_panic_index_at(t44, t45, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 46, 68) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t44) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t44 + 1))[t45]); t47 = HERO_STR_LIT(hero_str_20); t48 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_PICK(); t98 = h14_own14; h14_own14 = t48; hero_array_decref(t98); t49 = ((void)(t48 == ((void *)0) ? ((void)hero_array_len(t48), hero_unreachable()) : (void)0), t48->len); hero_print_int(t32); hero_print_str(t33); hero_print_bool(t38); hero_print_str(t39); hero_print_bool(t42); hero_print_str(t43); hero_print_int(t46); hero_print_str(t47); hero_print_int(t49); hero_print_end();
 #line 48
-    t50 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_SHAPES(); t99 = h15_own15; h15_own15 = t50; hero_array_decref(t99); t51 = INT64_C(0); t52 = ((void)((t50 == NULL || t51 < 0 || t51 >= t50->len) ? hero_panic_index_at(t50, t51, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 48, 11) : (void)0), (void)(t50->elem->size != sizeof(h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape) ? hero_unreachable() : (void)0), ((h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape const *)(const void *)(t50 + 1))[t51]); t100 = h2_s0; h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_retain(&t52); h2_s0 = t52; h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_release(&t100); t53 = h2_s0; t54 = t53.hero_tag; switch (t54) { case 0: goto hero_bb5; default: hero_unreachable(); } hero_bb4:
+    t50 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_SHAPES(); t99 = h15_own15; h15_own15 = t50; hero_array_decref(t99); t51 = ((__INT64_TYPE__)0); t52 = ((void)((t50 == ((void *)0) || t51 < 0 || t51 >= t50->len) ? hero_panic_index_at(t50, t51, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 48, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t50) != sizeof(h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape) ? hero_unreachable() : (void)0), ((h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape const *)(const void *)(t50 + 1))[t51]); t100 = h2_s0; h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_retain(&t52); h2_s0 = t52; h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_release(&t100); t53 = h2_s0; t54 = t53.hero_tag; switch (t54) { case 0: goto hero_bb5; default: hero_unreachable(); } hero_bb4:
 #line 51
     t64 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_OUTER(); t101 = h16_own16; h16_own16 = t64; hero_array_decref(t101); t102 = h4_copy; hero_array_incref(t64); h4_copy = t64; hero_array_decref(t102);
-    t65 = INT64_C(0); t66 = INT64_C(0); t67 = INT64_C(9); hero_array_unshare(&(h4_copy)); { HERO_NODEBUG HeroArrayHeader **hero_slot = &((*((void)((h4_copy == NULL || t65 < 0 || t65 >= h4_copy->len) ? hero_panic_index_at(h4_copy, t65, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 52, 5) : (void)0), (void)(h4_copy->elem->size != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), (HeroArrayHeader * *)(void *)(h4_copy + 1) + t65))); if (*hero_slot == NULL || t66 < 0 || t66 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t66, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 52, 5); hero_array_set(hero_slot, t66, &t67); }
-    t68 = h4_copy; t69 = INT64_C(0); t70 = ((void)((t68 == NULL || t69 < 0 || t69 >= t68->len) ? hero_panic_index_at(t68, t69, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 53, 11) : (void)0), (void)(t68->elem->size != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t68 + 1))[t69]); t71 = INT64_C(0); t72 = ((void)((t70 == NULL || t71 < 0 || t71 >= t70->len) ? hero_panic_index_at(t70, t71, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 53, 11) : (void)0), (void)(t70->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t70 + 1))[t71]); t73 = HERO_STR_LIT(hero_str_20); t74 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_OUTER(); t103 = h17_own17; h17_own17 = t74; hero_array_decref(t103); t75 = INT64_C(0); t76 = ((void)((t74 == NULL || t75 < 0 || t75 >= t74->len) ? hero_panic_index_at(t74, t75, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 53, 28) : (void)0), (void)(t74->elem->size != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t74 + 1))[t75]); t77 = INT64_C(0); t78 = ((void)((t76 == NULL || t77 < 0 || t77 >= t76->len) ? hero_panic_index_at(t76, t77, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 53, 28) : (void)0), (void)(t76->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t76 + 1))[t77]); t79 = HERO_STR_LIT(hero_str_20); t80 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_INNER(); t104 = h18_own18; h18_own18 = t80; hero_array_decref(t104); t81 = INT64_C(0); t82 = ((void)((t80 == NULL || t81 < 0 || t81 >= t80->len) ? hero_panic_index_at(t80, t81, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 53, 46) : (void)0), (void)(t80->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t80 + 1))[t81]); t83 = HERO_STR_LIT(hero_str_20); t84 = h4_copy; t85 = INT64_C(1); t86 = ((void)((t84 == NULL || t85 < 0 || t85 >= t84->len) ? hero_panic_index_at(t84, t85, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 53, 61) : (void)0), (void)(t84->elem->size != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t84 + 1))[t85]); t87 = INT64_C(0); t88 = ((void)((t86 == NULL || t87 < 0 || t87 >= t86->len) ? hero_panic_index_at(t86, t87, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 53, 61) : (void)0), (void)(t86->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t86 + 1))[t87]); hero_print_int(t72); hero_print_str(t73); hero_print_int(t78); hero_print_str(t79); hero_print_int(t82); hero_print_str(t83); hero_print_int(t88); hero_print_end();
+    t65 = ((__INT64_TYPE__)0); t66 = ((__INT64_TYPE__)0); t67 = ((__INT64_TYPE__)9); hero_array_unshare(&(h4_copy)); { HERO_NODEBUG HeroArrayHeader **hero_slot = &((*((void)((h4_copy == ((void *)0) || t65 < 0 || t65 >= h4_copy->len) ? hero_panic_index_at(h4_copy, t65, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 52, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h4_copy) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), (HeroArrayHeader * *)(void *)(h4_copy + 1) + t65))); if (*hero_slot == ((void *)0) || t66 < 0 || t66 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t66, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 52, 5); hero_array_set(hero_slot, t66, &t67); }
+    t68 = h4_copy; t69 = ((__INT64_TYPE__)0); t70 = ((void)((t68 == ((void *)0) || t69 < 0 || t69 >= t68->len) ? hero_panic_index_at(t68, t69, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 53, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t68) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t68 + 1))[t69]); t71 = ((__INT64_TYPE__)0); t72 = ((void)((t70 == ((void *)0) || t71 < 0 || t71 >= t70->len) ? hero_panic_index_at(t70, t71, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 53, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t70) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t70 + 1))[t71]); t73 = HERO_STR_LIT(hero_str_20); t74 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_OUTER(); t103 = h17_own17; h17_own17 = t74; hero_array_decref(t103); t75 = ((__INT64_TYPE__)0); t76 = ((void)((t74 == ((void *)0) || t75 < 0 || t75 >= t74->len) ? hero_panic_index_at(t74, t75, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 53, 28) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t74) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t74 + 1))[t75]); t77 = ((__INT64_TYPE__)0); t78 = ((void)((t76 == ((void *)0) || t77 < 0 || t77 >= t76->len) ? hero_panic_index_at(t76, t77, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 53, 28) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t76) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t76 + 1))[t77]); t79 = HERO_STR_LIT(hero_str_20); t80 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_INNER(); t104 = h18_own18; h18_own18 = t80; hero_array_decref(t104); t81 = ((__INT64_TYPE__)0); t82 = ((void)((t80 == ((void *)0) || t81 < 0 || t81 >= t80->len) ? hero_panic_index_at(t80, t81, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 53, 46) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t80) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t80 + 1))[t81]); t83 = HERO_STR_LIT(hero_str_20); t84 = h4_copy; t85 = ((__INT64_TYPE__)1); t86 = ((void)((t84 == ((void *)0) || t85 < 0 || t85 >= t84->len) ? hero_panic_index_at(t84, t85, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 53, 61) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t84) != sizeof(HeroArrayHeader *) ? hero_unreachable() : (void)0), ((HeroArrayHeader * const *)(const void *)(t84 + 1))[t85]); t87 = ((__INT64_TYPE__)0); t88 = ((void)((t86 == ((void *)0) || t87 < 0 || t87 >= t86->len) ? hero_panic_index_at(t86, t87, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 53, 61) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t86) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t86 + 1))[t87]); hero_print_int(t72); hero_print_str(t73); hero_print_int(t78); hero_print_str(t79); hero_print_int(t82); hero_print_str(t83); hero_print_int(t88); hero_print_end();
 #line 259 "fixedbugs382aconstantnaminganotherisbuiltateachread.c"
     h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_release(hero_slot_escape(&h2_s0));
     h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_release(hero_slot_escape(&h3_l));
@@ -277,7 +277,7 @@ void h_fixedbugs382aconstantnaminganotherisbuiltateachread_main(void) { int64_t 
     return;
 hero_bb5:
 #line 49 "tests/golden/run/fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero"
-    t55 = h2_s0; t56 = t55.hero_as.hero_c_line; t105 = h3_l; h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_retain(&t56); h3_l = t56; h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_release(&t105); t57 = h3_l.f_pts; t58 = INT64_C(1); t59 = ((void)((t57 == NULL || t58 < 0 || t58 >= t57->len) ? hero_panic_index_at(t57, t58, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 49, 26) : (void)0), (void)(t57->elem->size != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t57 + 1))[t58]); t60 = HERO_STR_LIT(hero_str_20); t61 = h3_l.f_pts; t62 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_INNER(); t106 = h19_own19; h19_own19 = t62; hero_array_decref(t106); t63 = hero_array_eq(t61, t62); hero_print_int(t59); hero_print_str(t60); hero_print_bool(t63); hero_print_end(); goto hero_bb4;
+    t55 = h2_s0; t56 = t55.hero_as.hero_c_line; t105 = h3_l; h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_retain(&t56); h3_l = t56; h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_release(&t105); t57 = h3_l.f_pts; t58 = ((__INT64_TYPE__)1); t59 = ((void)((t57 == ((void *)0) || t58 < 0 || t58 >= t57->len) ? hero_panic_index_at(t57, t58, "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.hero", "fixedbugs-382-a-constant-naming-another-is-built-at-each-read.main", 49, 26) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t57) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t57 + 1))[t58]); t60 = HERO_STR_LIT(hero_str_20); t61 = h3_l.f_pts; t62 = h_fixedbugs382aconstantnaminganotherisbuiltateachread_INNER(); t106 = h19_own19; h19_own19 = t62; hero_array_decref(t106); t63 = hero_array_eq(t61, t62); hero_print_int(t59); hero_print_str(t60); hero_print_bool(t63); hero_print_end(); goto hero_bb4;
 #line 282 "fixedbugs382aconstantnaminganotherisbuiltateachread.c"
 }
 HERO_TU_LOCAL void h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_retain(const h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line *hero_v) {
@@ -288,15 +288,15 @@ HERO_TU_LOCAL void h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_
     hero_array_decref(hero_v->f_pts);
 }
 
-HERO_TU_LOCAL bool h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_eq(const h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line *hero_a, const h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_eq(const h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line *hero_a, const h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line *hero_b) {
     if (!(hero_array_eq(hero_a->f_pts, hero_b->f_pts))) return false;
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_hash(const void *hero_elem) {
     const h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line *hero_v = hero_elem;
-    uint64_t hero_h = UINT64_C(0xcbf29ce484222325);
-    hero_h = (hero_h ^ (&hero_desc_array)->hash(&hero_v->f_pts)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = ((__UINT64_TYPE__)0xcbf29ce484222325);
+    hero_h = (hero_h ^ HERO_DESC_HASH(&hero_desc_array)(&hero_v->f_pts)) * ((__UINT64_TYPE__)0x100000001b3);
     return hero_h;
 }
 
@@ -314,7 +314,7 @@ HERO_TU_LOCAL void h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_
     }
 }
 
-HERO_TU_LOCAL bool h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_eq(const h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape *hero_a, const h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape *hero_b) {
+HERO_TU_LOCAL _Bool h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_eq(const h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape *hero_a, const h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
     switch (hero_a->hero_tag) {
         case h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_tag_line: return h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_eq(&hero_a->hero_as.hero_c_line, &hero_b->hero_as.hero_c_line);
@@ -324,16 +324,16 @@ HERO_TU_LOCAL bool h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_
 
 HERO_TU_LOCAL uint64_t h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_hash(const void *hero_elem) {
     const h_fixedbugs382aconstantnaminganotherisbuiltateachread_Shape *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
     switch (hero_v->hero_tag) {
-        case h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_tag_line: return (hero_h ^ h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_hash(&hero_v->hero_as.hero_c_line)) * UINT64_C(0x100000001b3);
+        case h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_tag_line: return (hero_h ^ h_fixedbugs382aconstantnaminganotherisbuiltateachread_0Shape_c_line_hash(&hero_v->hero_as.hero_c_line)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     hero_unreachable();
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_incref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -341,31 +341,31 @@ HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         hero_str_decref(hero_v->hero_as.hero_ok);
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_str)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_str)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem) {
     const h_0opt_f87774a *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_str)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_str)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -373,31 +373,31 @@ HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
     return true;
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem) {
     const h_0opt_a8ea2 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
     return hero_h;
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_retain(&hero_v->hero_as.hero_err);
@@ -405,27 +405,27 @@ HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
 }
 
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v) {
-    if (hero_v->hero_tag == INT64_C(0)) {
+    if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
         return;
     } else {
         hero_failure_release(&hero_v->hero_as.hero_err);
     }
 }
 
-HERO_TU_LOCAL bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
+HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;
-    if (hero_a->hero_tag != INT64_C(0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
-    return (&hero_desc_int)->eq(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
+    if (hero_a->hero_tag != ((__INT64_TYPE__)0)) return hero_failure_eq(&hero_a->hero_as.hero_err, &hero_b->hero_as.hero_err);
+    return HERO_DESC_EQ(&hero_desc_int)(&hero_a->hero_as.hero_ok, &hero_b->hero_as.hero_ok);
 }
 
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     const h_0opt_e201354 *hero_v = hero_elem;
-    uint64_t hero_h = (UINT64_C(0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
-        * UINT64_C(0x100000001b3);
-    if (hero_v->hero_tag != INT64_C(0)) {
-        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * UINT64_C(0x100000001b3);
+    uint64_t hero_h = (((__UINT64_TYPE__)0xcbf29ce484222325) ^ (uint64_t)hero_v->hero_tag)
+        * ((__UINT64_TYPE__)0x100000001b3);
+    if (hero_v->hero_tag != ((__INT64_TYPE__)0)) {
+        return (hero_h ^ hero_failure_hash(&hero_v->hero_as.hero_err)) * ((__UINT64_TYPE__)0x100000001b3);
     }
-    return (hero_h ^ (&hero_desc_int)->hash(&hero_v->hero_as.hero_ok)) * UINT64_C(0x100000001b3);
+    return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
 

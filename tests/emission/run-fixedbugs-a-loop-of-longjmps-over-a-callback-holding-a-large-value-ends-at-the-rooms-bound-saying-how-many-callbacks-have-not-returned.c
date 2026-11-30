@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -165,7 +166,8 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return he
 HERO_STR_STATIC(hero_str_3fde57b4, "jumping over a callback that holds a 256 KB record");
 HERO_STR_STATIC(hero_str_43c1a33f, "jumped, sum ");
 
-#line 169 "fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.c"
+#line 170 "fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.c"
+/* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef struct h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E0 {
     int64_t f_x;
 } h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E0;
@@ -266,7 +268,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 14 "tests/golden/run/fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero"
+#line 22 "tests/golden/run/fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_try(h_0fn_48ac9712 hero_a0) { (void)(ab_try)(hero_a0); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
@@ -277,7 +279,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 281 "fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.c"
+#line 283 "fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_0E0_eq(const h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E0 *hero_a, const h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E0 *hero_b);
@@ -294,14 +296,20 @@ HERO_TU_LOCAL _Bool h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueend
 HERO_TU_LOCAL uint64_t h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_0E5_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
 HERO_TU_LOCAL void h_0opt_f87774a_release(h_0opt_f87774a *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_f87774a_eq(const h_0opt_f87774a *hero_a, const h_0opt_f87774a *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_f87774a_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_a8ea2_retain(const h_0opt_a8ea2 *hero_v);
 HERO_TU_LOCAL void h_0opt_a8ea2_release(h_0opt_a8ea2 *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_a8ea2_eq(const h_0opt_a8ea2 *hero_a, const h_0opt_a8ea2 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_a8ea2_hash(const void *hero_elem);
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v);
 HERO_TU_LOCAL void h_0opt_e201354_release(h_0opt_e201354 *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v);
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v);
 HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt_e201354 *hero_b);
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
@@ -313,57 +321,91 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
 __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 int64_t h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown(int64_t h0_n);
 int64_t h_0cb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown(int64_t h0_n);
+void hero_cbt_h_0cb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown(void);
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown);
 __attribute__((__unused__)) static void (*hero_callback_of(void (*hero_f)(void)))(void) {
     hero_signal_learn();
-    if (hero_f == (void (*)(void))h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown) return (void (*)(void))h_0cb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown;
-    return hero_f;
+    if (hero_f == (void (*)(void))h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown) return (void (*)(void))HERO_CB_HANDED(hero_cbt_h_0cb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown, h_0cb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown, hero_cbd_h_0cb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown);
+    return hero_cb_value_given(hero_f);
+}
+
+struct hero_ccx_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_throw { void *hero_b; };
+__attribute__((__no_sanitize__("undefined"))) static void hero_ccr_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_throw(void *hero_p) {
+    struct hero_ccx_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_throw *hero_v = (struct hero_ccx_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_throw *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    (void)ab_throw();
+}
+__attribute__((__unused__)) static void hero_ccd_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_throw(void) {
+    if (hero_cb_current == 0) { (void)ab_throw(); return; }
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_throw hero_v = {0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_throw, hero_c);
+    hero_cb_door_close(&hero_h);
+}
+struct hero_ccx_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_try { void *hero_b; h_0fn_48ac9712 hero_a0; };
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_try(void *hero_p) {
+    struct hero_ccx_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_try *hero_v = (struct hero_ccx_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_try *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return ab_try(hero_v->hero_a0);
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_try(h_0fn_48ac9712 hero_a0) {
+    if (hero_cb_current == 0) return ab_try(hero_a0);
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_try hero_v = {0, hero_a0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_try, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
 }
 
 
-#line 70 "tests/golden/run/fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero"
+#line 78 "tests/golden/run/fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero"
 __attribute__((__noinline__)) void h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_e4(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *hero_out, int64_t h0_n) {
-#line 70
+#line 78
 #define t38 (*hero_big_t38)
-#line 70
+#line 78
     h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E0 h1_v0; h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E1 h2_v1; h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E2 h3_v2; h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E3 h4_v3; HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E0 t2, t3, t4, t5, t6, t7, t8, t9, t10; HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E1 t11, t12, t13, t14, t15, t16, t17, t18, t19; HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E2 t20, t21, t22, t23, t24, t25, t26, t27, t28; HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E3 t29, t30, t31, t32, t33, t34, t35, t36, t37; HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *const hero_big_t38 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *)hero_frame_take(sizeof(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E0){.f_x = t1}; h1_v0 = t2;
     t3 = h1_v0; t4 = h1_v0; t5 = h1_v0; t6 = h1_v0; t7 = h1_v0; t8 = h1_v0; t9 = h1_v0; t10 = h1_v0; t11 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E1){.f_a = t3, .f_b = t4, .f_c = t5, .f_d = t6, .f_e = t7, .f_f = t8, .f_g = t9, .f_h = t10}; h2_v1 = t11;
     t12 = h2_v1; t13 = h2_v1; t14 = h2_v1; t15 = h2_v1; t16 = h2_v1; t17 = h2_v1; t18 = h2_v1; t19 = h2_v1; t20 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E2){.f_a = t12, .f_b = t13, .f_c = t14, .f_d = t15, .f_e = t16, .f_f = t17, .f_g = t18, .f_h = t19}; h3_v2 = t20;
     t21 = h3_v2; t22 = h3_v2; t23 = h3_v2; t24 = h3_v2; t25 = h3_v2; t26 = h3_v2; t27 = h3_v2; t28 = h3_v2; t29 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E3){.f_a = t21, .f_b = t22, .f_c = t23, .f_d = t24, .f_e = t25, .f_f = t26, .f_g = t27, .f_h = t28}; h4_v3 = t29;
     t30 = h4_v3; t31 = h4_v3; t32 = h4_v3; t33 = h4_v3; t34 = h4_v3; t35 = h4_v3; t36 = h4_v3; t37 = h4_v3; t38 = *(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *)__builtin_memset(&t38, 0, sizeof t38); t38.f_a = t30; t38.f_b = t31; t38.f_c = t32; t38.f_d = t33; t38.f_e = t34; t38.f_f = t35; t38.f_g = t36; t38.f_h = t37; if (hero_out != ((void *)0)) *hero_out = t38; hero_frame_give(hero_big_t38); return;
-#line 335 "fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.c"
+#line 377 "fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.c"
 }
 #undef t38
 
-#line 77 "tests/golden/run/fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero"
+#line 85 "tests/golden/run/fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero"
 __attribute__((__noinline__)) void h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_e5(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E5 *hero_out, int64_t h0_n) {
-#line 77
+#line 85
 #define h1_v4 (*hero_big_h1_v4)
-#line 77
+#line 85
 #define t2 (*hero_big_t2)
-#line 77
+#line 85
 #define t3 (*hero_big_t3)
-#line 77
+#line 85
 #define t4 (*hero_big_t4)
-#line 77
+#line 85
 #define t5 (*hero_big_t5)
-#line 77
+#line 85
 #define t6 (*hero_big_t6)
-#line 77
+#line 85
 #define t7 (*hero_big_t7)
-#line 77
+#line 85
 #define t8 (*hero_big_t8)
-#line 77
+#line 85
 #define t9 (*hero_big_t9)
-#line 77
+#line 85
 #define t10 (*hero_big_t10)
-#line 77
+#line 85
 #define t11 (*hero_big_t11)
-#line 77
+#line 85
     h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *const hero_big_h1_v4 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *)hero_frame_take(sizeof(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4)); HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *const hero_big_t2 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *)hero_frame_take(sizeof(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4)); HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *const hero_big_t3 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *)hero_frame_take(sizeof(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4)); HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *const hero_big_t4 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *)hero_frame_take(sizeof(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4)); HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *const hero_big_t5 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *)hero_frame_take(sizeof(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4)); HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *const hero_big_t6 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *)hero_frame_take(sizeof(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4)); HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *const hero_big_t7 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *)hero_frame_take(sizeof(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4)); HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *const hero_big_t8 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *)hero_frame_take(sizeof(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4)); HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *const hero_big_t9 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *)hero_frame_take(sizeof(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4)); HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *const hero_big_t10 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4 *)hero_frame_take(sizeof(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E4)); HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E5 *const hero_big_t11 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E5 *)hero_frame_take(sizeof(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_e4(&t2, t1); h1_v4 = t2;
     t3 = h1_v4; t4 = h1_v4; t5 = h1_v4; t6 = h1_v4; t7 = h1_v4; t8 = h1_v4; t9 = h1_v4; t10 = h1_v4; t11 = *(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E5 *)__builtin_memset(&t11, 0, sizeof t11); t11.f_a = t3; t11.f_b = t4; t11.f_c = t5; t11.f_d = t6; t11.f_e = t7; t11.f_f = t8; t11.f_g = t9; t11.f_h = t10; if (hero_out != ((void *)0)) *hero_out = t11; hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t9); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v4); return;
-#line 367 "fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.c"
+#line 409 "fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.c"
 }
 #undef h1_v4
 #undef t2
@@ -377,41 +419,46 @@ __attribute__((__noinline__)) void h_fixedbugsaloopoflongjmpsoveracallbackholdin
 #undef t10
 #undef t11
 
-#line 81 "tests/golden/run/fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero"
+#line 89 "tests/golden/run/fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero"
 __attribute__((__noinline__)) int64_t h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown(int64_t h0_n) {
-#line 81
+#line 89
 #define h1_v (*hero_big_h1_v)
-#line 81
+#line 89
 #define t2 (*hero_big_t2)
-#line 81
+#line 89
     hero_thread_guard("fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.thrown"); h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E5 *const hero_big_h1_v = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E5 *)hero_frame_take(sizeof(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E5)); HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E5 *const hero_big_t2 = (h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E5 *)hero_frame_take(sizeof(h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_e5(&t2, t1); h1_v = t2;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero", "fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.thrown", 83, 5}; (void)ab_throw(); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero", "fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.thrown", 91, 5}; (void)hero_ccd_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_throw(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ab_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
     t3 = h1_v.f_a.f_a.f_a.f_a.f_a.f_x; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v); return t3;
-#line 392 "fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.c"
+#line 434 "fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.c"
 }
 #undef h1_v
 #undef t2
 
-__attribute__((__noinline__)) int64_t h_0cb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown(int64_t h0_n) {
-    hero_callback_entered("fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.thrown", __builtin_return_address(0), __builtin_frame_address(0));
+HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown);
+__attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown(int64_t h0_n) {
+    HERO_CB_ENTERED("fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.thrown", hero_cbd_h_0cb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown); HERO_NODEBUG uint64_t hero_unwound __attribute__((__cleanup__(hero_unwind_thunk))) = hero_unwind_handed(&hero_unwound, __builtin_frame_address(0), (void (*)(void))h_0rcb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown);
     int64_t hero_result = h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown(h0_n);
     hero_callback_left();
     return hero_result;
 }
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown, hero_cbd_h_0cb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown, h_0rcb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown, "fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.thrown", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+__attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown(int64_t h0_n) {
+    return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown, h_0rcb_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown))(h0_n);
+}
 
-#line 86 "tests/golden/run/fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero"
+#line 94 "tests/golden/run/fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero"
 void h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_main(void) { int64_t h0_sum; HERO_NODEBUG HeroArrayHeader *h1_xs0 = {0}, *h3_own3 = {0}, *t5, *t8, *t20, *t21; HERO_NODEBUG int64_t h2_i0, t2, t3, t4, t6, t7, t9, t11, t13, t14, t15, t16, t17, t19; HERO_NODEBUG HeroStr t1, t18; HERO_NODEBUG _Bool t10; HERO_NODEBUG h_0fn_48ac9712 t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_3fde57b4); hero_print_str(t1); hero_print_end();
     t2 = ((__INT64_TYPE__)0); h0_sum = t2;
-#line 90
-    t3 = ((__INT64_TYPE__)0); t4 = ((__INT64_TYPE__)5000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero", "fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.main", 90, 14}; t5 = h_library_range(t3, t4, &hero_here); } t20 = h3_own3; h3_own3 = t5; hero_array_decref(t20); t21 = h1_xs0; hero_array_incref(t5); h1_xs0 = t5; hero_array_decref(t21); t6 = ((__INT64_TYPE__)0); h2_i0 = t6; goto hero_bb1; hero_bb1: t7 = h2_i0; t8 = h1_xs0; t9 = ((void)(t8 == ((void *)0) ? ((void)hero_array_len(t8), hero_unreachable()) : (void)0), t8->len); t10 = t7 < t9; if (t10) goto hero_bb2; else goto hero_bb4; hero_bb2:
-    t11 = h0_sum; t12 = h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero", "fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.main", 91, 21}; t13 = ab_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t12)); } if (__builtin_add_overflow(t11, t13, &t14)) hero_panic_overflow_at("fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero", "fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.main", 91, 15); h0_sum = t14; goto hero_bb3; hero_bb3:
-#line 90
-    t15 = h2_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero", "fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.main", 90, 9); h2_i0 = t17; goto hero_bb1; hero_bb4:
-#line 93
+#line 98
+    t3 = ((__INT64_TYPE__)0); t4 = ((__INT64_TYPE__)5000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero", "fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.main", 98, 14}; t5 = h_library_range(t3, t4, &hero_here); } t20 = h3_own3; h3_own3 = t5; hero_array_decref(t20); t21 = h1_xs0; hero_array_incref(t5); h1_xs0 = t5; hero_array_decref(t21); t6 = ((__INT64_TYPE__)0); h2_i0 = t6; goto hero_bb1; hero_bb1: t7 = h2_i0; t8 = h1_xs0; t9 = ((void)(t8 == ((void *)0) ? ((void)hero_array_len(t8), hero_unreachable()) : (void)0), t8->len); t10 = t7 < t9; if (t10) goto hero_bb2; else goto hero_bb4; hero_bb2:
+    t11 = h0_sum; t12 = h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_thrown; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero", "fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.main", 99, 21}; t13 = hero_ccd_h_fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned_ab_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t12)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ab_try"); hero_unwind_returned(__builtin_frame_address(0)); } if (__builtin_add_overflow(t11, t13, &t14)) hero_panic_overflow_at("fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero", "fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.main", 99, 15); h0_sum = t14; goto hero_bb3; hero_bb3:
+#line 98
+    t15 = h2_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.hero", "fixedbugs-a-loop-of-longjmps-over-a-callback-holding-a-large-value-ends-at-the-rooms-bound-saying-how-many-callbacks-have-not-returned.main", 98, 9); h2_i0 = t17; goto hero_bb1; hero_bb4:
+#line 101
     t18 = HERO_STR_LIT(hero_str_43c1a33f); t19 = h0_sum; hero_print_str(t18); hero_print_int(t19); hero_print_end();
-#line 415 "fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.c"
+#line 462 "fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.c"
     hero_array_release_at(&h1_xs0);
     hero_array_release_at(&h3_own3);
     return;
@@ -425,7 +472,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 429 "fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.c"
+#line 476 "fixedbugsaloopoflongjmpsoveracallbackholdingalargevalueendsattheroomsboundsayinghowmanycallbackshavenotreturned.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);
@@ -673,6 +720,24 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem) {
     return (hero_h ^ HERO_DESC_HASH(&hero_desc_int)(&hero_v->hero_as.hero_ok)) * ((__UINT64_TYPE__)0x100000001b3);
 }
 
+HERO_TU_LOCAL void h_0opt_f87774a_unwound_release(void *hero_v) {
+    h_0opt_f87774a_release((h_0opt_f87774a *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_f87774a_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_f87774a), h_0opt_f87774a_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound_release(void *hero_v) {
+    h_0opt_a8ea2_release((h_0opt_a8ea2 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_a8ea2_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_a8ea2), h_0opt_a8ea2_unwound_release);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound_release(void *hero_v) {
+    h_0opt_e201354_release((h_0opt_e201354 *)hero_v);
+}
+HERO_TU_LOCAL void h_0opt_e201354_unwound(void *hero_v) {
+    hero_unwind_slot(hero_v, sizeof(h_0opt_e201354), h_0opt_e201354_unwound_release);
+}
 
 HeroStr hero_program_sources(void) { return hero_str_from_bytes("{\sources}", 16); }
 int main(int hero_argc, char **hero_argv) {

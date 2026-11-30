@@ -20,6 +20,7 @@
 #pragma clang diagnostic ignored "-Wdeprecated-pragma"
 #pragma clang diagnostic ignored "-Wdeprecated-non-prototype"
 #pragma clang diagnostic ignored "-Winvalid-source-encoding"
+#pragma clang diagnostic ignored "-Wmissing-format-attribute"
 #pragma clang diagnostic error "-Wimplicit-int"
 #pragma clang diagnostic error "-Wuser-defined-warnings"
 #pragma clang diagnostic ignored "-Wpragma-pack"
@@ -200,11 +201,11 @@ _Static_assert(__builtin_classify_type(((struct after_word *)0)->M_E) == 1 && si
 _Static_assert(__builtin_classify_type(((struct after_word *)0)->UINT16_MAX) == 1 && sizeof(((struct after_word *)0)->UINT16_MAX) == sizeof(int64_t) && (_Generic(((struct after_word *)0)->UINT16_MAX, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field AfterWord UINT16_MAX");
 _Static_assert(__builtin_classify_type(((struct after_word *)0)->HUGE_VALL) == 1 && sizeof(((struct after_word *)0)->HUGE_VALL) == sizeof(int64_t) && (_Generic(((struct after_word *)0)->HUGE_VALL, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field AfterWord HUGE_VALL");
 _Static_assert(__builtin_classify_type(((struct after_word *)0)->FP_ZERO) == 1 && sizeof(((struct after_word *)0)->FP_ZERO) == sizeof(int64_t) && (_Generic(((struct after_word *)0)->FP_ZERO, unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0) == 0), "heroes-ffi-field AfterWord FP_ZERO");
-#line 204 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 205 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 
 #line 44 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 _Static_assert(__builtin_classify_type(*(struct after_word *)0) != 13, "heroes-ffi-union AfterWord M_E UINT16_MAX HUGE_VALL FP_ZERO");
-#line 208 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 209 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 _Static_assert(__builtin_classify_type(*(union { int hero_a; float hero_b; } *)0) == 13, "a union must classify as 13, or every heroes-ffi-union assertion above is vacuous");
 _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)0) == 12, "a struct must classify as 12, or every heroes-ffi-union assertion above refuses every record");
 
@@ -295,7 +296,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 299 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 300 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_0AfterWord_eq(const struct after_word *hero_a, const struct after_word *hero_b);
@@ -341,7 +342,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 
 #line 28 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_INT64_MAX(void) {
-#line 345 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 346 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(INT64_MAX), "heroes-ffi-return INT64_MAX i64");
     _Static_assert(__builtin_constant_p(INT64_MAX), "heroes-ffi-const INT64_MAX");
 #pragma clang diagnostic push
@@ -353,7 +354,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 28 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return INT64_MAX;
-#line 357 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 358 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -371,7 +372,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 
 #line 29 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_INT32_MAX(void) {
-#line 375 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 376 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(INT32_MAX), "heroes-ffi-return INT32_MAX i64");
     _Static_assert(__builtin_constant_p(INT32_MAX), "heroes-ffi-const INT32_MAX");
 #pragma clang diagnostic push
@@ -383,7 +384,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 29 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return INT32_MAX;
-#line 387 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 388 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -401,7 +402,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 
 #line 30 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_UINT8_MAX(void) {
-#line 405 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 406 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(UINT8_MAX), "heroes-ffi-return UINT8_MAX i64");
     _Static_assert(__builtin_constant_p(UINT8_MAX), "heroes-ffi-const UINT8_MAX");
 #pragma clang diagnostic push
@@ -413,7 +414,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 30 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return UINT8_MAX;
-#line 417 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 418 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -431,7 +432,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 
 #line 31 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_SIZE_MAX(void) {
-#line 435 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 436 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(SIZE_MAX), "heroes-ffi-return SIZE_MAX i64");
     _Static_assert(__builtin_constant_p(SIZE_MAX), "heroes-ffi-const SIZE_MAX");
 #pragma clang diagnostic push
@@ -443,7 +444,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 31 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return SIZE_MAX;
-#line 447 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 448 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -461,7 +462,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 
 #line 32 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_INTMAX_MAX(void) {
-#line 465 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 466 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(INTMAX_MAX), "heroes-ffi-return INTMAX_MAX i64");
     _Static_assert(__builtin_constant_p(INTMAX_MAX), "heroes-ffi-const INTMAX_MAX");
 #pragma clang diagnostic push
@@ -473,7 +474,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 32 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return INTMAX_MAX;
-#line 477 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 478 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -491,7 +492,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 
 #line 33 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_NAN(void) {
-#line 495 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 496 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(NAN), "heroes-ffi-return NAN i64");
     _Static_assert(__builtin_constant_p(NAN), "heroes-ffi-const NAN");
 #pragma clang diagnostic push
@@ -503,7 +504,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 33 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return NAN;
-#line 507 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 508 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -521,7 +522,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 
 #line 34 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_INFINITY(void) {
-#line 525 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 526 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(INFINITY), "heroes-ffi-return INFINITY i64");
     _Static_assert(__builtin_constant_p(INFINITY), "heroes-ffi-const INFINITY");
 #pragma clang diagnostic push
@@ -533,7 +534,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 34 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return INFINITY;
-#line 537 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 538 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -551,7 +552,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 
 #line 35 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_HUGE_VALF(void) {
-#line 555 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 556 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(HUGE_VALF), "heroes-ffi-return HUGE_VALF i64");
     _Static_assert(__builtin_constant_p(HUGE_VALF), "heroes-ffi-const HUGE_VALF");
 #pragma clang diagnostic push
@@ -563,7 +564,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 35 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return HUGE_VALF;
-#line 567 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 568 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -581,7 +582,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 
 #line 36 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_FP_NAN(void) {
-#line 585 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 586 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(FP_NAN), "heroes-ffi-return FP_NAN i64");
     _Static_assert(__builtin_constant_p(FP_NAN), "heroes-ffi-const FP_NAN");
 #pragma clang diagnostic push
@@ -593,7 +594,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 36 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return FP_NAN;
-#line 597 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 598 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -611,7 +612,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 
 #line 37 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_M_PI(void) {
-#line 615 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 616 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(M_PI), "heroes-ffi-return M_PI i64");
     _Static_assert(__builtin_constant_p(M_PI), "heroes-ffi-const M_PI");
 #pragma clang diagnostic push
@@ -623,7 +624,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 37 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return M_PI;
-#line 627 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 628 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -641,7 +642,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 
 #line 38 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_isnan(void) {
-#line 645 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 646 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(isnan), "heroes-ffi-return isnan i64");
     _Static_assert(__builtin_constant_p(isnan), "heroes-ffi-const isnan");
 #pragma clang diagnostic push
@@ -653,7 +654,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 38 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return isnan;
-#line 657 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 658 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -671,7 +672,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 
 #line 39 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_y1(void) {
-#line 675 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 676 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(y1), "heroes-ffi-return y1 i64");
     _Static_assert(__builtin_constant_p(y1), "heroes-ffi-const y1");
 #pragma clang diagnostic push
@@ -683,7 +684,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 39 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return y1;
-#line 687 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 688 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -701,7 +702,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 
 #line 40 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_j0(void) {
-#line 705 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 706 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(j0), "heroes-ffi-return j0 i64");
     _Static_assert(__builtin_constant_p(j0), "heroes-ffi-const j0");
 #pragma clang diagnostic push
@@ -713,7 +714,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 40 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return j0;
-#line 717 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 718 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -731,7 +732,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 
 #line 41 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_OVERFLOW(void) {
-#line 735 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 736 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(OVERFLOW), "heroes-ffi-return OVERFLOW i64");
     _Static_assert(__builtin_constant_p(OVERFLOW), "heroes-ffi-const OVERFLOW");
 #pragma clang diagnostic push
@@ -743,7 +744,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 41 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return OVERFLOW;
-#line 747 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 748 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -761,7 +762,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 
 #line 42 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_WIDEST(void) {
-#line 765 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 766 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(WIDEST), "heroes-ffi-return WIDEST i64");
     _Static_assert(__builtin_constant_p(WIDEST), "heroes-ffi-const WIDEST");
 #pragma clang diagnostic push
@@ -773,7 +774,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 42 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return WIDEST;
-#line 777 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 778 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -791,7 +792,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 
 #line 43 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
 int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_TINIEST(void) {
-#line 795 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 796 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
     _Static_assert(HERO_RET_INT(TINIEST), "heroes-ffi-return TINIEST i64");
     _Static_assert(__builtin_constant_p(TINIEST), "heroes-ffi-const TINIEST");
 #pragma clang diagnostic push
@@ -803,7 +804,7 @@ int64_t h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterth
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 43 "tests/golden/run/fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero"
     return TINIEST;
-#line 807 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+#line 808 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -827,8 +828,8 @@ void h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegr
     t26 = h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_WIDEST(); t27 = HERO_STR_LIT(hero_str_20); t28 = h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_TINIEST(); hero_print_int(t26); hero_print_str(t27); hero_print_int(t28); hero_print_end();
     t29 = ((__INT64_TYPE__)17); t30 = ((__INT64_TYPE__)18); t31 = ((__INT64_TYPE__)19); t32 = ((__INT64_TYPE__)20); t33 = (struct after_word){.M_E = t29, .UINT16_MAX = t30, .HUGE_VALL = t31, .FP_ZERO = t32}; h0_word = t33; hero_pad_fill(&h0_word, sizeof(struct after_word), 1, hero_pad_g_17, hero_pad_n_17);
     t34 = h0_word.M_E; t35 = HERO_STR_LIT(hero_str_20); t36 = h0_word.UINT16_MAX; t37 = HERO_STR_LIT(hero_str_20); t38 = h0_word.HUGE_VALL; t39 = HERO_STR_LIT(hero_str_20); t40 = h0_word.FP_ZERO; hero_print_int(t34); hero_print_str(t35); hero_print_int(t36); hero_print_str(t37); hero_print_int(t38); hero_print_str(t39); hero_print_int(t40); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero", "fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.main", 57, 11}; t41 = after_seven(); } hero_print_int(t41); hero_print_end(); return;
-#line 832 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.hero", "fixedbugs-a-bound-name-keeps-its-header-s-value-whatever-c-s-library-defines-after-the-groups.main", 57, 11}; t41 = after_seven(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "after_seven"); } hero_print_int(t41); hero_print_end(); return;
+#line 833 "fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsaboundnamekeepsitsheadersvaluewhatevercslibrarydefinesafterthegroups_0AfterWord_eq(const struct after_word *hero_a, const struct after_word *hero_b) {
     if (!(hero_a->M_E == hero_b->M_E)) return false;
