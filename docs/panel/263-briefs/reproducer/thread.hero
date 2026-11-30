@@ -1,0 +1,14 @@
+# Panel 263's reproducer (the clerk, 2026-11-27), kind 3 of co.h: no
+# coroutine, the callback called on the thread's own stack, the control. The
+# same recursion, 10,000,000 deep.
+extern "co.h"
+    function co_run(kind: i64, cb: (function(i64) -> i64), n: i64) -> i64
+
+function deep(n: i64) -> i64
+    if n == 0
+        return 1
+    r = deep(n - 1)
+    return r * 3 % 1000003 + n % 7
+
+function main()
+    print("depth reached: ", co_run(kind: 3, cb: deep, n: 10000000))

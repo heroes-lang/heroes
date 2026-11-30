@@ -1,0 +1,16 @@
+# Panel 263's critic's shape A (first reading, 2026-11-27), taken into the
+# reproducer by the coordinator's repair: kind 5 of static-co.h, a 256 KiB
+# coroutine stack in a static array of the image's own data. A function of the
+# program C calls back on a coroutine makecontext started recurses
+# 10,000,000 deep, past the stack, into the words the linker put below it.
+extern "static-co.h"
+    function co_run(kind: i64, cb: (function(i64) -> i64), n: i64) -> i64
+
+function deep(n: i64) -> i64
+    if n == 0
+        return 1
+    r = deep(n - 1)
+    return r * 3 % 1000003 + n % 7
+
+function main()
+    print("depth reached: ", co_run(kind: 5, cb: deep, n: 10000000))

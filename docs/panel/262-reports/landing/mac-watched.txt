@@ -1,0 +1,7 @@
+watched (the critic's, amended as h13 was: `layer` taken out of its first line, the certain fix step 208a's refusal names), this Mac, the compiler at sources 7abf0f6d77ca4327:
+plain 1: watch 0|answer ran for 7|result 70|counted 1|exit 0|
+plain 2: watch 0|answer ran for 7|result 70|counted 1|exit 0|
+plain 3: watch 0|answer ran for 7|result 70|counted 1|exit 0|
+sanitize 1: watch 0|answer ran for 7|result 70|counted 1|exit 0|
+sanitize 2: watch 0|answer ran for 7|result 70|counted 1|exit 0|
+sanitize 3: watch 0|answer ran for 7|result 70|counted 1|exit 0|

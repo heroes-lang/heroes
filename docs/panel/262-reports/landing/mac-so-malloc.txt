@@ -1,0 +1,4 @@
+so, SO_KIND=malloc, plain, this Mac: three runs, each cut by timeout 60 (exit 124), nothing printed; one more cut at 15 s and sampled for 2 s by sample(1): the main thread's top of stack:
+Sort by top of stack, same collapsed (when >= 5):
+        hero_rebind_relived  (in bin-so-plain)        1459
+

@@ -1,0 +1,16 @@
+# Panel 263's reproducer (the clerk, 2026-11-27), kind 4 of co.h: a 256 KiB
+# coroutine stack at the top of a 512 KiB malloc block whose lower half holds
+# a pattern, read after the coroutine ends. A recursion sized by CO_N to need
+# more than the stack and less than the block ends with no fault, and co.h
+# says how many bytes below the stack it wrote.
+extern "co.h"
+    function co_run(kind: i64, cb: (function(i64) -> i64), n: i64) -> i64
+
+function deep(n: i64) -> i64
+    if n == 0
+        return 1
+    r = deep(n - 1)
+    return r * 3 % 1000003 + n % 7
+
+function main()
+    print("depth reached: ", co_run(kind: 4, cb: deep, n: 10000))

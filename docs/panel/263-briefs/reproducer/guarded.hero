@@ -1,0 +1,15 @@
+# Panel 263's reproducer (the clerk, 2026-11-27), kind 0 of co.h: a 256 KiB
+# coroutine stack from mmap with a page of no access below it, defect 2870's
+# shape. A function of the program C calls back on a coroutine makecontext
+# started recurses 10,000,000 deep, past the stack.
+extern "co.h"
+    function co_run(kind: i64, cb: (function(i64) -> i64), n: i64) -> i64
+
+function deep(n: i64) -> i64
+    if n == 0
+        return 1
+    r = deep(n - 1)
+    return r * 3 % 1000003 + n % 7
+
+function main()
+    print("depth reached: ", co_run(kind: 0, cb: deep, n: 10000000))

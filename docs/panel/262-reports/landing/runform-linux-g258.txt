@@ -1,0 +1,3 @@
+  run (only a-watchdog-jumping-out-of-the-allocator-is-stopped-at-the-jump): 1 passed, 0 failed
+harness: 1 passed, 0 failed
+exit 0

@@ -1,0 +1,21 @@
+spec exit 0: harness: 36 passed, 0 failed 0 FAIL lines
+special exit 0: harness: 15 passed, 0 failed 0 FAIL lines
+grammar exit 0: harness: 12 passed, 0 failed 0 FAIL lines
+fixes exit 0: harness: 1249 passed, 0 failed 0 FAIL lines
+unseen exit 0: harness: 3 passed, 0 failed 0 FAIL lines
+records exit 0: harness: 32 passed, 0 failed, 1 floor outgrown 0 FAIL lines
+runtime exit 0: harness: 10 passed, 0 failed, 3 floors outgrown 0 FAIL lines
+canonical exit 0: harness: 2 passed, 0 failed, 1 floor outgrown 0 FAIL lines
+run-a-watchdog-jumping-out-of-the-allocator-is-stopped-at-the-jump exit 0: harness: 1 passed, 0 failed 0 FAIL lines
+emission-a-watchdog-jumping-out-of-the-allocator-is-stopped-at-the-jump exit 0: harness: 3 passed, 0 failed 0 FAIL lines
+determinism-a-watchdog-jumping-out-of-the-allocator-is-stopped-at-the-jump exit 0: harness: 1 passed, 0 failed 0 FAIL lines
+lines-a-watchdog-jumping-out-of-the-allocator-is-stopped-at-the-jump exit 0: harness: 1 passed, 0 failed 0 FAIL lines
+warnings-a-watchdog-jumping-out-of-the-allocator-is-stopped-at-the-jump exit 0: harness: 1 passed, 0 failed 0 FAIL lines
+run-a-callback-a-librarys-own-worker-thread-calls-is-refused exit 0: harness: 1 passed, 0 failed 0 FAIL lines
+emission-a-callback-a-librarys-own-worker-thread-calls-is-refused exit 0: harness: 3 passed, 0 failed 0 FAIL lines
+determinism-a-callback-a-librarys-own-worker-thread-calls-is-refused exit 0: harness: 1 passed, 0 failed 0 FAIL lines
+lines-a-callback-a-librarys-own-worker-thread-calls-is-refused exit 0: harness: 1 passed, 0 failed 0 FAIL lines
+warnings-a-callback-a-librarys-own-worker-thread-calls-is-refused exit 0: harness: 1 passed, 0 failed 0 FAIL lines
+net-own-tests exit 0: 701 tests, all passed
+compiler-own-tests exit 0: 2363 tests, all passed
+GATE-DONE
