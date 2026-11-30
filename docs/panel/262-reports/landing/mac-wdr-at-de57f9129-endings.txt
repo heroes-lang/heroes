@@ -1,0 +1,17 @@
+   9 panic: this runtime's allocator was entered again before a call into it had finished, which would corrupt memory: either a signal handler used it while the code
+   6 panic: an array released after its last reference — a compiler bug, please report it
+   6 SUMMARY: AddressSanitizer: BUS library.c:43 in h_library_range
+   5 SUMMARY: AddressSanitizer: SEGV wdr.c:223 in h_wdr_work
+   1 SUMMARY: AddressSanitizer: heap-use-after-free array.c:133 in hero_array_decref
+   1 ==47100==ERROR: AddressSanitizer: SEGV on unknown address 0x4988024b11a5 (pc 0x000100a0aebc bp 0x00016f4d1790 sp 0x00016f4d11e0 T0)
+   1 ==47061==ERROR: AddressSanitizer: SEGV on unknown address 0xffff880af8be9c08 (pc 0x0001005feebc bp 0x00016f8ddf30 sp 0x00016f8dd340 T0)
+   1 ==47017==ERROR: AddressSanitizer: SEGV on unknown address 0x18f196351d64 (pc 0x000102e0aebc bp 0x00016d0d1790 sp 0x00016d0d0b20 T0)
+   1 ==46864==ERROR: AddressSanitizer: BUS on unknown address (pc 0x00010033433c bp 0x00016fba94d0 sp 0x00016fba8860 T0)
+   1 ==46672==ERROR: AddressSanitizer: heap-use-after-free on address 0x61600003f080 at pc 0x000104f3fbf0 bp 0x00016aeede50 sp 0x00016aeede48
+   1 ==46592==ERROR: AddressSanitizer: BUS on unknown address (pc 0x00010441c33c bp 0x00016bac14d0 sp 0x00016bac0860 T0)
+   1 ==46545==ERROR: AddressSanitizer: BUS on unknown address (pc 0x00010463433c bp 0x00016b8a94d0 sp 0x00016b8a8860 T0)
+   1 ==46447==ERROR: AddressSanitizer: BUS on unknown address (pc 0x00010445833c bp 0x00016ba854d0 sp 0x00016ba84860 T0)
+   1 ==46352==ERROR: AddressSanitizer: SEGV on unknown address 0x7868731c3367 (pc 0x000104736ebc bp 0x00016b7a5f30 sp 0x00016b7a5340 T0)
+   1 ==46251==ERROR: AddressSanitizer: BUS on unknown address (pc 0x00010028433c bp 0x00016fc594d0 sp 0x00016fc58860 T0)
+   1 ==46177==ERROR: AddressSanitizer: SEGV on unknown address 0x3bcc5e088982 (pc 0x0001028aaebc bp 0x00016d631790 sp 0x00016d630b20 T0)
+   1 ==46116==ERROR: AddressSanitizer: BUS on unknown address (pc 0x00010048833c bp 0x00016fa554d0 sp 0x00016fa54860 T0)

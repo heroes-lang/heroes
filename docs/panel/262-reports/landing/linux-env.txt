@@ -1,0 +1,4 @@
+Linux aarch64
+heroes 0.6.0
+sources 7abf0f6d77ca4327
+Fri Nov 27 08:06:54 UTC 2026

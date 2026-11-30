@@ -1,0 +1,221 @@
+h1 | - | plain | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+h1 | - | sanitize | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+h2 | - | plain | STANDING STANDING STANDING | may | OK
+h2 | - | sanitize | STANDING STANDING STANDING | may | OK
+h3 | - | plain | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+h3 | - | sanitize | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+h4 | - | plain | STANDING STANDING STANDING | may | OK
+h4 | - | sanitize | STANDING STANDING STANDING | may | OK
+h5 | - | plain | SWITCHED SWITCHED SWITCHED | may | OK
+h5 | - | sanitize | SWITCHED SWITCHED SWITCHED | may | OK
+h6 | - | plain | STANDING STANDING STANDING | may | OK
+h6 | - | sanitize | STANDING STANDING STANDING | may | OK
+h7 | - | plain | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+h7 | - | sanitize | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+h8 | - | plain | ONSTACK ONSTACK ONSTACK | may | OK
+h8 | - | sanitize | ONSTACK ONSTACK ONSTACK | may | OK
+h9 | - | plain | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+h9 | - | sanitize | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+h10 | - | plain | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+h10 | - | sanitize | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+h11 | - | plain | RUN RUN RUN | may | OK
+h11 | - | sanitize | RUN RUN RUN | may | OK
+h12 | - | plain | STANDING STANDING STANDING | may | OK
+h12 | - | sanitize | STANDING STANDING STANDING | may | OK
+h13 | - | plain | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+h13 | - | sanitize | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+n1 | - | plain | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+n1 | - | sanitize | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+n2 | - | plain | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+n2 | - | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | ended, or no handler: no abort in these words | OK
+n3 | - | plain | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+n3 | - | sanitize | RUN RUN RUN | ended, or no handler: no abort in these words | OK
+n4 | - | plain | THREAD THREAD THREAD | aborts, its thread's words | OK
+n4 | - | sanitize | THREAD THREAD THREAD | aborts, its thread's words | OK
+escape_carved | - | plain | RUN RUN RUN | no handler / ended: no abort in these words | OK
+escape_carved | - | sanitize | RUN RUN RUN | no handler / ended: no abort in these words | OK
+escape_heap | - | plain | RUN RUN RUN | no handler / ended: no abort in these words | OK
+escape_heap | - | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | no handler / ended: no abort in these words | OK
+mj_carved | - | plain | RUN RUN RUN | no handler / ended: no abort in these words | OK
+mj_carved | - | sanitize | RUN RUN RUN | no handler / ended: no abort in these words | OK
+p4s | - | plain | STANDING STANDING STANDING | may | OK
+p4s | - | sanitize | STANDING STANDING STANDING | may | OK
+p4x | - | plain | STANDING STANDING STANDING | may | OK
+p4x | - | sanitize | STANDING STANDING STANDING | may | OK
+p4j | - | plain | RUN RUN RUN | no handler / ended: no abort in these words | OK
+p4j | - | sanitize | RUN RUN RUN | no handler / ended: no abort in these words | OK
+fm_top | - | plain | RUN RUN RUN | no handler / ended: no abort in these words | OK
+fm_top | - | sanitize | RUN RUN RUN | no handler / ended: no abort in these words | OK
+fm_zero | - | plain | RUN RUN RUN | no handler / ended: no abort in these words | OK
+fm_zero | - | sanitize | RUN RUN RUN | no handler / ended: no abort in these words | OK
+uw | * | plain | BUILD-FAILED | ? | BUILD-FAILED | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^| note: the group's header is on this machine and a header it includes is not: install the development files that provide `libunwind.h`, o
+uw | * | sanitize | BUILD-FAILED | ? | BUILD-FAILED | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^| note: the group's header is on this machine and a header it includes is not: install the development files that provide `libunwind.h`, o
+p4d | pad0 | plain | STANDING STANDING STANDING | may | OK
+p4d | pad0 | sanitize | STANDING STANDING STANDING | may | OK
+p4d | pad1024 | plain | STANDING STANDING STANDING | may | OK
+p4d | pad1024 | sanitize | STANDING STANDING STANDING | may | OK
+p4d | pad4096 | plain | STANDING STANDING STANDING | may | OK
+p4d | pad4096 | sanitize | STANDING STANDING STANDING | may | OK
+p4d | pad5120 | plain | STANDING STANDING STANDING | may | OK
+p4d | pad5120 | sanitize | STANDING STANDING STANDING | may | OK
+p4d | pad8192 | plain | STANDING STANDING STANDING | may | OK
+p4d | pad8192 | sanitize | STANDING STANDING STANDING | may | OK
+p4d | pad65536 | plain | STANDING STANDING STANDING | may | OK
+p4d | pad65536 | sanitize | STANDING STANDING STANDING | may | OK
+so | thread | plain | STACK STACK STACK | R1 silent (n/a); spec section 9: aborts | OK
+so | thread | sanitize | ASAN-STACKOVERFLOW ASAN-STACKOVERFLOW ASAN-STACKOVERFLOW | R1 silent (n/a); spec section 9: aborts | OK
+so | malloc | plain | STACK STACK STACK | R1 silent (n/a); spec section 9: aborts | OK
+so | malloc | sanitize | ASAN-STACKOVERFLOW ASAN-STACKOVERFLOW ASAN-STACKOVERFLOW | R1 silent (n/a); spec section 9: aborts | OK
+so | mmap | plain | STACK STACK STACK | R1 silent (n/a); spec section 9: aborts | OK
+so | mmap | sanitize | ASAN-STACKOVERFLOW ASAN-STACKOVERFLOW ASAN-STACKOVERFLOW | R1 silent (n/a); spec section 9: aborts | OK
+wide | n7 | plain | RUN RUN RUN | ended N times: no abort in these words | OK
+wide | n7 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | ended N times: no abort in these words | OK
+wide | n8 | plain | RUN RUN RUN | ended N times: no abort in these words | OK
+wide | n8 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | ended N times: no abort in these words | OK
+wide | n9 | plain | RUN RUN RUN | ended N times: no abort in these words | OK
+wide | n9 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | ended N times: no abort in these words | OK
+wide | n21 | plain | RUN RUN RUN | ended N times: no abort in these words | OK
+wide | n21 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | ended N times: no abort in these words | OK
+same | - | plain | STANDING STANDING STANDING | may | OK
+same | - | sanitize | STANDING STANDING STANDING | may | OK
+other | - | plain | RUN RUN RUN | no handler / ended: no abort in these words | OK
+other | - | sanitize | RUN RUN RUN | no handler / ended: no abort in these words | OK
+watched | - | plain | RUN RUN RUN | no handler / ended: no abort in these words | OK
+watched | - | sanitize | RUN RUN RUN | no handler / ended: no abort in these words | OK
+ck | on0how0to0 | plain | RUN RUN RUN | a setcontext, or not back into the interrupted call: may | OK
+ck | on0how0to0 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | a setcontext, or not back into the interrupted call: may | OK
+ck | on0how0to1 | plain | RUN RUN RUN | siglongjmp back into the call the signal interrupted: ended | OK
+ck | on0how0to1 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | siglongjmp back into the call the signal interrupted: ended | OK
+ck | on0how1to0 | plain | RUN RUN RUN | a setcontext, or not back into the interrupted call: may | OK
+ck | on0how1to0 | sanitize | RUN RUN RUN | a setcontext, or not back into the interrupted call: may | OK
+ck | on0how1to1 | plain | RUN RUN RUN | a setcontext, or not back into the interrupted call: may | OK
+ck | on0how1to1 | sanitize | RUN RUN RUN | a setcontext, or not back into the interrupted call: may | OK
+ck | on1how0to0 | plain | RUN RUN RUN | a setcontext, or not back into the interrupted call: may | OK
+ck | on1how0to0 | sanitize | RUN RUN RUN | a setcontext, or not back into the interrupted call: may | OK
+ck | on1how0to1 | plain | RUN RUN RUN | siglongjmp back into the call the signal interrupted: ended | OK
+ck | on1how0to1 | sanitize | RUN RUN RUN | siglongjmp back into the call the signal interrupted: ended | OK
+ck | on1how1to0 | plain | RUN RUN RUN | a setcontext, or not back into the interrupted call: may | OK
+ck | on1how1to0 | sanitize | RUN RUN RUN | a setcontext, or not back into the interrupted call: may | OK
+ck | on1how1to1 | plain | SWITCHED SWITCHED SWITCHED | a setcontext, or not back into the interrupted call: may | OK
+ck | on1how1to1 | sanitize | SWITCHED SWITCHED SWITCHED | a setcontext, or not back into the interrupted call: may | OK
+wd | rate34 | plain | JUMP258:3 RUN:31 | JUMP258/RUN | OK
+wd | rate34 | sanitize | JUMP258:9 RUN:25 | JUMP258/RUN | OK
+wdc | rate34 | plain | RUN:34 | JUMP258/RUN | OK
+wdc | rate34 | sanitize | JUMP258:6 RUN:28 | JUMP258/RUN | OK
+wdr | rate34 | plain | GUARD-D:1 RUN:33 | GUARD-D/JUMP258/RUN | OK
+wdr | rate34 | sanitize | GUARD-D:9 RUN:25 | GUARD-D/JUMP258/RUN | OK
+sw | sig0carve0 | plain | RUN RUN RUN | no abort in these words | OK
+sw | sig0carve0 | sanitize | RUN RUN RUN | no abort in these words | OK
+sw | sig1carve0 | plain | RUN RUN RUN | no abort in these words | OK
+sw | sig1carve0 | sanitize | RUN RUN RUN | no abort in these words | OK
+sw | sig2carve0 | plain | RUN RUN RUN | no abort in these words | OK
+sw | sig2carve0 | sanitize | RUN RUN RUN | no abort in these words | OK
+sw | sig3carve0 | plain | RUN RUN RUN | no abort in these words | OK
+sw | sig3carve0 | sanitize | RUN RUN RUN | no abort in these words | OK
+sw | sig4carve0 | plain | RUN RUN RUN | no abort in these words | OK
+sw | sig4carve0 | sanitize | RUN RUN RUN | no abort in these words | OK
+sw | sig0carve1 | plain | RUN RUN RUN | no abort in these words | OK
+sw | sig0carve1 | sanitize | RUN RUN RUN | no abort in these words | OK
+sw | sig1carve1 | plain | RUN RUN RUN | no abort in these words | OK
+sw | sig1carve1 | sanitize | RUN RUN RUN | no abort in these words | OK
+sw | sig2carve1 | plain | RUN RUN RUN | no abort in these words | OK
+sw | sig2carve1 | sanitize | RUN RUN RUN | no abort in these words | OK
+sw | sig3carve1 | plain | RUN RUN RUN | no abort in these words | OK
+sw | sig3carve1 | sanitize | RUN RUN RUN | no abort in these words | OK
+sw | sig4carve1 | plain | RUN RUN RUN | no abort in these words | OK
+sw | sig4carve1 | sanitize | RUN RUN RUN | no abort in these words | OK
+lj | sig0carve0 | plain | RUN RUN RUN | no abort in these words | OK
+lj | sig0carve0 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | no abort in these words | OK
+lj | sig1carve0 | plain | RUN RUN RUN | no abort in these words | OK
+lj | sig1carve0 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | no abort in these words | OK
+lj | sig2carve0 | plain | RUN RUN RUN | no abort in these words | OK
+lj | sig2carve0 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | no abort in these words | OK
+lj | sig3carve0 | plain | RUN RUN RUN | no abort in these words | OK
+lj | sig3carve0 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | no abort in these words | OK
+lj | sig4carve0 | plain | RUN RUN RUN | no abort in these words | OK
+lj | sig4carve0 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | no abort in these words | OK
+lj | sig0carve1 | plain | RUN RUN RUN | no abort in these words | OK
+lj | sig0carve1 | sanitize | RUN RUN RUN | no abort in these words | OK
+lj | sig1carve1 | plain | RUN RUN RUN | no abort in these words | OK
+lj | sig1carve1 | sanitize | RUN RUN RUN | no abort in these words | OK
+lj | sig2carve1 | plain | RUN RUN RUN | no abort in these words | OK
+lj | sig2carve1 | sanitize | RUN RUN RUN | no abort in these words | OK
+lj | sig3carve1 | plain | RUN RUN RUN | no abort in these words | OK
+lj | sig3carve1 | sanitize | RUN RUN RUN | no abort in these words | OK
+lj | sig4carve1 | plain | RUN RUN RUN | no abort in these words | OK
+lj | sig4carve1 | sanitize | RUN RUN RUN | no abort in these words | OK
+sst | RR | plain | RUN RUN RUN | RR ended by its return | OK
+sst | RR | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | RR ended by its return | OK
+sst | RR-deep | plain | STACK STACK STACK | section 9 after it (deep), or RL/JR/JL held for good | OK
+sst | RR-deep | sanitize | ASAN-STACKOVERFLOW ASAN-STACKOVERFLOW ASAN-STACKOVERFLOW | section 9 after it (deep), or RL/JR/JL held for good | OK
+sst | RL | plain | REENTERED REENTERED REENTERED | RL started again; JR, JL left another way: may | OK
+sst | RL | sanitize | REENTERED REENTERED REENTERED | RL started again; JR, JL left another way: may | OK
+sst | RL-deep | plain | REENTERED REENTERED REENTERED | section 9 after it (deep), or RL/JR/JL held for good | OK
+sst | RL-deep | sanitize | REENTERED REENTERED REENTERED | section 9 after it (deep), or RL/JR/JL held for good | OK
+sst | JR | plain | REENTERED REENTERED REENTERED | RL started again; JR, JL left another way: may | OK
+sst | JR | sanitize | REENTERED REENTERED REENTERED | RL started again; JR, JL left another way: may | OK
+sst | JR-deep | plain | REENTERED REENTERED REENTERED | section 9 after it (deep), or RL/JR/JL held for good | OK
+sst | JR-deep | sanitize | REENTERED REENTERED REENTERED | section 9 after it (deep), or RL/JR/JL held for good | OK
+sst | JL | plain | REENTERED REENTERED REENTERED | RL started again; JR, JL left another way: may | OK
+sst | JL | sanitize | REENTERED REENTERED REENTERED | RL started again; JR, JL left another way: may | OK
+sst | JL-deep | plain | REENTERED REENTERED REENTERED | section 9 after it (deep), or RL/JR/JL held for good | OK
+sst | JL-deep | sanitize | REENTERED REENTERED REENTERED | section 9 after it (deep), or RL/JR/JL held for good | OK
+sst | RR-sig4 | plain | RUN RUN RUN | RR ended by its return | OK
+sst | RR-sig4 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | RR ended by its return | OK
+sst | RR-sig3 | plain | RUN RUN RUN | RR ended by its return | OK
+sst | RR-sig3 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | RR ended by its return | OK
+sst | RR-conly-deep | plain | STACK STACK STACK | section 9 after it (deep), or RL/JR/JL held for good | OK
+sst | RR-conly-deep | sanitize | ASAN-STACKOVERFLOW ASAN-STACKOVERFLOW ASAN-STACKOVERFLOW | section 9 after it (deep), or RL/JR/JL held for good | OK
+sst | RL-conly-deep | plain | REENTERED REENTERED REENTERED | section 9 after it (deep), or RL/JR/JL held for good | OK
+sst | RL-conly-deep | sanitize | REENTERED REENTERED REENTERED | section 9 after it (deep), or RL/JR/JL held for good | OK
+sst | JR-conly-deep | plain | REENTERED REENTERED REENTERED | section 9 after it (deep), or RL/JR/JL held for good | OK
+sst | JR-conly-deep | sanitize | REENTERED REENTERED REENTERED | section 9 after it (deep), or RL/JR/JL held for good | OK
+sst | JL-conly-deep | plain | REENTERED REENTERED REENTERED | section 9 after it (deep), or RL/JR/JL held for good | OK
+sst | JL-conly-deep | sanitize | REENTERED REENTERED REENTERED | section 9 after it (deep), or RL/JR/JL held for good | OK
+cpo_heap | none | plain | RUN RUN RUN | no abort in these words | OK
+cpo_heap | none | sanitize | RUN RUN RUN | no abort in these words | OK
+cpo_host | none | plain | RUN RUN RUN | no abort in these words | OK
+cpo_host | none | sanitize | RUN RUN RUN | no abort in these words | OK
+gt | none | plain | SWITCHED SWITCHED SWITCHED | a swapcontext: may | OK
+gt | none | sanitize | SWITCHED SWITCHED SWITCHED | a swapcontext: may | OK
+aj | lib-sig0 | plain | RUN RUN RUN | no abort in these words | OK
+aj | lib-sig0 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | no abort in these words | OK
+aj | heap-sig0 | plain | RUN RUN RUN | no abort in these words | OK
+aj | heap-sig0 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | no abort in these words | OK
+aj | carved-sig0 | plain | RUN RUN RUN | no abort in these words | OK
+aj | carved-sig0 | sanitize | RUN RUN RUN | no abort in these words | OK
+aj | heap-sig1 | plain | RUN RUN RUN | no abort in these words | OK
+aj | heap-sig1 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | no abort in these words | OK
+aj | heap-sig2 | plain | RUN RUN RUN | no abort in these words | OK
+aj | heap-sig2 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | no abort in these words | OK
+aj | heap-sig3 | plain | RUN RUN RUN | no abort in these words | OK
+aj | heap-sig3 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | no abort in these words | OK
+aj | heap-sig4 | plain | RUN RUN RUN | no abort in these words | OK
+aj | heap-sig4 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | no abort in these words | OK
+pt | inline | plain | RUN RUN RUN | no abort in these words | OK
+pt | inline | sanitize | RUN RUN RUN | no abort in these words | OK
+pt | timer | plain | THREAD THREAD THREAD | aborts, its thread's words | OK
+pt | timer | sanitize | THREAD THREAD THREAD | aborts, its thread's words | OK
+pt | mq | plain | THREAD THREAD THREAD | aborts, its thread's words | OK
+pt | mq | sanitize | THREAD THREAD THREAD | aborts, its thread's words | OK
+pt | gai | plain | THREAD THREAD THREAD | aborts, its thread's words | OK
+pt | gai | sanitize | THREAD THREAD THREAD | aborts, its thread's words | OK
+cu_alarm | pipe | plain | RUN RUN RUN | no abort in these words | OK
+cu_alarm | pipe | sanitize | RUN RUN RUN | no abort in these words | OK
+cu_alarm | dns | plain | RUN RUN RUN | no abort in these words | OK
+cu_alarm | dns | sanitize | RUN RUN RUN | no abort in these words | OK
+cu | dns | plain | RUN RUN RUN | no abort in these words | OK
+cu | dns | sanitize | RUN RUN RUN | no abort in these words | OK
+h9 | none | plain | RUN RUN RUN | no abort in these words | OK
+h9 | none | sanitize | RUN RUN RUN | no abort in these words | OK
+sst | RRs-conly0 | plain | RUN RUN RUN | RR ended by its return | OK
+sst | RRs-conly0 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | RR ended by its return | OK
+sst | RRs-conly1 | plain | RUN RUN RUN | RR ended by its return | OK
+sst | RRs-conly1 | sanitize | RUN+SANWARN RUN+SANWARN RUN+SANWARN | RR ended by its return | OK
+sst | RLs-conly0 | plain | REENTERED REENTERED REENTERED | RL started again; JR, JL left another way: may | OK
+sst | RLs-conly0 | sanitize | REENTERED REENTERED REENTERED | RL started again; JR, JL left another way: may | OK
+sst | RLs-conly1 | plain | REENTERED REENTERED REENTERED | RL started again; JR, JL left another way: may | OK
+sst | RLs-conly1 | sanitize | REENTERED REENTERED REENTERED | RL started again; JR, JL left another way: may | OK
+gtc | none | plain | RUN RUN RUN | a swapcontext: may (runs) | OK
+gtc | none | sanitize | RUN RUN RUN | a swapcontext: may (runs) | OK
+cells 220, not OK 2

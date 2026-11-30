@@ -1,0 +1,21 @@
+heroes 0.6.0
+sources 7abf0f6d77ca4327
+orig n4 plain: BUILD FAILED: error[ffi_missing_header]: `pthread.h` is not on this machine's include path, and `th.h`, the header this group names, includes it at line 2|
+orig n4 sanitize: BUILD FAILED: error[ffi_missing_header]: `pthread.h` is not on this machine's include path, and `th.h`, the header this group names, includes it at line 2|
+orig pt plain: BUILD FAILED: error[ffi_missing_header]: `unistd.h` is not on this machine's include path, and `pt.h`, the header this group names, includes it at line 16|
+orig pt sanitize: BUILD FAILED: error[ffi_missing_header]: `unistd.h` is not on this machine's include path, and `pt.h`, the header this group names, includes it at line 16|
+twin n4 plain 1 exit 3: panic: n4.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thr|
+twin n4 plain 2 exit 3: panic: n4.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thr|
+twin n4 plain 3 exit 3: panic: n4.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thr|
+twin n4 sanitize 1 exit 3: panic: n4.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thr|
+twin n4 sanitize 2 exit 3: panic: n4.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thr|
+twin n4 sanitize 3 exit 3: panic: n4.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thr|
+twin pt plain 1 exit 3: panic: pt.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thr|
+twin pt plain 2 exit 3: panic: pt.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thr|
+twin pt plain 3 exit 3: panic: pt.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thr|
+twin pt sanitize 1 exit 3: panic: pt.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thr|
+twin pt sanitize 2 exit 3: panic: pt.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thr|
+twin pt sanitize 3 exit 3: panic: pt.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another thread, start it with `hero_thr|
+twin pt plain inline exit 0: answer ran for 0|result 1|
+WIN262-DONE
+

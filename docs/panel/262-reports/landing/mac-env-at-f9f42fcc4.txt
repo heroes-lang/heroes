@@ -1,0 +1,4 @@
+Darwin arm64
+heroes 0.6.0
+sources 2452c54b447f10d4
+Fri Nov 27 09:57:07 UTC 2026

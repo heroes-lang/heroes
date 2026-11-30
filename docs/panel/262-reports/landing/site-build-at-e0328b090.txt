@@ -1,0 +1,2 @@
+18:28:03 [heroes:claims] nods: 14 in each edition, mirrored
+18:30:16 [build] Complete!

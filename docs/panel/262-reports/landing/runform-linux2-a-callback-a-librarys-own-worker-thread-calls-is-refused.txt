@@ -1,0 +1,3 @@
+  run (only a-callback-a-librarys-own-worker-thread-calls-is-refused): 1 passed, 0 failed
+harness: 1 passed, 0 failed
+exit 0

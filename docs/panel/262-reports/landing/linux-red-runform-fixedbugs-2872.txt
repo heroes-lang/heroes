@@ -1,0 +1,8 @@
+  run (only fixedbugs-2872): 1 passed, 1 failed
+FAIL run/fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs at --sanitize
+  tests/golden/run/fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.hero must exit 0 with nothing on stderr, and wrote:
+==27976==WARNING: ASan is ignoring requested __asan_handle_no_return: stack type: default top: 0xffffdba60000; bottom 0xffff8ebfd000; size: 0x00004ce63000 (1290153984)
+False positive error reports may follow
+For details see https://github.com/google/sanitizers/issues/189
+
+harness: 1 passed, 1 failed

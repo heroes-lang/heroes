@@ -1,0 +1,27 @@
+Fri, Nov 27, 2026 10:54:44 AM
+seed-ok
+wrote heroes.exe
+stage2-ok
+heroes 0.6.0
+sources 50e8403d5a885325
+Fri, Nov 27, 2026 11:02:32 AM
+n4 plain 1 exit 3: panic: n4.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another t|
+n4 plain 2 exit 3: panic: n4.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another t|
+n4 plain 3 exit 3: panic: n4.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another t|
+n4 sanitize 1 exit 3: panic: n4.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another t|
+n4 sanitize 2 exit 3: panic: n4.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another t|
+n4 sanitize 3 exit 3: panic: n4.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another t|
+pt plain 1 exit 3: panic: pt.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another t|
+pt plain 2 exit 3: panic: pt.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another t|
+pt plain 3 exit 3: panic: pt.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another t|
+pt sanitize 1 exit 3: panic: pt.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another t|
+pt sanitize 2 exit 3: panic: pt.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another t|
+pt sanitize 3 exit 3: panic: pt.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's values are not safe. To run work on another t|
+a-callback-a-librarys-own-worker-thread-calls-is-refused plain 1 exit 3: handing the library the function|panic: acallbackalibrarysownworkerthreadcallsisrefused.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's |
+a-callback-a-librarys-own-worker-thread-calls-is-refused plain 2 exit 3: handing the library the function|panic: acallbackalibrarysownworkerthreadcallsisrefused.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's |
+a-callback-a-librarys-own-worker-thread-calls-is-refused plain 3 exit 3: handing the library the function|panic: acallbackalibrarysownworkerthreadcallsisrefused.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's |
+a-callback-a-librarys-own-worker-thread-calls-is-refused sanitize 1 exit 3: handing the library the function|panic: acallbackalibrarysownworkerthreadcallsisrefused.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's |
+a-callback-a-librarys-own-worker-thread-calls-is-refused sanitize 2 exit 3: handing the library the function|panic: acallbackalibrarysownworkerthreadcallsisrefused.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's |
+a-callback-a-librarys-own-worker-thread-calls-is-refused sanitize 3 exit 3: handing the library the function|panic: acallbackalibrarysownworkerthreadcallsisrefused.answer ran on a thread this program did not start: C called it back from a thread of its own, where this runtime's |
+WIN2-DONE
+

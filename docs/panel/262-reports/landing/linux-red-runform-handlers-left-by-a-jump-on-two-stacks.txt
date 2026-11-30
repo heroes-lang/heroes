@@ -1,0 +1,14 @@
+  run (only handlers-left-by-a-jump-on-two-stacks): 0 passed, 2 failed
+FAIL run/fixedbugs-nine-handlers-left-by-a-jump-on-two-stacks-then-a-coroutine-resumed-runs at --sanitize
+  tests/golden/run/fixedbugs-nine-handlers-left-by-a-jump-on-two-stacks-then-a-coroutine-resumed-runs.hero must exit 0 with nothing on stderr, and wrote:
+==28371==WARNING: ASan is ignoring requested __asan_handle_no_return: stack type: default top: 0xffffcccab000; bottom 0xffffb91fe000; size: 0x000013aad000 (329961472)
+False positive error reports may follow
+For details see https://github.com/google/sanitizers/issues/189
+
+FAIL run/fixedbugs-twenty-one-handlers-left-by-a-jump-on-two-stacks-then-a-coroutine-resumed-runs at --sanitize
+  tests/golden/run/fixedbugs-twenty-one-handlers-left-by-a-jump-on-two-stacks-then-a-coroutine-resumed-runs.hero must exit 0 with nothing on stderr, and wrote:
+==28423==WARNING: ASan is ignoring requested __asan_handle_no_return: stack type: default top: 0xffffd8f70000; bottom 0xffffa915c000; size: 0x00002fe14000 (803291136)
+False positive error reports may follow
+For details see https://github.com/google/sanitizers/issues/189
+
+harness: 0 passed, 2 failed

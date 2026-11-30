@@ -1,0 +1,9 @@
+constant SPEC_REAL_TOKENS: i64
+    14139
+constant SPEC_REAL_MODEL: str
+    "claude-opus-5"
+constant SPEC_REAL_TAKEN: str
+    "2026-11-27"
+constant SPEC_DIGEST: str
+    "4728108a04a1d015"
+note: paste these into `tests/harness/suite_spec.hero` AND `selfhost/measure/pinned.hero`, in ONE commit — the two copies are what the harness cross-checks against what this tool prints. The names carry the document, so a paste cannot land in the other one's record
