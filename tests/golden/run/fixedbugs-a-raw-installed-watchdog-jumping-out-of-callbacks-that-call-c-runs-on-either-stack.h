@@ -1,5 +1,6 @@
 /* Defect d-lane-sigdoor-1 (lane route-sig, step 232b): the watchdog of
- * d-lane-sig5-1's case, its alarm repeating every 100 microseconds and each
+ * d-lane-sig5-1's case, its alarm repeating every 100 microseconds (1
+ * millisecond under Linux's sanitizer, `JRS_PERIOD_US` says why) and each
  * `siglongjmp`ing out of whatever it interrupted back to the head of a loop of
  * C calling a Heroes function back that calls C through its door, its
  * handler installed by a raw system call (`fixedbugs-2522-a-raw-install.h`),
@@ -20,6 +21,31 @@
 #include <string.h>
 #include <sys/time.h>
 #include "fixedbugs-2522-a-raw-install.h"
+/* THE WATCHDOG'S PERIOD: 100 microseconds, and 1 millisecond under Linux's
+ * sanitizer, as the watchdogs beside it, whose jumps take longer (lane
+ * statics, step 254c; push 3's CI, run 46476903666: Linux arm64, LLVM
+ * 21.1.8's sanitizer and a 16 MiB stack, printed this case's first line and
+ * ran to its bound in the second). An alarm that comes back before a jump has
+ * landed jumps again, and a jump whose way out takes longer than the period
+ * never lets the loop run: the program spins. Measured in Linux arm64 with
+ * clang 22.1.8's sanitizer and `ulimit -s 16384`, the clock read at the
+ * handler's entry and where the jump lands: out of the alternate stack 63
+ * microseconds a jump on average, 97 at most, about 2,000 of the 10,000
+ * jumps overtaken by the next alarm, where C alone, this header and no
+ * Heroes runtime, took 48 (ASan's own handling of a jump off an alternate
+ * stack, which reads `/proc/self/maps` and clears the whole thread stack's
+ * shadow); at a 60-microsecond period the case spun in that round 24 runs of
+ * 24 and C alone ran right 3 of 3, and at 45 C alone died in that round 3
+ * of 3 (ASan's *nested bug in the same thread*, a bus error).
+ * Without the sanitizer a jump took 0.9 microseconds, and under Darwin's 15
+ * to 19. */
+#define JRS_PERIOD_US 100
+#if defined(__linux__) && defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#undef JRS_PERIOD_US
+#define JRS_PERIOD_US 1000
+#endif
+#endif
 typedef int64_t (*jrs_cb_t)(int64_t);
 static sigjmp_buf jrs_env;
 static char jrs_alt[1 << 18];
@@ -74,8 +100,8 @@ static inline int64_t jrs_run(jrs_cb_t cb, int64_t want, int64_t onstack) {
     if (jrs_install(jrs_alarm, onstack, 0) != 0) return -2;
     struct itimerval t;
     memset(&t, 0, sizeof t);
-    t.it_value.tv_usec = 100;
-    t.it_interval.tv_usec = 100;
+    t.it_value.tv_usec = JRS_PERIOD_US;
+    t.it_interval.tv_usec = JRS_PERIOD_US;
     jumps = 0;
     sigsetjmp(jrs_env, 1);
     jumps = jumps + 1;
