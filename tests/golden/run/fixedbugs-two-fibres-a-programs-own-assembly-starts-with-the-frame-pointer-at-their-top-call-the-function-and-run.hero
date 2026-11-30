@@ -14,6 +14,17 @@
 # Fix: the learned addresses are kept masked, so no copy of them reads as a
 # delivery; the probe that learns them runs on an alternate stack of its own;
 # and the walk looks for the kernel's own delivery alone, none on Darwin.
+# And 2026-11-30, defect d-lane-ci14-triage-3, lane twofibres (step 251a):
+# under `--sanitize` in Linux, and on this Mac with use-after-return detection
+# on (the header asks it since), *AddressSanitizer: SEGV* in
+# `hero_cb_door_close` at the door of `body`'s first `fm_resume`, one line of
+# four printed, 10 runs of 10 in Linux arm64: the switch into a fibre, which
+# lies above `body`'s caller by its address, was read as a landing in C's
+# frames above `body`, which was given back while its frames stood, its fake
+# stack destroyed with its doors (lane fakestack's step 243a). Fix: a jump
+# from inside a door's C call landing below its own frame leaves that call
+# for another stack, and a jump landing among the frames it left switches
+# back into it, giving nothing back.
 extern "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top.h"
     function fm_start(k: i64, f: (function(i64) -> i64))
     function fm_yield()

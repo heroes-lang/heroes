@@ -1,0 +1,135 @@
+# Fixed 2026-11-30, defect d-lane-ci14-triage-3, lane twofibres (step 251a):
+# two tasks, fibres carved from an array of `fm_host`'s frame above the
+# function `body` it calls back, started by the header's own assembly and
+# switched by `_setjmp`/`_longjmp`; C calls `step` back once a task's step
+# and parks the task in C between steps, 300 steps; then, from inside a
+# task's function, a switch straight into the other task, parked in C, and a
+# step switching back into the first. Then, `fm_host` returned,
+# C calls `out` back 3,000 times, each call leaving by a C call that jumps
+# back to the loop, on frames that reuse the fibres' stack. Correct C.
+# Symptom: before, under `--sanitize` in Linux arm64, and on this Mac with
+# use-after-return detection on (the header asks it), *AddressSanitizer:
+# SEGV* in `hero_cb_door_close`, the door of `body`'s step read where it no
+# longer was, nothing printed; plain right.
+# Cause: the fibres lie inside the thread's own stack by their addresses,
+# above `body`'s caller, so the jump's hook read a switch back into a parked
+# task as a landing in C's frames above `body`, left for good: its runtime
+# stack given back while its frames stood, and its fake stack, where its
+# doors are, destroyed (lane fakestack's step 243a).
+# Fix: C's frames a jump leaves on a stack carved above a door's C call are
+# kept, up to the frame record above them on the chain `body` was called
+# from, and a jump landing among them, while that frame stands, switches back
+# into them and gives nothing back; once it is gone, a jump out of a callback
+# landing there gives the callback back as before (the 3,000 jumps). And a
+# door's C call a jump leaves for another stack, above it or below, is
+# switched back into the same way (`fm_pass`).
+extern "fixedbugs-tasks-parked-by-c-between-steps.h"
+    function fm_host(body: (function(i64) -> i64), n: i64) -> i64
+    function fm_step(k: i64, f: (function(i64) -> i64), n: i64) -> i64
+    function jl_run(cb: (function(i64) -> i64), n: i64) -> i64
+    function jl_out()
+    function fm_pass(from: i64, to: i64)
+
+record E0
+    x: i64
+
+record E1
+    a: E0
+    b: E0
+    c: E0
+    d: E0
+    e: E0
+    f: E0
+    g: E0
+    h: E0
+
+record E2
+    a: E1
+    b: E1
+    c: E1
+    d: E1
+    e: E1
+    f: E1
+    g: E1
+    h: E1
+
+record E3
+    a: E2
+    b: E2
+    c: E2
+    d: E2
+    e: E2
+    f: E2
+    g: E2
+    h: E2
+
+record E4
+    a: E3
+    b: E3
+    c: E3
+    d: E3
+    e: E3
+    f: E3
+    g: E3
+    h: E3
+
+record E5
+    a: E4
+    b: E4
+    c: E4
+    d: E4
+    e: E4
+    f: E4
+    g: E4
+    h: E4
+
+function e4(n: i64) -> E4
+    v0 = E0(x: n)
+    v1 = E1(a: v0, b: v0, c: v0, d: v0, e: v0, f: v0, g: v0, h: v0)
+    v2 = E2(a: v1, b: v1, c: v1, d: v1, e: v1, f: v1, g: v1, h: v1)
+    v3 = E3(a: v2, b: v2, c: v2, d: v2, e: v2, f: v2, g: v2, h: v2)
+    return E4(a: v3, b: v3, c: v3, d: v3, e: v3, f: v3, g: v3, h: v3)
+
+function e5(n: i64) -> E5
+    v4 = e4(n)
+    return E5(a: v4, b: v4, c: v4, d: v4, e: v4, f: v4, g: v4, h: v4)
+
+function step(n: i64) -> i64
+    v = e5(n)
+    return v.d.d.d.d.d.x * 2
+
+function body(n: i64) -> i64
+    mine = e5(n)
+    total: i64 @= 0
+
+    for i in range(from: 0, to: 300)
+        total @ total + fm_step(k: i % 2, f: step, n: i)
+
+    print("body holds ", mine.a.a.a.a.a.x, " steps ", total, " (7 and 89700 are right)")
+    return mine.h.h.h.h.h.x
+
+function b_step(n: i64) -> i64
+    v = e5(n)
+    return v.d.d.d.d.d.x + 1000
+
+function a_step(n: i64) -> i64
+    v = e5(n)
+    fm_pass(from: 0, to: 1)
+    return v.d.d.d.d.d.x
+
+function passing(n: i64) -> i64
+    mine = e5(n)
+    b0 = fm_step(k: 1, f: b_step, n: 5)
+    a0 = fm_step(k: 0, f: a_step, n: 6)
+    a1 = fm_step(k: 0, f: a_step, n: 7)
+    print("passing holds ", mine.a.a.a.a.a.x, " steps ", b0, " ", a0, " ", a1, " (8, 1005, 0 and 6 are right)")
+    return mine.h.h.h.h.h.x
+
+function out(n: i64) -> i64
+    jl_out()
+    return n
+
+function main()
+    print("tasks carved, stepped: ", fm_host(body: body, n: 7))
+    print("tasks carved, passed between: ", fm_host(body: passing, n: 8))
+    print("jumped out of callbacks: ", jl_run(cb: out, n: 3000), " (3000 is right)")
