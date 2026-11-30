@@ -1,0 +1,6 @@
+before
+!called: abort-calls-through-a-callback-c-called-inside-a-c-call-of-a-callback.middle
+!called: abort-calls-through-a-callback-c-called-inside-a-c-call-of-a-callback.outer
+!called: abort-calls-through-a-callback-c-called-inside-a-c-call-of-a-callback.main
+!at: abort-calls-through-a-callback-c-called-inside-a-c-call-of-a-callback.hero:17:12
+!panic: array index out of range

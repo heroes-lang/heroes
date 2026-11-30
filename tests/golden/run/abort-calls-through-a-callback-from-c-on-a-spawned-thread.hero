@@ -1,0 +1,29 @@
+# Fixed 2026-11-30, defect d-lane-ci13-triage-3, lane winsan: an abort in a
+# Heroes function C called back on a thread the program spawned tells the
+# Heroes calls above it on that thread, across the callbacks' stacks:
+# `middle`, then `worker`, the thread's body.
+# Symptom: on Windows the abort told `pick` alone, at every build (the box,
+# clang 20.1.8).
+# Cause and fix: as `abort-calls-through-a-callback-from-c`'s; the walk reads
+# the thread's own callbacks and doors (`runtime/parts/cbstack.c`'s
+# `hero_cb_walk_crosses_win`). POSIX told the same calls before it.
+extern "abort-calls-through-a-callback-from-c.h"
+    function abort_calls_through(f: (function(i64) -> i64), x: i64) -> i64
+
+extern "hero_os.h"
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+    function hero_thread_join(handle: i64) -> i64
+
+function pick(at: i64) -> i64
+    xs: [i64] = [2, 7, 1]
+    return xs[at]
+
+function middle(x: i64) -> i64
+    return abort_calls_through(f: pick, x: x)
+
+function worker(at: i64) -> i64
+    return abort_calls_through(f: middle, x: at)
+
+function main()
+    print("before")
+    print(hero_thread_join(hero_thread_spawn(body: worker, arg: 9)))

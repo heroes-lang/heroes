@@ -1,0 +1,80 @@
+# Fixed 2026-11-30, defect d-lane-ci13-triage-1, lane winsan: the program of
+# `unwind-a-c-jump-over-callbacks-releases-what-their-frames-held-when-the-call-returns`
+# run on a thread the program spawned. C jumps over `inner`, nested in the C
+# call `body` made, to the save point inside that call, and `body` goes on
+# over the place on its runtime stack where `inner`'s frames and its door
+# stood; then over `body` itself. A correct program: 1000 jumps.
+# Symptom: on Windows at `--sanitize -O0` AddressSanitizer reported
+# `deeper`'s first line reading 16 bytes on thread T1 against the right
+# redzone of `hero_ccd_..._uw_throw`, the door `inner` called C through,
+# whose frames the jump abandoned (the box, clang 20.1.8; the thread's own
+# stack alike, the original case's red on the CI's Windows leg).
+# Cause and fix: the sanitizer clears at a jump the stack it names, C's; a
+# nested callback's frames on its caller's runtime stack were cleared by
+# no one where C's `RtlUnwindEx` passed its door. The door's handler clears
+# them now, from the stack's lowest byte to the entry's end
+# (`runtime/parts/cbstack.c`, `hero_cb_door_unwound`), as POSIX's jump hook
+# does (`hero_cb_abandon_entry`). POSIX ran this program green before it.
+extern "unwind-catch.h"
+    function uw_guard(cb: (function(i64) -> i64), n: i64) -> i64
+    function uw_throw()
+
+record Named
+    name: str
+    size: i64
+
+variant Shape
+    circle
+        label: str
+    square
+        side: i64
+
+function deeper(n: i64) -> i64
+    words: [str] = [f"w{n}", f"x{n}"]
+    seen: {str: i64} @= {}
+    seen[f"k{n}"] @ n
+    named = Named(name: f"named {n}", size: n)
+    maybe: str? = ok(f"maybe {n}")
+    shape: Shape = .circle(label: f"circle {n}")
+
+    if n >= 0
+        uw_throw()
+    return words.len() + seen.len() + named.size + maybe.must().len() + shape_size(shape)
+
+function shape_size(s: Shape) -> i64
+    return match s
+        .circle c => c.label.len()
+        .square q => q.side
+
+function body(n: i64) -> i64
+    held = f"held by the callback, round {n}"
+
+    # The inner call jumps to the inner save point, leaving `inner` alone;
+    # this frame and `deeper`'s are left by the outer jump below.
+    _ = uw_guard(cb: inner, n: n)
+    return held.len() + deeper(n)
+
+function inner(n: i64) -> i64
+    kept = f"inner {n}"
+    uw_throw()
+    return kept.len()
+
+extern "hero_os.h"
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+    function hero_thread_join(handle: i64) -> i64
+
+function rounds(n: i64) -> i64
+    jumped: i64 @= 0
+
+    for round in range(from: 0, to: n)
+        if uw_guard(cb: body, n: round) == -1
+            jumped @ jumped + 1
+
+    return jumped
+
+function main()
+    print(
+        "C jumped over the callbacks ",
+        hero_thread_join(hero_thread_spawn(body: rounds, arg: 1000)),
+        " times on a thread"
+    )
