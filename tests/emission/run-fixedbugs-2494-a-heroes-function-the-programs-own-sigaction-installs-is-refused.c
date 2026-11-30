@@ -337,7 +337,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     h_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_on_signal(h0_sig);
     hero_callback_left();
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_on_signal, hero_cbd_h_0cb_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_on_signal, h_0rcb_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_on_signal, "fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused.on_signal", 1, HERO_CB_KIND(int32_t), 0);
+enum {
+    hero_cbk_h_0cb_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_on_signal_0 = HERO_CB_FOLD_VOID,
+    hero_cbk_h_0cb_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_on_signal_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_on_signal_0, int32_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_on_signal, hero_cbd_h_0cb_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_on_signal, h_0rcb_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_on_signal, "fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused.on_signal", 1, hero_cbk_h_0cb_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_on_signal_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h_0cb_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_on_signal(int32_t h0_sig) {
     ((void (*)(int32_t h0_sig))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_on_signal, h_0rcb_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_on_signal))(h0_sig);
 }
@@ -346,7 +350,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h
 void h_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_main(void) { HERO_NODEBUG HeroStr t1, t5; HERO_NODEBUG int32_t t2, t4, t6, t7; HERO_NODEBUG h_0fn_634dc79f t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_e7f9532); t2 = h_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_SIGUSR1(); t3 = h_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_on_signal; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-function-the-programs-own-sigaction-installs-is-refused.hero", "fixedbugs-2494-a-heroes-function-the-programs-own-sigaction-installs-is-refused.main", 24, 26}; t4 = hero_ccd_h_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_own_install(t2, (h_0fn_634dc79f)hero_callback_of((void (*)(void))t3)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "own_install"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end();
     t5 = HERO_STR_LIT(hero_str_3ea721c7); t6 = h_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-function-the-programs-own-sigaction-installs-is-refused.hero", "fixedbugs-2494-a-heroes-function-the-programs-own-sigaction-installs-is-refused.main", 25, 23}; t7 = hero_ccd_h_fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused_own_raise(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "own_raise"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t5); hero_print_int(t7); hero_print_end(); return;
-#line 350 "fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused.c"
+#line 354 "fixedbugs2494aheroesfunctiontheprogramsownsigactioninstallsisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

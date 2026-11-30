@@ -275,14 +275,17 @@ function one_case(scratch: str, compiler: str, binaries: str, item: cases.Case, 
 
     at_o0 = shell.run(scratch: scratch, program: binary, words: [binary])
 
-    if judged(@r, item: item, level: "-O0", want: want, said: at_o0)
+    # Each run is held to its level's words: a case may say other words at
+    # `-O2`, where clang folds a function the `-O0` build keeps apart
+    # (`expectation.for_level`, defect d-lane-pin2870-1).
+    if judged(@r, item: item, level: "-O0", want: expectation.for_level(want, optimised: false), said: at_o0)
         return false
 
     if guard_malloc_failed(@r, scratch: scratch, item: item, want: want, binary: binary)
         return false
     at_o2 = compiled(scratch: scratch, by: by, words: [compiler, "run", item.source])
 
-    if judged(@r, item: item, level: "-O2", want: want, said: at_o2)
+    if judged(@r, item: item, level: "-O2", want: expectation.for_level(want, optimised: true), said: at_o2)
         return false
 
     # **The sanitiser at both levels** (defect 390): `run --sanitize` builds at
@@ -437,6 +440,7 @@ function tested_of(item: cases.Case) -> expectation.Expectation?
 # Answers whether it FAILED, the failure recorded.
 function sanitised_failed(@r: report.Report, scratch: str, compiler: str, item: cases.Case, want: expectation.Expectation, flags: [str], by: Starter) -> bool
     level = flags.join(" ")
+    held = expectation.for_level(want, optimised: !listed(names: flags, name: "-O0"))
     words: [str] @= [compiler, "run", item.source]
 
     for flag in flags
@@ -471,7 +475,7 @@ function sanitised_failed(@r: report.Report, scratch: str, compiler: str, item: 
         # (`platform_skips.runtime_tells`, defects 641 and 2578), and are
         # judged by the case's ending, as at `-O0` and `-O2`.
         if platform_skips.runtime_tells(want)
-            return judged(@r, item: item, level: level, want: want, said: sanitised)
+            return judged(@r, item: item, level: level, want: held, said: sanitised)
         missing = expectation.sanitizer_unmet(want, err: sanitised.must().err)
 
         if !missing.is_err()
@@ -490,7 +494,7 @@ function sanitised_failed(@r: report.Report, scratch: str, compiler: str, item: 
             detail: "  tripped a sanitiser:\n" + sanitised.must().err
         )
         return true
-    return judged(@r, item: item, level: level, want: want, said: sanitised)
+    return judged(@r, item: item, level: level, want: held, said: sanitised)
 
 # The `-O0` binary again under Guard Malloc, where this is Darwin (defect
 # 321, `freed_bytes`): every block on a page of its own and a freed one gone,
@@ -515,7 +519,12 @@ function guard_malloc_failed(@r: report.Report, scratch: str, item: cases.Case, 
             detail: "  " + shell.refusal(said)
         )
         return true
-    wrong = expectation.unmet(want, out: said.must().out, err: said.must().err, code: said.must().code)
+    wrong = expectation.unmet(
+        expectation.for_level(want, optimised: false),
+        out: said.must().out,
+        err: said.must().err,
+        code: said.must().code
+    )
 
     if wrong.is_err()
         return false

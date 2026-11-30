@@ -251,7 +251,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_main_band(int64_t h0_index) 
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_band, hero_cbd_h_0cb_main_band, h_0rcb_main_band, "main.band", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_main_band_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_main_band_1 = HERO_CB_FOLD(hero_cbk_h_0cb_main_band_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_band, hero_cbd_h_0cb_main_band, h_0rcb_main_band, "main.band", 1, hero_cbk_h_0cb_main_band_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_main_band(int64_t h0_index) {
     return ((int64_t (*)(int64_t h0_index))HERO_CB_IN(hero_cbt_h_0cb_main_band, h_0rcb_main_band))(h0_index);
 }
@@ -273,7 +277,7 @@ int64_t h_main_together(void) { HeroArrayHeader * h0_handles = {0}; int64_t h1_i
     t30 = h4_i0; t31 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t30, t31, &t32)) hero_panic_overflow_at("main.hero", "main.together", 86, 9); h4_i0 = t32; goto hero_bb4; hero_bb7:
 #line 89
     t33 = h2_total;
-#line 277 "main.c"
+#line 281 "main.c"
     hero_array_release_at(&h0_handles);
     hero_array_release_at(&h3_xs0);
     hero_array_release_at(&h6_own6);
@@ -290,13 +294,13 @@ int64_t h_main_alone(void) { int64_t h0_total; int64_t h1_row; HERO_NODEBUG int6
     t10 = h1_row; t11 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t10, t11, &t12)) hero_panic_overflow_at("main.hero", "main.alone", 97, 15); h1_row = t12; goto hero_bb1; hero_bb3:
 #line 99
     t13 = h0_total; return t13;
-#line 294 "main.c"
+#line 298 "main.c"
 }
 
 #line 101 "examples/mandelbrot/main.hero"
 void h_main_main(void) { HERO_NODEBUG HeroStr t1, t3, t5; HERO_NODEBUG int64_t t2, t4, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_45927d37); t2 = h_main_COLS(); t3 = HERO_STR_LIT(hero_str_4639add); t4 = h_main_ROWS(); t5 = HERO_STR_LIT(hero_str_54040d35); t6 = h_main_together(); hero_print_str(t1); hero_print_int(t2); hero_print_str(t3); hero_print_int(t4); hero_print_str(t5); hero_print_int(t6); hero_print_end(); return;
-#line 300 "main.c"
+#line 304 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

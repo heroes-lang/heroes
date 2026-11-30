@@ -11,6 +11,7 @@ use ast
 use bytes
 use check/reaches
 use check/state
+use emit/callback_fold
 use emit/ctype
 use emit/mangle
 use emit/signature
@@ -63,10 +64,12 @@ constant BARE_FRAME: str
 # trampoline (`HERO_CB_DOOR_IN`, `HERO_CB_IN`), so its arguments reach the
 # runner in the registers C's convention gave them, those C passed on the
 # stack copied below the runner by the runtime's stub, and the result comes
-# back by its own convention. C IS HANDED THE TRAMPOLINE ITSELF where it
-# passes the callback every argument in a register (panel 263's item C, lane
-# cposix; `HERO_CB_DIRECT`, asked by clang of `words`, the head's C words, its
-# result's then its parameters'), so C's stack holds of the callback while it
+# back by its own convention. C IS HANDED THE TRAMPOLINE ITSELF wherever
+# the bytes it passes the callback in memory can be counted (panel 263's item
+# C, lane cposix, where it passes none; its R15, lane widedirect, where it
+# passes some: `HERO_CB_DIRECT`, asked by clang of `words`, the head's C
+# words, its result's then its parameters', folded one parameter at a time,
+# `emit/callback_fold.hero`), so C's stack holds of the callback while it
 # runs its call's return address alone, none on AArch64; and the thunk
 # elsewhere, whose frame, its record and its outgoing arguments, C's stack
 # then holds. The descriptor says which (`HeroCbDesc.hero_direct`), declared
@@ -158,9 +161,16 @@ function written(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: sou
 
         writer.line(@w, text: "    return " + back + "hero_result;")
     writer.line(@w, text: "}")
+
+    # What C passes the callback in memory, counted by the convention's own
+    # allocation (`emit/callback_fold.hero`), which says whether C is handed
+    # the trampoline and how many bytes the stub copies.
+    for line in callback_fold.lines(tag: tag, words: words, integers: callback_fold.integer_flags(c, decls, f))
+        writer.line(@w, text: line)
+
     writer.line(
         @w,
-        text: "HERO_CB_DOOR_IN(hero_cbt_" + tag + ", hero_cbd_" + tag + ", " + runner + ", \"" + who + "\", " + f.params.len().to_str() + ", " + kinds(words) + ");"
+        text: "HERO_CB_DOOR_IN(hero_cbt_" + tag + ", hero_cbd_" + tag + ", " + runner + ", \"" + who + "\", " + f.params.len().to_str() + ", " + callback_fold.state_named(tag: tag, count: f.params.len()) + ");"
     )
     writer.line(@w, text: OWN_FRAME + BARE_FRAME + head + " {")
     through = "((" + typed + "(*)" + listed + ")HERO_CB_IN(hero_cbt_" + tag + ", " + runner + "))(" + handed.join(", ") + ")"
@@ -215,25 +225,6 @@ function in_signal(who: str, tag: str) -> str
 # unit declares it too (`emit/callback_thunk.hero`).
 function desc_declared(tag: str) -> str
     return "HERO_CB_DESC(hero_cbd_" + tag + ");"
-
-# What `HERO_CB_DIRECT` reads of a head's C words, the result's first: the sum
-# of its parameters' kinds, 0 for none, then the result's, 0 for `void`
-# (`HERO_CB_KIND`, `heroes_runtime.h`).
-function kinds(words: [str]) -> str
-    params: [str] @= []
-
-    for i in range(from: 1, to: words.len())
-        params @ params.push("HERO_CB_KIND(" + words[i] + ")")
-
-    listed: str @= "0"
-
-    if params.len() > 0
-        listed @ params.join(" + ")
-    result: str @= "0"
-
-    if words.len() > 0 && words[0] != "void"
-        result @ "HERO_CB_KIND(" + words[0] + ")"
-    return listed + ", " + result
 
 function is_mutable(slot: containers.Slot) -> bool
     return match slot.kind

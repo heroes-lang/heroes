@@ -447,7 +447,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run, hero_cbd_h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run, h_0rcb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run, "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.run", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run, hero_cbd_h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run, h_0rcb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run, "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.run", 1, hero_cbk_h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run, h_0rcb_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run))(h0_k);
 }
@@ -455,7 +459,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 89 "tests/golden/run/fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.hero"
 void h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_main(void) { HERO_NODEBUG HeroStr t1, t4; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_5e5cd0de); t2 = h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.hero", "fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.main", 90, 22}; t3 = hero_ccd_h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_ow_below((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ow_below"); hero_unwind_returned(__builtin_frame_address(0)); } t4 = HERO_STR_LIT(hero_str_1f930663); hero_print_str(t1); hero_print_int(t3); hero_print_str(t4); hero_print_end(); return;
-#line 459 "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.c"
+#line 463 "fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_0E0_eq(const h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E0 *hero_a, const h_fixedbugscoroutinescarvedfromtheexterncallsownframeeachkeeptheirlargevalues_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

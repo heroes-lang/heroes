@@ -640,7 +640,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_theplatformlayerendsatasecon
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_theplatformlayerendsatasecondrequesttoend_serve, hero_cbd_h_0cb_theplatformlayerendsatasecondrequesttoend_serve, h_0rcb_theplatformlayerendsatasecondrequesttoend_serve, "theplatformlayerendsatasecondrequesttoend.serve", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_theplatformlayerendsatasecondrequesttoend_serve_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_theplatformlayerendsatasecondrequesttoend_serve_1 = HERO_CB_FOLD(hero_cbk_h_0cb_theplatformlayerendsatasecondrequesttoend_serve_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_theplatformlayerendsatasecondrequesttoend_serve, hero_cbd_h_0cb_theplatformlayerendsatasecondrequesttoend_serve, h_0rcb_theplatformlayerendsatasecondrequesttoend_serve, "theplatformlayerendsatasecondrequesttoend.serve", 1, hero_cbk_h_0cb_theplatformlayerendsatasecondrequesttoend_serve_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_theplatformlayerendsatasecondrequesttoend_serve(int64_t h0_port) {
     return ((int64_t (*)(int64_t h0_port))HERO_CB_IN(hero_cbt_h_0cb_theplatformlayerendsatasecondrequesttoend_serve, h_0rcb_theplatformlayerendsatasecondrequesttoend_serve))(h0_port);
 }
@@ -656,7 +660,7 @@ void h_theplatformlayerendsatasecondrequesttoend_main(void) { int64_t h0_worker;
     t27 = HERO_STR_LIT(hero_str_d2175ef); hero_print_str(t27); hero_print_end();
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-request-to-end.hero", "the-platform-layer-ends-at-a-second-request-to-end.main", 62, 5}; (void)hero_ccd_h_theplatformlayerendsatasecondrequesttoend_stop_flush(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stop_flush"); }
     t28 = h_theplatformlayerendsatasecondrequesttoend_STOP_REQUEST(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-ends-at-a-second-request-to-end.hero", "the-platform-layer-ends-at-a-second-request-to-end.main", 63, 54}; t29 = hero_ccd_h_theplatformlayerendsatasecondrequesttoend_stop_send_now(t28); if (hero_c_watched != 0) hero_c_returned(&hero_here, "stop_send_now"); } t30 = HERO_STR_LIT(hero_str_fd9d5ba); t31 = hero_int_to_str(t29); t41 = h10_own10; h10_own10 = t31; hero_str_decref(t41); t32 = hero_str_concat(t30, t31); t42 = h11_own11; h11_own11 = t32; hero_str_decref(t42); hero_print_str(t32); hero_print_end();
-#line 660 "theplatformlayerendsatasecondrequesttoend.c"
+#line 664 "theplatformlayerendsatasecondrequesttoend.c"
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);

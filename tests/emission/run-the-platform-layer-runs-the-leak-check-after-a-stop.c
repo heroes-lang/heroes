@@ -600,7 +600,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_theplatformlayerrunstheleakc
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_theplatformlayerrunstheleakcheckafterastop_serve, hero_cbd_h_0cb_theplatformlayerrunstheleakcheckafterastop_serve, h_0rcb_theplatformlayerrunstheleakcheckafterastop_serve, "theplatformlayerrunstheleakcheckafterastop.serve", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_theplatformlayerrunstheleakcheckafterastop_serve_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_theplatformlayerrunstheleakcheckafterastop_serve_1 = HERO_CB_FOLD(hero_cbk_h_0cb_theplatformlayerrunstheleakcheckafterastop_serve_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_theplatformlayerrunstheleakcheckafterastop_serve, hero_cbd_h_0cb_theplatformlayerrunstheleakcheckafterastop_serve, h_0rcb_theplatformlayerrunstheleakcheckafterastop_serve, "theplatformlayerrunstheleakcheckafterastop.serve", 1, hero_cbk_h_0cb_theplatformlayerrunstheleakcheckafterastop_serve_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_theplatformlayerrunstheleakcheckafterastop_serve(int64_t h0_port) {
     return ((int64_t (*)(int64_t h0_port))HERO_CB_IN(hero_cbt_h_0cb_theplatformlayerrunstheleakcheckafterastop_serve, h_0rcb_theplatformlayerrunstheleakcheckafterastop_serve))(h0_port);
 }
@@ -616,7 +620,7 @@ void h_theplatformlayerrunstheleakcheckafterastop_main(void) { hero_net_socket *
     t30 = h1_worker; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-runs-the-leak-check-after-a-stop.hero", "the-platform-layer-runs-the-leak-check-after-a-stop.main", 57, 12}; t31 = hero_ccd_h_theplatformlayerrunstheleakcheckafterastop_hero_thread_join(t30); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } h2_kind = t31;
     t32 = h2_kind; t33 = h_theplatformlayerrunstheleakcheckafterastop_HERO_NET_STOPPED(); t34 = t32 == t33; t35 = HERO_STR_LIT(hero_str_37366225); t36 = hero_bool_to_str(t34); t47 = h11_own11; h11_own11 = t36; hero_str_decref(t47); t37 = hero_str_concat(t35, t36); t48 = h12_own12; h12_own12 = t37; hero_str_decref(t48); hero_print_str(t37); hero_print_end();
     t38 = HERO_STR_LIT(hero_str_2af20233); hero_print_str(t38); hero_print_end();
-#line 620 "theplatformlayerrunstheleakcheckafterastop.c"
+#line 624 "theplatformlayerrunstheleakcheckafterastop.c"
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
     hero_str_release_at(&h5_own5);

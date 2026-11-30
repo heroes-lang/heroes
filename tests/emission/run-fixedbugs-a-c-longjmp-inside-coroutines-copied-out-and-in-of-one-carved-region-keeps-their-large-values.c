@@ -555,7 +555,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_step, hero_cbd_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_step, h_0rcb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_step, "fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues.step", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_step_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_step_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_step_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_step, hero_cbd_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_step, h_0rcb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_step, "fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues.step", 1, hero_cbk_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_step_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_step(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_step, h_0rcb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_step))(h0_k);
 }
@@ -563,7 +567,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 97 "tests/golden/run/fixedbugs-a-c-longjmp-inside-coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values.hero"
 int64_t h_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_jumper(int64_t h0_k) { hero_thread_guard("fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues.jumper"); HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_step; t2 = h0_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-longjmp-inside-coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values.hero", "fixedbugs-a-c-longjmp-inside-coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values.jumper", 98, 12}; t3 = hero_ccd_h_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_cj_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cj_try"); hero_unwind_returned(__builtin_frame_address(0)); } return t3;
-#line 567 "fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues.c"
+#line 571 "fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_jumper);
@@ -573,7 +577,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_jumper, hero_cbd_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_jumper, h_0rcb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_jumper, "fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues.jumper", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_jumper_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_jumper_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_jumper_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_jumper, hero_cbd_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_jumper, h_0rcb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_jumper, "fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues.jumper", 1, hero_cbk_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_jumper_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_jumper(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_jumper, h_0rcb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_jumper))(h0_k);
 }
@@ -585,7 +593,7 @@ int64_t h_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeeps
     t7 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-longjmp-inside-coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values.hero", "fixedbugs-a-c-longjmp-inside-coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values.body", 103, 9}; t8 = hero_ccd_h_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_cp_resume(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cp_resume"); hero_unwind_returned(__builtin_frame_address(0)); } h1_a = t8;
     t9 = HERO_STR_LIT(hero_str_2fb3e67); t10 = h1_a; t11 = HERO_STR_LIT(hero_str_494c581); t12 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-longjmp-inside-coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values.hero", "fixedbugs-a-c-longjmp-inside-coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values.body", 104, 81}; t13 = hero_ccd_h_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_cp_resume(t12); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cp_resume"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t9); hero_print_int(t10); hero_print_str(t11); hero_print_int(t13); hero_print_end();
     t14 = h1_a; return t14;
-#line 589 "fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues.c"
+#line 597 "fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_body);
@@ -595,7 +603,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_body, hero_cbd_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_body, h_0rcb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_body, "fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_body_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_body_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_body_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_body, hero_cbd_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_body, h_0rcb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_body, "fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues.body", 1, hero_cbk_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_body_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_body, h_0rcb_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_body))(h0_n);
 }
@@ -603,7 +615,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 107 "tests/golden/run/fixedbugs-a-c-longjmp-inside-coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values.hero"
 void h_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_524448e5); t2 = h_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_body; t3 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-c-longjmp-inside-coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values.hero", "fixedbugs-a-c-longjmp-inside-coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values.main", 108, 23}; t4 = hero_ccd_h_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_cp_host((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cp_host"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 607 "fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues.c"
+#line 619 "fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_0E0_eq(const h_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_E0 *hero_a, const h_fixedbugsaclongjmpinsidecoroutinescopiedoutandinofonecarvedregionkeepstheirlargevalues_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

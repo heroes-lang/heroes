@@ -7,9 +7,9 @@
 # signature cannot keep, and it is the line this file exists to refuse.
 #
 # **What it does not catch, and the second note on the diagnostic says so.**
-# Repaired to `closed(@h: Holder)` this program compiles again, and a copy made
-# BEFORE the call still holds the freed address — `--sanitize` reports
-# `heap-use-after-free` on it. That class is design.md Part 8 wart 20.
+# Repaired to `closed(@h: Holder)` this program compiles again, a copy made
+# BEFORE the call still holds the freed address, and the runtime aborts when it
+# reaches C, within the bound design.md Part 8 wart 20 states (panel 177).
 #
 # **The binding was `ptr consumes` until 2026-09-15.** Panel 150 R3 refuses a
 # mark on a type that reaches no handle (`unread_mark`), because on a `ptr` the

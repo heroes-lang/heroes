@@ -392,7 +392,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step, hero_cbd_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step, h_0rcb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step, "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.step", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step_1 = HERO_CB_FOLD(hero_cbk_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step, hero_cbd_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step, h_0rcb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step, "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.step", 1, hero_cbk_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step, h_0rcb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step))(h0_k);
 }
@@ -400,7 +404,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 30 "tests/golden/run/unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero"
 int64_t h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper(int64_t h0_k) { hero_thread_guard("unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.jumper"); HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_step; t2 = h0_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero", "unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.jumper", 31, 12}; t3 = hero_ccd_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cc_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cc_try"); hero_unwind_returned(__builtin_frame_address(0)); } return t3;
-#line 404 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
+#line 408 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper);
@@ -410,7 +414,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper, hero_cbd_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper, h_0rcb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper, "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.jumper", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper_1 = HERO_CB_FOLD(hero_cbk_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper, hero_cbd_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper, h_0rcb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper, "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.jumper", 1, hero_cbk_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper, h_0rcb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_jumper))(h0_k);
 }
@@ -422,7 +430,7 @@ int64_t h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersret
     t5 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero", "unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.body", 36, 9}; t6 = hero_ccd_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_resume(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cp_resume"); hero_unwind_returned(__builtin_frame_address(0)); } h1_a = t6;
     t7 = HERO_STR_LIT(hero_str_69c1dc72); t8 = h1_a; t9 = HERO_STR_LIT(hero_str_7d16d2d0); t10 = h0_n; t11 = ((__INT64_TYPE__)79); if (__builtin_add_overflow(t10, t11, &t12)) hero_panic_overflow_at("unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero", "unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.body", 37, 48); t13 = HERO_STR_LIT(hero_str_27f3246e); hero_print_str(t7); hero_print_int(t8); hero_print_str(t9); hero_print_int(t12); hero_print_str(t13); hero_print_end();
     t14 = h1_a; return t14;
-#line 426 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
+#line 434 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body);
@@ -432,7 +440,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body, hero_cbd_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body, h_0rcb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body, "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body_1 = HERO_CB_FOLD(hero_cbk_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body, hero_cbd_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body, h_0rcb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body, "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.body", 1, hero_cbk_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body, h_0rcb_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body))(h0_n);
 }
@@ -440,7 +452,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 40 "tests/golden/run/unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero"
 void h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_524448e5); t2 = h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_body; t3 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero", "unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.main", 41, 23}; t4 = hero_ccd_h_unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress_cp_host((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "cp_host"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 444 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
+#line 456 "unwindacatchyieldingonacopiedcoroutinekeepswhatitreadspasttheothersreturnatitsaddress.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

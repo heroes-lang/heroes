@@ -150,7 +150,7 @@ function header(f: containers.Function, c: state.Checked, names: ctype.Names, s:
     return result + " " + thunk_name(real) + "(" + list + ")"
 
 # The head's C words, as `header` spells them: the result's, then each
-# parameter's (`thunk_text.kinds`, which `HERO_CB_DIRECT` reads).
+# parameter's (`emit/callback_fold.hero`'s fold, which `HERO_CB_DIRECT` reads).
 function words(f: containers.Function, c: state.Checked, names: ctype.Names) -> [str]
     out: [str] @= [ctype.c_result(names, c: c, ty: f.result)]
 
@@ -214,14 +214,14 @@ function lookup_table(@w: writer.Writer, p: containers.Program, c: state.Checked
 
 # WHAT C IS HANDED FOR A FUNCTION, the thunk or its trampoline
 # (`HERO_CB_HANDED`, `runtime/heroes_runtime.h`): the trampoline where the
-# descriptor says C passes the callback every argument in a register, on
-# Windows x64 for every callback, so C's stack holds of a callback its call's
+# descriptor says the bytes C passes the callback in memory are counted
+# (`emit/callback_fold.hero`), on Windows x64 for every callback, so C's stack holds of a callback its call's
 # return address alone (none on AArch64) and nothing of a thunk's frame (lane
 # bpp-win, d-lane-bpp-x64-1: with the door's frame, a level of the alternation
 # took 288 bytes of C's stack there where the base's took 96; panel 263's
-# item C, lane cposix, on AArch64 and System V); the thunk elsewhere, whose
-# frame holds what C passed in memory and whose record the AArch64 and System
-# V stubs then read. The trampoline and the descriptor are declared before
+# item C, lane cposix, on AArch64 and System V, and its R15, lane
+# widedirect); the thunk elsewhere, whose frame holds what C passed in memory
+# and whose record the AArch64 and System V stubs then read. The trampoline and the descriptor are declared before
 # the table, which comes before the thunks' text (`thunk_text.written`).
 function handed(thunk: str) -> str
     return "HERO_CB_HANDED(" + trampoline(thunk) + ", " + thunk + ", " + desc(thunk) + ")"
@@ -383,13 +383,18 @@ test "a thunk's first line asks whether a signal called it, and the table learns
 
     # The trampoline the table may hand C (`HERO_CB_HANDED`) is the one the
     # thunk's text defines, chosen by the descriptor the thunk's text defines,
-    # which `HERO_CB_DIRECT` answers of the head's C words.
+    # which `HERO_CB_DIRECT` answers of the fold over the head's C words
+    # (`emit/callback_fold.hero`), written just before it.
     assert strings.holds(
         text: got,
         needle: "HERO_CB_HANDED(hero_cbt_h_0cb_t_on_signal, h_0cb_t_on_signal, hero_cbd_h_0cb_t_on_signal)"
     )
     assert strings.holds(text: got, needle: "HERO_CB_DOOR_IN(hero_cbt_h_0cb_t_on_signal, ")
-    assert strings.holds(text: got, needle: ", 1, HERO_CB_KIND(int32_t), 0);\n")
+    assert strings.holds(
+        text: got,
+        needle: "enum {\n    hero_cbk_h_0cb_t_on_signal_0 = HERO_CB_FOLD_VOID,\n    hero_cbk_h_0cb_t_on_signal_1 = HERO_CB_FOLD(hero_cbk_h_0cb_t_on_signal_0, int32_t, 1),\n};\nHERO_CB_DOOR_IN("
+    )
+    assert strings.holds(text: got, needle: ", 1, hero_cbk_h_0cb_t_on_signal_1);\n")
 
 # Defect 2704: the count the thunk's first line begins is ended on the line
 # after its call, for a function with no result and for one with a result
@@ -422,7 +427,7 @@ test "a thunk's call is followed by the line that ends the count its first line 
     )
     assert strings.holds(
         text: got,
-        needle: "HERO_CB_DOOR_IN(hero_cbt_h_0cb_t_on_signal, hero_cbd_h_0cb_t_on_signal, h_0rcb_t_on_signal, \"t.on_signal\", 1, HERO_CB_KIND(int32_t), 0);\n"
+        needle: "HERO_CB_DOOR_IN(hero_cbt_h_0cb_t_on_signal, hero_cbd_h_0cb_t_on_signal, h_0rcb_t_on_signal, \"t.on_signal\", 1, hero_cbk_h_0cb_t_on_signal_1);\n"
     )
     assert strings.holds(text: got, needle: "HERO_CB_IN(hero_cbt_h_0cb_t_on_signal, h_0rcb_t_on_signal))(")
 

@@ -1,2 +1,3 @@
 !sanitizer: stack-overflow
-!panic: stack exhausted in fixedbugs-2870-a-mutual-recursion-past-a-coroutines-stack-aborts.ping
+!panic at -O2: stack exhausted in fixedbugs-2870-a-mutual-recursion-past-a-coroutines-stack-aborts.ping
+!panic: inside the recursion of fixedbugs-2870-a-mutual-recursion-past-a-coroutines-stack-aborts.ping and fixedbugs-2870-a-mutual-recursion-past-a-coroutines-stack-aborts.pong

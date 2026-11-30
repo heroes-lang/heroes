@@ -360,7 +360,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_answer, hero_cbd_h_0cb_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_answer, h_0rcb_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_answer, "fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused.answer", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_answer_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_answer_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_answer_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_answer, hero_cbd_h_0cb_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_answer, h_0rcb_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_answer, "fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused.answer", 1, hero_cbk_h_0cb_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_answer_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_answer(int64_t h0_sig) {
     return ((int64_t (*)(int64_t h0_sig))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_answer, h_0rcb_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_answer))(h0_sig);
 }
@@ -370,7 +374,7 @@ void h_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_main(void)
     t1 = HERO_STR_LIT(hero_str_522fdfd0); t2 = h_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_SIGUSR1(); t3 = ((__INT64_TYPE__)2); t4 = h_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-buffer-a-handler-refills-by-memcpy-and-jumps-to-is-refused.hero", "fixedbugs-2522-a-buffer-a-handler-refills-by-memcpy-and-jumps-to-is-refused.main", 30, 25}; t5 = hero_ccd_h_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_jumps_install(t2, t3, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t4)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jumps_install"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t5); hero_print_end();
     t6 = HERO_STR_LIT(hero_str_75165c6); t7 = h_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-buffer-a-handler-refills-by-memcpy-and-jumps-to-is-refused.hero", "fixedbugs-2522-a-buffer-a-handler-refills-by-memcpy-and-jumps-to-is-refused.main", 31, 22}; t8 = hero_ccd_h_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_jumps_raise(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jumps_raise"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t6); hero_print_int(t8); hero_print_end();
     t9 = HERO_STR_LIT(hero_str_704c2f90); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-buffer-a-handler-refills-by-memcpy-and-jumps-to-is-refused.hero", "fixedbugs-2522-a-buffer-a-handler-refills-by-memcpy-and-jumps-to-is-refused.main", 32, 20}; t10 = hero_ccd_h_fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused_jumps_seen(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "jumps_seen"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t9); hero_print_int(t10); hero_print_end(); return;
-#line 374 "fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused.c"
+#line 378 "fixedbugs2522abufferahandlerrefillsbymemcpyandjumpstoisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

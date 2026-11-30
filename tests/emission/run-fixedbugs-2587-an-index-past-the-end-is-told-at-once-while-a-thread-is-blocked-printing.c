@@ -337,7 +337,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2587anindexpastthee
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_talk, hero_cbd_h_0cb_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_talk, h_0rcb_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_talk, "fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting.talk", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_talk_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_talk_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_talk_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_talk, hero_cbd_h_0cb_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_talk, h_0rcb_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_talk, "fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting.talk", 1, hero_cbk_h_0cb_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_talk_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_talk(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_talk, h_0rcb_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_talk))(h0_n);
 }
@@ -345,7 +349,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 32 "tests/golden/run/fixedbugs-2587-an-index-past-the-end-is-told-at-once-while-a-thread-is-blocked-printing.hero"
 void h_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_main(void) { int64_t h0_t; HeroArrayHeader * h1_xs = {0}; int64_t h2_at; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *t12, *t16, *t21, *t22; HERO_NODEBUG int64_t t1, t2, t5, t6, t9, t10, t11, t13, t14, t15, t17, t18, t19; HERO_NODEBUG _Bool t3; HERO_NODEBUG h_0fn_48ac9712 t4; HERO_NODEBUG uint32_t t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2587-an-index-past-the-end-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-an-index-past-the-end-is-told-at-once-while-a-thread-is-blocked-printing.main", 33, 8}; t1 = hero_ccd_h_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_unread_stdout(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "unread_stdout"); } t2 = ((__INT64_TYPE__)1); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 349 "fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting.c"
+#line 353 "fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting.c"
     hero_array_release_at(&h1_xs);
     hero_array_release_at(&h3_own3);
     return;
@@ -357,7 +361,7 @@ hero_bb2:
     t13 = ((__INT64_TYPE__)5); t14 = h0_t; if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("fixedbugs-2587-an-index-past-the-end-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-an-index-past-the-end-is-told-at-once-while-a-thread-is-blocked-printing.main", 37, 14); h2_at = t15;
     t16 = h1_xs; t17 = h2_at; t18 = ((void)((t16 == ((void *)0) || t17 < 0 || t17 >= t16->len) ? hero_panic_index_at(t16, t17, "fixedbugs-2587-an-index-past-the-end-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-an-index-past-the-end-is-told-at-once-while-a-thread-is-blocked-printing.main", 38, 15) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t16) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t16 + 1))[t17]); hero_print_int(t18); hero_print_end();
     t19 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2587-an-index-past-the-end-is-told-at-once-while-a-thread-is-blocked-printing.hero", "fixedbugs-2587-an-index-past-the-end-is-told-at-once-while-a-thread-is-blocked-printing.main", 39, 13}; (void)hero_ccd_h_fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting_hero_thread_join(t19); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 361 "fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting.c"
+#line 365 "fixedbugs2587anindexpasttheendistoldatoncewhileathreadisblockedprinting.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

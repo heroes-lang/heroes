@@ -418,7 +418,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, hero_cbd_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, h_0rcb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, hero_cbd_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, h_0rcb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.body", 1, hero_cbk_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body, h_0rcb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body))(h0_n);
 }
@@ -444,7 +448,7 @@ __attribute__((__noinline__)) void h_fixedbugs2752aclongjmpoveracallbackholdingl
     t52 = h7_i0; t53 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t52, t53, &t54)) hero_panic_overflow_at("fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.main", 92, 9); h7_i0 = t54; goto hero_bb1; hero_bb4:
 #line 95
     t55 = HERO_STR_LIT(hero_str_43c1a33f); t56 = h5_total; t57 = HERO_STR_LIT(hero_str_757fdd4b); t58 = h4_w4.f_a.f_a.f_a.f_a.f_x; hero_print_str(t55); hero_print_int(t56); hero_print_str(t57); hero_print_int(t58); hero_print_end();
-#line 448 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
+#line 452 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
     hero_array_release_at(&h6_xs0);
     hero_array_release_at(&h8_own8);
     hero_frame_give(hero_big_t38);
@@ -462,7 +466,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 466 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
+#line 470 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);

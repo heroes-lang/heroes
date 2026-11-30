@@ -381,7 +381,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem_step, hero_cbd_h_0cb_fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem_step, h_0rcb_fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem_step, "fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem.step", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem_step_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem_step_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem_step_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem_step, hero_cbd_h_0cb_fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem_step, h_0rcb_fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem_step, "fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem.step", 1, hero_cbk_h_0cb_fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem_step_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem_step(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem_step, h_0rcb_fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem_step))(h0_n);
 }
@@ -404,7 +408,7 @@ void h_fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasde
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-a-c-and-heroes-alternation-and-a-callback-with-little-room-run-right-as-deep-as-the-base-ran-them.hero", "fixedbugs-2913-a-c-and-heroes-alternation-and-a-callback-with-little-room-run-right-as-deep-as-the-base-ran-them.main", 39, 9}; t31 = hero_ccd_h_fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem_canary_below(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "canary_below"); hero_unwind_returned(__builtin_frame_address(0)); }
 #line 35
     hero_print_str(t22); hero_print_bool(t29); hero_print_str(t30); hero_print_int(t31); hero_print_end(); return;
-#line 408 "fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem.c"
+#line 412 "fixedbugs2913acandheroesalternationandacallbackwithlittleroomrunrightasdeepasthebaseranthem.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

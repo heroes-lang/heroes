@@ -313,7 +313,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving_body, hero_cbd_h_0cb_unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving_body, h_0rcb_unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving_body, "unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving_body_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving_body_1 = HERO_CB_FOLD(hero_cbk_h_0cb_unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving_body_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving_body, hero_cbd_h_0cb_unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving_body, h_0rcb_unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving_body, "unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving.body", 1, hero_cbk_h_0cb_unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving_body_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving_body, h_0rcb_unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving_body))(h0_n);
 }
@@ -328,7 +332,7 @@ void h_unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditfo
     t21 = h2_i0; t22 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t21, t22, &t23)) hero_panic_overflow_at("unwind-a-jump-c-declares-unable-to-unwind-leaves-its-callers-values-held-and-the-audit-forgiving.hero", "unwind-a-jump-c-declares-unable-to-unwind-leaves-its-callers-values-held-and-the-audit-forgiving.main", 32, 9); h2_i0 = t23; goto hero_bb1; hero_bb4:
 #line 36
     t24 = HERO_STR_LIT(hero_str_5d0cf573); t25 = h0_jumped; t26 = HERO_STR_LIT(hero_str_509a2b27); hero_print_str(t24); hero_print_int(t25); hero_print_str(t26); hero_print_end();
-#line 332 "unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving.c"
+#line 336 "unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving.c"
     hero_array_release_at(&h1_xs0);
     hero_array_release_at(&h4_own4);
     return;
@@ -337,7 +341,7 @@ hero_bb5:
 hero_bb6:
 #line 34 "tests/golden/run/unwind-a-jump-c-declares-unable-to-unwind-leaves-its-callers-values-held-and-the-audit-forgiving.hero"
     t18 = h0_jumped; t19 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t18, t19, &t20)) hero_panic_overflow_at("unwind-a-jump-c-declares-unable-to-unwind-leaves-its-callers-values-held-and-the-audit-forgiving.hero", "unwind-a-jump-c-declares-unable-to-unwind-leaves-its-callers-values-held-and-the-audit-forgiving.main", 34, 22); h0_jumped = t20; goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 341 "unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving.c"
+#line 345 "unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving.c"
 }
 
 #line 26 "<heroes library>"
@@ -348,7 +352,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 352 "unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving.c"
+#line 356 "unwindajumpcdeclaresunabletounwindleavesitscallersvaluesheldandtheauditforgiving.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);

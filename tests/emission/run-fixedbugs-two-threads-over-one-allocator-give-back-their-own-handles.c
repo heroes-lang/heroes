@@ -369,7 +369,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugstwothreadsoveroneal
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_worker, hero_cbd_h_0cb_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_worker, h_0rcb_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_worker, "fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles.worker", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_worker_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_worker_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_worker_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_worker, hero_cbd_h_0cb_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_worker, h_0rcb_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_worker, "fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles.worker", 1, hero_cbk_h_0cb_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_worker_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_worker(int64_t h0_slot) {
     return ((int64_t (*)(int64_t h0_slot))HERO_CB_IN(hero_cbt_h_0cb_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_worker, h_0rcb_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_worker))(h0_slot);
 }
@@ -380,7 +384,7 @@ void h_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_main(void) { i
     t4 = h_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_worker; t5 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-threads-over-one-allocator-give-back-their-own-handles.hero", "fixedbugs-two-threads-over-one-allocator-give-back-their-own-handles.main", 42, 9}; t6 = hero_ccd_h_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t4), t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } h1_b = t6;
     t7 = HERO_STR_LIT(hero_str_31c3); t8 = h0_a; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-threads-over-one-allocator-give-back-their-own-handles.hero", "fixedbugs-two-threads-over-one-allocator-give-back-their-own-handles.main", 43, 17}; t9 = hero_ccd_h_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_hero_thread_join(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } hero_print_str(t7); hero_print_int(t9); hero_print_end();
     t10 = HERO_STR_LIT(hero_str_3246); t11 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-threads-over-one-allocator-give-back-their-own-handles.hero", "fixedbugs-two-threads-over-one-allocator-give-back-their-own-handles.main", 44, 17}; t12 = hero_ccd_h_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_hero_thread_join(t11); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } hero_print_str(t10); hero_print_int(t12); hero_print_end(); return;
-#line 384 "fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles.c"
+#line 388 "fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugstwothreadsoveroneallocatorgivebacktheirownhandles_0S_eq(sn * const *hero_a, sn * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

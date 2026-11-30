@@ -287,7 +287,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_answer, hero_cbd_h_0cb_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_answer, h_0rcb_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_answer, "fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns.answer", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_answer_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_answer_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_answer_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_answer, hero_cbd_h_0cb_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_answer, h_0rcb_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_answer, "fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns.answer", 1, hero_cbk_h_0cb_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_answer_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_answer(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_answer, h_0rcb_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_answer))(h0_n);
 }
@@ -295,7 +299,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 46 "tests/golden/run/fixedbugs-2848-a-handler-jumps-into-a-coroutine-setcontext-started-on-the-runners-frame-runs.hero"
 void h_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int32_t t2, t3; HERO_NODEBUG h_0fn_48ac9712 t4; HERO_NODEBUG int64_t t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_53e1ef05); t2 = ((__INT64_TYPE__)1); t3 = ((__INT64_TYPE__)0); t4 = h_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2848-a-handler-jumps-into-a-coroutine-setcontext-started-on-the-runners-frame-runs.hero", "fixedbugs-2848-a-handler-jumps-into-a-coroutine-setcontext-started-on-the-runners-frame-runs.main", 47, 23}; t5 = hero_ccd_h_fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns_sm_run(t2, t3, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t4)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sm_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t5); hero_print_end(); return;
-#line 299 "fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns.c"
+#line 303 "fixedbugs2848ahandlerjumpsintoacoroutinesetcontextstartedontherunnersframeruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

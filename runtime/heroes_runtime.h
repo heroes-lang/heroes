@@ -222,57 +222,137 @@ typedef struct HeroCbDesc {
     __asm__(".text\n.p2align 4\n.globl " #t "\n.def " #t "\n.scl 2\n.type 32\n.endef\n" #t ":\nleaq " #d          \
             "(%rip), %r11\njmp hero_cb_enter_s\n")
 #endif
-/* WHETHER C IS HANDED THE TRAMPOLINE ITSELF (panel 263's item C; lane
- * cposix), asked of the callback's C type, by clang. Where C passes every
- * argument in a register, the stub, handed C's own stack pointer, has nothing
- * to copy and C's stack keeps nothing of the callback's; where C may pass one
- * in memory, C is handed the thunk, whose frame holds what C passed and
- * bounds the stub's copy (`HERO_CB_ARGS`): the bytes C passes in memory are
- * known to no question this header can ask of a C type, and a bound past them
- * would read above C's stack pointer what may be no stack. `HERO_CB_KIND` of
- * a parameter's type counts it one integer register (`__builtin_classify_type`'s
- * integer, char, enumeral, boolean and pointer classes, at most 8 bytes), one
- * floating point register (its real class, at most 8 bytes), or neither, a
- * record among them; `HERO_CB_DIRECT` reads their sum and the result's kind
- * (the emitter writes 0 for none): AAPCS64 passes eight of each in registers
- * whatever the result (x8 names a result returned in memory), System V six
- * integers and eight floating point numbers, a result returned in memory
- * taking the first integer register for its address, counted here for every
- * result that is no scalar. Windows x64 hands the trampoline for every
- * callback: each parameter there takes one slot, and the stub copies those
- * past the fourth (`HERO_CB_ARGS`; lane bpp-win). Where no switch is written,
- * the thunk. */
-#define HERO_CB_KIND(type)                                                                                       \
-    ((__builtin_classify_type(*(__typeof__(type) *)0) >= 1 && __builtin_classify_type(*(__typeof__(type) *)0) <= 5 && \
-      sizeof(type) <= 8)                                                                                         \
-         ? (__UINT64_TYPE__)1                                                                                    \
-     : (__builtin_classify_type(*(__typeof__(type) *)0) == 8 && sizeof(type) <= 8) ? (__UINT64_TYPE__)1 << 20    \
-                                                                                    : (__UINT64_TYPE__)1 << 40)
-#if defined(__aarch64__) && !defined(_WIN32)
-#define HERO_CB_DIRECT(hero_params, hero_result)                                                                 \
-    ((__UINT64_TYPE__)(hero_params) >> 40 == 0 && ((__UINT64_TYPE__)(hero_params) & 0xFFFFF) <= 8 &&              \
-     ((__UINT64_TYPE__)(hero_params) >> 20 & 0xFFFFF) <= 8)
+/* WHETHER C IS HANDED THE TRAMPOLINE ITSELF, AND WHAT IT PASSED IN MEMORY
+ * (panel 263's item C, lane cposix; its R15, lane widedirect), asked of the
+ * callback's C type by clang. The stub copies, where C is handed the
+ * trampoline, exactly the bytes C passed the callback in memory, read at
+ * C's stack pointer (above its call's return address on System V), so C's
+ * stack keeps nothing of the callback's while it runs; where those bytes
+ * cannot be known, C is handed the thunk, whose frame holds what C passed
+ * and bounds the stub's copy (`HERO_CB_ARGS`): a bound past them would read
+ * above C's stack pointer what may be no stack.
+ *
+ * THE COUNT IS THE CONVENTION'S OWN ALLOCATION, one enumerator a parameter
+ * that the emitter writes (`emit/callback_fold.hero`): `HERO_CB_FOLD_IN` of
+ * the result (`HERO_CB_FOLD_VOID` for none), then `HERO_CB_FOLD` of the
+ * state and each parameter's C type in order, the state packing the integer
+ * registers used (bits 0 to 3), the floating point ones (4 to 7), the bytes
+ * of the argument area (8 to 29) and whether the count cannot be known (bit
+ * 30). AAPCS64: eight integer and eight floating point registers, an
+ * argument that finds none on the stack and, for an aggregate, every
+ * integer one after it too; a slot of 8 bytes and 8-aligned in Linux, the
+ * scalar's own size and alignment on Darwin (Apple's convention, which
+ * packs them); a result in memory names x8 and takes no argument's
+ * register. System V: six integer registers and eight floating point ones,
+ * slots of 8 bytes, an aggregate over 16 bytes copied whole into the
+ * argument area, and a result in memory takes the first integer register.
+ * Read against clang's own code: lane widedirect compared the count with the
+ * bytes clang's caller stores at its stack pointer before the call, 2,006
+ * signatures at `-O2` for Darwin and Linux AArch64 and Linux and Darwin
+ * x86-64, and found no difference.
+ *
+ * A RECORD BY VALUE IS COUNTED ONLY WHERE ITS NAMED FIELDS DECIDE ITS
+ * CLASS, whatever a member the binding leaves unnamed holds (a `partial`
+ * record's, or a union's other arms, which a record may leave unnamed):
+ * where a field it names is an integer, a `bool` or a pointer at any depth
+ * (`hero_int`, the emitter's), AAPCS64 can make no homogeneous
+ * floating point aggregate of it, so it takes integer registers by its size
+ * or, past 16 bytes, its address; System V passes it in memory past 16
+ * bytes. Every other record, one aligned past 8 bytes, a union, a System V
+ * record of 16 bytes or less and a scalar wider than 8 bytes cannot be
+ * counted here, and C is handed the thunk. Windows x64 hands the trampoline
+ * for every callback: each parameter there takes one slot, and the stub
+ * copies those past the fourth (`HERO_CB_ARGS`; lane bpp-win). Where no
+ * switch is written, the thunk. */
+#if defined(HERO_CB_SWITCHED) && !defined(_WIN32)
+#define HERO_CB_CLASS(type) __builtin_classify_type(*(__typeof__(type) *)0)
+#define HERO_CB_SCALAR(type) (HERO_CB_CLASS(type) >= 1 && HERO_CB_CLASS(type) <= 5 && sizeof(type) <= 8)
+#define HERO_CB_REAL(type) (HERO_CB_CLASS(type) == 8 && sizeof(type) <= 8)
+#if defined(__aarch64__)
+#define HERO_CB_BY_VALUE(type, hero_int)                                                                              \
+    (HERO_CB_CLASS(type) == 12 && (hero_int) != 0 && _Alignof(type) <= 8 && sizeof(type) > 0)
+#define HERO_CB_INTS 8
+#define HERO_CB_GPRS(type, hero_int)                                                                                  \
+    (HERO_CB_SCALAR(type) ? 1 : HERO_CB_BY_VALUE(type, hero_int) ? (sizeof(type) > 16 ? 1 : ((int)sizeof(type) + 7) / 8) : 0)
+#if defined(__APPLE__)
+#define HERO_CB_ARG_SLOT(type, hero_int)                                                                              \
+    (HERO_CB_SCALAR(type) || HERO_CB_REAL(type)  ? (int)sizeof(type)                                                  \
+     : HERO_CB_BY_VALUE(type, hero_int)          ? (sizeof(type) > 16 ? 8 : ((int)sizeof(type) + 7) / 8 * 8)          \
+                                                 : 0)
+#define HERO_CB_ARG_ALIGN(type, hero_int) (HERO_CB_SCALAR(type) || HERO_CB_REAL(type) ? (int)sizeof(type) : 8)
+#else
+#define HERO_CB_ARG_SLOT(type, hero_int)                                                                              \
+    (HERO_CB_SCALAR(type) || HERO_CB_REAL(type)  ? 8                                                                  \
+     : HERO_CB_BY_VALUE(type, hero_int)          ? (sizeof(type) > 16 ? 8 : ((int)sizeof(type) + 7) / 8 * 8)          \
+                                                 : 0)
+#define HERO_CB_ARG_ALIGN(type, hero_int) 8
 #endif
-#if defined(__x86_64__) && !defined(_WIN32)
-#define HERO_CB_DIRECT(hero_params, hero_result)                                                                 \
-    ((__UINT64_TYPE__)(hero_params) >> 40 == 0 &&                                                                \
-     ((__UINT64_TYPE__)(hero_params) & 0xFFFFF) + ((__UINT64_TYPE__)(hero_result) >> 40 != 0) <= 6 &&             \
-     ((__UINT64_TYPE__)(hero_params) >> 20 & 0xFFFFF) <= 8)
+#define HERO_CB_FOLD_IN(type, hero_int) 0
+#define HERO_CB_FOLD_VOID 0
+#else
+#define HERO_CB_BY_VALUE(type, hero_int)                                                                              \
+    (HERO_CB_CLASS(type) == 12 && (hero_int) != 0 && _Alignof(type) <= 8 && sizeof(type) > 16)
+#define HERO_CB_INTS 6
+#define HERO_CB_GPRS(type, hero_int) (HERO_CB_SCALAR(type) ? 1 : 0)
+#define HERO_CB_ARG_SLOT(type, hero_int)                                                                              \
+    (HERO_CB_SCALAR(type) || HERO_CB_REAL(type) ? 8 : HERO_CB_BY_VALUE(type, hero_int) ? ((int)sizeof(type) + 7) / 8 * 8 : 0)
+#define HERO_CB_ARG_ALIGN(type, hero_int) 8
+#define HERO_CB_FOLD_IN(type, hero_int)                                                                               \
+    (HERO_CB_SCALAR(type) || HERO_CB_REAL(type) ? 0 : HERO_CB_BY_VALUE(type, hero_int) ? 1 : 1 << 30)
+#define HERO_CB_FOLD_VOID 0
+#endif
+#define HERO_CB_FPRS(type) (HERO_CB_REAL(type) ? 1 : 0)
+#define HERO_CB_USED_INTS(hero_params) ((hero_params) & 15)
+#define HERO_CB_USED_REALS(hero_params) ((hero_params) >> 4 & 15)
+#define HERO_CB_STACKED(hero_params) ((hero_params) >> 8 & 0x3FFFFF)
+#define HERO_CB_UNKNOWN(hero_params) ((hero_params) >> 30 & 1)
+/* The argument area after one more argument: a parameter goes on the stack
+ * where it takes no register (a System V record past 16 bytes) or finds too
+ * few of its kind, aligned as its slot is. */
+#define HERO_CB_AREA(hero_params, type, hero_int)                                                                     \
+    ((HERO_CB_GPRS(type, hero_int) == 0 && HERO_CB_FPRS(type) == 0) ||                                                \
+             (HERO_CB_GPRS(type, hero_int) != 0 &&                                                                    \
+              HERO_CB_USED_INTS(hero_params) + HERO_CB_GPRS(type, hero_int) > HERO_CB_INTS) ||                        \
+             (HERO_CB_FPRS(type) != 0 && HERO_CB_USED_REALS(hero_params) + HERO_CB_FPRS(type) > 8)                    \
+         ? (HERO_CB_STACKED(hero_params) + HERO_CB_ARG_ALIGN(type, hero_int) - 1) / HERO_CB_ARG_ALIGN(type, hero_int) * \
+                   HERO_CB_ARG_ALIGN(type, hero_int) +                                                                \
+               HERO_CB_ARG_SLOT(type, hero_int)                                                                       \
+         : HERO_CB_STACKED(hero_params))
+#define HERO_CB_FOLD(hero_params, type, hero_int)                                                                     \
+    (HERO_CB_UNKNOWN(hero_params) ||                                                                                  \
+             !(HERO_CB_SCALAR(type) || HERO_CB_REAL(type) || HERO_CB_BY_VALUE(type, hero_int)) ||                    \
+             HERO_CB_AREA(hero_params, type, hero_int) > 0x3FFFFF                                                     \
+         ? 1 << 30                                                                                                    \
+         : (HERO_CB_GPRS(type, hero_int) == 0 ? HERO_CB_USED_INTS(hero_params)                                         \
+            : HERO_CB_USED_INTS(hero_params) + HERO_CB_GPRS(type, hero_int) > HERO_CB_INTS                             \
+                ? HERO_CB_INTS                                                                                        \
+                : HERO_CB_USED_INTS(hero_params) + HERO_CB_GPRS(type, hero_int)) |                                     \
+               (HERO_CB_FPRS(type) == 0 || HERO_CB_USED_REALS(hero_params) == 8 ? HERO_CB_USED_REALS(hero_params)       \
+                                                                             : HERO_CB_USED_REALS(hero_params) + 1)    \
+                   << 4 |                                                                                             \
+               HERO_CB_AREA(hero_params, type, hero_int) << 8)
+#define HERO_CB_DIRECT(hero_params) (HERO_CB_UNKNOWN(hero_params) == 0)
 #endif
 #if defined(__x86_64__) && defined(_WIN32)
-#define HERO_CB_DIRECT(hero_params, hero_result) 1
+#define HERO_CB_DIRECT(hero_params) 1
 #endif
 #if !defined(HERO_CB_SWITCHED)
-#define HERO_CB_DIRECT(hero_params, hero_result) 0
+#define HERO_CB_DIRECT(hero_params) 0
+#endif
+#if !defined(HERO_CB_SWITCHED) || defined(_WIN32)
+#define HERO_CB_FOLD_IN(type, hero_int) 0
+#define HERO_CB_FOLD_VOID 0
+#define HERO_CB_FOLD(hero_params, type, hero_int) 0
 #endif
 /* What the stub copies of C's stack for the runner (`HeroCbDesc.hero_args`):
- * on AArch64 and System V nothing where C is handed the trampoline, and the
- * thunk's outgoing arguments, bounded, where it is handed the thunk; on
- * Windows x64 C's own slots past the fourth. */
+ * on AArch64 and System V, where C is handed the trampoline, exactly the
+ * bytes C passed in memory, and where it is handed the thunk, the thunk's
+ * outgoing arguments, bounded; on Windows x64 C's own slots past the
+ * fourth. */
 #if defined(HERO_CB_SWITCHED) && !defined(_WIN32)
-#define HERO_CB_COPIED(n, hero_direct) ((hero_direct) ? (__UINTPTR_TYPE__)0 : HERO_CB_ARGS(n))
+#define HERO_CB_COPIED(n, hero_params) (HERO_CB_DIRECT(hero_params) ? (__UINTPTR_TYPE__)HERO_CB_STACKED(hero_params) : HERO_CB_ARGS(n))
 #else
-#define HERO_CB_COPIED(n, hero_direct) HERO_CB_ARGS(n)
+#define HERO_CB_COPIED(n, hero_params) HERO_CB_ARGS(n)
 #endif
 /* The descriptor, declared where a table or a runner names it before the
  * thunk's text defines it; a global of the program, so a table in another
@@ -281,17 +361,16 @@ typedef struct HeroCbDesc {
 #if defined(HERO_CB_SWITCHED)
 #define HERO_CB_UP 2
 #define HERO_CB_IN(trampoline, runner) trampoline
-#define HERO_CB_DOOR_IN(trampoline, desc, runner, who, n, hero_params, hero_result)                                     \
-    HERO_CB_TRAMPOLINE(trampoline, desc);                                                                    \
-    void trampoline(void);                                                                                   \
-    __attribute__((__used__)) const HeroCbDesc desc = {(void (*)(void))runner, who,                          \
-                                                       HERO_CB_COPIED(n, HERO_CB_DIRECT(hero_params, hero_result)),     \
-                                                       HERO_CB_DIRECT(hero_params, hero_result)}
+#define HERO_CB_DOOR_IN(trampoline, desc, runner, who, n, hero_params)                                                          \
+    HERO_CB_TRAMPOLINE(trampoline, desc);                                                                             \
+    void trampoline(void);                                                                                            \
+    __attribute__((__used__)) const HeroCbDesc desc = {(void (*)(void))runner, who, HERO_CB_COPIED(n, hero_params),             \
+                                                       HERO_CB_DIRECT(hero_params)}
 #endif
 #if !defined(HERO_CB_SWITCHED)
 #define HERO_CB_UP 1
 #define HERO_CB_IN(trampoline, runner) runner
-#define HERO_CB_DOOR_IN(trampoline, desc, runner, who, n, hero_params, hero_result) \
+#define HERO_CB_DOOR_IN(trampoline, desc, runner, who, n, hero_params) \
     const HeroCbDesc desc = {(void (*)(void))runner, who, HERO_CB_ARGS(n), 0}
 #endif
 /* WHAT C IS HANDED FOR A FUNCTION (every table's `hero_callback_of`): the

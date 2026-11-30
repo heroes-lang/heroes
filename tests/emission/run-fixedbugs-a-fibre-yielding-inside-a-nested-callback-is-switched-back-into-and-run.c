@@ -518,7 +518,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_inner, hero_cbd_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_inner, h_0rcb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_inner, "fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun.inner", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_inner_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_inner_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_inner_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_inner, hero_cbd_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_inner, h_0rcb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_inner, "fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun.inner", 1, hero_cbk_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_inner_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_inner(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_inner, h_0rcb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_inner))(h0_k);
 }
@@ -534,7 +538,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugsafibreyieldinginsideanestedcall
     t1 = h_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_inner; t2 = h0_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fibre-yielding-inside-a-nested-callback-is-switched-back-into-and-run.hero", "fixedbugs-a-fibre-yielding-inside-a-nested-callback-is-switched-back-into-and-run.run", 99, 9}; t3 = hero_ccd_h_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_fs_call((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fs_call"); hero_unwind_returned(__builtin_frame_address(0)); } h1_v = t3;
     t4 = h0_k; t5 = ((__INT64_TYPE__)20); if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-a-fibre-yielding-inside-a-nested-callback-is-switched-back-into-and-run.hero", "fixedbugs-a-fibre-yielding-inside-a-nested-callback-is-switched-back-into-and-run.run", 100, 12); h_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_e5(&t7, t6); h2_w = t7;
     t8 = h1_v; t9 = h2_w.f_b.f_b.f_b.f_b.f_b.f_x; if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-a-fibre-yielding-inside-a-nested-callback-is-switched-back-into-and-run.hero", "fixedbugs-a-fibre-yielding-inside-a-nested-callback-is-switched-back-into-and-run.run", 101, 12); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_h2_w); return t10;
-#line 538 "fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun.c"
+#line 542 "fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun.c"
 }
 #undef h2_w
 #undef t7
@@ -546,7 +550,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_run, hero_cbd_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_run, h_0rcb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_run, "fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun.run", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_run_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_run_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_run_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_run, hero_cbd_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_run, h_0rcb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_run, "fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun.run", 1, hero_cbk_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_run_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_run(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_run, h_0rcb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_run))(h0_k);
 }
@@ -568,7 +576,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugsafibreyieldinginsideanestedcall
     t13 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fibre-yielding-inside-a-nested-callback-is-switched-back-into-and-run.hero", "fixedbugs-a-fibre-yielding-inside-a-nested-callback-is-switched-back-into-and-run.body", 110, 9}; t14 = hero_ccd_h_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_fm_resume(t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_resume"); hero_unwind_returned(__builtin_frame_address(0)); } h3_a = t14;
     t15 = HERO_STR_LIT(hero_str_55ad8127); t16 = h1_mine.f_a.f_a.f_a.f_a.f_a.f_x; t17 = HERO_STR_LIT(hero_str_5d604dc8); t18 = h3_a; t19 = HERO_STR_LIT(hero_str_20); t20 = h2_b; t21 = HERO_STR_LIT(hero_str_362c38bb); hero_print_str(t15); hero_print_int(t16); hero_print_str(t17); hero_print_int(t18); hero_print_str(t19); hero_print_int(t20); hero_print_str(t21); hero_print_end();
     t22 = h1_mine.f_h.f_h.f_h.f_h.f_h.f_x; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_mine); return t22;
-#line 572 "fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun.c"
+#line 580 "fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun.c"
 }
 #undef h1_mine
 #undef t2
@@ -580,7 +588,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_body, hero_cbd_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_body, h_0rcb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_body, "fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_body_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_body_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_body_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_body, hero_cbd_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_body, h_0rcb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_body, "fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun.body", 1, hero_cbk_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_body_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_body, h_0rcb_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_body))(h0_n);
 }
@@ -588,7 +600,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 114 "tests/golden/run/fixedbugs-a-fibre-yielding-inside-a-nested-callback-is-switched-back-into-and-run.hero"
 void h_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_d61406a); t2 = h_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_body; t3 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fibre-yielding-inside-a-nested-callback-is-switched-back-into-and-run.hero", "fixedbugs-a-fibre-yielding-inside-a-nested-callback-is-switched-back-into-and-run.main", 115, 62}; t4 = hero_ccd_h_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_fm_host((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_host"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 592 "fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun.c"
+#line 604 "fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_0E0_eq(const h_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_E0 *hero_a, const h_fixedbugsafibreyieldinginsideanestedcallbackisswitchedbackintoandrun_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

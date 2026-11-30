@@ -489,7 +489,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_turn, hero_cbd_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_turn, h_0rcb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_turn, "fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto.turn", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_turn_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_turn_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_turn_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_turn, hero_cbd_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_turn, h_0rcb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_turn, "fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto.turn", 1, hero_cbk_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_turn_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_turn(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_turn, h_0rcb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_turn))(h0_n);
 }
@@ -497,7 +501,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 40 "tests/golden/run/fixedbugs-2496-a-signal-sent-while-a-callback-switches-stacks-is-handled-on-the-thread-it-was-left-to.hero"
 int64_t h_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_work(int64_t h0_arg) { hero_thread_guard("fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto.work"); HERO_NODEBUG h_0fn_48ac9712 t1; HERO_NODEBUG int64_t t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_turn; t2 = h0_arg; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2496-a-signal-sent-while-a-callback-switches-stacks-is-handled-on-the-thread-it-was-left-to.hero", "fixedbugs-2496-a-signal-sent-while-a-callback-switches-stacks-is-handled-on-the-thread-it-was-left-to.work", 41, 12}; t3 = hero_ccd_h_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_sw_drive((h_0fn_48ac9712)hero_callback_of((void (*)(void))t1), t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sw_drive"); hero_unwind_returned(__builtin_frame_address(0)); } return t3;
-#line 501 "fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto.c"
+#line 505 "fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_work);
@@ -507,7 +511,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_work, hero_cbd_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_work, h_0rcb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_work, "fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto.work", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_work_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_work_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_work_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_work, hero_cbd_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_work, h_0rcb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_work, "fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto.work", 1, hero_cbk_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_work_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_work(int64_t h0_arg) {
     return ((int64_t (*)(int64_t h0_arg))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_work, h_0rcb_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto_work))(h0_arg);
 }
@@ -543,7 +551,7 @@ void h_fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreadi
     hero_print_int(t36); hero_print_str(t37); hero_print_int(t38); hero_print_str(t39); hero_print_int(t40); hero_print_str(t41); hero_print_int(t42); hero_print_str(t43); hero_print_end(); return; hero_bb4:
 #line 52
     t13 = h1_to_process; t14 = h3_rounds; t15 = t13 == t14; h5_b1 = t15; goto hero_bb5; hero_bb5: t16 = h5_b1; h4_b0 = t16; if (t16) goto hero_bb6; else goto hero_bb7; hero_bb6: t17 = h2_to_worker; t18 = h3_rounds; t19 = t17 == t18; h4_b0 = t19; goto hero_bb7; hero_bb7: t20 = h4_b0; if (t20) goto hero_bb2; else goto hero_bb3;
-#line 547 "fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto.c"
+#line 555 "fixedbugs2496asignalsentwhileacallbackswitchesstacksishandledonthethreaditwasleftto.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -327,7 +327,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_inner, hero_cbd_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_inner, h_0rcb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_inner, "fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback.inner", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_inner_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_inner_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_inner_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_inner, hero_cbd_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_inner, h_0rcb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_inner, "fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback.inner", 1, hero_cbk_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_inner_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_inner(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_inner, h_0rcb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_inner))(h0_k);
 }
@@ -335,7 +339,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 20 "tests/golden/run/fixedbugs-nested-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-both-stacks-back.hero"
 int64_t h_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer(int64_t h0_k) { hero_thread_guard("fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback.outer"); HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-nested-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-both-stacks-back.hero", "fixedbugs-nested-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-both-stacks-back.outer", 21, 12}; t2 = hero_ccd_h_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_nc_mid(t1); if (hero_c_watched != 0) hero_c_returned(&hero_here, "nc_mid"); hero_unwind_returned(__builtin_frame_address(0)); } return t2;
-#line 339 "fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback.c"
+#line 343 "fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer);
@@ -345,7 +349,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer, hero_cbd_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer, h_0rcb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer, "fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback.outer", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer, hero_cbd_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer, h_0rcb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer, "fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback.outer", 1, hero_cbk_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer, h_0rcb_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer))(h0_k);
 }
@@ -353,7 +361,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 23 "tests/golden/run/fixedbugs-nested-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-both-stacks-back.hero"
 void h_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2, t3; HERO_NODEBUG int64_t t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_756c7973); t2 = h_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_outer; t3 = h_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_inner; t4 = ((__INT64_TYPE__)20000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-nested-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-both-stacks-back.hero", "fixedbugs-nested-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-both-stacks-back.main", 24, 20}; t5 = hero_ccd_h_fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback_nc_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3), t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "nc_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t5); hero_print_end(); return;
-#line 357 "fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback.c"
+#line 365 "fixedbugsnestedcallbackscleavesbysetcontextonacoroutinesownstackgivebothstacksback.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

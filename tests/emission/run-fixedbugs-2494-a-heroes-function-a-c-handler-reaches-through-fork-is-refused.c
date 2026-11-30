@@ -378,7 +378,10 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     h_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_before_fork();
     hero_callback_left();
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_before_fork, hero_cbd_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_before_fork, h_0rcb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_before_fork, "fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused.before_fork", 0, 0, 0);
+enum {
+    hero_cbk_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_before_fork_0 = HERO_CB_FOLD_VOID,
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_before_fork, hero_cbd_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_before_fork, h_0rcb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_before_fork, "fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused.before_fork", 0, hero_cbk_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_before_fork_0);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_before_fork(void) {
     ((void (*)(void))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_before_fork, h_0rcb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_before_fork))();
 }
@@ -386,7 +389,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h
 #line 22 "tests/golden/run/fixedbugs-2494-a-heroes-function-a-c-handler-reaches-through-fork-is-refused.hero"
 void h_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_parent(void) { hero_thread_guard("fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused.in_parent"); HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_bcc497d); hero_print_str(t1); hero_print_end(); return;
-#line 390 "fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused.c"
+#line 393 "fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_parent);
@@ -395,7 +398,10 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     h_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_parent();
     hero_callback_left();
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_parent, hero_cbd_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_parent, h_0rcb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_parent, "fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused.in_parent", 0, 0, 0);
+enum {
+    hero_cbk_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_parent_0 = HERO_CB_FOLD_VOID,
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_parent, hero_cbd_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_parent, h_0rcb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_parent, "fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused.in_parent", 0, hero_cbk_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_parent_0);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_parent(void) {
     ((void (*)(void))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_parent, h_0rcb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_parent))();
 }
@@ -403,7 +409,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h
 #line 25 "tests/golden/run/fixedbugs-2494-a-heroes-function-a-c-handler-reaches-through-fork-is-refused.hero"
 void h_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_child(void) { hero_thread_guard("fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused.in_child"); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     return;
-#line 407 "fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused.c"
+#line 413 "fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_child);
@@ -412,7 +418,10 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     h_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_child();
     hero_callback_left();
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_child, hero_cbd_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_child, h_0rcb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_child, "fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused.in_child", 0, 0, 0);
+enum {
+    hero_cbk_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_child_0 = HERO_CB_FOLD_VOID,
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_child, hero_cbd_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_child, h_0rcb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_child, "fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused.in_child", 0, hero_cbk_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_child_0);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_child(void) {
     ((void (*)(void))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_child, h_0rcb_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_in_child))();
 }
@@ -423,7 +432,7 @@ void h_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_main(voi
     t6 = HERO_STR_LIT(hero_str_e7f9532); t7 = h_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-function-a-c-handler-reaches-through-fork-is-refused.hero", "fixedbugs-2494-a-heroes-function-a-c-handler-reaches-through-fork-is-refused.main", 30, 26}; t8 = hero_ccd_h_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_forking_install(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "forking_install"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t6); hero_print_int(t8); hero_print_end();
     t9 = HERO_STR_LIT(hero_str_3ea721c7); t10 = h_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_SIGUSR1(); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-heroes-function-a-c-handler-reaches-through-fork-is-refused.hero", "fixedbugs-2494-a-heroes-function-a-c-handler-reaches-through-fork-is-refused.main", 31, 23}; t11 = hero_ccd_h_fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused_forking_raise(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "forking_raise"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t9); hero_print_int(t11); hero_print_end();
     t12 = HERO_STR_LIT(hero_str_171e249e); hero_print_str(t12); hero_print_end(); return;
-#line 427 "fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused.c"
+#line 436 "fixedbugs2494aheroesfunctionachandlerreachesthroughforkisrefused.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

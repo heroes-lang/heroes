@@ -336,7 +336,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_handle_alive(hero_result, "the result of the callback `deadhandlereturnedbyacallbackischecked.give`");
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_deadhandlereturnedbyacallbackischecked_give, hero_cbd_h_0cb_deadhandlereturnedbyacallbackischecked_give, h_0rcb_deadhandlereturnedbyacallbackischecked_give, "deadhandlereturnedbyacallbackischecked.give", 1, HERO_CB_KIND(int32_t), HERO_CB_KIND(node *));
+enum {
+    hero_cbk_h_0cb_deadhandlereturnedbyacallbackischecked_give_0 = HERO_CB_FOLD_IN(node *, 1),
+    hero_cbk_h_0cb_deadhandlereturnedbyacallbackischecked_give_1 = HERO_CB_FOLD(hero_cbk_h_0cb_deadhandlereturnedbyacallbackischecked_give_0, int32_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_deadhandlereturnedbyacallbackischecked_give, hero_cbd_h_0cb_deadhandlereturnedbyacallbackischecked_give, h_0rcb_deadhandlereturnedbyacallbackischecked_give, "deadhandlereturnedbyacallbackischecked.give", 1, hero_cbk_h_0cb_deadhandlereturnedbyacallbackischecked_give_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) node * h_0cb_deadhandlereturnedbyacallbackischecked_give(int32_t h0_k) {
     return ((node * (*)(int32_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_deadhandlereturnedbyacallbackischecked_give, h_0rcb_deadhandlereturnedbyacallbackischecked_give))(h0_k);
 }
@@ -344,7 +348,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) node *
 #line 25 "tests/golden/run/dead-handle-returned-by-a-callback-is-checked.hero"
 void h_deadhandlereturnedbyacallbackischecked_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_4dd6fcee t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_21c9984d); t2 = h_deadhandlereturnedbyacallbackischecked_give; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-handle-returned-by-a-callback-is-checked.hero", "dead-handle-returned-by-a-callback-is-checked.main", 26, 23}; t3 = hero_ccd_h_deadhandlereturnedbyacallbackischecked_ask((h_0fn_4dd6fcee)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ask"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
-#line 348 "deadhandlereturnedbyacallbackischecked.c"
+#line 352 "deadhandlereturnedbyacallbackischecked.c"
 }
 HERO_TU_LOCAL _Bool h_deadhandlereturnedbyacallbackischecked_0Node_eq(node * const *hero_a, node * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

@@ -392,7 +392,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_peek, hero_cbd_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_peek, h_0rcb_functiontypemarksanexterntakingacallbackthroughitsvalue_peek, "functiontypemarksanexterntakingacallbackthroughitsvalue.peek", 1, HERO_CB_KIND(node *), HERO_CB_KIND(int32_t));
+enum {
+    hero_cbk_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_peek_0 = HERO_CB_FOLD_IN(int32_t, 1),
+    hero_cbk_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_peek_1 = HERO_CB_FOLD(hero_cbk_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_peek_0, node *, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_peek, hero_cbd_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_peek, h_0rcb_functiontypemarksanexterntakingacallbackthroughitsvalue_peek, "functiontypemarksanexterntakingacallbackthroughitsvalue.peek", 1, hero_cbk_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_peek_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int32_t h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_peek(node * h0_h) {
     return ((int32_t (*)(node * h0_h))HERO_CB_IN(hero_cbt_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_peek, h_0rcb_functiontypemarksanexterntakingacallbackthroughitsvalue_peek))(h0_h);
 }
@@ -400,7 +404,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int32_
 #line 23 "tests/golden/run/function-type-marks-an-extern-taking-a-callback-through-its-value.hero"
 int64_t h_functiontypemarksanexterntakingacallbackthroughitsvalue_inc(int64_t h0_n) { hero_thread_guard("functiontypemarksanexterntakingacallbackthroughitsvalue.inc"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("function-type-marks-an-extern-taking-a-callback-through-its-value.hero", "function-type-marks-an-extern-taking-a-callback-through-its-value.inc", 24, 12); return t3;
-#line 404 "functiontypemarksanexterntakingacallbackthroughitsvalue.c"
+#line 408 "functiontypemarksanexterntakingacallbackthroughitsvalue.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_inc);
@@ -410,7 +414,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_inc, hero_cbd_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_inc, h_0rcb_functiontypemarksanexterntakingacallbackthroughitsvalue_inc, "functiontypemarksanexterntakingacallbackthroughitsvalue.inc", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_inc_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_inc_1 = HERO_CB_FOLD(hero_cbk_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_inc_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_inc, hero_cbd_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_inc, h_0rcb_functiontypemarksanexterntakingacallbackthroughitsvalue_inc, "functiontypemarksanexterntakingacallbackthroughitsvalue.inc", 1, hero_cbk_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_inc_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_inc(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_functiontypemarksanexterntakingacallbackthroughitsvalue_inc, h_0rcb_functiontypemarksanexterntakingacallbackthroughitsvalue_inc))(h0_n);
 }
@@ -426,7 +434,7 @@ void h_functiontypemarksanexterntakingacallbackthroughitsvalue_main(void) { node
     t8 = h2_f; t9 = h_functiontypemarksanexterntakingacallbackthroughitsvalue_peek; t10 = t8(t9); hero_print_int(t10); hero_print_end();
     t11 = hero_value_call_val; h3_g = t11;
     t12 = h3_g; t13 = h_functiontypemarksanexterntakingacallbackthroughitsvalue_inc; t14 = t12(t13); hero_print_int(t14); hero_print_end(); return;
-#line 430 "functiontypemarksanexterntakingacallbackthroughitsvalue.c"
+#line 438 "functiontypemarksanexterntakingacallbackthroughitsvalue.c"
 }
 HERO_TU_LOCAL _Bool h_functiontypemarksanexterntakingacallbackthroughitsvalue_0Node_eq(node * const *hero_a, node * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

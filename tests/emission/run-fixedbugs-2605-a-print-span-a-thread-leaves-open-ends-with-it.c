@@ -218,7 +218,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2605aprintspanathre
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command, hero_cbd_h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command, h_0rcb_fixedbugs2605aprintspanathreadleavesopenendswithit_command, "fixedbugs2605aprintspanathreadleavesopenendswithit.command", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command, hero_cbd_h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command, h_0rcb_fixedbugs2605aprintspanathreadleavesopenendswithit_command, "fixedbugs2605aprintspanathreadleavesopenendswithit.command", 1, hero_cbk_h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command(int64_t h0_) {
     return ((int64_t (*)(int64_t h0_))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2605aprintspanathreadleavesopenendswithit_command, h_0rcb_fixedbugs2605aprintspanathreadleavesopenendswithit_command))(h0_);
 }
