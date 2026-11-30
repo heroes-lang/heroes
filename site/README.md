@@ -485,15 +485,26 @@ nothing about the page they were sent. **No card carries a number**, by § A
 number on the page in `site/CLAUDE.md`: a measured number inside an image cannot
 be checked by whoever reads it, which is why the examples card does not say how
 many programs there are. Regenerating a card is a build of one HTML file and a
-headless screenshot. **The generator was not in the repository until
-2026-09-11**, when the home card had to be redrawn for the one subtitle and was
-rebuilt from the pixels; the home card's template is `site/cards/home.html`
-since then, English only, and the Italian card is a copy of it with its two
-lines swapped at generation time, because `records/english` reads every `.html`
-outside `src/html/it/` and would refuse an Italian source under `cards/`. The
-command, from the repository root:
-`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1200,630 --screenshot=site/public/images/card/home-en.png "file://$PWD/site/cards/home.html"`.
-The other eighteen cards have no source in the repository.
+headless screenshot.
+
+**One template draws all twenty, since 2026-11-30**: `site/cards/card.html`, in
+route 3b's night with the site's own woff2 faces, the lower-case name and the
+two-tone bolt. Its section is the URL fragment's `s`, and its English kicker
+and line are its own table, each the words of the card it replaced. An
+Italian card passes its kicker and line in the fragment (`k`, `l`) at
+generation time, because `records/english` reads every `.html` outside
+`src/html/it/` and would refuse an Italian source under `cards/`. The
+template's head comment gives the command for one card, from the
+repository's root:
+`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=3000 --screenshot=site/public/images/card/docs-en.png "file://$PWD/site/cards/card.html#s=docs"`.
+A card carries no grain: at 1200x630 a feed shows it as a thumbnail, and the
+grain quadrupled its weight (about 500 KB against 110 KB on the first run; the
+twenty now take 1.5 MB together).
+
+Until 2026-11-30 the generator was `site/cards/home.html`, the home card's alone
+(the generator was not in the repository at all until 2026-09-11, when that
+card was rebuilt from its pixels), and the other eighteen cards had no source.
+The Rebel section had no card of its own and fell back to the home's.
 
 **The sitemap's four tiers** are this site's own ranking of itself: the two
 landings at 1.0, the pages the nav points at at 0.8, the example programs at

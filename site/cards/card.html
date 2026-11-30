@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share card</title>
+<!--
+  The share cards of route 3b, one template for every section and both
+  editions (site/README.md § What a machine that is not a browser gets).
+  It is a source of PNGs, never a page of the site: nothing under
+  site/cards/ is built or deployed, so the script below reaches no visitor.
+
+  The section is the fragment's `s`; its English kicker and line are the
+  table below. An Italian card passes its own `k` (kicker) and `l` (line)
+  in the fragment at generation time, because records/english refuses
+  Italian prose in a file outside site/src/html/it/. In `l`, *words* are
+  set in italic. No card carries a number (site/CLAUDE.md § A number on
+  the page is generated, or it is a threshold).
+
+  One card, from the repository's root:
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+    --hide-scrollbars --window-size=1200,630 --virtual-time-budget=3000 \
+    --screenshot=site/public/images/card/docs-en.png "file://$PWD/site/cards/card.html#s=docs"
+-->
+<style>
+  @font-face { font-family: "Inter"; src: url("../public/fonts/inter.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Libre Bodoni"; src: url("../public/fonts/libre-bodoni-regular.woff2") format("woff2"); font-weight: 400; size-adjust: 95.5%; }
+  @font-face { font-family: "Libre Bodoni"; src: url("../public/fonts/libre-bodoni-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; size-adjust: 96.3%; }
+  @font-face { font-family: "Old Standard"; src: url("../public/fonts/old-standard-bold-quotes.woff2") format("woff2"); font-weight: 700; unicode-range: U+201C-201D; }
+  :root { --night: #0a0e1b; --cream: #ece5d5; --muted: #a3abbf; --sun: #e8622c; --slate-lt: #93b2c3; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative; background-color: var(--night); color: var(--cream);
+    /* the dawn's glow, low on the right; no grain on a card, which a feed
+       shows as a thumbnail and the grain would quadruple (500 KB against
+       110 KB, measured on the first run) */
+    background-image: radial-gradient(ellipse 60% 70% at 88% 108%, color-mix(in srgb, var(--sun) 26%, transparent), transparent 70%);
+  }
+  .text { position: absolute; left: 96px; top: 92px; width: 760px; }
+  .kicker { margin: 0; font: 600 21px/1.2 Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .name { margin: 18px 0 0 -6px; font: 600 156px/0.86 Inter, sans-serif; color: var(--cream); white-space: nowrap; }
+  .name .q { color: var(--sun); font-family: "Old Standard", serif; font-weight: 700; font-size: .91em; position: relative; top: -.07em; }
+  .line { margin: 34px 0 0; font: 400 42px/1.18 "Libre Bodoni", serif; color: var(--cream); text-wrap: balance; }
+  .line em { font-style: italic; }
+  .horizon { position: absolute; left: 96px; right: 96px; bottom: 112px; height: 1px; background: color-mix(in srgb, var(--cream) 34%, transparent); }
+  .horizon::before { content: ""; position: absolute; left: 0; bottom: 0; width: 64px; height: 32px;
+                     border-radius: 64px 64px 0 0; background: var(--sun); }
+  .url { position: absolute; left: 96px; bottom: 58px; margin: 0; font: 600 20px/1 Inter, sans-serif; letter-spacing: .08em; color: var(--muted); }
+  .bolt { position: absolute; right: 104px; top: 96px; height: 330px; }
+  .bolt .down { fill: var(--sun); }
+  .bolt .up { fill: var(--slate-lt); }
+</style>
+</head>
+<body>
+  <div class="text">
+    <p class="kicker" id="k"></p>
+    <p class="name"><span class="q">&ldquo;</span>heroes<span class="q">&rdquo;</span></p>
+    <p class="line" id="l"></p>
+  </div>
+  <!-- the site's bolt in the cover's colours: slate above the elbow, the sun below -->
+  <svg class="bolt" viewBox="7 1 38 62" aria-hidden="true">
+    <path class="down" d="M 30 2L8 36H22L16 62L44 24H28Z"/>
+    <path class="up" d="M 30 2L11.88 30H39.58L44 24H28Z"/>
+  </svg>
+  <div class="horizon"></div>
+  <p class="url">heroes-lang.org</p>
+<script>
+  // The English cards' words, kept as they were on the cards they replace.
+  const CARDS = {
+    home: ['A language for the age of agents', 'A whole language in one prompt. It *compiles itself*.'],
+    start: ['Start', 'No installer. One C compiler, one command.'],
+    docs: ['Documentation', 'The language, one idea at a time.'],
+    examples: ['Examples', 'Every program, with its command and its real output.'],
+    spec: ['The specification', 'The whole language, in the file you hand a model.'],
+    why: ['Why', 'Files, sockets, databases, graphics: all from C.'],
+    rebel: ['Rebel', 'Heroes has no standard library, unless you want to *rebel*.'],
+    project: ['The project', 'The compiler is written in Heroes and reproduces its own C.'],
+    about: ['The author', 'Who is building it, and on whose shoulders.'],
+    log: ['The build log', 'What was built and what broke, newest first.'],
+  };
+  const args = new URLSearchParams(location.hash.slice(1));
+  const card = CARDS[args.get('s')];
+  if (!card) throw new Error('no card for section ' + args.get('s'));
+  const kicker = args.get('k') ?? card[0];
+  const line = args.get('l') ?? card[1];
+  const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  document.getElementById('k').textContent = kicker;
+  document.getElementById('l').innerHTML = escape(line).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+</script>
+</body>
+</html>

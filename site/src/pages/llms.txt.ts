@@ -14,6 +14,7 @@
 import type { APIRoute } from 'astro';
 import { isFile, readText } from '../lib/repo.ts';
 import { ceilingK, specReal, jsonSchema, staleOpenness } from '../lib/claims.ts';
+import { fillRebel } from '../lib/rebel-catalogue.ts';
 
 const SOURCE = 'site/src/llms.txt';
 
@@ -43,7 +44,9 @@ function filled(): string {
     realModel: real.model,
     jsonSchema: String(jsonSchema()),
   };
-  const text = readText(SOURCE).replace(/\{\{(\w+)\}\}/g, (whole, name: string) => {
+  // Rebel's counts first, by the function the pages use, so this file and the
+  // site say the same numbers (`fillRebel` stops the build on a name it lacks).
+  const text = fillRebel(readText(SOURCE), SOURCE).replace(/\{\{(\w+)\}\}/g, (whole, name: string) => {
     const value = values[name];
     if (value === undefined) throw new Error(`${SOURCE}: no value for the placeholder ${whole}.`);
     return value;
