@@ -1,0 +1,44 @@
+# Fixed 2026-11-30, defect d-lane-sighold-1, lane sigjudge (step 249b): a
+# handler the program's own C installs to run once (`SA_RESETHAND`) runs
+# once, and the next SIGUSR1 takes the default action, which ends the
+# process. Each shape in a child of its own that raises SIGUSR1 three times:
+# the one-shot alone, with `SA_SIGINFO`, with `SA_NODEFER`, installed again
+# after it ran, and a lasting handler replaced by a one-shot; then, as
+# controls, a one-shot replaced by a lasting handler and `signal`, whose
+# handler runs at every raise. Correct C, by spec section 13: the handlers
+# count and return.
+# Symptom: on this Mac every shape ran its handler three times and its child
+# exited 0, where the same C alone runs a one-shot once and is ended by the
+# second raise (lane sighold's `oneshot`, lane sigjudge's `shapes.c`).
+# Cause: Darwin's kernel does not report `SA_RESETHAND` when an action is
+# read back, and the runtime's install that puts its trampoline in took the
+# action from that reading, so it installed every one-shot again as a lasting
+# handler.
+# Fix: that install takes the flags the kernel does not report from the
+# program's own install (`sigaction`'s, `sigvec`'s `SV_RESETHAND`) where the
+# kernel's action still runs the program's handler.
+# MUST RUN, a one-shot's count 1 and its child ended by the default action.
+extern "fixedbugs-a-one-shot-handler-c-installs-runs-once-and-the-next-signal-takes-the-default.h"
+    function os_ran(k: i64) -> i64
+    function os_end() -> i64
+
+function ending(code: i64) -> str
+    if code == 0
+        return "the child went on and exited 0"
+
+    if code == 1
+        return "the default action ended the child"
+    return "the child ended otherwise"
+
+function shape(k: i64, what: str)
+    ran = os_ran(k: k)
+    print(what, ": ran ", ran, ", ", ending(code: os_end()))
+
+function main()
+    shape(k: 0, what: "a one-shot")
+    shape(k: 1, what: "a one-shot with SA_SIGINFO")
+    shape(k: 2, what: "a one-shot with SA_NODEFER")
+    shape(k: 3, what: "a one-shot installed again after it ran")
+    shape(k: 4, what: "a lasting handler replaced by a one-shot")
+    shape(k: 5, what: "a one-shot replaced by a lasting handler")
+    shape(k: 6, what: "a handler signal installed")

@@ -1,0 +1,7 @@
+a one-shot: ran 1, the default action ended the child
+a one-shot with SA_SIGINFO: ran 1, the default action ended the child
+a one-shot with SA_NODEFER: ran 1, the default action ended the child
+a one-shot installed again after it ran: ran 1, the default action ended the child
+a lasting handler replaced by a one-shot: ran 1, the default action ended the child
+a one-shot replaced by a lasting handler: ran 3, the child went on and exited 0
+a handler signal installed: ran 3, the child went on and exited 0
