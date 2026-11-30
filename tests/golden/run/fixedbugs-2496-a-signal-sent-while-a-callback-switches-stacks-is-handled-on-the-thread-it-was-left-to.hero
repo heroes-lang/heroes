@@ -1,0 +1,69 @@
+# Fixed 2026-11-30, defect d-lane-ci13-triage-2, lane sighold: a signal sent
+# to the process while a thread's callback switches stacks, the one thread
+# letting it through.
+# Symptom: on Darwin under `--sanitize`, case 2496's worker missed 2 to 6 of
+# its 200 signals, each handled on `main` once `main` let SIGUSR1 through
+# after the join (this Mac, 6 runs of 6).
+# Cause: each switch of a callback's stacks held every signal, and Darwin's
+# kernel hands a signal sent to the process to a thread when it is sent: with
+# the worker holding and `main` holding SIGUSR1, to `main`, where it waits;
+# Linux keeps it for the first thread to let it through. On Darwin a hold now
+# leaves the mask as it was and the runtime's trampoline defers a delivery
+# inside it to the hold's end, on the thread the kernel chose, with its
+# information. A worker's C loop calls a callback that calls C each turn, so
+# the worker stands inside those switches most of its time; `main` holds
+# SIGUSR1 and sends it 1000 times to the process and 1000 times to the worker,
+# each waiting for its handling: every one must be handled on the worker, and
+# every one with its sending's information, which names this process as the
+# sender. The rounds stop at the first sending handled elsewhere.
+
+extern "fixedbugs-2496-a-signal-sent-while-a-callback-switches-stacks.h"
+    function sw_install() -> i64
+    function sw_hold() -> i64
+    function sw_free() -> i64
+    function sw_drive(turn: (function(i64) -> i64), arg: i64) -> i64
+    function sw_tick(n: i64) -> i64
+    function sw_started() -> i64
+    function sw_send(to_worker: i64) -> i64
+    function sw_end() -> i64
+    function sw_informed_count() -> i64
+
+extern "hero_os.h"
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+    function hero_thread_join(handle: i64) -> i64
+
+# A turn of the worker's loop: C called back, which calls C.
+function turn(n: i64) -> i64
+    return sw_tick(n: n)
+
+# The worker: C's loop over `turn` until `main` says stop.
+function work(arg: i64) -> i64
+    return sw_drive(turn: turn, arg: arg)
+
+function main()
+    _ = sw_install()
+    worker = hero_thread_spawn(body: work, arg: 1)
+    _ = sw_hold()
+    _ = sw_started()
+    to_process @= 0
+    to_worker @= 0
+    rounds @= 0
+
+    while rounds < 1000 && to_process == rounds && to_worker == rounds
+        to_process @ to_process + sw_send(to_worker: 0)
+        to_worker @ to_worker + sw_send(to_worker: 1)
+        rounds @ rounds + 1
+
+    _ = sw_end()
+    _ = hero_thread_join(handle: worker)
+    _ = sw_free()
+    print(
+        rounds,
+        " rounds: ",
+        to_process,
+        " sent to the process and ",
+        to_worker,
+        " to the worker handled on the worker, ",
+        sw_informed_count(),
+        " naming this process as their sender"
+    )
