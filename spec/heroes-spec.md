@@ -338,7 +338,7 @@ Loops: `while cond` and `for x in xs`, over an array or a `range` (section 11).
   a call that says none of these is an error. `xs.map(double)` takes both from
   `double`'s signature.
 - A source nested up to 2,000 deep compiles on every platform, and none is refused for
-  its depth; running out of stack aborts, and C that a callback calls runs on the stack C called the callback on, where running out is C's.
+  its depth; running out of stack aborts.
 
     Args     = "(" [ Arg { "," Arg } ] ")" .
     Arg      = [ ident ":" ] [ "@" ] Expression .
