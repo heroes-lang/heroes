@@ -172,9 +172,19 @@ typedef struct HeroUnwoundGroup {
 
 #if defined(_WIN32)
 typedef SRWLOCK hero_unwind_mutex;
+/* No mask is held around the lock on Windows, so the taker keeps nothing. */
+typedef struct {
+    int none;
+} HeroUnwindSaved;
 static hero_unwind_mutex hero_unwind_lock = SRWLOCK_INIT;
-static void hero_unwind_take(void) { AcquireSRWLockExclusive(&hero_unwind_lock); }
-static void hero_unwind_drop(void) { ReleaseSRWLockExclusive(&hero_unwind_lock); }
+static void hero_unwind_take(HeroUnwindSaved *was) {
+    (void)was;
+    AcquireSRWLockExclusive(&hero_unwind_lock);
+}
+static void hero_unwind_drop(const HeroUnwindSaved *was) {
+    (void)was;
+    ReleaseSRWLockExclusive(&hero_unwind_lock);
+}
 #else
 /* THE LOCK IS HELD WITH THE THREAD'S SIGNALS HELD (defect d-lane-sigjudge-2).
  * A handler a program's C installs past this runtime and leaving by a jump
@@ -187,10 +197,15 @@ static void hero_unwind_drop(void) { ReleaseSRWLockExclusive(&hero_unwind_lock);
  * So every signal but a fault's is held from before the lock is taken to
  * after it is given back, as `parts/cbstack.c` holds its own windows (on
  * Darwin a window of deferral for the handlers the runtime's trampoline
- * enters, the mask for the rest), the mask the thread had kept beside the
- * lock, read and written by its holder alone. */
+ * enters, the mask for the rest).
+ * THE MASK THE THREAD HAD IS KEPT IN THE TAKER'S OWN FRAME (`was`, handed to
+ * the take and to the drop), never in an object beside the lock (defect
+ * d-lane-closeprep-1): it is the taking thread's, from its take to its drop
+ * in one function, and an object of the file's kept it between calls for
+ * every thread, right only so long as each holder read it back before giving
+ * the lock to the next. */
 static pthread_mutex_t hero_unwind_lock = PTHREAD_MUTEX_INITIALIZER;
-static sigset_t hero_unwind_was;
+typedef sigset_t HeroUnwindSaved;
 #if defined(HERO_CB_SWITCHED)
 /* `parts/cbstack.c`, later in this unit. */
 static void hero_cb_hold_all(sigset_t *was);
@@ -211,16 +226,13 @@ static void hero_unwind_hold(sigset_t *was) {
 #define HERO_UNWIND_HOLD(was) hero_unwind_hold(was)
 #define HERO_UNWIND_LET(was) pthread_sigmask(SIG_SETMASK, (was), NULL)
 #endif
-static void hero_unwind_take(void) {
-    sigset_t was;
-    HERO_UNWIND_HOLD(&was);
+static void hero_unwind_take(HeroUnwindSaved *was) {
+    HERO_UNWIND_HOLD(was);
     pthread_mutex_lock(&hero_unwind_lock);
-    hero_unwind_was = was;
 }
-static void hero_unwind_drop(void) {
-    sigset_t was = hero_unwind_was;
+static void hero_unwind_drop(const HeroUnwindSaved *was) {
     pthread_mutex_unlock(&hero_unwind_lock);
-    HERO_UNWIND_LET(&was);
+    HERO_UNWIND_LET(was);
 }
 #endif
 
@@ -398,7 +410,8 @@ static int64_t hero_unwind_place_of(uintptr_t code) {
 static void hero_unwind_place(HeroUnwindEntering *mine, uintptr_t code, intptr_t at) {
     mine->placed = code;
     if (hero_unwind_place_of(code) >= 0) return;
-    hero_unwind_take();
+    HeroUnwindSaved was;
+    hero_unwind_take(&was);
     int64_t n = atomic_load_explicit(&hero_unwind_places_n, memory_order_relaxed);
     if (hero_unwind_place_of(code) < 0) {
         if (n < HERO_UNWIND_PLACES) {
@@ -409,7 +422,7 @@ static void hero_unwind_place(HeroUnwindEntering *mine, uintptr_t code, intptr_t
             atomic_store_explicit(&hero_unwind_places_full, 1, memory_order_release);
         }
     }
-    hero_unwind_drop();
+    hero_unwind_drop(&was);
 }
 
 /* The activations' numbers: never 0, never given twice in a run, each thread
@@ -457,7 +470,8 @@ static bool hero_unwind_names(const HeroUnwoundGroup *g, uintptr_t frame) {
  * outside it, since a release takes the allocator's. */
 __attribute__((noinline)) static void hero_unwind_settle(uintptr_t frame) {
     HeroUnwoundGroup *done = NULL;
-    hero_unwind_take();
+    HeroUnwindSaved was;
+    hero_unwind_take(&was);
     HeroUnwoundGroup **at = &hero_unwind_groups;
     while (*at != NULL) {
         HeroUnwoundGroup *g = *at;
@@ -470,7 +484,7 @@ __attribute__((noinline)) static void hero_unwind_settle(uintptr_t frame) {
             at = &g->next;
         }
     }
-    hero_unwind_drop();
+    hero_unwind_drop(&was);
     while (done != NULL) {
         HeroUnwoundGroup *next = done->next;
         hero_unwind_release_group(done);
@@ -487,11 +501,12 @@ void hero_unwind_returned(void *frame) {
  * every catch has returned or never will. */
 static void hero_unwind_release_all(void) {
     if (atomic_load_explicit(&hero_unwind_waiting, memory_order_acquire) == 0) return;
-    hero_unwind_take();
+    HeroUnwindSaved was;
+    hero_unwind_take(&was);
     HeroUnwoundGroup *all = hero_unwind_groups;
     hero_unwind_groups = NULL;
     atomic_store_explicit(&hero_unwind_waiting, 0, memory_order_release);
-    hero_unwind_drop();
+    hero_unwind_drop(&was);
     while (all != NULL) {
         HeroUnwoundGroup *next = all->next;
         hero_unwind_release_group(all);
@@ -765,11 +780,12 @@ static void hero_unwind_finish(HeroUnwindThread *me) {
         hero_free_raw(g);
         return;
     }
-    hero_unwind_take();
+    HeroUnwindSaved was;
+    hero_unwind_take(&was);
     g->next = hero_unwind_groups;
     hero_unwind_groups = g;
     atomic_fetch_add_explicit(&hero_unwind_waiting, 1, memory_order_release);
-    hero_unwind_drop();
+    hero_unwind_drop(&was);
 }
 
 /* The stop, asked before each frame's cleanups run: at the frame the jump
@@ -820,7 +836,8 @@ __attribute__((no_sanitize("address"))) static _Unwind_Reason_Code hero_unwind_s
  * catch's call instead. */
 static void hero_unwind_adopt(HeroUnwoundGroup *into, const HeroUnwindWalk *walk) {
     int n = walk->left_n < HERO_UNWIND_LEFT ? walk->left_n : HERO_UNWIND_LEFT;
-    hero_unwind_take();
+    HeroUnwindSaved was;
+    hero_unwind_take(&was);
     HeroUnwoundGroup **at = &hero_unwind_groups;
     while (*at != NULL) {
         HeroUnwoundGroup *g = *at;
@@ -846,7 +863,7 @@ static void hero_unwind_adopt(HeroUnwoundGroup *into, const HeroUnwindWalk *walk
         }
         hero_free_raw(g);
     }
-    hero_unwind_drop();
+    hero_unwind_drop(&was);
 }
 
 /* WHETHER THE THREAD BLOCKS NO SIGNAL, asked of the kernel: a handler runs with

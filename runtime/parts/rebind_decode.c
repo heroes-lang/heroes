@@ -443,16 +443,22 @@ static const uint32_t hero_rebind_load_words[13] = {
     0xfd40e40a, 0xfd40ec0b, 0xfd40f40c, 0xfd40fc0d, 0xfd41040e, 0xfd410c0f,
 };
 
-static volatile int hero_rebind_cal_loads = 0;
-
 /* The load asked to resume a context `getcontext` saved in this frame, the
  * thread's mask changed between the save and the load (SIGWINCH's bit turned
  * over): it must come back here, once, with the mask as it was changed, never
  * as the context saved it. Never a tail call: the frame the save holds stays
- * under the load. */
+ * under the load.
+ * HOW MANY TIMES THE SAVE HAS COME BACK (`loads`) IS THIS FRAME'S OWN (defect
+ * d-lane-closeprep-1), never an object of the file's, which kept it between
+ * calls for every thread: written after the save's first return and read after
+ * the load brings the frame back, so `volatile`, in the frame's memory and
+ * never in a register the load gives back as the save found it, C11
+ * 7.13.2.1p3's rule for a `setjmp`; not instrumented, so it is never on the
+ * sanitizer's fake stack. */
 __attribute__((noinline, no_sanitize("address"), disable_tail_calls)) static bool
 hero_rebind_cal_load(hero_rebind_load_fn load) {
     _Alignas(16) unsigned char ctx[1024];
+    volatile int loads = 0;
     hero_rebind_get_fn get = atomic_load(&hero_rebind_real_getcontext);
     if (get == NULL) return false;
     sigset_t was, flip, now;
@@ -465,17 +471,16 @@ hero_rebind_cal_load(hero_rebind_load_fn load) {
         sigaddset(&flip, SIGWINCH);
     }
     memset(ctx, 0, sizeof ctx);
-    hero_rebind_cal_loads = 0;
     if (get(ctx) != 0) return false;
-    if (hero_rebind_cal_loads == 0) {
-        hero_rebind_cal_loads = 1;
+    if (loads == 0) {
+        loads = 1;
         pthread_sigmask(SIG_SETMASK, &flip, NULL);
         load(ctx + HERO_REBIND_CTX_MCONTEXT);
         __builtin_trap();
     }
     bool kept = pthread_sigmask(SIG_BLOCK, NULL, &now) == 0 && sigismember(&now, SIGWINCH) == !held_before;
     pthread_sigmask(SIG_SETMASK, &was, NULL);
-    return kept && hero_rebind_cal_loads == 1;
+    return kept && loads == 1;
 }
 
 __attribute__((noinline, no_sanitize("address"))) static void hero_rebind_cal_set(void) {
