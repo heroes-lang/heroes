@@ -912,6 +912,10 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_door_switch) "\n" HERO_
 /* How many open doors the nesting question compares a frame with, newest
  * first. */
 #define HERO_CB_DOORS_ASKED 16
+/* How many stacks carved above a door's C call a thread keeps C's left
+ * frames on at once (`hero_cb_park`); past them the oldest is forgotten, and
+ * a switch back into its fibre is read as before that record. */
+#define HERO_CB_PARKED 64
 /* THE RESERVE ON C'S STACK (route (e), the panel's (b'') description: *"on
  * a known range with a reserve that holds those frames alone"*). With the
  * decision on a stack of the thread's own (P4), C's stack holds, while a
@@ -1133,6 +1137,11 @@ typedef struct HeroCbDoor {
 #if defined(HERO_CB_ASAN) && !defined(_WIN32)
     uint64_t mask; /* the signals the thread held before its switches were told (`hero_cb_sigs`) */
 #endif
+#if !defined(_WIN32)
+    /* where a jump made from inside its C call left that call for another stack, the jump's own frame: the call's
+     * frames `[left_at, c_top)` wait there to be switched back into (`hero_cb_left_for`); 0 while the call runs */
+    uintptr_t left_at;
+#endif
 } HeroCbDoor;
 _Static_assert(sizeof(HeroCbDoor) <= sizeof(HeroCbDoorSpace), "a door's record fits the space its door gives it");
 /* The bound of a walk of entries is the doors' (`hero_cb_most`): every entry lies on a runtime stack too. */
@@ -1169,6 +1178,16 @@ typedef struct HeroCbThread {
     void **current_at;
 #if !defined(_WIN32)
     const HeroSignalStack *own;
+    /* C's frames a jump left on a stack carved above a running door's C call (`hero_cb_park`, defect
+     * d-lane-ci14-triage-3), each `[parked_lo, parked_hi)` until a jump switches back into it, `parked_hi` the
+     * record of the frame the stack was carved from (or of its caller) and `parked_rec` the two words that record
+     * held then; free where `parked_hi` is 0. `parked_next` the slot written next where none is free. */
+    uintptr_t parked_lo[HERO_CB_PARKED];
+    uintptr_t parked_hi[HERO_CB_PARKED];
+    uintptr_t parked_rec[HERO_CB_PARKED][2];
+    unsigned parked_next;
+    /* whether an open door may stand left (`HeroCbDoor.left_at`), so a door's opening asks the others */
+    bool any_left;
 #endif
 #if defined(HERO_CB_ASAN) && !defined(_WIN32)
     /* While a jump's hook gives back what the jump abandons (`hero_cb_jumped`, defect d-lane-route-sig2-3):
@@ -3283,6 +3302,7 @@ void *hero_cb_door_open(HeroCbDoorSpace *space, void *x) {
         d->newer = NULL;
         d->older = NULL;
         d->rec_at = (const uintptr_t *)x;
+        d->left_at = 0;
 #if defined(HERO_CB_ASAN)
         *(uintptr_t *)x = (uintptr_t)d;
 #else
@@ -3304,6 +3324,24 @@ void *hero_cb_door_open(HeroCbDoorSpace *space, void *x) {
     d->thread = t;
     d->c_top = c_top;
     d->rec_at = (const uintptr_t *)x;
+#if !defined(_WIN32)
+    d->left_at = 0;
+    /* A CALLBACK OPENING A DOOR RUNS ON PAST EVERY DOOR OF ITS OWN still open
+     * (defect d-lane-ci14-triage-3): its code runs again only once a door's C
+     * call returned, or was left for good by a jump, so a C call of its own a
+     * jump left for another stack (`hero_cb_left_for`) is waited for no
+     * longer, and no landing among its old frames switches back into it. */
+    if (t->any_left) {
+        bool any = false;
+        uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
+        for (HeroCbDoor *o = t->newest; o != NULL; o = o->older) {
+            HERO_CB_STEP(steps, most, "this thread's open doors", HERO_CB_WALK_DOORS);
+            if (o->owner == e) o->left_at = 0;
+            if (o->left_at != 0) any = true;
+        }
+        t->any_left = any;
+    }
+#endif
 #if defined(HERO_CB_ASAN) && !defined(_WIN32)
     /* The door, which its switch reads here before writing its frame. */
     *(uintptr_t *)x = (uintptr_t)d;
@@ -4030,6 +4068,137 @@ static void hero_cb_land_on(HeroCbThread *t, void *fake, uintptr_t lo, uintptr_t
 }
 #endif
 
+/* A DOOR'S C CALL LEFT FOR ANOTHER STACK, AND SWITCHED BACK INTO (defect
+ * d-lane-ci14-triage-3). A jump made from inside a door's C call, at `here`,
+ * that lands outside the call's frames `[here, c_top)` and leaves the door
+ * open went to another stack: a jump within one stack lands above the frame
+ * it is made from, and one landing above the call's top that leaves the door
+ * open lands on another stack than the call's (`hero_cb_jumped`). A fibre's
+ * switch from inside the call, then (OpenSSL's ASYNC, a coroutine of the
+ * program's own assembly yielding from a function it called back or switching
+ * to another), and the call's frames wait to be switched back into
+ * (`HeroCbDoor.left_at`). A jump that later lands among them switches back
+ * into that call (`hero_cb_resumes`): it leaves the stack it is made from for
+ * another, wherever the two lie, and gives back nothing it would give back
+ * landing in C's frames above the callbacks it is made under. Until then a
+ * fibre carved from a C frame above the callback that switched to it lay
+ * inside the thread's own range by its addresses alone, so the switch into it
+ * read as a landing in C's frames above that callback, which was given back
+ * while its frames stood: its runtime stack to the spares, and since lane
+ * fakestack's step 243a its fake stack destroyed, the record of the door it
+ * switched from inside it (Linux arm64 `--sanitize`, SEGV in
+ * `hero_cb_door_close`, 10 runs of 10). A landing on a stack `makecontext` was
+ * handed is told apart by its range, and passes no door either way. `lo` is
+ * the low end of the range `d`'s call runs on. */
+static void hero_cb_left_for(HeroCbDoor *d, uintptr_t target, uintptr_t here, uintptr_t lo) {
+    if (target != 0 && here >= lo && here < d->c_top && (target < here || target >= d->c_top)) {
+        d->left_at = here;
+        d->thread->any_left = true;
+    }
+}
+
+/* AND C'S FRAMES LEFT ON A STACK CARVED ABOVE A DOOR'S C CALL: a fibre
+ * parked by C itself, its function called back and returned (the same
+ * defect's shapes). With no callback current, C running at `here`, at or
+ * above an open door's C call's top on the range that call runs on, runs on a
+ * stack carved from a frame above the callback that opened the door, since no
+ * frame of C's own stands below a callback's caller while the callback lives;
+ * a jump from there landing below `here` leaves that stack, its frames
+ * waiting from `here` up. Kept as `[here, top)`, `top` the first frame record
+ * above `here` on the chain of C's frames that callback was called from, the
+ * record of the frame the stack was carved from or of its caller: C's frames
+ * above a callback are reached by a jump only at a frame's own stack pointer,
+ * which for a frame making its record at its top (clang's) lies below the
+ * carved stack, and for one making it at its foot (GCC's) is its caller's,
+ * that very record. So nothing between `here` and `top` is a frame a jump
+ * returns into while that frame stands (`hero_cb_resumes` asks it). The doors
+ * are asked oldest first, whose callback C called on the thread's own stack
+ * where any was: a callback called on a fibre is called from a chain that
+ * ends at its fibre's top. Not kept where no chain climbs past `here` inside
+ * its range. */
+__attribute__((no_sanitize("address"))) static void hero_cb_park(HeroCbThread *t, uintptr_t target, uintptr_t here) {
+    if (target == 0 || target >= here || t->newest == NULL) return;
+    uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
+    HeroCbDoor *d = t->newest;
+    while (d->older != NULL) {
+        HERO_CB_STEP(steps, most, "this thread's open doors", HERO_CB_WALK_DOORS);
+        d = d->older;
+    }
+    uintptr_t top = 0;
+    steps = 0;
+    for (; d != NULL && top == 0; d = d->newer) {
+        HERO_CB_STEP(steps, most, "this thread's open doors", HERO_CB_WALK_DOORS);
+        const HeroCbEntry *o = d->owner;
+        uintptr_t lo = 0, hi = 0;
+        if (o == NULL || here < d->c_top || !hero_cb_c_range(d->c_top, &lo, &hi) || here >= hi) continue;
+        uintptr_t fp = (uintptr_t)o->frame, below = o->c_sp - 1;
+        for (int step = 0; step < HERO_CB_WALK_STEPS && top == 0; step += 1) {
+            if (fp <= below || fp < lo || fp + 2 * sizeof(uintptr_t) > hi || (fp & (sizeof(uintptr_t) - 1)) != 0) break;
+            if (fp > here) top = fp;
+            below = fp;
+            fp = ((const uintptr_t *)fp)[0];
+        }
+    }
+    if (top == 0) return;
+    unsigned at = HERO_CB_PARKED;
+    for (unsigned i = 0; i < HERO_CB_PARKED && at == HERO_CB_PARKED; i += 1) {
+        if (t->parked_hi[i] == 0 || (t->parked_lo[i] == here && t->parked_hi[i] == top)) at = i;
+    }
+    if (at == HERO_CB_PARKED) {
+        at = t->parked_next % HERO_CB_PARKED;
+        t->parked_next = at + 1;
+    }
+    t->parked_lo[at] = here;
+    t->parked_hi[at] = top;
+    t->parked_rec[at][0] = ((const uintptr_t *)top)[0];
+    t->parked_rec[at][1] = ((const uintptr_t *)top)[1];
+}
+
+/* Whether a landing at `target` switches back into frames a jump left: a
+ * door's C call (`hero_cb_left_for`), `from` the door whose C call the jump
+ * is made from, which a jump within its own call does not switch back into;
+ * or C's frames on a stack carved above a door's call (`hero_cb_park`), the
+ * innermost kept below `target`, where the frame it was carved from still
+ * stands. Neither where `judged`, the callback whose landing above it the
+ * jump is asked of, was called from among those frames: C runs there again,
+ * and they wait for nothing. What it lands among runs again, and is left no
+ * longer. */
+__attribute__((no_sanitize("address"))) static bool hero_cb_resumes(HeroCbThread *t, const HeroCbDoor *from,
+                                                                     const HeroCbEntry *judged, uintptr_t target) {
+    uint64_t most = hero_cb_most(HERO_CB_WALK_DOORS), steps = 0;
+    for (HeroCbDoor *d = t->newest; d != NULL; d = d->older) {
+        HERO_CB_STEP(steps, most, "this thread's open doors", HERO_CB_WALK_DOORS);
+        if (d != from && d->left_at != 0 && target >= d->left_at && target < d->c_top &&
+            (judged == NULL || judged->top < d->left_at || judged->top >= d->c_top)) {
+            d->left_at = 0;
+            return true;
+        }
+    }
+    if (judged == NULL) return false;
+    unsigned in = HERO_CB_PARKED;
+    for (unsigned i = 0; i < HERO_CB_PARKED; i += 1) {
+        if (t->parked_hi[i] != 0 && target >= t->parked_lo[i] && target < t->parked_hi[i] &&
+            (in == HERO_CB_PARKED || t->parked_lo[i] > t->parked_lo[in])) {
+            in = i;
+        }
+    }
+    if (in == HERO_CB_PARKED) return false;
+    /* The frame it was carved from standing: its record holding what it held
+     * (another frame at that address names another caller or another return;
+     * a record changed is a frame gone, and its stack with it). Not asked of
+     * the chain the callback was called from, which a callback on another
+     * fibre reaches no record above its own fibre's top by (a task switching
+     * to another from inside its function). */
+    const uintptr_t *rec = (const uintptr_t *)t->parked_hi[in];
+    if (rec[0] != t->parked_rec[in][0] || rec[1] != t->parked_rec[in][1]) {
+        t->parked_hi[in] = 0;
+        return false;
+    }
+    if (judged->top >= t->parked_lo[in]) return false;
+    t->parked_hi[in] = 0;
+    return true;
+}
+
 /* A JUMP LEAVING ONE CALLBACK'S OWN FRAMES, `e`'s (or the decision that made
  * it current), for `target`. Landing on its runtime stack it leaves nothing.
  * Landing at or above where C called it on C's stack, the callback is
@@ -4039,11 +4208,11 @@ static void hero_cb_land_on(HeroCbThread *t, void *fake, uintptr_t lo, uintptr_t
  * the callback is abandoned for good; with one it is suspended, its stack held
  * for that resumption, and no longer the thread's current callback, so the
  * callbacks C calls meanwhile take stacks of their own. */
-static void hero_cb_leaves(HeroCbThread *t, HeroCbEntry *e, uintptr_t target) {
+static void hero_cb_leaves(HeroCbThread *t, HeroCbEntry *e, uintptr_t target, bool back) {
     HeroCbStack *s = e->stack;
     if (target - 1 >= s->lo && target - 1 < s->hi) return;
     uintptr_t lo = 0, hi = 0;
-    bool above = hero_cb_lands_above(e->top, target, &lo, &hi);
+    bool above = !back && hero_cb_lands_above(e->top, target, &lo, &hi);
     if (!above && s->saved) {
         uintptr_t cur = (uintptr_t)hero_cb_current;
         if (cur >= s->lo && cur < s->hi) hero_cb_current = NULL;
@@ -4098,6 +4267,21 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
 #endif
     if (target != 0) {
         HeroCbFrom f = hero_cb_from(t, here);
+        /* A LANDING THAT SWITCHES BACK INTO FRAMES A JUMP LEFT, a door's C
+         * call or C's own on a stack carved above one (`hero_cb_resumes`,
+         * defect d-lane-ci14-triage-3), lands on another stack than the one
+         * the jump is made from, wherever the two lie: never in C's frames
+         * above what the jump is made under. Asked once, of the callback
+         * whose landing above it would be judged. */
+        const HeroCbEntry *judged = (const HeroCbEntry *)hero_cb_current;
+        if (f.kind == HERO_CB_FROM_DOOR) {
+            judged = f.door->owner;
+        } else if (f.kind == HERO_CB_FROM_ENTRY) {
+            judged = f.entry;
+        } else if (f.kind == HERO_CB_FROM_NONE && hero_cb_current == NULL && t->newest != NULL) {
+            judged = t->newest->owner;
+        }
+        bool back = hero_cb_resumes(t, f.kind == HERO_CB_FROM_DOOR ? f.door : NULL, judged, target);
         if (f.kind == HERO_CB_FROM_DOOR) {
             /* A LANDING ON THE STACK THE DOOR'S C CALL RUNS ON, asked of the
              * landing's own range as every other branch asks it (defect
@@ -4111,18 +4295,25 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
              * (Linux arm64 `--sanitize`, SEGV in `hero_cb_door_close`). */
             HeroCbEntry *o = f.door->owner;
             uintptr_t lo = o->c_lo, hi = o->c_hi, tlo = 0, thi = 0;
-            if ((lo != 0 || hero_cb_c_range(f.door->c_top, &lo, &hi)) && target >= lo && target < hi &&
-                hero_cb_c_range(target - 1, &tlo, &thi) && tlo == lo && thi == hi) {
+            uintptr_t c_top = f.door->c_top;
+            bool known = lo != 0 || hero_cb_c_range(c_top, &lo, &hi);
+            bool passes = !back && known && target >= lo && target < hi && hero_cb_c_range(target - 1, &tlo, &thi) &&
+                          tlo == lo && thi == hi;
+            if (passes) {
 #if defined(HERO_CB_ASAN)
                 t->jump_sure = hero_cb_jump_sure(t, here, f.door, lo);
 #endif
                 hero_cb_passed(t, f.door, target, lo, hi);
             }
+            /* The door left open, its call is left for another stack where
+             * the landing is not among its frames (`hero_cb_left_for`); a
+             * door passed is gone, its record with the frames it stood in. */
+            if (known && !(passes && c_top <= target)) hero_cb_left_for(f.door, target, here, lo);
         } else if (f.kind == HERO_CB_FROM_ENTRY) {
 #if defined(HERO_CB_ASAN)
             t->jump_sure = hero_cb_jump_sure(t, here, NULL, 0);
 #endif
-            hero_cb_leaves(t, f.entry, target);
+            hero_cb_leaves(t, f.entry, target, back);
         } else if (f.kind == HERO_CB_FROM_DECISION) {
             HeroCbEntry *e = (HeroCbEntry *)hero_cb_current;
             const HeroCbDecided *b = f.decided;
@@ -4136,8 +4327,8 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
             }
 #endif
             if (e != NULL && (uintptr_t)e->frame == b->fp) {
-                hero_cb_leaves(t, e, target);
-            } else if (hero_cb_lands_above(hero_cb_decided_top(b), target, &lo, &hi)) {
+                hero_cb_leaves(t, e, target, back);
+            } else if (!back && hero_cb_lands_above(hero_cb_decided_top(b), target, &lo, &hi)) {
 #if defined(HERO_CB_ASAN)
                 hero_cb_land_on(t, b->fake_c, lo, hi);
 #endif
@@ -4159,20 +4350,23 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
 #if defined(HERO_CB_ASAN)
             t->jump_sure = hero_cb_jump_sure(t, here, NULL, 0);
 #endif
-            if (hero_cb_lands_above(e->top, target, &lo, &hi)) hero_cb_leaves(t, e, target);
+            if (!back && hero_cb_lands_above(e->top, target, &lo, &hi)) hero_cb_leaves(t, e, target, false);
         } else if (t->newest != NULL) {
             /* And with no callback current, a door's C call running: a landing
              * on C's stack that call runs on, at or above its top, leaves it
              * for good whoever jumps; one anywhere else, as before. */
             HeroCbDoor *d = t->newest;
             uintptr_t lo = 0, hi = 0, tlo = 0, thi = 0;
-            if (hero_cb_c_range(d->c_top, &lo, &hi) && target >= d->c_top && hero_cb_c_range(target - 1, &tlo, &thi) &&
-                tlo == lo && thi == hi) {
+            bool known = hero_cb_c_range(d->c_top, &lo, &hi);
+            if (!back && known && target >= d->c_top && hero_cb_c_range(target - 1, &tlo, &thi) && tlo == lo &&
+                thi == hi) {
 #if defined(HERO_CB_ASAN)
                 t->jump_sure = hero_cb_jump_sure(t, here, d, lo);
 #endif
                 hero_cb_passed(t, d, target, lo, hi);
             }
+            /* A fibre C parks above a door's call, kept (`hero_cb_park`). */
+            hero_cb_park(t, target, here);
         }
     }
     hero_cb_taken_back(t);

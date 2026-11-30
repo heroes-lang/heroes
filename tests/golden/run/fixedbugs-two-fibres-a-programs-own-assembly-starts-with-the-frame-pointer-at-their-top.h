@@ -5,7 +5,15 @@
  * frame pointer at its stack's top, as Darwin's `makecontext` leaves it, and
  * every later switch is `_setjmp`/`_longjmp` as in OpenSSL's `async_posix.c`.
  * No signal handler is installed anywhere: a correct program, MUST RUN,
- * under `--sanitize` too. AArch64 and x86-64 System V. */
+ * under `--sanitize` too, with use-after-return detection asked of Darwin's
+ * sanitizer, whose default is off, so its fake stacks are made there as in
+ * Linux (defect d-lane-ci14-triage-3). AArch64 and x86-64 System V. */
+#if defined(__has_feature)
+#if __has_feature(address_sanitizer)
+const char *__asan_default_options(void);
+const char *__asan_default_options(void) { return "detect_stack_use_after_return=1"; }
+#endif
+#endif
 #define FM_X29(top) (top)
 #if defined(_WIN32)
 #error "this fibre's start is System V's; Windows keeps other registers across a call"
