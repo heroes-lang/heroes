@@ -237,7 +237,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_main_from_column(int64_t h0_
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_from_column, hero_cbd_h_0cb_main_from_column, h_0rcb_main_from_column, "main.from_column", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_main_from_column_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_main_from_column_1 = HERO_CB_FOLD(hero_cbk_h_0cb_main_from_column_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_from_column, hero_cbd_h_0cb_main_from_column, h_0rcb_main_from_column, "main.from_column", 1, hero_cbk_h_0cb_main_from_column_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_main_from_column(int64_t h0_col) {
     return ((int64_t (*)(int64_t h0_col))HERO_CB_IN(hero_cbt_h_0cb_main_from_column, h_0rcb_main_from_column))(h0_col);
 }
@@ -259,7 +263,7 @@ int64_t h_main_together(void) { HeroArrayHeader * h0_handles = {0}; int64_t h1_c
     t28 = h4_i0; t29 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("main.hero", "main.together", 73, 9); h4_i0 = t30; goto hero_bb4; hero_bb7:
 #line 76
     t31 = h2_found;
-#line 263 "main.c"
+#line 267 "main.c"
     hero_array_release_at(&h0_handles);
     hero_array_release_at(&h3_xs0);
     hero_array_release_at(&h6_own6);
@@ -270,7 +274,7 @@ int64_t h_main_together(void) { HeroArrayHeader * h0_handles = {0}; int64_t h1_c
 int64_t h_main_alone(void) { HeroArrayHeader * h0_empty = {0}; HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t1, *t2, *t4, *t5; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_int, 1); t4 = h1_own1; h1_own1 = t1; hero_array_decref(t4); t5 = h0_empty; hero_array_incref(t1); h0_empty = t1; hero_array_decref(t5);
     t2 = h0_empty; t3 = h_main_solutions_from(t2);
-#line 274 "main.c"
+#line 278 "main.c"
     hero_array_release_at(&h0_empty);
     hero_array_release_at(&h1_own1);
     return t3;
@@ -279,7 +283,7 @@ int64_t h_main_alone(void) { HeroArrayHeader * h0_empty = {0}; HERO_NODEBUG Hero
 #line 82 "examples/nqueens/main.hero"
 void h_main_main(void) { HERO_NODEBUG HeroStr t1, t3; HERO_NODEBUG int64_t t2, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_5a8459c0); t2 = h_main_SIZE(); t3 = HERO_STR_LIT(hero_str_71c9f220); t4 = h_main_together(); hero_print_str(t1); hero_print_int(t2); hero_print_str(t3); hero_print_int(t4); hero_print_end(); return;
-#line 283 "main.c"
+#line 287 "main.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -308,7 +308,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_step, hero_cbd_h_0cb_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_step, h_0rcb_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_step, "fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit.step", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_step_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_step_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_step_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_step, hero_cbd_h_0cb_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_step, h_0rcb_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_step, "fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit.step", 1, hero_cbk_h_0cb_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_step_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_step(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_step, h_0rcb_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_step))(h0_n);
 }
@@ -320,7 +324,7 @@ void h_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesn
     t19 = HERO_STR_LIT(hero_str_60181f24); t20 = h2_room; t21 = HERO_STR_LIT(hero_str_65b9f543); t22 = h3_right; t23 = HERO_STR_LIT(hero_str_48e8d2a); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it.hero", "fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it.main", 26, 63}; t24 = hero_ccd_h_fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit_at_below(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "at_below"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t19); hero_print_int(t20); hero_print_str(t21); hero_print_bool(t22); hero_print_str(t23); hero_print_int(t24); hero_print_end(); goto hero_bb3; hero_bb3:
 #line 24
     t25 = h1_i0; t26 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t25, t26, &t27)) hero_panic_overflow_at("fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it.hero", "fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it.main", 24, 9); h1_i0 = t27; goto hero_bb1; hero_bb4:
-#line 324 "fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit.c"
+#line 328 "fixedbugs2913acallbackccallswithsixteenbytesofacoroutinesstackleftwritesnothingbelowit.c"
     hero_array_release_at(&h0_xs0);
     hero_array_release_at(&h4_own4);
     return;

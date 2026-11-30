@@ -326,7 +326,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     h_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname_on_signal(h0_sig);
     hero_callback_left();
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname_on_signal, hero_cbd_h_0cb_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname_on_signal, h_0rcb_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname_on_signal, "fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname.on_signal", 1, HERO_CB_KIND(int32_t), 0);
+enum {
+    hero_cbk_h_0cb_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname_on_signal_0 = HERO_CB_FOLD_VOID,
+    hero_cbk_h_0cb_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname_on_signal_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname_on_signal_0, int32_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname_on_signal, hero_cbd_h_0cb_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname_on_signal, h_0rcb_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname_on_signal, "fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname.on_signal", 1, hero_cbk_h_0cb_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname_on_signal_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h_0cb_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname_on_signal(int32_t h0_sig) {
     ((void (*)(int32_t h0_sig))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname_on_signal, h_0rcb_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname_on_signal))(h0_sig);
 }
@@ -341,7 +345,7 @@ int64_t h_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheal
     t11 = h2_i; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at("fixedbugs-2522-a-handler-installed-by-a-raw-system-call-that-allocates-inside-the-allocator-is-stopped-by-name.hero", "fixedbugs-2522-a-handler-installed-by-a-raw-system-call-that-allocates-inside-the-allocator-is-stopped-by-name.round", 34, 13); h2_i = t13; goto hero_bb1; hero_bb3:
 #line 36
     t14 = h1_rows; t15 = ((void)(t14 == ((void *)0) ? ((void)hero_array_len(t14), hero_unreachable()) : (void)0), t14->len);
-#line 345 "fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname.c"
+#line 349 "fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname.c"
     hero_array_release_at(&h1_rows);
     hero_array_release_at(&h3_own3);
     hero_array_release_at(&h4_own4);
@@ -362,7 +366,7 @@ void h_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidethealloc
 #line 49
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2522-a-handler-installed-by-a-raw-system-call-that-allocates-inside-the-allocator-is-stopped-by-name.hero", "fixedbugs-2522-a-handler-installed-by-a-raw-system-call-that-allocates-inside-the-allocator-is-stopped-by-name.main", 49, 5}; (void)hero_ccd_h_fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname_storm_stop(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "storm_stop"); hero_unwind_returned(__builtin_frame_address(0)); }
     t17 = HERO_STR_LIT(hero_str_3de6e454); t18 = h0_started; t19 = HERO_STR_LIT(hero_str_79383390); t20 = h1_total; t21 = HERO_STR_LIT(hero_str_1e2675d9); hero_print_str(t17); hero_print_int(t18); hero_print_str(t19); hero_print_int(t20); hero_print_str(t21); hero_print_end(); return;
-#line 366 "fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname.c"
+#line 370 "fixedbugs2522ahandlerinstalledbyarawsystemcallthatallocatesinsidetheallocatorisstoppedbyname.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

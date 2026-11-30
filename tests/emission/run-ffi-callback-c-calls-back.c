@@ -281,7 +281,10 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     h_fficallbackccallsback_bye();
     hero_callback_left();
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fficallbackccallsback_bye, hero_cbd_h_0cb_fficallbackccallsback_bye, h_0rcb_fficallbackccallsback_bye, "fficallbackccallsback.bye", 0, 0, 0);
+enum {
+    hero_cbk_h_0cb_fficallbackccallsback_bye_0 = HERO_CB_FOLD_VOID,
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fficallbackccallsback_bye, hero_cbd_h_0cb_fficallbackccallsback_bye, h_0rcb_fficallbackccallsback_bye, "fficallbackccallsback.bye", 0, hero_cbk_h_0cb_fficallbackccallsback_bye_0);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h_0cb_fficallbackccallsback_bye(void) {
     ((void (*)(void))HERO_CB_IN(hero_cbt_h_0cb_fficallbackccallsback_bye, h_0rcb_fficallbackccallsback_bye))();
 }
@@ -292,7 +295,7 @@ void h_fficallbackccallsback_main(void) { HERO_NODEBUG HeroStr t1, t6; HERO_NODE
 #line 32
     t2 = h_fficallbackccallsback_bye; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-callback-c-calls-back.hero", "ffi-callback-c-calls-back.main", 32, 8}; t3 = hero_ccd_h_fficallbackccallsback_atexit((h_0fn_294870dd)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "atexit"); hero_unwind_returned(__builtin_frame_address(0)); } t4 = ((__INT64_TYPE__)0); t5 = t3 != t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
     t6 = HERO_STR_LIT(hero_str_7bcd5f24); hero_print_str(t6); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 296 "fficallbackccallsback.c"
+#line 299 "fficallbackccallsback.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

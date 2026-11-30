@@ -478,7 +478,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_run, hero_cbd_h_0cb_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_run, h_0rcb_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_run, "fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer.run", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_run_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_run_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_run_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_run, hero_cbd_h_0cb_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_run, h_0rcb_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_run, "fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer.run", 1, hero_cbk_h_0cb_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_run_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_run(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_run, h_0rcb_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_run))(h0_k);
 }
@@ -500,7 +504,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugsopensslasyncjobsonheapfibresrun
     t20 = ((__INT64_TYPE__)0); t21 = h_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-openssl-async-jobs-on-heap-fibres-run-under-the-sanitizer.hero", "fixedbugs-openssl-async-jobs-on-heap-fibres-run-under-the-sanitizer.body", 101, 9}; t22 = hero_ccd_h_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_aj_go(t20, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t21)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "aj_go"); hero_unwind_returned(__builtin_frame_address(0)); } h5_a = t22;
     t23 = HERO_STR_LIT(hero_str_55ad8127); t24 = h1_mine.f_a.f_a.f_a.f_a.f_a.f_x; t25 = HERO_STR_LIT(hero_str_443078d7); t26 = h5_a; t27 = HERO_STR_LIT(hero_str_20); t28 = h4_b; hero_print_str(t23); hero_print_int(t24); hero_print_str(t25); hero_print_int(t26); hero_print_str(t27); hero_print_int(t28); hero_print_end();
     t29 = h1_mine.f_h.f_h.f_h.f_h.f_h.f_x; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_mine); return t29;
-#line 504 "fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer.c"
+#line 508 "fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer.c"
 }
 #undef h1_mine
 #undef t2
@@ -509,7 +513,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugsopensslasyncjobsonheapfibresrun
 void h_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_main(void) { HERO_NODEBUG HeroStr t1, t3; HERO_NODEBUG int64_t t2, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_d5ccaab); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-openssl-async-jobs-on-heap-fibres-run-under-the-sanitizer.hero", "fixedbugs-openssl-async-jobs-on-heap-fibres-run-under-the-sanitizer.main", 106, 25}; t2 = hero_ccd_h_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_aj_mem(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "aj_mem"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = HERO_STR_LIT(hero_str_265f789c); t4 = ((__INT64_TYPE__)7); t5 = h_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_body(t4); hero_print_str(t3); hero_print_int(t5); hero_print_end(); return;
-#line 513 "fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer.c"
+#line 517 "fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_0E0_eq(const h_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_E0 *hero_a, const h_fixedbugsopensslasyncjobsonheapfibresrununderthesanitizer_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

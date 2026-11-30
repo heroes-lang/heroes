@@ -302,7 +302,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_main_longest_word_count(int6
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_longest_word_count, hero_cbd_h_0cb_main_longest_word_count, h_0rcb_main_longest_word_count, "main.longest_word_count", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_main_longest_word_count_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_main_longest_word_count_1 = HERO_CB_FOLD(hero_cbk_h_0cb_main_longest_word_count_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_longest_word_count, hero_cbd_h_0cb_main_longest_word_count, h_0rcb_main_longest_word_count, "main.longest_word_count", 1, hero_cbk_h_0cb_main_longest_word_count_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_main_longest_word_count(int64_t h0_index) {
     return ((int64_t (*)(int64_t h0_index))HERO_CB_IN(hero_cbt_h_0cb_main_longest_word_count, h_0rcb_main_longest_word_count))(h0_index);
 }
@@ -324,7 +328,7 @@ int64_t h_main_together(void) { HeroArrayHeader * h0_handles = {0}; int64_t h1_i
     t28 = h4_i0; t29 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("main.hero", "main.together", 86, 9); h4_i0 = t30; goto hero_bb4; hero_bb7:
 #line 89
     t31 = h2_total;
-#line 328 "main.c"
+#line 332 "main.c"
     hero_array_release_at(&h0_handles);
     hero_array_release_at(&h3_xs0);
     hero_array_release_at(&h6_own6);
@@ -341,13 +345,13 @@ int64_t h_main_alone(void) { int64_t h0_total; int64_t h1_i; HERO_NODEBUG int64_
     t10 = h1_i; t11 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t10, t11, &t12)) hero_panic_overflow_at("main.hero", "main.alone", 97, 13); h1_i = t12; goto hero_bb1; hero_bb3:
 #line 99
     t13 = h0_total; return t13;
-#line 345 "main.c"
+#line 349 "main.c"
 }
 
 #line 101 "examples/wordbands/main.hero"
 void h_main_main(void) { HERO_NODEBUG HeroStr t1, t3; HERO_NODEBUG int64_t t2, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_64ba1395); t2 = h_main_BANDS(); t3 = HERO_STR_LIT(hero_str_7f3b381d); t4 = h_main_together(); hero_print_str(t1); hero_print_int(t2); hero_print_str(t3); hero_print_int(t4); hero_print_end(); return;
-#line 351 "main.c"
+#line 355 "main.c"
 }
 
 #line 14 "examples/wordbands/strings.hero"
@@ -379,7 +383,7 @@ HeroArrayHeader * h_strings_fields(HeroStr h0_s) { HeroArrayHeader * h1_out = {0
     t28 = h2_at; h3_start = t28; goto hero_bb10; hero_bb12: goto hero_bb10; hero_bb13:
 #line 36
     t41 = h1_out;
-#line 383 "main.c"
+#line 387 "main.c"
     hero_array_incref(t41);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h6_own6);
@@ -389,7 +393,7 @@ HeroArrayHeader * h_strings_fields(HeroStr h0_s) { HeroArrayHeader * h1_out = {0
 hero_bb14:
 #line 35 "examples/wordbands/strings.hero"
     t35 = h0_s; t36 = h3_start; t37 = h0_s; t38 = hero_str_len(t37); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"strings.hero", "strings.fields", 35, 24}; t39 = hero_str_slice_at(t35, t36, t38, &hero_here); } t45 = h8_own8; h8_own8 = t39; hero_str_decref(t45); hero_array_push_owned(&h1_out, &t39); goto hero_bb13; hero_bb15: goto hero_bb13;
-#line 393 "main.c"
+#line 397 "main.c"
 }
 
 #line 44 "examples/wordbands/strings.hero"
@@ -434,7 +438,7 @@ int64_t h_strings_space_at(HeroStr h0_s, int64_t h1_at) { uint8_t h2_c; HERO_NOD
 #line 67
     t115 = h8_second; t116 = ((__UINT64_TYPE__)128); t117 = t115 == t116; h21_b16 = t117; goto hero_bb51; hero_bb51: t118 = h21_b16; h20_b15 = t118; if (t118) goto hero_bb52; else goto hero_bb53; hero_bb52: t119 = h9_third; t120 = ((__UINT64_TYPE__)128); t121 = t119 == t120; h20_b15 = t121; goto hero_bb53; hero_bb53: t122 = h20_b15; if (t122) goto hero_bb54; else goto hero_bb55; hero_bb54:
     t123 = ((__INT64_TYPE__)3); h22_ret0 = t123; goto hero_bb56; hero_bb55: goto hero_bb49; hero_bb56:
-#line 438 "main.c"
+#line 442 "main.c"
     t125 = h22_ret0;
     return t125;
 }

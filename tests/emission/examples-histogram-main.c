@@ -206,7 +206,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_main_count_of(int64_t h0_dig
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_count_of, hero_cbd_h_0cb_main_count_of, h_0rcb_main_count_of, "main.count_of", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_main_count_of_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_main_count_of_1 = HERO_CB_FOLD(hero_cbk_h_0cb_main_count_of_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_main_count_of, hero_cbd_h_0cb_main_count_of, h_0rcb_main_count_of, "main.count_of", 1, hero_cbk_h_0cb_main_count_of_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_main_count_of(int64_t h0_digit) {
     return ((int64_t (*)(int64_t h0_digit))HERO_CB_IN(hero_cbt_h_0cb_main_count_of, h_0rcb_main_count_of))(h0_digit);
 }
@@ -228,7 +232,7 @@ HeroArrayHeader * h_main_counts(void) { HeroArrayHeader * h0_handles = {0}; int6
     t28 = h4_i0; t29 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("main.hero", "main.counts", 59, 9); h4_i0 = t30; goto hero_bb4; hero_bb7:
 #line 62
     t31 = h2_out;
-#line 232 "main.c"
+#line 236 "main.c"
     hero_array_incref(t31);
     hero_array_release_at(&h0_handles);
     hero_array_release_at(&h2_out);
@@ -246,7 +250,7 @@ void h_main_main(void) { HeroArrayHeader * h0_found = {0}; int64_t h1_d; HERO_NO
     t3 = h1_d; t4 = ((__INT64_TYPE__)10); t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t6 = HERO_STR_LIT(hero_str_b63ac2); t7 = h1_d; t8 = HERO_STR_LIT(hero_str_1dce); t9 = h0_found; t10 = h1_d; t11 = ((void)((t9 == ((void *)0) || t10 < 0 || t10 >= t9->len) ? hero_panic_index_at(t9, t10, "main.hero", "main.main", 69, 34) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t9) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t9 + 1))[t10]); hero_print_str(t6); hero_print_int(t7); hero_print_str(t8); hero_print_int(t11); hero_print_end();
     t12 = h1_d; t13 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t12, t13, &t14)) hero_panic_overflow_at("main.hero", "main.main", 70, 13); h1_d = t14; goto hero_bb1; hero_bb3:
-#line 250 "main.c"
+#line 254 "main.c"
     hero_array_release_at(&h0_found);
     hero_array_release_at(&h2_own2);
     return;

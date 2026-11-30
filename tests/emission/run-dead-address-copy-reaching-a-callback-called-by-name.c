@@ -369,7 +369,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_deadaddresscopyreachingacallbackcalledbyname_seen, hero_cbd_h_0cb_deadaddresscopyreachingacallbackcalledbyname_seen, h_0rcb_deadaddresscopyreachingacallbackcalledbyname_seen, "deadaddresscopyreachingacallbackcalledbyname.seen", 1, HERO_CB_KIND(node *), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_deadaddresscopyreachingacallbackcalledbyname_seen_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_deadaddresscopyreachingacallbackcalledbyname_seen_1 = HERO_CB_FOLD(hero_cbk_h_0cb_deadaddresscopyreachingacallbackcalledbyname_seen_0, node *, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_deadaddresscopyreachingacallbackcalledbyname_seen, hero_cbd_h_0cb_deadaddresscopyreachingacallbackcalledbyname_seen, h_0rcb_deadaddresscopyreachingacallbackcalledbyname_seen, "deadaddresscopyreachingacallbackcalledbyname.seen", 1, hero_cbk_h_0cb_deadaddresscopyreachingacallbackcalledbyname_seen_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_deadaddresscopyreachingacallbackcalledbyname_seen(node * h0_n) {
     return ((int64_t (*)(node * h0_n))HERO_CB_IN(hero_cbt_h_0cb_deadaddresscopyreachingacallbackcalledbyname_seen, h_0rcb_deadaddresscopyreachingacallbackcalledbyname_seen))(h0_n);
 }
@@ -381,7 +385,7 @@ void h_deadaddresscopyreachingacallbackcalledbyname_main(void) { node * h0_mine;
     t4 = h0_mine; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-reaching-a-callback-called-by-name.hero", "dead-address-copy-reaching-a-callback-called-by-name.main", 24, 5}; { hero_handle_alive_at(t4, "the argument `n` of `node_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t4, "node_free", ((void *)0), &hero_here); (void)hero_ccd_h_deadaddresscopyreachingacallbackcalledbyname_node_free(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "node_free"); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t4, hero_life_0_0) && h0_mine == t4) h0_mine = hero_handle_dead(); } }
     t5 = HERO_STR_LIT(hero_str_5bfed3fb); t6 = h1_keep; t7 = ((__INT64_TYPE__)0); t8 = ((void)((t6 == ((void *)0) || t7 < 0 || t7 >= t6->len) ? hero_panic_index_at(t6, t7, "dead-address-copy-reaching-a-callback-called-by-name.hero", "dead-address-copy-reaching-a-callback-called-by-name.main", 25, 55) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t6) != sizeof(node *) ? hero_unreachable() : (void)0), ((node * const *)(const void *)(t6 + 1))[t7]); t9 = h_deadaddresscopyreachingacallbackcalledbyname_seen(t8); hero_print_str(t5); hero_print_int(t9); hero_print_end();
     t10 = HERO_STR_LIT(hero_str_678ad40c); t11 = h_deadaddresscopyreachingacallbackcalledbyname_seen; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"dead-address-copy-reaching-a-callback-called-by-name.hero", "dead-address-copy-reaching-a-callback-called-by-name.main", 26, 23}; t12 = hero_ccd_h_deadaddresscopyreachingacallbackcalledbyname_visit((h_0fn_b062dd1)hero_callback_of((void (*)(void))t11)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "visit"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t10); hero_print_int(t12); hero_print_end();
-#line 385 "deadaddresscopyreachingacallbackcalledbyname.c"
+#line 389 "deadaddresscopyreachingacallbackcalledbyname.c"
     hero_array_release_at(&h1_keep);
     hero_array_release_at(&h2_own2);
     return;

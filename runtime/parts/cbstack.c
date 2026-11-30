@@ -28,11 +28,12 @@
  *
  * 2. The switch is made before anything is decided on C's stack (P4). C is
  *    handed the callback's TRAMPOLINE, which branches to the stub
- *    `hero_cb_enter_s` with the callback's descriptor, or, where C may pass
- *    the callback an argument in memory, its THUNK, a function of the
- *    callback's own C type that calls the trampoline (`HERO_CB_DIRECT`,
- *    `heroes_runtime.h`); the arguments travel in the registers C's
- *    convention gave them (P1), the stub moves to the thread's decision stack
+ *    `hero_cb_enter_s` with the callback's descriptor, or, where the bytes C
+ *    passes the callback in memory cannot be counted from its C type, its
+ *    THUNK, a function of the callback's own C type that calls the
+ *    trampoline (`HERO_CB_DIRECT`, `heroes_runtime.h`); the arguments travel
+ *    in the registers C's convention gave them (P1), those C passed in memory
+ *    copied below the runner, the stub moves to the thread's decision stack
  *    before its first store, decides there (`hero_cb_decide`) and runs the
  *    RUNNER, the program's side, on the runtime stack it chose; what C's stack
  *    holds of a callback while it runs is C's call's return address (none on
@@ -85,12 +86,15 @@
  * since then x86-64 does too, System V (Linux, Darwin) and Windows, each with
  * its own stub and door switch below (the amendment's items 14 and 15), every
  * other target running the thunk's runner where C called it, as before this
- * route. And C handed the thunk, where it may pass the callback an argument in
- * memory (a record by value, more integers or floating point numbers than the
- * convention's registers hold), keeps the thunk's frame on its stack while the
- * callback runs: those bytes are known to no question asked of a C type, and
- * a copy bounded past them would read above C's stack pointer what may be no
- * stack (`HERO_CB_DIRECT`).
+ * route. And C handed the thunk, where the bytes it passes the callback in
+ * memory cannot be counted from the callback's C type (a record whose named
+ * fields hold no integer, which a union arm the binding leaves unnamed could
+ * make one passed in floating point registers or not; on System V a record of
+ * 16 bytes or less, whose class every member decides), keeps the thunk's frame
+ * on its stack while the callback runs: a copy bounded past those bytes would
+ * read above C's stack pointer what may be no stack (`HERO_CB_DIRECT`; panel
+ * 263's R15, lane widedirect, which counts every other C type exactly, as the
+ * convention allocates its arguments).
  *
  * WINDOWS, BESIDE THE FOUR RULES. Its stacks are the system's shape and the
  * thread information block names the stack the frames stand on at every
@@ -2374,7 +2378,12 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
 #elif defined(_WIN32)
     uintptr_t copied = (b->desc->hero_args + 15) & ~(uintptr_t)15;
 #else
-    uintptr_t copied = b->fp - b->c_sp < b->desc->hero_args ? b->fp - b->c_sp : b->desc->hero_args;
+    /* Where C was handed the trampoline, exactly what C passed in memory, as
+     * the stub copies it (`HERO_CB_RECORD`), rounded as it is. */
+    uintptr_t copied = direct                                      ? b->desc->hero_args
+                       : b->fp - b->c_sp < b->desc->hero_args ? b->fp - b->c_sp
+                                                              : b->desc->hero_args;
+    copied = (copied + 15) & ~(uintptr_t)15;
 #endif
     /* Where the door's caller stands on the runtime stack: below it the
      * stack is free while C runs (on Windows the switch keeps it in the
@@ -2587,14 +2596,27 @@ __attribute__((used, noinline, visibility("hidden"), no_sanitize("address"))) vo
     ".cfi_escape 0x10, 0x1d, 0x02, 0x8d, 0x00\n"                                                      \
     ".cfi_escape 0x10, 0x1e, 0x02, 0x8d, 0x08\n"
 
-/* The bytes of the thunk's frame the stub copies, `x14`, held to the
- * descriptor's bound on its outgoing arguments (`x16` the descriptor): the
- * frame may also hold the copy of a record C passes by its address, which the
- * runner reads where it stands. */
+/* The bytes the stub copies, `x14`, read from the descriptor (`x16`): where
+ * C was handed the trampoline, exactly the bytes C passed in memory at its
+ * stack pointer, which the descriptor counts (`HERO_CB_STACKED`, lane
+ * widedirect), whatever C's frame pointer holds; where it was handed the
+ * thunk, the thunk's frame, `x14` on entry, held to the descriptor's bound on
+ * its outgoing arguments: the frame may also hold the copy of a record C
+ * passes by its address, which the runner reads where it stands. Rounded up
+ * to 16 bytes, so the stack pointer below the copy keeps the convention's
+ * alignment (C passes 24 bytes of `wide`'s signature, and 41 of a packed
+ * Darwin one): C's argument area is itself a multiple of 16 bytes at its
+ * stack pointer, so the bytes past the count are C's own frame. x17 is no
+ * argument's. */
 #define HERO_CB_BOUNDED                                                                               \
+    "ldr x17, [x16, #24]\n"                                                                           \
     "ldr x16, [x16, #16]\n"                                                                           \
     "cmp x14, x16\n"                                                                                  \
-    "csel x14, x16, x14, hi\n"
+    "csel x14, x16, x14, hi\n"                                                                        \
+    "cmp x17, #0\n"                                                                                   \
+    "csel x14, x16, x14, ne\n"                                                                        \
+    "add x14, x14, #15\n"                                                                             \
+    "and x14, x14, #-16\n"
 
 /* The thunk's outgoing arguments, `[x13, x13 + x14)`, copied to `[x15, ...)`. */
 #define HERO_CB_COPY                                                                                  \
@@ -2647,9 +2669,10 @@ __attribute__((used, noinline, visibility("hidden"), no_sanitize("address"))) vo
  * WHERE C WAS HANDED THE TRAMPOLINE ITSELF (`HeroCbDesc.hero_direct`; panel
  * 263's item C, lane cposix) every word above is the same and names C's
  * own: x29 C's frame pointer, x30 its return address, the stack pointer its
- * own, C's call having written nothing on its stack; the descriptor bounds
- * the copy to nothing, since C passed every argument in a register; the
- * record names C's frame pointer and return address, so the CFI above
+ * own, C's call having written nothing on its stack; the descriptor counts
+ * the copy, exactly the bytes C passed in memory at its stack pointer (panel
+ * 263's R15, lane widedirect), none where it passed every argument in a
+ * register; the record names C's frame pointer and return address, so the CFI above
  * describes a return straight into C, and the way back returns there. */
 __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_TYPE(hero_cb_enter_s)
         HERO_CB_SYM(hero_cb_enter_s) ":\n"
@@ -2806,8 +2829,10 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
  * so the processor's return predictions stay paired. Where C was handed the
  * trampoline itself (lane cposix), the same words are C's own: its rbp, the
  * return address its call pushed, which a door's C call later stands on, and
- * its stack pointer above it; nothing is copied, and the way back writes C's
- * return address where C's call had put it. */
+ * its stack pointer above it; the bytes C passed in memory above its return
+ * address copied, exactly as the descriptor counts them (panel 263's R15, lane
+ * widedirect), and the way back writes C's return address where C's call had
+ * put it. */
 #if defined(__APPLE__)
 #define HERO_CB_TAKE                                                                                  \
     "movq _hero_cb_dkey(%rip), %rax\n"                                                                \
@@ -2844,7 +2869,8 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
 
 /* The record at r10 from the decision frame at rbp (`entry` its third word),
  * the thunk's frame below `c_sp` copied below it (all of it: the System V
- * argument area holds an aggregate C passes in memory whole), from its highest
+ * argument area holds an aggregate C passes in memory whole), or, where C was
+ * handed the trampoline, the bytes above `c_sp` the descriptor counts, from its highest
  * 16 bytes down, so a copy that would not fit lands in the guard first; then
  * the stack pointer below the copy and rbp on the record. Every register but
  * rbp and rsp is free here: the arguments wait in the decision frame. */
@@ -2859,10 +2885,12 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
     "movq %r11, 32(%r10)\n"                                                                           \
     "movq 0(%rbp), %rax\n"                                                                            \
     "subq %r11, %rax\n"                                                                               \
-    "movq 48(%rbp), %rcx\n"                                                                           \
-    "movq 16(%rcx), %rcx\n"                                                                           \
+    "movq 48(%rbp), %rdx\n"                                                                           \
+    "movq 16(%rdx), %rcx\n"                                                                           \
     "cmpq %rcx, %rax\n"                                                                               \
     "cmovaq %rcx, %rax\n"                                                                             \
+    "cmpq $0, 24(%rdx)\n"                                                                             \
+    "cmovneq %rcx, %rax\n"                                                                            \
     "addq $15, %rax\n"                                                                                \
     "andq $-16, %rax\n"                                                                               \
     "movq %r10, %rsp\n"                                                                               \
@@ -3022,6 +3050,8 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "subq %r10, %rax\n"
         "cmpq 16(%r11), %rax\n"
         "cmovaq 16(%r11), %rax\n"
+        "cmpq $0, 24(%r11)\n"
+        "cmovneq 16(%r11), %rax\n"
         "addq $15, %rax\n"
         "andq $-16, %rax\n"
         "subq %rax, %rsp\n"

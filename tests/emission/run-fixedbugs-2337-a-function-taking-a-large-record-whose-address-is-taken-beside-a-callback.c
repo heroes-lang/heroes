@@ -356,7 +356,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one, hero_cbd_h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one, h_0rcb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one, "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.one", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one, hero_cbd_h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one, h_0rcb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one, "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.one", 1, hero_cbk_h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one, h_0rcb_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one))(h0_n);
 }
@@ -368,7 +372,7 @@ int64_t h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacall
 #line 68
     hero_thread_guard("fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.weigh"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_e.f_a.f_a.f_a.f_a.f_x; t2 = h0_e.f_b.f_h.f_h.f_h.f_x; if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.hero", "fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.weigh", 69, 12); return t3;
-#line 372 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
+#line 376 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
 }
 #undef h0_e
 
@@ -389,7 +393,7 @@ __attribute__((__noinline__)) void h_fixedbugs2337afunctiontakingalargerecordwho
     t7 = h1_e; t8 = h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_weigh(&t7); hero_print_int(t8); hero_print_end();
     t9 = h0_f; t10 = h1_e; t11 = t9(&t10); hero_print_int(t11); hero_print_end();
     t12 = h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_one; t13 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.hero", "fixedbugs-2337-a-function-taking-a-large-record-whose-address-is-taken-beside-a-callback.main", 76, 11}; t14 = hero_ccd_h_fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback_fixedbugs_2337_apply((h_0fn_48ac9712)hero_callback_of((void (*)(void))t12), t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fixedbugs_2337_apply"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_int(t14); hero_print_end(); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_h1_e); return;
-#line 393 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
+#line 397 "fixedbugs2337afunctiontakingalargerecordwhoseaddressistakenbesideacallback.c"
 }
 #undef h1_e
 #undef t6

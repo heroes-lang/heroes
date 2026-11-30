@@ -310,7 +310,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body, hero_cbd_h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body, h_0rcb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body, "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body, hero_cbd_h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body, h_0rcb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body, "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.body", 1, hero_cbk_h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body, h_0rcb_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_body))(h0_n);
 }
@@ -319,7 +323,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_print_nothing(int32_t h0_n) { HERO_NODEBUG int32_t t1, t2; HERO_NODEBUG _Bool t3; HERO_NODEBUG HeroStr t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = ((__INT64_TYPE__)99); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
     t4 = HERO_STR_LIT(hero_str_188c0f4b); hero_print_str(t4); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 323 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
+#line 327 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.hero"
@@ -332,7 +336,7 @@ void h_fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback_main
     t15 = h2_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.hero", "fixedbugs-2756-a-c-longjmp-out-of-the-call-a-buffer-was-lent-to-gives-its-region-back.main", 31, 9); h2_i0 = t17; goto hero_bb1; hero_bb4:
 #line 34
     t18 = HERO_STR_LIT(hero_str_43c1a33f); t19 = h0_total; hero_print_str(t18); hero_print_int(t19); hero_print_end();
-#line 336 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
+#line 340 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
     hero_array_release_at(&h1_xs0);
     hero_array_release_at(&h3_own3);
     return;
@@ -346,7 +350,7 @@ HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlac
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 350 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
+#line 354 "fixedbugs2756aclongjmpoutofthecallabufferwaslenttogivesitsregionback.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);

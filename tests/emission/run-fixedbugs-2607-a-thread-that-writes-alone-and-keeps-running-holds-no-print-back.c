@@ -351,7 +351,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2607athreadthatwrit
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet, hero_cbd_h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet, h_0rcb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet, "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.quiet", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet, hero_cbd_h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet, h_0rcb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet, "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.quiet", 1, hero_cbk_h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet(int64_t h0_) {
     return ((int64_t (*)(int64_t h0_))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet, h_0rcb_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_quiet))(h0_);
 }
@@ -362,7 +366,7 @@ void h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_main(v
     t4 = HERO_STR_LIT(hero_str_523f9d0d); t5 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.hero", "fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.main", 29, 33}; t6 = hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_waited(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "flag_waited"); } hero_print_str(t4); hero_print_int(t6); hero_print_end();
     t7 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.hero", "fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.main", 30, 5}; (void)hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_flag_raise(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "flag_raise"); }
     t8 = HERO_STR_LIT(hero_str_54fb77d8); t9 = h0_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.hero", "fixedbugs-2607-a-thread-that-writes-alone-and-keeps-running-holds-no-print-back.main", 31, 43}; t10 = hero_ccd_h_fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback_hero_thread_join(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } hero_print_str(t8); hero_print_int(t10); hero_print_end(); return;
-#line 366 "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.c"
+#line 370 "fixedbugs2607athreadthatwritesaloneandkeepsrunningholdsnoprintback.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

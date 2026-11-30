@@ -331,7 +331,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2606aruntimepanicis
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep, hero_cbd_h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep, h_0rcb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep, "fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.keep", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep, hero_cbd_h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep, h_0rcb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep, "fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.keep", 1, hero_cbk_h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep, h_0rcb_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_keep))(h0_n);
 }
@@ -342,7 +346,7 @@ void h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatfo
     t4 = ((__INT64_TYPE__)300000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.main", 25, 9}; (void)hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_pause_us(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "pause_us"); }
     t6 = HERO_STR_LIT(hero_str_9d22388); hero_print_str(t6); hero_print_end();
     t7 = h0_t; t8 = ((__INT64_TYPE__)1000); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.main", 27, 34); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.hero", "fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock-on-every-platform.main", 27, 9}; (void)hero_ccd_h_fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform_hero_thread_join(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } return;
-#line 346 "fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.c"
+#line 350 "fixedbugs2606aruntimepanicissaidwhileathreadkeepsstderrslockoneveryplatform.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

@@ -333,7 +333,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, hero_cbd_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, h_0rcb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, "fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, hero_cbd_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, h_0rcb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, "fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright.body", 1, hero_cbk_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body, h_0rcb_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body))(h0_k);
 }
@@ -341,7 +345,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 30 "tests/golden/run/fixedbugs-2913-shared-stack-coroutines-measuring-and-copying-their-stack-inside-a-callback-run-right.hero"
 void h_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_74bd79c6); t2 = h_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2913-shared-stack-coroutines-measuring-and-copying-their-stack-inside-a-callback-run-right.hero", "fixedbugs-2913-shared-stack-coroutines-measuring-and-copying-their-stack-inside-a-callback-run-right.main", 31, 21}; t3 = hero_ccd_h_fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright_csh_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "csh_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end(); return;
-#line 345 "fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright.c"
+#line 349 "fixedbugs2913sharedstackcoroutinesmeasuringandcopyingtheirstackinsideacallbackrunright.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

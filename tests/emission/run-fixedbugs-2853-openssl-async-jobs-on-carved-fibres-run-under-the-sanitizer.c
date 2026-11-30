@@ -499,7 +499,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_run, hero_cbd_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_run, h_0rcb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_run, "fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer.run", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_run_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_run_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_run_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_run, hero_cbd_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_run, h_0rcb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_run, "fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer.run", 1, hero_cbk_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_run_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_run(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_run, h_0rcb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_run))(h0_k);
 }
@@ -521,7 +525,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2853opensslasyncjobsoncarvedfib
     t20 = ((__INT64_TYPE__)0); t21 = h_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2853-openssl-async-jobs-on-carved-fibres-run-under-the-sanitizer.hero", "fixedbugs-2853-openssl-async-jobs-on-carved-fibres-run-under-the-sanitizer.body", 94, 9}; t22 = hero_ccd_h_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_aj_go(t20, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t21)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "aj_go"); hero_unwind_returned(__builtin_frame_address(0)); } h5_a = t22;
     t23 = HERO_STR_LIT(hero_str_55ad8127); t24 = h1_mine.f_a.f_a.f_a.f_a.f_a.f_x; t25 = HERO_STR_LIT(hero_str_443078d7); t26 = h5_a; t27 = HERO_STR_LIT(hero_str_20); t28 = h4_b; hero_print_str(t23); hero_print_int(t24); hero_print_str(t25); hero_print_int(t26); hero_print_str(t27); hero_print_int(t28); hero_print_end();
     t29 = h1_mine.f_h.f_h.f_h.f_h.f_h.f_x; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_mine); return t29;
-#line 525 "fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer.c"
+#line 529 "fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer.c"
 }
 #undef h1_mine
 #undef t2
@@ -533,7 +537,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_body, hero_cbd_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_body, h_0rcb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_body, "fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_body_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_body_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_body_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_body, hero_cbd_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_body, h_0rcb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_body, "fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer.body", 1, hero_cbk_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_body_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_body, h_0rcb_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_body))(h0_n);
 }
@@ -542,7 +550,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_main(void) { HERO_NODEBUG HeroStr t1, t3; HERO_NODEBUG int64_t t2, t5, t6; HERO_NODEBUG h_0fn_48ac9712 t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_d5ccaab); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2853-openssl-async-jobs-on-carved-fibres-run-under-the-sanitizer.hero", "fixedbugs-2853-openssl-async-jobs-on-carved-fibres-run-under-the-sanitizer.main", 99, 25}; t2 = hero_ccd_h_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_aj_mem(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "aj_mem"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = HERO_STR_LIT(hero_str_7e00e077); t4 = h_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_body; t5 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2853-openssl-async-jobs-on-carved-fibres-run-under-the-sanitizer.hero", "fixedbugs-2853-openssl-async-jobs-on-carved-fibres-run-under-the-sanitizer.main", 100, 28}; t6 = hero_ccd_h_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_aj_host((h_0fn_48ac9712)hero_callback_of((void (*)(void))t4), t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "aj_host"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t3); hero_print_int(t6); hero_print_end(); return;
-#line 546 "fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer.c"
+#line 554 "fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_0E0_eq(const h_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_E0 *hero_a, const h_fixedbugs2853opensslasyncjobsoncarvedfibresrununderthesanitizer_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

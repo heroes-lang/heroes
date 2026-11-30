@@ -441,7 +441,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again, hero_cbd_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again, h_0rcb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again, "fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife.again", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again, hero_cbd_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again, h_0rcb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again, "fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife.again", 1, hero_cbk_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again(int64_t h0_offset) {
     return ((int64_t (*)(int64_t h0_offset))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again, h_0rcb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_again))(h0_offset);
 }
@@ -452,7 +456,7 @@ int64_t h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found(in
     t2 = h1_r; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.found", 35, 9}; hero_handle_alive_at(t2, "the argument `n` of `sn_value`", &hero_here); t3 = hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_value(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sn_value"); hero_unwind_returned(__builtin_frame_address(0)); } h2_v = t3;
     t4 = h1_r; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.found", 36, 5}; { hero_handle_alive_at(t4, "the argument `n` of `sn_put`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t4, "sn_put", ((void *)0), &hero_here); (void)hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_put(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sn_put"); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t4, hero_life_0_0) && h1_r == t4) h1_r = hero_handle_dead(); } }
     t5 = h2_v; t6 = h0_offset; if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.found", 37, 12); return t7;
-#line 456 "fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife.c"
+#line 460 "fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found);
@@ -462,7 +466,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found, hero_cbd_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found, h_0rcb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found, "fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife.found", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found, hero_cbd_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found, h_0rcb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found, "fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife.found", 1, hero_cbk_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found(int64_t h0_offset) {
     return ((int64_t (*)(int64_t h0_offset))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found, h_0rcb_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found))(h0_offset);
 }
@@ -476,7 +484,7 @@ void h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_main(void) 
     t10 = h1_b; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.main", 44, 5}; { hero_handle_alive_at(t10, "the argument `n` of `sn_free`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t10, "sn_free", ((void *)0), &hero_here); (void)hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sn_free"); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t10, hero_life_0_0) && h1_b == t10) h1_b = hero_handle_dead(); } }
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.main", 45, 9}; t11 = hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_new(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sn_new"); hero_unwind_returned(__builtin_frame_address(0)); hero_handle_acquired_at(t11, "sn_free|sn_free_then", &hero_here); } h2_c = t11;
     t12 = HERO_STR_LIT(hero_str_4779ef9d); t13 = h2_c; t14 = h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_found; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.hero", "fixedbugs-a-callback-handed-the-address-a-release-freed-begins-a-new-life.main", 46, 74}; { hero_handle_alive_at(t13, "the argument `n` of `sn_free_then`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t13, "sn_free_then", ((void *)0), &hero_here); t15 = hero_ccd_h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_sn_free_then(t13, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t14)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sn_free_then"); hero_unwind_returned(__builtin_frame_address(0)); if (hero_handle_ended(t13, hero_life_0_0) && h2_c == t13) h2_c = hero_handle_dead(); } } hero_print_str(t12); hero_print_int(t15); hero_print_end(); return;
-#line 480 "fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife.c"
+#line 488 "fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsacallbackhandedtheaddressareleasefreedbeginsanewlife_0S_eq(sn * const *hero_a, sn * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

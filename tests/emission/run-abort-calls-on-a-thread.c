@@ -181,7 +181,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_abortcallsonathread_worker(i
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_abortcallsonathread_worker, hero_cbd_h_0cb_abortcallsonathread_worker, h_0rcb_abortcallsonathread_worker, "abortcallsonathread.worker", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_abortcallsonathread_worker_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_abortcallsonathread_worker_1 = HERO_CB_FOLD(hero_cbk_h_0cb_abortcallsonathread_worker_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_abortcallsonathread_worker, hero_cbd_h_0cb_abortcallsonathread_worker, h_0rcb_abortcallsonathread_worker, "abortcallsonathread.worker", 1, hero_cbk_h_0cb_abortcallsonathread_worker_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_abortcallsonathread_worker(int64_t h0_at) {
     return ((int64_t (*)(int64_t h0_at))HERO_CB_IN(hero_cbt_h_0cb_abortcallsonathread_worker, h_0rcb_abortcallsonathread_worker))(h0_at);
 }
@@ -190,7 +194,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 void h_abortcallsonathread_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     t2 = h_abortcallsonathread_worker; t3 = ((__INT64_TYPE__)9); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-calls-on-a-thread.hero", "abort-calls-on-a-thread.main", 19, 28}; t4 = hero_ccd_h_abortcallsonathread_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"abort-calls-on-a-thread.hero", "abort-calls-on-a-thread.main", 19, 11}; t5 = hero_ccd_h_abortcallsonathread_hero_thread_join(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_join"); } hero_print_int(t5); hero_print_end(); return;
-#line 194 "abortcallsonathread.c"
+#line 198 "abortcallsonathread.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

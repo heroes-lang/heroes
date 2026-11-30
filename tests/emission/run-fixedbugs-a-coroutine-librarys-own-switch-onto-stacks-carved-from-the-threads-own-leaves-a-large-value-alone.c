@@ -497,7 +497,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_run, hero_cbd_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_run, h_0rcb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_run, "fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone.run", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_run_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_run_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_run_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_run, hero_cbd_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_run, h_0rcb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_run, "fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone.run", 1, hero_cbk_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_run_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_run(int64_t h0_k) {
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_run, h_0rcb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_run))(h0_k);
 }
@@ -519,7 +523,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugsacoroutinelibrarysownswitchonto
     t13 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-librarys-own-switch-onto-stacks-carved-from-the-threads-own-leaves-a-large-value-alone.hero", "fixedbugs-a-coroutine-librarys-own-switch-onto-stacks-carved-from-the-threads-own-leaves-a-large-value-alone.body", 102, 9}; t14 = hero_ccd_h_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_ow_resume(t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ow_resume"); hero_unwind_returned(__builtin_frame_address(0)); } h3_a = t14;
     t15 = HERO_STR_LIT(hero_str_55ad8127); t16 = h1_mine.f_a.f_a.f_a.f_a.f_a.f_x; t17 = HERO_STR_LIT(hero_str_615dce4b); t18 = h3_a; t19 = HERO_STR_LIT(hero_str_20); t20 = h2_b; hero_print_str(t15); hero_print_int(t16); hero_print_str(t17); hero_print_int(t18); hero_print_str(t19); hero_print_int(t20); hero_print_end();
     t21 = h1_mine.f_h.f_h.f_h.f_h.f_h.f_x; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_mine); return t21;
-#line 523 "fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone.c"
+#line 527 "fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone.c"
 }
 #undef h1_mine
 #undef t2
@@ -531,7 +535,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_body, hero_cbd_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_body, h_0rcb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_body, "fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone.body", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_body_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_body_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_body_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_body, hero_cbd_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_body, h_0rcb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_body, "fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone.body", 1, hero_cbk_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_body_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_body(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_body, h_0rcb_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_body))(h0_n);
 }
@@ -539,7 +547,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 106 "tests/golden/run/fixedbugs-a-coroutine-librarys-own-switch-onto-stacks-carved-from-the-threads-own-leaves-a-large-value-alone.hero"
 void h_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_4bba1b7c); t2 = h_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_body; t3 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-coroutine-librarys-own-switch-onto-stacks-carved-from-the-threads-own-leaves-a-large-value-alone.hero", "fixedbugs-a-coroutine-librarys-own-switch-onto-stacks-carved-from-the-threads-own-leaves-a-large-value-alone.main", 107, 23}; t4 = hero_ccd_h_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_ow_host((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ow_host"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 543 "fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone.c"
+#line 551 "fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_0E0_eq(const h_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_E0 *hero_a, const h_fixedbugsacoroutinelibrarysownswitchontostackscarvedfromthethreadsownleavesalargevaluealone_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;

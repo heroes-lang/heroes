@@ -445,7 +445,12 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     h_fixedbugs413libuvkeepseveryhandlesaddress_seen(h0_h, h1_arg);
     hero_callback_left();
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs413libuvkeepseveryhandlesaddress_seen, hero_cbd_h_0cb_fixedbugs413libuvkeepseveryhandlesaddress_seen, h_0rcb_fixedbugs413libuvkeepseveryhandlesaddress_seen, "fixedbugs413libuvkeepseveryhandlesaddress.seen", 2, HERO_CB_KIND(struct uv_handle_s *) + HERO_CB_KIND(void *), 0);
+enum {
+    hero_cbk_h_0cb_fixedbugs413libuvkeepseveryhandlesaddress_seen_0 = HERO_CB_FOLD_VOID,
+    hero_cbk_h_0cb_fixedbugs413libuvkeepseveryhandlesaddress_seen_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs413libuvkeepseveryhandlesaddress_seen_0, struct uv_handle_s *, 1),
+    hero_cbk_h_0cb_fixedbugs413libuvkeepseveryhandlesaddress_seen_2 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs413libuvkeepseveryhandlesaddress_seen_1, void *, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs413libuvkeepseveryhandlesaddress_seen, hero_cbd_h_0cb_fixedbugs413libuvkeepseveryhandlesaddress_seen, h_0rcb_fixedbugs413libuvkeepseveryhandlesaddress_seen, "fixedbugs413libuvkeepseveryhandlesaddress.seen", 2, hero_cbk_h_0cb_fixedbugs413libuvkeepseveryhandlesaddress_seen_2);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h_0cb_fixedbugs413libuvkeepseveryhandlesaddress_seen(struct uv_handle_s * h0_h, void * h1_arg) {
     ((void (*)(struct uv_handle_s * h0_h, void * h1_arg))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs413libuvkeepseveryhandlesaddress_seen, h_0rcb_fixedbugs413libuvkeepseveryhandlesaddress_seen))(h0_h, h1_arg);
 }
@@ -453,7 +458,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h
 #line 31 "tests/golden/run/fixedbugs-413-libuv-keeps-every-handles-address.hero"
 int32_t h_fixedbugs413libuvkeepseveryhandlesaddress_start(void * h0_loop, struct uv_timer_s *ph1_t) { HERO_NODEBUG void *t1; HERO_NODEBUG int32_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_loop; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.start", 32, 12}; hero_lend_local_name(ph1_t, "uv_timer_init", "h"); hero_pad_fill(&(*ph1_t), sizeof(struct uv_timer_s), 1, hero_pad_g_0, hero_pad_n_0); t2 = hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_timer_init(t1, &(*ph1_t)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uv_timer_init"); hero_unwind_returned(__builtin_frame_address(0)); } return t2;
-#line 457 "fixedbugs413libuvkeepseveryhandlesaddress.c"
+#line 462 "fixedbugs413libuvkeepseveryhandlesaddress.c"
 }
 
 #line 34 "tests/golden/run/fixedbugs-413-libuv-keeps-every-handles-address.hero"
@@ -478,7 +483,7 @@ __attribute__((__noinline__)) void h_fixedbugs413libuvkeepseveryhandlesaddress_m
     t15 = ((__INT64_TYPE__)0); t16 = h0_loop; hero_array_unshare(&(h2_ts)); (*((void)((h2_ts == ((void *)0) || t15 < 0 || t15 >= h2_ts->len) ? hero_panic_index_at(h2_ts, t15, "fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 42, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h2_ts) != sizeof(struct uv_timer_s) ? hero_unreachable() : (void)0), (struct uv_timer_s *)(void *)(h2_ts + 1) + t15)).data = t16;
     t17 = ((__INT64_TYPE__)1); t18 = h0_loop; hero_array_unshare(&(h2_ts)); (*((void)((h2_ts == ((void *)0) || t17 < 0 || t17 >= h2_ts->len) ? hero_panic_index_at(h2_ts, t17, "fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 43, 5) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(h2_ts) != sizeof(struct uv_timer_s) ? hero_unreachable() : (void)0), (struct uv_timer_s *)(void *)(h2_ts + 1) + t17)).data = t18;
     t19 = h0_loop; t20 = h_fixedbugs413libuvkeepseveryhandlesaddress_seen; t21 = h0_loop; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-libuv-keeps-every-handles-address.hero", "fixedbugs-413-libuv-keeps-every-handles-address.main", 44, 5}; (void)hero_ccd_h_fixedbugs413libuvkeepseveryhandlesaddress_uv_walk(t19, (h_0fn_7d30c22)hero_callback_of((void (*)(void))t20), t21); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uv_walk"); hero_unwind_returned(__builtin_frame_address(0)); }
-#line 482 "fixedbugs413libuvkeepseveryhandlesaddress.c"
+#line 487 "fixedbugs413libuvkeepseveryhandlesaddress.c"
     hero_array_release_at(&h2_ts);
     hero_array_release_at(&h3_own3);
     hero_lend_local_give(hero_lend_h1_a);

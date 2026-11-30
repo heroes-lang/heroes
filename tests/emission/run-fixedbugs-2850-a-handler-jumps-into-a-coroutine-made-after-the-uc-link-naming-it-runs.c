@@ -287,7 +287,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_answer, hero_cbd_h_0cb_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_answer, h_0rcb_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_answer, "fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns.answer", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_answer_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_answer_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_answer_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_answer, hero_cbd_h_0cb_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_answer, h_0rcb_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_answer, "fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns.answer", 1, hero_cbk_h_0cb_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_answer_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_answer(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_answer, h_0rcb_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_answer))(h0_n);
 }
@@ -295,7 +299,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 41 "tests/golden/run/fixedbugs-2850-a-handler-jumps-into-a-coroutine-made-after-the-uc-link-naming-it-runs.hero"
 void h_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int32_t t2; HERO_NODEBUG h_0fn_48ac9712 t3; HERO_NODEBUG int64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_68077014); t2 = ((__INT64_TYPE__)2); t3 = h_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2850-a-handler-jumps-into-a-coroutine-made-after-the-uc-link-naming-it-runs.hero", "fixedbugs-2850-a-handler-jumps-into-a-coroutine-made-after-the-uc-link-naming-it-runs.main", 42, 21}; t4 = hero_ccd_h_fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns_ul_run(t2, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ul_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 299 "fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns.c"
+#line 303 "fixedbugs2850ahandlerjumpsintoacoroutinemadeaftertheuclinknamingitruns.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

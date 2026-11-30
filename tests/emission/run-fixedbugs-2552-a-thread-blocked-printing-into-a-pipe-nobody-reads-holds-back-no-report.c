@@ -321,7 +321,11 @@ __attribute__((__noinline__)) static int64_t h_0rcb_fixedbugs2552athreadblockedp
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk, hero_cbd_h_0cb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk, h_0rcb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk, "fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport.talk", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk, hero_cbd_h_0cb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk, h_0rcb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk, "fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport.talk", 1, hero_cbk_h_0cb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk, h_0rcb_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk))(h0_n);
 }
@@ -331,7 +335,7 @@ void h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.hero", "fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.main", 34, 8}; t1 = hero_ccd_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_unread_stdout(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "unread_stdout"); } t2 = ((__INT64_TYPE__)1); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
     t4 = h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_talk; t5 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.hero", "fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.main", 35, 13}; (void)hero_ccd_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_hero_thread_spawn((h_0fn_48ac9712)hero_callback_of((void (*)(void))t4), t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_thread_spawn"); }
     t7 = ((__UINT64_TYPE__)300000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.hero", "fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.main", 36, 13}; (void)hero_ccd_h_fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport_usleep(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "usleep"); } goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 335 "fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport.c"
+#line 339 "fixedbugs2552athreadblockedprintingintoapipenobodyreadsholdsbacknoreport.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

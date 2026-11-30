@@ -313,7 +313,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_busy, hero_cbd_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_busy, h_0rcb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_busy, "fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly.busy", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_busy_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_busy_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_busy_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_busy, hero_cbd_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_busy, h_0rcb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_busy, "fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly.busy", 1, hero_cbk_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_busy_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_busy(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_busy, h_0rcb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_busy))(h0_n);
 }
@@ -322,7 +326,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 int64_t h_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer(int64_t h0_n) { hero_thread_guard("fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly.answer"); HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_68c6c2a6); t2 = h0_n; hero_print_str(t1); hero_print_int(t2); hero_print_end();
     t3 = h0_n; t4 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-2704-a-handler-that-siglongjmps-out-of-the-function-the-program-gave-c-ends-the-program-quietly.hero", "fixedbugs-2704-a-handler-that-siglongjmps-out-of-the-function-the-program-gave-c-ends-the-program-quietly.answer", 23, 12); return t5;
-#line 326 "fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly.c"
+#line 330 "fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer);
@@ -332,7 +336,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer, hero_cbd_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer, h_0rcb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer, "fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly.answer", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer, hero_cbd_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer, h_0rcb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer, "fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly.answer", 1, hero_cbk_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer, h_0rcb_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer))(h0_n);
 }
@@ -340,7 +348,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 25 "tests/golden/run/fixedbugs-2704-a-handler-that-siglongjmps-out-of-the-function-the-program-gave-c-ends-the-program-quietly.hero"
 void h_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2, t3; HERO_NODEBUG int64_t t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_25322baa); t2 = h_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_busy; t3 = h_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_answer; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2704-a-handler-that-siglongjmps-out-of-the-function-the-program-gave-c-ends-the-program-quietly.hero", "fixedbugs-2704-a-handler-that-siglongjmps-out-of-the-function-the-program-gave-c-ends-the-program-quietly.main", 26, 22}; t4 = hero_ccd_h_fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly_wd_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), (h_0fn_48ac9712)hero_callback_of((void (*)(void))t3)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wd_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 344 "fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly.c"
+#line 352 "fixedbugs2704ahandlerthatsiglongjmpsoutofthefunctiontheprogramgavecendstheprogramquietly.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

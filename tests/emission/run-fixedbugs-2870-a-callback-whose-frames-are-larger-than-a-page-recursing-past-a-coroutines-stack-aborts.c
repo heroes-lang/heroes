@@ -351,7 +351,11 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
     hero_callback_left();
     return hero_result;
 }
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep, hero_cbd_h_0cb_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep, h_0rcb_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep, "fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts.deep", 1, HERO_CB_KIND(int64_t), HERO_CB_KIND(int64_t));
+enum {
+    hero_cbk_h_0cb_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbk_h_0cb_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep_0, int64_t, 1),
+};
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep, hero_cbd_h_0cb_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep, h_0rcb_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep, "fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts.deep", 1, hero_cbk_h_0cb_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep(int64_t h0_n) {
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep, h_0rcb_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep))(h0_n);
 }
@@ -359,7 +363,7 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 #line 28 "tests/golden/run/fixedbugs-2870-a-callback-whose-frames-are-larger-than-a-page-recursing-past-a-coroutines-stack-aborts.hero"
 void h_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_31361e06); t2 = h_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_deep; t3 = ((__INT64_TYPE__)10000000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2870-a-callback-whose-frames-are-larger-than-a-page-recursing-past-a-coroutines-stack-aborts.hero", "fixedbugs-2870-a-callback-whose-frames-are-larger-than-a-page-recursing-past-a-coroutines-stack-aborts.main", 29, 30}; t4 = hero_ccd_h_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_gs_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "gs_run"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
-#line 363 "fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts.c"
+#line 367 "fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_0Big_eq(const struct gs_big *hero_a, const struct gs_big *hero_b) {
     hero_panic("h_fixedbugs2870acallbackwhoseframesarelargerthanapagerecursingpastacoroutinesstackaborts_0Big_eq: a partial record has no structural equality");
