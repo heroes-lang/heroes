@@ -205,7 +205,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 18 "tests/golden/run/fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.hero"
+#line 23 "tests/golden/run/fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_wdd_run(h_0fn_48ac9712 hero_a0, int64_t hero_a1) { (void)(wdd_run)(hero_a0, hero_a1); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
@@ -268,9 +268,9 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugsawatchdogjumpingo
 }
 
 
-#line 20 "tests/golden/run/fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.hero"
+#line 25 "tests/golden/run/fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.hero"
 int64_t h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next(int64_t h0_n) { hero_thread_guard("fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided.next"); HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.hero", "fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.next", 21, 12); return t3;
+    t1 = h0_n; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.hero", "fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.next", 26, 12); return t3;
 #line 275 "fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided.c"
 }
 
@@ -286,9 +286,9 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next, h_0rcb_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next))(h0_n);
 }
 
-#line 23 "tests/golden/run/fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.hero"
+#line 28 "tests/golden/run/fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.hero"
 void h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_main(void) { HERO_NODEBUG HeroStr t1, t5; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_4249d993); t2 = h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next; t3 = ((__INT64_TYPE__)20000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.hero", "fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.main", 24, 50}; t4 = hero_ccd_h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_wdd_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wdd_run"); hero_unwind_returned(__builtin_frame_address(0)); } t5 = HERO_STR_LIT(hero_str_72eea0ec); hero_print_str(t1); hero_print_int(t4); hero_print_str(t5); hero_print_end(); return;
+    t1 = HERO_STR_LIT(hero_str_4249d993); t2 = h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_next; t3 = ((__INT64_TYPE__)20000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.hero", "fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided.main", 29, 50}; t4 = hero_ccd_h_fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided_wdd_run((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "wdd_run"); hero_unwind_returned(__builtin_frame_address(0)); } t5 = HERO_STR_LIT(hero_str_72eea0ec); hero_print_str(t1); hero_print_int(t4); hero_print_str(t5); hero_print_end(); return;
 #line 293 "fixedbugsawatchdogjumpingoutofcallbacksastheyaredecided.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {

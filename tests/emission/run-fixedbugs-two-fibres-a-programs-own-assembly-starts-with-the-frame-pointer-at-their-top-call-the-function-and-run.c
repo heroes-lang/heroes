@@ -279,9 +279,9 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 18 "tests/golden/run/fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero"
+#line 29 "tests/golden/run/fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_fm_start(int64_t hero_a0, h_0fn_48ac9712 hero_a1) { (void)(fm_start)(hero_a0, hero_a1); }
-#line 20
+#line 31
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_fm_resume(int64_t hero_a0) { (void)(fm_resume)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_fm_host(h_0fn_48ac9712 hero_a0, int64_t hero_a1) { (void)(fm_host)(hero_a0, hero_a1); }
 #line 113 "<heroes library>"
@@ -411,11 +411,11 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugstwofibresaprogram
 }
 
 
-#line 76 "tests/golden/run/fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero"
+#line 87 "tests/golden/run/fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero"
 __attribute__((__noinline__)) void h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_e4(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *hero_out, int64_t h0_n) {
-#line 76
+#line 87
 #define t38 (*hero_big_t38)
-#line 76
+#line 87
     h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E0 h1_v0; h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E1 h2_v1; h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E2 h3_v2; h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E3 h4_v3; HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E0 t2, t3, t4, t5, t6, t7, t8, t9, t10; HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E1 t11, t12, t13, t14, t15, t16, t17, t18, t19; HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E2 t20, t21, t22, t23, t24, t25, t26, t27, t28; HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E3 t29, t30, t31, t32, t33, t34, t35, t36, t37; HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *const hero_big_t38 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E0){.f_x = t1}; h1_v0 = t2;
     t3 = h1_v0; t4 = h1_v0; t5 = h1_v0; t6 = h1_v0; t7 = h1_v0; t8 = h1_v0; t9 = h1_v0; t10 = h1_v0; t11 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E1){.f_a = t3, .f_b = t4, .f_c = t5, .f_d = t6, .f_e = t7, .f_f = t8, .f_g = t9, .f_h = t10}; h2_v1 = t11;
@@ -426,31 +426,31 @@ __attribute__((__noinline__)) void h_fixedbugstwofibresaprogramsownassemblystart
 }
 #undef t38
 
-#line 83 "tests/golden/run/fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero"
+#line 94 "tests/golden/run/fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero"
 __attribute__((__noinline__)) void h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_e5(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *hero_out, int64_t h0_n) {
-#line 83
+#line 94
 #define h1_v4 (*hero_big_h1_v4)
-#line 83
+#line 94
 #define t2 (*hero_big_t2)
-#line 83
+#line 94
 #define t3 (*hero_big_t3)
-#line 83
+#line 94
 #define t4 (*hero_big_t4)
-#line 83
+#line 94
 #define t5 (*hero_big_t5)
-#line 83
+#line 94
 #define t6 (*hero_big_t6)
-#line 83
+#line 94
 #define t7 (*hero_big_t7)
-#line 83
+#line 94
 #define t8 (*hero_big_t8)
-#line 83
+#line 94
 #define t9 (*hero_big_t9)
-#line 83
+#line 94
 #define t10 (*hero_big_t10)
-#line 83
+#line 94
 #define t11 (*hero_big_t11)
-#line 83
+#line 94
     h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *const hero_big_h1_v4 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4)); HERO_NODEBUG int64_t t1; HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *const hero_big_t2 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4)); HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *const hero_big_t3 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4)); HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *const hero_big_t4 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4)); HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *const hero_big_t5 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4)); HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *const hero_big_t6 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4)); HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *const hero_big_t7 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4)); HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *const hero_big_t8 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4)); HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *const hero_big_t9 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4)); HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *const hero_big_t10 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E4)); HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *const hero_big_t11 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_e4(&t2, t1); h1_v4 = t2;
     t3 = h1_v4; t4 = h1_v4; t5 = h1_v4; t6 = h1_v4; t7 = h1_v4; t8 = h1_v4; t9 = h1_v4; t10 = h1_v4; t11 = *(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *)__builtin_memset(&t11, 0, sizeof t11); t11.f_a = t3; t11.f_b = t4; t11.f_c = t5; t11.f_d = t6; t11.f_e = t7; t11.f_f = t8; t11.f_g = t9; t11.f_h = t10; if (hero_out != ((void *)0)) *hero_out = t11; hero_frame_give(hero_big_t11); hero_frame_give(hero_big_t10); hero_frame_give(hero_big_t9); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t7); hero_frame_give(hero_big_t6); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_v4); return;
@@ -468,22 +468,22 @@ __attribute__((__noinline__)) void h_fixedbugstwofibresaprogramsownassemblystart
 #undef t10
 #undef t11
 
-#line 87 "tests/golden/run/fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero"
+#line 98 "tests/golden/run/fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero"
 __attribute__((__noinline__)) int64_t h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_run(int64_t h0_k) {
-#line 87
+#line 98
 #define h1_v (*hero_big_h1_v)
-#line 87
+#line 98
 #define h2_w (*hero_big_h2_w)
-#line 87
+#line 98
 #define t4 (*hero_big_t4)
-#line 87
+#line 98
 #define t8 (*hero_big_t8)
-#line 87
+#line 98
     hero_thread_guard("fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun.run"); h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *const hero_big_h1_v = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5)); h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *const hero_big_h2_w = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5)); HERO_NODEBUG int64_t t1, t2, t3, t5, t6, t7, t9, t10, t11; HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *const hero_big_t4 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5)); HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *const hero_big_t8 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_k; t2 = ((__INT64_TYPE__)10); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.run", 88, 12); h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_e5(&t4, t3); h1_v = t4;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.run", 89, 5}; (void)hero_ccd_h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_fm_yield(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_yield"); hero_unwind_returned(__builtin_frame_address(0)); }
-    t5 = h0_k; t6 = ((__INT64_TYPE__)20); if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.run", 90, 12); h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_e5(&t8, t7); h2_w = t8;
-    t9 = h1_v.f_a.f_a.f_a.f_a.f_a.f_x; t10 = h2_w.f_b.f_b.f_b.f_b.f_b.f_x; if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.run", 91, 12); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_h2_w); hero_frame_give(hero_big_h1_v); return t11;
+    t1 = h0_k; t2 = ((__INT64_TYPE__)10); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.run", 99, 12); h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_e5(&t4, t3); h1_v = t4;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.run", 100, 5}; (void)hero_ccd_h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_fm_yield(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_yield"); hero_unwind_returned(__builtin_frame_address(0)); }
+    t5 = h0_k; t6 = ((__INT64_TYPE__)20); if (__builtin_add_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.run", 101, 12); h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_e5(&t8, t7); h2_w = t8;
+    t9 = h1_v.f_a.f_a.f_a.f_a.f_a.f_x; t10 = h2_w.f_b.f_b.f_b.f_b.f_b.f_x; if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.run", 102, 12); hero_frame_give(hero_big_t8); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_h2_w); hero_frame_give(hero_big_h1_v); return t11;
 #line 488 "fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun.c"
 }
 #undef h1_v
@@ -503,21 +503,21 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
     return ((int64_t (*)(int64_t h0_k))HERO_CB_IN(hero_cbt_h_0cb_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_run, h_0rcb_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_run))(h0_k);
 }
 
-#line 93 "tests/golden/run/fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero"
+#line 104 "tests/golden/run/fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero"
 __attribute__((__noinline__)) int64_t h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_body(int64_t h0_n) {
-#line 93
+#line 104
 #define h1_mine (*hero_big_h1_mine)
-#line 93
+#line 104
 #define t2 (*hero_big_t2)
-#line 93
+#line 104
     hero_thread_guard("fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun.body"); h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *const hero_big_h1_mine = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5)); int64_t h2_b; int64_t h3_a; HERO_NODEBUG int64_t t1, t3, t5, t8, t9, t10, t12, t13, t14, t16, t18, t20, t22; HERO_NODEBUG h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *const hero_big_t2 = (h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5 *)hero_frame_take(sizeof(h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E5)); HERO_NODEBUG h_0fn_48ac9712 t4, t6; HERO_NODEBUG HeroStr t7, t11, t15, t17, t19, t21; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_e5(&t2, t1); h1_mine = t2;
-    t3 = ((__INT64_TYPE__)0); t4 = h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.body", 95, 5}; (void)hero_ccd_h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_fm_start(t3, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t4)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_start"); hero_unwind_returned(__builtin_frame_address(0)); }
-    t5 = ((__INT64_TYPE__)1); t6 = h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.body", 96, 5}; (void)hero_ccd_h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_fm_start(t5, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t6)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_start"); hero_unwind_returned(__builtin_frame_address(0)); }
+    t3 = ((__INT64_TYPE__)0); t4 = h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.body", 106, 5}; (void)hero_ccd_h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_fm_start(t3, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t4)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_start"); hero_unwind_returned(__builtin_frame_address(0)); }
+    t5 = ((__INT64_TYPE__)1); t6 = h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_run; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.body", 107, 5}; (void)hero_ccd_h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_fm_start(t5, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t6)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_start"); hero_unwind_returned(__builtin_frame_address(0)); }
     t7 = HERO_STR_LIT(hero_str_55ad8127); t8 = h1_mine.f_a.f_a.f_a.f_a.f_a.f_x; hero_print_str(t7); hero_print_int(t8); hero_print_end();
-    t9 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.body", 98, 9}; t10 = hero_ccd_h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_fm_resume(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_resume"); hero_unwind_returned(__builtin_frame_address(0)); } h2_b = t10;
+    t9 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.body", 109, 9}; t10 = hero_ccd_h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_fm_resume(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_resume"); hero_unwind_returned(__builtin_frame_address(0)); } h2_b = t10;
     t11 = HERO_STR_LIT(hero_str_55ad8127); t12 = h1_mine.f_a.f_a.f_a.f_a.f_a.f_x; hero_print_str(t11); hero_print_int(t12); hero_print_end();
-    t13 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.body", 100, 9}; t14 = hero_ccd_h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_fm_resume(t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_resume"); hero_unwind_returned(__builtin_frame_address(0)); } h3_a = t14;
+    t13 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.body", 111, 9}; t14 = hero_ccd_h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_fm_resume(t13); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_resume"); hero_unwind_returned(__builtin_frame_address(0)); } h3_a = t14;
     t15 = HERO_STR_LIT(hero_str_55ad8127); t16 = h1_mine.f_a.f_a.f_a.f_a.f_a.f_x; t17 = HERO_STR_LIT(hero_str_5d604dc8); t18 = h3_a; t19 = HERO_STR_LIT(hero_str_20); t20 = h2_b; t21 = HERO_STR_LIT(hero_str_362c38bb); hero_print_str(t15); hero_print_int(t16); hero_print_str(t17); hero_print_int(t18); hero_print_str(t19); hero_print_int(t20); hero_print_str(t21); hero_print_end();
     t22 = h1_mine.f_h.f_h.f_h.f_h.f_h.f_x; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_mine); return t22;
 #line 524 "fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun.c"
@@ -537,9 +537,9 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
     return ((int64_t (*)(int64_t h0_n))HERO_CB_IN(hero_cbt_h_0cb_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_body, h_0rcb_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_body))(h0_n);
 }
 
-#line 104 "tests/golden/run/fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero"
+#line 115 "tests/golden/run/fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero"
 void h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_main(void) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG h_0fn_48ac9712 t2; HERO_NODEBUG int64_t t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_20dcf4cc); t2 = h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_body; t3 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.main", 105, 43}; t4 = hero_ccd_h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_fm_host((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_host"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
+    t1 = HERO_STR_LIT(hero_str_20dcf4cc); t2 = h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_body; t3 = ((__INT64_TYPE__)7); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", "fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.main", 116, 43}; t4 = hero_ccd_h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_fm_host((h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "fm_host"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t4); hero_print_end(); return;
 #line 544 "fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_0E0_eq(const h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E0 *hero_a, const h_fixedbugstwofibresaprogramsownassemblystartswiththeframepointerattheirtopcallthefunctionandrun_E0 *hero_b) {
