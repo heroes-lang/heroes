@@ -55,6 +55,20 @@ both moved.
   stale, so it may be as exact as it likes. The examples pages count their own
   programs, files and lines this way. Prefer this wherever the number can be
   derived.
+- **A size is an order of magnitude, generated or not** (author instruction
+  2026-11-30, meant as: *when you cite numbers such as lines of code, do not
+  cite them exact to the single line; cite orders of magnitude, such as 250k
+  lines, because otherwise every change of one line would have to update
+  it*).
+  - **What it covers.** A count of lines, tokens, bytes or files, wherever the
+    page shows how big something is. The build may compute it, but it shows it
+    floored to a round step, with "more than" or "over" in front. Totals keep
+    two significant digits (*over 230,000 lines*); one program's size keeps
+    one (*over 7,000 lines*). Flooring keeps the sentence true while the code
+    grows, and the page changes only when a step is crossed.
+  - **What it does not cover.** A count of things a reader counts one by one,
+    such as applications, packages, chapters or judges. That stays exact where
+    the build generates it.
 - **Otherwise write a threshold**, and write it so that the true value moving in
   the expected direction keeps the sentence true: *more than 50,000 lines*, *under
   four seconds*, *over a hundred sittings*, *twenty megabytes of C*. A ceiling
