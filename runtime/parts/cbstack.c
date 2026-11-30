@@ -167,8 +167,21 @@ void __asan_unpoison_memory_region(void const volatile *addr, size_t size);
 static void hero_cb_asan_to(void **keep, const void *bottom, size_t size, void *take, const void **left_at,
                             size_t *left_size) {
     __sanitizer_start_switch_fiber(keep, bottom, size);
-    __sanitizer_finish_switch_fiber(take, left_at, left_size);
+    /* A fake stack the sanitizer was making when it was kept (its mark, 1) is
+     * never installed: its making will not finish where it is installed, and
+     * the next frame took its locals from it, or the thread's end destroyed
+     * it as one (defect d-lane-route-sig2-3). */
+    __sanitizer_finish_switch_fiber((uintptr_t)take == 1 ? NULL : take, left_at, left_size);
 }
+void *__asan_get_current_fake_stack(void);
+#if !defined(_WIN32)
+/* `parts/sigfiber.c`'s, included earlier: what a jump out of callbacks owes
+ * the sanitizer's fake stacks (defect d-lane-route-sig2-3). */
+static void hero_fiber_owe(void *dead, void *land, uintptr_t lo, uintptr_t hi);
+static void hero_fiber_settle_own(void);
+static void hero_fiber_drop_own(void *fake);
+static bool hero_fiber_told_within(uintptr_t lo, uintptr_t hi);
+#endif
 #if !defined(_WIN32)
 #include <signal.h>
 #include <sys/syscall.h>
@@ -794,6 +807,9 @@ typedef struct HeroCbEntry {
     void *fake_c;
     const void *r_bottom;
     size_t r_size;
+    /* the fake stack its runtime stack took, made where that stack was told (`hero_cb_r_to`), which a jump that
+     * abandons the callback destroys (`hero_cb_abandon_entry`); NULL for none */
+    void *fake_own;
 #endif
     /* the top of what the callback holds of C's stack: C's stack pointer where it called, the trampoline's or the
      * thunk's; a jump landing at or above it leaves the callback (`hero_cb_lands_above`). Last, so the offsets the
@@ -870,6 +886,19 @@ typedef struct HeroCbThread {
     void **current_at;
 #if !defined(_WIN32)
     const HeroSignalStack *own;
+#endif
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+    /* While a jump's hook gives back what the jump abandons (`hero_cb_jumped`, defect d-lane-route-sig2-3):
+     * whether the jump is made from where the frames it abandons certainly end (`hero_cb_jump_sure`), the only
+     * jump whose fake stacks are destroyed; the fake stack current at the jump; the one of them the abandoned
+     * callbacks owned, NULL for none; and the fake stack the stack of C's `[jump_land_lo, jump_land_hi)` the
+     * jump lands on had, `jump_land_hi` 0 where the landing is not known. */
+    bool jump_sure;
+    void *jump_cur;
+    void *jump_dead;
+    void *jump_land;
+    uintptr_t jump_land_lo;
+    uintptr_t jump_land_hi;
 #endif
 } HeroCbThread;
 
@@ -1774,6 +1803,13 @@ static void hero_cb_dkey_make(void) {
 static void hero_cb_claimed(void) {
     hero_cb_thread.current_at = &hero_cb_current;
     hero_cb_thread.own = &hero_signal_stack;
+#if defined(HERO_CB_ASAN)
+    /* The thread's own fake stack made at its claim, before any Heroes code
+     * runs on it and, on a worker, with its signals still held (defect
+     * d-lane-route-sig2-3): its making is never a handler's to interrupt, and
+     * a jump out of callbacks gives it back to the thread's stack. */
+    (void)__asan_get_current_fake_stack();
+#endif
     pthread_once(&hero_cb_dkey_once, hero_cb_dkey_make);
     if (pthread_getspecific(hero_cb_dkey) != NULL) return;
     size_t page = hero_cb_page();
@@ -2054,6 +2090,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     e->c_bottom = b->c_bottom;
     e->c_size = b->c_size;
     e->fake_c = b->fake_c;
+    e->fake_own = NULL;
 #endif
     /* The entry whole, then current, then its stack no longer the decision's
      * alone: a jump from here on finds it by its record or its decision. */
@@ -2116,6 +2153,14 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_left(HeroCbEn
 __attribute__((used, noinline, visibility("hidden"))) void hero_cb_d_landed(HeroCbDecided *b) {
     uintptr_t top = (uintptr_t)b + HERO_CB_DECIDED_BYTES;
     size_t size = hero_cb_thread.decide_size;
+#if !defined(_WIN32)
+    /* C'S FAKE STACK MADE HERE WHERE IT HAS NONE, every signal held, and a
+     * landing's doom destroyed (defect d-lane-route-sig2-3): its making,
+     * left to C's first frame in a door's C call, could be interrupted by a
+     * handler whose jump abandoned it there for good. */
+    hero_fiber_settle_own();
+    (void)__asan_get_current_fake_stack();
+#endif
     hero_cb_asan_to(&b->fake_c, (const void *)(top - size), size, NULL, &b->c_bottom, &b->c_size);
 #if !defined(_WIN32)
     /* C'S STACK AS IT IS, WHERE THE SANITIZER NAMED ANOTHER (defect
@@ -2146,8 +2191,16 @@ __attribute__((used, noinline, visibility("hidden"))) void hero_cb_d_leaving(Her
  * (Linux's default), and its return then wrote through what was dropped
  * (this lane's Linux arm64 runs at `--sanitize`, SEGV in `hero_cb_decide`'s
  * last line, every program; with `detect_stack_use_after_return=0` it ran). */
-__attribute__((used, noinline, visibility("hidden"))) void hero_cb_r_to(HeroCbEntry *e) {
+/* AND THE RUNTIME STACK'S FAKE STACK MADE HERE, every signal held, kept in
+ * the entry (defect d-lane-route-sig2-3). Left to the runner's first frame,
+ * every signal let through, an alarm taken while the sanitizer made it was
+ * a jump out of the callback carrying the sanitizer's mark of one being made
+ * (1) to C's stack, 816 to 984 tells a run in the watchdog on each of four
+ * threads (Linux arm64 `--sanitize`), and the thread's end destroyed the 1.
+ * No frame of its own on the stack whose fake stack its switch destroys. */
+__attribute__((used, noinline, visibility("hidden"), no_sanitize("address"))) void hero_cb_r_to(HeroCbEntry *e) {
     hero_cb_asan_to(NULL, (const void *)e->stack->lo, (size_t)((uintptr_t)e - e->stack->lo), NULL, NULL, NULL);
+    e->fake_own = __asan_get_current_fake_stack();
 }
 #define HERO_CB_ASAN_AT(call) call
 #else
@@ -2941,6 +2994,8 @@ void *hero_cb_door_open(HeroCbDoorSpace *space, void *x) {
 #if defined(HERO_CB_ASAN)
     d->fake_r = NULL;
     hero_cb_asan_to(&d->fake_r, e->c_bottom, e->c_size, e->fake_c, &e->r_bottom, &e->r_size);
+    /* The runtime stack's, as the door keeps it, the entry's too. */
+    if ((uintptr_t)d->fake_r > 1) e->fake_own = d->fake_r;
 #endif
     return (void *)c_top;
 }
@@ -3221,6 +3276,19 @@ __attribute__((unused)) static bool hero_cb_walk_crosses(uintptr_t fp, uintptr_t
  * unpoisoned. Asked of the records' places rather than of their links, so no
  * record a half-finished change left names memory the next callback reuses. */
 static void hero_cb_abandon_entry(HeroCbThread *t, HeroCbEntry *e) {
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+    /* ITS FAKE STACK (defect d-lane-route-sig2-3): the one current at the
+     * jump, owed until the landing is told (`hero_cb_jumped`), any other
+     * destroyed now, current nowhere: its doors, which kept it, are closed
+     * with it. */
+    void *fake = t->jump_sure ? e->fake_own : NULL;
+    if (t->jump_sure) e->fake_own = NULL;
+    if (fake != NULL && fake == t->jump_cur) {
+        t->jump_dead = fake;
+    } else if (fake != NULL) {
+        hero_fiber_drop_own(fake);
+    }
+#endif
     HeroCbStack *s = e->stack;
     uintptr_t lo = s->lo;
     uintptr_t hi = e->under == NULL ? s->hi : (uintptr_t)e + sizeof *e;
@@ -3474,6 +3542,54 @@ static void hero_cb_passed(HeroCbThread *t, HeroCbDoor *d, uintptr_t target, uin
     if (d != NULL) hero_cb_unpoison(d->owner->stack->lo, *d->rec_at);
 }
 
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+/* WHETHER THE FRAMES A JUMP ABANDONS CERTAINLY END THERE (defect
+ * d-lane-route-sig2-3), so their fake stacks may be destroyed: the jump is
+ * made, at `here`, from a stack of the runtime's own (a callback's, or the
+ * decision stack), from the alternate stack a handler runs on, or, below
+ * `door`'s C call's top on the range `[lo, ...)` that call runs on, from
+ * inside that call. Anywhere else the thread reached by a switch this runtime
+ * never saw: a handler that interrupted a callback and switched by the
+ * program's own assembly into a coroutine carved from a frame above it, whose
+ * jump within the coroutine the hook reads as leaving the callback for C's
+ * stack above it, while the handler and the callback wait to be switched back
+ * to (`fixedbugs-2919-a-timer-whose-handler-switches-into-its-own-transcribed-
+ * boost-coroutine-carved-from-the-runners-frame-...`: their fake stack
+ * destroyed, the handler's switch back wrote into it, Linux arm64
+ * `--sanitize`). There the records are given back as before and no fake
+ * stack is destroyed or owed: the current one is handed on, as every switch
+ * was until this defect. */
+static bool hero_cb_jump_sure(const HeroCbThread *t, uintptr_t here, const HeroCbDoor *door, uintptr_t lo) {
+    /* Asked cheapest first: the stacks of the callback current and of the
+     * newest door's owner, the decision stack, the door's C call, the
+     * alternate stack (a system call), every runtime stack of the registry
+     * last (8,192 slots). */
+    const HeroCbEntry *cur = (const HeroCbEntry *)hero_cb_current;
+    if (cur != NULL && here >= cur->stack->lo && here < cur->stack->hi) return true;
+    const HeroCbEntry *owner = t->newest != NULL ? t->newest->owner : NULL;
+    if (owner != NULL && here >= owner->stack->lo && here < owner->stack->hi) return true;
+    if (t->decide_top != 0 && here < t->decide_top && here >= t->decide_top - t->decide_size) return true;
+    if (door != NULL && here >= lo && here < door->c_top) return true;
+    stack_t alt;
+    if (sigaltstack(NULL, &alt) == 0 && (alt.ss_flags & SS_DISABLE) == 0 && here >= (uintptr_t)alt.ss_sp &&
+        here - (uintptr_t)alt.ss_sp < (uintptr_t)alt.ss_size) {
+        return true;
+    }
+    uintptr_t rlo = 0, rhi = 0;
+    return hero_cb_bounds_of(here, &rlo, &rhi);
+}
+
+/* The fake stack the stack of C's `[lo, hi)` a jump lands on had, `fake`,
+ * owed by the jump's hook (defect d-lane-route-sig2-3); the first found, the
+ * innermost callback's, kept. */
+static void hero_cb_land_on(HeroCbThread *t, void *fake, uintptr_t lo, uintptr_t hi) {
+    if (!t->jump_sure || t->jump_land_hi > t->jump_land_lo || hi <= lo) return;
+    t->jump_land = fake;
+    t->jump_land_lo = lo;
+    t->jump_land_hi = hi;
+}
+#endif
+
 /* A JUMP LEAVING ONE CALLBACK'S OWN FRAMES, `e`'s (or the decision that made
  * it current), for `target`. Landing on its runtime stack it leaves nothing.
  * Landing at or above where C called it on C's stack, the callback is
@@ -3494,6 +3610,11 @@ static void hero_cb_leaves(HeroCbThread *t, HeroCbEntry *e, uintptr_t target) {
         return;
     }
     HeroCbDoor *up = above ? (e->under != NULL ? e->under : hero_cb_reached_e(t, e, lo, hi)) : NULL;
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+    /* Landing on C's stack it was entered from, that stack's fake stack is the
+     * one its entry kept, the newest kept of it (defect d-lane-route-sig2-3). */
+    if (above) hero_cb_land_on(t, e->fake_c, lo, hi);
+#endif
     hero_cb_abandon_entry(t, e);
     if (up != NULL) hero_cb_passed(t, up, target, lo, hi);
 }
@@ -3522,23 +3643,64 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
      * until the room's gibibyte was full). */
     sigset_t was;
     hero_cb_hold_all(&was);
+#if defined(HERO_CB_ASAN)
+    /* THE FAKE STACKS (defect d-lane-route-sig2-3): a landing's doom left
+     * from before destroyed; the one current now, which the callback the jump
+     * abandons may own, read before anything is given back; what the jump
+     * owes said to `parts/sigfiber.c` once it is. */
+    hero_fiber_settle_own();
+    t->jump_sure = false;
+    t->jump_cur = __asan_get_current_fake_stack();
+    t->jump_dead = NULL;
+    t->jump_land = NULL;
+    t->jump_land_lo = 0;
+    t->jump_land_hi = 0;
+#endif
     if (target != 0) {
         HeroCbFrom f = hero_cb_from(t, here);
         if (f.kind == HERO_CB_FROM_DOOR) {
+            /* A LANDING ON THE STACK THE DOOR'S C CALL RUNS ON, asked of the
+             * landing's own range as every other branch asks it (defect
+             * d-lane-route-sig2-3): a coroutine's stack `makecontext` was
+             * handed, carved from a frame of C's above the callback, lies
+             * inside the thread's own range by its addresses alone, and a
+             * `_longjmp` from the door's C call into it, a switch that C
+             * comes back from (OpenSSL's ASYNC: `fixedbugs-2852-fibres-carved-
+             * ...` and two of 2853's), gave the callback back while its frames
+             * stood, and its fake stack, the door's record in it, destroyed
+             * (Linux arm64 `--sanitize`, SEGV in `hero_cb_door_close`). */
             HeroCbEntry *o = f.door->owner;
-            uintptr_t lo = o->c_lo, hi = o->c_hi;
-            if ((lo != 0 || hero_cb_c_range(f.door->c_top, &lo, &hi)) && target >= lo && target < hi) {
+            uintptr_t lo = o->c_lo, hi = o->c_hi, tlo = 0, thi = 0;
+            if ((lo != 0 || hero_cb_c_range(f.door->c_top, &lo, &hi)) && target >= lo && target < hi &&
+                hero_cb_c_range(target - 1, &tlo, &thi) && tlo == lo && thi == hi) {
+#if defined(HERO_CB_ASAN)
+                t->jump_sure = hero_cb_jump_sure(t, here, f.door, lo);
+#endif
                 hero_cb_passed(t, f.door, target, lo, hi);
             }
         } else if (f.kind == HERO_CB_FROM_ENTRY) {
+#if defined(HERO_CB_ASAN)
+            t->jump_sure = hero_cb_jump_sure(t, here, NULL, 0);
+#endif
             hero_cb_leaves(t, f.entry, target);
         } else if (f.kind == HERO_CB_FROM_DECISION) {
             HeroCbEntry *e = (HeroCbEntry *)hero_cb_current;
             const HeroCbDecided *b = f.decided;
             uintptr_t lo = 0, hi = 0;
+#if defined(HERO_CB_ASAN)
+            /* The decision stack's fake stack, current where it is the stack
+             * told, abandoned with the decision. */
+            t->jump_sure = hero_cb_jump_sure(t, here, NULL, 0);
+            if (t->jump_sure && hero_fiber_told_within(t->decide_top - t->decide_size, t->decide_top)) {
+                t->jump_dead = t->jump_cur;
+            }
+#endif
             if (e != NULL && (uintptr_t)e->frame == b->fp) {
                 hero_cb_leaves(t, e, target);
             } else if (hero_cb_lands_above(hero_cb_decided_top(b), target, &lo, &hi)) {
+#if defined(HERO_CB_ASAN)
+                hero_cb_land_on(t, b->fake_c, lo, hi);
+#endif
                 hero_cb_taken_back(t);
                 HeroCbDoor *up = t->newest != NULL ? hero_cb_reached_from(t, b->fp, b->c_sp - 1, lo, hi) : NULL;
                 if (up != NULL) hero_cb_passed(t, up, target, lo, hi);
@@ -3554,6 +3716,9 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
              * made from; one anywhere else gives nothing back, as before. */
             HeroCbEntry *e = (HeroCbEntry *)hero_cb_current;
             uintptr_t lo = 0, hi = 0;
+#if defined(HERO_CB_ASAN)
+            t->jump_sure = hero_cb_jump_sure(t, here, NULL, 0);
+#endif
             if (hero_cb_lands_above(e->top, target, &lo, &hi)) hero_cb_leaves(t, e, target);
         } else if (t->newest != NULL) {
             /* And with no callback current, a door's C call running: a landing
@@ -3563,6 +3728,9 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
             uintptr_t lo = 0, hi = 0, tlo = 0, thi = 0;
             if (hero_cb_c_range(d->c_top, &lo, &hi) && target >= d->c_top && hero_cb_c_range(target - 1, &tlo, &thi) &&
                 tlo == lo && thi == hi) {
+#if defined(HERO_CB_ASAN)
+                t->jump_sure = hero_cb_jump_sure(t, here, d, lo);
+#endif
                 hero_cb_passed(t, d, target, lo, hi);
             }
         }
@@ -3575,6 +3743,12 @@ __attribute__((unused)) static void hero_cb_jumped(uintptr_t target, uintptr_t h
         spares += 1;
     }
     t->spare_count = spares;
+#if defined(HERO_CB_ASAN)
+    hero_fiber_owe(t->jump_dead, t->jump_land, t->jump_land_lo, t->jump_land_hi);
+    t->jump_sure = false;
+    t->jump_cur = NULL;
+    t->jump_dead = NULL;
+#endif
     pthread_sigmask(SIG_SETMASK, &was, NULL);
 }
 #if defined(HERO_CB_TEST_HOOKS)

@@ -1,0 +1,80 @@
+# Fixed 2026-11-29, defect d-lane-route-sig2-3, lane fakestack (step 243a):
+# a watchdog whose alarm repeats every 100 microseconds (1 millisecond in
+# Linux under the sanitizer) leaves callbacks by its handler, 500 times a
+# thread, back to the head of the thread's own loop of C calling a Heroes
+# function back: by `siglongjmp` out of one callback, by `siglongjmp` out of
+# two nested with C's door between them, on `main` alone, the handler on its
+# own stack or on an alternate stack of its own, and on four threads, the
+# handler on each thread's own stack; and by `setcontext` out of one, on
+# `main` alone. (Four threads with their handlers on alternate stacks of
+# their own, and four leaving by `setcontext`, fail on this Mac with or
+# without this repair, causes of their own: drafts d-lane-fakestack-1 and
+# -2.) Correct C, by spec section 13: every jump lands back in the loop's
+# function, which the signal interrupted on its own thread, and the function
+# never allocates.
+# Symptom: under `--sanitize` in Linux arm64 (clang 22.1.8), 4 runs of 10
+# at `-O2` and `-O0` ended *SEGV on unknown address 0x000000000059* in
+# `__asan::FakeStack::Destroy` as a thread or `main` ended, and the other 6
+# counted 8,340 to 8,397 wrong readings in their 6,500 landings: each landing
+# left the thread on another fake stack than its own, and on `main` alone the
+# one it left still mapped. On this Mac, where this case asks use-after-return
+# detection of the sanitizer, the same fault.
+# Cause: the runtime told the sanitizer the stack a jump lands on keeping the
+# fake stack current at the jump, the callback's runtime stack's, so the one
+# the callback's entry had kept for C's stack was lost; and the runtime
+# stack's own was made at the callback's first frame with every signal let
+# through, so an alarm taken while the sanitizer made it carried its mark of
+# one being made, 1, to C's stack, where the thread's end destroyed it.
+# Fix: a jump out of callbacks gives the stack it lands on the fake stack its
+# entry kept, destroys the abandoned callbacks' own once nothing of the jump
+# returns, and never carries a 1; the runtime stack's fake stack and the
+# thread's own are made where they are told, every signal held.
+# MUST RUN, the counts printed, and every landing read right (0 wrong).
+extern "fixedbugs-jumps-out-of-callbacks-give-each-thread-its-own-fake-stack-back-and-leave-none-mapped.h"
+    function fks_run(cb: (function(i64) -> i64), want: i64, onstack: i64, how: i64, alone: i64) -> i64
+    function fks_touch(n: i64) -> i64
+    function fks_inner(cb: (function(i64) -> i64), n: i64) -> i64
+    function fks_start(onstack: i64) -> i64
+    function fks_stop() -> i64
+    function fks_wrong() -> i64
+
+function touched(n: i64) -> i64
+    return fks_touch(n: n) + 1
+
+function nesting(n: i64) -> i64
+    return fks_inner(cb: touched, n: n) + 1
+
+# `shape` is `how` times 4, plus `onstack` times 2, plus 1 where the thread
+# runs callbacks alone: one value, as `spawn` hands one.
+function watching(shape: i64) -> i64
+    how = shape / 4
+    onstack = shape / 2 % 2
+    single = shape % 2
+
+    if how == 1
+        return fks_run(cb: nesting, want: 500, onstack: onstack, how: how, alone: single)
+    return fks_run(cb: touched, want: 500, onstack: onstack, how: how, alone: single)
+
+function alone(how: i64, onstack: i64) -> str
+    started = fks_start(onstack: onstack)
+    mine = watching(shape: how * 4 + onstack * 2 + 1)
+    return mine.to_str() + " " + started.to_str() + " " + fks_stop().to_str()
+
+function four(how: i64, onstack: i64) -> str
+    shape = how * 4 + onstack * 2
+    started = fks_start(onstack: onstack)
+    a = spawn(watching, shape).must()
+    b = spawn(watching, shape).must()
+    c = spawn(watching, shape).must()
+    mine = watching(shape: shape)
+    return mine.to_str() + " " + a.wait().to_str() + " " + b.wait().to_str() + " " + c.wait().to_str() + " " + started.to_str() + " " + fks_stop().to_str()
+
+function main()
+    print("siglongjmp out of one callback, main alone ", alone(how: 0, onstack: 0))
+    print("and on an alternate stack ", alone(how: 0, onstack: 1))
+    print("siglongjmp out of two nested, main alone ", alone(how: 1, onstack: 0))
+    print("and on an alternate stack ", alone(how: 1, onstack: 1))
+    print("setcontext out of one callback, main alone ", alone(how: 2, onstack: 0))
+    print("siglongjmp out of one callback, four threads ", four(how: 0, onstack: 0))
+    print("siglongjmp out of two nested, four threads ", four(how: 1, onstack: 0))
+    print("landings read wrong ", fks_wrong())
