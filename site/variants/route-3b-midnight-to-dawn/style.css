@@ -1,0 +1,565 @@
+/* Route 3, "Midnight to dawn".
+   The book the language grew out of runs one night, from midnight to dawn,
+   and its cover is a corridor of slate and orange columns that ends in a low
+   sun. The home page is that night, an hour per section; the docs are its
+   pages, read by lamplight or by morning. One colour shouts: the sun. */
+
+/* The name's quotation marks: Old Standard Bold, SIL Open Font License 1.1
+   (fonts/LICENSE-oldstandard-OFL.txt, the text the font file itself carries), from TeX Live. Of six free
+   Didones its marks come nearest Didot Bold's, which the author approved:
+   0.841 shared ink, against 0.755 for Theano Didot (quotes/iou-quotes.js).
+   Only the two marks are taken from it. */
+@font-face { font-family: "Old Standard"; src: url("fonts/OldStandard-Bold.otf") format("opentype");
+             font-weight: 700; unicode-range: U+201C-201D; font-display: block; }
+
+/* Every face the page shows is served from fonts/, under a free licence read
+   in the file beside it, so a visitor on Windows or Android sees the page the
+   author approved. Chosen by shared ink against the Apple faces they replace,
+   word by word on the page's own text (studio/webfonts/, its brief and its
+   numbers in webfonts.css and work/). */
+
+/* --f-display: Libre Bodoni for Didot, SIL OFL 1.1. Of nine free display
+   serifs it shares the most ink with Didot over roman and italic together
+   (0.411 and 0.335). It gives up lightness: on screens Didot's hairlines thin
+   out, and Libre Bodoni's are 1.92 times as thick. size-adjust brings its ink
+   to Didot's height, so the sizes tuned on Didot hold. The arrows come from
+   XCharter, since Libre Bodoni has none. */
+@font-face { font-family: "Libre Bodoni"; src: url("fonts/LibreBodoni-Regular.otf") format("opentype");
+             font-weight: 400; font-style: normal; size-adjust: 95.5%; font-display: swap; }
+@font-face { font-family: "Libre Bodoni"; src: url("fonts/LibreBodoni-Italic.otf") format("opentype");
+             font-weight: 400; font-style: italic; size-adjust: 96.3%; font-display: swap; }
+@font-face { font-family: "Libre Bodoni"; src: url("fonts/XCharter-Roman.otf") format("opentype");
+             font-weight: 400; font-style: normal; unicode-range: U+2190-2193; font-display: swap; }
+@font-face { font-family: "Libre Bodoni"; src: url("fonts/XCharter-Roman.otf") format("opentype");
+             font-weight: 400; font-style: italic; unicode-range: U+2190-2193; font-display: swap; }
+
+/* --f-text: XCharter, Bitstream Charter extended, Bitstream's free licence:
+   Charter itself (0.892 roman, 0.869 italic, 0.99 per glyph). fallback, so a
+   late arrival never reflows a paragraph being read. */
+@font-face { font-family: "XCharter"; src: url("fonts/XCharter-Roman.otf") format("opentype");
+             font-weight: 400; font-style: normal; font-display: fallback; }
+@font-face { font-family: "XCharter"; src: url("fonts/XCharter-Italic.otf") format("opentype");
+             font-weight: 400; font-style: italic; font-display: fallback; }
+@font-face { font-family: "XCharter"; src: url("fonts/XCharter-Bold.otf") format("opentype");
+             font-weight: 700; font-style: normal; font-display: fallback; }
+
+/* --f-name and --f-label: Inter, one variable file (weights 100 to 900,
+   optical sizes 14 to 32), SIL OFL 1.1. The labels move from Avenir Next to the
+   name's face: one sans family on the page, at no extra byte. */
+@font-face { font-family: "Inter"; src: url("fonts/Inter-VariableFont_opsz,wght.ttf") format("truetype");
+             font-weight: 100 900; font-style: normal; font-display: swap; }
+
+/* --f-mono: DejaVu Sans Mono, Bitstream Vera's licence and public-domain
+   changes. Chrome and Firefox do not support ui-monospace, so the code the
+   author saw and approved was set in Menlo; DejaVu Sans Mono is Menlo's own
+   source, and the studio's typographer measured it the closest to Menlo of
+   every free monospace (0.92 on bold). */
+@font-face { font-family: "DejaVu Sans Mono"; src: url("fonts/DejaVuSansMono.ttf") format("truetype");
+             font-weight: 400; font-style: normal; font-display: fallback; }
+@font-face { font-family: "DejaVu Sans Mono"; src: url("fonts/DejaVuSansMono-Oblique.ttf") format("truetype");
+             font-weight: 400; font-style: italic; font-display: fallback; }
+@font-face { font-family: "DejaVu Sans Mono"; src: url("fonts/DejaVuSansMono-Bold.ttf") format("truetype");
+             font-weight: 700; font-style: normal; font-display: fallback; }
+
+:root {
+  /* the night, an hour at a time (home bands) */
+  --h0: #0a0e1b;
+  --h1: #0c1121;
+  --h2: #0f1528;
+  --h3: #121a30;
+  --h4: #161f38;
+  --h5: #1b2541;
+  --h6: #222c4b;
+
+  --cream: #ece5d5;          /* the cover's sky */
+  --paper: #f4efe4;
+  --ink: #1a2130;            /* the cover's dark columns */
+  --slate: #4e6a7a;          /* the cover's blue columns */
+  --slate-lt: #93b2c3;
+  --lavender: #b6a6d6;
+  --peach: #f0a77e;
+  --sun: #e8622c;            /* the one colour that shouts */
+  --sun-ink: #b4461a;        /* the sun as text on cream */
+
+  --night-text: #e9e2d2;
+  --night-muted: #a3abbf;
+  --night-dim: #6f7a94;
+  --day-muted: #545d72;
+
+  --f-display: "Libre Bodoni", "Bodoni 72", Didot, "Times New Roman", serif;
+  --f-text: XCharter, Charter, "Bitstream Charter", Georgia, serif;
+  --f-label: Inter, system-ui, sans-serif;
+  /* the name: Inter at its display optical size, the face of the book's
+     title (wordmark/: its ink over the cover's scores 0.907, the next face
+     0.771); SIL OFL, so the real site may outline or self-host it */
+  --f-name: "Inter", system-ui, sans-serif;
+  --f-quote: "Old Standard", Didot, serif;
+  --f-mono: "DejaVu Sans Mono", Menlo, Consolas, monospace;
+
+  /* the fixed menu's height, measured: 67.4px on the home and 68.4px on a
+     chapter (its bar has a rule) from 1024px up; 60.4 and 61.4px below,
+     where the links fold into the Menu button's panel */
+  --bar-h: 69px;
+  --gutter: clamp(16px, 4.4vw, 72px);
+  --wide: 1640px;
+  --text-size: clamp(17.5px, 0.55vw + 11px, 20px);
+
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .42 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+@media (max-width: 1023px) { :root { --bar-h: 62px; } }
+/* a link to a place on the page lands it below the fixed menu, not under it */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-h) + 22px); }
+body {
+  margin: 0;
+  font-family: var(--f-text);
+  font-size: var(--text-size);
+  line-height: 1.62;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  hanging-punctuation: first;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; text-decoration-line: underline; text-decoration-thickness: 1px;
+    text-underline-offset: .2em; text-decoration-color: color-mix(in srgb, var(--sun) 75%, transparent); }
+a:hover { color: var(--sun); }
+a:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; border-radius: 2px; }
+em, i { font-style: italic; }
+code { font-family: var(--f-mono); font-size: .84em; }
+.arrow { white-space: nowrap; }
+.label, .crumb, .kicker {
+  font-family: var(--f-label); font-weight: 600; font-size: 12px; line-height: 1.4;
+  letter-spacing: .16em; text-transform: uppercase;
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ------------------------------------------------------------ the nav */
+
+.site {
+  position: relative; z-index: 5; width: 100%;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px;
+  max-width: var(--wide); margin: 0 auto; padding: 18px var(--gutter);
+  font-family: var(--f-label); font-weight: 600; font-size: 12px;
+  letter-spacing: .15em; text-transform: uppercase;
+}
+.site a { text-decoration: none; }
+/* The name is one wordmark everywhere: the name face in lower case,
+   semibold, untracked, and the curled quotation marks of the display face,
+   the identity's one ornament. The source keeps "Heroes"; the case is the
+   style's, so a screen reader and a copy still read the name. */
+.mark { display: inline-flex; align-items: center; gap: 10px; margin-right: auto;
+        font-family: var(--f-name); font-optical-sizing: auto; font-style: normal; font-weight: 600;
+        font-size: 25px; letter-spacing: normal; text-transform: lowercase; line-height: 1; }
+/* Old Standard's marks are 1.10 times Didot's at one size and reach lower
+   (ink 386 to 730 thousandths above the baseline, Didot 415 to 728): at
+   0.91em and raised 0.07em they cover Didot's exact box, so the marks keep
+   the size and place the author approved. */
+.hero h1 .q, .mark .q { font-family: var(--f-quote); font-weight: 700; font-size: .91em;
+                        position: relative; top: -.07em; }
+/* The bolt of the book's cover: the site's zigzag, slate above the elbow and
+   the sun below it. The slate is the cover's on daylight and the lighter
+   slate at night, where the cover's own would sink into the dark. */
+.mark { --bolt-sky: var(--slate); }
+.home .mark { --bolt-sky: var(--slate-lt); }
+.mark svg { width: auto; height: 26px; overflow: visible; }
+.mark .bolt { fill: var(--sun); }
+.mark .sky { fill: var(--bolt-sky); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 0; list-style: none; }
+/* The links are a popover, opened by the Menu button on a phone. On a wide
+   screen they are the row they always were, so the popover's own box (fixed,
+   centred, bordered, in the system's colours) is undone here. */
+.links[popover] { position: static; inset: auto; width: auto; height: auto; border: 0; background: none;
+                  color: inherit; overflow: visible; }
+.menu-btn, .links .small-only { display: none; }
+.menu-btn { font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer;
+            background: none; border: 1px solid currentColor; border-radius: 2px; padding: 8px 11px 7px; }
+.menu-btn:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
+.site:has(.links:popover-open) .menu-btn { color: var(--sun); }
+.links a { opacity: .82; padding-block: 6px; }
+.links a:hover, .links a[aria-current] { opacity: 1; }
+.links a[aria-current] { color: var(--sun); }
+.ext { display: flex; gap: 18px; align-items: center; }
+.ext a { padding: 6px 0; }
+.ext .lang { border: 1px solid currentColor; padding: 3px 7px 2px; border-radius: 2px; opacity: .8; }
+/* Below 1024px: one row (the name, IT, Menu), the links in a panel under the
+   bar. The row of links fits from about 930px (measured on the home, every
+   5px from 901); 1024 keeps a tenth in hand for longer Italian labels.
+   GitHub moves into the panel: the row has no room for it at 390px. */
+@media (max-width: 1023px) {
+  .site { flex-wrap: nowrap; gap: 16px; padding-block: 12px; }
+  .ext { order: 2; }
+  .ext .gh { display: none; }
+  .menu-btn { order: 3; display: inline-block; }
+  .links:not(:popover-open) { display: none; }
+  .links:popover-open { position: fixed; inset: var(--bar-h) 0 auto 0; width: 100%; height: auto;
+    max-height: calc(100dvh - var(--bar-h)); overflow: auto; margin: 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--gutter);
+    padding: 4px var(--gutter) 20px; font-size: 13px; letter-spacing: .14em;
+    background-color: var(--h0); background-image: var(--grain); background-size: 220px;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+  .doc .links:popover-open { background-color: var(--page); background-image: none; }
+  .links .small-only { display: block; }
+  /* each link a full-width target at least 44px tall */
+  .links:popover-open a { display: block; padding-block: 14px;
+    border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+}
+
+/* ------------------------------------------------------------ home: the night */
+
+.home { background: var(--h0); color: var(--night-text); }
+.home .site { color: var(--night-text); }
+/* The menu stays on screen: a strip of the midnight sky, grain and all, so
+   over the hero it is the hero, and over the later hours a night above them. */
+.bar { position: sticky; top: 0; z-index: 20; background-color: color-mix(in srgb, var(--h0) 92%, transparent);
+       background-image: var(--grain); background-size: 220px;
+       -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+.band { background-color: var(--bg); background-image: var(--grain); background-size: 220px; }
+
+.hero { --bg: var(--h0); position: relative; overflow: clip; }
+.hero .in { position: relative; z-index: 2; max-width: var(--wide); margin: 0 auto;
+            padding: clamp(28px, 7vh, 96px) var(--gutter) 0; text-align: center;
+            display: flex; flex-direction: column; align-items: center; }
+.hero .top { display: flex; justify-content: center; align-items: baseline; gap: 8px 18px; flex-wrap: wrap; margin: 0; }
+.hero .kicker { color: var(--night-muted); }
+/* The author's own setting, tried in the browser: the italic name's size,
+   16.4vw up to 330px. Its floor is 92px, or 21vw where 92px would not fit:
+   lower case in this face is wider than the italic was, and 21vw keeps the
+   name inside the phone's gutters down to a 320px screen. */
+.hero h1 {
+  margin: .14em 0 0; font-family: var(--f-name); font-optical-sizing: auto; font-style: normal; font-weight: 600;
+  font-size: clamp(min(92px, 21vw), 16.4vw, 330px); line-height: .86; letter-spacing: normal;
+  text-transform: lowercase; color: var(--cream); text-shadow: 0 0 60px rgba(10, 14, 27, .9);
+}
+.hero h1 .q { color: var(--sun); }
+/* Two lines, cut after "history,": the italic half is a line of its own, so
+   the cut is the sentence's and not the window's. A line wraps further only
+   where the screen is too narrow to hold it. */
+.promise { margin: .5em auto .95em; max-width: 30em; font-family: var(--f-display); font-weight: 400;
+           font-size: clamp(24px, 2.35vw, 42px); line-height: 1.14; letter-spacing: -.005em; text-wrap: balance; }
+.promise em { display: block; color: var(--cream); }
+.lede { color: var(--night-muted); }
+.cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 0; }
+.btn { display: inline-block; font-family: var(--f-label); font-weight: 600; font-size: 12.5px;
+       letter-spacing: .15em; text-transform: uppercase; text-decoration: none; line-height: 1;
+       padding: 16px 22px 15px; border: 1px solid color-mix(in srgb, currentColor 55%, transparent); border-radius: 2px;
+       background: color-mix(in srgb, var(--h0) 70%, transparent); }
+.btn.sun { background: var(--sun); border-color: var(--sun); color: var(--h0); }
+.btn.sun:hover { background: var(--cream); border-color: var(--cream); color: var(--h0); }
+.btn:hover { color: var(--sun); }
+.corridor { display: block; width: 100%; overflow: visible; }
+.corridor.night { height: clamp(250px, 76vw, 440px); margin-top: 28px;
+  --cw: #060913; --c1: #142036; --c2: #4b2617; --c3: #0d1424; --c4: #1d2a44; --ce: #27344f;
+  --cf: var(--h1); --cl: rgba(147, 178, 195, .07); --rf: .28; --path: .16; }
+@media (min-width: 1000px) {
+  .hero { min-height: max(100svh, calc(46.25vw + 330px)); }
+  .corridor.night { position: absolute; left: 0; right: 0; bottom: 0; height: 46.25vw; margin: 0; z-index: 1; }
+}
+#corridor .cw { fill: var(--cw); } #corridor .cf { fill: var(--cf); }
+#corridor .c1 { fill: var(--c1); } #corridor .c2 { fill: var(--c2); }
+#corridor .c3 { fill: var(--c3); } #corridor .c4 { fill: var(--c4); }
+#corridor .ce { fill: var(--ce); }
+#corridor .cr { opacity: var(--rf); }
+#corridor .cl { stroke: var(--cl); stroke-width: 1.2; fill: none; }
+#corridor .cp { fill: var(--pathfill, url(#path)); opacity: var(--path); }
+.corridor .disc { fill: var(--sun); }
+.corridor .glow { fill: url(#glow); }
+
+/* an hour */
+.hour { padding-block: clamp(64px, 6.6vw, 112px); }
+.hour .in { max-width: var(--wide); margin: 0 auto; padding-inline: var(--gutter);
+            display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
+.clock { margin: 0; }
+.clock .t { display: block; font-family: var(--f-display); font-weight: 400; font-size: clamp(40px, 4.4vw, 78px);
+            line-height: .9; letter-spacing: -.01em; color: var(--cream); font-variant-numeric: lining-nums; }
+.clock .t i { font-style: normal; color: var(--sun); }
+.clock .nod { display: block; margin-top: 10px; font-family: var(--f-display); font-style: italic; font-size: 19px;
+              color: var(--slate-lt); line-height: 1.2; }
+.clock .nod a { text-decoration: none; }
+.hour h2 { margin: 0 0 .5em; font-family: var(--f-display); font-weight: 400; font-size: clamp(38px, 4.1vw, 70px);
+           line-height: 1.0; letter-spacing: -.012em; color: var(--cream); text-wrap: balance; }
+.hour h2 em { font-style: italic; }
+.prose p { margin: 0 0 1em; max-width: 36em; }
+.prose p:last-child { margin-bottom: 0; }
+.muted { color: var(--night-muted); }
+.more { font-family: var(--f-label); font-weight: 600; font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; }
+.more a { text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--sun) 70%, transparent); padding-bottom: 2px; }
+.more { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+.more a { white-space: nowrap; }
+.side { min-width: 0; }
+.side > * + * { margin-top: 22px; }
+@media (min-width: 1000px) {
+  .hour .in { grid-template-columns: [clock] minmax(120px, 1.1fr) [prose] minmax(0, 3.9fr) [side] minmax(0, 5fr);
+              column-gap: clamp(36px, 3.6vw, 76px); row-gap: 0; align-items: start; }
+  .hour .in > .wide { margin-top: clamp(44px, 4vw, 64px); }
+  .hour .clock { grid-column: clock; grid-row: 1 / span 6; align-self: stretch; }
+  .hour .clock > span { position: sticky; top: calc(var(--bar-h) + 28px); display: block; }
+  .hour .prose { grid-column: prose; }
+  .hour .side { grid-column: side; }
+  .hour .wide { grid-column: prose / -1; }
+}
+
+/* the stanza: the hero's list of refusals, set as lines */
+.stanza { margin: 0 0 .5em; font-family: var(--f-display); font-size: clamp(27px, 3.3vw, 58px);
+          line-height: 1.1; letter-spacing: -.01em; color: var(--cream); }
+.stanza + p { font-family: var(--f-display); font-style: italic; font-size: clamp(21px, 1.7vw, 29px); line-height: 1.3;
+              color: var(--night-muted); max-width: 30em; margin: 0; }
+.nw { white-space: nowrap; }
+.stanza span { display: block; }
+.stanza span::first-letter { color: var(--sun); }
+
+/* figures */
+.figures { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 40px;
+           grid-template-columns: minmax(0, 1fr); border-top: 1px solid rgba(236, 229, 213, .16); padding-top: 34px; }
+.figures .n { display: block; font-family: var(--f-display); font-weight: 400; font-size: clamp(84px, 8.4vw, 150px);
+              line-height: .86; letter-spacing: -.03em; color: var(--cream); }
+.figures .what { display: block; margin: 14px 0 10px; font-family: var(--f-display); font-style: italic;
+                 font-size: 23px; line-height: 1.2; color: var(--cream); }
+.figures .how { display: block; font-size: .9em; color: var(--night-muted); line-height: 1.55; }
+.figures .how a { display: inline-block; margin-top: 6px; }
+@media (min-width: 760px) { .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3vw, 56px); } }
+.fine { font-size: .86em; color: var(--night-muted); max-width: 48em; }
+.curl { margin-top: 6px; }
+.curl code { background: #060914; border: 1px solid rgba(147, 178, 195, .18); padding: 7px 12px; border-radius: 2px;
+             color: var(--cream); font-size: .82em; white-space: nowrap; }
+
+/* ------------------------------------------------------------ code: the file at midnight */
+
+.file { margin: 0; background: #060913; border: 1px solid rgba(147, 178, 195, .16); border-radius: 3px; overflow: hidden; }
+.file figcaption, .term figcaption { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 10px 18px 9px; border-bottom: 1px solid rgba(147, 178, 195, .13);
+  font-family: var(--f-mono); font-size: 12px; letter-spacing: 0; color: var(--night-muted); }
+.file figcaption .lines, .term figcaption .lines { color: var(--night-dim); }
+pre { margin: 0; font-family: var(--f-mono); font-size: clamp(13px, .35vw + 9px, 15px); line-height: 1.62;
+      tab-size: 4; overflow-x: auto; color: #e8e1d1; }
+pre code { font-size: inherit; font-family: inherit; }
+.file pre { padding: 16px 20px 18px 0; counter-reset: ln var(--from, 0); }
+.file .l::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 2.8ch;
+                   padding-right: 1.3ch; text-align: right; color: #48536d; user-select: none; }
+.file pre.nonum { padding-left: 20px; }
+.k { color: var(--slate-lt); }
+.d { color: #fbf4e6; font-weight: 700; }
+.ty { color: var(--lavender); }
+.s, .nu { color: var(--peach); }
+.c { color: #7d88a2; font-style: italic; }
+.caret { display: inline-block; width: .6em; height: 1.15em; vertical-align: -.2em; margin-left: .15em;
+         background: var(--sun); animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .caret { animation: none; } }
+
+.term { margin: 0; background: #03050b; border: 1px solid rgba(147, 178, 195, .10); border-radius: 3px; overflow: hidden; }
+.term pre { padding: 16px 20px 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 760px) { .term pre.keep { white-space: pre; overflow-wrap: normal; } }
+.term .p { color: var(--slate-lt); user-select: none; }
+.term .o { color: #fbf4e6; font-weight: 700; }
+.term .err { color: var(--sun); font-weight: 700; }
+.term .msg { color: #fbf4e6; font-weight: 700; }
+.term .hat { color: var(--sun); }
+.term .fix { color: var(--slate-lt); }
+.term .c { color: #6f7a94; }
+.under { margin: 12px 0 0; font-family: var(--f-display); font-style: italic; font-size: 20px; color: var(--night-muted); }
+.under a { white-space: nowrap; }
+
+/* the epigraph and the thesis */
+.epi { margin: 0 0 1.4em; padding: 0; font-family: var(--f-display); font-style: italic;
+       font-size: clamp(26px, 2.3vw, 38px); line-height: 1.18; color: var(--cream); max-width: 22em; text-wrap: balance; }
+.epi cite, .thesis cite { display: block; margin-top: 14px; font-family: var(--f-label); font-style: normal; font-weight: 600;
+            font-size: 12px; letter-spacing: .15em; text-transform: uppercase; color: var(--night-muted); }
+.epi cite code, .thesis cite code { font-size: 1em; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.thesis { margin: 0; font-family: var(--f-display); font-style: italic; font-weight: 400;
+          font-size: clamp(30px, 3.3vw, 58px); line-height: 1.1; letter-spacing: -.01em; color: var(--cream); text-wrap: pretty; }
+.thesis .hl { color: var(--sun); }
+.cols { display: grid; gap: 1em clamp(36px, 3.6vw, 76px); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1000px) { .cols { grid-template-columns: minmax(0, 3.9fr) minmax(0, 5fr); } .cols p { max-width: none; } }
+
+/* Rebel */
+.joke { font-family: var(--f-display); font-style: italic; font-size: clamp(28px, 2.6vw, 44px); line-height: 1.12;
+        color: var(--cream); margin: 0 0 .7em; text-wrap: balance; }
+.joke a { text-decoration-color: var(--sun); }
+.apps { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(236, 229, 213, .16); }
+.apps li { padding: 14px 0 15px; border-bottom: 1px solid rgba(236, 229, 213, .10); font-size: .92em; line-height: 1.5; color: var(--night-muted); }
+.apps li a:first-child, .apps .name { font-family: var(--f-display); font-style: italic; font-size: 1.45em; color: var(--cream);
+         text-decoration: none; margin-right: .25em; }
+.apps li a.name:hover { color: var(--sun); }
+
+/* the notice */
+.notice { border-left: 3px solid var(--sun); padding: 2px 0 2px 20px; margin: 0 0 1.4em; }
+.notice b { color: var(--cream); }
+
+/* ------------------------------------------------------------ dawn */
+
+.stripes { height: clamp(150px, 16vw, 250px); background-size: 220px, auto;
+  background-image: var(--grain), linear-gradient(to bottom,
+    var(--h6) 0 26%, #303a5c 26% 44%, #4b4767 44% 58%, #6f5672 58% 70%, #9b6473 70% 80%,
+    #c4776d 80% 88%, #df9775 88% 94%, #ebbd93 94% 98%, var(--cream) 98% 100%); }
+.dawn { --bg: var(--cream); color: var(--ink); }
+.dawn .clock .t { color: var(--ink); font-style: italic; }
+.dawn h2 { color: var(--ink); }
+.dawn .clock .nod { color: var(--slate); }
+.dawn .muted { color: var(--day-muted); }
+.dawn a:hover { color: var(--sun-ink); }
+.dawn .more a { border-bottom-color: var(--sun-ink); }
+.dawn .hour, .hour.dawn { padding-bottom: clamp(56px, 6vw, 96px); }
+.words { margin: 0; padding: 0; }
+.words p { margin: 0 0 .7em; font-family: var(--f-display); font-style: italic; font-size: clamp(25px, 2.1vw, 34px);
+           line-height: 1.2; color: var(--ink); text-wrap: pretty; }
+.words cite { display: block; margin-top: 18px; font-family: var(--f-label); font-style: normal; font-weight: 600;
+              font-size: 12px; letter-spacing: .15em; text-transform: uppercase; color: var(--day-muted); }
+/* The author's photo, 720px square at the source: up to 200px it stays sharp
+   on a screen of two device pixels a point. */
+.portrait { display: flex; gap: clamp(18px, 1.9vw, 30px); align-items: center; margin-top: 34px; }
+.portrait img { flex: none; width: clamp(128px, 12.5vw, 200px); height: auto; aspect-ratio: 1;
+                border-radius: 50%; background: var(--paper); object-fit: cover;
+                box-shadow: 0 0 0 1px rgba(26, 33, 48, .12); }
+.portrait p { margin: 0; font-size: .9em; line-height: 1.45; color: var(--day-muted); }
+.portrait b { display: block; color: var(--ink); font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: 1.35em; }
+
+.book { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); align-items: start;
+        border-top: 1px solid rgba(26, 33, 48, .2); padding-top: 44px; }
+.book .cover { display: block; }
+.book .cover img { width: min(100%, 340px); box-shadow: 0 1px 0 rgba(26, 33, 48, .1), 0 24px 48px -22px rgba(26, 33, 48, .55); }
+.book h3 { margin: 0 0 .35em; font-family: var(--f-display); font-style: italic; font-weight: 400;
+           font-size: clamp(40px, 4vw, 66px); line-height: 1; letter-spacing: -.015em; }
+.book .sub { margin: 0 0 1em; font-family: var(--f-display); font-size: clamp(21px, 1.7vw, 27px); line-height: 1.2; color: var(--ink); }
+.book p { margin: 0 0 1em; max-width: 36em; }
+.book .buy { font-weight: 700; }
+.night-stats { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, max-content)); gap: 14px 36px; margin: 26px 0 0; padding: 0; }
+.night-stats li { font-size: .88em; line-height: 1.3; color: var(--day-muted); }
+.night-stats b { display: block; font-family: var(--f-display); font-weight: 400; font-size: 54px; line-height: .95; color: var(--ink); }
+@media (min-width: 1000px) {
+  .book { grid-template-columns: minmax(0, 3.9fr) minmax(0, 5fr); column-gap: clamp(36px, 3.6vw, 76px); }
+  .book .cover { grid-column: 1; }
+  .book .about { grid-column: 2; }
+}
+@media (min-width: 1000px) and (max-width: 1239px) { .book .cover { display: block; }
+.book .cover img { width: 240px; } }
+
+/* the road: the same corridor, at dawn, and the footer standing on it */
+.road { background: var(--cream); overflow: clip; }
+.corridor.day { height: clamp(300px, 46vw, 820px); min-height: 300px;
+  --cw: #1a2130; --c1: #4e6a7a; --c2: #e2622a; --c3: #232c3d; --c4: #7896a5; --ce: #efe6d4;
+  --cf: #141a27; --cl: rgba(236, 229, 213, .10); --rf: .34; --path: .85; --pathfill: url(#path-day); }
+.foot { background: #141a27; color: #d9d2c2; }
+.foot .in { max-width: var(--wide); margin: 0 auto; padding: clamp(8px, 1vw, 20px) var(--gutter) 48px; display: grid; gap: 40px;
+            grid-template-columns: minmax(0, 1fr); }
+.foot p { margin: 0 0 .9em; font-size: .86em; line-height: 1.6; max-width: 44em; color: #b9b5ab; }
+.foot .label { color: #f0e9da; margin-bottom: 14px; display: block; }
+.foot ul { list-style: none; margin: 0; padding: 0; }
+.foot li { font-size: .88em; line-height: 2; }
+.foot li a { text-decoration: none; color: #d9d2c2; }
+.foot li a:hover { color: var(--sun); }
+.foot .sign { grid-column: 1 / -1; font-family: var(--f-display); font-style: italic; font-size: clamp(40px, 5.4vw, 96px); line-height: 1;
+              letter-spacing: -.015em; color: #f0e9da; margin: 0; max-width: none; }
+.foot .last { grid-column: 1 / -1; border-top: 1px solid rgba(236, 229, 213, .12); padding-top: 18px; margin: 0;
+              font-family: var(--f-label); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: #8d93a3; max-width: none; }
+.foot .last a { text-decoration: none; }
+@media (min-width: 700px) { .foot .in { grid-template-columns: repeat(3, minmax(0, 1fr)); } .foot .about-foot { grid-column: 1 / -1; } }
+@media (min-width: 1000px) {
+  .foot .in { grid-template-columns: minmax(120px, 1.1fr) minmax(0, 3.9fr) repeat(3, minmax(0, 1.666fr)); column-gap: clamp(36px, 3.6vw, 76px); }
+  .foot .sign { grid-column: 2 / -1; }
+  .foot .about-foot { grid-column: 2; }
+}
+
+/* ------------------------------------------------------------ the chapter */
+
+.doc {
+  --page: #f3eee3; --text: #1d2332; --muted: #596278; --rule: rgba(29, 35, 50, .16);
+  --code-bg: #141b2d; --code-edge: transparent; --term-bg: #0d1220; --toc-num: #8a93a7; --sunlink: var(--sun-ink);
+  background: var(--page); color: var(--text);
+}
+@media (prefers-color-scheme: dark) {
+  .doc { --page: #0d1222; --text: #e6dfcf; --muted: #9aa3b8; --rule: rgba(236, 229, 213, .14);
+         --code-bg: #070a14; --code-edge: rgba(147, 178, 195, .16); --term-bg: #03050b; --toc-num: #5f6a85; --sunlink: var(--sun); }
+  .doc .mark { --bolt-sky: var(--slate-lt); }
+}
+.doc .band { background-color: var(--page); }
+.doc .site { max-width: var(--wide); }
+.docbar { position: relative; z-index: 10; background: color-mix(in srgb, var(--page) 92%, transparent);
+          backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+.docbar { position: sticky; top: 0; }
+.doc a:hover { color: var(--sunlink); }
+.doc .links a[aria-current] { color: var(--sunlink); }
+
+.chapter-head { max-width: var(--wide); margin: 0 auto; padding: clamp(40px, 7vw, 110px) var(--gutter) 0;
+                display: grid; grid-template-columns: minmax(0, 1fr); }
+.chapter-head .crumb { margin: 0 0 22px; color: var(--muted); }
+.chapter-head .crumb a { text-decoration: none; }
+.chapter-head .num { display: none; }
+.chapter-head h1 { margin: 0; font-family: var(--f-display); font-style: italic; font-weight: 400;
+                   font-size: clamp(58px, 7.4vw, 132px); line-height: .9; letter-spacing: -.025em; text-wrap: balance; }
+.standfirst { margin: .8em 0 0; font-family: var(--f-display); font-size: clamp(23px, 2vw, 33px); line-height: 1.18;
+              max-width: 24em; text-wrap: balance; }
+.standfirst code { font-size: .78em; }
+.horizon { position: relative; height: 1px; margin-top: clamp(56px, 5vw, 76px);
+           background: color-mix(in srgb, var(--text) 38%, transparent); }
+.horizon::before { content: ""; position: absolute; left: var(--sunx, 0px); bottom: 0; width: clamp(56px, 5.3vw, 76px); aspect-ratio: 2;
+                   border-radius: 999px 999px 0 0; background: var(--sun); }
+
+.pages { max-width: var(--wide); margin: 0 auto; padding: 0 var(--gutter) clamp(60px, 8vw, 120px);
+         display: grid; grid-template-columns: minmax(0, 1fr); }
+.toc, .onpage { display: none; }
+.text { min-width: 0; max-width: 700px; padding-top: 30px; font-size: clamp(18px, .45vw + 13.6px, 21px); }
+@media (min-width: 1100px) {
+  .chapter-head, .pages { --cg: clamp(48px, 5vw, 96px); grid-template-columns: 232px minmax(0, 700px) minmax(0, 1fr); column-gap: var(--cg); }
+  .chapter-head .horizon { --sunx: calc(232px + var(--cg)); }
+  .chapter-head > * { grid-column: 2 / -1; }
+  .chapter-head .num { display: block; grid-column: 2; grid-row: 2; justify-self: start; align-self: start;
+     width: max-content; height: 0; overflow: visible; margin: .06em 0 0;
+     transform: translateX(calc(-100% - clamp(28px, 3vw, 56px)));
+     font-family: var(--f-display); font-weight: 400; font-size: clamp(130px, 11vw, 210px); line-height: .8; color: var(--sun); }
+  .chapter-head .horizon { grid-column: 1 / -1; }
+  .toc { display: block; grid-column: 1; }
+  .text { grid-column: 2; }
+}
+@media (min-width: 1380px) {
+  .chapter-head, .pages { grid-template-columns: 232px minmax(0, 700px) minmax(180px, 250px); justify-content: space-between; }
+  .onpage { display: block; grid-column: 3; }
+}
+.toc nav, .onpage nav { position: sticky; top: calc(var(--bar-h) + 15px); padding-top: 30px; }
+.toc .label, .onpage .label { color: var(--muted); display: block; margin-bottom: 14px; }
+.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: ch; }
+.toc li { counter-increment: ch; display: grid; grid-template-columns: 2.2em 1fr; font-size: 15px; line-height: 1.35; padding: 5px 0; }
+.toc li::before { content: counter(ch); font-family: var(--f-display); font-size: 17px; color: var(--toc-num); line-height: 1.2; }
+.toc li a { text-decoration: none; color: var(--text); opacity: .78; }
+.toc li a:hover { opacity: 1; }
+.toc li.here::before { color: var(--sun); }
+.toc li.here a { opacity: 1; font-weight: 700; }
+.onpage ol { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 1px solid var(--rule); }
+.onpage li { font-family: var(--f-display); font-style: italic; font-size: 17px; line-height: 1.3; padding: 6px 0; }
+.onpage li a { text-decoration: none; opacity: .8; }
+
+.text > p, .text li { hyphens: manual; }
+.text > p { margin: 0 0 1.05em; }
+.text > p.first::first-letter { float: left; font-family: var(--f-display); font-weight: 400; font-size: 5.05em;
+     line-height: .79; margin: .07em .07em 0 -.03em; color: var(--sun); }
+.text h2 { margin: 2.1em 0 .55em; font-family: var(--f-display); font-weight: 400; font-size: clamp(30px, 2.5vw, 40px);
+           line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
+.text h2 em { font-style: italic; color: var(--sunlink); }
+.text code { padding: .08em .28em; border-radius: 2px; background: color-mix(in srgb, var(--text) 7%, transparent); }
+.text pre code { padding: 0; background: none; border-radius: 0; }
+.text ul { list-style: none; margin: 0 0 1.2em; padding: 0; }
+.text ul li { position: relative; padding-left: 1.6em; margin-bottom: .55em; }
+.text ul li::before { content: ""; position: absolute; left: .1em; top: .78em; width: .66em; height: .33em;
+                      border-radius: .33em .33em 0 0; background: var(--sun); }
+.text .file, .text .term { margin: 1.5em 0 1.6em; }
+.text pre { font-size: clamp(13px, .3vw + 9.6px, 14.5px); }
+.doc .file { background: var(--code-bg); border-color: var(--code-edge); }
+.doc .term { background: var(--term-bg); border-color: var(--code-edge); }
+.doc .file figcaption { color: #a3abbf; }
+.text blockquote { margin: 0; }
+.next { margin-top: 3.4em; padding-top: 28px; border-top: 1px solid var(--rule); }
+.next .label { color: var(--muted); }
+.next .to { display: block; margin: 10px 0 6px; font-family: var(--f-display); font-style: italic; font-size: clamp(38px, 3.6vw, 56px);
+            line-height: 1; text-decoration: none; }
+.next .to small { font-style: normal; font-size: .42em; vertical-align: .55em; margin-right: .5em; color: var(--sunlink); font-family: var(--f-display); }
+.next p { margin: 0 0 1em; }
+.away { color: var(--muted); }
+
+.doc .road { background: var(--page); }
+.doc .corridor.day { height: 37.5vw; min-height: 240px; max-height: 760px; }
+@media (prefers-color-scheme: dark) {
+  .doc .corridor.day { --c3: #1b2232; --ce: #c9c0ad; }
+}
+.doc .foot .about-foot code { color: #e9e2d2; }

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A first program: Heroes documentation</title>
+<meta name="description" content="Write a main function, run a Heroes program and learn how indentation, comments and modules organise the code.">
+<meta name="theme-color" content="#0d1222" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3eee3" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0e1b'/%3E%3Cg transform='translate(4.7 2.1) scale(.433)'%3E%3Cpath d='M 30 2L8 36H22L16 62L44 24H28Z' fill='%23e8622c'/%3E%3Cpath d='M 30 2L11.88 30H39.58L44 24H28Z' fill='%2393b2c3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="fonts/Inter-VariableFont_opsz,wght.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/LibreBodoni-Regular.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="fonts/LibreBodoni-Italic.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="doc">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="path" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8622c"/><stop offset=".55" stop-color="#e8622c" stop-opacity=".35"/><stop offset="1" stop-color="#e8622c" stop-opacity="0"/></linearGradient>
+<linearGradient id="path-day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeedb"/><stop offset=".3" stop-color="#f3b48a" stop-opacity=".7"/><stop offset=".75" stop-color="#e8622c" stop-opacity=".18"/><stop offset="1" stop-color="#e8622c" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#e8622c" stop-opacity=".5"/><stop offset=".45" stop-color="#e8622c" stop-opacity=".12"/><stop offset="1" stop-color="#e8622c" stop-opacity="0"/></radialGradient>
+<clipPath id="above"><rect x="-4" y="-12" width="42" height="27"/></clipPath>
+<g id="corridor">
+<polygon class="cf" points="-60,830 800,400 1660,830"/>
+<polygon class="cw" points="-60,-95 800,400 -60,830"/>
+<polygon class="cw" points="1660,-95 800,400 1660,830"/>
+<path class="cl" d="M 800 400L-600 830M800 400L-425 830M800 400L-250 830M800 400L-75 830M800 400L100 830M800 400L275 830M800 400L450 830M800 400L625 830M800 400L975 830M800 400L1150 830M800 400L1325 830M800 400L1500 830M800 400L1675 830M800 400L1850 830M800 400L2025 830M800 400L2200 830"/>
+<path class="cl" d="M 89.3 755.4L1510.7 755.4M212.6 693.7L1387.4 693.7M314.6 642.7L1285.4 642.7M398.8 600.6L1201.2 600.6M468.4 565.8L1131.6 565.8M526 537L1074 537M573.5 513.2L1026.5 513.2M612.8 493.6L987.2 493.6M645.3 477.3L954.7 477.3M672.2 463.9L927.8 463.9M694.4 452.8L905.6 452.8M712.7 443.7L887.3 443.7M727.8 436.1L872.2 436.1M740.4 429.8L859.6 429.8M750.7 424.6L849.3 424.6M759.3 420.4L840.7 420.4M766.3 416.8L833.7 416.8M772.2 413.9L827.8 413.9M777 411.5L823 411.5M781 409.5L819 409.5M784.3 407.9L815.7 407.9"/>
+<polygon class="cp" points="800,400 570,830 1030,830"/>
+<polygon class="c1" points="-60,-95 39.1,-38 39.1,780.5 -60,830"/>
+<polygon class="ce" points="39.1,-38 50.2,-31.6 50.2,774.9 39.1,780.5"/>
+<polygon class="c1 cr" points="-60,830 39.1,780.5 39.1,940.3 -60,1010.6"/>
+<polygon class="c1" points="1660,-95 1560.9,-38 1560.9,780.5 1660,830"/>
+<polygon class="ce" points="1560.9,-38 1549.8,-31.6 1549.8,774.9 1560.9,780.5"/>
+<polygon class="c1 cr" points="1660,830 1560.9,780.5 1560.9,940.3 1660,1010.6"/>
+<polygon class="c2" points="89.3,-9.1 171.1,38 171.1,714.4 89.3,755.4"/>
+<polygon class="ce" points="171.1,38 180.3,43.3 180.3,709.8 171.1,714.4"/>
+<polygon class="c2 cr" points="89.3,755.4 171.1,714.4 171.1,846.5 89.3,904.6"/>
+<polygon class="c2" points="1510.7,-9.1 1428.9,38 1428.9,714.4 1510.7,755.4"/>
+<polygon class="ce" points="1428.9,38 1419.7,43.3 1419.7,709.8 1428.9,714.4"/>
+<polygon class="c2 cr" points="1510.7,755.4 1428.9,714.4 1428.9,846.5 1510.7,904.6"/>
+<polygon class="c3" points="212.6,61.9 280.3,100.9 280.3,659.9 212.6,693.7"/>
+<polygon class="ce" points="280.3,100.9 287.9,105.2 287.9,656.1 280.3,659.9"/>
+<polygon class="c3 cr" points="212.6,693.7 280.3,659.9 280.3,769 212.6,817"/>
+<polygon class="c3" points="1387.4,61.9 1319.7,100.9 1319.7,659.9 1387.4,693.7"/>
+<polygon class="ce" points="1319.7,100.9 1312.1,105.2 1312.1,656.1 1319.7,659.9"/>
+<polygon class="c3 cr" points="1387.4,693.7 1319.7,659.9 1319.7,769 1387.4,817"/>
+<polygon class="c1" points="314.6,120.6 370.5,152.8 370.5,614.8 314.6,642.7"/>
+<polygon class="ce" points="370.5,152.8 376.8,156.4 376.8,611.6 370.5,614.8"/>
+<polygon class="c1 cr" points="314.6,642.7 370.5,614.8 370.5,705 314.6,744.7"/>
+<polygon class="c1" points="1285.4,120.6 1229.5,152.8 1229.5,614.8 1285.4,642.7"/>
+<polygon class="ce" points="1229.5,152.8 1223.2,156.4 1223.2,611.6 1229.5,614.8"/>
+<polygon class="c1 cr" points="1285.4,642.7 1229.5,614.8 1229.5,705 1285.4,744.7"/>
+<polygon class="c2" points="398.8,169.1 445,195.7 445,577.5 398.8,600.6"/>
+<polygon class="ce" points="445,195.7 450.2,198.7 450.2,574.9 445,577.5"/>
+<polygon class="c2 cr" points="398.8,600.6 445,577.5 445,652 398.8,684.8"/>
+<polygon class="c2" points="1201.2,169.1 1155,195.7 1155,577.5 1201.2,600.6"/>
+<polygon class="ce" points="1155,195.7 1149.8,198.7 1149.8,574.9 1155,577.5"/>
+<polygon class="c2 cr" points="1201.2,600.6 1155,577.5 1155,652 1201.2,684.8"/>
+<polygon class="c4" points="468.4,209.2 506.6,231.1 506.6,546.7 468.4,565.8"/>
+<polygon class="ce" points="506.6,231.1 510.9,233.6 510.9,544.5 506.6,546.7"/>
+<polygon class="c4 cr" points="468.4,565.8 506.6,546.7 506.6,608.3 468.4,635.4"/>
+<polygon class="c4" points="1131.6,209.2 1093.4,231.1 1093.4,546.7 1131.6,565.8"/>
+<polygon class="ce" points="1093.4,231.1 1089.1,233.6 1089.1,544.5 1093.4,546.7"/>
+<polygon class="c4 cr" points="1131.6,565.8 1093.4,546.7 1093.4,608.3 1131.6,635.4"/>
+<polygon class="c1" points="526,242.3 557.5,260.4 557.5,521.2 526,537"/>
+<polygon class="ce" points="557.5,260.4 561.1,262.5 561.1,519.5 557.5,521.2"/>
+<polygon class="c1 cr" points="526,537 557.5,521.2 557.5,572.1 526,594.6"/>
+<polygon class="c1" points="1074,242.3 1042.5,260.4 1042.5,521.2 1074,537"/>
+<polygon class="ce" points="1042.5,260.4 1038.9,262.5 1038.9,519.5 1042.5,521.2"/>
+<polygon class="c1 cr" points="1074,537 1042.5,521.2 1042.5,572.1 1074,594.6"/>
+<polygon class="c2" points="573.5,269.7 599.6,284.7 599.6,500.2 573.5,513.2"/>
+<polygon class="ce" points="599.6,284.7 602.6,286.4 602.6,498.7 599.6,500.2"/>
+<polygon class="c2 cr" points="573.5,513.2 599.6,500.2 599.6,542.3 573.5,560.8"/>
+<polygon class="c2" points="1026.5,269.7 1000.4,284.7 1000.4,500.2 1026.5,513.2"/>
+<polygon class="ce" points="1000.4,284.7 997.4,286.4 997.4,498.7 1000.4,500.2"/>
+<polygon class="c2 cr" points="1026.5,513.2 1000.4,500.2 1000.4,542.3 1026.5,560.8"/>
+<polygon class="c3" points="612.8,292.3 634.4,304.7 634.4,482.8 612.8,493.6"/>
+<polygon class="ce" points="634.4,304.7 636.8,306.1 636.8,481.6 634.4,482.8"/>
+<polygon class="c3 cr" points="612.8,493.6 634.4,482.8 634.4,517.6 612.8,532.9"/>
+<polygon class="c3" points="987.2,292.3 965.6,304.7 965.6,482.8 987.2,493.6"/>
+<polygon class="ce" points="965.6,304.7 963.2,306.1 963.2,481.6 965.6,482.8"/>
+<polygon class="c3 cr" points="987.2,493.6 965.6,482.8 965.6,517.6 987.2,532.9"/>
+<polygon class="c1" points="645.3,311 663.1,321.2 663.1,468.4 645.3,477.3"/>
+<polygon class="ce" points="663.1,321.2 665.1,322.4 665.1,467.4 663.1,468.4"/>
+<polygon class="c1 cr" points="645.3,477.3 663.1,468.4 663.1,497.2 645.3,509.8"/>
+<polygon class="c1" points="954.7,311 936.9,321.2 936.9,468.4 954.7,477.3"/>
+<polygon class="ce" points="936.9,321.2 934.9,322.4 934.9,467.4 936.9,468.4"/>
+<polygon class="c1 cr" points="954.7,477.3 936.9,468.4 936.9,497.2 954.7,509.8"/>
+<polygon class="c2" points="672.2,326.4 686.9,334.9 686.9,456.6 672.2,463.9"/>
+<polygon class="ce" points="686.9,334.9 688.5,335.9 688.5,455.7 686.9,456.6"/>
+<polygon class="c2 cr" points="672.2,463.9 686.9,456.6 686.9,480.3 672.2,490.8"/>
+<polygon class="c2" points="927.8,326.4 913.1,334.9 913.1,456.6 927.8,463.9"/>
+<polygon class="ce" points="913.1,334.9 911.5,335.9 911.5,455.7 913.1,456.6"/>
+<polygon class="c2 cr" points="927.8,463.9 913.1,456.6 913.1,480.3 927.8,490.8"/>
+<polygon class="c4" points="694.4,339.2 706.5,346.2 706.5,446.7 694.4,452.8"/>
+<polygon class="ce" points="706.5,346.2 707.9,347 707.9,446.1 706.5,446.7"/>
+<polygon class="c4 cr" points="694.4,452.8 706.5,446.7 706.5,466.4 694.4,475"/>
+<polygon class="c4" points="905.6,339.2 893.5,346.2 893.5,446.7 905.6,452.8"/>
+<polygon class="ce" points="893.5,346.2 892.1,347 892.1,446.1 893.5,446.7"/>
+<polygon class="c4 cr" points="905.6,452.8 893.5,446.7 893.5,466.4 905.6,475"/>
+<polygon class="c1" points="712.7,349.7 722.7,355.5 722.7,438.6 712.7,443.7"/>
+<polygon class="ce" points="722.7,355.5 723.9,356.2 723.9,438.1 722.7,438.6"/>
+<polygon class="c1 cr" points="712.7,443.7 722.7,438.6 722.7,454.9 712.7,462"/>
+<polygon class="c1" points="887.3,349.7 877.3,355.5 877.3,438.6 887.3,443.7"/>
+<polygon class="ce" points="877.3,355.5 876.1,356.2 876.1,438.1 877.3,438.6"/>
+<polygon class="c1 cr" points="887.3,443.7 877.3,438.6 877.3,454.9 887.3,462"/>
+<polygon class="c2" points="727.8,358.5 736.2,363.3 736.2,431.9 727.8,436.1"/>
+<polygon class="ce" points="736.2,363.3 737.1,363.8 737.1,431.5 736.2,431.9"/>
+<polygon class="c2 cr" points="727.8,436.1 736.2,431.9 736.2,445.3 727.8,451.2"/>
+<polygon class="c2" points="872.2,358.5 863.8,363.3 863.8,431.9 872.2,436.1"/>
+<polygon class="ce" points="863.8,363.3 862.9,363.8 862.9,431.5 863.8,431.9"/>
+<polygon class="c2 cr" points="872.2,436.1 863.8,431.9 863.8,445.3 872.2,451.2"/>
+<polygon class="c3" points="740.4,365.7 747.2,369.6 747.2,426.4 740.4,429.8"/>
+<polygon class="ce" points="747.2,369.6 748,370.1 748,426 747.2,426.4"/>
+<polygon class="c3 cr" points="740.4,429.8 747.2,426.4 747.2,437.5 740.4,442.3"/>
+<polygon class="c3" points="859.6,365.7 852.8,369.6 852.8,426.4 859.6,429.8"/>
+<polygon class="ce" points="852.8,369.6 852,370.1 852,426 852.8,426.4"/>
+<polygon class="c3 cr" points="859.6,429.8 852.8,426.4 852.8,437.5 859.6,442.3"/>
+<polygon class="c1" points="750.7,371.6 756.4,374.9 756.4,421.8 750.7,424.6"/>
+<polygon class="ce" points="756.4,374.9 757,375.3 757,421.5 756.4,421.8"/>
+<polygon class="c1 cr" points="750.7,424.6 756.4,421.8 756.4,431 750.7,435"/>
+<polygon class="c1" points="849.3,371.6 843.6,374.9 843.6,421.8 849.3,424.6"/>
+<polygon class="ce" points="843.6,374.9 843,375.3 843,421.5 843.6,421.8"/>
+<polygon class="c1 cr" points="849.3,424.6 843.6,421.8 843.6,431 849.3,435"/>
+<polygon class="c2" points="759.3,376.6 764,379.3 764,418 759.3,420.4"/>
+<polygon class="ce" points="764,379.3 764.5,379.6 764.5,417.8 764,418"/>
+<polygon class="c2 cr" points="759.3,420.4 764,418 764,425.6 759.3,428.9"/>
+<polygon class="c2" points="840.7,376.6 836,379.3 836,418 840.7,420.4"/>
+<polygon class="ce" points="836,379.3 835.5,379.6 835.5,417.8 836,418"/>
+<polygon class="c2 cr" points="840.7,420.4 836,418 836,425.6 840.7,428.9"/>
+<polygon class="c4" points="766.3,380.6 770.2,382.9 770.2,414.9 766.3,416.8"/>
+<polygon class="ce" points="770.2,382.9 770.7,383.1 770.7,414.7 770.2,414.9"/>
+<polygon class="c4 cr" points="766.3,416.8 770.2,414.9 770.2,421.1 766.3,423.9"/>
+<polygon class="c4" points="833.7,380.6 829.8,382.9 829.8,414.9 833.7,416.8"/>
+<polygon class="ce" points="829.8,382.9 829.3,383.1 829.3,414.7 829.8,414.9"/>
+<polygon class="c4 cr" points="833.7,416.8 829.8,414.9 829.8,421.1 833.7,423.9"/>
+<polygon class="c1" points="772.2,384 775.4,385.8 775.4,412.3 772.2,413.9"/>
+<polygon class="ce" points="775.4,385.8 775.7,386 775.7,412.1 775.4,412.3"/>
+<polygon class="c1 cr" points="772.2,413.9 775.4,412.3 775.4,417.5 772.2,419.8"/>
+<polygon class="c1" points="827.8,384 824.6,385.8 824.6,412.3 827.8,413.9"/>
+<polygon class="ce" points="824.6,385.8 824.3,386 824.3,412.1 824.6,412.3"/>
+<polygon class="c1 cr" points="827.8,413.9 824.6,412.3 824.6,417.5 827.8,419.8"/>
+<polygon class="c2" points="777,386.8 779.7,388.3 779.7,410.2 777,411.5"/>
+<polygon class="ce" points="779.7,388.3 780,388.5 780,410 779.7,410.2"/>
+<polygon class="c2 cr" points="777,411.5 779.7,410.2 779.7,414.4 777,416.3"/>
+<polygon class="c2" points="823,386.8 820.3,388.3 820.3,410.2 823,411.5"/>
+<polygon class="ce" points="820.3,388.3 820,388.5 820,410 820.3,410.2"/>
+<polygon class="c2 cr" points="823,411.5 820.3,410.2 820.3,414.4 823,416.3"/>
+<polygon class="c3" points="781,389.1 783.2,390.3 783.2,408.4 781,409.5"/>
+<polygon class="ce" points="783.2,390.3 783.4,390.5 783.4,408.3 783.2,408.4"/>
+<polygon class="c3 cr" points="781,409.5 783.2,408.4 783.2,411.9 781,413.5"/>
+<polygon class="c3" points="819,389.1 816.8,390.3 816.8,408.4 819,409.5"/>
+<polygon class="ce" points="816.8,390.3 816.6,390.5 816.6,408.3 816.8,408.4"/>
+<polygon class="c3 cr" points="819,409.5 816.8,408.4 816.8,411.9 819,413.5"/>
+</g>
+</defs>
+</svg>
+
+<div class="docbar">
+  <nav class="site" aria-label="Site">
+    <a class="mark" href="index.html" aria-label="Heroes, home"><svg viewBox="7 1 38 62" aria-hidden="true"><path class="bolt" d="M 30 2L8 36H22L16 62L44 24H28Z"/><path class="sky" d="M 30 2L11.88 30H39.58L44 24H28Z"/></svg><span><span class="q">&ldquo;</span>Heroes<span class="q">&rdquo;</span></span></a>
+    <button class="menu-btn" type="button" popovertarget="site-links">Menu</button>
+    <ul class="links" id="site-links" popover>
+      <li><a href="/start/">Start</a></li>
+      <li><a href="/docs/" aria-current="true">Docs</a></li>
+      <li><a href="/examples/">Examples</a></li>
+      <li><a href="/spec/">Spec</a></li>
+      <li><a href="/rebel/">Rebel</a></li>
+      <li><a href="/why/">Why</a></li>
+      <li><a href="/project/">Project</a></li>
+      <li><a href="/about/">Author</a></li>
+      <li class="small-only"><a href="https://github.com/heroes-lang/heroes" rel="noopener">GitHub</a></li>
+    </ul>
+    <span class="ext"><a class="lang" href="/it/docs/a-first-program/" hreflang="it" lang="it" title="Questa pagina in italiano">IT</a><a class="gh" href="https://github.com/heroes-lang/heroes" rel="noopener">GitHub</a></span>
+  </nav>
+</div>
+
+<header class="chapter-head">
+  <p class="crumb"><a href="index.html">Heroes</a> &nbsp;/&nbsp; <a href="/docs/">Docs</a> &nbsp;/&nbsp; Chapter 1 of 15</p>
+  <p class="num" aria-hidden="true">1</p>
+  <h1>A first program</h1>
+  <p class="standfirst">A file and a <code>main</code> function are enough to get started.</p>
+  <div class="horizon" aria-hidden="true"></div>
+</header>
+
+<div class="pages">
+  <aside class="toc" aria-label="The chapters">
+    <nav>
+      <span class="label">The chapters</span>
+      <ol>
+        <li class="here"><a href="chapter.html" aria-current="page">A first program</a></li>
+        <li><a href="/docs/errors/">Errors</a></li>
+        <li><a href="/docs/records-and-functions/">Records and functions</a></li>
+        <li><a href="/docs/variants-and-match/">Variants and match</a></li>
+        <li><a href="/docs/failure-is-a-value/">Failure is a value</a></li>
+        <li><a href="/docs/control-flow/">Control flow</a></li>
+        <li><a href="/docs/bindings-and-mutation/">Bindings and mutation</a></li>
+        <li><a href="/docs/generics-and-function-values/">Generics and function values</a></li>
+        <li><a href="/docs/strings/">Strings</a></li>
+        <li><a href="/docs/maps/">Maps</a></li>
+        <li><a href="/docs/values-all-the-way-down/">Values all the way down</a></li>
+        <li><a href="/docs/modules/">Modules and files</a></li>
+        <li><a href="/docs/packages/">Packages</a></li>
+        <li><a href="/docs/tests-and-holes/">Tests and holes</a></li>
+        <li><a href="/docs/the-c-boundary/">The C boundary</a></li>
+      </ol>
+    </nav>
+  </aside>
+
+  <article class="text">
+    <p class="first">Your first Heroes program needs one file with a <code>main</code> function. You do not need a project file or an imported library to print a result.</p>
+
+    <h2 id="the-whole-program">The whole program</h2>
+    <figure class="file">
+      <figcaption><span>examples/gallery/00-first.hero</span><span class="lines">lines 7&ndash;8</span></figcaption>
+<pre style="--from: 6"><code><span class="l"><span class="k">function</span> <span class="d">main</span>()</span>
+<span class="l">    print((<span class="nu">2</span> + <span class="nu">3</span>) * <span class="nu">4</span>)</span></code></pre>
+    </figure>
+    <figure class="term">
+      <figcaption><span>terminal</span></figcaption>
+<pre class="keep"><code><span class="p">$ </span>heroes run examples/gallery/00-first.hero
+<span class="o">20</span></code></pre>
+    </figure>
+    <p><code>function main()</code> defines where the program starts. It takes no arguments and returns no value, so there is no return type after the parentheses. A function that returns an integer declares it with <code>-&gt; i64</code>. <code>print</code> is built in: it prints its arguments one after another, then starts a new line.</p>
+
+    <h2 id="not-in-that-file">What is not in that file</h2>
+    <p>The file contains only the code the program needs. These rules reduce how much information you need to look up elsewhere:</p>
+    <ul>
+      <li>No import or include line. <code>print</code>, <code>len</code> and the rest of the built-ins are always available.</li>
+      <li>No class is needed to hold the functions, and no namespace block is needed to group names. The file already groups them.</li>
+      <li>No semicolons and no braces. Line breaks separate statements. Indentation shows which lines belong to a block.</li>
+      <li>No project configuration or build script. Give the compiler the source filename.</li>
+      <li>No forward declarations. Declaration order never matters, so two functions can call each other without either being announced first.</li>
+    </ul>
+
+    <h2 id="indentation">The indentation <em>is</em> the structure</h2>
+    <p>Indent each block by four spaces relative to the line that opens it. The rule applies at every level. A different indentation produces this error:</p>
+    <figure class="term">
+      <figcaption><span>terminal</span></figcaption>
+<pre><code><span class="p">$ </span>heroes check hello.hero
+<span class="msg"><span class="err">error</span>[indentation_not_multiple_of_4]: indentation must be exactly 4 spaces per level; found 2</span>
+  at hello.hero:2:1
+    |
+  2 |   print("hi")
+    | <span class="hat">^^</span></code></pre>
+    </figure>
+    <p>Tabs produce a separate error. Consistent indentation makes versions of a file easier to compare. <code>heroes fmt</code> prints code in the language&rsquo;s standard format. Files already in that format remain unchanged, byte for byte.</p>
+    <p>The rule is older than it looks. Python did not invent it: it took it from ABC, a teaching language from the same lab, and Guido van Rossum says so himself in Python&rsquo;s own documentation, calling ABC <i>the origin of many Python features, including the use of indentation for statement grouping</i>. Heroes takes the same idea and makes it stricter, because a rule with one spelling is a rule a model cannot get subtly wrong: exactly four spaces, never a tab.</p>
+
+    <h2 id="comments">Comments are where the documentation lives</h2>
+    <p>Write documentation in comments. <code>#</code> starts a comment that ends at the end of the line. Comments may contain Markdown, a text format for headings, lists and other elements. <code>##</code> opens a section:</p>
+    <figure class="file">
+      <figcaption><span>examples/gallery/01-points.hero</span><span class="lines">lines 1&ndash;4</span></figcaption>
+<pre style="--from: 0"><code><span class="l"><span class="c">## Points</span></span>
+<span class="l"><span class="c">#</span></span>
+<span class="l"><span class="c"># Records, their constructors, and UFCS. Every field is named at the call</span></span>
+<span class="l"><span class="c"># site, always — `Point(3, 4)` does not exist.</span></span></code></pre>
+    </figure>
+    <p>A comment directly above a declaration documents it, with no extra markers:</p>
+    <figure class="file">
+      <figcaption><span>examples/gallery/01-points.hero</span><span class="lines">lines 6&ndash;9</span></figcaption>
+<pre style="--from: 5"><code><span class="l"><span class="c"># A position on the integer grid.</span></span>
+<span class="l"><span class="k">record</span> <span class="d">Point</span></span>
+<span class="l">    x: <span class="ty">i64</span></span>
+<span class="l">    y: <span class="ty">i64</span></span></code></pre>
+    </figure>
+
+    <h2 id="modules">One file is one module</h2>
+    <p>When you need more than one file, organize them into modules. <code>use</code> makes another module available:</p>
+    <figure class="file">
+      <figcaption><span>examples/calculator/main.hero</span><span class="lines">line 31</span></figcaption>
+<pre style="--from: 30"><code><span class="l"><span class="k">use</span> eval</span></code></pre>
+    </figure>
+    <p>This line associates the name <code>eval</code> with <code>eval.hero</code> in the same directory. Prefix a function with that name to use it: <code>eval.calculate(text, env)</code>. Each module needs its own <code>use</code> line; there is no wildcard import to bring in all its names at once. You can rename a module with <code>as</code>, as <a href="/docs/modules/">chapter 12</a> shows. The prefix and the <code>use</code> line tell you which file to consult.</p>
+
+    <h2 id="verbs">The verbs</h2>
+    <p>The <code>heroes</code> command provides these subcommands, each with a specific task:</p>
+    <figure class="term">
+      <figcaption><span>terminal</span></figcaption>
+<pre class="keep"><code><span class="p">$ </span>heroes check program.hero    <span class="c"># names and types, no binary</span>
+<span class="p">$ </span>heroes run program.hero      <span class="c"># compile and execute</span>
+<span class="p">$ </span>heroes build program.hero    <span class="c"># compile only</span>
+<span class="p">$ </span>heroes test program.hero     <span class="c"># run the file&rsquo;s tests</span>
+<span class="p">$ </span>heroes fmt program.hero      <span class="c"># print the canonical form</span></code></pre>
+    </figure>
+    <p>Tests are part of the language. The points file shown above contains two:</p>
+    <figure class="term">
+      <figcaption><span>terminal</span></figcaption>
+<pre class="keep"><code><span class="p">$ </span>heroes test examples/gallery/01-points.hero
+<span class="o">ok   "the 3-4-5 triangle"
+ok   "a rectangle keeps its size when it moves"
+2 tests, all passed</span></code></pre>
+    </figure>
+
+    <div class="next">
+      <span class="label">Next chapter</span>
+      <a class="to" href="/docs/errors/"><small>2</small>Errors</a>
+      <p>Read a compiler message, apply its fix, and see what it does not catch.</p>
+      <p class="away">Run a program of your own: <a href="/start/">it takes five commands</a>. Or take <a href="/spec/">the whole language in one file</a>, and <a href="/examples/">every program already written in it</a>. <a href="/docs/">Back to the chapter list</a>.</p>
+    </div>
+  </article>
+
+  <aside class="onpage" aria-label="In this chapter">
+    <nav>
+      <span class="label">In this chapter</span>
+      <ol>
+        <li><a href="#the-whole-program">The whole program</a></li>
+        <li><a href="#not-in-that-file">What is not in that file</a></li>
+        <li><a href="#indentation">The indentation is the structure</a></li>
+        <li><a href="#comments">Comments are where the documentation lives</a></li>
+        <li><a href="#modules">One file is one module</a></li>
+        <li><a href="#verbs">The verbs</a></li>
+      </ol>
+    </nav>
+  </aside>
+</div>
+
+<div class="road" id="road" aria-hidden="true">
+  <svg class="corridor day" viewBox="0 -100 1600 600" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <circle class="glow" cx="800" cy="400" r="620"/>
+    <circle class="disc" cx="800" cy="400" r="150"/>
+    <use href="#corridor"/>
+  </svg>
+</div>
+
+<footer class="foot">
+  <div class="in">
+    <p class="sign">Only the road is left.</p>
+    <div class="about-foot">
+      <p>Every code block on this page is a slice of a file in the repository: <code>examples/gallery/00-first.hero</code>, <code>examples/gallery/01-points.hero</code> and <code>examples/calculator/main.hero</code>.</p>
+      <p>Built by <a href="https://giuseppearici.com/en/" rel="noopener">Giuseppe Arici</a>, CTO at Codermine, Brescia. Author of <a href="/about/"><i>Heroes of code</i></a>. Standing on <a href="/about/thanks/">a lot of other people&rsquo;s work</a>.</p>
+    </div>
+    <div>
+      <span class="label">Learn</span>
+      <ul><li><a href="/start/">Start</a></li><li><a href="/docs/">Docs</a></li><li><a href="/examples/">Examples</a></li><li><a href="/spec/">Specification</a></li><li><a href="/spec.md">spec.md, in one file</a></li></ul>
+    </div>
+    <div>
+      <span class="label">Library</span>
+      <ul><li><a href="/rebel/">Rebel</a></li><li><a href="/rebel/packages/">Packages</a></li><li><a href="/rebel/apps/">Applications</a></li></ul>
+    </div>
+    <div>
+      <span class="label">Project</span>
+      <ul><li><a href="/why/">Why</a></li><li><a href="/project/">Project</a></li><li><a href="/log/">Build log</a></li><li><a href="/about/">Author</a></li><li><a href="/about/thanks/">Thanks</a></li><li><a href="/it/docs/a-first-program/" lang="it" hreflang="it">Italiano</a></li></ul>
+    </div>
+    <p class="last"><a href="https://github.com/heroes-lang/heroes/releases/tag/v0.6.0" rel="noopener">heroes 0.6.0</a> &middot; &copy; 2026 Giuseppe Arici &middot; heroes-lang.org</p>
+  </div>
+</footer>
+
+</body>
+</html>
