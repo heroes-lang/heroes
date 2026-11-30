@@ -28,6 +28,31 @@
 # question depends on, as `cli/bound_ask.hero` keeps its answers: a warm build
 # asks clang nothing.
 #
+# **A name the library reads is saved only where the library writes otherwise
+# with it** (defect d-lane-ci14-triage-1, 2026-11-30, found by lane
+# ci14-triage on the CI's Windows leg). The reading counts as read every
+# identifier of a file the library enters, the part a condition skips
+# included, so a name the groups define that the library never reads was
+# saved, the platform's own, in a unit whose text is otherwise one on every
+# platform: on Windows `RSIZE_MAX`, which MSVC's `limits.h` defines through
+# the groups' headers and clang's `stdint.h` names only under
+# `__STDC_WANT_LIB_EXT1__`, and `SIZE_MAX`, around `heroes_standard.h` in 40
+# programs whose one text the other platforms bless (the CI's run
+# 46373339147, the box read 2026-11-30); on this Mac the 81
+# `MAC_OS_VERSION_*` and `MAC_OS_X_VERSION_*` of `AvailabilityVersions.h`,
+# which clang enters again for its lines past its include guard, in every
+# program binding the SDK's `sqlite3.h`. So the names read are asked of the
+# library itself in two parts, those the groups left as the library read
+# alone defines them (a third `-dM` table) and the others, each part read
+# again left defined: where what the library writes past the mark is the
+# same with the part as without it (`written`: its text, the files it enters
+# and leaves, every other macro it defines or undefines), the part is not
+# saved; where anything differs, or a pragma it writes names one of them
+# (clang reads `#pragma pack`'s words through macros `-E` prints as written),
+# all of it is, as before: `#define y1 5` over `<math.h>`'s `y1` is saved. A
+# group defining a name the library writes and one it never reads saves
+# both, the second needlessly.
+#
 # **Saved only where a unit defines them** (`emit/macro_guard.read_after`):
 # each program module is a unit of its own, and a name one module's header
 # defines, saved in another that defines it not, would be given back
@@ -46,6 +71,7 @@ use cli/toolchain
 use emit/c_text
 use emit/c_words
 use emit/externs as emit_externs
+use emit/guarded_names
 use emit/macro_guard
 use module/reading
 
@@ -55,10 +81,10 @@ constant MARK: str
     "\"hero-library-read\";"
 
 # The names `headers`' macros leave defined after the guard's close otherwise
-# than before the groups, that the C library read after the close reads,
-# sorted; `bound` the names the unit saves around the library already. None
-# where clang could not be asked: the unit's own compile then tells the
-# header as before.
+# than before the groups, that the C library read after the close reads and
+# writes otherwise with them, sorted; `bound` the names the unit saves around
+# the library already. None where clang could not be asked: the unit's own
+# compile then tells the header as before.
 function saved(t: toolchain.Toolchain, probe: compiling.Probe, headers: [str], bound: {str: bool}) -> [str]
     none: [str] = []
 
@@ -82,37 +108,163 @@ function saved(t: toolchain.Toolchain, probe: compiling.Probe, headers: [str], b
 
     if before.is_err() || after.is_err()
         return none
-    changed = defined_otherwise(
-        was: bound_said.defines(before.must()),
-        table: bound_said.defines(after.must()),
-        bound: bound
-    )
+    table = bound_said.defines(after.must())
+    changed = defined_otherwise(was: bound_said.defines(before.must()), table: table, bound: bound)
     out: [str] @= []
 
     if changed.len() > 0
-        read: [str] @= closed
-
-        for name in changed
-            read @ read.push("#undef " + name)
-
-        read @ read.push(MARK)
-        said = bound_ask.preprocessed(
+        alone = bound_ask.preprocessed(
             t,
             probe: probe,
-            text: strings.with_all(list: read, more: standard).join("\n") + "\n",
-            mode: ["-E"]
+            text: strings.with_all(list: seeds, more: [macro_guard.STANDARD_LINE]).join("\n") + "\n",
+            mode: ["-E", "-dM"]
         )
+        whole = library_reading(t, probe: probe, closed: closed, undefined: changed, standard: standard)
 
-        if said.is_err()
+        if alone.is_err() || whole.is_err()
             return none
-        words = read_words(said.must())
+        words = read_words(text_alone(whole.must()))
+        read: [str] @= []
 
         for name in changed
             if !words[name].is_err()
+                read @ read.push(name)
+
+        # The names read in two parts, those the groups left as the library
+        # alone defines them and the others, each left unsaved where the
+        # library writes the same with it as it does without.
+        otherwise = otherwise_than_alone(names: read, table: table, library: bound_said.defines(alone.must()))
+        others: {str: bool} @= {}
+
+        for name in otherwise
+            others[name] @ true
+
+        own: [str] @= []
+
+        for name in read
+            if others[name].is_err()
+                own @ own.push(name)
+
+        left: {str: bool} @= {}
+        base: str @= whole.must()
+
+        for part in [own, otherwise]
+            if part.len() > 0
+                undefined: [str] @= []
+                tried: {str: bool} @= {}
+
+                for name in part
+                    tried[name] @ true
+
+                for name in changed
+                    if tried[name].is_err() && left[name].is_err()
+                        undefined @ undefined.push(name)
+
+                # A part the library cannot be read with changes what it
+                # writes, as surely as one it reads otherwise: saved.
+                with_part = library_reading(t, probe: probe, closed: closed, undefined: undefined, standard: standard)
+
+                if !with_part.is_err() && !in_pragmas(base, names: tried) && written(base, names: tried) == written(with_part.must(), names: tried)
+                    for name in part
+                        left[name] @ true
+
+                    base @ with_part.must()
+
+        for name in read
+            if left[name].is_err()
                 out @ out.push(name)
 
     _ = kept.write(path: path, text: out.join("\n")).is_err()
     return out
+
+# What clang's preprocessor writes of the unit's opening and the library read
+# after the groups' close, each name of `undefined` undefined before `MARK`,
+# with every macro defined or undefined where it is (`-dD`); none where clang
+# could not be asked.
+function library_reading(t: toolchain.Toolchain, probe: compiling.Probe, closed: [str], undefined: [str], standard: [str]) -> str?
+    lines: [str] @= closed
+
+    for name in undefined
+        lines @ lines.push("#undef " + name)
+
+    lines @ lines.push(MARK)
+    return bound_ask.preprocessed(
+        t,
+        probe: probe,
+        text: strings.with_all(list: lines, more: standard).join("\n") + "\n",
+        mode: ["-E", "-dD"]
+    )
+
+# A reading's text but its `#define` and `#undef` lines, which `-E` alone
+# would not print: each stands in a file `read_words` reads whole.
+function text_alone(said: str) -> str
+    out: [str] @= []
+
+    for line in bound_said.rows(said)
+        if !strings.starts_with(text: line, prefix: "#define ") && !strings.starts_with(text: line, prefix: "#undef ")
+            out @ out.push(line)
+
+    return out.join("\n")
+
+# What the library writes in a reading past `MARK`: every line of its text,
+# each macro it defines or undefines but those of `names`, and each file it
+# enters or leaves, the question's own named by none, since each reading is a
+# file of its own; not a blank line nor a marker that only moves the row,
+# which one more or one fewer directive line moves without a word changing.
+function written(said: str, names: {str: bool}) -> [str]
+    out: [str] @= []
+    own: str @= ""
+    past: bool @= false
+
+    for line in bound_said.rows(said)
+        if bound_said.marker(line) && own == ""
+            own @ bound_said.marker_file(line)
+
+        if !past
+            past @ line == MARK
+        else if bound_said.marker(line)
+            flags = marker_flags(line)
+            file = bound_said.marker_file(line)
+
+            if strings.starts_with(text: flags, prefix: "1") || strings.starts_with(text: flags, prefix: "2")
+                named: str @= file
+
+                if file == own
+                    named @ ""
+                out @ out.push(named + " " + flags)
+        else if strings.trimmed(line) != "" && names[bound_said.directive_name(line)].is_err()
+            out @ out.push(line)
+
+    return out
+
+# Whether a pragma the library writes past `MARK` names a word of `names`:
+# clang reads some pragmas' words through the macros defined there, where
+# `-E` prints them as written (`#pragma pack(push, 8)` off Windows), so a part
+# such a word is of stays saved whatever the two readings write.
+function in_pragmas(said: str, names: {str: bool}) -> bool
+    past: bool @= false
+
+    for line in bound_said.rows(said)
+        if !past
+            past @ line == MARK
+        else if strings.starts_with(text: strings.trimmed(line), prefix: "#pragma")
+            # ORDER: none — any word of the line answers alike.
+            for word in keys(c_words.code_words(line, reserved: false))
+                if !names[word].is_err()
+                    return true
+
+    return false
+
+# The flags of a line marker, what follows its file's closing quote: `1` or
+# `2` first where it enters or leaves a file, none or `3` alone where it only
+# moves the row.
+function marker_flags(line: str) -> str
+    at: i64 @= line.len() - 1
+
+    while at >= 0 && line[at] != 34
+        at @ at - 1
+
+    return strings.trimmed(line.slice(from: at + 1, to: line.len()))
 
 # The names a kept answer holds, one a line.
 function names_of(text: str) -> [str]
@@ -132,6 +284,23 @@ function defined_otherwise(was: {str: bound_said.Define}, table: {str: bound_sai
 
     for name in sort(keys(table))
         if !c_words.is_reserved(name) && bound[name].is_err() && table[name].must().line != was[name].default(bound_said.Define(params: {}, body: "", line: "")).line
+            out @ out.push(name)
+
+    return out
+
+# ORDER: as `names` holds them. The names of `names` that `table` defines
+# otherwise than `library`, the C library read alone after the compiler's own
+# headers with no group before it, defines them, or that it leaves undefined:
+# the two parts `saved` asks the library about apart, since a name the groups
+# leave as the library itself defines it is the likeliest to change nothing
+# the library writes (C11 6.10.3p2 reads a definition written again the same
+# as one written once), and asked with the others one that does would keep
+# it saved.
+function otherwise_than_alone(names: [str], table: {str: bound_said.Define}, library: {str: bound_said.Define}) -> [str]
+    out: [str] @= []
+
+    for name in names
+        if library[name].is_err() || library[name].must().line != table[name].must().line
             out @ out.push(name)
 
     return out
@@ -192,6 +361,40 @@ test "the names the groups define otherwise than before them, but reserved and s
     bound: {str: bool} @= {}
     bound["LIMIT"] @ true
     assert defined_otherwise(was: before, table: after, bound: bound) == ["MOVED", "y1"]
+
+# The names the groups define otherwise than the library alone does: one it
+# defines another way and one it leaves undefined, never one written as the
+# library writes it, in the order asked (defect d-lane-ci14-triage-1).
+test "a name the groups leave as the library alone defines it is the library's own, never one defined another way"
+    library = bound_said.defines("#define RSIZE_MAX (SIZE_MAX >> 1)\n#define M_PI 3.14\n")
+    table = bound_said.defines("#define RSIZE_MAX (SIZE_MAX >> 1)\n#define M_PI 5\n#define y1 5\n")
+    assert otherwise_than_alone(names: ["y1", "RSIZE_MAX", "M_PI"], table: table, library: library) == ["y1", "M_PI"]
+
+# What a reading writes past the mark: its text, its files entered and left
+# and every other macro's line, never a tested name's own line, a blank line,
+# a marker that only moves the row or the name of the reading's own file; so
+# a definition the library skips where the name is defined reads the same as
+# one it makes where it is not, whatever file each reading was asked in.
+test "what the library writes is its text, its files and the other macros, never a tested name's own line, a blank or a row's marker"
+    named: {str: bool} @= {}
+    named["RSIZE_MAX"] @ true
+    without = "# 1 \"q.c\"\n#define RSIZE_MAX 9\nbefore;\n" + MARK + "\n# 1 \"lib.h\" 1 3\n#define RSIZE_MAX (SIZE_MAX >> 1)\n#define OTHER 1\nextern int f(void);\n# 3 \"q.c\" 2\n"
+    with = "# 1 \"r.c\"\nbefore;\n" + MARK + "\n# 1 \"lib.h\" 1 3\n\n#define OTHER 1\n# 9 \"lib.h\" 3\nextern int f(void);\n# 3 \"r.c\" 2\n"
+    assert written(without, names: named) == ["lib.h 1 3", "#define OTHER 1", "extern int f(void);", " 2"]
+    assert written(with, names: named) == written(without, names: named)
+    other: {str: bool} @= {}
+    other["OTHER"] @ true
+    assert written(with, names: other) != written(without, names: other)
+    assert text_alone("#define X 1\nint a;\n#undef X\n") == "int a;\n"
+
+# A word of a pragma the library writes past the mark keeps its part saved,
+# since clang may read it through a macro `-E` prints as written; a word of
+# the library's text or of a pragma before the mark does not.
+test "a pragma the library writes past the mark naming a word keeps it saved, never one before the mark or its text"
+    pushed: {str: bool} @= {}
+    pushed["push"] @ true
+    assert in_pragmas("before;\n#pragma pack(push, 8)\n" + MARK + "\n#pragma pack(push, 8)\n", names: pushed)
+    assert !in_pragmas("#pragma pack(push, 8)\n" + MARK + "\nint push;\n", names: pushed)
 
 # The words past the mark and in each file it enters, never the question's own
 # file nor a word before the mark.
@@ -265,6 +468,141 @@ test "a header defining every word of this machine's C library, the program bind
         if said.code == 0 != (pair[1] == "true")
             io.eprint(text: unit + ": " + read_file(dir + "/unit.err.txt").default("no answer"))
         assert said.code == 0 == (pair[1] == "true")
+
+    assert !process.remove_tree(dir).is_err()
+
+# DEFECT d-lane-ci14-triage-1, asked of clang on the machine that runs it, so
+# each leg holds its own library. A name this machine's C library read alone
+# defines as an object, written by a group's header as the library writes it,
+# is not saved, and the unit compiles under `-Werror`; a word the library's
+# text writes, defined by a group's header, is saved, so the test is not
+# blind. Each is the first such name in order that the compiler's own headers
+# do not define, C does not reserve, the guard does not give back and C does
+# not hold as a keyword.
+test "a name a header defines as the library itself defines it is not saved, a word of the library's text it defines is (defect d-lane-ci14-triage-1)"
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    dir = "build/selftest-library-own"
+    t.build @ dir
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    words = strings.with_all(list: compiling.probe_flags(), more: ["-I", t.runtime, "-I", dir])
+    no_digests: {str: str} = {}
+    probe = compiling.Probe(words: words, headers: [], read: ok(""), digests: no_digests)
+    seeds: [str] @= [macro_guard.FIRST_LINE]
+    seeds @ strings.with_all(list: seeds, more: c_text.includes(emit_externs.SEEDS))
+    own = bound_said.defines(
+        bound_ask.preprocessed(t, probe: probe, text: seeds.join("\n") + "\n", mode: ["-E", "-dM"]).must()
+    )
+    alone = bound_said.defines(
+        bound_ask.preprocessed(t, probe: probe, text: seeds.push(macro_guard.STANDARD_LINE).join("\n") + "\n", mode: ["-E", "-dM"]).must()
+    )
+    said = bound_ask.preprocessed(
+        t,
+        probe: probe,
+        text: seeds.push(MARK).push(macro_guard.STANDARD_LINE).join("\n") + "\n",
+        mode: ["-E"]
+    ).must()
+    text: [str] @= []
+    past: bool @= false
+
+    for line in bound_said.rows(said)
+        if past && !bound_said.marker(line)
+            text @ text.push(line)
+
+        past @ past || line == MARK
+
+    passed: {str: bool} @= {}
+
+    for word in guarded_names.names()
+        passed[word] @ true
+
+    # The words C11 holds as keywords and gnu11 adds (C11 6.4.1), never a
+    # header's macro here.
+    keywords = [
+        "asm"
+        "auto"
+        "break"
+        "case"
+        "char"
+        "const"
+        "continue"
+        "default"
+        "do"
+        "double"
+        "else"
+        "enum"
+        "extern"
+        "float"
+        "for"
+        "goto"
+        "if"
+        "inline"
+        "int"
+        "long"
+        "register"
+        "restrict"
+        "return"
+        "short"
+        "signed"
+        "sizeof"
+        "static"
+        "struct"
+        "switch"
+        "typedef"
+        "typeof"
+        "union"
+        "unsigned"
+        "void"
+        "volatile"
+        "while"
+    ]
+
+    for word in keywords
+        passed[word] @ true
+
+    same: str @= ""
+
+    for word in sort(keys(alone))
+        if same == "" && own[word].is_err() && passed[word].is_err() && !c_words.is_reserved(word) && strings.starts_with(text: alone[word].must().line, prefix: "#define " + word + " ")
+            same @ word
+
+    written_word: str @= ""
+
+    for word in sort(keys(c_words.code_words(text.join("\n"), reserved: false)))
+        if written_word == "" && own[word].is_err() && alone[word].is_err() && passed[word].is_err()
+            written_word @ word
+
+    assert same != ""
+    assert written_word != ""
+    assert !write_file(path: dir + "/same.h", text: alone[same].must().line + "\n").is_err()
+    assert !write_file(path: dir + "/written.h", text: "#define " + written_word + " hero_library_other\n").is_err()
+    no_names: {str: bool} = {}
+    units = [["same.h", same, "false"], ["written.h", written_word, "true"]]
+    at: i64 @= 0
+
+    for unit_of in units
+        where: {str: bool} @= {}
+
+        for name in saved(t, probe: probe, headers: [unit_of[0]], bound: no_names)
+            where[name] @ true
+
+        if where[unit_of[1]].is_err() == (unit_of[2] == "true")
+            io.eprint(
+                text: unit_of[1] + " in " + unit_of[0] + ": saved " + (!where[unit_of[1]].is_err()).to_str() + ", owed " + unit_of[2]
+            )
+        assert where[unit_of[1]].is_err() != (unit_of[2] == "true")
+        opened = strings.with_all(list: seeds, more: macro_guard.around(c_text.includes([unit_of[0]]), bound: no_names))
+        unit = dir + "/unit-" + at.to_str() + ".c"
+        at @ at + 1
+        body = strings.with_all(list: opened, more: macro_guard.read_after(bound: no_names, where: where)).join("\n")
+        assert !write_file(path: unit, text: body + "\nint hero_library_probe(void) { return 0; }\n").is_err()
+        line = strings.with_all(list: ["clang", "-Werror", "-fsyntax-only"], more: words).push(unit)
+        ran = process.run(program: "clang", words: line, out: process.discard(), err: dir + "/unit.err.txt")
+        assert ran.started
+
+        if ran.code != 0
+            io.eprint(text: unit + ": " + read_file(dir + "/unit.err.txt").default("no answer"))
+        assert ran.code == 0
 
     assert !process.remove_tree(dir).is_err()
 
