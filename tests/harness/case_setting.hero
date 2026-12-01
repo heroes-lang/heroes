@@ -319,7 +319,44 @@ function written_back(text: str, at: str, dir: str, root: str) -> str
     if at != dir
         moved @ swapped(text: moved, old: root + "/" + at, new: "<root>/" + dir)
         moved @ swapped(text: moved, old: at, new: dir)
-    return swapped(text: moved, old: root, new: "<root>")
+    return rooted(text: moved, root: root)
+
+# `text` with the repository's root written `<root>` wherever it stands as a
+# whole path, the byte before it and the byte after it naming no part of a
+# name: a root `/w` is never read inside `/words`. Linux arm64's container,
+# whose root is `/w`, had `heroes new --package`'s `internal/words.hero`
+# written `internal<root>ords.hero` (push 6's gate, 2026-12-01). An empty root
+# is no root.
+function rooted(text: str, root: str) -> str
+    if root.len() == 0
+        return text
+
+    out: [str] @= []
+    from: i64 @= 0
+    at: i64 @= 0
+
+    while at + root.len() <= text.len()
+        if strings.holds_at(s: text, part: root, at: at) && stands_apart(text: text, at: at, width: root.len())
+            out @ out.push(text.slice(from: from, to: at))
+            out @ out.push("<root>")
+            at @ at + root.len()
+            from @ at
+        else
+            at @ at + 1
+
+    out @ out.push(text.slice(from: from, to: text.len()))
+    return out.join("")
+
+# Whether the `width` bytes of `text` from `at` stand apart from any name around
+# them: the byte before and the byte after, where there is one, are in no name.
+function stands_apart(text: str, at: i64, width: i64) -> bool
+    alone_before = at == 0 || !in_a_name(text[at - 1])
+    alone_after = at + width == text.len() || !in_a_name(text[at + width])
+    return alone_before && alone_after
+
+# Whether a byte can stand inside a file's or a folder's name next to a root.
+function in_a_name(b: u8) -> bool
+    return b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9' || b == '_' || b == '-' || b == '.'
 
 function swapped_all(words: [str], old: str, new: str) -> [str]
     out: [str] @= []
@@ -358,6 +395,14 @@ test "a case's printed folder and root are written back as its own"
     )
     assert got == "tests/golden/check/x.case/main.hero:1:5: error[e]: through `<root>/tests/golden/check/x.case/linked`, in `<root>`"
     assert written_back(text: "outside `/r`", at: "d", dir: "d", root: "/r") == "outside `<root>`"
+
+test "a root is written back only where it stands as a whole path, never inside a longer name"
+    assert rooted(text: "wrote /w/greet/greet/internal/words.hero", root: "/w") == "wrote <root>/greet/greet/internal/words.hero"
+    assert rooted(text: "in /w and /w2 and x/w and /w.", root: "/w") == "in <root> and /w2 and x/w and /w."
+    assert rooted(text: "/w", root: "/w") == "<root>"
+    assert rooted(text: "/w/w", root: "/w") == "<root>/w"
+    assert rooted(text: "`C:/w`", root: "C:/w") == "`<root>`"
+    assert rooted(text: "no root here", root: "") == "no root here"
 
 test "a setting names only the variables whose empty value reads as unset, and links of two words"
     assert settable("PATH")

@@ -465,7 +465,7 @@ function replaced(text: str, work: str, root: str, windows: bool) -> str
         slashed @ slashed_work(text: text, work_path: root + "/" + work)
     once = swapped(text: slashed, old: root + "/" + work, new: "<work>")
     twice = swapped(text: once, old: work, new: "<work>")
-    return swapped(text: twice, old: root, new: "<root>")
+    return case_setting.rooted(text: twice, root: root)
 
 # **A path under the case's work folder, as Windows spells it, written with
 # `/`**: the compiler names a folder it resolved in the system's own spelling,
