@@ -680,9 +680,20 @@ static void hero_sig_left_by_jump(HeroSignalStack *own, const HeroSigEntry *e, u
 }
 
 /* The thread seen running at `frame`: every span its stack holds above the
- * frame runs again, from the frame up. */
+ * frame runs again, from the frame up. WALKED WITH EVERY SIGNAL BUT A FAULT'S
+ * HELD (defect d-lane-ci17triage-4): every handler's entry walks the spans
+ * (`hero_sig_wrapper`), so a handler taken inside a walk, a second signal or
+ * the same one under `SA_NODEFER`, walked them too and removed the span the
+ * walk in progress was removing; that walk then read the count as -1, copied
+ * slot -1 into the slot it held, stored the count -1, and the next span was
+ * written one slot before the arrays, over `alt_seen` (Linux arm64
+ * `--sanitize -O0`: UndefinedBehaviorSanitizer's *index -1 out of bounds for
+ * type 'uintptr_t[16]'* here, `run/fixedbugs-a-signal-taken-inside-another-
+ * handlers-entry-...`). The adds run under a jump's prune's hold already. */
 static void hero_sig_relived(HeroSignalStack *own, uintptr_t frame) {
-    if (own == NULL) return;
+    if (own == NULL || own->left_n <= 0) return;
+    sigset_t was;
+    hero_signal_hold_all(&was);
     for (int k = own->left_n - 1; k >= 0; k -= 1) {
         if (!(frame >= own->left_slo[k] && frame < own->left_shi[k]) || frame >= own->left_hi[k]) continue;
         if (frame > own->left_lo[k]) {
@@ -697,6 +708,7 @@ static void hero_sig_relived(HeroSignalStack *own, uintptr_t frame) {
         atomic_signal_fence(memory_order_seq_cst);
         own->left_n = last;
     }
+    pthread_sigmask(SIG_SETMASK, &was, NULL);
 }
 
 /* Whether `t` lies inside the frames of a handler left by a jump. */

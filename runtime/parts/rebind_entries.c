@@ -552,7 +552,10 @@ static void hero_rebind_left_by_jump(HeroSignalStack *own, const HeroRebindEntry
 /* The thread seen running at `frame`: every span its stack holds above the
  * frame runs again, from the frame up. */
 static void hero_rebind_relived(HeroSignalStack *own, uintptr_t frame) {
-    if (own == NULL) return;
+    if (own == NULL || own->left_n <= 0) return;
+    /* Held as `hero_sig_relived` is (defect d-lane-ci17triage-4). */
+    sigset_t was;
+    hero_signal_hold_all(&was);
     for (int k = own->left_n - 1; k >= 0; k -= 1) {
         if (!(frame >= own->left_slo[k] && frame < own->left_shi[k]) || frame >= own->left_hi[k]) continue;
         if (frame > own->left_lo[k]) {
@@ -567,6 +570,7 @@ static void hero_rebind_relived(HeroSignalStack *own, uintptr_t frame) {
         atomic_signal_fence(memory_order_seq_cst);
         own->left_n = last;
     }
+    pthread_sigmask(SIG_SETMASK, &was, NULL);
 }
 
 /* Whether `t` lies inside the frames of a handler left by a jump. */
@@ -929,6 +933,58 @@ static void hero_rebind_settle(void);
 static bool hero_cb_held_defer(hero_rebind_catcher catcher, int style, int sig, const siginfo_t *info, void *context);
 static bool hero_cb_held_take(int sig, siginfo_t *into);
 
+/* A HANDLER'S RECORD KEPT WITH EVERY SIGNAL BUT A FAULT'S HELD (defect
+ * d-lane-ci17triage-4), as `hero_sig_wrapper` keeps it: its entry walked,
+ * pushed and marked, and at its return judged and dropped, none of it
+ * interleaved with a handler taken meanwhile (a second signal, or the same
+ * under `SA_NODEFER`), whose own push took the slot one in progress had
+ * read and whose drop then dropped an entry it did not own, so that one's
+ * return was refused as made after a jump had left it. Frames the sanitizer
+ * instruments, unlike the trampoline's, so the mask's words lie where it was
+ * told; and nothing written through a pointer into the trampoline's frame,
+ * whose bytes the sanitizer was never told of: the entry's serial and
+ * whether the record was full come back by value. `me` is the trampoline's
+ * frame. */
+typedef struct {
+    uint64_t mine;
+    bool lost;
+} HeroRebindEntered;
+
+__attribute__((noinline)) static HeroRebindEntered hero_rebind_entered(HeroSignalStack *own, uintptr_t me,
+                                                                       void *context) {
+    HeroRebindEntered r = {0, false};
+    sigset_t was;
+    hero_signal_hold_all(&was);
+    hero_rebind_relived(own, me);
+    uintptr_t cut_from = 0, cut_to = 0;
+    bool cut = hero_signal_in_switch(own, context, &cut_from, &cut_to);
+    uintptr_t al = 0, ah = 0;
+    if (!hero_rebind_alt_now(&al, &ah) || me < al || me >= ah) al = ah = 0;
+    if (!hero_rebind_push(own, me, al, ah, 0, &r.mine)) {
+        own->lost += 1;
+        r.lost = true;
+    }
+    hero_signal_mark_cut(own, r.mine, cut, cut_from, cut_to);
+    hero_signal_mark_from(own, r.mine, context);
+    pthread_sigmask(SIG_SETMASK, &was, NULL);
+    return r;
+}
+
+__attribute__((noinline)) static void hero_rebind_ended(HeroSignalStack *own, uint64_t mine, bool lost) {
+    sigset_t was;
+    hero_signal_hold_all(&was);
+    if (mine != 0) hero_rebind_returned(own, mine);
+    if (mine != 0) {
+        for (int i = own->depth - 1; i >= 0; i -= 1) {
+            HeroRebindEntry *e = &own->entries[i];
+            if (e->dead) continue;
+            if (e->serial == mine || (e->serial > mine && !hero_rebind_pinned(e))) hero_rebind_drop(own, i);
+        }
+    }
+    if (lost && own->lost > 0) own->lost -= 1;
+    pthread_sigmask(SIG_SETMASK, &was, NULL);
+}
+
 /* The kernel's call of the catcher, made here in its place, so its C type is
  * not checked, for `parts/siginstall.c`'s wrapper's reason; nor is its frame
  * instrumented by AddressSanitizer (it leaves by `__sigreturn`; panel 251).
@@ -956,31 +1012,12 @@ __attribute__((no_sanitize("function", "address"))) static void hero_rebind_tram
     uint64_t mine = 0;
     bool lost = false;
     if (own != NULL) {
-        uintptr_t me = (uintptr_t)__builtin_frame_address(0);
-        hero_rebind_relived(own, me);
-        uintptr_t cut_from = 0, cut_to = 0;
-        bool cut = hero_signal_in_switch(own, context, &cut_from, &cut_to);
-        uintptr_t al = 0, ah = 0;
-        if (!hero_rebind_alt_now(&al, &ah) || me < al || me >= ah) al = ah = 0;
-        if (!hero_rebind_push(own, me, al, ah, 0, &mine)) {
-            own->lost += 1;
-            lost = true;
-        }
-        hero_signal_mark_cut(own, mine, cut, cut_from, cut_to);
-        hero_signal_mark_from(own, mine, context);
+        HeroRebindEntered entered = hero_rebind_entered(own, (uintptr_t)__builtin_frame_address(0), context);
+        mine = entered.mine;
+        lost = entered.lost;
     }
     catcher(sig, info, context);
-    if (own != NULL && mine != 0) hero_rebind_returned(own, mine);
-    if (own != NULL) {
-        if (mine != 0) {
-            for (int i = own->depth - 1; i >= 0; i -= 1) {
-                HeroRebindEntry *e = &own->entries[i];
-                if (e->dead) continue;
-                if (e->serial == mine || (e->serial > mine && !hero_rebind_pinned(e))) hero_rebind_drop(own, i);
-            }
-        }
-        if (lost && own->lost > 0) own->lost -= 1;
-    }
+    if (own != NULL) hero_rebind_ended(own, mine, lost);
     __sigreturn(context, HERO_REBIND_RETURN_FLAVOR, token);
     __builtin_trap();
 }
