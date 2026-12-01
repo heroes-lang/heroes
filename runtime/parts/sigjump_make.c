@@ -153,14 +153,28 @@ void hero_ctx_end(void);
 void hero_ctx_call(void);
 #endif
 
+/* The known range holding `at`, where one does: every range `makecontext`
+ * handed out and nothing overlapped since, whether or not it may hold frames
+ * (`parts/sigentries.c`, A RANGE OUTLIVES THE MEMORY IT NAMES). Asked by the
+ * end's watch alone, at a switch into a context before that switch enters its
+ * range; so here, beside it, and only where contexts decode, where it is
+ * (lane stalerange: defined in `sigentries.c` once its other readers asked
+ * the range's life, clang's `-Wall` called it unused wherever the watch is
+ * not built). */
+static bool hero_sig_known_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) { return hero_sig_range_slot(at, lo, hi) >= 0; }
+
 /* The return a coroutine's own function saves in its frame record, where the
  * runtime sends its return through `hero_ctx_end` or calls it from
  * `hero_ctx_call` (lane stalerange, `hero_sig_range_leaving`): no other frame
  * returns there. */
+#if defined(__aarch64__)
 void hero_ctx_call_back(void);
-__attribute__((unused)) static bool hero_sig_base_return(uintptr_t ret) {
+static bool hero_sig_base_return(uintptr_t ret) {
     return ret == (uintptr_t)hero_ctx_call_back || ret == (uintptr_t)hero_ctx_end;
 }
+#else
+static bool hero_sig_base_return(uintptr_t ret) { return ret == (uintptr_t)hero_ctx_end; }
+#endif
 
 static void hero_ctx_watch_end(const ucontext_t *ucp) {
     uintptr_t start = atomic_load_explicit(&hero_ctx_start_routine, memory_order_acquire);
@@ -191,7 +205,7 @@ void hero_ctx_ended(uintptr_t sp, const ucontext_t *link) {
     hero_fiber_jump(hero_jmp_context_sp(link));
 }
 #else
-__attribute__((unused)) static bool hero_sig_base_return(uintptr_t ret) {
+static bool hero_sig_base_return(uintptr_t ret) {
     (void)ret;
     return false;
 }

@@ -176,6 +176,9 @@ static _Atomic uintptr_t hero_sig_stack_anchor[HERO_SIG_STACKS];
 static _Atomic uintptr_t hero_sig_stack_anchor_w0[HERO_SIG_STACKS];
 static _Atomic uintptr_t hero_sig_stack_anchor_w1[HERO_SIG_STACKS];
 static _Atomic int hero_sig_stack_gone[HERO_SIG_STACKS];
+/* Whether the range lies inside the stack of the thread that handed it to
+ * `makecontext`, carved from it, record or not (lane stalerange, step 261c). */
+static _Atomic int hero_sig_stack_own[HERO_SIG_STACKS];
 /* The record of the coroutine's own function, its outermost frame on the
  * range (0 for none seen), and its two words, kept at a switch or a jump
  * leaving the range from inside it (`hero_sig_range_leaving`). */
@@ -215,7 +218,8 @@ void hero_sig_known_stack(const void *context, bool held) {
         uintptr_t l = atomic_load(&hero_sig_stack_lo[i]), h = atomic_load(&hero_sig_stack_hi[i]);
         if (h > l && l < hi && lo < h) {
             hero_sig_stack_put(i, 0, 0);
-            if (atomic_exchange(&hero_sig_stack_anchor[i], 0) != 0) atomic_fetch_sub(&hero_sig_stack_carved, 1);
+            atomic_store(&hero_sig_stack_anchor[i], 0);
+            if (atomic_exchange(&hero_sig_stack_own[i], 0) != 0) atomic_fetch_sub(&hero_sig_stack_carved, 1);
         }
         if (atomic_load(&hero_sig_stack_ctx[i]) == (uintptr_t)context) atomic_store(&hero_sig_stack_ctx[i], 0);
     }
@@ -233,13 +237,15 @@ void hero_sig_known_stack(const void *context, bool held) {
     atomic_store_explicit(&hero_sig_stack_state[at], state, memory_order_relaxed);
     atomic_store(&hero_sig_stack_ctx[at], (uintptr_t)context);
     atomic_store(&hero_sig_stack_link[at], (uintptr_t)uc->uc_link);
-    if (atomic_load(&hero_sig_stack_anchor[at]) != 0) atomic_fetch_sub(&hero_sig_stack_carved, 1);
+    if (atomic_exchange(&hero_sig_stack_own[at], 0) != 0) atomic_fetch_sub(&hero_sig_stack_carved, 1);
     atomic_store(&hero_sig_stack_anchor_w0[at], w0);
     atomic_store(&hero_sig_stack_anchor_w1[at], w1);
     atomic_store(&hero_sig_stack_anchor[at], anchor);
     atomic_store(&hero_sig_stack_gone[at], 0);
     atomic_store(&hero_sig_stack_base[at], 0);
-    if (anchor != 0) atomic_fetch_add(&hero_sig_stack_carved, 1);
+    bool carved = own != NULL && own->hi > own->lo && lo >= own->lo && hi <= own->hi;
+    atomic_store(&hero_sig_stack_own[at], carved ? 1 : 0);
+    if (carved) atomic_fetch_add(&hero_sig_stack_carved, 1);
     hero_sig_stack_put((int)at, lo, hi);
     atomic_store_explicit(&hero_sig_stack_any, 1, memory_order_release);
     atomic_store(&hero_sig_stack_writing, 0);
@@ -317,12 +323,7 @@ static int hero_sig_range_slot(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
     return -1;
 }
 
-/* The known range holding `at`, where one does: every range `makecontext`
- * handed out and nothing overlapped since, whether or not it may hold frames.
- * Asked by the end's watch alone (`hero_ctx_watch_end`), at a switch into a
- * context before that switch enters its range.
- *
- * A RANGE OUTLIVES THE MEMORY IT NAMES (lane stalerange): nothing removes it
+/* A RANGE OUTLIVES THE MEMORY IT NAMES (lane stalerange): nothing removes it
  * but a later range over it, so a block carved from the thread's own stack by
  * a helper that has since returned, or a block given back and mapped again,
  * stays named here while the thread's own frames, or C's, stand in it. Every
@@ -335,8 +336,9 @@ static int hero_sig_range_slot(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
  * stopped: a jump onto another thread's own stack made where its save lay in
  * such a range; a callback given 64 KiB where the thread's stack had
  * megabytes; the stacks of callbacks left by `setcontext` held until 1 GiB;
- * and the values a C jump abandons never released. */
-static bool hero_sig_known_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) { return hero_sig_range_slot(at, lo, hi) >= 0; }
+ * and the values a C jump abandons never released. Any range at all is asked
+ * by the end's watch alone (`hero_sig_known_range`, `parts/sigjump_make.c`,
+ * beside it and under its condition). */
 
 /* Whether the range in slot `i`, carved from a thread's own stack, is gone:
  * known so, or its frame's record moved (`hero_stack_anchor_moved`), which is
@@ -344,11 +346,11 @@ static bool hero_sig_known_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) { r
 static bool hero_sig_range_gone(int i) {
     if (atomic_load_explicit(&hero_sig_stack_gone[i], memory_order_relaxed) != 0) return true;
     uintptr_t anchor = atomic_load(&hero_sig_stack_anchor[i]);
-    if (anchor == 0) return false;
+    if (anchor == 0 && atomic_load(&hero_sig_stack_base[i]) == 0) return false;
     const HeroSignalStack *own = hero_sig_own();
     uintptr_t base = atomic_load(&hero_sig_stack_base[i]);
-    if (!hero_stack_anchor_moved(own, anchor, atomic_load(&hero_sig_stack_anchor_w0[i]),
-                                 atomic_load(&hero_sig_stack_anchor_w1[i])) &&
+    if ((anchor == 0 || !hero_stack_anchor_moved(own, anchor, atomic_load(&hero_sig_stack_anchor_w0[i]),
+                                                 atomic_load(&hero_sig_stack_anchor_w1[i]))) &&
         (base == 0 || !hero_stack_anchor_moved(own, base, atomic_load(&hero_sig_stack_base_w0[i]),
                                                atomic_load(&hero_sig_stack_base_w1[i])))) {
         return false;
@@ -373,8 +375,7 @@ static void hero_sig_range_leaving(const HeroSignalStack *own, uintptr_t here) {
     if (atomic_load_explicit(&hero_sig_stack_carved, memory_order_relaxed) == 0 || own == NULL) return;
     uintptr_t lo = 0, hi = 0;
     int i = hero_sig_range_slot(here, &lo, &hi);
-    if (i < 0 || atomic_load(&hero_sig_stack_anchor[i]) == 0 || atomic_load(&hero_sig_stack_base[i]) != 0) return;
-#if defined(__aarch64__)
+    if (i < 0 || atomic_load(&hero_sig_stack_own[i]) == 0 || atomic_load(&hero_sig_stack_base[i]) != 0) return;
     uintptr_t fp = here;
     for (int step = 0; step < 4096; step += 1) {
         if ((fp & 15) != 0 || fp < lo || hi - fp < 16) return;
@@ -389,9 +390,6 @@ static void hero_sig_range_leaving(const HeroSignalStack *own, uintptr_t here) {
         if (next <= fp) return;
         fp = next;
     }
-#else
-    (void)i;
-#endif
 }
 
 /* THE THREAD SEEN ABOVE A RANGE CARVED FROM ITS OWN STACK (lane stalerange,
@@ -415,7 +413,7 @@ static void hero_sig_ranges_seen(const HeroSignalStack *own, uintptr_t sp, uintp
     if (atomic_load_explicit(&hero_sig_stack_carved, memory_order_relaxed) == 0) return;
     if (own == NULL || own->hi <= own->lo || sp < own->lo || sp >= own->hi) return;
     for (int i = 0; i < HERO_SIG_STACKS; i += 1) {
-        if (atomic_load_explicit(&hero_sig_stack_anchor[i], memory_order_relaxed) == 0) continue;
+        if (atomic_load_explicit(&hero_sig_stack_own[i], memory_order_relaxed) == 0) continue;
         uintptr_t l = atomic_load(&hero_sig_stack_lo[i]), h = atomic_load(&hero_sig_stack_hi[i]);
         if (h <= l || l < own->lo || h > own->hi) continue;
         if (sp >= h) {

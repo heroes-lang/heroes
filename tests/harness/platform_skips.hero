@@ -374,6 +374,17 @@ function unbuildable_on_windows() -> [Skip]
         Skip(name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-a-region-carved-from-the-threads-own-leave-a-large-value-alone.hero", why: SYSV_SWITCH_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-a-carved-region-ended-first-to-last-leave-a-large-value-alone.hero", why: SYSV_SWITCH_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-a-heap-region-each-keep-their-large-values.hero", why: SYSV_SWITCH_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-a-c-jump-made-where-a-helper-abandoned-a-coroutine-gives-back-what-the-callback-held.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-a-c-jump-made-where-a-helper-once-carved-a-coroutines-stack-gives-back-what-the-callback-held.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-a-callback-c-calls-where-a-helper-once-carved-a-coroutines-stack-has-the-threads-room.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-a-handler-jumping-back-where-a-helper-abandoned-a-coroutine-lets-a-callback-run.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-a-jump-onto-mains-save-where-a-helper-abandoned-a-coroutine-is-refused-as-another-threads.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-a-jump-onto-mains-save-where-a-helper-called-again-carves-nothing-is-refused-as-another-threads.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-a-jump-onto-mains-save-where-a-helper-once-made-a-context-is-refused-as-another-threads.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-a-jump-onto-mains-save-where-a-helper-once-ran-a-coroutine-is-refused-as-another-threads.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-callbacks-left-by-setcontext-where-a-helper-once-carved-a-coroutines-stack-are-given-back.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-a-heap-region-ended-first-to-last-each-keep-their-large-values.hero", why: SYSV_SWITCH_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-one-heap-region-over-makecontext-each-keep-their-large-values.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2848-a-handler-setcontexts-into-a-context-makecontext-made-on-the-runners-frame-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
@@ -952,7 +963,12 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # first or last steps: their header refused at `ucontext.h` not found by
     # `zig cc` 0.15.2 for both Windows targets, the header alone, on 2026-12-01
     # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 290
+    # Then the 11 of lane stalerange (steps 261a to 261d), a helper that carved,
+    # ran or abandoned a coroutine's stack from the thread's own: their headers
+    # refused at `alloca.h` and then at `ucontext.h` not found by `zig cc` 0.15.2
+    # for both Windows targets, the header alone, on 2026-12-01
+    # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 301
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

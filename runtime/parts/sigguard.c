@@ -1282,11 +1282,14 @@ __attribute__((unused)) static bool hero_signal_on_another(const HeroSignalStack
  * helper's own, and its words change once the helper returned and another
  * call stood there.
  *
- * Only on AArch64, whose two systems here keep frame records (Darwin's ABI,
- * and clang's default on Linux, measured); a record is believed only where it
- * is 16-aligned, rises inside the thread's stack, and the return address it
- * saved follows a call instruction (`BL`, `BLR` or an authenticated `BLR`),
- * so a register holding something else is never read as one. Where the chain
+ * On AArch64, whose two systems here keep frame records (Darwin's ABI, and
+ * clang's default on Linux, measured), and on x86-64, where the units this
+ * compiler builds and its runtime keep them (`-fno-omit-frame-pointer`,
+ * `selfhost/cli/flags.hero`; measured under Rosetta, Linux x86-64, glibc
+ * 2.39, step 261c); a record is believed only where it is 16-aligned, rises
+ * inside the thread's stack, and the return address it saved follows a call
+ * instruction (`BL`, `BLR` or an authenticated `BLR`; `CALL`), so a register
+ * holding something else is never read as one. Where the chain
  * is not so (C built without frame records between the call and the carving
  * frame) no record is kept, and the range is read by its life alone, as
  * before. A record that comes back unchanged though its frame returned (the
@@ -1305,6 +1308,36 @@ static bool hero_stack_called(uintptr_t ret) {
     return (insn & 0xFC000000u) == 0x94000000u || (insn & 0xFFFFFC1Fu) == 0xD63F0000u ||
            (insn & 0xFEFFF800u) == 0xD63F0800u;
 }
+#elif defined(__x86_64__)
+/* On x86-64 the return address follows a `call`: `E8` and a 32-bit offset, or
+ * `FF` with a ModRM byte whose reg field is 2, its length read from the ModRM
+ * (and SIB) byte, a REX prefix before it moving nothing (Intel's manual, the CALL
+ * instruction). The eight bytes before `ret` copied by the kernel. */
+static bool hero_stack_called(uintptr_t ret) {
+    if (ret < 16) return false;
+    uintptr_t lo = (ret - 8) & ~(uintptr_t)7, w[2] = {0, 0};
+    if (!hero_signal_word(lo, &w[0]) || !hero_signal_word(lo + 8, &w[1])) return false;
+    const unsigned char *bytes = (const unsigned char *)w;
+    size_t end = (size_t)(ret - lo);
+    if (end >= 5 && bytes[end - 5] == 0xE8) return true;
+    for (size_t len = 2; len <= 7 && len <= end; len += 1) {
+        size_t at = end - len;
+        if (bytes[at] != 0xFF || at + 1 >= end) continue;
+        unsigned modrm = bytes[at + 1], mod = modrm >> 6, rm = modrm & 7;
+        if ((modrm & 0x38) != 0x10) continue;
+        size_t want = 2;
+        if (mod != 3 && rm == 4) {
+            want += 1;
+            if (at + 2 >= end) continue;
+            if (mod == 0 && (bytes[at + 2] & 7) == 5) want += 4;
+        }
+        if (mod == 0 && rm == 5) want += 4;
+        if (mod == 1) want += 1;
+        if (mod == 2) want += 4;
+        if (want == len) return true;
+    }
+    return false;
+}
 #endif
 
 /* The record above `[range_lo, range_hi)` in the chain from `fp`, on the
@@ -1314,7 +1347,7 @@ static bool hero_stack_called(uintptr_t ret) {
 __attribute__((unused)) static bool hero_stack_anchor_find(uintptr_t fp, uintptr_t lo, uintptr_t hi, uintptr_t range_lo,
                                                            uintptr_t range_hi, uintptr_t *at, uintptr_t *w0,
                                                            uintptr_t *w1) {
-#if defined(__aarch64__)
+#if defined(__aarch64__) || defined(__x86_64__)
     for (int step = 0; step < 4096; step += 1) {
         if ((fp & 15) != 0 || fp < lo || hi - fp < 16) return false;
         if (fp >= range_lo && fp < range_hi) return false;
