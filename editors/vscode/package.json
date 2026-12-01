@@ -49,7 +49,7 @@
         ],
         "configuration": "./language-configuration.json",
         "icon": {
-          "light": "./icons/hero-file.svg",
+          "light": "./icons/hero-file-light.svg",
           "dark": "./icons/hero-file.svg"
         }
       }

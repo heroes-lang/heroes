@@ -4,6 +4,9 @@
     "_hero": {
       "iconPath": "./hero-file.svg"
     },
+    "_hero_light": {
+      "iconPath": "./hero-file-light.svg"
+    },
     "_code": {
       "iconPath": "./code.svg"
     },
@@ -72,6 +75,14 @@
   },
   "languageIds": {
     "hero": "_hero"
+  },
+  "light": {
+    "fileExtensions": {
+      "hero": "_hero_light"
+    },
+    "languageIds": {
+      "hero": "_hero_light"
+    }
   },
   "hidesExplorerArrows": false
 }

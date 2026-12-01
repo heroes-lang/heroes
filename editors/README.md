@@ -124,7 +124,8 @@ has not been checked here.
 ```
 
 `.hero` gets the real Aladdin Sane bolt (`vscode/icons/hero-file.svg` — the
-same path the site header draws, red over blue). It is a *small* set, not a
+same paths the site's header and favicon draw, the sun's orange with a slate
+face, and `hero-file-light.svg` with the darker slate for a light theme). It is a *small* set, not a
 full theme: the file types this repo actually contains get a
 distinguishable shape (code, prose, data) and everything else gets a plain
 sheet. That is enough that switching is not a downgrade while working here,
