@@ -12,7 +12,7 @@
     Il compilatore di Heroes è scritto in Heroes. Compilarlo richiede dati annidati, tabelle di nomi, ricorsione, gestione degli errori e programmi distribuiti su più file. È una prova concreta di come il linguaggio gestisce un programma complesso.
   </p>
   <p>
-    Il repository, l&rsquo;archivio del progetto, contiene il compilatore anche in un unico file C generato. Puoi compilarlo su un computer dove Heroes non è installato. Poi usi il compilatore ottenuto per tradurre i propri sorgenti in C e confronti i due file. Fallo su una release, la versione che il progetto ha pubblicato:
+    Il repository, l&rsquo;archivio del progetto, contiene il compilatore anche in un unico file C generato. Puoi compilarlo su un computer dove Heroes non è installato. Poi usi il compilatore ottenuto per tradurre in C i suoi stessi sorgenti e confronti i due file. Fallo su una release, la versione che il progetto ha pubblicato:
   </p>
   <pre class="fixpoint"><code>$ git checkout v{{version}}
 $ clang -I runtime seed/heroes.c runtime/runtime.c -o heroes
@@ -34,26 +34,26 @@ $ cmp out.c seed/heroes.c
     <li><span class="n">{{modules}}+</span><span class="what">moduli di Heroes</span></li>
     <li><span class="n">{{linesK}}k+</span><span class="what">righe, e crescono</span></li>
     <li><span class="n">0</span><span class="what">TODO, FIXME o HACK nel compilatore</span></li>
-    <li><span class="n">{{sittings}}+</span><span class="what">sedute di design nei record</span></li>
+    <li><span class="n">{{sittings}}+</span><span class="what">sedute di design registrate</span></li>
   </ul>
   <p>
-    Heroes implementa tutte le parti del compilatore: l&rsquo;analisi delle parole e della struttura del codice, l&rsquo;associazione dei nomi alle dichiarazioni, il controllo dei tipi, la rappresentazione intermedia del programma e i suoi controlli, la gestione della memoria, la traduzione in C, le verifiche sulle librerie esterne, i messaggi d&rsquo;errore, il formattatore e i comandi.
+    Ogni parte del compilatore è scritta in Heroes: l&rsquo;analisi delle parole e della struttura del codice, l&rsquo;associazione dei nomi alle dichiarazioni, il controllo dei tipi, la rappresentazione intermedia del programma e i suoi controlli, la gestione della memoria, la traduzione in C, le verifiche sulle librerie esterne, i messaggi d&rsquo;errore, il formattatore e i comandi.
   </p>
 
   <h3>Gli errori trovati compilando i propri sorgenti</h3>
   <p>
-    Il nuovo compilatore ha inizialmente rifiutato i propri sorgenti: segnalava, per errore, una struttura che conteneva se stessa. L&rsquo;indagine ha individuato difetti sia nel compilatore nuovo sia in quello precedente. Uno riguardava la sottolineatura dei messaggi d&rsquo;errore, che copriva l&rsquo;annotazione usata dal test per verificarla.
+    Il nuovo compilatore ha inizialmente rifiutato i propri sorgenti: segnalava, per errore, una struttura che conteneva se stessa. L&rsquo;indagine ha individuato difetti sia nel compilatore nuovo sia in quello precedente. Uno riguardava la sottolineatura dei messaggi d&rsquo;errore, che copriva l&rsquo;annotazione usata dal test per verificarne la posizione.
   </p>
   <p>
     Compilare i sorgenti del compilatore mette alla prova molte forme del linguaggio nello stesso programma. Diversi difetti avevano la stessa causa: un salto di ciclo dentro un ramo di <code>match</code> saltava l&rsquo;istruzione che aggiornava un indice gestito a mano.
   </p>
   <p>
-    L&rsquo;ultima differenza tra i due file riguardava l&rsquo;ordine delle righe. Nel compilatore precedente alcune liste erano già ordinate; nel nuovo serviva un ordinamento esplicito, come indicavano le note lasciate nei sorgenti. Le mappe non garantiscono un ordine: aggiungendo gli ordinamenti mancanti, i file sono diventati identici.
+    L&rsquo;ultima differenza tra i due file riguardava l&rsquo;ordine delle righe. Nel compilatore precedente alcune liste erano già ordinate; nel nuovo serviva un ordinamento esplicito, come indicavano le note lasciate nei sorgenti. Le mappe non garantiscono un ordine. Aggiunti gli ordinamenti mancanti, i file sono diventati identici.
   </p>
 
   <h2 id="panel">Come si valutano le modifiche al linguaggio <span class="nod">&middot; <a href="/it/about/thanks/#five-years">five years</a></span></h2>
   <p>
-    Le modifiche alla sintassi, alle regole del linguaggio, ai messaggi d&rsquo;errore o alla struttura del compilatore vengono esaminate da un panel di cinque seggi. Ogni seggio riceve materiale diverso e quattro possono porre un veto. Le modifiche interne al compilatore o al runtime, il codice di supporto all&rsquo;esecuzione, passano da due dei cinque se non cambiano sintassi, messaggi d&rsquo;errore o specifica.
+    Le modifiche alla sintassi, alle regole del linguaggio, ai messaggi d&rsquo;errore o alla struttura del compilatore vengono esaminate da un panel di cinque seggi. Ogni seggio riceve materiale diverso e quattro possono porre un veto. Le modifiche interne al compilatore o al runtime, il codice che sostiene un programma mentre gira, passano da due dei cinque se non cambiano sintassi, messaggi d&rsquo;errore o specifica.
   </p>
   <ul class="seats">
     <li><span class="who">Il lettore</span><span>Riceve la specifica e programmi d&rsquo;esempio, senza il documento di design né i sorgenti del compilatore. Verifica con prove concrete se il linguaggio si capisce. <span class="veto">veto</span></span></li>
@@ -96,7 +96,7 @@ $ cmp out.c seed/heroes.c
 19. Never crashing in the same car: what C might keep, Heroes assumes it keeps.
 20. We can be heroes, just for one day.</code></pre>
   <p>
-    La riga 10 esprime la tesi, la 18 il vincolo iniziale, la 19 quel che quel vincolo costa al confine con il C, e la 17 stabilisce la priorità quando due principi sono in conflitto. <a href="/it/why/">Perché il linguaggio è fatto così&nbsp;&rarr;</a>
+    La riga 10 esprime la tesi, la 18 il vincolo iniziale, la 19 ciò che quel vincolo costa al confine con il C, e la 17 stabilisce la priorità quando due principi sono in conflitto. <a href="/it/why/">Perché il linguaggio è fatto così&nbsp;&rarr;</a>
   </p>
 
   <h2 id="chain">Cosa è costruito, e cosa viene dopo</h2>

@@ -12,7 +12,7 @@
 
   <h2>Swapped arguments</h2>
   <p>
-    When two parameters have the same type, type checking alone cannot tell one argument from the other. Heroes therefore requires labels, the argument names written in the call:
+    When two parameters have the same type, type checking alone cannot tell one argument from the other. So Heroes requires labels, the argument names written in the call:
   </p>
   <pre class="diag"><code><span class="msg"><span class="k">error</span>[needs_label]: two of `copy_text`'s parameters are `str`, so every one of them is named at the call site — this one is `from` in the order written, or `to` in the other order</span>
   at tests/golden/check/swapped-arguments.hero:16:21
@@ -37,15 +37,16 @@
 
   <h2>Automatic fixes and suggestions</h2>
   <p>
-    A fix marked <code>certain</code> uses information checked by the compiler, such as an inferred type or the only similar name available. <code>heroes check --apply</code> applies these fixes. Other errors may still need correction before the program is complete. Fixes marked <code>guess</code> are suggestions to review; the command does not apply them automatically.
+    A fix marked <code>certain</code> uses information checked by the compiler, such as an inferred type or the only similar name available. <code>heroes check --apply</code> applies these fixes, though other errors may still need correcting before the program is complete. Fixes marked <code>guess</code> are suggestions to review, and the command does not apply them on its own.
   </p>
   <p>
     The same messages also come out as JSON, schema 2, written to stderr, when
-    the command carries <code>--json</code>, the format programs read easily, for when the reader is not a person but
-    another program. Each fix says where it applies, and
+    the command carries <code>--json</code>. JSON is a format programs read
+    easily, for when the reader is another program. Each fix says where it
+    applies, and
     <code>heroes check --apply --in-place</code> is the command that writes the
-    certain ones into the program. A program that still holds holes, the
-    <code>???</code> placeholders, finds them there too, each with what
+    certain ones into the program. The holes of an unfinished program, the
+    <code>???</code> placeholders, are listed there too, each with what
     belongs in it, and the answer says whether that list is the whole of them.
   </p>
   <p>The loop, as commands:</p>
@@ -57,8 +58,8 @@ $ heroes check --apply program.hero
 $ heroes check --apply --in-place program.hero
 $ heroes run program.hero</code></pre>
   <p>
-    <code>heroes</code> there is the binary you built: <code>./heroes</code>,
-    built with clang from the downloaded source.
+    The <code>heroes</code> in those commands is the binary you built:
+    <code>./heroes</code>, built from the downloaded source in two steps: clang makes a first compiler from a single C file, and that compiler builds this one.
     <a href="/start/">How to build it&nbsp;→</a>
   </p>
   <p>
@@ -79,7 +80,7 @@ $ heroes run program.hero</code></pre>
 
   <h2>Completing a program with the compiler&rsquo;s help</h2>
   <p>
-    You can write <code>???</code> where an expression is missing. The compiler checks the surrounding code and reports the expected type, the available names and functions that return that type. If there are no other errors, the check exits with status <b>zero</b>. No executable is produced while expressions remain unfinished:
+    You can write <code>???</code> where an expression is missing. The compiler checks the surrounding code and reports the expected type, the available names and functions that return that type. If there are no other errors, the check exits with status <b>zero</b>, but no executable is produced while expressions remain unfinished:
   </p>
   <pre><code>hole at examples/gallery/09-holes.hero:24:5
   position: statement &mdash; any type, or none
@@ -105,7 +106,7 @@ hole at examples/gallery/09-holes.hero:28:74
     The table records a complete run on every program in <code>examples/</code>,
     more than a hundred, using every kind of modification the tool supports. It includes
     cases where the Heroes checks do not improve the result or fail to catch the
-    mistake. Repeat it yourself with the command below: the corpus grows, so
+    mistake. Repeat it yourself with the command below: the folder grows, so
     your counts will be higher and the percentages about the same.
   </p>
   <pre class="table"><code>$ heroes mutate examples
@@ -132,7 +133,7 @@ mixed integer and float arithmetic        1495    100%               100%
     <b>The tool prints a total line under the rows, and the line beneath it says never to quote it as a headline: the rate for each kind of mistake is the measurement.</b> The first rows show the effect of Heroes-specific rules, such as mandatory labels and the ban on hiding a previously declared name. The middle rows involve errors detectable through ordinary name and type checks. A forgotten <code>@</code> is excluded from summaries because the way the tool modifies the code makes almost all these errors detectable by construction.
   </p>
   <p>
-    The table also shows the limits of the checks. Some argument swaps go undetected. A typo in a string used as an error code is still a valid string. The same applies to a number: <code>10</code> and <code>100</code> are both allowed. Heroes&rsquo; checks cannot determine which value you meant to write.
+    The table also shows the limits of the checks. Some argument swaps go undetected. A typo in a string used as an error code is still a valid string, and the same applies to a number: <code>10</code> and <code>100</code> are both allowed. Heroes&rsquo; checks cannot determine which value you meant to write.
   </p>
   <p>
     This table measures the compiler, not a model. Whether a model makes these mistakes, and whether refusing them gets it to a working program sooner, is a test of its own, with its rules written down before it runs. <a href="/why/measured/">What is measured and what is not yet&nbsp;&rarr;</a>

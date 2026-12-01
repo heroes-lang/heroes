@@ -35,7 +35,7 @@
 
   <h2>The value model</h2>
   <p>
-    In Heroes, changing a copy does not change the original. Values cannot form reference cycles, so memory can be freed by counting the references still in use. No garbage collector is needed to find cycles. This model draws on the work cited below.
+    In Heroes, changing a copy does not change the original. Values cannot form reference cycles, so memory can be freed by counting the references still in use. No garbage collector, the system that finds and frees unused data, is needed to track down cycles. This model draws on the work cited below.
   </p>
   <ul class="lineage">
     <li><b>Hylo, formerly Val</b>: Dimitri Racordon, Denys Shabalin,
@@ -61,17 +61,18 @@
 
   <h2>Safety without a garbage collector</h2>
   <p>
-    Heroes aims to prevent invalid memory access and data corruption. The projects below explored safety without a garbage collector, the system that finds and frees unused data.
+    Heroes aims to prevent invalid memory access and data corruption. The projects below explored safety without a garbage collector.
   </p>
   <ul class="lineage">
     <li><b>Cyclone</b>: Dan Grossman,
     Michael Hicks,
     Trevor Jim and
     <a href="https://en.wikipedia.org/wiki/Greg_Morrisett">Greg Morrisett</a>.
-    References only as function parameters, which deletes lifetime
-    annotations from the language. This project uses their rule twice: it is the
-    discipline the Rust bootstrap compiler was written in, and it is why the
-    port to Heroes was mechanical. The rule has their name on it in the
+    References only as function parameters, which removes lifetime
+    annotations (notes on how long a reference stays valid) from the language.
+    This project uses their rule twice: it is the discipline the first
+    compiler, the one in Rust, was written in, and it is why translating that
+    compiler into Heroes was mechanical. The rule has their name on it in the
     repository.</li>
     <li><b>Modula-3</b>: <a href="https://en.wikipedia.org/wiki/Luca_Cardelli">Luca Cardelli</a>,
     James Donahue, Lucille Glassman, Mick Jordan, Bill Kalsow and
@@ -85,7 +86,7 @@
 
   <h2>Keeping the language small</h2>
   <p>
-    Wirth&rsquo;s languages provided a reference for keeping the specification short. For the Heroes compiler, the limit instead applies to individual files: they should remain understandable to a reader.
+    Wirth&rsquo;s languages are the reference for keeping the specification short. For the Heroes compiler, the limit instead applies to individual files: they should remain understandable to a reader.
   </p>
   <ul class="lineage">
     <li><b>Pascal, Modula, Oberon</b>: <a href="https://en.wikipedia.org/wiki/Niklaus_Wirth">Niklaus Wirth</a>,
@@ -94,7 +95,7 @@
     Gutknecht</a> on Oberon. <code>record</code> and <code>variant</code> come
     from here. So does the calibration: the Oberon report at sixteen pages is
     how long a specification is allowed to be. Pascal-P4, at roughly four
-    thousand lines, once showed how little a self-hosting compiler needs; that
+    thousand lines, once showed how little a compiler that compiles itself needs; that
     is history, not a size this project holds itself to. Wirth
     also wrote an entire operating system in Oberon, a language whose pointers
     the compiler checks, with every raw access to memory fenced inside one
@@ -192,7 +193,7 @@
     <code>f(f(f(0)))</code>, so Heroes does it one level deep, from a written
     type, a declared result or the parameter of a function that is not
     generic.</li>
-    <li><b>Nim</b>: <a href="https://nim-lang.org">Andreas Rumpf</a>. The foreign-function mechanism, reusing previous compilation results for each module, and <code>nim r</code>, which is
+    <li><b>Nim</b>: <a href="https://nim-lang.org">Andreas Rumpf</a>. The mechanism for calling external functions, reusing previous compilation results for each module, and <code>nim r</code>, which is
     <code>heroes run</code>. Also the standing warning the project repeats to
     itself: copy Nim&rsquo;s surface, never its implementation.</li>
     <li><b>Zig</b>: Andrew Kelley. Tests in the same file as the code they check, and NUL-terminated strings, which use a zero byte to mark the end as C expects.</li>
@@ -205,7 +206,8 @@
     worked on ABC for years before carrying that into Python, and
     <a href="https://en.wikipedia.org/wiki/Peter_Landin">Peter Landin</a> had
     named the rule in 1966. Heroes takes it for two reasons at once: a brace
-    nobody writes is a token nobody spends, and the models that write code have
+    nobody writes is a token nobody spends (a token is one of the pieces a model
+    splits text into), and the models that write code have
     read so much Python that this is one piece of layout they already know.</li>
     <li><b>Python</b>: <a href="https://en.wikipedia.org/wiki/Guido_van_Rossum">Guido van
     Rossum</a>, and
@@ -242,7 +244,7 @@
     <li><b>Rust</b>: the Rust team, and <b>Elm</b>: Evan
     Czaplicki. Between them they proved that the quality of an error message
     changes the whole experience of a language, and that it is a design
-    deliverable rather than plumbing. Heroes aims to include the information needed to fix an error without opening other files.</li>
+    deliverable rather than plumbing. A Heroes message aims to carry everything needed to fix the mistake without opening another file.</li>
     <li><b>Idris</b>: Edwin Brady. <b>Agda</b>: Ulf Norell, and
     Catarina Coquand on the first version. Typed holes, unfinished expressions for which the tool reports the expected type: in Heroes, <code>???</code> is a legal
     expression, and the compiler answers it by saying what belongs in the
@@ -254,7 +256,7 @@
     Jones</a> and the Glasgow Haskell Team. In Heroes, a form the compiler
     cannot translate yet is reported as a kind of message of its own. GCC files
     its &ldquo;sorry, unimplemented&rdquo; as a kind apart, beside errors and
-    warnings, and
+    warnings (messages that, unlike an error, let the program compile), and
     GHC&rsquo;s <code>Sorry</code> stands beside its <code>Panic</code>, for
     something known not to work yet, which is not counted as a bug.</li>
   </ul>
@@ -262,7 +264,7 @@
   <h2>Immutability at scale</h2>
   <ul class="lineage">
     <li><b>Erlang</b>: <a href="https://en.wikipedia.org/wiki/Joe_Armstrong_(programmer)">Joe
-    Armstrong</a>, Robert Virding and Mike Williams. Immutable values and isolated processes provide a reference for managing data. In Heroes, independent values also help readers understand a function without looking for changes elsewhere.</li>
+    Armstrong</a>, Robert Virding and Mike Williams. Its immutable values and isolated processes are a reference for managing data. In Heroes, independent values also help readers understand a function without looking for changes elsewhere.</li>
   </ul>
 
   <h2>Generating C code</h2>
@@ -277,8 +279,8 @@
     decision. Nim&rsquo;s compiler writes C when nobody asks it for anything
     else, and C++, Objective-C and JavaScript are alternatives a user turns
     on. A compiler that writes C can include the header of any library it
-    wants to call, which is what makes that foreign-function mechanism work at
-    all. Heroes took the same road for the same reason.</li>
+    wants to call, which is what makes that way of calling external functions
+    work at all. Heroes took the same road for the same reason.</li>
     <li><b>Vala</b>: J&uuml;rg Billeter, Raffaele Sandrini and Rico
     Tzschichholz. <b>Chicken Scheme</b>: Felix Winkelmann.
     <b>Cython</b>: Robert Bradshaw and Stefan Behnel. Three examples of languages that generate C.</li>
@@ -412,7 +414,7 @@
     its action when the current block closes, not where it is written, and
     Zig&rsquo;s <code>defer</code> runs when its block is left, its
     <code>errdefer</code> only when the function returns an error. Heroes has no
-    such statement; the panel that weighed one ruled that if it ever enters,
+    such statement; the panel of judges that weighed one ruled that if it ever enters,
     it ends with its block, as theirs do.</li>
   </ul>
 
@@ -538,7 +540,7 @@
 
   <h2>Choices to consider carefully</h2>
   <p>
-    The project also studied the limits and costs of other languages&rsquo; choices. These precedents help determine which approaches to adopt and which to avoid. What was refused here, and who refused it, has a page of its own: <a href="/why/not/">the refusals&nbsp;&rarr;</a>
+    The project also studied the limits and costs of other languages&rsquo; choices, to decide which to adopt and which to avoid. What was refused here, and who refused it, has a page of its own: <a href="/why/not/">the refusals&nbsp;&rarr;</a>
   </p>
   <ul class="lineage">
     <li><b>Lua</b>, with Nelua and Pallene:
@@ -549,7 +551,7 @@
     <li><b>APL</b> again, in the other direction: ultra-compact notation
     is the one place where this project cites
     <a href="https://en.wikipedia.org/wiki/Kenneth_E._Iverson">Iverson</a>
-    against itself: Heroes prefers more explicit forms to help models read and generate code.</li>
+    against itself. Heroes prefers more explicit forms to help models read and generate code.</li>
     <li><b>R and MATLAB</b> again: both document the cost of copying shared data when it changes. In Heroes too, a change may require copying the structure, a cost to consider inside loops.</li>
     <li><b>Unison</b>: Paul Chiusano and R&uacute;nar Bjarnason. Code
     stored as a tree with names as labels: the origin of an idea that was

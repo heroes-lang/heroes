@@ -38,8 +38,8 @@ function rect(a: point.Point, b: point.Point) -&gt; i64
 
   <h2>Non si può salire</h2>
   <p>
-    Nessun <code>..</code>, nessuna barra iniziale, nessun modo di uscire dalla
-    radice. Se ci provi, il compilatore ti dice qual è la regola invece di
+    Un percorso <code>use</code> non accetta <code>..</code> né una barra
+    iniziale: non c&rsquo;è modo di uscire dalla radice. Se ci provi, il compilatore ti dice qual è la regola invece di
     dirti solo che la sintassi è sbagliata:
   </p>
   <pre><code>$ heroes check shapes/main.hero
@@ -67,7 +67,7 @@ error[module_path_climbs]: a `use` path cannot climb — every `use` starts at t
     <figcaption>examples/shapes/main.hero, righe 26&ndash;31</figcaption>
   </figure>
   <p>
-    Per usare una dichiarazione di un altro modulo devi specificare il nome del modulo, detto qualificatore. Un tipo <code>Point</code> del modulo <code>point</code> si scrive con quel prefisso. Allo stesso modo, <code>point.span(...)</code> indica una funzione del modulo identificato dalla dichiarazione <code>use</code>.
+    Per usare una dichiarazione di un altro modulo devi specificare il nome del modulo, detto qualificatore. Un tipo <code>Point</code> del modulo <code>point</code> si scrive con quel prefisso. Allo stesso modo, <code>point.span(...)</code> chiama una funzione del modulo identificato dalla dichiarazione <code>use</code>.
   </p>
 
   <h2>Due moduli possono finire con la stessa parola</h2>
@@ -82,7 +82,7 @@ error[module_binding_taken]: this file already calls `render/scale` by the name 
      |     ^^^^^
   note: the two modules may both exist and both be used — `as` says what THIS file calls each one, and two files may name the same module differently</code></pre>
   <p>
-    Per risolvere il conflitto, aggiungi la clausola <code>as</code> alla dichiarazione indicata dal compilatore:
+    La riparazione è la clausola <code>as</code> alla riga 22 del file qui sopra, e con quella si possono usare tutti e due i nomi:
   </p>
   <figure class="example" data-src="examples/shapes/main.hero" data-lines="38-39">
 <pre><code>    print(scale.factor())
@@ -110,7 +110,7 @@ error[shadowed_binding]: `point` is what this file calls the module `geom/point`
 
   <h2>Le regole di accesso ai moduli</h2>
   <p>
-    Non esistono <code>public</code> e <code>private</code>: le dichiarazioni di un modulo sono accessibili a ogni file che lo usa, e un modulo dentro una cartella <code>internal</code> è privato del modulo a cui quella cartella appartiene, come spiega il <a href="/it/docs/packages/">capitolo 13</a>. Il qualificatore è sempre obbligatorio. Il compilatore segnala gli import circolari sulla riga <code>use</code>. Non servono file di progetto o configurazione: le cartelle organizzano i moduli e il file passato al comando determina la radice. Un programma che usa un pacchetto ha un file in più, il suo catalogo.
+    Non esistono <code>public</code> e <code>private</code>: le dichiarazioni di un modulo sono accessibili a ogni file che lo usa, e un modulo dentro una cartella <code>internal</code> è privato del modulo a cui quella cartella appartiene, come spiega il <a href="/it/docs/packages/">capitolo 13</a>. Il qualificatore è sempre obbligatorio. Il compilatore segnala gli import circolari, cioè moduli che finiscono per usarsi a vicenda, sulla riga <code>use</code>. Non servono file di progetto o configurazione: le cartelle organizzano i moduli e il file passato al comando determina la radice. Un programma che usa un pacchetto ha un file in più, il suo catalogo.
   </p>
 
   <p class="next">
@@ -121,7 +121,7 @@ error[shadowed_binding]: `point` is what this file calls the module `geom/point`
 
   <p class="next away">
     Esegui un programma tuo: <a href="/it/start/">bastano cinque comandi</a>.
-    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a>, e
+    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a> e
     <a href="/it/examples/">tutti i programmi già scritti</a>.
   </p>
 
@@ -129,6 +129,6 @@ error[shadowed_binding]: `point` is what this file calls the module `geom/point`
     <p>Ogni blocco di codice di questa pagina è una fetta di
     <code>examples/shapes/</code> nel repository, un programma di sei moduli in tre cartelle che viene compilato, eseguito e verificato con i suoi test. Le tre diagnostiche
     sono quello stesso programma con una modifica ciascuna: una riga
-    <code>use</code> che sale, la clausola <code>as</code> tolta, e una
+    <code>use</code> che sale, la clausola <code>as</code> tolta e una
     variabile rinominata in <code>point</code>.</p>
   </footer>

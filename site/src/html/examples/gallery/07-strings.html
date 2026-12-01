@@ -1,3 +1,3 @@
 <p class="tagline">Read text as bytes or as whole characters, depending on the task.</p>
 
-<p>A <code>str</code> stores text as immutable UTF-8: encoded bytes that cannot be changed in place. <code>s[i]</code> returns the numeric value of one byte, while <code>s.chars()</code> visits whole characters. One character can occupy several bytes, so choose the operation your task needs.</p>
+<p>A <code>str</code> stores text as UTF-8, a format in which one character can occupy several bytes, and cannot be changed in place. Its length is measured in bytes: <code>s[i]</code> returns the numeric value of one byte, while <code>s.chars()</code> visits whole characters. The two operations have different names because they give different results, so choose the one your task needs.</p>

@@ -11,27 +11,27 @@
   <ol class="log">
     <li id="73">
       <span class="when">Il controllo che non finiva mai</span>
-      <b>Ogni issue ancora aperta, difetti, compiti e funzionalità in attesa, è stata rimessa alla prova contro il compilatore di oggi e ha ricevuto una risposta scritta: alcune erano state risolte strada facendo, alcune non valevano più, qualcuna è stata sistemata sul momento.</b> Una era un controllo che non riusciva a finire. Riscrive ogni programma con un commento in ogni punto dove può stare e una parentesi spezzata dopo ogni parola, e chiede se il formattatore, lo strumento che impagina un programma nell&rsquo;unico modo che il linguaggio ammette, lo conserva. Su un file di prova, una sola istruzione profonda duemila parentesi, servivano più di due giorni di calcolo. La colpa era del formattatore, che a ogni livello di una catena ricalcolava tutto quello che stava sotto. Ora che calcola ogni parte una volta sola, il file è stato giudicato per intero in meno di cinque ore, e il giro completo, più di quattro milioni di varianti, è finito senza un solo rifiuto. Ogni programma del repository esce ancora identico a prima, byte per byte.
+      <b>Ogni issue ancora aperta, difetti, compiti e funzionalità in attesa, è stata rimessa alla prova contro il compilatore di oggi e ha ricevuto una risposta scritta: alcune erano state risolte strada facendo, alcune non valevano più, qualcuna è stata sistemata sul momento.</b> Una era un controllo che non riusciva a finire. Riscrive ogni programma con un commento in ogni punto dove può stare e una parentesi spezzata dopo ogni parola, e chiede se il formattatore, lo strumento che impagina un programma nell&rsquo;unico modo che il linguaggio ammette, lo conserva. Per un file di prova, una sola istruzione annidata dentro duemila parentesi, servivano più di due giorni di calcolo. La colpa era del formattatore, che a ogni livello di una catena ricalcolava tutto quello che stava sotto. Ora che calcola ogni parte una volta sola, il file è stato giudicato per intero in meno di cinque ore, e il giro completo, più di quattro milioni di varianti, è finito senza un solo rifiuto. Ogni programma del repository esce ancora identico a prima, byte per byte.
       <a class="more" href="/it/start/">Il formattatore, fra i verbi</a>
     </li>
     <li id="72">
       <span class="when">La tesi messa alla prova</span>
-      <b>Per la prima volta la tesi su cui poggia Heroes è stata messa alla prova con i modelli al lavoro, le intelligenze artificiali che scrivono codice: quaranta compiti scritti e sigillati dall&rsquo;autore, ognuno una trappola, giudicati con le regole proprie di Heroes accese e spente, e una previsione resa pubblica prima di ogni risposta.</b> Nessun modello ha visto un compito prima della prova: l&rsquo;autore li ha scritti in una cartella vietata agli strumenti dell&rsquo;assistente, e li ha lanciati dal suo terminale. Strada facendo si è scoperto che lo strumento teneva risposte di un modello mai interpellato, e il collaudo è stato rifatto: senza la specifica, nessun modello ha scritto un programma corretto. Il risultato si legge solo contro la previsione, e il sito lo dirà alla soglia di pubblicazione, quando si annuncia una cosa finita.
+      <b>Per la prima volta la tesi su cui poggia Heroes è stata messa alla prova con i modelli al lavoro, le intelligenze artificiali che scrivono codice: quaranta compiti scritti e sigillati dall&rsquo;autore, ognuno una trappola, giudicati con le regole proprie di Heroes accese e spente, con una previsione resa pubblica prima di ogni risposta.</b> Nessun modello ha visto un compito prima della prova: l&rsquo;autore li ha scritti in una cartella vietata agli strumenti dell&rsquo;assistente e li ha lanciati dal suo terminale. Durante il lavoro si è scoperto che lo strumento teneva risposte di un modello mai interpellato, e il collaudo è stato rifatto: senza la specifica, nessun modello ha scritto un programma corretto. Il risultato si legge solo contro la previsione, e il sito lo dirà alla soglia di pubblicazione, quando si annuncia una cosa finita.
       <a class="more" href="/it/why/measured/">Che cosa si misura, e come</a>
     </li>
     <li id="71">
       <span class="when">Il seed trova un testimone</span>
-      <b>Il seed, l&rsquo;unico file C da cui una macchina senza Heroes costruisce il compilatore, aveva sempre dimostrato soltanto di riprodurre se stesso, cosa che saprebbe fare anche un seed bugiardo. Ora un secondo compilatore, indipendente, garantisce per lui.</b> Il primo compilatore del progetto, scritto in Rust e archiviato, è stato ricostruito e ha riscritto il primo seed identico byte per byte; ognuno delle decine di seed successivi è stato ricostruito dal precedente. Al primo passo, il compilatore nato dal seed dell&rsquo;archivio lavorava ancora dopo sette ore; quello in Rust ci ha messo meno di un secondo. Ora anche gcc, un secondo compilatore C, costruisce il seed accanto a clang, quello che Heroes usava già. Ogni nuovo seed dice per quale strada lo ricostruisce il precedente, e la CI, i controlli automatici su ogni modifica, la ripercorre.
+      <b>Il seed, l&rsquo;unico file C da cui una macchina senza Heroes costruisce il compilatore, aveva sempre dimostrato soltanto di riprodurre se stesso, cosa che saprebbe fare anche un seed bugiardo. Ora un secondo compilatore, indipendente, garantisce per lui.</b> Il primo compilatore del progetto, scritto in Rust e archiviato, è stato ricostruito e ha riscritto il primo seed identico byte per byte; ciascuno dei seed successivi, decine in tutto, è stato ricostruito dal precedente. Al primo passo, il compilatore nato dal seed dell&rsquo;archivio lavorava ancora dopo sette ore; quello in Rust ci ha messo meno di un secondo. Ora anche gcc, un secondo compilatore C, costruisce il seed accanto a clang, quello che Heroes usava già. Ogni nuovo seed dice per quale strada lo ricostruisce il precedente, e la CI, i controlli automatici su ogni modifica, la ripercorre.
       <a class="more" href="/it/project/#self-hosted">Come verificare che compili se stesso</a>
     </li>
     <li id="70">
       <span class="when">Letto, e mai scritto</span>
-      <b>Una funzione che deve solo leggere ciò che tiene chi la chiama ora può dirlo: <code>function peek(l: Lex lent)</code> legge il valore del chiamante lì dov&rsquo;è, non lo scrive mai, e si chiama semplicemente <code>peek(l)</code>.</b> Prima, chi leggeva soltanto un record con dentro un lock, un blocco che il linguaggio non lascia copiare, aveva due grafie, entrambe false: una copia, rifiutata, oppure <code>@</code>, che dichiara una modifica. Passato a una libreria C, il valore ora parte con l&rsquo;avviso che il C può solo leggerlo. I lettori con la sola specifica, prima che la parola esistesse, ci arrivavano al secondo tentativo, dieci volte su dieci; con la parola, nove su dieci al primo. E il nuovo testo della specifica è costato quanto aveva previsto il giudice che la pesa, fino all&rsquo;ultimo token, l&rsquo;unità in cui un modello legge il testo.
+      <b>Una funzione che deve solo leggere ciò che tiene chi la chiama ora può dirlo: <code>function peek(l: Lex lent)</code> legge il valore del chiamante lì dov&rsquo;è, non lo scrive mai e si chiama semplicemente <code>peek(l)</code>.</b> Prima, chi leggeva soltanto un record con dentro un lock, un blocco che il linguaggio non lascia copiare, aveva due grafie, entrambe false: una copia, rifiutata, oppure <code>@</code>, che dichiara una modifica. Passato a una libreria C, il valore ora parte con l&rsquo;avviso che il C può solo leggerlo. I lettori con la sola specifica, prima che la parola esistesse, ci arrivavano al secondo tentativo, dieci volte su dieci; con la parola, nove su dieci al primo. E il nuovo testo della specifica è costato quanto aveva previsto il giudice che la pesa, fino all&rsquo;ultimo token, l&rsquo;unità in cui un modello legge il testo.
       <a class="more" href="/it/spec/">La regola, nella specifica</a>
     </li>
     <li id="69">
       <span class="when">Da che cosa è stato costruito</span>
-      <b>Ogni programma che Heroes costruisce ora porta un&rsquo;impronta di ciò da cui è nato: i suoi sorgenti, la sua libreria e il suo runtime, il codice di supporto che entra in ogni programma. <code>heroes --version</code> stampa quella del compilatore sulla seconda riga.</b> Il seed, riscritto a ogni giro di correzioni, occupava più di due terzi della storia del repository. Metà del suo peso erano righe che ripetevano una posizione già data: ora sono unite, e il seed si riscrive solo quando il compilatore nato da lui non sa più costruire quello di oggi, e a ogni release, ogni versione che il progetto pubblica. Il giorno dell&rsquo;arrivo, il controllo che giudicava un compilatore dalla data del file ha rifiutato proprio il compilatore che serviva; ora chiede al compilatore da che cosa è nato, e il compilatore risponde.
+      <b>Ogni programma che Heroes costruisce ora porta un&rsquo;impronta di ciò da cui è nato: i suoi sorgenti, la sua libreria e il suo runtime, il codice di supporto che entra in ogni programma. <code>heroes --version</code> stampa quella del compilatore sulla seconda riga.</b> Il seed, riscritto a ogni giro di correzioni, occupava più di due terzi della storia del repository. Metà del suo peso erano righe che ripetevano una posizione già data: ora sono unite, e il seed si riscrive solo quando il compilatore nato da lui non sa più costruire quello di oggi, e a ogni release, ogni versione che il progetto pubblica. Il giorno in cui la modifica è arrivata, il controllo che giudicava un compilatore dalla data del suo file ha rifiutato proprio il compilatore che le serviva; ora chiede al compilatore da che cosa è nato, e il compilatore risponde.
       <a class="more" href="/it/project/#self-hosted">Il seed, e l&rsquo;impronta</a>
     </li>
     <li id="68">
@@ -41,12 +41,12 @@
     </li>
     <li id="67">
       <span class="when">Un programma fermo mostra quello che hai scritto</span>
-      <b>Ferma un programma Heroes in un debugger, lo strumento che mette in pausa un programma mentre gira per guardarci dentro, e ora vedi quello che hai scritto: le tue variabili, e i loro valori in Heroes, una lista come lista e un fallimento come fallimento.</b> Tutto ciò che aveva inventato il compilatore è sparito, una decina di nomi dove prima ce n&rsquo;erano più di cento. Solo i nomi hanno tenuto il prefisso del compilatore, perché un nome nudo nel C può prenderselo l&rsquo;header di qualunque libreria, e su una macchina è successo: un programma con una variabile chiamata <code>linux</code> si compilava sul Mac ed era rifiutato su Linux. Ogni correzione al confine con il C, quella notte, ha trovato la successiva, sei di fila, e ognuna ha cambiato chi il messaggio incolpa, mai che cosa rifiuta.
+      <b>Ferma un programma Heroes in un debugger, lo strumento che mette in pausa un programma mentre gira per guardarci dentro, e ora vedi quello che hai scritto: le tue variabili e i loro valori in Heroes, una lista come lista e un fallimento come fallimento.</b> Tutto ciò che il compilatore aveva inventato è sparito dalla vista: una decina di nomi dove prima ce n&rsquo;erano più di cento. Solo i nomi hanno tenuto il prefisso del compilatore, perché un nome nudo nel C può prenderselo l&rsquo;header di qualunque libreria, e su una macchina è successo: un programma con una variabile chiamata <code>linux</code> si compilava sul Mac ed era rifiutato su Linux. Ogni correzione al confine con il C, quella notte, ha trovato la successiva, sei di fila, e ognuna ha cambiato chi il messaggio incolpa, mai che cosa rifiuta.
       <a class="more" href="/it/why/">Perché il compilatore scrive C</a>
     </li>
     <li id="66">
       <span class="when">Ogni voce diventa una scheda pubblica</span>
-      <b>Ogni difetto, decisione e compito del progetto ora è una issue, una scheda pubblica su GitHub, il sito dove vive il suo codice: più di duemila, importate nell&rsquo;ordine in cui sono nate, ognuna con le sue date. Poi la cartella da cui venivano è uscita dal repository.</b> Su richiesta dell&rsquo;autore, dove qualcuno fuori dal progetto c&rsquo;era arrivato prima, la decisione lo nomina, come la pagina dei ringraziamenti. L&rsquo;ultima lettura ha trovato collegamenti tra le issue che il panel, i cinque giudici che esaminano ogni modifica al linguaggio, aveva ordinato e nessuno aveva fatto. Il primo difetto chiamato con il numero di GitHub era del compilatore: due moduli con un record <code>Held</code> ciascuno, passato a una funzione scritta per qualunque tipo, superavano il controllo e non si compilavano, con un solo nome in C per le due copie.
+      <b>Ogni difetto, decisione e compito del progetto ora è una issue, una scheda pubblica su GitHub, il sito dove vive il suo codice: più di duemila, importate nell&rsquo;ordine in cui sono nate, ognuna con le sue date. Poi la cartella da cui venivano è uscita dal repository.</b> Su richiesta dell&rsquo;autore, dove qualcuno fuori dal progetto c&rsquo;era arrivato prima, la decisione lo nomina, e così fa la pagina dei ringraziamenti. L&rsquo;ultima lettura ha trovato collegamenti tra le issue che il panel, i cinque giudici che esaminano ogni modifica al linguaggio, aveva ordinato e nessuno aveva fatto. Il primo difetto chiamato con il numero di GitHub era del compilatore: due moduli con un record <code>Held</code> ciascuno, passato a una funzione scritta per qualunque tipo, superavano il controllo e non si compilavano, con un solo nome in C per le due copie.
       <a class="more" href="/it/about/thanks/">Qualcuno c&rsquo;era arrivato prima</a>
     </li>
     <li id="59">
@@ -61,7 +61,7 @@
     </li>
     <li id="64">
       <span class="when">La parola che non arrivava alla chiamata</span>
-      <b>Una funzione C che riceve un indirizzo nella memoria del programma ora si presume che lo tenga, salvo che la dichiarazione dica <code>lent</code>: il panel aveva rifiutato questa regola, e l&rsquo;autore l&rsquo;ha scelta per principio, purché il costo fosse misurato, meno di quaranta miliardesimi di secondo a chiamata.</b> Si era partiti da quanto può leggere il C: con un campo di otto byte e un conteggio di 64, il C sovrascriveva in silenzio il campo accanto; ora quella misura si dichiara e controlla. Dove nessuna parola arriva, perché il C tiene l&rsquo;indirizzo a una chiamata e lo libera in un&rsquo;altra che non lo riceve, il programma che muore dice quanti prestiti erano aperti. La prima versione incolpava il C: l&rsquo;ingegnere del compilatore e il pragmatico del C hanno posto il veto: il controllo fallito di una libreria sembra uguale.
+      <b>Ora si presume che una funzione C che riceve un indirizzo nella memoria del programma lo tenga, salvo che la sua dichiarazione dica <code>lent</code>: il panel aveva rifiutato questa regola, e l&rsquo;autore l&rsquo;ha scelta per principio, purché il costo fosse misurato, meno di quaranta miliardesimi di secondo a chiamata.</b> Si era partiti da quanto può leggere il C: con un campo di otto byte e un conteggio di 64, il C sovrascriveva in silenzio il campo accanto; ora quella misura si dichiara e si controlla. Dove nessuna parola arriva, perché il C tiene l&rsquo;indirizzo a una chiamata e lo libera in un&rsquo;altra che non lo riceve, il programma che muore dice quanti prestiti erano aperti. La prima versione del messaggio dava la colpa al C; l&rsquo;ingegnere del compilatore e il pragmatico del C hanno posto il veto, perché un controllo fallito dentro la libreria stessa ha lo stesso aspetto.
       <a class="more" href="/it/docs/the-c-boundary/">Prestare al C</a>
     </li>
     <li id="63">
@@ -71,12 +71,12 @@
     </li>
     <li id="62">
       <span class="when">La quarta macchina ha smentito la sua previsione</span>
-      <b>Heroes ora si costruisce e gira su un quarto tipo di macchina, Linux su processori ARM, e per prima cosa ha smentito la sua stessa previsione.</b> La previsione diceva che il <code>char</code> del C, il suo numero da un byte, su ARM non scende mai sotto zero. Su Linux è così; ma anche questo Mac è ARM, e il suo <code>char</code> ci scende. La differenza è del sistema, non del processore, e su questo punto tre macchine erano sempre state una. L&rsquo;unico test capace di vederla diceva da sempre, in un commento, che lì il <code>char</code> ha il segno. Sette strade discusse: sei descrivevano la differenza, e la vincitrice la toglie con un solo flag, un&rsquo;opzione data a clang, <code>-fsigned-char</code>, e il segno è uguale ovunque. Linux stesso aveva preso il flag speculare, per la stessa ragione.
+      <b>Heroes ora si costruisce e gira su un quarto tipo di macchina, Linux su processori ARM, e per prima cosa ha smentito la sua stessa previsione.</b> La previsione diceva che il <code>char</code> del C, il suo numero da un byte, su ARM non scende mai sotto zero. Su Linux è così; ma anche questo Mac è ARM, e il suo <code>char</code> ci scende. La differenza è del sistema, non del processore, e su questo punto tre macchine erano sempre state una. L&rsquo;unico test capace di vederla diceva da sempre, in un commento, che lì il <code>char</code> ha il segno. Si sono discusse sette strade: sei descrivevano la differenza, e la vincitrice la toglie con un solo flag, un&rsquo;opzione data a clang, <code>-fsigned-char</code>, e il segno è uguale ovunque. Linux stesso aveva preso il flag speculare, per la stessa ragione.
       <a class="more" href="/it/start/">Costruirlo sulla tua macchina</a>
     </li>
     <li id="58">
       <span class="when">Un buco che non era dove diceva il nome</span>
-      <b>La milestone cercava programmi che <code>heroes check</code> accetta e <code>heroes build</code> rifiuta, e ha trovato che una sola faccia su quattro era quel divario, ed era già chiusa da una seduta tenuta lo stesso giorno di quella che l&rsquo;aveva nominata.</b> Il buco vero era una discesa nel codice che si arrendeva dopo sedici livelli, difesa da un argomento vero: la guardia a runtime esiste e scatta. All&rsquo;argomento mancava una frase, e cioè che una guardia che autorizza un silenzio a compile-time è una guardia su cui il compilatore si appoggia per sbagliare in silenzio. Dieci difetti aperti dalle sue stesse sedute e dieci chiusi, uno aperto dall&rsquo;autore chiedendo perché la CI fosse rossa; e la specifica è uscita più corta di com&rsquo;era entrata, con due regole in più.
+      <b>La milestone cercava programmi che <code>heroes check</code> accetta e <code>heroes build</code> rifiuta, e ha trovato che una sola faccia su quattro era quel divario, ed era già chiusa da una seduta tenuta lo stesso giorno di quella che l&rsquo;aveva nominata.</b> Il buco vero era una discesa nel codice che si arrendeva dopo sedici livelli, difesa da un argomento vero: la guardia a runtime esiste e scatta. All&rsquo;argomento mancava una frase, e cioè che una guardia che autorizza un silenzio a compile-time è una guardia su cui il compilatore si appoggia per sbagliare in silenzio. Dieci difetti aperti dalle sue stesse sedute e dieci chiusi, uno aperto dall&rsquo;autore, che aveva chiesto perché la CI fosse rossa; e la specifica è uscita più corta di com&rsquo;era entrata, con due regole in più.
       <a class="more" href="/it/docs/errors/">Cosa il compilatore ferma</a>
     </li>
     <li id="57">
@@ -91,27 +91,27 @@
     </li>
     <li id="55">
       <span class="when">Il nome della libreria diventa il tipo</span>
-      <b>Un puntatore che una libreria C ti consegna può portare il nome che la libreria gli dà: <code>record Db tag sqlite3</code>. Consegnane uno dove ne serve un altro e il compilatore ti ferma su quella riga.</b> Tre difetti aperti da tre persone in tre giorni diversi erano una sola domanda: che cosa non dice un indirizzo nudo? Non dice a che cosa punta, quale è, e di chi è. Lo strumento costruito prima della correzione diceva che metà dei casi era già presa: ne prendeva zero, e la metà erano accidenti del test. Alla fine una seduta convocata su una parola ha tenuto la parola, e il critico di completezza ha trovato una conversione nascosta al confine e ha svuotato gli ultimi posti degli esempi dove un indirizzo nudo usciva allo scoperto.
+      <b>Un puntatore che una libreria C ti consegna può portare il nome che la libreria gli dà: <code>record Db tag sqlite3</code>. Consegnane uno dove ne serve un altro e il compilatore ti ferma su quella riga.</b> Tre difetti aperti da tre persone in tre giorni diversi si riducevano a una sola domanda: che cosa non dice un indirizzo nudo? Non dice a che cosa punta, quale sia né di chi sia. Lo strumento costruito prima della correzione diceva che metà dei casi era già presa: ne prendeva zero, e la metà erano accidenti del test. Alla fine una seduta convocata su una parola ha tenuto la parola, e il critico di completezza ha trovato una conversione nascosta al confine e ha svuotato gli ultimi posti degli esempi dove un indirizzo nudo usciva allo scoperto.
       <a class="more" href="/it/docs/the-c-boundary/#handles">Gli handle</a>
     </li>
     <li id="54">
       <span class="when">Le ragioni erano marcite sotto le risposte</span>
-      <b>Ogni voce della lista delle cose rimandate ha ricevuto una data e un verdetto: entra, è rifiutata per sempre, oppure aspetta con una condizione controllabile. Nove voci, nove sedute, e nove volte la risposta era buona e la ragione scritta sotto era marcita.</b> Una aveva un orologio già scaduto; una diceva che una cosa non si poteva fare e otto programmi l&rsquo;hanno fatta quel pomeriggio; una descriveva un pezzo del compilatore che questo progetto non ha mai avuto; una era contraddetta dallo stesso documento, quaranta pagine prima. La decisione che ogni voce rimandata riceva un verdetto è dell&rsquo;autore, e cinque voci sono diventate no in un solo giorno.
+      <b>Ogni voce della lista delle cose rimandate ha ricevuto una data e un verdetto: entra, è rifiutata per sempre, oppure aspetta con una condizione controllabile. Nove voci, nove sedute e nove volte la risposta era buona e la ragione scritta sotto era marcita.</b> Una aveva un orologio già scaduto; una diceva che una cosa non si poteva fare e otto programmi l&rsquo;hanno fatta quel pomeriggio; una descriveva un pezzo del compilatore che questo progetto non ha mai avuto; una era contraddetta dallo stesso documento, quaranta pagine prima. La decisione che ogni voce rimandata riceva un verdetto è dell&rsquo;autore, e cinque voci sono diventate no in un solo giorno.
       <a class="more" href="/it/why/not/#postponed">Rimandato non è rifiutato</a>
     </li>
     <li id="53">
       <span class="when">Ogni soffitto dice da che parte può muoversi</span>
-      <b>L&rsquo;autore ha detto che continuava a sbattere la testa contro i soffitti e ha chiesto quali avessero ancora senso. Quasi tutti erano fissati all&rsquo;altezza esatta della cosa misurata, il giorno in cui qualcuno l&rsquo;aveva misurata.</b> Uno era peggio degli altri. Il regolamento che l&rsquo;assistente legge prima di ogni lavoro veniva pesato con una bilancia presa in prestito, e con quella stava sotto il limite per nove unità; con la bilancia che il lettore usa davvero era sopra di milleottocento, e ogni strumento diceva che andava tutto bene. Ora accanto a ogni numero c&rsquo;è scritto in che direzione può muoversi, e qualcosa se ne accorge quando avrebbe dovuto muoversi e non l&rsquo;ha fatto.
+      <b>L&rsquo;autore ha detto che continuava a sbattere la testa contro i soffitti e ha chiesto quali avessero ancora senso. Quasi tutti erano fissati all&rsquo;altezza esatta della cosa misurata, il giorno in cui qualcuno l&rsquo;aveva misurata.</b> Il caso peggiore era il regolamento che l&rsquo;assistente legge prima di ogni lavoro: veniva pesato con una bilancia presa in prestito, e con quella stava sotto il limite di nove unità; con la bilancia che il lettore usa davvero lo superava di milleottocento, e ogni strumento diceva che andava tutto bene. Ora accanto a ogni numero c&rsquo;è scritto in che direzione può muoversi, e qualcosa se ne accorge quando avrebbe dovuto muoversi e non l&rsquo;ha fatto.
       <a class="more" href="https://github.com/heroes-lang/heroes">Il repository</a>
     </li>
     <li id="52">
       <span class="when">Il nome di una cosa non è più un testo scritto a mano</span>
-      <b>Un programma non può chiedere a un valore di che cosa è fatto: tre no, e ogni volta la ragione scritta era falsa, quindi le ragioni sono state sostituite con ragioni misurabili.</b> Poi è arrivata la parte non prevista. Un programma che manda fuori dei dati doveva scrivere i nomi dei propri campi come testo, e una lettera sbagliata usciva nel mondo senza che niente si lamentasse. Quattro dei cinque seggi hanno inventato qualcosa che non era in lista, a coppie, senza vedersi: <code>Point::x</code> è il nome del campo, e il compilatore sa se esiste. Il lettore e l&rsquo;ingegnere l&rsquo;hanno proposto nella stessa ora con due grafie, e l&rsquo;autore ha scelto la grafia che la macchina non aveva già costruito, per una ragione di lettura. Con i nomi come testo, quattro refusi e nessuno preso; con i nomi come nomi, cinque su cinque.
+      <b>Un programma non può chiedere a un valore di che cosa è fatto: tre no, e ogni volta la ragione scritta era falsa, quindi le ragioni sono state sostituite con ragioni misurabili.</b> Poi è venuta fuori una cosa che nessuno aveva previsto: un programma che manda fuori dei dati doveva scrivere i nomi dei propri campi come testo, e una lettera sbagliata usciva nel mondo senza che niente si lamentasse. Quattro dei cinque seggi hanno inventato qualcosa che non era in lista, a coppie, senza vedersi: <code>Point::x</code> è il nome del campo, e il compilatore sa se esiste. Il lettore e l&rsquo;ingegnere l&rsquo;hanno proposto nella stessa ora con due grafie, e l&rsquo;autore ha scelto la grafia che la macchina non aveva già costruito, per una ragione di lettura. Con i nomi come testo, quattro refusi e nessuno preso; con i nomi come nomi, cinque su cinque.
       <a class="more" href="/it/why/not/#reflection">Il no alla reflection</a>
     </li>
     <li id="51">
       <span class="when">La grammatica è andata dove stava la prosa</span>
-      <b>L&rsquo;autore ha chiesto il linguaggio scritto in forma formale, in un file suo. Cinque seggi l&rsquo;hanno guardato da cinque direzioni e ognuno ha rotto la stessa metà: quella che sarebbe stata copiata a mano.</b> Il lettore, che poteva leggere solo la specifica, ha trovato che diceva già la cosa che la proposta voleva sistemare; lo storico è tornato con ogni tentativo di quel genere, in ogni altro linguaggio, abbandonato. Così ogni regola di sintassi sta ora nella sezione della specifica che la spiega, nella notazione di Wirth, e la parte che una macchina può ricavare da sé la ricava <code>heroes grammar</code>, ogni volta che glielo chiedi.
+      <b>L&rsquo;autore ha chiesto che il linguaggio fosse descritto in modo formale, in un file tutto suo. Cinque seggi l&rsquo;hanno guardato da cinque direzioni e ognuno ha rotto la stessa metà: quella che sarebbe stata copiata a mano.</b> Il lettore, che poteva leggere solo la specifica, ha trovato che diceva già la cosa che la proposta voleva sistemare; lo storico è tornato con ogni tentativo di quel genere, in ogni altro linguaggio, abbandonato. Così ogni regola di sintassi sta ora nella sezione della specifica che la spiega, nella notazione di Wirth, e la parte che una macchina può ricavare da sé la ricava <code>heroes grammar</code>, ogni volta che glielo chiedi.
       <a class="more" href="/it/spec/">La specifica</a>
     </li>
     <li id="50">
@@ -121,7 +121,7 @@
     </li>
     <li id="49">
       <span class="when">Il tipo di <code>fold</code> dice quale dei due è il mucchio</span>
-      <b>La funzione che combina due cose riceve l&rsquo;accumulatore e l&rsquo;elemento, e se sono dello stesso tipo entrambi gli ordini compilano e il programma risponde altro. Ora il tipo dice quale è quale, e il compilatore controlla che la funzione che passi sia d&rsquo;accordo.</b> Il panel aveva detto che era il prezzo di una regola già scritta; l&rsquo;autore ha detto di chiudere comunque. La versione gentile prendeva due dei sette casi veri del progetto, quella severa sette, al prezzo che chiunque scriva una funzione per <code>fold</code> chiami i due parametri <code>acc</code> e <code>item</code>: l&rsquo;autore ha letto i due numeri e ha scelto la severa. Un lettore che non aveva mai visto il progetto ha scritto quelle due parole tre volte in tre programmi senza fermarsi a sceglierle.
+      <b>La funzione che combina due cose riceve l&rsquo;accumulatore e l&rsquo;elemento, e se sono dello stesso tipo entrambi gli ordini compilano e il programma dà un&rsquo;altra risposta. Ora il tipo dice quale è quale, e il compilatore controlla che la funzione che passi sia d&rsquo;accordo.</b> Il panel aveva detto che era il prezzo di una regola già scritta; l&rsquo;autore ha detto di chiudere comunque. La versione gentile prendeva due dei sette casi veri del progetto, quella severa sette, al prezzo che chiunque scriva una funzione per <code>fold</code> chiami i due parametri <code>acc</code> e <code>item</code>: l&rsquo;autore ha letto i due numeri e ha scelto la severa. Un lettore che non aveva mai visto il progetto ha scritto quelle due parole tre volte in tre programmi senza fermarsi a sceglierle.
       <a class="more" href="/it/docs/generics-and-function-values/">Le funzioni come valori</a>
     </li>
     <li id="48">
@@ -131,7 +131,7 @@
     </li>
     <li id="47">
       <span class="when">Tre vie rifiutate da tre seggi, e la quarta costruita in venticinque righe</span>
-      <b>Un&rsquo;etichetta scritta in una chiamata fatta attraverso una funzione tenuta in una variabile è rifiutata: la funzione non ha nomi da confrontare.</b> Nella seduta è successa una cosa mai vista: tre delle quattro vie d&rsquo;uscita sono state rifiutate, ognuna da un seggio diverso e nessuna sul costo. Il guardiano della specifica ha rifiutato una frase perché un programma in esecuzione la smentiva; il pragmatico del C ha rifiutato una regola che avrebbe cancellato un programma funzionante, portando tre misure in cui lo stesso errore arrivava alla memoria; l&rsquo;ingegnere ha rifiutato la correzione elegante perché non era una correzione ma una ricostruzione di undici stanze della casa. Poi lo stesso ingegnere ha costruito la via che nessuno aveva elencato, e ha chiuso metà del buco. L&rsquo;altra metà è la cartolina sopra.
+      <b>Un&rsquo;etichetta scritta in una chiamata fatta attraverso una funzione tenuta in una variabile è rifiutata: la funzione non ha nomi da confrontare.</b> Per la prima volta in una seduta, tre delle quattro vie d&rsquo;uscita sono state rifiutate, ognuna da un seggio diverso e nessuna sul costo. Il guardiano della specifica ha rifiutato una frase perché un programma in esecuzione la smentiva; il pragmatico del C ha rifiutato una regola che avrebbe cancellato un programma funzionante, e ha portato tre misure in cui lo stesso piccolo errore arrivava alla memoria; l&rsquo;ingegnere ha rifiutato la correzione elegante perché non era una correzione ma una ricostruzione di undici stanze della casa. Poi lo stesso ingegnere ha costruito la via che nessuno aveva elencato e ha chiuso metà del buco. L&rsquo;altra metà è la cartolina sopra.
       <a class="more" href="/it/docs/generics-and-function-values/">Le funzioni come valori</a>
     </li>
     <li id="46">
@@ -141,12 +141,12 @@
     </li>
     <li id="45">
       <span class="when">Tredici numeri sopra tredici porte</span>
-      <b>L&rsquo;autore ha letto la descrizione del linguaggio e ha detto che sembrava una stanza che nessuno aveva mai messo in ordine: ogni regola c&rsquo;era, ognuna dov&rsquo;era caduta. Il riordino è costato meno di niente.</b> Venti frasi che dicevano la stessa cosa due volte sono diventate una, e il documento è uscito più leggero, con tredici sezioni numerate nell&rsquo;ordine che il comitato di Naur scelse e Wirth tenne per quarant&rsquo;anni. E perché l&rsquo;autore l&rsquo;ha chiesto, sei lettori che non avevano visto né il piano né il repository hanno ricevuto i due testi senza etichetta: hanno trovato tre aggiunte, tutte previste, niente di mancante, e una frase ambigua nel testo vecchio.
+      <b>L&rsquo;autore ha letto la descrizione del linguaggio e ha detto che sembrava una stanza che nessuno aveva mai messo in ordine: ogni regola c&rsquo;era, ognuna dov&rsquo;era caduta. Il riordino è costato meno di niente.</b> Venti frasi che dicevano la stessa cosa due volte sono diventate una ciascuna, e il documento è uscito più leggero, con tredici sezioni numerate nell&rsquo;ordine che il comitato di Naur scelse e Wirth tenne per quarant&rsquo;anni. E perché l&rsquo;autore l&rsquo;ha chiesto, sei lettori che non avevano visto né il piano né il repository hanno ricevuto i due testi senza etichetta: hanno trovato tre aggiunte, tutte previste, nulla che mancasse e una frase che nel testo vecchio era ambigua.
       <a class="more" href="/it/spec/">La specifica</a>
     </li>
     <li id="44">
       <span class="when">Testo con dei buchi dentro</span>
-      <b>Una stringa ora può portare dei valori: <code>f"line {n}: {word}"</code> scrive ogni buco come lo scriverebbe <code>to_str</code>.</b> In un buco può stare qualsiasi espressione, <code>{{</code> scrive una graffa e una <code>}</code> da sola resta una graffa, e una stringa semplice resta quella di prima. Il compilatore rifiuta un buco il cui valore non ha un testo, e la sua nota dice cosa scrivere al suo posto.
+      <b>Una stringa ora può portare dei valori: <code>f"line {n}: {word}"</code> scrive ogni buco come lo scriverebbe <code>to_str</code>.</b> In un buco può stare qualsiasi espressione, <code>{{</code> scrive una graffa e una <code>}</code> da sola è una graffa. Una stringa semplice resta quella di prima. Il compilatore rifiuta un buco il cui valore non ha un testo, e la sua nota dice cosa scrivere al suo posto.
       <a class="more" href="/it/examples/gallery/12-interpolation/">L&rsquo;esempio</a>
     </li>
     <li id="43">
@@ -156,7 +156,7 @@
     </li>
     <li id="42">
       <span class="when">Byte che una libreria C può tenere</span>
-      <b>Un programma può passare a una libreria C un testo che quella terrà, e dire quando ha finito: <code>x: cstr @= s.lease()</code>, poi <code>end_lease(@x)</code>.</b> Ogni regola proposta per vietare questi programmi è stata misurata e rifiutata a sua volta; a chiudere la falla è stato un modo per dirlo, non un divieto. Un lease è un prestito che finisce quando lo dici tu; uno che nessuno chiude ferma il programma quando <code>main</code> termina, dicendo quanti ne restano aperti.
+      <b>Un programma può passare a una libreria C un testo che quella terrà, e dire quando ha finito: <code>x: cstr @= s.lease()</code>, poi <code>end_lease(@x)</code>.</b> Ogni regola proposta per vietare questi programmi è stata misurata e poi rifiutata, una dopo l&rsquo;altra; la falla l&rsquo;ha chiusa un modo per dirlo. Un lease è un prestito che finisce quando lo dici tu; uno che nessuno chiude ferma il programma quando <code>main</code> termina e dice quanti ne restano aperti.
       <a class="more" href="/it/docs/the-c-boundary/">Il confine con il C</a>
     </li>
     <li id="41">
@@ -171,7 +171,7 @@
     </li>
     <li id="60">
       <span class="when">Il modo educato di perdere un fallimento</span>
-      <b>Scrivere <code>_ =</code> davanti a una chiamata che può fallire ora ferma la compilazione. Insieme al valore se ne andava la notizia che era fallita, e il programma finiva con il numero che vuol dire che è andato tutto bene.</b> L&rsquo;autore aveva già deciso che andava rifiutato; restava da capire dove mettere il muro. Il primo muro aveva una porta, e uno più largo insegnava un modo per aggirarlo che sconfiggeva anche la regola: così il muro sta dove funziona, e la specifica dice che cosa passa ancora. Nessuna correzione è offerta come sicura: la stessa riga corretta in tre modi stampa 1, stampa 9 o ferma il programma. Più di duecento errori proprio di questo tipo sono stati piantati in programmi veri, e sono stati rifiutati tutti, più di quaranta solo dalle regole proprie di Heroes.
+      <b>Scrivere <code>_ =</code> davanti a una chiamata che può fallire ora ferma la compilazione. Insieme al valore se ne andava la notizia che era fallita, e il programma finiva con il numero che vuol dire che è andato tutto bene.</b> L&rsquo;autore aveva già deciso che andava rifiutato; restava da capire dove mettere il muro. Il primo muro aveva una porta, e uno più largo insegnava un modo per aggirarlo che sconfiggeva anche la regola: così il muro sta dove funziona, e la specifica dice che cosa passa ancora. Nessuna correzione è offerta come sicura: la stessa riga corretta in tre modi stampa 1, stampa 9 o ferma il programma. Più di duecento errori proprio di questo tipo sono stati piantati in programmi veri e sono stati rifiutati tutti, più di quaranta solo dalle regole proprie di Heroes.
       <a class="more" href="/it/docs/failure-is-a-value/">Il fallimento è un valore</a>
     </li>
     <li id="40">
@@ -181,7 +181,7 @@
     </li>
     <li id="39">
       <span class="when">Liberare le stringhe restituite dal C</span>
-      <b>Una dichiarazione <code>extern</code> può indicare quale funzione libera una stringa allocata da una libreria C. Il compilatore la chiama automaticamente.</b> La modifica ha anche fatto emergere un conteggio errato delle funzioni usate nell&rsquo;esempio SQLite.
+      <b>Una dichiarazione <code>extern</code> può indicare quale funzione libera una stringa allocata da una libreria C. Il compilatore la chiama automaticamente.</b> Con la modifica è venuto fuori anche un conteggio sbagliato delle funzioni usate nell&rsquo;esempio SQLite.
       <a class="more" href="/it/examples/ledger/">L&rsquo;esempio SQLite</a>
     </li>
     <li id="38">
@@ -191,22 +191,22 @@
     </li>
     <li id="37">
       <span class="when">Memoria separata per ogni thread</span>
-      <b>Ogni thread Heroes, un&rsquo;operazione eseguita in parallelo, gestisce memoria separata.</b> La revisione ha individuato un controllo mancante nelle callback, le funzioni richiamate dal C: consentiva a una lista di attraversare il collegamento con C senza essere segnalata.
+      <b>Ogni thread Heroes, un&rsquo;operazione eseguita in parallelo, gestisce memoria separata.</b> La revisione ha scoperto che nelle callback, le funzioni richiamate dal C, mancava un controllo: una lista poteva attraversare il collegamento con il C senza che niente la segnalasse.
       <a class="more" href="/it/examples/#threads">Gli esempi con thread</a>
     </li>
     <li id="36">
       <span class="when">Passare funzioni Heroes alle librerie C</span>
-      <b>Puoi passare una funzione Heroes a <code>atexit</code> o <code>pthread_create</code>. Le callback richieste da <code>qsort</code> e <code>signal</code> non sono ancora supportate.</b> Il compilatore segnala il limite sulla dichiarazione. Un revisore ha esaminato l&rsquo;header completo di SQLite e ha individuato ostacoli diversi da quelli emersi nei pochi esempi iniziali.
+      <b>Puoi passare una funzione Heroes ad <code>atexit</code> o <code>pthread_create</code>. Le callback richieste da <code>qsort</code> e <code>signal</code> non sono ancora supportate.</b> Il compilatore segnala il limite sulla dichiarazione. Un revisore ha esaminato l&rsquo;header completo di SQLite e ha trovato ostacoli diversi da quelli emersi nei pochi esempi iniziali.
       <a class="more" href="/it/docs/the-c-boundary/">Il confine con il C</a>
     </li>
     <li id="35">
       <span class="when">Esempi più grandi per verificare il compilatore</span>
-      <b>Sono stati aggiunti programmi più complessi per coprire la distanza tra gli esempi piccoli e il compilatore.</b> Due revisori hanno respinto l&rsquo;ottimizzazione proposta. Uno di loro ha poi individuato un uso eccessivo di memoria per valori temporanei che la proposta non considerava.
+      <b>Sono stati aggiunti programmi più complessi per coprire la distanza tra gli esempi piccoli e il compilatore.</b> Due revisori hanno respinto l&rsquo;ottimizzazione proposta. Uno di loro ha poi trovato che i valori temporanei usavano troppa memoria, cosa che la proposta non considerava.
       <a class="more" href="/it/examples/">I programmi</a>
     </li>
     <li id="34">
       <span class="when">Un errore nel passaggio degli elementi di un array</span>
-      <b>Un commento descriveva come impossibile un crash che si poteva riprodurre con una sola riga.</b> Passare un elemento di un array a una funzione che lo modifica forniva al C l&rsquo;indirizzo dell&rsquo;intero array. Gli esempi coprivano i campi dei record, ma non questo caso.
+      <b>Un commento descriveva come impossibile un crash che si poteva riprodurre con una sola riga.</b> Passare un elemento di un array a una funzione che lo modifica dava al C l&rsquo;indirizzo dell&rsquo;intero array. Gli esempi coprivano i campi dei record, ma non questo caso.
       <a class="more" href="/it/docs/errors/">Che cosa ferma il compilatore</a>
     </li>
     <li id="33">
@@ -216,12 +216,12 @@
     </li>
     <li id="32">
       <span class="when">Ampliare gli esempi</span>
-      <b>Nuovi programmi sono stati scelti per verificare più parti del linguaggio.</b> Il primo ha individuato un difetto: superava il controllo dei tipi, ma la compilazione falliva con un errore interno.
+      <b>Nuovi programmi sono stati scelti per verificare più parti del linguaggio.</b> Il primo ha trovato un difetto: superava il controllo dei tipi, ma la compilazione falliva con un errore interno.
       <a class="more" href="/it/docs/">I capitoli</a>
     </li>
     <li id="31">
       <span class="when">Organizzare i sorgenti in cartelle</span>
-      <b>I file del compilatore sono stati distribuiti in cartelle.</b> I lunghi prefissi nei nomi dei file sono stati sostituiti dalla struttura delle cartelle, rendendo i nomi più brevi.
+      <b>I file del compilatore sono stati distribuiti in cartelle.</b> Al posto dei lunghi prefissi nei nomi dei file ora ci sono le cartelle, e i nomi sono più brevi.
       <a class="more" href="/it/project/#self-hosted">Il compilatore nella sua lingua</a>
     </li>
     <li id="30">
@@ -231,7 +231,7 @@
     </li>
     <li id="29">
       <span class="when">Eseguire comandi senza passare dalla shell</span>
-      <b>Il compilatore avviava gli strumenti costruendo una stringa da passare alla shell, il programma che interpreta i comandi.</b> Su Windows le stesse opzioni venivano interpretate diversamente e creavano una cartella con il nome sbagliato. Il problema ha portato a passare gli argomenti direttamente al processo.
+      <b>Il compilatore avviava gli strumenti costruendo una stringa da passare alla shell, il programma che interpreta i comandi.</b> Su Windows le stesse opzioni venivano interpretate diversamente e creavano una cartella con il nome sbagliato. Così il compilatore ha cominciato a passare gli argomenti direttamente al processo.
       <a class="more" href="/it/why/">Perché il linguaggio ha questa forma</a>
     </li>
     <li id="28">
@@ -246,7 +246,7 @@
     </li>
     <li id="26">
       <span class="when">Scrivere gli strumenti di test in Heroes</span>
-      <b>Gli strumenti che verificano il compilatore sono stati riscritti in Heroes.</b> Eseguono comandi, leggono i risultati e li confrontano con quelli attesi, riproducendo l&rsquo;uso del compilatore da parte di una persona.
+      <b>Gli strumenti che verificano il compilatore sono stati riscritti in Heroes.</b> Eseguono comandi, leggono i risultati e li confrontano con quelli attesi: provano il compilatore come lo userebbe una persona.
     </li>
     <li id="25">
       <span class="when">Distribuire il compilatore come file C</span>
@@ -254,7 +254,7 @@
     </li>
     <li id="24">
       <span class="when">Il compilatore scritto in Heroes</span>
-      <b>Il compilatore è stato convertito da Rust a Heroes, insieme ai suoi test.</b> Compilando i propri sorgenti ha individuato difetti sia nella nuova versione sia in quella precedente. Gli esempi e i test con risultati attesi hanno verificato il passaggio.
+      <b>Il compilatore è stato convertito da Rust a Heroes, insieme ai suoi test.</b> Quando ha compilato i propri sorgenti sono venuti fuori difetti sia nella nuova versione sia in quella precedente. Gli esempi e i test con risultati attesi hanno verificato il passaggio.
       <a class="more" href="/it/project/#self-hosted">Come verificare il compilatore</a>
     </li>
     <li id="23">
@@ -263,7 +263,7 @@
     </li>
     <li id="22">
       <span class="when">Completare il supporto alle strutture C</span>
-      <b>Più dichiarazioni C sono diventate utilizzabili da Heroes.</b> Il lavoro ha corretto rifiuti del compilatore che impedivano di usare forme già previste dal linguaggio.
+      <b>Più dichiarazioni C sono diventate utilizzabili da Heroes.</b> Il lavoro ha corretto i casi in cui il compilatore rifiutava forme già previste dal linguaggio.
     </li>
     <li id="21">
       <span class="when">Passare strutture alle funzioni C</span>
@@ -275,7 +275,7 @@
     </li>
     <li id="19">
       <span class="when">Trovare difetti con programmi completi</span>
-      <b>I primi programmi completi hanno individuato nuovi difetti del compilatore.</b> Comprendevano un lettore JSON, un convertitore Markdown, un foglio di calcolo, un risolutore di labirinti, un assemblatore, un analizzatore di log e un gioco.
+      <b>I primi programmi completi hanno trovato nuovi difetti del compilatore.</b> Comprendevano un lettore JSON, un convertitore Markdown, un foglio di calcolo, un risolutore di labirinti, un assemblatore, un analizzatore di log e un gioco.
     </li>
     <li id="18">
       <span class="when">Interi di dimensioni diverse</span>
@@ -283,7 +283,7 @@
     </li>
     <li id="17">
       <span class="when">Rendere esplicite le basi numeriche</span>
-      <b>Un revisore ha scritto 0700 per indicare i permessi di un file e ha chiesto come venisse interpretato.</b> La domanda ha evidenziato la necessità di regole chiare per distinguere le basi numeriche.
+      <b>Un revisore ha scritto 0700 per indicare i permessi di un file e ha chiesto come venisse interpretato.</b> La domanda ha mostrato che servivano regole chiare per distinguere le basi numeriche.
     </li>
     <li id="16">
       <span class="when">Usare le costanti degli header C</span>
@@ -319,11 +319,11 @@
     </li>
     <li id="8">
       <span class="when">Scegliere la rappresentazione interna</span>
-      <b>È stata definita la forma intermedia con cui il compilatore rappresenta un programma.</b> Le indicazioni di LLVM hanno portato a usare inizialmente posizioni in memoria con letture e scritture, lasciando a un passaggio successivo le ottimizzazioni.
+      <b>È stata definita la forma intermedia con cui il compilatore rappresenta un programma.</b> Sulle indicazioni di LLVM si è partiti da posizioni in memoria, letture e scritture, e le ottimizzazioni sono rimaste per un passaggio successivo.
     </li>
     <li id="7">
       <span class="when">Misurare i primi controlli</span>
-      <b>I controlli su nomi, tipi e casi mancanti sono stati provati introducendo errori in programmi funzionanti.</b> Il confronto con i controlli specifici disattivati ha permesso di misurare l&rsquo;effetto delle regole di Heroes.
+      <b>I controlli su nomi, tipi e casi mancanti sono stati provati introducendo errori in programmi funzionanti.</b> Il confronto con i controlli propri di Heroes spenti ha misurato l&rsquo;effetto di quelle regole.
     </li>
     <li id="6">
       <span class="when">Associare i nomi alle dichiarazioni</span>
@@ -331,11 +331,11 @@
     </li>
     <li id="5">
       <span class="when">Analizzare e formattare il codice</span>
-      <b>Scrivere il parser, che riconosce la struttura del codice, ha rivelato una contraddizione nella specifica.</b> <code>fn</code> era sia una parola vietata sia la forma prevista per un tipo funzione. Di conseguenza non si potevano dichiarare parametri di quel tipo.
+      <b>Scrivere il parser, che riconosce la struttura del codice, ha rivelato una contraddizione nella specifica.</b> <code>fn</code> era sia una parola vietata sia la forma prevista per un tipo funzione. Così non si potevano dichiarare parametri di quel tipo.
     </li>
     <li id="4">
       <span class="when">Suddividere il sorgente in token</span>
-      <b>Il primo componente del compilatore suddivide il testo sorgente in token, gli elementi che il compilatore riconosce.</b> L&rsquo;implementazione ha fatto emergere problemi che il solo progetto non aveva rivelato.
+      <b>Il primo componente del compilatore suddivide il testo sorgente in token, gli elementi che il compilatore riconosce.</b> Scriverlo ha fatto venire a galla problemi che il progetto da solo non aveva mostrato.
     </li>
     <li id="3">
       <span class="when">Preparare il progetto e i test</span>
@@ -352,5 +352,5 @@
   </ol>
 
   <p class="next">
-    Le revisioni, le misure e i diari completi sono nel <a href="https://github.com/heroes-lang/heroes">repository</a>, aperto in lettura. Puoi <a href="/log.xml">seguire gli aggiornamenti tramite il feed</a> per sapere quando arriva la prossima tappa.
+    Le revisioni, le misure e i diari completi sono nel <a href="https://github.com/heroes-lang/heroes">repository</a>, aperto in lettura. <a href="/log.xml">Segui il feed</a> per sapere quando arriva la prossima tappa.
   </p>

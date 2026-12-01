@@ -1,3 +1,3 @@
-<p class="tagline">Un programma che conta le iterazioni per calcolare l&rsquo;insieme di Mandelbrot, con più thread.</p>
+<p class="tagline">Le iterazioni che servono a calcolare i punti dell&rsquo;insieme di Mandelbrot, contate con più thread.</p>
 
-<p>Ogni thread, una parte del programma che può lavorare in parallelo, calcola una fascia di righe. Le fasce richiedono quantità di lavoro diverse: per un punto interno all&rsquo;insieme il calcolo raggiunge il limite di iterazioni, mentre per un punto esterno può fermarsi prima.</p>
+<p>Il programma calcola i punti di una griglia. Ogni thread, una parte del programma che può lavorare in parallelo, si occupa di una fascia di righe. Fasce con lo stesso numero di punti possono richiedere quantità di lavoro diverse: per un punto interno all&rsquo;insieme il calcolo arriva al limite di iterazioni, cioè di passi, mentre per un punto esterno può fermarsi prima.</p>

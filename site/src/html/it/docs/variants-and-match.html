@@ -7,7 +7,7 @@
   </p>
 
   <p>
-    Un record contiene tutti i suoi campi: un punto ha una x e una y. Un variant rappresenta invece uno solo dei casi dichiarati. Per esempio, un token, cioè un elemento del testo analizzato dal compilatore, può essere un numero, una parola o un segno più. Alcuni casi contengono dati aggiuntivi.
+    Un record contiene tutti i suoi campi: un punto ha una x e una y. Un variant invece è uno solo dei casi dichiarati. Per esempio, un token, cioè un elemento del testo analizzato dal compilatore, può essere un numero, una parola o un segno più. Alcuni casi contengono dati aggiuntivi.
   </p>
 
   <h2>Come si dichiara</h2>
@@ -106,7 +106,7 @@ error[non_exhaustive]: this `match` does not cover `.minus`
 
   <h2>Due casi, una risposta sola</h2>
   <p>
-    Se più casi producono lo stesso risultato, <code>|</code> permette di elencarli nello stesso ramo:
+    Se più casi producono lo stesso risultato, si elencano nello stesso ramo, separati da <code>|</code>:
   </p>
   <figure class="example" data-src="examples/gallery/02-tokens.hero" data-lines="36-39">
 <pre><code>function is_operator(t: Token) -&gt; bool
@@ -116,7 +116,7 @@ error[non_exhaustive]: this `match` does not cover `.minus`
     <figcaption>examples/gallery/02-tokens.hero, righe 36&ndash;39</figcaption>
   </figure>
   <p>
-    Ogni caso resta esplicito. Aggiungere <code>minus</code> richiede quindi di aggiornare anche questa funzione, decidendo se deve restituire vero o falso per il nuovo caso.
+    Ogni caso resta esplicito, quindi aggiungere <code>minus</code> obbliga ad aggiornare anche questa funzione e a decidere se per il nuovo caso deve restituire vero o falso.
   </p>
 
   <h2>Come creare un valore</h2>
@@ -151,7 +151,7 @@ a word
 
   <p class="next away">
     Esegui un programma tuo: <a href="/it/start/">bastano cinque comandi</a>.
-    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a>, e
+    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a> e
     <a href="/it/examples/">tutti i programmi già scritti</a>.
   </p>
 

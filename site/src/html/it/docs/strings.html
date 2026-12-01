@@ -25,7 +25,7 @@ function space_count(s: str) -&gt; i64
   </figure>
   <p>
     <code>s[i]</code> ti dà un <code>u8</code>, cioè un numero da 0 a 255,
-    perché un byte è quello. Viene confrontato con <code>' '</code> fra apici
+    perché un byte è questo. Viene confrontato con <code>' '</code> fra apici
     singoli, che è il modo di scrivere un carattere singolo e vale anche lui come
     numero. Con le virgolette doppie avresti una stringa, e le due cose non si
     mescolano:
@@ -59,10 +59,9 @@ function letters_of(s: str) -&gt; [str]
     confronta con <code>" "</code> fra virgolette doppie mentre quella di prima
     usava <code>' '</code>. Il ciclo sui byte va bene per un protocollo o per uno
     scanner; <code>chars()</code> va bene per qualunque cosa leggerà una persona.
-    La sintassi rende esplicita la scelta tra byte e caratteri.
   </p>
   <p>
-    Se una porzione di stringa taglia un carattere, il programma si ferma e segnala l&rsquo;errore. In questo modo non produce testo UTF-8 non valido.
+    Se una porzione di stringa taglia un carattere, il programma si ferma e segnala l&rsquo;errore. Così l&rsquo;operazione non può produrre testo UTF-8 non valido.
   </p>
 
   <h2>Dividere il testo in parole</h2>
@@ -84,7 +83,7 @@ function words_of(s: str) -&gt; [str]
     <figcaption>examples/gallery/07-strings.hero, righe 27&ndash;40</figcaption>
   </figure>
   <p>
-    Heroes non include una funzione <code>split</code>. Questo esempio divide il testo in corrispondenza degli spazi. Il controllo <code>if i &gt; start</code> evita di aggiungere parole vuote quando due spazi sono consecutivi.
+    Heroes non include una funzione <code>split</code>. Questo esempio divide il testo agli spazi. Il controllo <code>if i &gt; start</code> evita di aggiungere parole vuote quando due spazi sono consecutivi.
   </p>
   <p>
     <code>slice(from:, to:)</code> lavora in byte, con <code>to</code> escluso, e
@@ -112,12 +111,12 @@ function sentence_of(words: [str]) -&gt; str
     <figcaption>examples/gallery/07-strings.hero, righe 47&ndash;54</figcaption>
   </figure>
   <p>
-    <code>join</code> costruisce il risultato in una sola passata. Il ciclo di concatenazione crea invece una nuova stringa a ogni iterazione e ricopia anche il testo già accumulato. La differenza diventa rilevante con stringhe lunghe. <code>join</code> e <code>repeat</code> evitano queste copie ripetute.
+    <code>join</code> costruisce il risultato in una sola passata. Il ciclo di concatenazione crea invece una nuova stringa a ogni iterazione e ricopia anche il testo già accumulato, e con stringhe lunghe quelle copie si sommano. <code>join</code> e <code>repeat</code> le evitano.
   </p>
 
   <h2>Testo con dei buchi dentro</h2>
   <p>
-    Una stringa può portare dei valori. Una <code>f</code> prima della virgoletta d&rsquo;apertura trasforma <code>{n}</code> nel testo di <code>n</code>, scritto come lo scriverebbe <code>to_str</code>. In un buco può stare qualsiasi espressione, e il buco finisce alla graffa che lo chiude, così una chiamata o una ricerca al suo interno si legge come si leggerebbe ovunque. <code>{{</code> e <code>}}</code> scrivono ciascuna una graffa, e una <code>}</code> da sola è un errore: una graffa intesa come testo si raddoppia sempre. Una stringa senza la <code>f</code> tiene le sue graffe come testo, tranne dove formerebbero un buco che nomina solo ciò che esiste in quel punto, come in <code>"{i + 1}"</code>: lì è rifiutata come una <code>f</code> dimenticata, e le graffe intese come testo si scrivono allora <code>{{</code> e <code>}}</code> in una stringa con la <code>f</code>.
+    Una stringa può portare dei valori. Una <code>f</code> prima della virgoletta d&rsquo;apertura trasforma <code>{n}</code>, un buco, nel testo di <code>n</code>, scritto come lo scriverebbe <code>to_str</code>. In un buco può stare qualsiasi espressione, e il buco finisce alla graffa che lo chiude, così una chiamata o una ricerca al suo interno si legge come si leggerebbe ovunque. <code>{{</code> e <code>}}</code> scrivono ciascuna una graffa, e una <code>}</code> da sola è un errore: una graffa intesa come testo si raddoppia sempre. Una stringa senza la <code>f</code> tiene le sue graffe come testo, tranne dove formerebbero un buco che nomina solo ciò che esiste in quel punto, come in <code>"{i + 1}"</code>: lì è rifiutata come una <code>f</code> dimenticata, e le graffe intese come testo si scrivono allora <code>{{</code> e <code>}}</code> in una stringa con la <code>f</code>.
   </p>
   <figure class="example" data-src="examples/gallery/12-interpolation.hero" data-lines="20-21">
 <pre><code>function line(at: i64, of: i64, star: Star) -&gt; str
@@ -125,7 +124,7 @@ function sentence_of(words: [str]) -&gt; str
     <figcaption>examples/gallery/12-interpolation.hero, righe 20&ndash;21</figcaption>
   </figure>
   <p>
-    In un buco può stare ciò che <code>to_str</code> sa rendere: un intero, un numero con la virgola, un <code>bool</code> o una <code>str</code>. Un record o un array non hanno un testo proprio, e un valore che potrebbe mancare va prima reso certo con <code>.must()</code>. Il compilatore rifiuta il buco e la sua nota dice cosa scrivere al suo posto. <a href="/it/examples/gallery/12-interpolation/">L&rsquo;esempio intero&nbsp;&rarr;</a>
+    In un buco può stare ciò che <code>to_str</code> sa rendere: un intero, un numero con la virgola, un <code>bool</code> o una <code>str</code>. Un record o un array non hanno un testo proprio, e un valore che potrebbe mancare va prima reso certo con <code>.must()</code>. Il compilatore rifiuta qualunque altro buco, e la sua nota dice cosa scrivere al suo posto. <a href="/it/examples/gallery/12-interpolation/">L&rsquo;esempio intero&nbsp;&rarr;</a>
   </p>
   <pre><code>$ heroes run examples/gallery/12-interpolation.hero
 1/2 Sirius at magnitude -1.46
@@ -173,14 +172,14 @@ tqbf</code></pre>
 
   <p class="next away">
     Esegui un programma tuo: <a href="/it/start/">bastano cinque comandi</a>.
-    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a>, e
+    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a> e
     <a href="/it/examples/">tutti i programmi già scritti</a>.
   </p>
 
   <footer>
     <p>Ogni blocco di codice di questa pagina è una fetta di
     <code>examples/gallery/07-strings.hero</code> nel repository, tranne quelli
-    sotto &ldquo;Testo con dei buchi dentro&rdquo;, che vengono da
+    sotto &laquo;Testo con dei buchi dentro&raquo;, che vengono da
     <code>examples/gallery/12-interpolation.hero</code>. Le due
     diagnostiche sono il primo file con un confronto e un separatore
     cambiati, controllato come <code>strings.hero</code>.</p>

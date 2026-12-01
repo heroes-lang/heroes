@@ -25,7 +25,7 @@
       <p class="clock"><span><span class="t" aria-hidden="true">01<i>:</i>00<span class="dot"> &middot; </span></span><span class="label">Cos&rsquo;è</span></span></p>
       <div class="prose">
         <p class="lede">Molti degli errori che fanno gli LLM, i modelli di AI che
-        scrivono codice, qui semplicemente non compilano. Si legge come Python,
+        scrivono codice, qui non compilano. Si legge come Python,
         con tutta la potenza del C sotto.</p>
         <p>Nell&rsquo;esempio, un <code>Token</code> può essere uno di sette casi, e <code>name_of</code> risponde per ciascuno. Cancella la riga di <code>.close</code> e il programma non compila più: il compilatore indica il caso che manca. Un modello che dimentica un caso lo scopre lì, prima che qualcuno esegua il programma.</p>
       </div>
@@ -61,8 +61,8 @@ function name_of(t: Token) -&gt; str
         parentesi graffe, <span class="no">niente</span> punti e virgola.</span> <span><span class="no">Nessun</span> interprete, <span class="no">nessuna</span>
         macchina virtuale.</span> <span><span class="no">Niente</span> null nei tuoi tipi, <span class="no">niente</span> eccezioni.</span> <span><span class="no">Nessun</span>
         garbage collector, <span class="no">nessun</span> runtime pesante.</span></p>
-        <p class="coda">Abbastanza maturo da compilare
-        il proprio compilatore. Abbastanza piccolo da stare in un prompt. Quello
+        <p class="coda">Heroes è abbastanza maturo da compilare
+        il proprio compilatore e abbastanza piccolo da stare in un prompt. Quello
         che scrivi diventa un eseguibile standalone.</p>
       </div>
       <div class="wide">
@@ -82,7 +82,7 @@ function name_of(t: Token) -&gt; str
           <li>
             <span class="n">1</span>
             <span class="what">comando per tutti gli strumenti</span>
-            <span class="how">Un solo eseguibile permette di compilare, eseguire, testare, formattare e controllare il codice. È scritto in Heroes, da un assistente AI.
+            <span class="how">Un solo eseguibile compila, esegue, testa, formatta e controlla il tuo codice. È scritto in Heroes, da un assistente AI.
             <a href="/it/project/#self-hosted">si compila da solo&nbsp;&rarr;</a></span>
           </li>
         </ul>
@@ -100,7 +100,7 @@ function name_of(t: Token) -&gt; str
       <div class="prose">
         <h2>Gli errori si fermano al compilatore</h2>
         <p>
-          Un modello scrive <code>totl</code> al posto di <code>total</code>. Nei linguaggi che permettono di dichiarare una variabile assegnandole un valore, un refuso del genere può creare una nuova variabile. Heroes distingue la dichiarazione dalla modifica: il compilatore rifiuta il nome sconosciuto e suggerisce la correzione:
+          Un modello scrive <code>totl</code> al posto di <code>total</code>. Nei linguaggi che permettono di dichiarare una variabile assegnandole un valore, un refuso del genere può creare una nuova variabile. Heroes distingue la dichiarazione dalla modifica, quindi il compilatore rifiuta il nome sconosciuto e suggerisce la correzione:
         </p>
         <p>
           Il compilatore segnala anche gli argomenti con etichetta scambiati, i casi mancanti e le parole chiave prese da altri linguaggi. Ogni messaggio indica il problema e la posizione nel codice. Quando può, suggerisce una correzione; quelle contrassegnate da <code>certain</code> si possono applicare automaticamente. Un agente legge gli stessi messaggi come dati con <code>heroes check --json</code>, e <code>heroes check --apply</code> restituisce il programma con le correzioni certe già scritte.
@@ -137,10 +137,10 @@ function name_of(t: Token) -&gt; str
       </div>
       <div class="wide cols">
         <p>
-          Una parte della tesi è già stata verificata. <code>heroes mutate</code> introduce un errore realistico alla volta in programmi funzionanti e conta quanti errori rileva il compilatore. Ripete poi la prova con i controlli specifici di Heroes disattivati. La differenza sta nelle regole che chiedono il nome degli argomenti quando due parametri hanno lo stesso tipo, e vietano di riusare un nome già dichiarato: senza quelle, quegli errori compilano. La stessa tabella dice anche quali errori nessun controllo prende.
+          Una parte della tesi è già stata verificata. <code>heroes mutate</code> introduce un errore realistico alla volta in programmi funzionanti e conta quanti errori rileva il compilatore. Ripete poi la prova con i controlli specifici di Heroes disattivati. La differenza sta nelle regole che chiedono il nome degli argomenti quando due parametri hanno lo stesso tipo, e vietano di riusare un nome già dichiarato: senza quelle, quegli errori compilano. La tabella che stampa dice anche quali errori nessun controllo prende.
         </p>
         <p>
-          L&rsquo;altra parte è il numero totale di token che costa un programma funzionante, correzioni comprese, con i controlli specifici di Heroes accesi e con gli stessi controlli spenti. Lo strumento che lo misura ha fatto un giro, su compiti scritti e sigillati prima, con una previsione pubblicata prima. Con i controlli specifici di Heroes e senza, i modelli hanno risolto gli stessi compiti entro tre tentativi: per l&rsquo;esperimento, questo risultato si chiama non conclusivo. Sulla misura scelta prima del giro, Claude Sonnet 5.5 ha scritto 116 programmi funzionanti su 120 entro il terzo tentativo in entrambi i casi, e ogni programma che funzionava con i controlli funzionava anche senza. Il confronto con altri linguaggi viene dopo.
+          L&rsquo;altra parte è il numero totale di token che costa un programma funzionante, correzioni comprese, con i controlli specifici di Heroes accesi e con gli stessi controlli spenti. Lo strumento che lo misura ha fatto un giro, su compiti scritti e sigillati in anticipo, con una previsione pubblicata prima. Con i controlli specifici di Heroes e senza, i modelli hanno risolto gli stessi compiti entro tre tentativi, e nei termini dell&rsquo;esperimento questo è un risultato non conclusivo. Sulla misura scelta prima del giro, Claude Sonnet 5.5 ha scritto 116 programmi funzionanti su 120 entro il terzo tentativo in entrambi i casi, e ogni programma che funzionava con i controlli funzionava anche senza. Il confronto con altri linguaggi viene dopo.
         </p>
       </div>
       <div class="wide"><p class="more"><a href="/it/why/measured/">Cosa è misurato&nbsp;&rarr;</a> <a href="/it/docs/errors/#measured">I risultati disponibili&nbsp;&rarr;</a></p></div>
@@ -153,10 +153,10 @@ function name_of(t: Token) -&gt; str
       <div class="prose">
         <h2>Heroes usa le librerie C</h2>
         <p>
-          Per funzioni matematiche, file, socket, database e grafica, Heroes usa librerie C. Bastano poche righe per dichiarare le funzioni di una libreria nel tuo programma. Clang, il compilatore C, verifica queste dichiarazioni sull&rsquo;header della libreria, il file che ne descrive funzioni e tipi. Se i tipi non corrispondono, la compilazione si ferma.
+          Un programma può prendere dalle librerie C funzioni matematiche, file, socket, database e grafica. Bastano poche righe per dichiarare le funzioni di una libreria nel tuo programma. Clang, il compilatore C, verifica queste dichiarazioni sull&rsquo;header della libreria, il file che ne descrive funzioni e tipi. Se i tipi non corrispondono, la compilazione si ferma.
         </p>
         <p>
-          Tra gli esempi trovi programmi che usano un database, chiamano una libreria grafica e inviano una richiesta web. Le pagine mostrano anche l&rsquo;output registrato, quando disponibile.
+          Tra gli esempi trovi programmi che usano un database, chiamano una libreria grafica e inviano una richiesta web. Le loro pagine mostrano anche l&rsquo;output registrato, quando c&rsquo;è.
         </p>
         <p class="more"><a href="/it/examples/#c">Gli esempi con librerie C&nbsp;&rarr;</a></p>
       </div>
@@ -188,7 +188,7 @@ function name_of(t: Token) -&gt; str
         <h2 id="rebel">Una libreria, se la vuoi</h2>
         <p class="joke">Heroes non ha una libreria standard, a meno che tu non voglia <a href="/it/rebel/">ribellarti</a>.</p>
         <p>
-          Rebel è la libreria che questo progetto scrive per Heroes, da zero e in Heroes: {{rebelPackages}} pacchetti, dal testo e dai fusi orari alla rete, ai database e alla crittografia. È facoltativa. Il compilatore è scritto senza, e un programma che non la prende non se ne porta dietro niente.
+          Rebel è la libreria che questo progetto scrive per Heroes, da zero e in Heroes: {{rebelPackages}} pacchetti, tra cui il testo, i fusi orari, la rete, i database e la crittografia. È facoltativa. Il compilatore è scritto senza, e un programma che non la prende non se ne porta dietro niente.
         </p>
         <p>
           Con Rebel il progetto ha scritto {{rebelApplications}} applicazioni, più di {{rebelApplicationLinesK}}k righe di Heroes in tutto. Molte fanno lo stesso genere di lavoro di un programma noto: SQLite, Redis, git, etcd, Keycloak, Envoy, Kafka, Meilisearch. Sono scritte in Heroes, non costruite attorno all&rsquo;originale. Ognuna ha una sessione dimostrativa registrata, che un controllo riesegue e confronta con la registrazione ogni volta che Rebel o il programma cambiano.

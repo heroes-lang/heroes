@@ -11,7 +11,7 @@
     <li><b>Measured: what the compiler catches.</b> It refuses the plausible mistakes its own rules exist for, and with those rules switched off the same mistakes get through. <a href="#mechanism">The mechanism&nbsp;&rarr;</a></li>
     <li><b>Written down before measuring: the test of the claim.</b> The one number it will report, what each outcome will mean and what the author expects, frozen in a commit together with the sealed tasks. <a href="#preregistered">The rules of the test&nbsp;&rarr;</a></li>
     <li><b>Tried, and not evidence: a practice run.</b> Ten practice tasks proved that the instrument works, and say nothing about the claim. <a href="#trial">The practice run&nbsp;&rarr;</a></li>
-    <li><b>The first run on the sealed tasks ended level.</b> With the rules and without, the models solved the same tasks within three tries; on the measure fixed before the run, that is called inconclusive: on the model fixed in advance, 116 of 120 programs worked by the third try in each arm. <a href="#first-run">The figures&nbsp;&rarr;</a></li>
+    <li><b>The first run on the sealed tasks ended level.</b> With the rules and without, the models solved the same tasks within three tries: on the model chosen in advance, 116 of 120 programs worked by the third try in each arm. On the measure fixed before the run, that result is called inconclusive. <a href="#first-run">The figures&nbsp;&rarr;</a></li>
   </ul>
 
   <h2 id="claim">The claim</h2>
@@ -28,7 +28,7 @@
     Shorter syntax reduces the tokens needed to write a file. Fixing an error requires more steps: the model reads the message, rereads the code, rewrites a function and tries compiling again. Avoiding a correction can therefore save more tokens than shorter syntax. <a href="/why/">The whole argument&nbsp;&rarr;</a>
   </p>
   <p>
-    The formula has two factors, and the design document says in its own words that only the first is measured. The second, how often a program has to be rewritten, needs a model in the loop, so until a model is put there the formula is a design rule and not an audited one. The test that puts a model in the loop is below, with its rules written down before it runs.
+    The formula has two factors, and the design document says in its own words that only the first is measured. The second, how often a program has to be rewritten, can only be measured with a model writing and fixing the programs, so until a model is put to work the formula is a design rule and not an audited one. The test that puts a model to work is below, with its rules written down before it runs.
   </p>
 
   <h2 id="mechanism">Measured: what the compiler catches</h2>
@@ -39,22 +39,22 @@
     Read one kind at a time, the table shows three things. Some mistakes only Heroes&rsquo; own rules catch: a positional argument where a label was required, a name that hides another of the same spelling. Some ordinary checks already catch, a typo in a name or integers mixed with decimals, and there the rules add nothing and are not counted in their favour. And some no check catches, such as a typo inside a string, which the table reports as such. The table itself, every row in plain words, lives in <a href="/docs/errors/#measured">the chapter on errors</a>.
   </p>
   <p>
-    What this measures is the compiler: whether it refuses a mistake a tool planted. It does not measure whether a model makes those mistakes, how often, or whether refusing them saves anything. That is the claim itself, and the test of it is the next section.
+    This measures the compiler: whether it refuses a mistake a tool planted. It does not measure whether a model makes those mistakes, how often, or whether refusing them saves anything. That is the claim itself, and the test of it is the next section.
   </p>
 
   <h2 id="preregistered">Written down before measuring: the test of the claim</h2>
   <p>
-    The claim is about models, so its test puts models in the loop. The project&rsquo;s design panel set the rules of that test and the author ratified them, before any model was run on the tasks it will be scored on; the rules are in <a href="https://github.com/heroes-lang/heroes/blob/main/docs/panel/226-metrics-2-and-4-measured-by-one-instrument-three-arms-forked-from-one-generation-the-control-arm-built-and-run-and-the-held-out-tasks-sealed-in-the-tree.md">the record of that sitting</a>. In plain words:
+    The claim is about models, so its test puts models to work. The project&rsquo;s design panel set the rules of that test and the author ratified them, before any model was run on the tasks it will be scored on; the rules are in <a href="https://github.com/heroes-lang/heroes/blob/main/docs/panel/226-metrics-2-and-4-measured-by-one-instrument-three-arms-forked-from-one-generation-the-control-arm-built-and-run-and-the-held-out-tasks-sealed-in-the-tree.md">the record of that sitting</a>. In plain words:
   </p>
   <ul class="pillars">
     <li><b>Tasks kept out of sight.</b> 40 programming tasks written by the author, and twenty more in reserve, each described in English and judged by hidden cases: arguments and input files go in, the printed output and the exit code come out, and apart from the one example a task shows, the model never sees the cases. Every task tempts a plausible mistake on purpose. The tasks are sealed, as the next part shows, and no model had been given one before the run that scores them, as the author reports.</li>
     <li><b>Heroes against itself, with its rules switched off.</b> The test does not set Heroes against another language. A model writes one program for a task, and that one program is judged three ways, the three arms of the test: <em>strict</em>, with every rule and the compiler&rsquo;s full message; <em>brief</em>, the same rules and a short message; and <em>control</em>, with the 27 rules that are Heroes&rsquo; own switched off, each given a fixed meaning so that the program is built and run anyway. Strict against brief is what the message is worth; brief against control is what the rules are worth.</li>
     <li><b>The same help in every arm.</b> After a refusal the model is shown the compiler&rsquo;s message; after a program that compiles, the output of the one example the task shows, beside the output expected; the hidden cases, never. Five attempts at most.</li>
     <li><b>Three ways to fail.</b> Refused by the compiler; stopped loudly while running; or <em>silent</em>, a program that ends normally and prints the wrong answer. The silent one is the failure the claim is about.</li>
-    <li><b>One number, chosen in advance.</b> How many programs are <em>green</em>, the project&rsquo;s word for passing every hidden case, by the third attempt: the strict arm minus the control, on one model, Claude Sonnet 5.5, with the specification in the prompt, sent through Anthropic&rsquo;s API with a fixed prompt. The other models, Haiku 5.5, Opus 5.5 and Fable 5.1 as a ceiling to compare against, and everything else are reported too, each labelled exploratory.</li>
+    <li><b>One number, chosen in advance.</b> How many programs are <em>green</em>, the project&rsquo;s word for passing every hidden case, by the third attempt: the strict arm minus the control, on one model, Claude Sonnet 5.5, queried through Anthropic&rsquo;s API with a fixed prompt that carries the specification. Also reported are the other models, Haiku 5.5, Opus 5.5 and Fable 5.1 as a ceiling to compare against, and everything else, each labelled exploratory.</li>
   </ul>
   <p>
-    Why a count of working programs, when the claim is about tokens: the sitting&rsquo;s reason is that what the claim promises a reader is a program that works, with the feedback a user would have. The run also reports, for each arm, the formula&rsquo;s two factors (the program&rsquo;s tokens and how many rewrites it took) and the tokens spent until a program works; those are exploratory, and say so where they are reported.
+    The claim is about tokens, but the test counts working programs: the sitting&rsquo;s reason is that what the claim promises a reader is a program that works, with the feedback a user would have. The run also reports, for each arm, the formula&rsquo;s two factors (the program&rsquo;s tokens and how many rewrites it took) and the tokens spent until a program works; those are exploratory, and say so where they are reported.
   </p>
 
   <h3 id="prediction">The prediction, as it was frozen</h3>
@@ -100,7 +100,7 @@ those tasks tempt no trap, and its arms were level by turn 3 with no discordant 
     <figcaption>tests/thesis/held-out/prediction.md, lines 56&ndash;63</figcaption>
   </figure>
   <p>
-    The author expects the rules to cost at the first attempt, the strict arm 5 to 15 points below the control, and to pay by the third, at least 10 points above it, with at most half the control&rsquo;s silent failures. The number of tasks is fixed: 40 tasks, 3 samples each, for every model and arm. The practice run below was meant to size it, from how often the arms disagree; by the third attempt it found no pair where they did, so how likely the test is to detect a real effect is declared unknown rather than computed from a number that is not there.
+    The author expects the rules to cost at the first attempt, the strict arm 5 to 15 points below the control, and to pay by the third, at least 10 points above it, with at most half the control&rsquo;s silent failures. The number of tasks is fixed: 40 tasks, 3 samples each, for every model and arm. The practice run below was meant to size it, by measuring how often the arms disagree; by the third attempt it found no pair where they did, so how likely the test is to detect a real effect is declared unknown rather than computed from a number that is not there.
   </p>
   <p>
     The same file closes with the protocol and the digests of what the run will use, in one block: the compiler, the prompt and its layout, the instrument, the specification the prompt carries, the models and their settings. The report sets every run against that block field by field, and prints every difference as a deviation.
@@ -108,7 +108,7 @@ those tasks tempt no trap, and its arms were level by turn 3 with no discordant 
 
   <h3 id="seal">The seal, and how to check it</h3>
   <p>
-    A test a model has read in training measures its memory, not the language, and this repository is public, so a task committed as plain text would reach the next crawl. The tasks are therefore committed encrypted, under keys the author holds, never written on a command line or in a file of the repository. A digest is a fingerprint of a text: change one character and it changes completely. These two lines are what the freeze wrote for the suite and for its reserve, each digest computed from the digests of the tasks inside:
+    A test a model has read in training measures its memory, not the language. This repository is public, so a task committed as plain text would end up in the next collection of text gathered from the web. The tasks are therefore committed encrypted, under keys the author holds, never written on a command line or in a file of the repository. A digest is a fingerprint of a text: change one character and it changes completely. These two lines are what the freeze wrote for the suite and for its reserve, each digest computed from the digests of the tasks inside:
   </p>
   <figure class="example record" data-src="tests/thesis/held-out/hashes.txt" data-lines="41-41">
 <pre><code>suite c24a5b813f6bba6da2f8ca28f63aa15f76a790be5e012e74468f6924f7ad2274 held-out 40 canary</code></pre>
@@ -139,7 +139,7 @@ a4e09e061130af837a1ed66d61cf247fb10afe4a</code></pre>
 
   <h2 id="trial">The practice run: proof the instrument works, not evidence for the claim</h2>
   <p>
-    Before the freeze, the instrument was tried on ten tasks written by the AI assistant that writes the compiler. By the project&rsquo;s own rule those ten tasks never enter a published number: <a href="https://github.com/heroes-lang/heroes/blob/main/docs/metrics/tasks.md#two-suites-two-homes">a suite the assistant wrote measures what the assistant already expects</a>. None of them was written to tempt a mistake. What the run can show is that the instrument measures, what a run costs and where the protocol needed repair. It cannot show whether the claim holds, and nothing in this section is offered as evidence that it does.
+    Before the freeze, the instrument was tried on ten tasks written by the AI assistant that writes the compiler. By the project&rsquo;s own rule those ten tasks never enter a published number: <a href="https://github.com/heroes-lang/heroes/blob/main/docs/metrics/tasks.md#two-suites-two-homes">a suite the assistant wrote measures what the assistant already expects</a>. None of them was written to tempt a mistake. The run can show that the instrument measures, what a run costs and where the protocol needed repair. It cannot show whether the claim holds, and nothing in this section is offered as evidence that it does.
   </p>
   <p>
     Three models, the ten tasks, three samples each, the specification in the prompt; how many of the 30 programs of each model and arm were green at the first attempt, and by the second, third and fifth:
@@ -161,12 +161,12 @@ a4e09e061130af837a1ed66d61cf247fb10afe4a</code></pre>
     Read as the record reads it: level is what ten tasks can say. These tasks were not written to tempt a mistake; the sealed tasks, every one of them a trap, are where a difference could show. The pre-registration says the same thing of itself, in the last lines quoted above.
   </p>
   <p>
-    <b>The practice run ran twice.</b> <a href="https://github.com/heroes-lang/heroes/blob/main/docs/measurements/049-the-trial-on-the-assistants-ten-tasks-the-strict-arm-pays-at-turn-one-is-level-by-turn-two-and-no-arm-failed-silently.md">The record of the first</a> says, in corrections written under it, that every first request had gone to Haiku 5.5 whatever model it named: a defect of the instrument, found when a rule that holds each answer to the model its request named stopped a later run. The run was asked again with every model named, and the numbers above are <a href="https://github.com/heroes-lang/heroes/blob/main/docs/measurements/050-the-trial-asked-again-with-every-model-named-level-by-turn-three-through-the-api-and-through-claude-p-and-without-the-specification-no-model-wrote-a-program-that-ran-right.md">the second run&rsquo;s</a>.
+    <b>The practice run ran twice.</b> <a href="https://github.com/heroes-lang/heroes/blob/main/docs/measurements/049-the-trial-on-the-assistants-ten-tasks-the-strict-arm-pays-at-turn-one-is-level-by-turn-two-and-no-arm-failed-silently.md">The record of the first</a> says, in corrections written under it, that every first request had gone to Haiku 5.5 whatever model it named: a defect of the instrument, found when a rule that checks each answer comes from the model its request named stopped a later run. The run was asked again with every model named, and the numbers above are <a href="https://github.com/heroes-lang/heroes/blob/main/docs/measurements/050-the-trial-asked-again-with-every-model-named-level-by-turn-three-through-the-api-and-through-claude-p-and-without-the-specification-no-model-wrote-a-program-that-ran-right.md">the second run&rsquo;s</a>.
   </p>
 
   <h2 id="first-run">The first run on the sealed tasks</h2>
   <p>
-    The run on the sealed tasks has happened. With the rules and without, the models solved the same tasks within three tries, and every program that worked one way also worked the other. Read against the prediction above, the one that stood before the run, that result is inconclusive: the run cannot tell whether the rules help. An inconclusive result is published as inconclusive, and this is it. On the measure fixed in advance, Claude Sonnet 5.5 with the specification in the prompt, 116 of 120 programs were green by the third attempt in each arm: +0.0 points, with the interval the pre-registration asks for running from +0.0 to +0.0, since not one of the 120 pairs disagreed.
+    With the rules and without, the models solved the same tasks within three tries, and every program that worked one way also worked the other. Read against the prediction above, the one that stood before the run, that result is inconclusive: the run cannot tell whether the rules help. An inconclusive result is published as inconclusive, and this page publishes it that way. On the measure fixed in advance, Claude Sonnet 5.5 with the specification in the prompt, 116 of 120 programs were green by the third attempt in each arm: +0.0 points, and the interval the pre-registration asks for runs from +0.0 to +0.0, since not one of the 120 pairs disagreed.
   </p>
   <figure class="example record" data-src="docs/measurements/052-the-first-held-out-run-the-primary-inconclusive-at-zero-points-with-no-discordant-pair-the-strict-arm-paying-at-turn-one-and-level-by-turn-three-and-no-model-writing-a-variant.md" data-lines="42-44">
 <pre><code>| model | pairs | strict green@3 | control green@3 | difference | bootstrap 95% | discordant |

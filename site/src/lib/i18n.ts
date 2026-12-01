@@ -53,7 +53,7 @@ const PHRASES: Record<string, Phrase> = {
   writesFile: { en: 'writes a file', it: 'scrive un file' },
   commandLine: { en: 'command line', it: 'riga di comando' },
   threads: { en: 'threads', it: 'thread' },
-  bindsC: { en: 'uses C', it: 'usa C' },
+  bindsC: { en: 'uses C', it: 'usa il C' },
   reads: { en: 'Read the code', it: 'Leggi il codice' },
   reproduce: { en: 'Reproduce it', it: 'Riproduci il risultato' },
   // The way OFF the examples shelf. Every label here stays under six words:

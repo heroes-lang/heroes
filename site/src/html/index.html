@@ -25,7 +25,7 @@
       <p class="clock"><span><span class="t" aria-hidden="true">01<i>:</i>00<span class="dot"> &middot; </span></span><span class="label">What it is</span></span></p>
       <div class="prose">
         <p class="lede">Many of the mistakes LLMs make, the AI models that
-        write code, simply don&rsquo;t compile here. It reads like Python, with
+        write code, don&rsquo;t compile here. It reads like Python, with
         all the power of C underneath.</p>
         <p>In the example, a <code>Token</code> can be one of seven cases, and <code>name_of</code> answers for each of them. Delete the line for <code>.close</code> and the program no longer compiles: the compiler names the case that is missing. A model that forgets a case finds out there, before anyone runs the program.</p>
       </div>
@@ -60,8 +60,8 @@ function name_of(t: Token) -&gt; str
         <p class="stanza"><span><span class="no">No</span> braces, <span class="no">no</span>
         semicolons.</span> <span><span class="no">No</span> interpreter, <span class="no">no</span> virtual machine.</span> <span><span class="no">No</span> null in your own types,
         <span class="no">no</span> exceptions.</span> <span><span class="no">No</span> garbage collector, <span class="no">no</span> heavy runtime.</span></p>
-        <p class="coda">Mature enough to
-        compile its own compiler. Small enough to fit in a prompt. What you write
+        <p class="coda">Heroes is mature enough to
+        compile its own compiler and small enough to fit in a prompt. What you write
         becomes a standalone executable.</p>
       </div>
       <div class="wide">
@@ -98,7 +98,7 @@ function name_of(t: Token) -&gt; str
       <div class="prose">
         <h2>Mistakes stop at the compiler</h2>
         <p>
-          A model writes <code>totl</code> instead of <code>total</code>. In languages that let an assignment declare a variable, a typo like this can create a new variable. Heroes uses different syntax for declaring and updating variables: the compiler rejects the unknown name and suggests a correction:
+          A model writes <code>totl</code> instead of <code>total</code>. In languages that let an assignment declare a variable, a typo like this can create a new variable. Heroes uses different syntax for declaring and updating variables, so the compiler rejects the unknown name and suggests a correction:
         </p>
         <p>
           The compiler also catches swapped labelled arguments, missing cases and keywords from other languages. Each message identifies the problem and its location in the code. When possible, it suggests a fix; fixes marked <code>certain</code> can be applied automatically. An agent reads the same messages as data with <code>heroes check --json</code>, and <code>heroes check --apply</code> hands back the program with its certain fixes written.
@@ -134,10 +134,10 @@ function name_of(t: Token) -&gt; str
       </div>
       <div class="wide cols">
         <p>
-          One part of the thesis has been tested. <code>heroes mutate</code> introduces one realistic mistake at a time into working programs and counts how many the compiler catches. It repeats the run with the Heroes-specific checks switched off. The rules that require argument names where two parameters share a type, and refuse a name already declared, carry the difference: with them off, those mistakes compile. The same table names the mistakes no check catches.
+          One part of the thesis has been tested. <code>heroes mutate</code> introduces one realistic mistake at a time into working programs and counts how many the compiler catches. It repeats the run with the Heroes-specific checks switched off. The rules that require argument names where two parameters share a type, and refuse a name already declared, carry the difference: with them off, those mistakes compile. The table it prints also names the mistakes no check catches.
         </p>
         <p>
-          The other part is the total number of tokens a working program costs, corrections included, with the Heroes-specific checks on and with them off. The instrument that measures it has run once, on tasks written and sealed before the run, under a prediction published first. With the Heroes-specific checks and without them, the models solved the same tasks within three tries: for the experiment, that result is called inconclusive. On the measure chosen before the run, Claude Sonnet 5.5 wrote 116 working programs of 120 by the third try either way, and every program that worked with the checks worked without them too. A comparison with other languages comes later.
+          The other part is the total number of tokens a working program costs, corrections included, with the Heroes-specific checks on and with them off. The instrument that measures it has run once, on tasks written and sealed before the run, under a prediction published first. With the Heroes-specific checks and without them, the models solved the same tasks within three tries, which by the experiment&rsquo;s own terms is an inconclusive result. On the measure chosen before the run, Claude Sonnet 5.5 wrote 116 working programs of 120 by the third try either way, and every program that worked with the checks worked without them too. A comparison with other languages comes later.
         </p>
       </div>
       <div class="wide"><p class="more"><a href="/why/measured/">What is measured&nbsp;&rarr;</a> <a href="/docs/errors/#measured">The available results&nbsp;&rarr;</a></p></div>
@@ -150,7 +150,7 @@ function name_of(t: Token) -&gt; str
       <div class="prose">
         <h2>Heroes uses C libraries</h2>
         <p>
-          Heroes uses C libraries for maths, files, sockets, databases and graphics. A few lines declare the library functions your program needs. Clang, the C compiler, checks these declarations against the library&rsquo;s header, the file that describes its functions and types. If the types do not match, compilation stops.
+          A program can take maths, files, sockets, databases and graphics from C libraries. A few lines declare the library functions your program needs. Clang, the C compiler, checks these declarations against the library&rsquo;s header, the file that describes its functions and types. If the types do not match, compilation stops.
         </p>
         <p>
           The examples include programs that use a database, call a graphics library and send a web request. Their pages also show recorded output where available.
@@ -185,7 +185,7 @@ function name_of(t: Token) -&gt; str
         <h2 id="rebel">A library, if you want one</h2>
         <p class="joke">Heroes has no standard library, unless you want to <a href="/rebel/">rebel</a>.</p>
         <p>
-          Rebel is the library this project writes for Heroes, from scratch and in Heroes: {{rebelPackages}} packages, from text and time zones to the network, databases and cryptography. It is optional. The compiler is written without it, and a program that does not take it carries none of it.
+          Rebel is the library this project writes for Heroes, from scratch and in Heroes: {{rebelPackages}} packages, among them text, time zones, the network, databases and cryptography. It is optional. The compiler is written without it, and a program that does not take it carries none of it.
         </p>
         <p>
           With Rebel the project has written {{rebelApplications}} applications, more than {{rebelApplicationLinesK}}k lines of Heroes in all. Many do the same kind of work as a well-known program: SQLite, Redis, git, etcd, Keycloak, Envoy, Kafka, Meilisearch. They are written in Heroes, not wrapped around the original. Each has a recorded demo session, which a check runs again and compares with the recording whenever Rebel or the program changes.

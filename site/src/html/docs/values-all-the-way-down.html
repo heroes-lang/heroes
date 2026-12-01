@@ -7,10 +7,10 @@
   </p>
 
   <p>
-    In Heroes, changing a copy of a value does not change the original. You can still build a tree whose branches have the same type as the tree by using a container such as an array.
+    In Heroes, changing a copy of a value does not change the original. You can still build a tree whose branches have the same type as the tree: all it takes is a container such as an array.
   </p>
 
-  <h2>Why a field cannot directly contain its own type</h2>
+  <h2>Why a type cannot directly contain itself</h2>
   <p>
     If a case directly contains another value of its own type, the compiler reports the problem and suggests a solution:
   </p>
@@ -41,10 +41,10 @@ error[no_size]: `variant Expr` contains itself, so it has no size
     <figcaption>examples/gallery/11-trees.hero, lines 8&ndash;16</figcaption>
   </figure>
   <p>
-    The representation of <code>[Expr]</code> has a fixed size: its array elements are stored separately. The <code>Expr</code> type can therefore contain other <code>Expr</code> values through the array without having infinite size. Here <code>negate</code> uses a list with one element. Maps can also represent recursive structures.
+    An <code>[Expr]</code> has a fixed size: the array stores its elements elsewhere. The <code>Expr</code> type can therefore contain other <code>Expr</code> values through the array without having infinite size. Here <code>negate</code> uses a list with one element. Maps can also represent recursive structures.
   </p>
   <p>
-    With Heroes values, <b>you cannot build reference cycles</b>. The runtime, the code that supports execution, frees memory when its reference count reaches zero. No garbage collector is needed to find cycles, and no <code>weak</code> annotations are needed to mark weak references.
+    With Heroes values, <b>you cannot build reference cycles</b>. The runtime, the code that supports execution, frees a block of memory when the count of references to it reaches zero. No garbage collector is needed to find cycles, and no <code>weak</code> annotations are needed to mark weak references.
   </p>
 
   <h2>Walking it is one <code>match</code> and one <code>for</code></h2>
@@ -78,7 +78,7 @@ function product_of(parts: [Expr]) -&gt; i64
     <figcaption>examples/gallery/11-trees.hero, lines 27&ndash;41</figcaption>
   </figure>
   <p>
-    <code>value_of</code> and <code>sum_of</code> call each other. You can declare them in either order without forward declarations.
+    <code>value_of</code> and <code>sum_of</code> call each other. You can declare them in either order, without declaring either one in advance.
   </p>
   <p>
     The initial value is <code>0</code> for a sum and <code>1</code> for a product. So <code>value_of(.add(parts: []))</code> returns <code>0</code> and <code>value_of(.multiply(parts: []))</code> returns <code>1</code>. The tests below check these results.
@@ -96,7 +96,7 @@ function two_plus_three_times_four() -&gt; Expr
   </figure>
   <p>
     The <code>return</code> line needs no annotation, because the function
-    signature already says <code>Expr</code>. The binding above it does, and
+    signature already says <code>Expr</code>. The line above it does, and
     leaving it out gets an error that names where the type could have come from:
   </p>
   <pre><code>$ heroes check trees.hero
@@ -142,12 +142,12 @@ function is_combination(e: Expr) -&gt; bool
   <pre><code>$ heroes run examples/gallery/11-trees.hero
 14</code></pre>
   <p>
-    This example represents and calculates two plus three times four using a tree of values. The Heroes compiler uses larger structures of the same kind to represent the programs it reads.
+    This example builds two plus three times four as a tree of values, then computes it. The Heroes compiler keeps the programs it reads in larger structures of the same kind.
   </p>
 
   <p class="next">
-    Next: <b><a href="/docs/modules/">Modules and files</a></b>, which is where a
-    program bigger than one file puts them.
+    Next: <b><a href="/docs/modules/">Modules and files</a></b>, for a program
+    bigger than one file.
     <a href="/docs/">Back to the chapter list</a>.
     <span class="back">&larr; Previous: <a href="/docs/maps/">Maps</a></span>
   </p>
