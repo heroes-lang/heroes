@@ -237,8 +237,12 @@ static bool hero_jmp_recorded(HeroSignalStack *own, const void *buf, bool standi
 /* Route A's landing at `t`, a bound of the target the record trusts: a
  * re-entry where the record names a handler left since, or the landing lies
  * on the alternate stack from outside it. */
+static void hero_jmp_landed_at(HeroSignalStack *own, uintptr_t t, bool back, uintptr_t here) {
+    hero_sig_reentered(own, t, back, here);
+}
+
 static void hero_jmp_landed(HeroSignalStack *own, uintptr_t t, bool back) {
-    hero_sig_reentered(own, t, back, (uintptr_t)__builtin_frame_address(0));
+    hero_jmp_landed_at(own, t, back, (uintptr_t)__builtin_frame_address(0));
 }
 
 #endif

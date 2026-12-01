@@ -29,6 +29,10 @@
 /* `parts/cbstack.c`, included later: what a jump abandons of route (b''),
  * and a save point made while a callback's own frames are the innermost. */
 static void hero_cb_jumped(uintptr_t target, uintptr_t here);
+/* And a jump's hook's work run on the thread's decision stack where it is
+ * free, and its hold given back (defect d-lane-r29measure-3). */
+static void hero_cb_hook_run(void *arg, void (*fn)(void *));
+static void hero_cb_hook_left(void);
 static void hero_cb_saving(uintptr_t at);
 
 /* Whether the save points must record: only where the key is not verified. */
@@ -129,11 +133,11 @@ static void hero_jmp_across(const HeroSignalStack *own, uintptr_t t) {
  * were gone, so a watchdog's jump back to C's loop out of a callback's own
  * frames, an end by panel 262's R1, was read as a jump elsewhere and the next
  * callback refused (lane r264's gate, three of lane-route's run cases). */
-static uintptr_t hero_jmp_jump(const void *env) {
+static uintptr_t hero_jmp_jump(const void *env, uintptr_t here) {
     HeroSignalStack *own = hero_sig_own();
     if (own == NULL || env == NULL) return 0;
     uintptr_t judged = 0;
-    hero_sig_relived(own, (uintptr_t)__builtin_frame_address(0));
+    hero_sig_relived(own, here);
     bool standing = hero_sig_standing(own);
     if (!hero_jmp_recording()) {
         uintptr_t t = hero_jmp_sp_of((const struct __jmp_buf_tag *)env);
@@ -144,11 +148,11 @@ static uintptr_t hero_jmp_jump(const void *env) {
             sigset_t was;
             hero_signal_hold_all(&was);
             hero_sig_landing(own, t);
-            hero_sig_prune_to(own, t, true, false);
+            hero_sig_prune_at(own, t, true, false, here);
             pthread_sigmask(SIG_SETMASK, &was, NULL);
         }
-        hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
-        hero_sig_reenter(own, t);
+        hero_cb_jumped(t, here);
+        hero_sig_reenter_at(own, t, here);
     } else {
         uintptr_t t = 0;
         bool back = false;
@@ -160,11 +164,11 @@ static uintptr_t hero_jmp_jump(const void *env) {
                 sigset_t was;
                 hero_signal_hold_all(&was);
                 hero_sig_landing(own, t);
-                hero_sig_prune_to(own, t, true, true);
+                hero_sig_prune_at(own, t, true, true, here);
                 pthread_sigmask(SIG_SETMASK, &was, NULL);
             }
-            hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
-            hero_jmp_landed(own, t, back);
+            hero_cb_jumped(t, here);
+            hero_jmp_landed_at(own, t, back, here);
         }
     }
     if (standing && !hero_sig_standing(own)) hero_signal_jump_checked();
@@ -303,13 +307,13 @@ int(getcontext)(ucontext_t *ucp) {
  * `parts/unwind.c`), where the jump is made outside every handler and its
  * target is decoded (route C): the stack pointer it will install, read before
  * `hero_jmp_jump` judges the handlers, or 0 where the unwind is not asked. */
-static uintptr_t hero_jmp_unwinds(const struct __jmp_buf_tag *env, uintptr_t *lo, uintptr_t *hi) {
+static uintptr_t hero_jmp_unwinds(const struct __jmp_buf_tag *env, uintptr_t here, uintptr_t *lo, uintptr_t *hi) {
     HeroSignalStack *own = hero_sig_own();
     if (own == NULL || env == NULL || hero_sig_standing(own) || hero_jmp_recording()) return 0;
     /* And only from the thread's own stack to a target on it, never from a
      * stack `makecontext` was handed or one the runtime does not know (a
      * coroutine's, leaving for good or switching by a jump). */
-    uintptr_t here = (uintptr_t)__builtin_frame_address(0), t = hero_jmp_sp_of(env), rl = 0, rh = 0;
+    uintptr_t t = hero_jmp_sp_of(env), rl = 0, rh = 0;
     if (here < own->lo || here >= own->hi || t <= here || t >= own->hi) return 0;
     if (hero_sig_known_range(here, &rl, &rh)) return 0;
     *lo = own->lo;
@@ -331,6 +335,7 @@ static bool hero_unwind_peek(uintptr_t at, void *into, size_t size) {
 }
 
 __attribute__((no_sanitize("address"))) static _Noreturn void hero_unwind_go(int kind, void *env, int value) {
+    hero_cb_hook_left();
     hero_jmp_jump_fn real = atomic_load_explicit(&hero_jmp_real_longjmp, memory_order_relaxed);
     if (kind == HERO_UNWIND__LONGJMP) real = atomic_load_explicit(&hero_jmp_real__longjmp, memory_order_relaxed);
     if (kind == HERO_UNWIND_SIGLONGJMP) real = atomic_load_explicit(&hero_jmp_real_siglongjmp, memory_order_relaxed);
@@ -346,41 +351,60 @@ __attribute__((no_sanitize("address"))) static _Noreturn void hero_unwind_go(int
  * stack, which ASan was never told of, ASan clears nothing there and writes
  * its warning into a correct program's stderr; what the jump leaves is
  * cleared by `hero_jmp_leaving`, as Darwin's are (`parts/rebind_jump.c`). */
+/* THE HOOK'S WORK OFF THE STACK THE JUMP IS MADE ON (defect
+ * d-lane-r29measure-3): the unwind asked, the handlers judged and what the
+ * jump abandons of route (b'') given back, then the unwind where it is asked,
+ * all on the thread's decision stack where it is free
+ * (`parts/cbstack.c`'s `hero_cb_hook_run`), `here` the wrapper's own frame on
+ * the stack the jump is made on, which every judgment reads; the jump itself
+ * is made from that stack once the work is back, as before. Made there, the
+ * work ran over the frames standing below a stack C carved from its own
+ * frame, its addresses inside the thread's: the unwinder took 8 to 16 KiB in
+ * Linux arm64, about 22 KiB on Darwin. */
+typedef struct HeroJmpJumping {
+    struct __jmp_buf_tag *env;
+    int val;
+    int kind;
+    uintptr_t here;
+    uintptr_t t;
+} HeroJmpJumping;
+
+
+__attribute__((noinline)) static void hero_jmp_jumping(void *arg) {
+    HeroJmpJumping *j = (HeroJmpJumping *)arg;
+    uintptr_t lo = 0, hi = 0;
+    uintptr_t unwinds = hero_jmp_unwinds(j->env, j->here, &lo, &hi);
+    j->t = hero_jmp_jump(j->env, j->here);
+    if (unwinds != 0) hero_unwind_jump(j->env, j->val, j->kind, unwinds, lo, hi);
+}
+
 __attribute__((no_sanitize("address"))) void(longjmp)(struct __jmp_buf_tag env[1], int val) {
     hero_jmp_find();
-    uintptr_t lo = 0, hi = 0;
-    uintptr_t unwinds = hero_jmp_unwinds(env, &lo, &hi);
-    uintptr_t t = hero_jmp_jump(env);
-    if (unwinds != 0) hero_unwind_jump(env, val, HERO_UNWIND_LONGJMP, unwinds, lo, hi);
-    hero_jmp_go(atomic_load_explicit(&hero_jmp_real_longjmp, memory_order_relaxed), env, val, t);
+    HeroJmpJumping j = {env, val, HERO_UNWIND_LONGJMP, (uintptr_t)__builtin_frame_address(0), 0};
+    hero_cb_hook_run(&j, hero_jmp_jumping);
+    hero_jmp_go(atomic_load_explicit(&hero_jmp_real_longjmp, memory_order_relaxed), env, val, j.t);
 }
 
 __attribute__((no_sanitize("address"))) void(_longjmp)(struct __jmp_buf_tag env[1], int val) {
     hero_jmp_find();
-    uintptr_t lo = 0, hi = 0;
-    uintptr_t unwinds = hero_jmp_unwinds(env, &lo, &hi);
-    uintptr_t t = hero_jmp_jump(env);
-    if (unwinds != 0) hero_unwind_jump(env, val, HERO_UNWIND__LONGJMP, unwinds, lo, hi);
-    hero_jmp_go(atomic_load_explicit(&hero_jmp_real__longjmp, memory_order_relaxed), env, val, t);
+    HeroJmpJumping j = {env, val, HERO_UNWIND__LONGJMP, (uintptr_t)__builtin_frame_address(0), 0};
+    hero_cb_hook_run(&j, hero_jmp_jumping);
+    hero_jmp_go(atomic_load_explicit(&hero_jmp_real__longjmp, memory_order_relaxed), env, val, j.t);
 }
 
 __attribute__((no_sanitize("address"))) void(siglongjmp)(struct __jmp_buf_tag env[1], int val) {
     hero_jmp_find();
-    uintptr_t lo = 0, hi = 0;
-    uintptr_t unwinds = hero_jmp_unwinds(env, &lo, &hi);
-    uintptr_t t = hero_jmp_jump(env);
-    if (unwinds != 0) hero_unwind_jump(env, val, HERO_UNWIND_SIGLONGJMP, unwinds, lo, hi);
-    hero_jmp_go(atomic_load_explicit(&hero_jmp_real_siglongjmp, memory_order_relaxed), env, val, t);
+    HeroJmpJumping j = {env, val, HERO_UNWIND_SIGLONGJMP, (uintptr_t)__builtin_frame_address(0), 0};
+    hero_cb_hook_run(&j, hero_jmp_jumping);
+    hero_jmp_go(atomic_load_explicit(&hero_jmp_real_siglongjmp, memory_order_relaxed), env, val, j.t);
 }
 
 void __longjmp_chk(struct __jmp_buf_tag env[1], int val);
 __attribute__((no_sanitize("address"))) void __longjmp_chk(struct __jmp_buf_tag env[1], int val) {
     hero_jmp_find();
-    uintptr_t lo = 0, hi = 0;
-    uintptr_t unwinds = hero_jmp_unwinds(env, &lo, &hi);
-    uintptr_t t = hero_jmp_jump(env);
-    if (unwinds != 0) hero_unwind_jump(env, val, HERO_UNWIND_LONGJMP_CHK, unwinds, lo, hi);
-    hero_jmp_go(atomic_load_explicit(&hero_jmp_real_chk, memory_order_relaxed), env, val, t);
+    HeroJmpJumping j = {env, val, HERO_UNWIND_LONGJMP_CHK, (uintptr_t)__builtin_frame_address(0), 0};
+    hero_cb_hook_run(&j, hero_jmp_jumping);
+    hero_jmp_go(atomic_load_explicit(&hero_jmp_real_chk, memory_order_relaxed), env, val, j.t);
 }
 
 /* The switch of contexts, of `call`, from `from` (none for `setcontext`) to

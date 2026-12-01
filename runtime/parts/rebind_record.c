@@ -250,8 +250,12 @@ static bool hero_rebind_target(HeroSignalStack *own, const void *buf, uintptr_t 
 /* Route A's landing at `t`, a bound of the target the record trusts: a
  * re-entry where the record names a handler left since, or the landing lies
  * on the alternate stack from outside it. */
+static void hero_rebind_landed_at(HeroSignalStack *own, uintptr_t t, bool back, uintptr_t here) {
+    hero_rebind_reentered(own, t, back, here);
+}
+
 static void hero_rebind_landed(HeroSignalStack *own, uintptr_t t, bool back) {
-    hero_rebind_reentered(own, t, back, (uintptr_t)__builtin_frame_address(0));
+    hero_rebind_landed_at(own, t, back, (uintptr_t)__builtin_frame_address(0));
 }
 
 #endif

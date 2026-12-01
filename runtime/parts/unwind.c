@@ -98,6 +98,10 @@
 /* `parts/cbstack.c`, later in this unit: whether a frame record is one of
  * the crossings of route (b'')'s stacks the jump to `target` kept. */
 static bool hero_cb_crosses(uintptr_t target, uintptr_t fp, uintptr_t next, uintptr_t *lo, uintptr_t *hi);
+/* And the frame record of the switch a jump's hook made onto this thread's
+ * decision stack while its work runs there, with that stack's range; 0 where
+ * none (`hero_cb_hook_run`, defect d-lane-r29measure-3). */
+static uintptr_t hero_cb_hook_rec(uintptr_t *lo, uintptr_t *hi);
 /* And whether the frame whose frame pointer is `fp` is an open door's switch
  * the jump to `target` kept: its own stack pointer at its call is where its C
  * call begins, which may be the target itself (`hero_cb_door_frame`). */
@@ -580,8 +584,9 @@ static bool hero_unwind_after_call(uintptr_t ip) {
  * same number with a `jmp_buf`'s); the frame the jump lands in stands at the
  * target exactly, and every frame below it stands lower. */
 /* How many stacks one chain may stand on: the thread's own and a runtime
- * stack per crossing, two crossings a door (`parts/cbstack.c`). */
-#define HERO_UNWIND_STRETCHES 130
+ * stack per crossing, two crossings a door (`parts/cbstack.c`), and the
+ * decision stack a jump's hook works on (`hero_cb_hook_run`). */
+#define HERO_UNWIND_STRETCHES 131
 
 typedef struct {
     uintptr_t target;
@@ -920,9 +925,19 @@ __attribute__((no_sanitize("address"))) static uintptr_t hero_unwind_chained(uin
                                                                             HeroUnwindWalk *walk) {
     *whole = false;
     uintptr_t at_lo = lo, at_hi = hi;
+    /* THE HOOK'S WORK ON THE DECISION STACK (defect d-lane-r29measure-3): the
+     * walk begins there, on that stack's range, and crosses to the stack the
+     * jump was made on at the record of the hook's switch, which the frame
+     * the switch called links to, as the unwinder crosses by the switch's
+     * CFI; every frame on the decision stack is one the jump abandons. */
+    uintptr_t hook_lo = 0, hook_hi = 0, hook_rec = hero_cb_hook_rec(&hook_lo, &hook_hi);
+    if (hook_rec != 0 && fp >= hook_lo && fp < hook_hi) {
+        at_lo = hook_lo;
+        at_hi = hook_hi;
+    }
     walk->stretches_n = 1;
-    walk->stretch_lo[0] = lo;
-    walk->stretch_hi[0] = hi;
+    walk->stretch_lo[0] = at_lo;
+    walk->stretch_hi[0] = at_hi;
     walk->stretch_from[0] = fp;
     walk->stretch_to[0] = fp;
     bool passed = false;
@@ -932,6 +947,12 @@ __attribute__((no_sanitize("address"))) static uintptr_t hero_unwind_chained(uin
         walk->stretch_to[walk->stretches_n - 1] = fp;
         uintptr_t to_lo = at_lo, to_hi = at_hi;
         bool crossed = readable && hero_cb_crosses(target, fp, next, &to_lo, &to_hi);
+        if (!crossed && readable && hook_rec != 0 && next == hook_rec && at_lo == hook_lo && at_hi == hook_hi &&
+            next >= lo && next + 2 * sizeof(uintptr_t) <= hi) {
+            crossed = true;
+            to_lo = lo;
+            to_hi = hi;
+        }
         bool sound = readable && (crossed || (next > fp && next < at_hi));
         /* The target is reached on the stack it stands on, by order there. */
         if (target >= at_lo && target < at_hi && fp >= target) passed = true;
@@ -994,7 +1015,12 @@ static bool hero_unwind_to_entry(const HeroUnwindWalk *walk, _Unwind_Reason_Code
  * install): where the program unwinds and a callback stands on this thread,
  * and a frame of the chain stands at the target exactly, the frames below it
  * are unwound and the jump is made from the stop, never returning here. In
- * every other case it returns, and the caller jumps as it always did. */
+ * every other case it returns, and the caller jumps as it always did. Called
+ * on the thread's decision stack wherever the hook's work runs there
+ * (`hero_cb_hook_run`, defect d-lane-r29measure-3), so the unwinder's own
+ * frames, about 22 KiB on Darwin, are never made on the stack C jumped from:
+ * its walk and the unwinder's both begin there and cross to C's stack at the
+ * hook's switch. */
 __attribute__((noinline)) static void hero_unwind_jump(void *env, int value, int kind, uintptr_t target, uintptr_t lo,
                                                      uintptr_t hi) {
     if (atomic_load_explicit(&hero_unwind_scoped, memory_order_relaxed) == 0 || env == NULL || target == 0) return;

@@ -645,8 +645,14 @@ static bool hero_rebind_parked_off_alt(const HeroSignalStack *own, const HeroReb
     return e->saved ? b != 1 : b == 0;
 }
 
-static void hero_rebind_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump, bool bound) {
-    uintptr_t here = (uintptr_t)__builtin_frame_address(0);
+/* `parts/cbstack.c`, later in this unit: the frame a jump is made from, as an
+ * entry's stack sees it (defect d-lane-r29measure-3). */
+static uintptr_t hero_cb_hook_here(uintptr_t here, uintptr_t at);
+
+/* `here` the frame making the jump, on the stack it is made from: a jump's
+ * hook passes its wrapper's, its work running on the decision stack
+ * (`hero_cb_hook_run`, defect d-lane-r29measure-3). */
+static void hero_rebind_prune_at(HeroSignalStack *own, uintptr_t t, bool by_jump, bool bound, uintptr_t here) {
     uintptr_t lo = 0, hi = 0;
     bool ranged = hero_rebind_target_range(own, t, &lo, &hi);
     /* A jump onto a coroutine's stack that an entry survives is told as such
@@ -662,6 +668,9 @@ static void hero_rebind_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump
     for (int i = own->depth - 1; i >= 0; i -= 1) {
         HeroRebindEntry *e = &own->entries[i];
         if (e->dead || hero_rebind_pinned(e)) continue;
+        /* The frame the jump is made from as this entry's stack sees it, where a
+         * hook's work on the decision stack made it (`hero_cb_hook_here`). */
+        uintptr_t here_e = hero_cb_hook_here(here, e->at);
         /* Panel 264, the ffi-pragmatist's (e): a jump made in frames at or
          * above a standing entry on its own range, or off the alternate stack
          * an entry stands on, is made where an unseen switch (a library's own,
@@ -670,16 +679,16 @@ static void hero_rebind_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump
          * entry a landing pushed (`unsure` 2) stands at that landing, not at a
          * wrapper's frame, and its handler runs on above it. */
         bool above_all = ranged && e->at >= lo && e->at < hi && e->at <= t;
-        bool above = above_all && !(e->unsure != 2 && here >= e->at && here < hi);
+        bool above = above_all && !(e->unsure != 2 && here_e >= e->at && here_e < hi);
         bool left_alt = by_jump && e->alt_hi > e->alt_lo && !(t >= e->alt_lo && t < e->alt_hi) &&
-                        here >= e->alt_lo && here < e->alt_hi;
-        int off = by_jump ? hero_rebind_off_stack(own, e, here, t, bound) : 0;
-        if (left_alt && hero_rebind_parked_off_alt(own, e, here, t, bound)) {
+                        here_e >= e->alt_lo && here_e < e->alt_hi;
+        int off = by_jump ? hero_rebind_off_stack(own, e, here_e, t, bound) : 0;
+        if (left_alt && hero_rebind_parked_off_alt(own, e, here_e, t, bound)) {
             left_alt = false;
             off = e->saved ? 2 : 6;
         }
         if (above || left_alt || off == 1) {
-            hero_rebind_left_by_jump(own, e, here);
+            hero_rebind_left_by_jump(own, e, here_e);
             hero_rebind_drop(own, i);
         } else if (oncoroutine && e->unsure == 0) {
             e->unsure = life == HERO_REBIND_RANGE_ENTERED ? 3 : 4;
@@ -695,7 +704,7 @@ static void hero_rebind_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump
          * runtime was never handed, which it cannot place against them. */
         if (by_jump && !e->dead && e->unsure == 0) {
             bool alt_all = e->alt_hi > e->alt_lo && !(t >= e->alt_lo && t < e->alt_hi);
-            if ((above_all && !above) || (alt_all && !(here >= e->alt_lo && here < e->alt_hi))) {
+            if ((above_all && !above) || (alt_all && !(here_e >= e->alt_lo && here_e < e->alt_hi))) {
                 e->kept = HERO_SIG_KEPT_AWAY;
             } else if (!ranged && !hero_cb_chain_holds(t)) {
                 e->kept = HERO_SIG_KEPT_UNPLACED;
@@ -703,6 +712,10 @@ static void hero_rebind_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump
         }
     }
     if (by_jump && own->lost > 0 && inner >= 0 && own->entries[inner].dead) own->lost = 0;
+}
+
+static void hero_rebind_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump, bool bound) {
+    hero_rebind_prune_at(own, t, by_jump, bound, (uintptr_t)__builtin_frame_address(0));
 }
 
 /* Rule 6's last sentence: a jump that lands inside the frames of a handler a
@@ -718,12 +731,15 @@ static void hero_rebind_prune_to(HeroSignalStack *own, uintptr_t t, bool by_jump
  * itself when it leaves for good to its host's save point. */
 static void hero_rebind_reentered(HeroSignalStack *own, uintptr_t t, bool below, uintptr_t here);
 
-static void hero_rebind_reenter(HeroSignalStack *own, uintptr_t t) {
-    uintptr_t here = (uintptr_t)__builtin_frame_address(0);
+static void hero_rebind_reenter_at(HeroSignalStack *own, uintptr_t t, uintptr_t here) {
     bool held = hero_rebind_left_holds(own, t);
     uintptr_t lo = 0, hi = 0;
     if (!held && own->left_lost) held = hero_rebind_target_range(own, here, &lo, &hi) && (t >= lo && t < hi) && t < here;
     hero_rebind_reentered(own, t, held, here);
+}
+
+static void hero_rebind_reenter(HeroSignalStack *own, uintptr_t t) {
+    hero_rebind_reenter_at(own, t, (uintptr_t)__builtin_frame_address(0));
 }
 
 /* The landing at `t` judged once it is known whether it lies below the frame

@@ -249,12 +249,16 @@ static void hero_rebind_across(const HeroSignalStack *own, uintptr_t t) {
  * Linux (`parts/sigjump_save.c`, `hero_jmp_jump`; panel 264's R1). */
 /* `parts/cbstack.c`, included later: what a jump abandons of route (b''). */
 static void hero_cb_jumped(uintptr_t target, uintptr_t here);
+/* And a jump's hook's work run on the thread's decision stack where it is
+ * free, and its hold given back (defect d-lane-r29measure-3). */
+static void hero_cb_hook_run(void *arg, void (*fn)(void *));
+static void hero_cb_hook_left(void);
 
-__attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env) {
+__attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uintptr_t here) {
     HeroSignalStack *own = hero_rebind_own();
     if (own == NULL || env == NULL) return 0;
     uintptr_t judged = 0;
-    hero_rebind_relived(own, (uintptr_t)__builtin_frame_address(0));
+    hero_rebind_relived(own, here);
     bool standing = hero_rebind_standing(own);
     if (hero_rebind_decoding(HERO_REBIND_JMP)) {
         uintptr_t t = hero_rebind_jmp_sp(env);
@@ -265,11 +269,11 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env) {
             sigset_t was;
             hero_signal_hold_all(&was);
             hero_rebind_landing(own, t);
-            hero_rebind_prune_to(own, t, true, false);
+            hero_rebind_prune_at(own, t, true, false, here);
             pthread_sigmask(SIG_SETMASK, &was, NULL);
         }
-        hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
-        hero_rebind_reenter(own, t);
+        hero_cb_jumped(t, here);
+        hero_rebind_reenter_at(own, t, here);
     } else {
         uintptr_t t = 0;
         bool back = false;
@@ -281,11 +285,11 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env) {
                 sigset_t was;
                 hero_signal_hold_all(&was);
                 hero_rebind_landing(own, t);
-                hero_rebind_prune_to(own, t, true, true);
+                hero_rebind_prune_at(own, t, true, true, here);
                 pthread_sigmask(SIG_SETMASK, &was, NULL);
             }
-            hero_cb_jumped(t, (uintptr_t)__builtin_frame_address(0));
-            hero_rebind_landed(own, t, back);
+            hero_cb_jumped(t, here);
+            hero_rebind_landed_at(own, t, back, here);
         } else {
             hero_rebind_unfollowed(own, env, standing);
         }
@@ -508,13 +512,13 @@ __attribute__((noinline, no_sanitize("address"))) static int hero_rebind_swapcon
  * standing entry, and its target is decoded: the stack pointer it will
  * install, read before `hero_rebind_jump` judges the handlers, or 0 where the
  * unwind is not asked. */
-static uintptr_t hero_rebind_unwinds(const void *env, uintptr_t *lo, uintptr_t *hi) {
+static uintptr_t hero_rebind_unwinds(const void *env, uintptr_t here, uintptr_t *lo, uintptr_t *hi) {
     HeroSignalStack *own = hero_rebind_own();
     if (own == NULL || env == NULL || hero_rebind_standing(own) || !hero_rebind_decoding(HERO_REBIND_JMP)) return 0;
     /* And only from the thread's own stack to a target on it, never from a
      * stack `makecontext` was handed or one the runtime does not know (a
      * coroutine's, leaving for good or switching by a jump). */
-    uintptr_t here = (uintptr_t)__builtin_frame_address(0), t = hero_rebind_jmp_sp(env), rl = 0, rh = 0;
+    uintptr_t t = hero_rebind_jmp_sp(env), rl = 0, rh = 0;
     if (here < own->lo || here >= own->hi || t <= here || t >= own->hi) return 0;
     if (hero_rebind_known_range(here, &rl, &rh)) return 0;
     *lo = own->lo;
@@ -697,6 +701,30 @@ static uintptr_t hero_rebind_leave_at(uintptr_t judged) {
     return at;
 }
 
+/* The move off the alternate stack, at `at`: its record, a copy of the
+ * buffer among it, in a frame of its own, made only where the jump leaves
+ * that stack, so the jump of every other wrapper keeps to a small frame on
+ * the stack C jumped from (defect d-lane-r29measure-3: the record's 304 bytes
+ * were the largest frame a jump's hook still made there). */
+__attribute__((noreturn, noinline, no_sanitize("address"))) static void hero_rebind_leap_off(hero_fiber_real_fn real,
+                                                                                            void *env, int value,
+                                                                                            uintptr_t at) {
+    HeroRebindLeave l;
+    sigset_t all;
+    sigfillset(&all);
+    sigdelset(&all, SIGSEGV);
+    sigdelset(&all, SIGBUS);
+    sigdelset(&all, SIGILL);
+    sigdelset(&all, SIGFPE);
+    sigdelset(&all, SIGTRAP);
+    pthread_sigmask(SIG_SETMASK, &all, &l.was);
+    memcpy(l.buf, env, sizeof l.buf);
+    l.real = real;
+    l.val = value;
+    hero_rebind_leave_on(at, &l, hero_rebind_left);
+    __builtin_unreachable();
+}
+
 /* The jump a wrapper makes once it is judged, `judged` its target as the
  * wrapper judged it (0 for none): moved first where it leaves the alternate
  * stack (above), else made by `hero_fiber_leap` with `t`. */
@@ -705,22 +733,7 @@ __attribute__((noreturn, noinline, no_sanitize("address"))) static void hero_reb
                                                                                         uintptr_t t,
                                                                                         uintptr_t judged) {
     uintptr_t at = hero_rebind_leave_at(judged);
-    if (at != 0) {
-        HeroRebindLeave l;
-        sigset_t all;
-        sigfillset(&all);
-        sigdelset(&all, SIGSEGV);
-        sigdelset(&all, SIGBUS);
-        sigdelset(&all, SIGILL);
-        sigdelset(&all, SIGFPE);
-        sigdelset(&all, SIGTRAP);
-        pthread_sigmask(SIG_SETMASK, &all, &l.was);
-        memcpy(l.buf, env, sizeof l.buf);
-        l.real = real;
-        l.val = value;
-        hero_rebind_leave_on(at, &l, hero_rebind_left);
-        __builtin_unreachable();
-    }
+    if (at != 0) hero_rebind_leap_off(real, env, value, at);
     hero_fiber_leap(real, env, value, t);
 }
 #else
@@ -739,37 +752,59 @@ static void hero_unwind_clear(void) { hero_rebind_leaving(); }
  * shadow of what it leaves is cleared, as every wrapper below does; its
  * target judged only where the decode verified. */
 __attribute__((no_sanitize("address"))) static _Noreturn void hero_unwind_go(int kind, void *env, int value) {
+    hero_cb_hook_left();
     hero_rebind_leaving();
     uintptr_t t = hero_rebind_jmp_sp(env);
     hero_rebind_leap(hero_rebind_jump_of(kind, env), env, value, t, hero_rebind_decoding(HERO_REBIND_JMP) ? t : 0);
 }
 
-__attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_siglongjmp(int *env, int value) {
+/* THE JUMPS' HOOK, ITS WORK OFF THE STACK THE JUMP IS MADE ON (defect
+ * d-lane-r29measure-3): the unwind asked, the handlers judged and what the
+ * jump abandons of route (b'') given back, then the unwind where it is asked,
+ * all on the thread's decision stack where it is free
+ * (`parts/cbstack.c`'s `hero_cb_hook_run`), `here` the wrapper's own frame on
+ * the stack the jump is made on, which every judgment reads; the jump itself
+ * is made from that stack once the work is back, as before. Made there, the
+ * work ran over the frames standing below a stack C carved from its own
+ * frame, its addresses inside the thread's: the unwinder alone took about
+ * 22 KiB. */
+typedef struct HeroRebindJumping {
+    int *env;
+    int value;
+    int kind;
+    uintptr_t here;
+    uintptr_t t;
+} HeroRebindJumping;
+
+
+__attribute__((noinline)) static void hero_rebind_jumping(void *arg) {
+    HeroRebindJumping *j = (HeroRebindJumping *)arg;
     uintptr_t lo = 0, hi = 0;
-    uintptr_t unwinds = hero_rebind_unwinds(env, &lo, &hi);
-    uintptr_t t = hero_rebind_jump(env);
-    if (unwinds != 0) hero_unwind_jump(env, value, HERO_UNWIND_SIGLONGJMP, unwinds, lo, hi);
+    uintptr_t unwinds = hero_rebind_unwinds(j->env, j->here, &lo, &hi);
+    j->t = hero_rebind_jump(j->env, j->here);
+    if (unwinds != 0) hero_unwind_jump(j->env, j->value, j->kind, unwinds, lo, hi);
+}
+
+__attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_siglongjmp(int *env, int value) {
+    HeroRebindJumping j = {env, value, HERO_UNWIND_SIGLONGJMP, (uintptr_t)__builtin_frame_address(0), 0};
+    hero_cb_hook_run(&j, hero_rebind_jumping);
     hero_rebind_leaving();
-    hero_rebind_leap(hero_rebind_jump_of(HERO_UNWIND_SIGLONGJMP, env), env, value, t, t);
+    hero_rebind_leap(hero_rebind_jump_of(HERO_UNWIND_SIGLONGJMP, env), env, value, j.t, j.t);
 }
 
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind_longjmp(int *env, int value) {
-    uintptr_t lo = 0, hi = 0;
-    uintptr_t unwinds = hero_rebind_unwinds(env, &lo, &hi);
-    uintptr_t t = hero_rebind_jump(env);
-    if (unwinds != 0) hero_unwind_jump(env, value, HERO_UNWIND_LONGJMP, unwinds, lo, hi);
+    HeroRebindJumping j = {env, value, HERO_UNWIND_LONGJMP, (uintptr_t)__builtin_frame_address(0), 0};
+    hero_cb_hook_run(&j, hero_rebind_jumping);
     hero_rebind_leaving();
-    hero_rebind_leap(hero_rebind_jump_of(HERO_UNWIND_LONGJMP, env), env, value, t, t);
+    hero_rebind_leap(hero_rebind_jump_of(HERO_UNWIND_LONGJMP, env), env, value, j.t, j.t);
 }
 
 __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind__longjmp(int *env, int value) {
-    uintptr_t lo = 0, hi = 0;
-    uintptr_t unwinds = hero_rebind_unwinds(env, &lo, &hi);
-    uintptr_t t = hero_rebind_jump(env);
-    if (unwinds != 0) hero_unwind_jump(env, value, HERO_UNWIND__LONGJMP, unwinds, lo, hi);
+    HeroRebindJumping j = {env, value, HERO_UNWIND__LONGJMP, (uintptr_t)__builtin_frame_address(0), 0};
+    hero_cb_hook_run(&j, hero_rebind_jumping);
     hero_rebind_leaving();
     hero_fiber_leap((hero_fiber_real_fn)atomic_load_explicit(&hero_rebind_real__longjmp, memory_order_relaxed), env, value,
-                    t);
+                    j.t);
 }
 
 /* A context `makecontext` made, that nothing has run, has its function called
