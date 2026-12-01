@@ -11,6 +11,7 @@
         <a class="primary" href="/it/spec/">Leggi la specifica</a>
         <a class="ghost" href="/it/examples/#gallery">Guarda il codice</a>
       </div>
+      <p class="journey">Come il libro da cui nasce, questa pagina è una notte sola: comincia a mezzanotte, e ogni ora mostra una parte di Heroes, fino all&rsquo;alba.</p>
     </div>
     <svg class="corridor night" viewBox="0 -100 1600 740" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
       <circle class="glow" cx="800" cy="400" r="560"/>
@@ -26,6 +27,7 @@
         <p class="lede">Molti degli errori che fanno gli LLM, i modelli di AI che
         scrivono codice, qui semplicemente non compilano. Si legge come Python,
         con tutta la potenza del C sotto.</p>
+        <p>Nell&rsquo;esempio, un <code>Token</code> può essere uno di sette casi, e <code>name_of</code> risponde per ciascuno. Cancella la riga di <code>.close</code> e il programma non compila più: il compilatore indica il caso che manca. Un modello che dimentica un caso lo scopre lì, prima che qualcuno esegua il programma.</p>
       </div>
       <div class="side">
         <div class="demo">
@@ -113,6 +115,10 @@ function name_of(t: Token) -&gt; str
      |         ^^^^
 <span class="note">  note: `totl @ …` changes a cell that already exists; a new cell is declared `totl @= &lt;value&gt;`, and a value bound once with `totl = &lt;value&gt;`</span>
   fix (certain): rename to `total`</code></pre>
+        <p class="side-note">E quando un modello scrive una parola chiave di un altro linguaggio:</p>
+        <pre class="diag"><code><span class="msg">tests/golden/check/reserved-words.hero:19:1: <span class="k">error</span>[reserved_word]: `struct` is not a word in this language — use `record`: `record Point`</span>
+<span class="msg">tests/golden/check/reserved-words.hero:20:1: <span class="k">error</span>[reserved_word]: `let` is not a word in this language — bind with `=`: `x = 5`</span>
+<span class="msg">tests/golden/check/reserved-words.hero:21:1: <span class="k">error</span>[reserved_word]: `const` is not a word in this language — use `constant`: `constant MAX: i64`</span></code></pre>
       </div>
     </div>
   </section>
@@ -161,6 +167,12 @@ function name_of(t: Token) -&gt; str
     function pow(base: f64, exponent: f64) -&gt; f64
     function floor(x: f64) -&gt; f64</code></pre>
           <figcaption>examples/gallery/08-ffi.hero, righe 12&ndash;15</figcaption>
+        </figure>
+        <p class="side-note">Poi il programma le chiama come funzioni sue:</p>
+        <figure class="example" data-src="examples/gallery/08-ffi.hero" data-lines="30-31">
+<pre><code>function hypotenuse(a: f64, b: f64) -&gt; f64
+    return sqrt(a * a + b * b)</code></pre>
+          <figcaption>examples/gallery/08-ffi.hero, righe 30&ndash;31</figcaption>
         </figure>
       </div>
     </div>
@@ -233,6 +245,22 @@ $ ./heroes run examples/gallery/03-fallible.hero
 read 42
 failed: not_a_digit (expected 0-9)
 20</code></pre>
+        <p class="side-note">Un pezzo di quello che stampa quella demo: una join su tre tabelle, raggruppata e ordinata.</p>
+        <figure class="example wrap" data-src="rebel/examples/minidb/main.expected" data-lines="44-55">
+<pre><code>-- Who bought what: a join, groups, and their order.
+SELECT c.name, COUNT(*) AS orders, ROUND(SUM(o.qty * p.price), 2) AS spent
+    FROM customers c JOIN orders o ON o.customer_id = c.id JOIN products p ON p.id = o.product_id
+    GROUP BY c.name
+    HAVING SUM(o.qty) &gt; 100
+    ORDER BY spent DESC;
+name     orders  spent
+-------  ------  -------
+Grace    100     3264.6
+Ada      100     3151.7
+Edsger   100     2738.4
+Barbara  100     2720.55</code></pre>
+          <figcaption>rebel/examples/minidb/main.expected, righe 44&ndash;55</figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -250,6 +278,16 @@ failed: not_a_digit (expected 0-9)
         <p class="more"><a href="/it/about/">Chi ha scritto tutto questo&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/it/project/#panel">come si valutano le modifiche&nbsp;&rarr;</a></p>
       </div>
       <div class="side">
+        <blockquote class="words">
+          <p>Il libro è venuto prima. L&rsquo;ho finito e mi è rimasto addosso che mancava qualcosa: avevo passato tutto quel tempo con le persone che i linguaggi li hanno costruiti, e un linguaggio non l&rsquo;avevo mai costruito.</p>
+          <cite>Giuseppe Arici, sul perché esiste questo linguaggio</cite>
+        </blockquote>
+        <div class="author">
+          <img src="/images/giuseppe-arici.jpg" width="720" height="720" loading="lazy" decoding="async" alt="Giuseppe Arici sorride e indossa un cappellino con un uccellino giallo.">
+          <p><b>Giuseppe Arici</b>Co-fondatore e CTO di Codermine, a Brescia. Scrive software da oltre vent&rsquo;anni.</p>
+        </div>
+      </div>
+      <div class="wide">
         <aside class="book">
           <a class="book-cover" href="https://www.amazon.it/Gli-eroi-del-codice-programmazione/dp/B0HHL2YQ1S/">
             <img src="/images/book/cover-it.webp" width="800" height="1135" loading="lazy" decoding="async"

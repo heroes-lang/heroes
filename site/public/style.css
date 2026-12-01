@@ -153,6 +153,10 @@
   /* -- the type scale: one token per role, the prototype's values -- */
   --text-size: clamp(17.5px, 0.55vw + 11px, 20px);   /* reading text */
   --fs-label: 12px;                                   /* caps labels, the bar */
+  --fs-kicker: clamp(14px, 1.4vw, 25px);              /* the claim over the name */
+  --fs-night: clamp(17px, 1.3vw, 23px);               /* the line that says the page is a night */
+  --fs-side-note: clamp(18px, 1.3vw, 22px);           /* a line between two code blocks */
+  --fs-words: clamp(24px, 2vw, 34px);                 /* the author's words at dawn */
   --fs-more: 12.5px;                                  /* the links under a section */
   --fs-mark: 25px;                                    /* the name in the bar */
   --fs-name: clamp(min(92px, 21vw), 16.4vw, 330px);   /* the name on the home */
@@ -440,10 +444,26 @@ main.home { display: block; max-width: none; margin: 0; padding: 0; }
   padding: clamp(28px, 7vh, 96px) var(--gutter) 0; text-align: center;
   display: flex; flex-direction: column; align-items: center;
 }
+/* The claim is the page's first sentence and its weight is the second after
+   the name (the author, 2026-12-01: "A language for the age of agents" is the
+   fundamental thing). It stays in the label face, so it never competes with
+   the serif promise under the name, but in cream rather than muted, at about
+   twice the old 12px, and held between two short rules of the sun. Below
+   700px the rules leave and the line may wrap, centred. */
 .hero .kicker {
-  margin: 0; color: var(--night-muted);
-  font-family: var(--f-label); font-weight: 600; font-size: var(--fs-label); line-height: 1.4;
-  letter-spacing: .16em; text-transform: uppercase;
+  margin: 0; color: var(--cream); max-width: 100%;
+  font-family: var(--f-label); font-weight: 600; font-size: var(--fs-kicker); line-height: 1.35;
+  letter-spacing: .2em; text-transform: uppercase; text-wrap: balance;
+  text-shadow: 0 0 24px rgba(10, 14, 27, .9);
+}
+@media (min-width: 700px) {
+  .hero .kicker { display: flex; align-items: center; gap: .95em; }
+  .hero .kicker::before, .hero .kicker::after {
+    content: ""; flex: none; width: clamp(28px, 3.4vw, 64px); height: 2px; background: var(--sun);
+  }
+  /* The tracking leaves a space after the last letter: the right rule takes
+     it back so the two rules stand at the same distance from the words. */
+  .hero .kicker::after { margin-left: -.2em; }
 }
 /* The author's own setting, tried in the browser: the name's size, 16.4vw up
    to 330px. Its floor is 92px, or 21vw where 92px would not fit: lower case
@@ -478,6 +498,16 @@ main.home { display: block; max-width: none; margin: 0; padding: 0; }
 .cta a.primary { background: var(--sun); border-color: var(--sun); color: var(--h0); }
 .cta a.primary:hover { background: var(--cream); border-color: var(--cream); color: var(--h0); }
 .cta a.ghost:hover { color: var(--sun); }
+/* The page's plan, said where the reader starts (the author, 2026-12-01: it
+   was not clear that the page is one night, from midnight to dawn, as in the
+   book). Under the buttons, in the serif's italic, so it reads as a sentence
+   and not as a fourth heading. */
+.hero .journey {
+  margin: clamp(22px, 3.2vh, 40px) auto 0; max-width: 32em;
+  font-family: var(--f-display); font-style: italic; font-weight: 400;
+  font-size: var(--fs-night); line-height: 1.35; color: var(--night-text); text-wrap: balance;
+  text-shadow: 0 0 18px rgba(10, 14, 27, .95), 0 0 4px rgba(10, 14, 27, .9);
+}
 
 /* The corridor: one drawing (`Corridor.astro`), its colours set here per
    instance. At night under the name, at dawn as the road. */
@@ -512,7 +542,11 @@ main.home { display: block; max-width: none; margin: 0; padding: 0; }
 .hour-4 { --band: var(--h4); }
 .hour-5 { --band: var(--h5); }
 .hour-6 { --band: var(--h6); }
-.hour { padding-block: clamp(64px, 6.6vw, 112px); }
+/* An hour's air: 95px above and below at 1440px left every section a band
+   of empty blue (the author, 2026-12-01, measured on the live home: 18 to 28
+   per cent of each hour's rows held nothing). Two thirds of that is still
+   more than the reading pages give between their sections. */
+.hour { padding-block: clamp(48px, 4.4vw, 76px); }
 .hour .in {
   max-width: var(--frame); margin: 0 auto; padding-inline: var(--gutter);
   display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 28px;
@@ -572,6 +606,16 @@ main.home { display: block; max-width: none; margin: 0; padding: 0; }
 .hour .more .sep { display: none; }
 .side { min-width: 0; }
 .side > * + * { margin-top: 22px; }
+/* A sentence between two code blocks of one side column: it says what the
+   second block adds, so the column reads as a sequence and not a pile. */
+.side > .side-note {
+  margin: 30px 0 12px; max-width: 30em; font-family: var(--f-display); font-style: italic;
+  font-size: var(--fs-side-note); line-height: 1.3; color: var(--night-muted); text-wrap: pretty;
+}
+.side > .side-note + * { margin-top: 0; }
+/* A recorded session whose SQL runs past the column (minidb's join, 97
+   characters on a line) wraps rather than hiding its end to the right. */
+.home figure.example.wrap pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* 02:00's first sentence ends on a colon and the error it announces stands in
    the side column: below 1000px, where the columns stack, the example moves up
    under that sentence and the rest of the prose follows it (the site panel's
@@ -588,7 +632,7 @@ main.home { display: block; max-width: none; margin: 0; padding: 0; }
     grid-template-columns: [clock] minmax(120px, 1.1fr) [prose] minmax(0, 3.9fr) [side] minmax(0, 5fr);
     column-gap: clamp(36px, 3.6vw, 76px); row-gap: 0; align-items: start;
   }
-  .hour .in > .wide { margin-top: clamp(44px, 4vw, 64px); }
+  .hour .in > .wide { margin-top: clamp(36px, 3.2vw, 52px); }
   .hour .clock { grid-column: clock; grid-row: 1 / span 6; align-self: stretch; }
   .hour .clock > span { position: sticky; top: calc(var(--bar-h) + 28px); display: block; }
   .hour .clock .t, .hour .clock .label { display: block; }
@@ -741,9 +785,37 @@ pre.diag .k { color: var(--sun); font-weight: 700; }
 .dawn h2 { color: var(--ink); }
 .dawn .clock .nod { color: var(--slate); }
 .dawn a:hover { color: var(--sun-ink); }
-.hour.dawn { padding-bottom: clamp(56px, 6vw, 96px); }
+.hour.dawn { padding-bottom: clamp(44px, 4vw, 68px); }
 .dawn .more a { color: var(--ink); border-bottom-color: var(--sun-ink); }
 .dawn .more a:hover { color: var(--sun-ink); }
+/* The author at dawn, as the prototype had them and the site's first port
+   lost (the author, 2026-12-01: "my photo has gone from the home, and I want
+   it"): their own words from /about/, and the photograph beside a two-line
+   byline. `.author` and not `.portrait`, which is /about/'s duotone float. */
+.dawn .words { position: static; margin: 0; padding: 0; border: 0; background: none; }
+.dawn .words::before { content: none; }
+.dawn .words p {
+  margin: 0; font-family: var(--f-display); font-style: italic; font-weight: 400;
+  font-size: var(--fs-words); line-height: 1.22; color: var(--ink); text-wrap: pretty;
+}
+.dawn .words cite {
+  display: block; margin-top: 16px; font-family: var(--f-label); font-style: normal; font-weight: 600;
+  font-size: var(--fs-label); line-height: 1.4; letter-spacing: .15em; text-transform: uppercase; color: var(--day-muted);
+}
+.dawn .author { display: flex; gap: clamp(18px, 1.9vw, 30px); align-items: center; }
+.side > .author { margin-top: 30px; }
+.dawn .author img {
+  flex: none; width: clamp(128px, 12.5vw, 200px); height: auto; aspect-ratio: 1; object-fit: cover;
+  border-radius: 50%; box-shadow: 0 0 0 1px rgba(26, 33, 48, .14), 0 18px 36px -20px rgba(26, 33, 48, .5);
+}
+.dawn .author p { margin: 0; font-size: .92em; line-height: 1.45; color: var(--day-muted); }
+.dawn .author b {
+  display: block; margin-bottom: 4px; font-family: var(--f-display); font-style: italic; font-weight: 400;
+  font-size: 1.4em; line-height: 1.15; color: var(--ink);
+}
+/* The book, under the two columns, takes the whole width: a rule above it
+   closes the author's part and opens the book's. */
+.dawn .wide .book { border-top: 1px solid var(--line); padding-top: clamp(32px, 3vw, 48px); }
 
 /* -- the book, from the same author -- */
 .home .book {
@@ -768,6 +840,11 @@ pre.diag .k { color: var(--sun); font-weight: 700; }
 .home .book .book-buy b { color: var(--ink); }
 @media (min-width: 560px) {
   .home .book { grid-template-columns: minmax(150px, 2fr) minmax(0, 3fr); }
+}
+/* Across the whole width the cover keeps its own size and the text takes the
+   rest, in a measure a reader's eye can hold. */
+@media (min-width: 1000px) {
+  .home .wide .book { grid-template-columns: 240px minmax(0, 46em); column-gap: clamp(32px, 3.2vw, 60px); }
 }
 
 /* == 6. the road and the footer =========================================== */
