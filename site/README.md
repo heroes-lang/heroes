@@ -256,11 +256,12 @@ about a word four characters longer than this one.
 instruction** (meant as: *add three menu entries, since there is room*, and
 then *reorder the entries logically, with marketing in mind*). The three are
 the common questions (`FAQ`), the log (`Log`, `Diario`) and the page on who
-decides and who writes (`Built with AI`, `Fatto con l'AI`, a label a stranger
-reads at a glance where `Symbiosis` would need the page). The order runs the
+decides and who writes (`Symbiosis`, `Simbiosi`, Licklider's word, which the
+page explains, with no article like every other entry: the author's choice
+the same day, over the first label, `Built with AI`). The order runs the
 way a stranger is won: the pitch and its objections (Why, FAQ), the product as
 one takes it (Examples, Start, Docs, Spec, Rebel), the story and the trust
-behind it (Built with AI, Project, Log), the people (Author, Thanks).
+behind it (Symbiosis, Project, Log), the people (Author, Thanks).
 `SiteNav.astro` keeps the reasons beside the entries. Measured with `navscan`
 on `/`, `/it/`, a chapter and the new page, every 10px from 801 to 1920px:
 twelve entries held one line in English from 1181px and in Italian from
