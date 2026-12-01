@@ -923,7 +923,12 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # another thread saved, its header refused at its first `sigjmp_buf` by
     # MSVC's headers on the CI's Windows x86-64 leg, run 46373339147 at
     # `b6e6d241e`, 2026-11-30 (`SIGJMP_BUF_ON_WINDOWS`; lane winemit).
-    assert unbuildable_on_windows().len() == 280
+    # Then the 2 of lane fib65 (step 260a): more than 64 tasks C parks above a
+    # callback, and a callback jumped out of low on a carved fibre, each header
+    # switching stacks by System V assembly of its own (`SYSV_SWITCH_ON_WINDOWS`);
+    # the step listed both rows and left this count at 280, which push 5's CI,
+    # run 46592235994, read as 282 on its Darwin and Linux arm64 legs.
+    assert unbuildable_on_windows().len() == 282
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")
