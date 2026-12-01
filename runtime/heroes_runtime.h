@@ -233,11 +233,14 @@ typedef struct HeroCbDesc {
  * trampoline, exactly the bytes C passed the callback in memory, read at
  * C's stack pointer (above its call's return address on System V), so C's
  * stack keeps nothing of the callback's while it runs; where those bytes
- * cannot be known, on System V C is handed the thunk, whose frame holds what
- * C passed and bounds the stub's copy (`HERO_CB_ARGS`): a bound past them
- * would read above C's stack pointer what may be no stack; on AArch64 the
- * trampoline all the same, the stub bounding its copy by C's stack itself
- * (`HERO_CB_DIRECT` 2; lane thunkfree, panel 263's R26).
+ * cannot be known, the trampoline all the same, the stub bounding its copy
+ * by C's stack itself, since a bound past them would read above C's stack
+ * pointer what may be no stack (`HERO_CB_DIRECT` 2; lane thunkfree on
+ * AArch64, lane sysv on System V, panel 263's R26). Until lane sysv C was
+ * handed the thunk there on System V, whose frame then stood below C's
+ * stack where C called it with no room left (x86-64 Linux, the alternation
+ * one past its deepest: the thunk's saved frame pointer and its call's
+ * return address, 16 bytes under C's own).
  *
  * THE COUNT IS THE CONVENTION'S OWN ALLOCATION, one enumerator a parameter
  * that the emitter writes (`emit/callback_fold.hero`): `HERO_CB_FOLD_IN` of
@@ -269,9 +272,9 @@ typedef struct HeroCbDesc {
  * an `f32` or an `f64` (codes 2 and 3), AArch64 asks both answers below
  * (lane thunkfree, panel 263's R26). Every other record, a System V record
  * of 16 bytes or less, a union and one aligned past 8 bytes there, and a
- * scalar wider than 8 bytes cannot be counted here: C is handed the thunk
- * on System V, and on AArch64 the trampoline with the copy bounded by C's
- * stack. Windows x64 hands the trampoline for every callback: each parameter
+ * scalar wider than 8 bytes cannot be counted here: C is handed the
+ * trampoline with the copy bounded by C's stack, on System V by the fold's
+ * bound too. Windows x64 hands the trampoline for every callback: each parameter
  * there takes one slot, and the stub copies those past the fourth
  * (`HERO_CB_ARGS`; lane bpp-win). Where no switch is written, the thunk. */
 #if defined(HERO_CB_SWITCHED) && !defined(_WIN32)
@@ -377,7 +380,28 @@ typedef struct HeroCbDesc {
 /* System V: a record by value counted where it names an integer (code 1) and
  * is past 16 bytes, copied whole into the argument area; one of 16 bytes or
  * less, whose class every member decides, a union and one aligned past 8
- * are unknown, and the fold's second reading is its first. */
+ * are unknown, and the fold's second reading is its first. Its C type and
+ * code do not decide where C passes a record of 16 bytes or less: a field the
+ * record misplaces (`packed`) sends it to memory whole, and a twin of the same
+ * size, alignment and code goes in registers (lane sysv, clang -S). So an
+ * unknown state keeps instead a BOUND of the bytes C passed in memory (bits 8
+ * to 29), each parameter from the first unknown on counted as if it went to
+ * memory: its size rounded to 8, after the bytes its alignment past 8 may
+ * skip, since the address it is aligned to is C's stack pointer's, which only
+ * the return address C's call pushed holds to 8 (Darwin x86-64 put a 32-aligned
+ * record 16 bytes past where an offset aligned to 32 from the area's start
+ * would, clang -S, lane sysv's oracle). C puts each parameter on the stack no
+ * later than that, so the bound holds every byte C passed there; 0x3FFFFF
+ * (4 MiB) saturates it, the bound then unknown too (lane sysv, panel 263's
+ * R26). */
+#define HERO_CB_MOST_ALIGN(type) (_Alignof(type) > 8 ? _Alignof(type) : 8)
+#define HERO_CB_MOST(hero_params, type)                                                                               \
+    ((HERO_CB_STACKED(hero_params) + 7) / 8 * 8 + (HERO_CB_MOST_ALIGN(type) - 8) + (sizeof(type) + 7) / 8 * 8)
+#define HERO_CB_BOUNDED_BY(hero_params, type)                                                                         \
+    (1 << 30 | (HERO_CB_STACKED(hero_params) == 0x3FFFFF || HERO_CB_MOST(hero_params, type) > 0x3FFFFF                \
+                    ? 0x3FFFFF                                                                                        \
+                    : HERO_CB_MOST(hero_params, type))                                                                \
+                   << 8)
 #define HERO_CB_BY_VALUE(type, hero_int)                                                                              \
     (HERO_CB_CLASS(type) == 12 && (hero_int) == 1 && _Alignof(type) <= 8 && sizeof(type) > 16)
 #define HERO_CB_INTS 6
@@ -405,7 +429,7 @@ typedef struct HeroCbDesc {
     (HERO_CB_UNKNOWN(hero_params) ||                                                                                  \
              !(HERO_CB_SCALAR(type) || HERO_CB_REAL(type) || HERO_CB_BY_VALUE(type, hero_int)) ||                    \
              HERO_CB_AREA(hero_params, type, hero_int) > 0x3FFFFF                                                     \
-         ? 1 << 30                                                                                                    \
+         ? HERO_CB_BOUNDED_BY(hero_params, type)                                                                      \
          : (HERO_CB_GPRS(type, hero_int) == 0 ? HERO_CB_USED_INTS(hero_params)                                         \
             : HERO_CB_USED_INTS(hero_params) + HERO_CB_GPRS(type, hero_int) > HERO_CB_INTS                             \
                 ? HERO_CB_INTS                                                                                        \
@@ -417,17 +441,29 @@ typedef struct HeroCbDesc {
 #define HERO_CB_FOLD_R(hero_params, type, hero_int, hero_reading) HERO_CB_FOLD(hero_params, type, hero_int)
 #endif
 /* Both readings' states: the first where they count the same bytes in
- * memory, which is then what C passed either way, else unknown. */
+ * memory, which is then what C passed either way, else unknown; on System V,
+ * whose readings are one, unknown with the larger bound, since each reading's
+ * bound holds what C passed where its reading is C's. */
+#if defined(__aarch64__)
 #define HERO_CB_EITHER(hero_first, hero_second)                                                                       \
     (HERO_CB_UNKNOWN(hero_first) || HERO_CB_UNKNOWN(hero_second) ||                                                   \
              HERO_CB_STACKED(hero_first) != HERO_CB_STACKED(hero_second)                                              \
          ? 1 << 30                                                                                                    \
          : (hero_first))
-#if defined(__aarch64__)
-#define HERO_CB_DIRECT(hero_params) (HERO_CB_UNKNOWN(hero_params) == 0 ? 1 : 2)
 #else
-#define HERO_CB_DIRECT(hero_params) (HERO_CB_UNKNOWN(hero_params) == 0)
+#define HERO_CB_EITHER(hero_first, hero_second)                                                                       \
+    (HERO_CB_UNKNOWN(hero_first) || HERO_CB_UNKNOWN(hero_second) ||                                                   \
+             HERO_CB_STACKED(hero_first) != HERO_CB_STACKED(hero_second)                                              \
+         ? 1 << 30 | (HERO_CB_STACKED(hero_first) > HERO_CB_STACKED(hero_second) ? HERO_CB_STACKED(hero_first)        \
+                                                                                 : HERO_CB_STACKED(hero_second))      \
+                         << 8                                                                                         \
+         : (hero_first))
 #endif
+/* C is handed the trampoline wherever a switch is written (lane thunkfree on
+ * AArch64, lane sysv on System V; panel 263's R26): 1 where the fold counts
+ * what C passed in memory, 2 where it cannot, the stub's copy then bounded
+ * by C's stack and by what the system says can be read. */
+#define HERO_CB_DIRECT(hero_params) (HERO_CB_UNKNOWN(hero_params) == 0 ? 1 : 2)
 #endif
 #if defined(__x86_64__) && defined(_WIN32)
 #define HERO_CB_DIRECT(hero_params) 1
@@ -444,12 +480,18 @@ typedef struct HeroCbDesc {
 #endif
 /* What the stub copies of C's stack for the runner (`HeroCbDesc.hero_args`):
  * on AArch64 and System V, where C is handed the trampoline with the bytes C
- * passed in memory counted, exactly those, and where it is handed the thunk,
- * the thunk's outgoing arguments, bounded; on AArch64 where they cannot be
- * counted, the same bound, which the stub bounds again by C's stack; on
- * Windows x64 C's own slots past the fourth. */
-#if defined(HERO_CB_SWITCHED) && !defined(_WIN32)
+ * passed in memory counted, exactly those; where they cannot be counted, a
+ * bound, which the stub bounds again by C's stack: on AArch64 one from the
+ * count of parameters (`HERO_CB_ARGS`), on System V the fold's own
+ * (`HERO_CB_MOST`), or none where it saturated; on Windows x64 C's own slots
+ * past the fourth. */
+#if defined(HERO_CB_SWITCHED) && !defined(_WIN32) && defined(__aarch64__)
 #define HERO_CB_COPIED(n, hero_params) (HERO_CB_DIRECT(hero_params) == 1 ? (__UINTPTR_TYPE__)HERO_CB_STACKED(hero_params) : HERO_CB_ARGS(n))
+#elif defined(HERO_CB_SWITCHED) && !defined(_WIN32)
+#define HERO_CB_COPIED(n, hero_params)                                                                                \
+    (HERO_CB_DIRECT(hero_params) == 2 && HERO_CB_STACKED(hero_params) == 0x3FFFFF                                    \
+         ? HERO_CB_ARGS(n)                                                                                            \
+         : (__UINTPTR_TYPE__)HERO_CB_STACKED(hero_params))
 #else
 #define HERO_CB_COPIED(n, hero_params) HERO_CB_ARGS(n)
 #endif

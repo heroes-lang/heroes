@@ -44,7 +44,7 @@ use &lt;rebel&gt;/yaml</code></pre>
     Il suo catalogo, il file <code>heroes.toml</code> accanto al programma, contiene una voce per Rebel e una riga che elenca i pacchetti che il programma usa. <code>heroes add</code> scrive la voce e <code>heroes add rebel/csv</code> aggiunge un pacchetto alla riga. Da lì il programma si porta dietro i pacchetti che elenca e i moduli che quelli usano, e nient&rsquo;altro di Rebel: un programma che legge il CSV in questo modo se ne porta dietro qualche decina di file e meno di un megabyte, dove Rebel intero è più di milleseicento file e più di trenta megabyte. Un <code>use</code> di un pacchetto che la riga lascia fuori viene rifiutato, con il comando che lo aggiunge.
   </p>
   <p>
-    Nessun indice pubblica ancora Rebel: l&rsquo;indice di Heroes sul web, dove <code>heroes add rebel</code> lo troverebbe per nome, non è costruito. Così un programma prende Rebel da un clone di questo repository, dal percorso della cartella che lo contiene. Qui il clone, <code>heroes</code>, sta accanto alla cartella del programma:
+    Nessun indice pubblica ancora Rebel: l&rsquo;indice di Heroes sul web, dove <code>heroes add rebel</code> lo troverebbe per nome, non è stato costruito. Così un programma prende Rebel da un clone di questo repository, dal percorso della cartella che lo contiene. Qui il clone, <code>heroes</code>, sta accanto alla cartella del programma:
   </p>
   <pre><code>$ heroes add --path ../heroes/rebel/library/0.1.0/files --as rebel
 added rebel ../heroes/rebel/library/0.1.0/files
@@ -64,7 +64,7 @@ wrote heroes.toml</code></pre>
 
   <h2 id="owes">Che cosa deve un programma che la usa</h2>
   <p>
-    Un programma che usa Rebel non deve niente per questo, come non deve niente per il runtime, perché l&rsquo;eccezione della licenza che copre l&rsquo;uno copre anche l&rsquo;altra, con un&rsquo;eccezione sua: due parti di Rebel sono lavoro di altri e tengono le loro note di licenza, la Public Suffix List in <code>http/suffixes</code> e le tabelle prese da tiktoken in <code>tokenizer/tables</code>. Quelle note viaggiano con quei file, quindi un programma il cui catalogo non elenca nessuno dei due pacchetti non se ne porta dietro nessuna.
+    Un programma che usa Rebel non deve niente per questo, come non deve niente per il runtime: l&rsquo;eccezione della licenza che copre il runtime copre anche Rebel. Rebel ha un&rsquo;eccezione sua: due parti della libreria sono lavoro di altri e tengono le loro note di licenza, la Public Suffix List in <code>http/suffixes</code> e le tabelle prese da tiktoken in <code>tokenizer/tables</code>. Quelle note viaggiano con quei file, quindi un programma il cui catalogo non elenca nessuno dei due pacchetti non se ne porta dietro nessuna.
   </p>
 
   <p class="next away">

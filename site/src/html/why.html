@@ -9,7 +9,7 @@
 
   <h2>Recurring model mistakes <span class="nod">&middot; <a href="/about/thanks/#sound-and-vision">sound and vision</a></span></h2>
   <p>
-    Models that generate code make recurring mistakes: they swap arguments of the same type, forget a case, use an undeclared name or borrow a keyword from another language. Heroes is designed to let the compiler catch these mistakes.
+    Models that generate code keep making the same mistakes: they swap arguments of the same type, forget a case, use an undeclared name or borrow a keyword from another language. Heroes is designed so that the compiler is the one that catches them.
   </p>
   <blockquote>
     A language designed so that every plausible LLM mistake is a compile error
@@ -17,21 +17,21 @@
     language, even if each program costs more tokens to write.
   </blockquote>
   <p>
-    One part of the thesis has been tested by introducing plausible mistakes into working programs and counting those the compiler catches. The same programs are then checked with the Heroes-specific rules disabled. The comparison measures the effect of those checks. The total token savings still need to be measured. Tokens are the pieces of text a model reads and generates. <a href="/docs/errors/#measured">The test results&nbsp;&rarr;</a> <a href="/why/measured/">What is measured, what was written down before measuring, and what is not known yet&nbsp;&rarr;</a>
+    One part of the thesis has been put to the test: plausible mistakes go into working programs and the ones the compiler catches are counted, then the same programs are checked again with the rules specific to Heroes turned off, and the comparison measures the effect of those checks. The total saving in tokens, the pieces of text a model reads and generates, is still to be measured. <a href="/docs/errors/#measured">The test results&nbsp;&rarr;</a> <a href="/why/measured/">What is measured, what was written down before measuring, and what is not known yet&nbsp;&rarr;</a>
   </p>
 
   <h2>Why avoiding errors can save tokens</h2>
   <pre><code>real cost = program tokens × (1 + rewrite rate)</code></pre>
   <p>
-    Shorter syntax reduces the tokens needed to write a file. Fixing an error requires more steps: the model reads the message, rereads the code, rewrites a function and tries compiling again. Avoiding a correction can therefore save more tokens than shorter syntax.
+    Shorter syntax reduces the tokens needed to write a file. Fixing an error costs more steps: the model reads the message, rereads the code, rewrites a function and tries compiling again. Avoiding one correction can save more tokens than shorter syntax does.
   </p>
   <p>
-    Heroes therefore uses explicit declarations and short forms for common operations. It requires extra words where they help the compiler recognise a mistake.
+    That is why Heroes uses explicit declarations and short forms for common operations. The extra words it asks for go where they help the compiler recognise a mistake.
   </p>
 
   <h2>Using existing libraries</h2>
   <p>
-    <b>Heroes uses C libraries for files, sockets, databases and graphics.</b> Developing and maintaining its own libraries would require too much work for a project run by one person. Heroes provides the essential operations and uses existing C libraries for the rest.
+    <b>Heroes uses C libraries for files, sockets, databases and graphics.</b> Developing and maintaining its own libraries would be too much work for a project run by one person, so Heroes provides the essential operations and takes the rest from C libraries that already exist.
   </p>
   <pre class="table"><code>maths beyond arithmetic    →  libm          files, sockets   →  libc
 regular expressions        →  PCRE2         HTTP             →  libcurl
@@ -48,7 +48,7 @@ graphics, audio, terminal  →  SDL, raylib, ncurses</code></pre>
     <figcaption>examples/gallery/08-ffi.hero, lines 12&ndash;15</figcaption>
   </figure>
   <p>
-    A person or model might declare a C function that does not exist. The compiler catches this too by checking the library&rsquo;s header:
+    A person or model might declare a C function that does not exist. The compiler catches that too, because it checks the library&rsquo;s header:
   </p>
   <pre class="diag"><code><span class="msg"><span class="k">error</span>[ffi_unknown_name]: `math.h` declares no `sqrtt` — clang read the header and could not find it</span>
   at ffi-demo.hero:2:5
@@ -57,21 +57,21 @@ graphics, audio, terminal  →  SDL, raylib, ncurses</code></pre>
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 <span class="msg">  note: an `extern` names what the header already has (§4.19): check the spelling, or name the header that does declare `sqrtt`</span></code></pre>
   <p>
-    Clang uses the library&rsquo;s actual header. It checks names and type widths where required, reporting errors before the program runs. Heroes does not need to maintain a second description of the library.
+    Clang reads the library&rsquo;s actual header, checks names and type widths where required, and reports errors before the program runs. Heroes does not have to keep a second description of the library up to date.
   </p>
   <p>
-    The header makes it possible to check the declarations. Heroes&rsquo; own rules still apply: <code>pow(base:, exponent:)</code> takes two values of the same type, so the call must name its arguments.
+    Beside the header&rsquo;s checks, Heroes&rsquo; own rules apply: <code>pow(base:, exponent:)</code> takes two values of the same type, so the call must name its arguments.
   </p>
   <p>
     The available operations include <code>print</code>, <code>len</code>, <code>push</code>, <code>slice</code>, <code>sort</code>, conversions between types, <code>map</code>, <code>filter</code> and <code>fold</code>. Every addition requires a recorded decision.
   </p>
   <p>
-    <b>Using C libraries should be as straightforward as writing Heroes code.</b> When a library cannot be used from Heroes, the programmer has to write more C code. The project aims to reduce that need. <a href="/examples/#c">Programs that use C libraries&nbsp;&rarr;</a>
+    <b>Using C libraries should be as straightforward as writing Heroes code.</b> When a library cannot be used from Heroes, whoever wants it has to write more C code, and the project aims to make that happen less and less. <a href="/examples/#c">Programs that use C libraries&nbsp;&rarr;</a>
   </p>
 
   <h2>Why the compiler emits C</h2>
   <p>
-    Heroes translates your program into C and lets clang produce the executable. This lets clang check the C function declarations against the libraries&rsquo; headers on every build. The initial plan was to generate machine code directly; it changed to make use of these checks. Library verification, rather than a speed advantage, drove the choice.
+    Heroes translates your program into C and leaves clang to produce the executable, so on every build clang checks the C function declarations against the libraries&rsquo; headers. The first plan was to generate machine code directly, and it changed to get these checks. What decided it was checking the libraries, not a speed advantage.
   </p>
 
   <h2>Seven words can begin a line</h2>
@@ -81,7 +81,7 @@ graphics, audio, terminal  →  SDL, raylib, ncurses</code></pre>
     <code>record</code> for a group of named fields, <code>variant</code> for a
     value that comes in several forms. Three more declare nothing about your
     data: <code>use</code> for another file, <code>test</code>, and
-    <code>extern</code> for what comes from C. The list ends there. No classes,
+    <code>extern</code> for what comes from C. There are no others: no classes,
     no interfaces, and nowhere a global variable anybody can modify.
   </p>
   <figure class="example" data-src="examples/gallery/01-points.hero" data-lines="6-14">
@@ -97,7 +97,7 @@ record Rect
     <figcaption>examples/gallery/01-points.hero, lines 6&ndash;14</figcaption>
   </figure>
   <p>
-    You can write declarations in any order. Two functions can call each other without forward declarations. During compilation, Heroes reduces the code to <b>seven constructs</b>, the basic internal forms used to represent a program.
+    You can write declarations in any order, and two functions can call each other without forward declarations. During compilation, Heroes reduces the code to <b>seven constructs</b>, the basic internal forms used to represent a program.
   </p>
 
   <h2>Why strings have holes</h2>
@@ -110,7 +110,7 @@ record Rect
     <figcaption>examples/gallery/12-interpolation.hero, lines 20&ndash;21</figcaption>
   </figure>
   <p>
-    Why the <code>f</code>: a brace already had a job inside plain strings, and over two hundred of the compiler&rsquo;s own strings carried one, so a string that reads holes announces it at its first character and every other string is unchanged. Why any expression: listing the admitted forms cost more specification tokens than admitting them all, and the count decided. What a hole may hold, what <code>{{</code> writes, and what the compiler says to a hole with no text are in the chapter. <a href="/docs/strings/">Strings, holes included&nbsp;&rarr;</a> <a href="/examples/gallery/12-interpolation/">The whole example&nbsp;&rarr;</a>
+    The <code>f</code> is there because a brace already had a job inside plain strings, and over two hundred of the compiler&rsquo;s own strings carried one: this way a string with holes says so at its first character, and every other string is unchanged. A hole takes any expression because listing the admitted forms cost more specification tokens than admitting them all, and the count decided. What a hole may hold, what <code>{{</code> writes, and what the compiler says to a hole with no text are in the chapter. <a href="/docs/strings/">Strings, holes included&nbsp;&rarr;</a> <a href="/examples/gallery/12-interpolation/">The whole example&nbsp;&rarr;</a>
   </p>
 
   <h2>The language rules <span class="nod">&middot; <a href="/about/thanks/#fashion">fashion</a></span></h2>
@@ -131,8 +131,8 @@ record Rect
     one word for loops, and argument names required where types cannot tell two
     arguments apart.</li>
     <li><b>Error messages that machines can use.</b> Each message identifies the problem and its location in the code. If a declaration elsewhere is involved, it points there too. Suggested fixes are marked <code>certain</code> when they are certain or <code>guess</code> when they need review. Use <code>???</code> to leave an expression unfinished and ask the compiler which type it expects.</li>
-    <li><b>A program must not corrupt memory.</b> The program stops and reports the error location in cases such as: an integer exceeds its range, integer division has a zero divisor, an index is outside an array, a string slice splits a character, recursion goes too deep or <code>.must()</code> receives an error. In design decisions, preventing unchecked memory access takes priority over elegance and brevity.</li>
-    <li><b>Small enough to fit in a prompt.</b> The specification stays below 16K tokens, counted the way the model itself counts, through Claude&rsquo;s token-counting API. The count is recorded with the model that made it, and a test on every commit, the project&rsquo;s word for a recorded change, holds the recorded count under the ceiling and refuses a text that moved without a new count. You can give the whole specification to a model. <a href="/spec/">Read it&nbsp;&rarr;</a></li>
+    <li><b>A program must not corrupt memory.</b> It stops and reports where the error happened in cases such as: an integer exceeds its range, integer division has a zero divisor, an index is outside an array, a string slice splits a character, recursion goes too deep or <code>.must()</code> receives an error. In design decisions, preventing unchecked memory access takes priority over elegance and brevity.</li>
+    <li><b>Small enough to fit in a prompt.</b> The specification stays below 16K tokens, counted the way the model itself counts, through Claude&rsquo;s token-counting API. The count is recorded with the model that made it, and a test on every commit, that is every recorded change, holds that count under the ceiling and refuses a text that changed without a new count. You can give the whole specification to a model. <a href="/spec/">Read it&nbsp;&rarr;</a></li>
   </ul>
 
   <h2 id="bad-at">What Heroes is bad at</h2>
@@ -170,15 +170,15 @@ record Rect
     handle, the pointer to something the library keeps for itself, taken with a
     call marked <code>acquires</code> is counted, and the program stops at exit
     if one was never given back; one you were only lent cannot be handed to a
-    call that closes it. What no check sees: what the library does with an
-    address once it has it, and whether it still reads a text after you took it
-    back. That part stays yours.
+    call that closes it. No check sees what the library does with an address
+    once it has it, or whether it still reads a text after you took it back:
+    that part stays yours.
     <a href="/docs/the-c-boundary/#handles">What the boundary does check&nbsp;&rarr;</a></li>
     <li><b>Some mistakes no check catches.</b> A typo in a string used as an
     error code is still a valid string, and <code>10</code> where you meant
     <code>100</code> is still a number. The errors page carries the
-    measurement, so the share the compiler does catch is a number you can read
-    rather than a promise. <a href="/docs/errors/#measured">The available
+    measurement, so the share the compiler does catch is a number you can
+    read. <a href="/docs/errors/#measured">The available
     results&nbsp;&rarr;</a></li>
     <li><b>Programs run slower than the same program in C.</b> Every index is
     checked, every integer operation stops the program on overflow instead of
@@ -199,8 +199,8 @@ record Rect
     <a href="/why/not/">The refusals&nbsp;&rarr;</a></li>
     <li><b>Linux, macOS and Windows, on 64 bits, through clang.</b> Heroes runs
     on 64-bit machines and compiles through clang, which you install yourself:
-    there is no installer of any kind yet. The browser and microcontrollers
-    are not where it runs today.
+    there is no installer of any kind yet. It does not run in the browser or
+    on microcontrollers today.
     <a href="/start/">Getting started&nbsp;&rarr;</a></li>
   </ul>
 
@@ -218,6 +218,6 @@ record Rect
 
   <footer>
     <p>
-    The site checks code examples labelled with a file path against the files in <code>examples/</code>. These checks keep the displayed code consistent with the source.
+    The site checks every code example labelled with a file path against its file in <code>examples/</code>, so the code shown cannot drift away from the source.
   </p>
   </footer>

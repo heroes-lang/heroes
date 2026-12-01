@@ -1,0 +1,40 @@
+# Fixed 2026-12-01, defect d-lane-stalerange-2, lane stalerange (step 261b): a
+# helper carves 256 KiB from `main`'s own stack, hands it to `makecontext`,
+# enters the coroutine, is switched back to and returns, the coroutine never
+# resumed; then 1,000 times a C library's save point 64 KiB over the block's
+# lowest byte calls `inner` back and C jumps over its frames by `longjmp`.
+# Then the same with the helper called twice from one call site at one
+# depth, the second call carving nothing and making the jumps.
+# Symptom: before, 8 blocks a round never given back, 8,001 after 1,000
+# rounds, on this Mac and in Linux arm64; the second shape at every level on
+# this Mac even once the carving frame's record was asked.
+# Cause: the abandoned coroutine's range read alive for ever, and no unwind
+# is made from a frame on a coroutine's stack.
+# Fix: the range ends where the frame it lies in or the coroutine's own
+# outermost frame was written over, or the thread was seen above it
+# (`runtime/parts/sigentries.c`, `hero_sig_range_gone`, and its twin).
+extern "fixedbugs-carved-once-unwind.h"
+    function cu_carve(kind: i64) -> i64
+    function cu_guard_at(cb: (function(i64) -> i64), n: i64) -> i64
+    function cu_twice(cb: (function(i64) -> i64)) -> i64
+    function uw_throw()
+    function cu_live() -> i64
+
+function inner(n: i64) -> i64
+    kept = f"inner {n}, a string the callback's frame holds"
+    words: [str] = [f"w{n}", f"x{n}"]
+    uw_throw()
+    return kept.len() + words.len()
+
+function main()
+    print("carved, its coroutine abandoned: ", cu_carve(kind: 2))
+    before = cu_live()
+    jumped: i64 @= 0
+
+    for round in range(from: 0, to: 1000)
+        if cu_guard_at(cb: inner, n: round) == -1
+            jumped @ jumped + 1
+
+    print("C jumped over the callback ", jumped, " times, blocks still live: ", cu_live() - before)
+    again = cu_live()
+    print("the helper again, carving nothing: ", cu_twice(cb: inner), " jumps, blocks still live: ", cu_live() - again)

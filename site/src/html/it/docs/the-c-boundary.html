@@ -48,7 +48,7 @@
      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 <span class="msg">  note: an `extern` is checked against the real header (§4.19): correct the result type, or name the header that declares this `puts`</span></code></pre>
   <p>
-    Verificare le dichiarazioni sull&rsquo;header permette di rilevare errori che altrimenti potrebbero causare problemi durante l&rsquo;esecuzione.
+    Il controllo sull&rsquo;header ferma questi errori alla dichiarazione, prima che possano dare problemi durante l&rsquo;esecuzione.
   </p>
 
   <h2>Il confine si vede nei tipi</h2>
@@ -62,13 +62,13 @@ extern "stdio.h"
     <figcaption>examples/gallery/08-ffi.hero, righe 17&ndash;22</figcaption>
   </figure>
   <p>
-    <code>cstr</code> rappresenta una stringa C e <code>ptr</code> un puntatore opaco, un indirizzo di cui Heroes non legge direttamente il contenuto. Sono tipi diversi da <code>str</code> e le conversioni sono esplicite. <code>s.cstr()</code> rende una stringa Heroes leggibile dal C per la durata della chiamata. <code>c.validated()</code> controlla e copia il testo C, restituendo uno <code>str?</code>: un valore oppure un errore se il puntatore è nullo o il testo non è UTF-8 valido. Passare un <code>cstr</code> nullo a una funzione C ferma il programma con un messaggio d&rsquo;errore.
+    <code>cstr</code> è una stringa C e <code>ptr</code> un puntatore opaco, un indirizzo di cui Heroes non legge direttamente il contenuto. Sono tipi diversi da <code>str</code> e le conversioni sono esplicite. <code>s.cstr()</code> rende una stringa Heroes leggibile dal C per la durata della chiamata. <code>c.validated()</code> controlla il testo C, lo copia e restituisce uno <code>str?</code>: un valore oppure un errore se il puntatore è nullo o il testo non è UTF-8 valido. Passare un <code>cstr</code> nullo a una funzione C ferma il programma con un messaggio d&rsquo;errore.
   </p>
   <p>
-    I tipi distinguono i dati provenienti dal C e le conversioni mostrano dove vengono trasformati in valori Heroes.
+    Il tipo dice quali dati vengono dal C, e la conversione segna il punto in cui diventano valori Heroes.
   </p>
   <p>
-    Una stringa prestata con <code>.cstr()</code> può stare solo come argomento della chiamata che la legge, e solo dove la dichiarazione dice che quella chiamata non ne tiene niente: <code>function strlen(s: cstr lent) -&gt; u64</code>. Senza quella parola un parametro C si assume che tenga quel che riceve, e il prestito viene rifiutato, perché byte tenuti oltre la chiamata vengono letti dopo che il programma li ha cambiati o liberati. La parola è un&rsquo;affermazione sul C che qui nessuno può controllare, quindi il compilatore non la scrive mai al posto tuo. Tenuto altrove, il puntatore sopravviverebbe ai byte a cui punta, e il compilatore rifiuta quella forma prima che qualcosa giri. Quando una libreria tiene il testo oltre la chiamata, il programma lo dice e resta padrone dei byte. <code>x: cstr @= s.lease()</code> consegna al C una copia dei byte in lease, cioè in prestito finché lo dici tu: la copia vive fino a <code>end_lease(@x)</code>, che la libera. Un lease che nessuno chiude ferma il programma quando <code>main</code> termina, dicendo quanti ne restano aperti. Un programma che esce con <code>exit()</code> non viene conteggiato lì, e nella build Linux il controllo di memoria segnala quei byte come persi. Nell&rsquo;esempio, <code>keep_label</code> è una funzione C che tiene il puntatore e <code>kept_label_length</code> lo legge dopo:
+    Una stringa prestata con <code>.cstr()</code> può stare solo come argomento della chiamata che la legge, e solo dove la dichiarazione dice che quella chiamata non ne tiene niente: <code>function strlen(s: cstr lent) -&gt; u64</code>. Senza quella parola si assume che il parametro C tenga quel che riceve, e il prestito viene rifiutato, perché i byte tenuti oltre la chiamata vengono letti dopo che il programma li ha cambiati o liberati. La parola è un&rsquo;affermazione sul C che qui niente può verificare, quindi il compilatore non la scrive mai al posto tuo. Tenuto altrove, il puntatore sopravviverebbe ai byte a cui punta, e il compilatore rifiuta quella forma prima che il programma giri. Quando una libreria tiene il testo oltre la chiamata, il programma lo dice e resta padrone dei byte. <code>x: cstr @= s.lease()</code> consegna al C una copia dei byte in lease, cioè in prestito finché lo dici tu: la copia vive fino a <code>end_lease(@x)</code>, che la libera. Un lease che nessuno chiude ferma il programma quando <code>main</code> termina, con il conto dei lease rimasti aperti. Un programma che esce con <code>exit()</code> non viene conteggiato lì, e nella build Linux il controllo di memoria segnala quei byte come persi. Nell&rsquo;esempio, <code>keep_label</code> è una funzione C che tiene il puntatore e <code>kept_label_length</code> lo legge dopo:
   </p>
   <figure class="example" data-src="examples/gallery/13-lease.hero" data-lines="22-27">
 <pre><code>    while at &lt; 3
@@ -80,17 +80,17 @@ extern "stdio.h"
     <figcaption>examples/gallery/13-lease.hero, righe 22&ndash;27</figcaption>
   </figure>
   <p>
-    La copia viene presa quando il lease comincia, quindi le modifiche successive alla stringa non arrivano al C. E se la libreria legge ancora il testo dopo <code>end_lease</code>, nessun compilatore può vederlo: l&rsquo;header non dice per quanto il C tiene un puntatore, quindi quell&rsquo;errore resta tuo, e a trovarlo è il controllo di memoria con cui gira il ramo Linux, il sanitizer.
+    La copia viene presa quando il lease comincia, quindi le modifiche successive alla stringa non arrivano al C. E se la libreria legge ancora il testo dopo <code>end_lease</code>, nessun compilatore può vederlo: l&rsquo;header non dice per quanto il C tiene un puntatore, quindi quell&rsquo;errore resta tuo, e a trovarlo è il controllo di memoria con cui gira la build Linux, il sanitizer.
   </p>
   <p>
-    C&rsquo;è una cosa che una dichiarazione non può dire affatto: che la funzione C <b>libera</b> quel che riceve. Un lease è memoria del programma, e solo <code>end_lease</code> può liberarla, quindi una libreria che la libera ammazza il programma sul posto. Nessuna parola aiuterebbe, perché la libreria può liberare quei byte più tardi, da una callback, o da una chiamata che non prende nessun puntatore, e una parola si scrive su un parametro. Quel che il programma fa invece è dire quel che ha visto: quando muore così stampa quanti lease erano vivi e in quale funzione, e lascia al lettore il controllo se sia stato il C a liberarne uno. Quando è la libreria a dover possedere la memoria, dagliene una sua: alloca con l&rsquo;allocatore della libreria e passale la funzione che la smaltisce. <a href="/it/examples/gallery/13-lease/">L&rsquo;esempio intero, con il suo header&nbsp;&rarr;</a>
+    Una dichiarazione non ha modo di dire che la funzione C <b>libera</b> quel che riceve. Un lease è memoria del programma, e solo <code>end_lease</code> può liberarla, quindi una libreria che la libera ammazza il programma sul posto. Nessuna parola aiuterebbe, perché la libreria può liberare quei byte più tardi, da una callback, o da una chiamata che non prende nessun puntatore, e una parola si scrive su un parametro. Il programma, invece, dice quel che ha visto: quando muore così stampa quanti lease erano vivi e in quale funzione, e lascia a chi legge il compito di controllare se sia stato il C a liberarne uno. Quando è la libreria a dover possedere la memoria, dagliene una sua: alloca con l&rsquo;allocatore della libreria e passale la funzione che la smaltisce. <a href="/it/examples/gallery/13-lease/">L&rsquo;esempio intero, con il suo header&nbsp;&rarr;</a>
   </p>
 
   <p>
     Un <code>ptr</code> nudo resta un indirizzo e niente più: Heroes non può sapere se quello che restituisci a una libreria è quello giusto, né come la libreria lo usa. Quando la libreria ha un nome per il suo puntatore, il gruppo può usare quel nome e il compilatore controlla di più: sono gli <a href="#handles">handle</a>, più avanti in questo capitolo. I controlli sui tipi non eliminano i rischi del codice C.
   </p>
   <p>
-    Un altro controllo avviene durante l&rsquo;esecuzione. Se una libreria C richiama una funzione Heroes da un thread che ha creato da sé, l&rsquo;esecuzione si ferma e il messaggio nomina la funzione. Ogni thread Heroes gestisce memoria propria; il thread esterno non è inizializzato per farlo. La libreria deve richiamare la funzione dal thread della chiamata originale, oppure il thread va avviato da Heroes.
+    Un altro controllo avviene durante l&rsquo;esecuzione. Se una libreria C richiama una funzione Heroes da un thread (un filo di esecuzione che gira accanto agli altri) che ha creato da sé, l&rsquo;esecuzione si ferma e il messaggio nomina la funzione. Ogni thread Heroes gestisce memoria propria; il thread esterno non è inizializzato per farlo. La libreria deve richiamare la funzione dal thread della chiamata originale, oppure il thread va avviato da Heroes.
   </p>
 
   <h2>Come si usano</h2>
@@ -126,19 +126,19 @@ function rounded_power(base: f64, exponent: f64) -&gt; i64
 
   <h2>Trovare librerie e dipendenze</h2>
   <p>
-    <code>link "m"</code> indica la libreria da collegare al programma. Se servono anche percorsi o altre dipendenze, puoi indicare la libreria con il nome che le dà <code>pkg-config</code>, e il sistema ne fornisce le impostazioni:
+    <mark><code>link "m"</code> indica la libreria da collegare al programma.</mark> Se servono anche percorsi o altre dipendenze, puoi indicare la libreria con il nome che le dà <code>pkg-config</code>, e il sistema ne fornisce le impostazioni:
   </p>
   <pre><code>extern "raylib.h" pkgconfig "raylib"</code></pre>
   <p>
-    Questa dichiarazione chiede al sistema i percorsi degli header, le librerie e le altre dipendenze necessarie, come i framework su macOS o <code>-lGL -lX11</code> su Linux. La sintassi Heroes resta uguale sulle diverse piattaforme. Se la risposta richiede opzioni non supportate, il compilatore le segnala e interrompe la compilazione.
+    Questa dichiarazione chiede al sistema i percorsi degli header, le librerie e le altre dipendenze necessarie, come i framework su macOS o <code>-lGL -lX11</code> su Linux. La sintassi Heroes resta uguale sulle diverse piattaforme. Se la risposta richiede opzioni non supportate, il compilatore le elenca e interrompe la compilazione.
   </p>
   <p>
     Un gruppo può anche dichiarare una <code>constant</code>, il cui valore
     arriva dall&rsquo;header e non dal tuo file, e un <code>record</code> che
-    ricalca una struct C campo per campo. Tutti e due vengono controllati allo stesso modo, da clang, sulla cosa vera.
+    ricalca una struct C campo per campo. Clang li controlla tutti e due allo stesso modo, su quello che l&rsquo;header dichiara davvero.
   </p>
   <p>
-    Puoi passare una tua <b>funzione</b> a una libreria C perché la richiami: è una callback. Heroes ammette callback come parametri, ma non come risultati di funzioni C. Clang ne verifica i tipi sull&rsquo;header. Alcune callback, come quella di <code>qsort</code>, richiedono controlli sui puntatori non ancora supportati; il compilatore segnala il limite sulla dichiarazione.
+    Puoi passare una tua <b>funzione</b> a una libreria C perché la richiami più tardi: è una callback. Heroes ammette callback come parametri, ma non come risultati di funzioni C. Clang ne verifica i tipi sull&rsquo;header. Alcune callback, come quella di <code>qsort</code>, richiedono controlli sui puntatori non ancora supportati; il compilatore segnala il limite sulla dichiarazione.
   </p>
   <p>
     Con <code>owned</code> puoi indicare la funzione C che libera una stringa allocata dalla libreria, ricevuta come risultato o tramite un parametro <code>@</code>. Il compilatore usa quella funzione per liberare la stringa e restituisce il testo come valore Heroes.
@@ -154,7 +154,7 @@ function rounded_power(base: f64, exponent: f64) -&gt; i64
     <figcaption>examples/ledger/db/sqlite.hero, righe 64&ndash;65</figcaption>
   </figure>
   <p>
-    Poi ogni dichiarazione che tocca un handle dice che cosa fa, con una di tre parole. <code>acquires</code> e un nome: la chiamata te ne consegna uno, e quel nome è la funzione che lo riprende. <code>consumes</code>: la chiamata ne riprende uno e ne chiude la vita. <code>borrows</code>: la chiamata te ne mostra uno che la libreria continua a tenere, e tu non devi restituire niente. Nessuna delle tre viene indovinata dal compilatore, perché due funzioni con la stessa firma possono fare l&rsquo;una la prima cosa e l&rsquo;altra la terza: si scrive.
+    Poi ogni dichiarazione che tocca un handle dice che cosa fa, con una di tre parole. <code>acquires</code> e un nome: la chiamata te ne consegna uno, e quel nome è la funzione che lo riprende. <code>consumes</code>: la chiamata ne riprende uno e ne chiude la vita. <code>borrows</code>: la chiamata te ne mostra uno che la libreria continua a tenere, e tu non devi restituire niente. Il compilatore non ne indovina nessuna, perché due funzioni con la stessa firma possono fare l&rsquo;una la prima cosa e l&rsquo;altra la terza: la scrivi tu.
   </p>
   <figure class="example" data-src="examples/ledger/db/sqlite.hero" data-lines="96-97">
 <pre><code>    function sqlite3_open(filename: cstr lent, @out: CDb acquires sqlite3_close) -&gt; i64
@@ -162,7 +162,7 @@ function rounded_power(base: f64, exponent: f64) -&gt; i64
     <figcaption>examples/ledger/db/sqlite.hero, righe 96&ndash;97</figcaption>
   </figure>
   <p>
-    Da quelle parole vengono due controlli. Il primo avviene prima che il programma giri. Un parametro scritto senza <code>@</code> è in prestito: chi chiama tiene il valore e lo rilegge dopo. Passarlo a una chiamata che lo chiude lo lascerebbe con un indirizzo che il C ha già ripreso, quindi il compilatore rifiuta la riga, e la riparazione è scrivere <code>@</code> sul parametro e sulla chiamata. Qui <code>shut</code> riceve la connessione in prestito e prova a chiuderla:
+    Da quelle parole vengono due controlli. Il primo avviene prima che il programma giri. Un parametro scritto senza <code>@</code> è in prestito: chi chiama tiene il valore e lo rilegge dopo. Passarlo a una chiamata che lo chiude lascerebbe chi chiama con un indirizzo che il C ha già ripreso, quindi il compilatore rifiuta la riga, e la riparazione è scrivere <code>@</code> sul parametro e sulla chiamata. Qui <code>shut</code> riceve la connessione in prestito e prova a chiuderla:
   </p>
   <pre class="diag"><code>$ heroes check handles.hero
 <span class="msg">error[consumed_borrowed_handle]: `sqlite3_close` ends the life of what it is given, and `db` was borrowed — this function promised not to change it</span>
@@ -170,7 +170,7 @@ function rounded_power(base: f64, exponent: f64) -&gt; i64
     |
   8 |     _ = sqlite3_close(db: db)
     |                           ^^
-<span class="msg">  note: a parameter written without `@` is borrowed: the caller keeps the value and reads it again after the call, so a call that frees it leaves them holding an address C has taken back. Write the parameter `@db` in the signature of `finish` and `@` before its argument at every call of `finish`, which says on both lines that the value does not survive; this call stays as it is, since `sqlite3_close` takes this argument without `@`</span>
+<span class="msg">  note: a parameter written without `@` is borrowed: the caller keeps the value and reads it again after the call, so a call that frees it leaves them holding an address C has taken back. Write the parameter `@db` in the signature of `shut` and `@` before its argument at every call of `shut`, which says on both lines that the value does not survive; this call stays as it is, since `sqlite3_close` takes this argument without `@`</span>
 <span class="msg">  note: this refuses the call, not the copy: a copy made BEFORE the call still holds the freed address, and the program aborts when that copy is handed to C, before C reads or frees it, unless C has handed the same address out again or 1,048,576 more lives have ended since, and then the copy reaches C. design.md Part 8 wart 20 states that bound and what stays past it</span></code></pre>
   <p>
     Il secondo controllo avviene quando il programma finisce. Ogni handle preso con una chiamata marcata <code>acquires</code> va restituito con una marcata <code>consumes</code>. Quando <code>main</code> termina, il runtime, il codice che sta sotto il programma e lo tiene in piedi mentre gira, conta gli handle ancora aperti e, se ne trova, ferma il programma dicendo quanti sono. Questo programma apre una connessione e non la chiude mai:
@@ -200,13 +200,13 @@ panic: 1 C handle(s) never given back — every call marked `acquires` owes one 
   <pre><code>$ heroes run examples/gallery/08-ffi.hero
 the 16:9 diagonal of a 1920-wide screen: 2202.9071700822983</code></pre>
   <p>
-    Due librerie C, quattro dichiarazioni, nessun wrapper e nessun generatore di
-    binding. Nel repository, SQLite, curl, SDL e raylib sono collegati allo stesso modo: un gruppo, un header, e le dichiarazioni che servono a quel programma.
+    Il programma usa due librerie C con quattro dichiarazioni, senza un wrapper
+    scritto attorno alle funzioni C e senza un generatore di binding. Nel repository, SQLite, curl, SDL e raylib sono collegati allo stesso modo: un gruppo, un header e le dichiarazioni che servono a quel programma.
   </p>
 
   <h2>Le regole viste fin qui</h2>
   <p>
-    Sette parole che possono aprire una riga di primo livello, regole esplicite per dati, errori e modifiche, le librerie C per le funzionalità esterne, e tre parole che dicono a chi appartiene un handle: questi sono gli elementi del linguaggio descritti fin qui.
+    <mark>Fin qui i capitoli hanno descritto sette parole che possono aprire una riga di primo livello, regole esplicite per dati, errori e modifiche, le librerie C per le funzionalità esterne e tre parole che dicono a chi appartiene un handle.</mark>
   </p>
 
   <p class="next">
@@ -218,7 +218,7 @@ the 16:9 diagonal of a 1920-wide screen: 2202.9071700822983</code></pre>
 
   <p class="next away">
     Esegui un programma tuo: <a href="/it/start/">bastano cinque comandi</a>.
-    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a>, e
+    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a> e
     <a href="/it/examples/">tutti i programmi già scritti</a>.
   </p>
 

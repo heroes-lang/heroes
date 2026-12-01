@@ -8,7 +8,7 @@
   </p>
 
   <p>
-    I crediti indicano le persone e i gruppi che hanno progettato questi linguaggi. Non sono stati consultati sul progetto Heroes e non sono responsabili del modo in cui ne usa le idee.
+    I crediti indicano le persone e i gruppi che hanno progettato questi linguaggi. Non sono stati consultati su Heroes e non sono responsabili del modo in cui Heroes usa le loro idee.
   </p>
 
   <h2>Le basi e gli strumenti</h2>
@@ -37,7 +37,7 @@
 
   <h2>Il modello dei valori</h2>
   <p>
-    In Heroes, modificare una copia non cambia l&rsquo;originale. Non si possono creare cicli di riferimenti tra valori, quindi la memoria può essere liberata contando i riferimenti ancora in uso. Non serve un garbage collector che cerchi cicli. Questo modello si basa sui lavori citati qui sotto.
+    In Heroes, modificare una copia non cambia l&rsquo;originale. Non si possono creare cicli di riferimenti tra valori, quindi la memoria può essere liberata contando i riferimenti ancora in uso. Non serve un garbage collector, il sistema che cerca e libera i dati inutilizzati, per scovare i cicli. Questo modello si basa sui lavori citati qui sotto.
   </p>
   <ul class="lineage">
     <li><b>Hylo, prima Val</b>: Dimitri Racordon, Denys Shabalin, Daniel
@@ -48,8 +48,8 @@
     non possono essere conservati in variabili o campi, quindi tutti i valori
     formano alberi separati. Questa restrizione evita di dover rilevare cicli o scrivere annotazioni sulla durata dei riferimenti.</li>
     <li><b>Swift</b>: <a href="https://en.wikipedia.org/wiki/Chris_Lattner">Chris Lattner</a>, Doug
-    Gregor, John McCall, Ted Kremenek e Joe Groff. Il copy-on-write, che rinvia la copia dei dati fino a una modifica, il conteggio dei riferimenti e i parametri <code>inout</code> (che qui sono
-    <code>@</code>) e i <code>variant</code> col punto davanti. E l&rsquo;idea che lo spazio attorno a un operatore ne distingua gli usi: all&rsquo;inizio di una riga in una lista, Heroes legge un meno attaccato al suo valore come un segno, e rifiuta un meno staccato dal valore, che Swift leggerebbe come una sottrazione. Heroes riprende queste idee senza introdurre <code>class</code> né le forme di riferimento <code>weak</code> e <code>unowned</code>.</li>
+    Gregor, John McCall, Ted Kremenek e Joe Groff. Il copy-on-write, che rinvia la copia dei dati fino a una modifica, il conteggio dei riferimenti, i parametri <code>inout</code> (che qui sono
+    <code>@</code>) e i <code>variant</code> col punto davanti. E l&rsquo;idea che lo spazio attorno a un operatore ne distingua gli usi: all&rsquo;inizio di una riga in una lista, Heroes legge un meno attaccato al suo valore come un segno e rifiuta un meno staccato dal valore, che Swift leggerebbe come una sottrazione. Heroes riprende queste idee senza introdurre <code>class</code> né le forme di riferimento <code>weak</code> e <code>unowned</code>.</li>
     <li><b>APL, J, K</b>: <a href="https://en.wikipedia.org/wiki/Kenneth_E._Iverson">Kenneth E.
     Iverson</a>,
     <a href="https://en.wikipedia.org/wiki/Roger_Hui">Roger Hui</a> e
@@ -57,22 +57,24 @@
     Whitney</a>. Questi linguaggi mostrano come lavorare con valori interi senza esporre riferimenti modificabili nel codice.</li>
     <li><b>R</b>: <a href="https://en.wikipedia.org/wiki/Ross_Ihaka">Ross Ihaka</a> e
     <a href="https://en.wikipedia.org/wiki/Robert_Gentleman_(statistician)">Robert
-    Gentleman</a>. <b>MATLAB</b>: <a href="https://en.wikipedia.org/wiki/Cleve_Moler">Cleve Moler</a>. Due esempi di uso dei valori con copy-on-write nella statistica e nel calcolo numerico.</li>
+    Gentleman</a>. <b>MATLAB</b>: <a href="https://en.wikipedia.org/wiki/Cleve_Moler">Cleve Moler</a>. Due esempi di valori con copy-on-write usati nella statistica e nel calcolo numerico.</li>
   </ul>
 
   <h2>Sicurezza senza garbage collector</h2>
   <p>
-    Heroes punta a impedire gli accessi non validi alla memoria e la corruzione dei dati. I progetti qui sotto hanno studiato come ottenere sicurezza senza un garbage collector, il sistema che cerca e libera dati inutilizzati.
+    Heroes punta a impedire gli accessi non validi alla memoria e la corruzione dei dati. I progetti qui sotto hanno studiato come ottenere sicurezza senza un garbage collector.
   </p>
   <ul class="lineage">
     <li><b>Cyclone</b>: Dan Grossman,
     Michael Hicks,
     Trevor Jim e
     <a href="https://en.wikipedia.org/wiki/Greg_Morrisett">Greg Morrisett</a>. I
-    riferimenti solo come parametri di funzione, cosa che cancella dal linguaggio
-    le annotazioni sulla durata di vita. Questo progetto usa la loro regola due
-    volte: è la disciplina in cui è stato scritto il compilatore di bootstrap in
-    Rust, ed è il motivo per cui il porting verso Heroes è stato meccanico. Nel
+    riferimenti solo come parametri di funzione, una regola che toglie dal
+    linguaggio le annotazioni sulla durata di vita (cioè su quanto a lungo
+    resta valido un riferimento). Questo progetto usa la loro regola due volte: è la
+    disciplina in cui è stato scritto il primo compilatore, quello in Rust, ed è
+    il motivo per cui tradurre quel compilatore in Heroes è stato un lavoro
+    meccanico. Nel
     repository quella regola porta il loro nome.</li>
     <li><b>Modula-3</b>: <a href="https://en.wikipedia.org/wiki/Luca_Cardelli">Luca Cardelli</a>, James
     Donahue, Lucille Glassman, Mick Jordan, Bill Kalsow e
@@ -87,7 +89,7 @@
 
   <h2>Mantenere piccolo il linguaggio</h2>
   <p>
-    I linguaggi di Wirth hanno fornito un riferimento per mantenere breve la specifica. Per il compilatore Heroes, il limite riguarda invece la lunghezza dei singoli file: devono restare comprensibili a chi li legge.
+    I linguaggi di Wirth sono il riferimento per mantenere breve la specifica. Per il compilatore Heroes, il limite riguarda invece la lunghezza dei singoli file: devono restare comprensibili a chi li legge.
   </p>
   <ul class="lineage">
     <li><b>Pascal, Modula, Oberon</b>: <a href="https://en.wikipedia.org/wiki/Niklaus_Wirth">Niklaus Wirth</a>, con
@@ -95,10 +97,10 @@
     Gutknecht</a> su Oberon. <code>record</code> e <code>variant</code> vengono da
     qui. E anche la taratura: il rapporto su Oberon in sedici pagine è quanto
     può essere lunga una specifica. Pascal-P4, circa quattromila righe, ha
-    mostrato una volta quanto poco basta a un compilatore per compilare se
+    mostrato a suo tempo quanto poco basta a un compilatore per compilare se
     stesso; è storia, non un traguardo che questo progetto si è dato. Wirth ha
     anche scritto un intero sistema operativo in Oberon, un linguaggio i cui
-    puntatori li controlla il compilatore, con ogni accesso grezzo alla memoria
+    puntatori sono controllati dal compilatore, con ogni accesso grezzo alla memoria
     chiuso in un solo pseudo-modulo, <code>SYSTEM</code>, che un file doveva
     importare per nome. Heroes ha valutato lo stesso recinto, un modulo
     <code>raw</code>, e lo ha <a href="/it/why/not/#raw">rifiutato</a>.
@@ -108,7 +110,7 @@
     campi condividono tutti lo stesso pezzo di memoria. E la regola che il
     rapporto su Oberon si dà, che quello che non dice si ricava dalle regole che
     enuncia o è taciuto di proposito, è un criterio che la specifica di Heroes
-    applica a se stessa: dice apertamente che non ci sono funzioni anonime,
+    applica a sé stessa: dice apertamente che non ci sono funzioni anonime,
     funzioni scritte sul posto senza un nome, perché niente nelle sue regole
     permette di ricavarlo.</li>
   </ul>
@@ -131,16 +133,16 @@
     è un grazie per una cosa che Heroes <i>non</i> usa: l&rsquo;inferenza su tutto
     il programma può rendere più difficile collegare un errore alla sua causa. Sapere esattamente a che cosa si
     stava rinunciando, e perché, è quello che il loro lavoro rende possibile.</li>
-    <li><b>Rust</b> di nuovo, il team di Rust. Il suo manuale conta due tipi di
-    istruzione, la dichiarazione e l&rsquo;espressione, e mette <code>let</code>
+    <li><b>Rust</b> di nuovo, il team di Rust. Il suo manuale, il Rust Reference,
+    conta due tipi di istruzione, la dichiarazione e l&rsquo;espressione, e mette <code>let</code>
     fra le dichiarazioni. Anche in Heroes una dichiarazione non è un valore,
     quindi una scritta come corpo breve di un caso di <code>match</code>, la
-    forma che sceglie fra più casi, come in <code>=&gt; x = 5</code>, viene
+    forma che sceglie fra più casi, come in <code>=&gt; x = 5</code>, è
     rifiutata già mentre il programma viene letto. Il controllo di Rust per un
-    tipo che contiene se stesso una volta ha esaurito lo stack, la memoria in
+    tipo che contiene sé stesso una volta ha esaurito lo stack, la memoria in
     cui un programma tiene traccia delle sue chiamate, e per questo il controllo
     di Heroes su un tipo così lo percorre un passo alla volta invece di chiamare
-    se stesso sempre più a fondo.</li>
+    sé stesso sempre più a fondo.</li>
     <li><b>Rust</b> e <b>Zig</b> insieme: un float, un numero con la parte
     decimale, non può essere la chiave di una mappa. La mappa di Rust chiede
     alle sue chiavi l&rsquo;uguaglianza e un hash, un numero ricavato dalla
@@ -183,7 +185,7 @@
     Gli escape sono divisi come in Go (un escape è una barra rovesciata che
     cambia il senso del carattere che segue): quello dell&rsquo;apice vale solo
     in un carattere scritto fra apici, quello delle virgolette solo in un testo
-    fra virgolette. Una struttura che contiene se stessa direttamente, o dentro
+    fra virgolette. Una struttura che contiene sé stessa direttamente, o dentro
     un array, una lista di valori, è rifiutata come un tipo senza dimensione,
     come la rifiuta Go, e il messaggio nomina tutto il giro dei tipi, la
     correzione che Go ha fatto quando il suo errore ne nominava uno solo. Quello
@@ -199,7 +201,7 @@
     tipo scritto, da un risultato dichiarato o dal parametro di una funzione che
     non è generica.</li>
     <li><b>Nim</b>: <a href="https://nim-lang.org">Andreas Rumpf</a>. Il meccanismo per chiamare funzioni
-    esterne, il riuso dei risultati di compilazione per ogni modulo, e <code>nim r</code>, che è
+    esterne, il riuso dei risultati di compilazione per ogni modulo e <code>nim r</code>, che è
     <code>heroes run</code>. E anche l&rsquo;avvertimento che il progetto continua a ripetersi: copia la superficie di Nim, mai la sua implementazione.</li>
     <li><b>Zig</b>: Andrew Kelley. I test nello stesso file del codice da verificare e le stringhe terminate da NUL, il byte zero usato dal C per indicarne la fine.</li>
     <li><b>ABC</b>: Leo Geurts,
@@ -211,7 +213,8 @@
     ha lavorato su ABC per anni prima di portarsela in Python, e
     <a href="https://en.wikipedia.org/wiki/Peter_Landin">Peter Landin</a> alla
     regola aveva dato un nome già nel 1966. Heroes la prende per due motivi
-    insieme: una graffa che nessuno scrive è un token che nessuno spende, e i
+    insieme: una graffa che nessuno scrive è un token che nessuno spende (un
+    token è uno dei pezzi in cui un modello spezza il testo), e i
     modelli che scrivono codice hanno letto talmente tanto Python che questo
     modo di impaginare il codice lo conoscono già.</li>
     <li><b>Python</b>: <a href="https://en.wikipedia.org/wiki/Guido_van_Rossum">Guido van Rossum</a>,
@@ -251,7 +254,7 @@
     <li><b>Rust</b>: il team di Rust, ed <b>Elm</b>: Evan
     Czaplicki. Insieme hanno dimostrato che la qualità di un messaggio di errore
     cambia l&rsquo;esperienza intera di un linguaggio, e che è una cosa che si progetta, non un
-    dettaglio tecnico. Heroes cerca di fornire nei messaggi le informazioni necessarie per correggere un errore senza aprire altri file.</li>
+    dettaglio tecnico. Un messaggio di Heroes cerca di dire tutto quello che serve per correggere l&rsquo;errore senza aprire un altro file.</li>
     <li><b>Idris</b>: Edwin Brady. <b>Agda</b>: Ulf Norell, e
     Catarina Coquand sulla prima versione. I buchi tipati, punti incompleti per cui lo strumento indica il tipo atteso: in Heroes
     <code>???</code> è un&rsquo;espressione legale, e il compilatore risponde
@@ -272,7 +275,7 @@
   <h2>Immutabilità su larga scala</h2>
   <ul class="lineage">
     <li><b>Erlang</b>: <a href="https://en.wikipedia.org/wiki/Joe_Armstrong_(programmer)">Joe
-    Armstrong</a>, Robert Virding e Mike Williams. L&rsquo;immutabilità dei valori e l&rsquo;isolamento dei processi sono riferimenti per la gestione dei dati. In Heroes, l&rsquo;indipendenza dei valori serve anche a capire una funzione senza cercare modifiche altrove.</li>
+    Armstrong</a>, Robert Virding e Mike Williams. I suoi valori immutabili e i suoi processi isolati sono un riferimento per gestire i dati. In Heroes i valori indipendenti aiutano anche chi legge a capire una funzione senza cercare modifiche altrove.</li>
   </ul>
 
   <h2>Generare codice C</h2>
@@ -304,7 +307,7 @@
 
   <h2>Dove Heroes incontra il C</h2>
   <p>
-    Un programma Heroes chiama direttamente le librerie C, e gira sopra un runtime scritto in C, il pezzo di programma che sta sotto e tiene in funzione le cose mentre gira. Le regole qui sotto, su che cosa passa fra Heroes e il C, vengono da progetti che avevano lavorato su quel confine prima.
+    Un programma Heroes chiama direttamente le librerie C e gira sopra un runtime scritto in C, il pezzo di programma che sta sotto e tiene in funzione le cose mentre gira. Le regole qui sotto, su che cosa passa fra Heroes e il C, vengono da progetti che avevano già lavorato su quel confine.
   </p>
   <ul class="lineage">
     <li><b>Rust</b> di nuovo, il team di Rust. In Heroes una union del C si
@@ -326,7 +329,7 @@
     <code>thread::spawn</code> di Rust chiede che il lavoro affidato a un nuovo
     thread, una linea di lavoro che va avanti insieme alle altre, gli sia
     passato per valore, a condizioni scritte nella sua firma. In Heroes, allo
-    stesso modo, il punto in cui nasce un thread controlla quello che vi entra,
+    stesso modo, il punto in cui nasce un thread controlla quello che vi entra
     e lascia passare solo quello che è stato misurato sicuro.</li>
     <li><b>GCC</b> di nuovo, il Progetto GNU. In Heroes una funzione C che dà
     memoria si dichiara insieme alla funzione che la restituisce, come l&rsquo;attributo
@@ -337,8 +340,8 @@
     conta gli elementi del tipo puntato, o i byte quando il puntatore è
     <code>void *</code>. E passare al C un puntatore del tipo sbagliato è un
     errore in ogni file C che Heroes scrive, come l&rsquo;ha reso GCC 14, perché
-    quei warning &ldquo;si ignorano facilmente e portano a bug difficili da
-    diagnosticare&rdquo;, e come fa clang 22 per impostazione predefinita.</li>
+    quei warning «si ignorano facilmente e portano a bug difficili da
+    diagnosticare», e come fa clang 22 per impostazione predefinita.</li>
     <li><b>Clang</b> di nuovo: <a href="https://en.wikipedia.org/wiki/Chris_Lattner">Chris
     Lattner</a>, il suo autore originale, e l&rsquo;LLVM Developer Group. Nel
     conteggio dei riferimenti di clang per Objective-C, un valore contato può
@@ -428,7 +431,7 @@
     <code>scope(exit)</code> di D esegue la sua azione quando si chiude il blocco
     in cui sta, non dove è scritto, e il <code>defer</code> di Zig quando si esce
     dal suo blocco, il suo <code>errdefer</code> solo quando la funzione
-    restituisce un errore. Heroes non ha un&rsquo;istruzione così; il panel che
+    restituisce un errore. Heroes non ha un&rsquo;istruzione così; il panel di giudici che
     ne ha valutata una ha stabilito che, se mai entrerà, finirà con il suo
     blocco, come le loro.</li>
   </ul>
@@ -497,7 +500,7 @@
     mentre gira.</li>
     <li><b>Rust</b>: il team di Rust. Quando una variabile non viene mai usata e
     un testo fra virgolette la nomina fra parentesi graffe, il compilatore chiede
-    se lì si voleva inserire il suo valore, e suggerisce come scriverlo. Nella
+    se lì si voleva inserire il suo valore e suggerisce come scriverlo. Nella
     forma dei suoi messaggi fatta per essere letta da altri programmi, il punto
     di un errore è dato da due conteggi di byte dall&rsquo;inizio del file,
     contati da zero, il secondo subito dopo la fine, con accanto i numeri di
@@ -530,7 +533,7 @@
     programma gira, porta la parola <code>scope</code>, mentre la funzione
     passata ad <code>atexit</code>, che il C conserva per chiamarla quando il
     programma finisce, non porta nessun segno.</li>
-    <li><b>GCC</b>: il Progetto GNU. Quando GCC compila se stesso in più fasi, si
+    <li><b>GCC</b>: il Progetto GNU. Quando GCC compila sé stesso in più fasi, si
     confrontano i compilatori della seconda e della terza fase, e se sono diversi
     di solito è il compilatore della seconda ad aver compilato GCC in modo
     sbagliato. Il suo strumento che cerca errori nel codice senza eseguirlo sa
@@ -561,7 +564,7 @@
 
   <h2>Le scelte da valutare con cautela</h2>
   <p>
-    Il progetto ha studiato anche i limiti e i costi delle scelte di altri linguaggi. Questi precedenti aiutano a capire quali soluzioni adottare e quali evitare. Quello che qui è stato rifiutato, e chi lo ha rifiutato, ha una pagina sua: <a href="/it/why/not/">i no di Heroes&nbsp;&rarr;</a>
+    Il progetto ha studiato anche i limiti e i costi delle scelte di altri linguaggi, per decidere quali adottare e quali evitare. Quello che qui è stato rifiutato, e chi lo ha rifiutato, ha una pagina sua: <a href="/it/why/not/">i no di Heroes&nbsp;&rarr;</a>
   </p>
   <ul class="lineage">
     <li><b>Lua</b>, con Nelua e Pallene:
@@ -571,7 +574,7 @@
     quel motivo.</li>
     <li><b>APL</b> di nuovo, nella direzione opposta: la notazione
     ultracompatta è l&rsquo;unico punto in cui questo progetto cita
-    <a href="https://en.wikipedia.org/wiki/Kenneth_E._Iverson">Iverson</a> contro se stesso. Heroes preferisce forme più esplicite per aiutare i modelli a leggere e generare codice.</li>
+    <a href="https://en.wikipedia.org/wiki/Kenneth_E._Iverson">Iverson</a> contro sé stesso. Heroes preferisce forme più esplicite per aiutare i modelli a leggere e generare codice.</li>
     <li><b>R e MATLAB</b> di nuovo: documentano i costi delle copie quando si modificano dati condivisi. Anche in Heroes, una modifica può richiedere di copiare la struttura: è un costo da considerare nei cicli.</li>
     <li><b>Unison</b>: Paul Chiusano e Rúnar Bjarnason. Il codice
     conservato come albero con i nomi come etichette: l&rsquo;origine di

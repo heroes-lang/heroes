@@ -83,6 +83,24 @@ static _Atomic uintptr_t hero_rebind_stack_ctx[HERO_REBIND_STACKS];
 /* The context each range's `uc_link` named when `makecontext` was handed it
  * (0 for none). */
 static _Atomic uintptr_t hero_rebind_stack_link[HERO_REBIND_STACKS];
+/* The frame a range carved from the thread's own stack lies in, its record's
+ * address and words, whether the range is known gone, and how many ranges
+ * hold a record (`parts/sigentries.c`'s, lane stalerange). */
+static _Atomic uintptr_t hero_rebind_stack_anchor[HERO_REBIND_STACKS];
+static _Atomic uintptr_t hero_rebind_stack_anchor_w0[HERO_REBIND_STACKS];
+static _Atomic uintptr_t hero_rebind_stack_anchor_w1[HERO_REBIND_STACKS];
+static _Atomic int hero_rebind_stack_gone[HERO_REBIND_STACKS];
+/* Whether the range lies inside the stack of the thread that handed it to
+ * `makecontext`, carved from it, record or not (lane stalerange, step 261c). */
+static _Atomic int hero_rebind_stack_own[HERO_REBIND_STACKS];
+/* The record of the coroutine's own function, its outermost frame on the
+ * range (0 for none seen), and its two words, kept at a switch or a jump
+ * leaving the range from inside it (`hero_rebind_range_leaving`). */
+static _Atomic uintptr_t hero_rebind_stack_base[HERO_REBIND_STACKS];
+static _Atomic uintptr_t hero_rebind_stack_base_w0[HERO_REBIND_STACKS];
+static _Atomic uintptr_t hero_rebind_stack_base_w1[HERO_REBIND_STACKS];
+static bool hero_rebind_base_return(uintptr_t ret);
+static _Atomic int hero_rebind_stack_carved = 0;
 
 static void hero_rebind_range_links(int i);
 
@@ -100,11 +118,21 @@ void hero_rebind_known_stack(const void *context, bool held) {
     uintptr_t lo = (uintptr_t)uc->uc_stack.ss_sp;
     uintptr_t hi = lo + (uintptr_t)uc->uc_stack.ss_size;
     if (lo == 0 || hi <= lo) return;
+    const HeroSignalStack *own = hero_rebind_own();
+    uintptr_t anchor = 0, w0 = 0, w1 = 0;
+    if (own != NULL && own->hi > own->lo && lo >= own->lo && hi <= own->hi &&
+        !hero_stack_anchor_find((uintptr_t)__builtin_frame_address(0), own->lo, own->hi, lo, hi, &anchor, &w0, &w1)) {
+        anchor = 0;
+    }
     while (atomic_exchange(&hero_rebind_stack_writing, 1) != 0) {
     }
     for (int i = 0; i < HERO_REBIND_STACKS; i += 1) {
         uintptr_t l = atomic_load(&hero_rebind_stack_lo[i]), h = atomic_load(&hero_rebind_stack_hi[i]);
-        if (h > l && l < hi && lo < h) hero_rebind_stack_put(i, 0, 0);
+        if (h > l && l < hi && lo < h) {
+            hero_rebind_stack_put(i, 0, 0);
+            atomic_store(&hero_rebind_stack_anchor[i], 0);
+            if (atomic_exchange(&hero_rebind_stack_own[i], 0) != 0) atomic_fetch_sub(&hero_rebind_stack_carved, 1);
+        }
         if (atomic_load(&hero_rebind_stack_ctx[i]) == (uintptr_t)context) atomic_store(&hero_rebind_stack_ctx[i], 0);
     }
     unsigned at = atomic_fetch_add(&hero_rebind_stack_next, 1) % HERO_REBIND_STACKS;
@@ -121,6 +149,15 @@ void hero_rebind_known_stack(const void *context, bool held) {
     atomic_store_explicit(&hero_rebind_stack_state[at], state, memory_order_relaxed);
     atomic_store(&hero_rebind_stack_ctx[at], (uintptr_t)context);
     atomic_store(&hero_rebind_stack_link[at], (uintptr_t)uc->uc_link);
+    if (atomic_exchange(&hero_rebind_stack_own[at], 0) != 0) atomic_fetch_sub(&hero_rebind_stack_carved, 1);
+    atomic_store(&hero_rebind_stack_anchor_w0[at], w0);
+    atomic_store(&hero_rebind_stack_anchor_w1[at], w1);
+    atomic_store(&hero_rebind_stack_anchor[at], anchor);
+    atomic_store(&hero_rebind_stack_gone[at], 0);
+    atomic_store(&hero_rebind_stack_base[at], 0);
+    bool carved = own != NULL && own->hi > own->lo && lo >= own->lo && hi <= own->hi;
+    atomic_store(&hero_rebind_stack_own[at], carved ? 1 : 0);
+    if (carved) atomic_fetch_add(&hero_rebind_stack_carved, 1);
     hero_rebind_stack_put((int)at, lo, hi);
     atomic_store_explicit(&hero_rebind_stack_any, 1, memory_order_release);
     atomic_store(&hero_rebind_stack_writing, 0);
@@ -183,16 +220,93 @@ static int hero_rebind_range_slot(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
     return -1;
 }
 
-/* The known range holding `at`, where one does: every range `makecontext`
- * handed out and nothing overlapped since, whether or not it may hold frames. */
-static bool hero_rebind_known_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) { return hero_rebind_range_slot(at, lo, hi) >= 0; }
+/* Every question of which stack an address lies on asks
+ * `hero_rebind_live_range` below, since a range outlives the memory it names
+ * (`parts/sigentries.c`, A RANGE OUTLIVES THE MEMORY IT NAMES, lane
+ * stalerange); any range at all is asked by the end's watch alone
+ * (`hero_rebind_known_range`, `parts/rebind_jump.c`, beside it on AArch64). */
+
+/* Whether the range in slot `i`, carved from a thread's own stack, is gone
+ * (`parts/sigentries.c`, `hero_sig_range_gone`). Inside a signal. */
+static bool hero_rebind_range_gone(int i) {
+    if (atomic_load_explicit(&hero_rebind_stack_gone[i], memory_order_relaxed) != 0) return true;
+    uintptr_t anchor = atomic_load(&hero_rebind_stack_anchor[i]);
+    if (anchor == 0 && atomic_load(&hero_rebind_stack_base[i]) == 0) return false;
+    const HeroSignalStack *own = hero_rebind_own();
+    uintptr_t base = atomic_load(&hero_rebind_stack_base[i]);
+    if ((anchor == 0 || !hero_stack_anchor_moved(own, anchor, atomic_load(&hero_rebind_stack_anchor_w0[i]),
+                                                 atomic_load(&hero_rebind_stack_anchor_w1[i]))) &&
+        (base == 0 || !hero_stack_anchor_moved(own, base, atomic_load(&hero_rebind_stack_base_w0[i]),
+                                               atomic_load(&hero_rebind_stack_base_w1[i])))) {
+        return false;
+    }
+    atomic_store_explicit(&hero_rebind_stack_gone[i], 1, memory_order_relaxed);
+    return true;
+}
+
+/* THE COROUTINE'S OWN OUTERMOST FRAME (lane stalerange, the coordinator's
+ * (b)): the same call made again at the same depth after the carving frame
+ * returned writes that frame's record with the same two words, and the range
+ * reads alive (this Mac at `-O0`, the ABA probes). The coroutine's own
+ * function keeps one frame on the range from its start to its return, whose
+ * record saves the return into the runtime's own trampoline (no other frame
+ * returns there): kept here, at a switch or a jump leaving a range carved from
+ * the thread's own stack from inside it, `here` the leaving hook's own frame
+ * record, by the chain climbed inside the range, each record 16-aligned and
+ * rising. Its words change only where something else wrote over the
+ * coroutine's frames, since the function's return is seen first
+ * (`hero_ctx_end`) and ends the range. Inside a signal. */
+static void hero_rebind_range_leaving(const HeroSignalStack *own, uintptr_t here) {
+    if (atomic_load_explicit(&hero_rebind_stack_carved, memory_order_relaxed) == 0 || own == NULL) return;
+    uintptr_t lo = 0, hi = 0;
+    int i = hero_rebind_range_slot(here, &lo, &hi);
+    if (i < 0 || atomic_load(&hero_rebind_stack_own[i]) == 0 || atomic_load(&hero_rebind_stack_base[i]) != 0) return;
+    uintptr_t fp = here;
+    for (int step = 0; step < 4096; step += 1) {
+        if ((fp & 15) != 0 || fp < lo || hi - fp < 16) return;
+        const volatile uintptr_t *rec = (const volatile uintptr_t *)fp;
+        uintptr_t next = rec[0], ret = rec[1];
+        if (hero_rebind_base_return(ret)) {
+            atomic_store(&hero_rebind_stack_base_w0[i], next);
+            atomic_store(&hero_rebind_stack_base_w1[i], ret);
+            atomic_store(&hero_rebind_stack_base[i], fp);
+            return;
+        }
+        if (next <= fp) return;
+        fp = next;
+    }
+}
+
+/* The thread seen at `sp` on its own stack, above a range carved from it:
+ * the range is gone (`parts/sigentries.c`, `hero_sig_ranges_seen`). */
+static void hero_rebind_ranges_seen(const HeroSignalStack *own, uintptr_t sp) {
+    if (atomic_load_explicit(&hero_rebind_stack_carved, memory_order_relaxed) == 0) return;
+    if (own == NULL || own->hi <= own->lo || sp < own->lo || sp >= own->hi) return;
+    for (int i = 0; i < HERO_REBIND_STACKS; i += 1) {
+        if (atomic_load_explicit(&hero_rebind_stack_own[i], memory_order_relaxed) == 0) continue;
+        uintptr_t l = atomic_load(&hero_rebind_stack_lo[i]), h = atomic_load(&hero_rebind_stack_hi[i]);
+        if (h > l && l >= own->lo && h <= own->hi && sp >= h) {
+            atomic_store_explicit(&hero_rebind_stack_gone[i], 1, memory_order_relaxed);
+        }
+    }
+}
+
+/* A thread just claimed: a range named over its own stack before is gone
+ * (`parts/sigentries.c`, `hero_sig_ranges_claimed`). */
+__attribute__((unused)) static void hero_rebind_ranges_claimed(uintptr_t lo, uintptr_t hi) {
+    if (hi <= lo || !atomic_load_explicit(&hero_rebind_stack_any, memory_order_acquire)) return;
+    for (int i = 0; i < HERO_REBIND_STACKS; i += 1) {
+        uintptr_t l = atomic_load(&hero_rebind_stack_lo[i]), h = atomic_load(&hero_rebind_stack_hi[i]);
+        if (h > l && l < hi && lo < h) atomic_store_explicit(&hero_rebind_stack_gone[i], 1, memory_order_relaxed);
+    }
+}
 
 /* What the known range holding `at` may hold now: 0 no coroutine's frames,
  * `HERO_REBIND_RANGE_ENTERED` a coroutine a switch entered and none saw end,
  * `HERO_REBIND_RANGE_HELD` a coroutine route A cannot see entered or ended. */
 static int hero_rebind_range_life(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
     int i = hero_rebind_range_slot(at, lo, hi);
-    if (i < 0) return 0;
+    if (i < 0 || hero_rebind_range_gone(i)) return 0;
     int state = atomic_load_explicit(&hero_rebind_stack_state[i], memory_order_relaxed);
     if ((state & HERO_REBIND_RANGE_ENTERED) != 0 && (state & HERO_REBIND_RANGE_ENDED) == 0) {
         return HERO_REBIND_RANGE_ENTERED;
@@ -265,12 +379,25 @@ static bool hero_rebind_range_top(int i, uintptr_t *t) {
     return true;
 }
 
-/* A switch whose target's stack pointer is `at` enters the range holding it
- * (a `swapcontext` or `setcontext`, called before anything judges the target). */
-static void hero_rebind_range_entered(uintptr_t at) {
+/* A switch to `context`, whose target's stack pointer is `at`, enters the
+ * range holding it (a `swapcontext` or `setcontext`, called before anything
+ * judges the target). A range that may hold no coroutine's frames now is
+ * entered only by a switch to the very context `makecontext` was handed for
+ * it, a pointer compared (`parts/sigentries.c`, `hero_sig_range_entered`, lane
+ * stalerange): any other target there lies in the memory the range lies in. */
+static void hero_rebind_range_entered(uintptr_t at, const void *context) {
     uintptr_t lo = 0, hi = 0;
     int i = hero_rebind_range_slot(at, &lo, &hi);
     if (i < 0) return;
+    if (atomic_load(&hero_rebind_stack_ctx[i]) == (uintptr_t)context) {
+        atomic_store(&hero_rebind_stack_base[i], 0);
+        atomic_store_explicit(&hero_rebind_stack_gone[i], 0, memory_order_relaxed);
+    }
+    int state = atomic_load_explicit(&hero_rebind_stack_state[i], memory_order_relaxed);
+    bool live = !hero_rebind_range_gone(i) &&
+                (((state & HERO_REBIND_RANGE_ENTERED) != 0 && (state & HERO_REBIND_RANGE_ENDED) == 0) ||
+                 (state & HERO_REBIND_RANGE_HELD) != 0);
+    if (!live && atomic_load(&hero_rebind_stack_ctx[i]) != (uintptr_t)context) return;
     atomic_store_explicit(&hero_rebind_stack_state[i], HERO_REBIND_RANGE_ENTERED, memory_order_relaxed);
     hero_rebind_range_links(i);
 }
@@ -831,14 +958,15 @@ __attribute__((no_sanitize("function", "address"))) static void hero_rebind_tram
     if (own != NULL) {
         uintptr_t me = (uintptr_t)__builtin_frame_address(0);
         hero_rebind_relived(own, me);
-        bool cut = hero_signal_in_switch(own, context);
+        uintptr_t cut_from = 0, cut_to = 0;
+        bool cut = hero_signal_in_switch(own, context, &cut_from, &cut_to);
         uintptr_t al = 0, ah = 0;
         if (!hero_rebind_alt_now(&al, &ah) || me < al || me >= ah) al = ah = 0;
         if (!hero_rebind_push(own, me, al, ah, 0, &mine)) {
             own->lost += 1;
             lost = true;
         }
-        hero_signal_mark_cut(own, mine, cut);
+        hero_signal_mark_cut(own, mine, cut, cut_from, cut_to);
         hero_signal_mark_from(own, mine, context);
     }
     catcher(sig, info, context);

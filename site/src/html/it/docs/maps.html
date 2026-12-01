@@ -7,7 +7,7 @@
   </p>
 
   <p>
-    Una mappa associa delle chiavi a dei valori. Il suo tipo si scrive <code>{K: V}</code>, dove <code>K</code> è il tipo delle chiavi e <code>V</code> quello dei valori. Una ricerca può trovare la chiave oppure fallire: il tipo del risultato rappresenta entrambi i casi.
+    Una mappa associa chiavi a valori. Il suo tipo si scrive <code>{K: V}</code>, dove <code>K</code> è il tipo delle chiavi e <code>V</code> quello dei valori. Una ricerca può trovare la chiave oppure fallire: il tipo del risultato prevede entrambi i casi.
   </p>
 
   <h2><code>m[k]</code> è un <code>V?</code>, non un <code>V</code></h2>
@@ -83,7 +83,7 @@ function table() -&gt; {str: i64}
 
   <h2>Una mappa non ha un ordine</h2>
   <p>
-    <code>keys(m)</code> restituisce le chiavi <b>senza un ordine garantito</b>. L&rsquo;ordine può cambiare tra due esecuzioni. Se ti serve un ordine stabile, usa <code>sort</code>:
+    <mark><code>keys(m)</code> restituisce le chiavi <b>senza un ordine garantito</b>.</mark> L&rsquo;ordine può cambiare tra due esecuzioni. Se ti serve un ordine stabile, usa <code>sort</code>:
   </p>
   <figure class="example" data-src="examples/adventure/world.hero" data-lines="80-86">
 <pre><code>    w = make()
@@ -96,7 +96,7 @@ function table() -&gt; {str: i64}
     <figcaption>examples/adventure/world.hero, righe 80&ndash;86</figcaption>
   </figure>
   <p>
-    Questo test visita le stanze e le uscite in un ordine fisso, così l&rsquo;output resta uguale a ogni esecuzione. Anche il compilatore di Heroes ha avuto un problema simile: alcune liste seguivano l&rsquo;ordine delle mappe, rendendo diverse due compilazioni dello stesso programma. La correzione ha aggiunto le chiamate a <code>sort</code> mancanti. <a href="/it/project/#self-hosted">Il resoconto è nella sezione sul compilatore scritto in Heroes</a>. Il confronto tra mappe non dipende invece dall&rsquo;ordine: due mappe con le stesse coppie chiave-valore risultano uguali con <code>==</code>.
+    Questo test visita le stanze e le uscite in un ordine fisso, così l&rsquo;output resta uguale a ogni esecuzione. Anche il compilatore di Heroes ha avuto un problema simile: alcune liste seguivano l&rsquo;ordine delle mappe, e così due compilazioni dello stesso programma uscivano diverse. La correzione ha aggiunto le chiamate a <code>sort</code> mancanti. <a href="/it/project/#self-hosted">Il resoconto è nella sezione sul compilatore scritto in Heroes</a>. Il confronto tra mappe non dipende invece dall&rsquo;ordine: due mappe con le stesse coppie chiave-valore risultano uguali con <code>==</code>.
   </p>
 
   <h2>Tutto quanto, in esecuzione</h2>
@@ -140,7 +140,7 @@ function table() -&gt; {str: i64}
 
   <p class="next away">
     Esegui un programma tuo: <a href="/it/start/">bastano cinque comandi</a>.
-    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a>, e
+    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a> e
     <a href="/it/examples/">tutti i programmi già scritti</a>.
   </p>
 

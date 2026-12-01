@@ -10,7 +10,7 @@
     In Heroes, modificare una copia di un valore non cambia l&rsquo;originale. Puoi comunque costruire un albero i cui rami hanno lo stesso tipo dell&rsquo;albero: basta usare un contenitore come un array.
   </p>
 
-  <h2>Perché un campo non può contenere direttamente se stesso</h2>
+  <h2>Perché un tipo non può contenere direttamente sé stesso</h2>
   <p>
     Se un caso contiene direttamente un altro valore dello stesso tipo, il compilatore segnala il problema e suggerisce una soluzione:
   </p>
@@ -41,10 +41,10 @@ error[no_size]: `variant Expr` contains itself, so it has no size
     <figcaption>examples/gallery/11-trees.hero, righe 8&ndash;16</figcaption>
   </figure>
   <p>
-    La rappresentazione di <code>[Expr]</code> ha dimensione fissa: gli elementi dell&rsquo;array sono memorizzati separatamente. Il tipo <code>Expr</code> può quindi contenere altri <code>Expr</code> attraverso l&rsquo;array senza avere dimensione infinita. Qui <code>negate</code> usa una lista con un solo elemento. Anche le mappe possono rappresentare strutture ricorsive.
+    Un <code>[Expr]</code> ha dimensione fissa: l&rsquo;array memorizza i suoi elementi altrove. Il tipo <code>Expr</code> può quindi contenere altri <code>Expr</code> attraverso l&rsquo;array senza avere dimensione infinita. Qui <code>negate</code> usa una lista con un solo elemento. Anche le mappe possono rappresentare strutture ricorsive.
   </p>
   <p>
-    Con i valori Heroes <b>non puoi costruire cicli di riferimenti</b>. Il runtime, il codice di supporto all&rsquo;esecuzione, libera la memoria quando il conteggio dei suoi riferimenti arriva a zero. Non serve un garbage collector che cerchi cicli, né annotazioni <code>weak</code> per indicare riferimenti deboli.
+    Con i valori Heroes <b>non puoi costruire cicli di riferimenti</b>. Il runtime, il codice di supporto all&rsquo;esecuzione, libera un blocco di memoria quando il conteggio dei riferimenti a quel blocco arriva a zero. Non serve un garbage collector che cerchi cicli, né annotazioni <code>weak</code> per indicare riferimenti deboli.
   </p>
 
   <h2>Percorrerlo è un <code>match</code> e un <code>for</code></h2>
@@ -97,7 +97,7 @@ function two_plus_three_times_four() -&gt; Expr
   <p>
     La riga del <code>return</code> non ha bisogno di annotazione, perché la
     firma della funzione dice già <code>Expr</code>. Quella sopra invece sì, e a
-    toglierla il compilatore protesta, e ti dice da dove quel tipo sarebbe
+    toglierla il compilatore protesta e ti dice da dove quel tipo sarebbe
     potuto arrivare:
   </p>
   <pre><code>$ heroes check trees.hero
@@ -124,7 +124,7 @@ test "negation nests, and an empty child list is neutral"
     <figcaption>examples/gallery/11-trees.hero, righe 84&ndash;95</figcaption>
   </figure>
   <p>
-    I test verificano il risultato dei casi vuoti. I quattro <code>assert</code> permettono di rilevare una modifica involontaria al comportamento di <code>value_of</code>.
+    I test verificano il risultato dei casi vuoti. I quattro <code>assert</code> rilevano una modifica involontaria al comportamento di <code>value_of</code>.
   </p>
   <figure class="example" data-src="examples/gallery/11-trees.hero" data-lines="70-75">
 <pre><code># Two cases share one answer, so their patterns share one arm (`|`).
@@ -143,19 +143,19 @@ function is_combination(e: Expr) -&gt; bool
   <pre><code>$ heroes run examples/gallery/11-trees.hero
 14</code></pre>
   <p>
-    L&rsquo;esempio rappresenta e calcola due più tre per quattro usando un albero di valori. Il compilatore Heroes usa strutture dello stesso genere, più articolate, per rappresentare i programmi che legge.
+    L&rsquo;esempio costruisce due più tre per quattro come albero di valori, poi lo calcola. Il compilatore Heroes tiene i programmi che legge in strutture dello stesso genere, più grandi.
   </p>
 
   <p class="next">
-    Poi: <b><a href="/it/docs/modules/">I moduli e i file</a></b>, che è il posto in
-    cui un programma più grande di un file li mette.
+    Poi: <b><a href="/it/docs/modules/">I moduli e i file</a></b>, per un
+    programma più grande di un file.
     <a href="/it/docs/">Torna all&rsquo;elenco dei capitoli</a>.
     <span class="back">&larr; Prima: <a href="/it/docs/maps/">Le mappe</a></span>
   </p>
 
   <p class="next away">
     Esegui un programma tuo: <a href="/it/start/">bastano cinque comandi</a>.
-    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a>, e
+    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a> e
     <a href="/it/examples/">tutti i programmi già scritti</a>.
   </p>
 

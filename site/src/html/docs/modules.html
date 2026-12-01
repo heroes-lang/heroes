@@ -12,7 +12,7 @@
 
   <h2>Paths start at the program root</h2>
   <p>
-    If you run <code>heroes run shapes/main.hero</code>, <code>shapes/</code> is the program&rsquo;s root directory. Every <code>use</code> path in every file starts there. The one exception is a <code>use</code> whose first part is a name in angle brackets, <code>use &lt;rebel&gt;/strings</code>: it reaches a package somebody else published, the subject of <a href="/docs/packages/">chapter 13</a>.
+    <mark>If you run <code>heroes run shapes/main.hero</code>, <code>shapes/</code> is the program&rsquo;s root directory.</mark> Every <code>use</code> path in every file starts there. The one exception is a <code>use</code> whose first part is a name in angle brackets, <code>use &lt;rebel&gt;/strings</code>: it reaches a package somebody else published, the subject of <a href="/docs/packages/">chapter 13</a>.
   </p>
   <figure class="example" data-src="examples/shapes/main.hero" data-lines="19-23">
 <pre><code>use geom/area
@@ -38,8 +38,9 @@ function rect(a: point.Point, b: point.Point) -&gt; i64
 
   <h2>There is no way up</h2>
   <p>
-    No <code>..</code>, no leading slash, no way to leave the root. Try it and
-    the compiler tells you what the rule is rather than what the syntax was:
+    A <code>use</code> path takes no <code>..</code> and no leading slash: there
+    is no way to leave the root. Try it and the compiler tells you what the rule
+    is rather than what the syntax was:
   </p>
   <pre><code>$ heroes check shapes/main.hero
 error[module_path_climbs]: a `use` path cannot climb — every `use` starts at the directory of the file you compile, so write the path from there: `use lex/token`, wherever the file that writes it sits
@@ -54,7 +55,7 @@ error[module_path_climbs]: a `use` path cannot climb — every `use` starts at t
 
   <h2>The name is the last part</h2>
   <p>
-    <code>use geom/point</code> makes the name <code>point</code> available, using the last part of the path. Directory names are excluded: the name is neither <code>geom_point</code> nor <code>geom.point</code>.
+    <mark><code>use geom/point</code> makes the name <code>point</code> available, using the last part of the path.</mark> Directory names are excluded: the name is neither <code>geom_point</code> nor <code>geom.point</code>.
   </p>
   <figure class="example" data-src="examples/shapes/main.hero" data-lines="26-31">
 <pre><code>    corner = point.Point(x: 0, y: 0)
@@ -71,7 +72,7 @@ error[module_path_climbs]: a `use` path cannot climb — every `use` starts at t
 
   <h2>Two modules can end in the same word</h2>
   <p>
-    Both <code>scale.hero</code> at the root and <code>render/scale.hero</code> have the name <code>scale</code>. They can exist in one program, but a file that uses both must distinguish them:
+    <mark>Both <code>scale.hero</code> at the root and <code>render/scale.hero</code> have the name <code>scale</code>.</mark> They can exist in one program, but a file that uses both must distinguish them:
   </p>
   <pre><code>$ heroes check shapes/main.hero
 error[module_binding_taken]: this file already calls `render/scale` by the name `scale`, so `scale` cannot have it too — a file may not bind one name twice
@@ -94,7 +95,7 @@ error[module_binding_taken]: this file already calls `render/scale` by the name 
 
   <h2>Avoiding name conflicts</h2>
   <p>
-    <code>use geom/point</code> declares the name <code>point</code> in the file. A variable in the same file cannot use that name: it would hide the module, as explained in <a href="/docs/bindings-and-mutation/">chapter 7</a>:
+    <mark><code>use geom/point</code> declares the name <code>point</code> in the file.</mark> A variable in the same file cannot use that name: it would hide the module, as explained in <a href="/docs/bindings-and-mutation/">chapter 7</a>:
   </p>
   <pre><code>$ heroes check shapes/main.hero
 error[shadowed_binding]: `point` is what this file calls the module `geom/point`, so a local may not take it — shadowing is an error here
@@ -109,7 +110,7 @@ error[shadowed_binding]: `point` is what this file calls the module `geom/point`
 
   <h2>Module access rules</h2>
   <p>
-    There is no <code>public</code> or <code>private</code>: a module&rsquo;s declarations are accessible from every file that uses it, and a module under a folder called <code>internal</code> is private to the module that folder belongs to, as <a href="/docs/packages/">chapter 13</a> explains. The qualifier is always required. The compiler reports circular imports at the <code>use</code> line. No project or configuration file is needed: directories organise the modules, and the file passed to the command determines the root. A program that uses a package has one file more, its catalogue.
+    There is no <code>public</code> or <code>private</code>: a module&rsquo;s declarations are accessible from every file that uses it, and a module under a folder called <code>internal</code> is private to the module that folder belongs to, as <a href="/docs/packages/">chapter 13</a> explains. The qualifier is always required. The compiler reports circular imports, modules that end up using each other, at the <code>use</code> line. No project or configuration file is needed: directories organise the modules, and the file passed to the command determines the root. A program that uses a package has one file more, its catalogue.
   </p>
 
   <p class="next">

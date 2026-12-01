@@ -41,7 +41,7 @@ function each&lt;A, B&gt;(xs: [A], f: (function(A) -&gt; B)) -&gt; [B]
   </li>
   </ul>
   <p>
-    Call <code>each</code> with its ordinary arguments; their types give the compiler the information it needs.
+    A call to <code>each</code> is written with its ordinary arguments alone, and their types tell the compiler what <code>A</code> and <code>B</code> are.
   </p>
 
   <h2>Functions are values, and they have names</h2>
@@ -64,14 +64,14 @@ function label(n: i64) -&gt; str
     The name of a function declared at the file&rsquo;s top level, written without parentheses, is a value you can pass to another function. Heroes has <b>no lambdas, or anonymous functions</b>, and no functions that capture surrounding variables. Every function therefore has a name and a declaration you can read, test and reuse.
   </p>
   <p>
-    This is not a postponement, it is a decision that was taken. Anonymous
-    functions were examined and refused, and what settled it is not an argument
-    but a measurement: underneath, a function you pass around is a single memory
+    Leaving them out is a decision, not a postponement. Anonymous
+    functions were examined and refused, and a measurement settled it:
+    underneath, a function you pass around is a single memory
     address, a number saying where the code sits, and that is exactly what a C
     library expects to receive. A function carrying values with it would take up
     several times as much room. Tried against a real C library, with every one of
-    the compiler&rsquo;s checks turned on, the compilation reported nothing and
-    the program crashed as soon as it ran.
+    the compiler&rsquo;s checks turned on, such a function compiled with nothing
+    reported, and the program crashed as soon as it ran.
   </p>
   <p>
     The gain, measured, was small. In the Heroes compiler, which is written in
@@ -79,8 +79,8 @@ function label(n: i64) -&gt; str
     another one in fewer than five places. The one-line named functions a lambda
     would have deleted come to fewer than twenty-five, all of them in the example
     programs, and more than half the files holding them are the very examples
-    whose subject this is: they are the demonstration, not the nuisance. Nor is
-    the choice an isolated one: other languages built under the same constraints
+    whose subject this is, where those small named functions are the thing being
+    shown. Other languages built under the same constraints
     refuse the same thing, and say so in their own documentation. It is one of
     the no&rsquo;s on the record, with who said it and what would prove it wrong:
     <a href="/why/not/#closures">the refusals&nbsp;&rarr;</a>
@@ -128,7 +128,7 @@ function combine&lt;A, B&gt;(xs: [A], start: B, step: (function(B, A) -&gt; B)) 
     <figcaption>examples/gallery/06-generics.hero, lines 27&ndash;34</figcaption>
   </figure>
   <p>
-    <code>combine</code> iterates over a list of <code>A</code> values and calculates a result of type <code>B</code>. By changing the <code>step</code> function, you can sum numbers, join strings or count elements that meet a condition.
+    <code>combine</code> goes through a list of <code>A</code> values and calculates a result of type <code>B</code>. By changing the <code>step</code> function, you can sum numbers, join strings or count elements that meet a condition.
   </p>
 
   <h2>One generic, three element types</h2>
@@ -158,7 +158,7 @@ function combine&lt;A, B&gt;(xs: [A], start: B, step: (function(B, A) -&gt; B)) 
   </p>
 
   <p class="next">
-    Next: <b><a href="/docs/strings/">Strings</a></b>, learn to distinguish bytes from characters and choose the right operations.
+    Next: <b><a href="/docs/strings/">Strings</a></b>, where you learn to tell bytes from characters and choose the right operations.
     <a href="/docs/">Back to the chapter list</a>.
     <span class="back">&larr; Previous: <a href="/docs/bindings-and-mutation/">Bindings and mutation</a></span>
   </p>

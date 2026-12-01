@@ -68,6 +68,13 @@
         "editor.detectIndentation": false
       }
     },
+    "themes": [
+      {
+        "label": "Heroes Night",
+        "uiTheme": "vs-dark",
+        "path": "./themes/heroes-night-color-theme.json"
+      }
+    ],
     "iconThemes": [
       {
         "id": "heroes-bolt",

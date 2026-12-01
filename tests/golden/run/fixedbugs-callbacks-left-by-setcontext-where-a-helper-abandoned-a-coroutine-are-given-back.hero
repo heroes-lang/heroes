@@ -1,0 +1,44 @@
+# Fixed 2026-12-01, defect d-lane-stalerange-2, lane stalerange (step 261b): a
+# helper carves 256 KiB from `main`'s own stack, hands it to `makecontext`,
+# enters the coroutine, is switched back to and returns, the coroutine never
+# resumed; then 20,000 times C saves a context by `getcontext` 256 and 128
+# bytes over the block's lowest byte, calls `body` back, and `body`'s C call
+# switches back to that context by `setcontext`, leaving the callback for
+# good. Then the same with the helper called twice from one call site at one
+# depth, the second call carving nothing. Correct.
+# Symptom: before, the stacks of the callbacks left were held until `panic:
+# stack exhausted: the room ... is full, 1 GiB`, or a door was refused, `body
+# called C with 40 bytes left of the stack C called it back on`.
+# Cause: the abandoned coroutine's range read alive for ever, so the switch
+# was read as one onto a coroutine's stack, which suspends the callbacks it
+# leaves rather than giving them back.
+# Fix: the range ends where the frame it lies in or the coroutine's own
+# outermost frame was written over, or the thread was seen above it
+# (`runtime/parts/sigentries.c`, `hero_sig_range_gone`, and its twin).
+extern "fixedbugs-carved-once.h"
+    function co_carve(kind: i64) -> i64
+    function co_round(cb: (function(i64) -> i64), n: i64, above: i64) -> i64
+    function co_leave() -> i64
+    function co_twice(mode: i64, cb: (function(i64) -> i64), n: i64, above: i64) -> i64
+
+function body(n: i64) -> i64
+    held = f"held by the callback, round {n}"
+    return co_leave() + held.len()
+
+function main()
+    print("carved, its coroutine abandoned: ", co_carve(kind: 2))
+
+    for above in [256, 128]
+        left: i64 @= 0
+
+        for round in range(from: 0, to: 20000)
+            if co_round(cb: body, n: round, above: above) == 1
+                left @ left + 1
+
+        print("a context saved ", above, " bytes over the block: the callback left by setcontext ", left, " times")
+
+    print(
+        "the helper again, carving nothing, 128 bytes over the block: ",
+        co_twice(mode: 1, cb: body, n: 0, above: 128),
+        " times"
+    )

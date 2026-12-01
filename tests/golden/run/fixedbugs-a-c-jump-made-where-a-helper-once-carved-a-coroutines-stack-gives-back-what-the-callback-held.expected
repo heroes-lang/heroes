@@ -1,0 +1,10 @@
+carved, kind 1: 1
+blocks live after round 0: 1
+blocks live after round 1: 1
+blocks live after round 2: 1
+C jumped over the callback 1000 times, blocks still live: 1
+carved, kind 3: 3
+blocks live after round 0: 1
+blocks live after round 1: 1
+blocks live after round 2: 1
+C jumped over the callback 1000 times, blocks still live: 1

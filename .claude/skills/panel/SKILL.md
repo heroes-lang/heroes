@@ -224,7 +224,11 @@ is a full panel.
        run reads `subtype` `success`);
      - and only once **the spec-warden's registered predictions** stand in its
        report, which the runner copies and hashes as it starts (panel 251's
-       were written 13 seconds after its runner started).
+       were written at 10:14:05, about six minutes after its runner started at
+       10:08:24, the seat having been launched 13 seconds before the runner,
+       and the synthesis admitted them as registered; corrected 2026-12-01,
+       this parenthetical having said *13 seconds after its runner started*,
+       against the sitting's own record).
 
      The runner that does all of it is panel 253's, `run.sh` with
      `tools/scan.py` and `tools/check_area.py` in

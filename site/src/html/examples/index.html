@@ -1,8 +1,8 @@
   <div class="page-head">
     <h1 class="page">Examples</h1>
   </div>
-  <p class="lede">Browse every example in the repository, with its source code,
-  command and recorded output where available.</p>
+  <p class="lede">Every example program in the repository, with its code, the
+  command that runs it and, where there is one, the output the tests check.</p>
   <p>
     The applications written with Rebel also have a catalogue of their own,
     with the tool each one is modelled on: <a href="/rebel/apps/">the
@@ -10,22 +10,25 @@
   </p>
 
   <p>
-    The test corpus is the collection of programs used to check the compiler.
-    On every commit, the tests build and run them in three configurations;
-    examples that need an unavailable C library are skipped. Where a page shows
-    recorded output below the command, the tests compare the program&rsquo;s
-    output with that text byte for byte.
+    The site reads the code from the project&rsquo;s files. The examples in the
+    groups between the first and those written with Rebel are also the test
+    corpus, the programs used to check the compiler: on every commit the tests
+    build and run them in three configurations. Where a program has an expected
+    output, the page shows it below the command and the tests compare it byte
+    for byte with what the program prints. If a C library it needs is missing,
+    the tests skip the example.
   </p>
   <p>
-    Start with the first group, which introduces one idea at a time in reading
-    order. These files are checked for compilation errors and formatting, but
-    their output is not recorded or tested. The groups between it and those
-    written with Rebel make up the test corpus, with programs such as a JSON reader, a
-    small language interpreter, a SQLite ledger and calculations using raylib.
+    Start with the first group, meant to be read in order: each example
+    introduces one idea of the language. These files are checked for
+    compilation errors and formatting, and each finished one is run against
+    the output recorded beside it; their pages show the program alone. The groups after it hold fuller programs, such as a JSON reader, an
+    interpreter for a small language, a ledger in SQLite and calculations with
+    raylib, a graphics library.
   </p>
   <p>
-    The examples are two groups, kept apart so a name cannot be read as the
-    other&rsquo;s. Every program above the shelves written with Rebel is in
+    The examples are two sets, kept apart so a name in one cannot be read as a
+    name in the other. Every program above the shelves written with Rebel is in
     <code>examples/</code> and uses no library: where it needs a function a
     library would give, it carries its own. The last three shelves,
     <code>rebel/examples/</code>, hold programs written with

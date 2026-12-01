@@ -31,7 +31,7 @@ record Rect
 
   <h2>Come si costruisce: ogni campo ha il suo nome</h2>
   <p>
-    C&rsquo;è un modo solo di fare un record, e nomina ogni campo:
+    C&rsquo;è un modo solo di fare un record, che nomina ogni campo:
   </p>
   <figure class="example" data-src="examples/gallery/01-points.hero" data-lines="45-49">
 <pre><code>function main()
@@ -82,7 +82,7 @@ error[needs_label]: two of `dist2`'s parameters are `Point`, so every one of the
 
   <h2>Chiamate con il punto</h2>
   <p>
-    <code>x.f(y)</code> equivale a <code>f(x, y)</code>. La sintassi con il punto permette di scrivere una normale chiamata di funzione. Non definisce un metodo, cioè una funzione associata a un tipo; il compilatore stabilisce quale funzione chiamare prima dell&rsquo;esecuzione.
+    <mark><code>x.f(y)</code> equivale a <code>f(x, y)</code>.</mark> La sintassi con il punto è un altro modo di scrivere una normale chiamata di funzione. Non definisce un metodo, cioè una funzione associata a un tipo; il compilatore stabilisce quale funzione chiamare prima dell&rsquo;esecuzione.
   </p>
   <figure class="example" data-src="examples/gallery/01-points.hero" data-lines="33-36">
 <pre><code># Reads as a sentence, and it is one function call: `translate(r, by)`.
@@ -92,7 +92,7 @@ function translate(r: Rect, by: Point) -&gt; Rect
     <figcaption>examples/gallery/01-points.hero, righe 33&ndash;36</figcaption>
   </figure>
   <p>
-    <code>unit.translate(p).area()</code> e <code>area(translate(unit, p))</code> eseguono le stesse chiamate. Puoi scegliere la forma più leggibile; quella con il punto permette di leggere le operazioni da sinistra a destra.
+    <code>unit.translate(p).area()</code> e <code>area(translate(unit, p))</code> eseguono le stesse chiamate. Puoi scegliere la forma più leggibile; con il punto le operazioni si leggono da sinistra a destra.
   </p>
 
   <h2>I test stanno accanto a quello che provano</h2>
@@ -115,7 +115,7 @@ ok   "a rectangle keeps its size when it moves"
 
   <h2>I limiti delle funzioni</h2>
   <p>
-    Heroes non prevede ereditarietà, interfacce, overloading, cioè più funzioni con lo stesso nome, né valori predefiniti per i parametri. Non puoi definire funzioni con un numero variabile di argomenti. Questi limiti riducono le regole necessarie per capire una chiamata.
+    <mark>Heroes non prevede ereditarietà, interfacce, overloading, cioè più funzioni con lo stesso nome, né valori predefiniti per i parametri.</mark> Non puoi definire funzioni con un numero variabile di argomenti. Questi limiti riducono le regole necessarie per capire una chiamata.
   </p>
 
   <p class="next">
@@ -127,7 +127,7 @@ ok   "a rectangle keeps its size when it moves"
 
   <p class="next away">
     Esegui un programma tuo: <a href="/it/start/">bastano cinque comandi</a>.
-    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a>, e
+    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a> e
     <a href="/it/examples/">tutti i programmi già scritti</a>.
   </p>
 

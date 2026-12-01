@@ -117,7 +117,7 @@ answers at drops the extension and gains a slash, so `why.html` is `/why/` and
 | `rebel.html` | **Rebel**, the library a program takes or leaves: what it is, what is built with it, how a program takes it, its packages' counts and what a program owes for it. Under it, by the author's request of 2026-11-27 (*I cannot find a catalogue of its packages, nor one of the applications built with it*): `rebel/packages.html`, every package by layer, each row § A1's line, its ledger's three counts, *over C* where C stands under it and the applications that take it; `rebel/apps.html`, every application the walk of `rebel/examples/` finds, one card each, its line opening with the known tool it is modelled on where its README or its code names one; and a reference page per face, `heroes doc`'s output. All three generated at build time (`rebel-page.ts`, `rebel-catalogue.ts`, `reference.ts`). In the nav row since the evening of 2026-11-27, in Log's place, as the nav's paragraphs above say, so `rebel.html` carries no crumb and its pages mark Rebel as current |
 | `404.html` | what a reader gets for an address that does not exist, one per edition, with four links out: home, docs, examples, the language in one file. **Without it Cloudflare Pages assumes a single-page application** and answers every unknown path with the home page at status 200, which was measured on this deployment and on the two before it. The nested one has to reach the output as `it/404.html` rather than `it/404/index.html`, which is what `astro.config.mjs`'s `heroes:nested-404` does and says why |
 | `style.css` | the only cross-page *stylesheet* |
-| `images/` | the one binary asset the site has: `giuseppe-arici.jpg`, the author's portrait, used by both editions of `about.html` |
+| `images/` | the one binary asset the site has: `giuseppe-arici.jpg`, the author's portrait, used by both editions of `about.html`, duotoned, and since 2026-12-01 by both editions of the home, at dawn, as the photograph it is |
 
 **JavaScript is never the only way, and no external assets**, on any page: light
 and dark come from `prefers-color-scheme` alone, the bolt and the grain are
@@ -252,6 +252,23 @@ prompt. The Italian label is `Specifica` and not `Spec`: § The reader is never
 assumed to be an expert outranks the twenty pixels, and `Grazie`'s precedent was
 about a word four characters longer than this one.
 
+**The row went to twelve on 2026-12-01, in a new order, by the author's
+instruction** (meant as: *add three menu entries, since there is room*, and
+then *reorder the entries logically, with marketing in mind*). The three are
+the common questions (`FAQ`), the log (`Log`, `Diario`) and the page on who
+decides and who writes (`Symbiosis`, `Simbiosi`, Licklider's word, which the
+page explains, with no article like every other entry: the author's choice
+the same day, over the first label, `Built with AI`). The order runs the
+way a stranger is won: the pitch and its objections (Why, FAQ), the product as
+one takes it (Examples, Start, Docs, Spec, Rebel), the story and the trust
+behind it (Symbiosis, Project, Log), the people (Author, Thanks).
+`SiteNav.astro` keeps the reasons beside the entries. Measured with `navscan`
+on `/`, `/it/`, a chapter and the new page, every 10px from 801 to 1920px:
+twelve entries held one line in English from 1181px and in Italian from
+1331px with the old gaps, so the row starts at 1360px, its gaps closed from
+1360 to 1599px, and below 1360px the links are the Menu's panel; after the
+change, one line at every width and no sideways scroll, in both editions.
+
 **The second entry says `Docs` in both editions since 2026-11-27, and Rebel
 asked for a tenth that the row does not hold** (the author's request that
 morning, meant as: *Rebel has no menu entry ... and perhaps the Guide entry
@@ -313,7 +330,8 @@ on a phone. Measured the same evening on the built page, every 10px from
 The row holds one line and stays unscrolled at every width where it did
 before, in both editions, and nowhere takes three rows.
 
-**The row stays at seven, so a page enters it only by displacing one.** That
+**The row stays at seven, so a page enters it only by displacing one** (until
+2026-12-01, when the author grew it to twelve, the paragraph above). That
 rule is unchanged from when the row was nine (author instruction 2026-08-18);
 only the number moved. The exchange that proved it: `thanks.html` went in and
 `errors.html` came out, and a tenth item was once built, measured and removed,
@@ -894,7 +912,14 @@ Two things that are easy to get wrong and are therefore rules:
   caps label that says what it is about, never its heading again, with the hour
   small and muted in front of it and hidden from a screen reader, because three
   blind readers of three took the big display-face "01:00" for a timestamp, a
-  video's chapter or a reading time. The approved prototype is
+  video's chapter or a reading time. **The page says it is a night where the
+  reader starts** (the author, 2026-12-01: it was not clear that the page is a
+  journey from midnight to dawn, all in one night, as the book is): one
+  sentence under the hero's buttons, in the serif's italic, so the labels that
+  follow read as hours of it. Above the name, the claim *a language for the age
+  of agents* is the hero's second weight after the name (the same day: it is
+  the fundamental thing), in cream caps between two short rules of the sun,
+  never in the serif of the promise under the name. The approved prototype is
   `site/variants/midnight-to-dawn/`, and the site as it stood before is kept
   beside it as `site/variants/original-light-up/`.
 - **One motif**: the cover's bolt in two tones, the cover's slate above the
@@ -908,7 +933,9 @@ Two things that are easy to get wrong and are therefore rules:
   ink and slate, and one colour that shouts, the sun (`--sun`, and `--sun-ink`
   where it is text on the day's paper). The slate is the colour of a quotation.
 - **Type**: Libre Bodoni for titles and the display lines, XCharter for reading,
-  Inter for the name and the caps labels, DejaVu Sans Mono for code, and Old
+  Inter for the name and the caps labels, JetBrains Mono for code (since
+  2026-12-01, the author asking for a better face; DejaVu Sans Mono stands behind
+  it for the few characters it does not draw, and its ligatures are cut out), and Old
   Standard for the two quotation marks of the name and nothing else. Every face
   is served from `site/public/fonts/` under the free licence beside it, so a
   reader on Windows or Android sees what the author approved. The name is set
@@ -1056,11 +1083,21 @@ second half is the book's pages.
   counter starting at `--from` draws the number in front of it, so a copy takes
   the code alone and the drift check reads the same bytes it always read. A
   slice whose range and lines disagree fails the build.
+- **A page's text has two sizes** (the author, 2026-12-01: too many sizes in
+  the body text, .9em and nothing larger): the text, at nine tenths of route
+  3b's first, and nine tenths of it for a code word, a table and the ways on.
+  A quotation, a lede and the next chapter's name differ by face and colour,
+  never by size. A wall of text is varied without a size either (the same
+  day: *less monotonous, with highlighted text*): a short rule of the sun
+  over each section's heading, and a highlighter's stroke under the words a
+  page sets in bold or marks. A comment in code is a muted italic,
+  `--code-remark`, 3.73:1 on the night (the same day: comments darker, less
+  in evidence).
 - **The bar stays on screen.** It is sticky, its height is the `--bar-h` token
-  (67 to 68px from 1024px, 60 to 61px below), and every sticky offset and the
-  landing place of every anchor read that token. Below 1024px the links are a
+  (67 to 68px from 1360px, 60 to 61px below), and every sticky offset and the
+  landing place of every anchor read that token. Below 1360px the links are a
   popover opened by the Menu button, with the browser's own `popover` and no
-  script. The row is measured on one line at every width from 1024 to 1920px,
+  script. The row is measured on one line at every width from 1360 to 1920px,
   every 10px, in both editions.
 - **Grain**, one 220px `feTurbulence` tile generated in the stylesheet (no
   request, no script), on the home's bands and its bar, and nowhere else: the
@@ -1167,7 +1204,9 @@ copy could be wrong later:
    Agile Days is an unsent proposal that must not appear.
 
 7. **The portrait is the author's own photograph, supplied by them** for this
-   page (2026-08-19). It is the only picture of a person on the site, and rule 4
+   page (2026-08-19), and on the home's dawn since 2026-12-01, beside their own
+   words from this page (the author that day: *my photo has gone from the home
+   page, and I want it*). It is the only picture of a person on the site, and rule 4
    still governs everything around it: the page names the city and the company
    and links the personal GitHub profile, and nothing else. The alt text
    describes the photograph and names the cap, because the lede's own line is

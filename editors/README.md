@@ -116,6 +116,14 @@ none unless it opts in with `showLanguageModeIcons`. The extension's engine is
 `^1.64.0` for this reason. That the bolt appears under each particular theme
 has not been checked here.
 
+**The site's colours, as a colour theme**: ⇧⌘P → *Preferences: Color Theme* →
+**Heroes Night** (`vscode/themes/heroes-night-color-theme.json`, since 2026-12-01).
+It paints a program as heroes-lang.org does: the reserved words in the
+cover's light slate, the language's types in lavender, literals in peach,
+the name a declaration gives in bold, a hole in the sun and comments in a
+muted italic, on the site's night. The grammar names the scopes and any
+theme colours them; this one is the site's.
+
 **Or use the bundled theme** — ⇧⌘P → *Preferences: File Icon Theme* →
 **Heroes (bolt on .hero)**, or set it directly:
 

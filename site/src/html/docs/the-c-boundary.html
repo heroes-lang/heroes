@@ -48,7 +48,7 @@
      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 <span class="msg">  note: an `extern` is checked against the real header (§4.19): correct the result type, or name the header that declares this `puts`</span></code></pre>
   <p>
-    Checking declarations against the header catches errors that could otherwise cause problems when the program runs.
+    The check against the header stops these mistakes at the declaration, before they can cause problems when the program runs.
   </p>
 
   <h2>The boundary is visible in the types</h2>
@@ -62,13 +62,13 @@ extern "stdio.h"
     <figcaption>examples/gallery/08-ffi.hero, lines 17&ndash;22</figcaption>
   </figure>
   <p>
-    <code>cstr</code> represents a C string, and <code>ptr</code> an opaque pointer, an address whose contents Heroes does not read directly. Both differ from <code>str</code>, and conversions are explicit. <code>s.cstr()</code> lets C read a Heroes string for the duration of the call. <code>c.validated()</code> checks and copies C text, returning a <code>str?</code>: a value or an error if the pointer is null or the text is not valid UTF-8. Passing a null <code>cstr</code> to a C function stops the program with an error message.
+    <code>cstr</code> is a C string, and <code>ptr</code> an opaque pointer, an address whose contents Heroes does not read directly. Both differ from <code>str</code>, and conversions are explicit. <code>s.cstr()</code> lets C read a Heroes string for the duration of the call. <code>c.validated()</code> checks C text, copies it and returns a <code>str?</code>: a value or an error if the pointer is null or the text is not valid UTF-8. Passing a null <code>cstr</code> to a C function stops the program with an error message.
   </p>
   <p>
-    The types distinguish data from C, and explicit conversions show where it becomes a Heroes value.
+    The type tells you which data comes from C, and the conversion marks the point where it becomes a Heroes value.
   </p>
   <p>
-    A string lent with <code>.cstr()</code> may stand only as an argument of the call that reads it, and only where the declaration says the call keeps nothing of it: <code>function strlen(s: cstr lent) -&gt; u64</code>. Without that word a C parameter is taken to keep what it is handed, and the lend is refused, because bytes kept past the call are read after the program has changed or freed them. The word is a claim about C that nothing here can check, so the compiler never writes it for you. Kept anywhere else, the pointer would outlive the bytes it points into, and the compiler refuses that shape before anything runs. When a library keeps the text past the call, the program says so and stays in charge of the bytes. <code>x: cstr @= s.lease()</code> hands C a copy of the bytes on lease, a loan that ends when you say so: the copy lives until <code>end_lease(@x)</code> frees it. A lease nobody ends stops the program when <code>main</code> returns, with the count of what was left open. A program that leaves through <code>exit()</code> is not counted there, and on the Linux build the memory checker reports the bytes as leaked. In the example, <code>keep_label</code> is a C function that keeps the pointer and <code>kept_label_length</code> reads it later:
+    A string lent with <code>.cstr()</code> may stand only as an argument of the call that reads it, and only where the declaration says the call keeps nothing of it: <code>function strlen(s: cstr lent) -&gt; u64</code>. Without that word a C parameter is taken to keep what it is handed, and the lend is refused, because bytes kept past the call are read after the program has changed or freed them. The word is a claim about C that nothing here can check, so the compiler never writes it for you. Kept anywhere else, the pointer would outlive the bytes it points into, and the compiler refuses that shape before anything runs. When a library keeps the text past the call, the program says so and stays in charge of the bytes. <code>x: cstr @= s.lease()</code> hands C a copy of the bytes on lease, a loan that ends when you say so: the copy lives until <code>end_lease(@x)</code> frees it. A lease nobody ends stops the program when <code>main</code> returns, with the count of the leases left open. A program that leaves through <code>exit()</code> is not counted there, and on the Linux build the memory checker reports the bytes as leaked. In the example, <code>keep_label</code> is a C function that keeps the pointer and <code>kept_label_length</code> reads it later:
   </p>
   <figure class="example" data-src="examples/gallery/13-lease.hero" data-lines="22-27">
 <pre><code>    while at &lt; 3
@@ -83,13 +83,13 @@ extern "stdio.h"
     The copy is taken when the lease begins, so later changes to the string do not reach C. And if the library still reads the text after <code>end_lease</code>, no compiler can see it: the header does not say how long C keeps a pointer, so that mistake stays yours, and the memory checker the Linux build runs with, the sanitizer, is what finds it.
   </p>
   <p>
-    There is one thing a declaration cannot say at all: that the C function <b>frees</b> what it is handed. A lease is the program&rsquo;s own memory, and only <code>end_lease</code> may free it, so a library that frees it kills the program on the spot. No word would help, because the library may free the bytes later, from a callback, or from a call that takes no pointer at all, and a word is written on a parameter. What the program does instead is say what it saw: when it dies that way it prints how many leases were live and in which function, and leaves the reader to check whether C freed one. When a library is meant to own the memory, give it memory of its own: allocate through the library&rsquo;s allocator and hand over the function that disposes of it. <a href="/examples/gallery/13-lease/">The whole example, with its header&nbsp;&rarr;</a>
+    A declaration has no way to say that the C function <b>frees</b> what it is handed. A lease is the program&rsquo;s own memory, and only <code>end_lease</code> may free it, so a library that frees it kills the program on the spot. No word would help, because the library may free the bytes later, from a callback, or from a call that takes no pointer at all, and a word is written on a parameter. Instead, the program reports what it saw: when it dies that way it prints how many leases were live and in which function, and leaves the reader to check whether C freed one. When a library is meant to own the memory, give it memory of its own: allocate through the library&rsquo;s allocator and hand over the function that disposes of it. <a href="/examples/gallery/13-lease/">The whole example, with its header&nbsp;&rarr;</a>
   </p>
   <p>
     A bare <code>ptr</code> stays an address and nothing more: Heroes cannot know whether the one you hand back to a library is the right one, or how the library uses it. When the library has a name for its pointer, the group can use that name and the compiler checks more: those are the <a href="#handles">handles</a>, further down this chapter. Type checks do not remove the risks of C code.
   </p>
   <p>
-    Another check runs during execution. If a C library calls a Heroes function from a thread it created itself, execution stops and the message names the function. Each Heroes thread manages its own memory; the external thread is not initialised to do so. The library must call the function from the original calling thread, or the thread must be started from Heroes.
+    Another check happens while the program runs. If a C library calls a Heroes function from a thread (a line of execution running alongside the others) that it created itself, execution stops and the message names the function. Each Heroes thread manages its own memory; the external thread is not initialised to do so. The library must call the function from the original calling thread, or the thread must be started from Heroes.
   </p>
 
   <h2>Using them</h2>
@@ -125,7 +125,7 @@ function rounded_power(base: f64, exponent: f64) -&gt; i64
 
   <h2>Finding libraries and dependencies</h2>
   <p>
-    <code>link "m"</code> names the library to link with the program. If paths or other dependencies are also needed, you can name the library as <code>pkg-config</code> knows it, and the system is asked for its settings:
+    <mark><code>link "m"</code> names the library to link with the program.</mark> If paths or other dependencies are also needed, you can name the library as <code>pkg-config</code> knows it, and the system is asked for its settings:
   </p>
   <pre><code>extern "raylib.h" pkgconfig "raylib"</code></pre>
   <p>
@@ -146,7 +146,7 @@ function rounded_power(base: f64, exponent: f64) -&gt; i64
 
   <h2 id="handles">Handles, and the three words that say whose they are</h2>
   <p>
-    Many C libraries hand you a <b>handle</b>: a pointer to something the library keeps for itself, a database connection, a prepared query, and that sooner or later you will have to give back. So far that would be a <code>ptr</code>, an address you know nothing about. Inside a group you can instead give it the name the library itself uses: a <code>record</code> with no fields, a <code>tag</code> and the name of the C type is the pointer to that type. Clang checks the name against the header, a <code>CDb</code> cannot be handed where a <code>CStmt</code> belongs, and <code>nullptr</code> is its empty value.
+    Many C libraries hand you a <b>handle</b>: a pointer to something the library keeps for itself, a database connection, a prepared query, and that sooner or later you will have to give back. So far that would be a <code>ptr</code>, an address you know nothing about. Inside a group you can instead give it the name the library itself uses: a <code>record</code> with no fields, written with <code>tag</code> and the name of the C type, is the pointer to that type. Clang checks the name against the header, a <code>CDb</code> cannot be handed where a <code>CStmt</code> belongs, and <code>nullptr</code> is its empty value.
   </p>
   <figure class="example" data-src="examples/ledger/db/sqlite.hero" data-lines="64-65">
 <pre><code>    record CDb tag sqlite3
@@ -154,7 +154,7 @@ function rounded_power(base: f64, exponent: f64) -&gt; i64
     <figcaption>examples/ledger/db/sqlite.hero, lines 64&ndash;65</figcaption>
   </figure>
   <p>
-    Then every declaration that touches a handle says what it does, with one of three words. <code>acquires</code> and a name: the call hands you one, and that name is the function that takes it back. <code>consumes</code>: the call takes one back and ends its life. <code>borrows</code>: the call shows you one the library goes on keeping, and you owe nothing. None of the three is guessed by the compiler, because two functions with the same signature can do the first thing and the third: you write it.
+    Then every declaration that touches a handle says what it does, with one of three words. <code>acquires</code> and a name: the call hands you one, and that name is the function that takes it back. <code>consumes</code>: the call takes one back and ends its life. <code>borrows</code>: the call shows you one the library goes on keeping, and you owe nothing. The compiler guesses none of the three, because two functions with the same signature can do the first thing and the third: you write it.
   </p>
   <figure class="example" data-src="examples/ledger/db/sqlite.hero" data-lines="96-97">
 <pre><code>    function sqlite3_open(filename: cstr lent, @out: CDb acquires sqlite3_close) -&gt; i64
@@ -170,7 +170,7 @@ function rounded_power(base: f64, exponent: f64) -&gt; i64
     |
   8 |     _ = sqlite3_close(db: db)
     |                           ^^
-<span class="msg">  note: a parameter written without `@` is borrowed: the caller keeps the value and reads it again after the call, so a call that frees it leaves them holding an address C has taken back. Write the parameter `@db` in the signature of `finish` and `@` before its argument at every call of `finish`, which says on both lines that the value does not survive; this call stays as it is, since `sqlite3_close` takes this argument without `@`</span>
+<span class="msg">  note: a parameter written without `@` is borrowed: the caller keeps the value and reads it again after the call, so a call that frees it leaves them holding an address C has taken back. Write the parameter `@db` in the signature of `shut` and `@` before its argument at every call of `shut`, which says on both lines that the value does not survive; this call stays as it is, since `sqlite3_close` takes this argument without `@`</span>
 <span class="msg">  note: this refuses the call, not the copy: a copy made BEFORE the call still holds the freed address, and the program aborts when that copy is handed to C, before C reads or frees it, unless C has handed the same address out again or 1,048,576 more lives have ended since, and then the copy reaches C. design.md Part 8 wart 20 states that bound and what stays past it</span></code></pre>
   <p>
     The second check happens when the program ends. Every handle taken with a call marked <code>acquires</code> has to be given back with one marked <code>consumes</code>. When <code>main</code> returns, the runtime, the piece of program that sits underneath and keeps things working while it runs, counts the handles still open and, if it finds any, stops the program saying how many. This program opens a connection and never closes it:
@@ -200,14 +200,15 @@ panic: 1 C handle(s) never given back — every call marked `acquires` owes one 
   <pre><code>$ heroes run examples/gallery/08-ffi.hero
 the 16:9 diagonal of a 1920-wide screen: 2202.9071700822983</code></pre>
   <p>
-    Two C libraries, four declarations, no wrapper and no binding generator. The
+    The program uses two C libraries through four declarations, with no wrapper
+    written around the C functions and no binding generator. The
     repository binds SQLite, curl, SDL and raylib the same way: a group, a
     header, and the declarations that program needs.
   </p>
 
   <h2>The rules covered so far</h2>
   <p>
-    Seven words that can start a top-level line, explicit rules for data, errors and changes, C libraries for external features, and three words that say whose a handle is: these are the language elements covered so far.
+    <mark>So far the chapters have covered seven words that can start a top-level line, explicit rules for data, errors and changes, C libraries for external features, and three words that say whose a handle is.</mark>
   </p>
 
   <p class="next">

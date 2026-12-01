@@ -7,7 +7,7 @@
   </p>
 
   <p>
-    Una funzione generica può eseguire la stessa operazione su tipi diversi. Per esempio, puoi scrivere una sola funzione per trasformare gli elementi di una lista, sia che contenga numeri sia che contenga stringhe. I tipi concreti vengono determinati dagli argomenti della chiamata.
+    Una funzione generica può eseguire la stessa operazione su tipi diversi. Per esempio, puoi scrivere una sola funzione per trasformare gli elementi di una lista, sia che contenga numeri sia che contenga stringhe. Gli argomenti di ogni chiamata determinano i tipi concreti.
   </p>
 
   <h2>Dichiarare i parametri di tipo</h2>
@@ -32,8 +32,8 @@ function each&lt;A, B&gt;(xs: [A], f: (function(A) -&gt; B)) -&gt; [B]
     <li>
     <b>Solo le funzioni possono essere generiche.</b> Un campo di un <code>record</code> o di un <code>variant</code> ha un tipo concreto, e <code>record&nbsp;Box[T]</code> non esiste. Le liste e le mappe prendono un tipo di elemento, e ognuna contiene un solo tipo alla volta: <code>ys&nbsp;=&nbsp;[1,&nbsp;&quot;a&quot;]</code> dà <code>error[type_mismatch]</code>. Per tenere valori di tipi diversi in una sola lista, dichiara un <code>variant</code> e fai una lista di quello.
   </li>
-    <li><b>Nessuna condizione sui tipi.</b> Non puoi dire &ldquo;un
-    <code>A</code> qualsiasi, purché si possa confrontare&rdquo;. Se alla
+    <li><b>Nessuna condizione sui tipi.</b> Non puoi dire &laquo;un
+    <code>A</code> qualsiasi, purché si possa confrontare&raquo;. Se alla
     funzione serve un&rsquo;operazione su <code>A</code>, quell&rsquo;operazione
     gliela passi come argomento, esattamente come <code>f</code> qui sopra.</li>
     <li>
@@ -41,7 +41,7 @@ function each&lt;A, B&gt;(xs: [A], f: (function(A) -&gt; B)) -&gt; [B]
   </li>
   </ul>
   <p>
-    Scrivi quindi <code>each</code> con i soli argomenti: i loro tipi forniscono al compilatore le informazioni necessarie.
+    Una chiamata a <code>each</code> si scrive quindi con i soli argomenti, e i loro tipi dicono al compilatore che cosa sono <code>A</code> e <code>B</code>.
   </p>
 
   <h2>Le funzioni sono valori, e hanno un nome</h2>
@@ -64,15 +64,15 @@ function label(n: i64) -&gt; str
     Il nome di una funzione dichiarata al livello principale del file, scritto senza parentesi, è un valore che puoi passare a un&rsquo;altra funzione. Heroes <b>non ha lambda, cioè funzioni anonime</b>, né funzioni che conservano le variabili del contesto in cui sono definite. Ogni funzione ha quindi un nome e una dichiarazione che puoi leggere, testare e riutilizzare.
   </p>
   <p>
-    Non è un rinvio, è una decisione presa. Le funzioni anonime sono state
-    esaminate e rifiutate, e quello che ha chiuso la questione non è un
-    argomento ma una misura: sotto, una funzione che si passa in giro è un solo
+    La loro assenza è una decisione, non un rinvio. Le funzioni anonime sono state
+    esaminate e rifiutate, e a chiudere la questione è stata una misura: sotto,
+    una funzione che si passa in giro è un solo
     indirizzo di memoria, cioè un numero che dice dove il codice si trova, ed è
     esattamente quello che una libreria C si aspetta di ricevere. Una funzione
     che si portasse dietro dei valori occuperebbe diverse volte tanto. Provata
-    contro una libreria C vera, con tutti i controlli del compilatore accesi, la
-    compilazione non ha segnalato nulla e il programma è andato in crash appena
-    eseguito.
+    contro una libreria C vera, con tutti i controlli del compilatore accesi, una
+    funzione così è stata compilata senza una sola segnalazione e il programma è
+    andato in crash appena eseguito.
   </p>
   <p>
     Il guadagno, misurato, era piccolo. Nel compilatore di Heroes, che è scritto
@@ -80,8 +80,8 @@ function label(n: i64) -&gt; str
     un&rsquo;altra in meno di cinque punti. Le funzioni di una riga con un nome
     che una lambda avrebbe cancellato sono meno di venticinque e stanno tutte nei
     programmi d&rsquo;esempio, e più di metà dei file che le contengono sono
-    proprio gli esempi il cui argomento è questo: sono la dimostrazione, non il
-    fastidio. E non è una scelta isolata: altri linguaggi costruiti con gli
+    gli esempi dedicati proprio a questo, dove quelle piccole funzioni con un
+    nome sono la cosa da mostrare. Altri linguaggi costruiti con gli
     stessi vincoli rifiutano la stessa cosa e lo scrivono nella loro
     documentazione. È uno dei no a registro, con chi l&rsquo;ha detto e che
     cosa lo smentirebbe: <a href="/it/why/not/#closures">i no di Heroes&nbsp;&rarr;</a>
@@ -145,7 +145,7 @@ function combine&lt;A, B&gt;(xs: [A], start: B, step: (function(B, A) -&gt; B)) 
     Se passi a <code>each</code> una funzione che restituisce <code>str</code>, il risultato è una lista <code>[str]</code>. In entrambe le chiamate il compilatore deduce e verifica i tipi.
   </p>
   <p>
-    Il compilatore genera una versione di <code>each</code> per ogni combinazione di tipi concreti usata dal programma. Il codice C contiene quindi versioni separate per gli interi e per le stringhe. Il programma non deve scegliere i tipi durante l&rsquo;esecuzione né convertire i valori in un contenitore generico. Le versioni aggiuntive aumentano però la dimensione dell&rsquo;eseguibile.
+    Il compilatore genera una versione di <code>each</code> per ogni combinazione di tipi concreti usata dal programma. Il codice C contiene quindi versioni separate per gli interi e per le stringhe. Il programma non deve scegliere i tipi durante l&rsquo;esecuzione né racchiudere i valori in un contenitore generico. Le versioni aggiuntive aumentano però la dimensione dell&rsquo;eseguibile.
   </p>
   <figure class="example" data-src="examples/gallery/06-generics.hero" data-lines="55-56">
 <pre><code>function main()
@@ -166,7 +166,7 @@ function combine&lt;A, B&gt;(xs: [A], start: B, step: (function(B, A) -&gt; B)) 
 
   <p class="next away">
     Esegui un programma tuo: <a href="/it/start/">bastano cinque comandi</a>.
-    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a>, e
+    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a> e
     <a href="/it/examples/">tutti i programmi già scritti</a>.
   </p>
 

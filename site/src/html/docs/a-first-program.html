@@ -19,7 +19,7 @@
   <pre><code>$ heroes run examples/gallery/00-first.hero
 20</code></pre>
   <p>
-    <code>heroes</code> is the compiler <a href="/start/">Start</a> builds in five commands: <code>./heroes</code> in the clone&rsquo;s folder, or <code>heroes</code> once that folder is in your <code>PATH</code>, the list of folders the terminal searches for a program. The commands in these chapters run from the clone&rsquo;s folder.
+    <code>heroes</code> is the compiler you build with the five commands of the <a href="/start/">Start</a> page: <code>./heroes</code> in the clone&rsquo;s folder, or <code>heroes</code> once that folder is in your <code>PATH</code>, the list of folders the terminal searches for a program. The commands in these chapters run from the clone&rsquo;s folder.
   </p>
   <p>
     <code>function main()</code> defines where the program starts. It takes no arguments and returns no value, so there is no return type after the parentheses. A function that returns an integer declares it with <code>-&gt; i64</code>. <code>print</code> is built in: it prints its arguments one after another, then starts a new line.
@@ -27,7 +27,7 @@
 
   <h2>What is not in that file</h2>
   <p>
-    The file contains only the code the program needs. These rules reduce how much information you need to look up elsewhere:
+    <mark>The file contains only the code the program needs.</mark> These rules reduce how much information you need to look up elsewhere:
   </p>
   <ul>
     <li>No import or include line. <code>print</code>, <code>len</code> and the
@@ -41,7 +41,7 @@
 
   <h2>The indentation <em>is</em> the structure</h2>
   <p>
-    Indent each block by four spaces relative to the line that opens it. The rule applies at every level. A different indentation produces this error:
+    <mark>Indent each block by four spaces relative to the line that opens it.</mark> The rule applies at every level. A different indentation produces this error:
   </p>
   <pre><code>$ heroes check hello.hero
 error[indentation_not_multiple_of_4]: indentation must be exactly 4 spaces per level; found 2
@@ -51,7 +51,7 @@ error[indentation_not_multiple_of_4]: indentation must be exactly 4 spaces per l
     | ^^
   fix (certain): indent with 4 spaces</code></pre>
   <p>
-    Tabs produce a separate error. Consistent indentation makes versions of a file easier to compare. <code>heroes fmt</code> prints code in the language&rsquo;s standard format. Files already in that format remain unchanged, byte for byte.
+    Tabs produce a separate error. Consistent indentation makes versions of a file easier to compare. <code>heroes fmt</code> prints code in the language&rsquo;s standard format, and a file already in that format comes out unchanged, byte for byte.
   </p>
   <p>
     The rule is older than it looks. Python did not invent it: it took it from
@@ -65,7 +65,7 @@ error[indentation_not_multiple_of_4]: indentation must be exactly 4 spaces per l
 
   <h2>Comments are where the documentation lives</h2>
   <p>
-    Write documentation in comments. <code>#</code> starts a comment that ends at the end of the line. Comments may contain Markdown, a text format for headings, lists and other elements. <code>##</code> opens a section:
+    <mark>Write documentation in comments.</mark> <code>#</code> starts a comment that ends at the end of the line. Comments may contain Markdown, a text format for headings, lists and other elements. <code>##</code> opens a section:
   </p>
   <figure class="example" data-src="examples/gallery/01-points.hero" data-lines="1-4">
 <pre><code>## Points
@@ -87,19 +87,19 @@ record Point
 
   <h2>One file is one module</h2>
   <p>
-    When you need more than one file, organize them into modules. <code>use</code> makes another module available:
+    <mark>When you need more than one file, organize them into modules.</mark> <code>use</code> makes another module available:
   </p>
   <figure class="example" data-src="examples/calculator/main.hero" data-lines="31-31">
 <pre><code>use eval</code></pre>
     <figcaption>examples/calculator/main.hero, line 31</figcaption>
   </figure>
   <p>
-    This line associates the name <code>eval</code> with <code>eval.hero</code> in the same directory. Prefix a function with that name to use it: <code>eval.calculate(text, env)</code>. Each module needs its own <code>use</code> line; there is no wildcard import to bring in all its names at once. You can rename a module with <code>as</code>, as <a href="/docs/modules/">chapter 12</a> shows. The prefix and the <code>use</code> line tell you which file to consult.
+    This line associates the name <code>eval</code> with <code>eval.hero</code> in the same directory. Prefix a function with that name to use it: <code>eval.calculate(text, env)</code>. Each module needs its own <code>use</code> line; there is no wildcard import to bring in all its names at once. You can rename a module with <code>as</code>: <a href="/docs/modules/">chapter 12</a> shows how. The prefix and the <code>use</code> line tell you which file to consult.
   </p>
 
   <h2>The verbs</h2>
   <p>
-    The <code>heroes</code> command provides these subcommands, each with a specific task:
+    The <code>heroes</code> command has these subcommands:
   </p>
   <pre><code>$ heroes check program.hero    <span class="c"># names and types, no binary</span>
 $ heroes run program.hero      <span class="c"># compile and execute</span>

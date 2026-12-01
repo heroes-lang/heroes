@@ -1,0 +1,44 @@
+# Fixed 2026-12-01, defect d-lane-stalerange-1, lane stalerange (step 261a): a
+# helper carves 256 KiB from `main`'s own stack, hands it to `makecontext`
+# and returns, its coroutine run to its end, or made and never switched to;
+# then 1,000 times a C library's save point 64 KiB over the block's lowest
+# byte, on `main`'s own stack, calls `inner` back and C jumps over its frames
+# by `longjmp`, as libpng's `png_error` does; the blocks still live are read
+# after the first rounds and after the last.
+# Symptom: before, 8 blocks a round were never given back, 8,001 after
+# 1,000 rounds, at every level on this Mac and in Linux arm64.
+# Cause: the frames a C jump abandons are unwound only from the thread's own
+# stack and never from a stack `makecontext` was handed, and the jump made in
+# the memory of a range it was ever handed was taken for one made on it.
+# Fix: the jump's frame is asked of the range that may hold a coroutine's
+# frames now (`runtime/parts/sigjump_save.c` and `runtime/parts/rebind_jump.c`,
+# `hero_jmp_unwinds` and its twin).
+extern "fixedbugs-carved-once-unwind.h"
+    function cu_carve(kind: i64) -> i64
+    function cu_guard_at(cb: (function(i64) -> i64), n: i64) -> i64
+    function uw_throw()
+    function cu_live() -> i64
+
+function inner(n: i64) -> i64
+    kept = f"inner {n}, a string the callback's frame holds"
+    words: [str] = [f"w{n}", f"x{n}"]
+    uw_throw()
+    return kept.len() + words.len()
+
+function rounds(kind: i64)
+    print("carved, kind ", kind, ": ", cu_carve(kind: kind))
+    before = cu_live()
+    jumped: i64 @= 0
+
+    for round in range(from: 0, to: 1000)
+        if cu_guard_at(cb: inner, n: round) == -1
+            jumped @ jumped + 1
+
+        if round < 3
+            print("blocks live after round ", round, ": ", cu_live() - before)
+
+    print("C jumped over the callback ", jumped, " times, blocks still live: ", cu_live() - before)
+
+function main()
+    rounds(kind: 1)
+    rounds(kind: 3)

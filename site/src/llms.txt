@@ -40,6 +40,7 @@ function that ends it; a handle never given back stops the program at exit.
 - [Measured](https://heroes-lang.org/why/measured/): what has been measured about the thesis, the test of it written down before it ran, with its pre-registered prediction and the sealed suite's digests, its first run on the sealed tasks, where the models solved the same tasks with the rules and without them, which the experiment calls inconclusive, and what is not known yet.
 - [The project](https://heroes-lang.org/project/): how to verify that the compiler reproduces its own C, how changes are reviewed and the principles printed by `heroes this`.
 - [The author](https://heroes-lang.org/about/): Giuseppe Arici, CTO at Codermine in Brescia and author of *Heroes of code*, a history of programming languages told as a dream journey with David Bowie. The book is published on Amazon. Arici had never seriously written a compiler before Heroes, but had studied the history of programming languages and their compilers.
+- [The symbiosis](https://heroes-lang.org/about/symbiosis/): how one person and an AI assistant divide the work of building Heroes, how other AI judges check it, and why some of those judges must know nothing about the project.
 - [Development log](https://heroes-lang.org/log/): project changes and review findings, newest first.
 - [Thanks](https://heroes-lang.org/about/thanks/): the language designers and researchers whose work influenced Heroes, with each contribution.
 - [Documentation](https://heroes-lang.org/docs/): chapters explaining values, functions, errors, loops, modules, packages and C libraries, with code checked against repository files.
@@ -47,6 +48,7 @@ function that ends it; a handle never given back stops the program at exit.
 - [The applications written with Rebel](https://heroes-lang.org/rebel/apps/): {{rebelApplications}} programs somebody would use, more than {{rebelApplicationLinesK}}k lines of Heroes in all. Many do the same kind of work as a well-known program, SQLite, Redis, git, etcd, Keycloak, Envoy, Kafka or Meilisearch, written in Heroes rather than wrapped around the original. Each card names the kind of program, its size and the packages it uses, and each program has a recorded demo that a check runs again whenever Rebel or the program changes.
 - [Rebel's packages](https://heroes-lang.org/rebel/packages/): every package by layer, with what it holds and the applications that use it.
 - [Errors](https://heroes-lang.org/docs/errors/): compiler messages, automatic fixes marked `certain` and measured detection rates for different kinds of mistake.
+- [Site map](https://heroes-lang.org/sitemap/): every page of the site in one list, by section, built from the pages themselves; `sitemap-index.xml` is the same for search engines.
 
 Each page also has an Italian version under `/it/`, linked through the language
 switch and `hreflang` metadata. Both versions preserve the same code, compiler

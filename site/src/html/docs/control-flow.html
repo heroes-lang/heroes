@@ -7,12 +7,12 @@
   </p>
 
   <p>
-    Control flow is the order in which statements run. Heroes provides <code>if</code> to choose which statements to run, <code>for</code> to iterate over a sequence, and <code>while</code> to repeat a block while a condition is true.
+    Control flow is the order in which statements run. Heroes has <code>if</code> to choose which statements to run, <code>for</code> to walk a sequence, and <code>while</code> to repeat a block while a condition is true.
   </p>
 
   <h2><code>if</code>, and only <code>bool</code></h2>
   <p>
-    A condition must have type <code>bool</code>, with a value of <code>true</code> or <code>false</code>. Numbers and strings are not automatically converted to conditions:
+    <mark>A condition must have type <code>bool</code>, with a value of <code>true</code> or <code>false</code>.</mark> Numbers and strings are not automatically converted to conditions:
   </p>
   <pre><code>$ heroes check loops.hero
 error[not_bool]: an `if` condition must be `bool`, found `i64` — there is no truthiness in this language
@@ -21,7 +21,7 @@ error[not_bool]: an `if` condition must be `bool`, found `i64` — there is no t
   13 |         if x
      |            ^</code></pre>
   <p>
-    Use <code>if</code>, <code>else if</code> and <code>else</code> to define branches. The condition needs no parentheses; indentation defines the body. <code>if</code> is also an <i>expression</i>, meaning it can produce a value. You can use it to choose a value without assigning separately in two branches.
+    Use <code>if</code>, <code>else if</code> and <code>else</code> to define branches. The condition needs no parentheses; indentation marks the body. <code>if</code> is also an <i>expression</i>, meaning it can produce a value. You can use it to choose a value without assigning separately in two branches.
   </p>
 
   <h2><code>for x in xs</code>: walking a sequence</h2>
@@ -42,7 +42,7 @@ function largest_or(xs: [i64], floor: i64) -&gt; i64
     The loop visits one element at a time. On each iteration, the variable holds a fresh copy of that element. There is no index or counter to update.
   </p>
   <p>
-    The <a href="/docs/bindings-and-mutation/">next chapter</a> explains the <code>@=</code> and <code>@</code> symbols. Here <code>best: i64 @= floor</code> declares a mutable variable, and <code>best @ x</code> assigns a new value to it. A name bound with <code>=</code> cannot be reassigned.
+    The <a href="/docs/bindings-and-mutation/">next chapter</a> explains the <code>@=</code> and <code>@</code> symbols. Here <code>best: i64 @= floor</code> declares a variable that can change, and <code>best @ x</code> assigns a new value to it. A name bound with <code>=</code> cannot be reassigned.
   </p>
 
   <h2>Leaving early: <code>break</code></h2>
@@ -128,12 +128,12 @@ function repeat_dash(times: i64) -&gt; str
 --------------------
 digits in 2026: 4</code></pre>
   <p>
-    Appending text to a string in a loop copies the entire string each time, so each iteration costs more. For long strings, use <code>repeat</code> or <code>join</code>, which build the result in one pass. The <a href="/docs/strings/">strings chapter</a> explains the difference.
+    Appending text to a string in a loop copies the entire string each time, so each iteration costs more than the last. For long strings, use <code>repeat</code> or <code>join</code>, which build the result in one pass. The <a href="/docs/strings/">strings chapter</a> explains the difference.
   </p>
 
   <p class="next">
     Next: <b><a href="/docs/bindings-and-mutation/">Bindings and mutation</a></b>,
-    learn to use <code>=</code> and <code>@</code> and avoid ambiguous names.
+    where you learn to use <code>=</code> and <code>@</code> and to avoid ambiguous names.
     <a href="/docs/">Back to the chapter list</a>.
     <span class="back">&larr; Previous: <a href="/docs/failure-is-a-value/">Failure is a value</a></span>
   </p>

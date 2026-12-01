@@ -110,7 +110,7 @@ const other =
 //   on the home a strip of the midnight sky, on every other page the page's own
 //   ground with a rule under it. Its height is what `--bar-h` in `style.css`
 //   says, and the anchors and the sticky offsets are taken from that token.
-// - **Below 1024px the links are a popover**, opened by the Menu button with
+// - **Below 1360px the links are a popover** (1024px until 2026-12-01), opened by the Menu button with
 //   the browser's own `popover` attribute and no script: one row holds the
 //   mark, the edition's badge and the button, and the links open in a panel
 //   under it, two columns of full-width targets. GitHub moves into the panel
@@ -124,24 +124,38 @@ const other =
 // `here` stays on the current entry, and `aria-current` joins it: `page` where
 // the entry IS the page, `true` where the page sits under it (a chapter under
 // Docs), so the state is said to a screen reader and not only in colour.
+// **The order since 2026-12-01 is the author's second** (their instruction
+// that day, meant as: *reorder the menu entries logically, and with
+// marketing in mind*), given with three entries added (*add three menu
+// entries, since there is room*). It runs the way a stranger is won, a reader
+// from Hacker News who has never heard of Heroes: the pitch and its
+// objections (Why, FAQ), the product in the order one takes it, see the code,
+// run it, learn it, take the file a model reads, then the library (Examples,
+// Start, Docs, Spec, Rebel), the story that sets this language apart and the
+// trust behind it (Symbiosis, Project, Log), and last the people (Author,
+// Thanks). The order of 2026-09-08 put Start first, the order of somebody
+// who has already decided; it is the product group's second entry now, after
+// the code that makes the decision. The ninth entry's reason (Spec, below)
+// stands. Twelve entries hold one line from the width `style.css` gives
+// `.links` its row.
 const entries = [
+  { key: 'why', slug: 'why', en: 'Why', it: 'Perché' },
+  { key: 'faq', slug: 'why/faq', en: 'FAQ', it: 'FAQ' },
+  { key: 'examples', slug: 'examples', en: 'Examples', it: 'Esempi' },
   { key: 'start', slug: 'start', en: 'Start', it: 'Inizia' },
   { key: 'docs', slug: 'docs', en: 'Docs', it: 'Docs' },
-  { key: 'examples', slug: 'examples', en: 'Examples', it: 'Esempi' },
-  // **The ninth, added 2026-09-11 by author instruction** — *maybe it makes
-  // sense to put spec in the top menu, because it has become very important* —
-  // and it is the one entry that breaks § Style guide's rule that a page enters
-  // this row only by displacing another. It displaces nothing, and the reason is
-  // measured rather than argued: the README's own figures are a NINE-item row at
-  // 517px in English and 540px in Italian, both reaching the sideways scroll
-  // only at 390px, so nine is a width this row has already carried. It sits
-  // after Examples because the intent order runs run it, learn it, see it, take
-  // it: the specification is what a visitor pastes into a prompt, and the file
-  // it points at is the one artifact the whole site is about.
+  // **The ninth, added 2026-09-11 by author instruction**: *maybe it makes
+  // sense to put spec in the top menu, because it has become very important*.
+  // The specification is what a visitor pastes into a prompt, and the file it
+  // points at is the one artifact the whole site is about.
   { key: 'spec', slug: 'spec', en: 'Spec', it: 'Specifica' },
   { key: 'rebel', slug: 'rebel', en: 'Rebel', it: 'Rebel' },
-  { key: 'why', slug: 'why', en: 'Why', it: 'Perché' },
+  // The page on who decides and who writes, labelled by Licklider's word, which
+  // the page explains, with no article like every other entry (the author's
+  // choice of 2026-12-01, over the first label, Built with AI).
+  { key: 'symbiosis', slug: 'about/symbiosis', en: 'Symbiosis', it: 'Simbiosi' },
   { key: 'project', slug: 'project', en: 'Project', it: 'Progetto' },
+  { key: 'log', slug: 'log', en: 'Log', it: 'Diario' },
   { key: 'about', slug: 'about', en: 'Author', it: 'Autore' },
   // `Grazie`, the page's own title, and not `Ringraziamenti`: the longer word
   // put the Italian row on two lines at 900px where the English held one.
@@ -149,7 +163,7 @@ const entries = [
 ];
 
 // What the GitHub link says on hover, in the edition's language. Written once,
-// because the link stands twice: in the row from 1024px up, and as the last
+// because the link stands twice: in the row from 1360px up, and as the last
 // entry of the Menu's panel below it.
 const github = lang === 'it'
   ? 'Il codice del compilatore, la specifica e tutti i registri del progetto'

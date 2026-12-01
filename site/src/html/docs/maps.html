@@ -7,7 +7,7 @@
   </p>
 
   <p>
-    A map associates keys with values. Its type is written <code>{K: V}</code>, where <code>K</code> is the key type and <code>V</code> is the value type. A lookup can find the key or fail; the result type represents both cases.
+    A map associates keys with values. Its type is written <code>{K: V}</code>, where <code>K</code> is the key type and <code>V</code> is the value type. A lookup can find the key or fail; the type of the result covers both cases.
   </p>
 
   <h2><code>m[k]</code> is a <code>V?</code>, not a <code>V</code></h2>
@@ -78,12 +78,12 @@ function table() -&gt; {str: i64}
     <figcaption>examples/gallery/10-maps.hero, lines 28&ndash;31</figcaption>
   </figure>
   <p>
-    You can write all the pairs together or declare a mutable map with <code>@=</code> and add them one at a time. <code>m[k] @ v</code> inserts the value for key <code>k</code>, replacing the previous value if it exists. An empty map needs an explicit type: <code>m: {str: i64} @= {}</code>.
+    You can write all the pairs together or declare a map you can change, with <code>@=</code>, and add them one at a time. <code>m[k] @ v</code> inserts the value for key <code>k</code>, replacing the previous value if it exists. An empty map needs an explicit type: <code>m: {str: i64} @= {}</code>.
   </p>
 
   <h2>A map has no order</h2>
   <p>
-    <code>keys(m)</code> returns the keys <b>without a guaranteed order</b>. The order may differ between runs. Use <code>sort</code> when you need a stable order:
+    <mark><code>keys(m)</code> returns the keys <b>without a guaranteed order</b>.</mark> The order may differ between runs. Use <code>sort</code> when you need a stable order:
   </p>
   <figure class="example" data-src="examples/adventure/world.hero" data-lines="80-86">
 <pre><code>    w = make()
@@ -96,7 +96,7 @@ function table() -&gt; {str: i64}
     <figcaption>examples/adventure/world.hero, lines 80&ndash;86</figcaption>
   </figure>
   <p>
-    This test visits rooms and exits in a fixed order, so its output stays the same on each run. The Heroes compiler had a similar problem: some lists followed map order, making two builds of the same program differ. Adding the missing <code>sort</code> calls fixed it. <a href="/project/#self-hosted">Read the account in the section about the compiler written in Heroes</a>. Map comparison does not depend on order: two maps with the same key-value pairs compare equal with <code>==</code>.
+    This test visits rooms and exits in a fixed order, so its output stays the same on each run. The Heroes compiler had a similar problem: some lists followed the order of a map, so two builds of the same program came out different. Adding the missing <code>sort</code> calls fixed it. <a href="/project/#self-hosted">Read the account in the section about the compiler written in Heroes</a>. Map comparison does not depend on order: two maps with the same key-value pairs compare equal with <code>==</code>.
   </p>
 
   <h2>The whole thing, running</h2>
@@ -133,7 +133,7 @@ function table() -&gt; {str: i64}
 
   <p class="next">
     Next: <b><a href="/docs/values-all-the-way-down/">Values all the way down</a></b>,
-    learn to build trees with independent values and no pointers.
+    on building trees out of independent values, with no pointers.
     <a href="/docs/">Back to the chapter list</a>.
     <span class="back">&larr; Previous: <a href="/docs/strings/">Strings</a></span>
   </p>

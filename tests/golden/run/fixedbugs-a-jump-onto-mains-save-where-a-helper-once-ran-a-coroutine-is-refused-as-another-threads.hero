@@ -1,0 +1,33 @@
+# Fixed 2026-12-01, defect d-lane-stalerange-1, lane stalerange (step 261a): a
+# helper carves 256 KiB from `main`'s own stack, hands it to `makecontext`
+# and returns, its coroutine run to its end; then `main` saves a buffer by `sigsetjmp` 64 KiB
+# over the block's lowest byte, on its own stack, and while it waits for a
+# thread it started, that thread raises SIGUSR1 on itself and its handler
+# `siglongjmp`s to `main`'s buffer. C allows a jump only back into the
+# thread that saved the buffer.
+# Symptom: before, the jump was made, the second thread returned from
+# `ca_run` into `main`'s frames while `main` waited below them, and was
+# stopped only then, in words naming "a stack this runtime was never
+# handed", `main`'s own, on this Mac and in Linux arm64 at every level.
+# Cause: a landing in a range `makecontext` was ever handed was taken for a
+# coroutine's, which any thread may resume, and the range outlives the frame
+# it was carved in.
+# Fix: the landing is asked of the range that may hold a coroutine's frames
+# now (`runtime/parts/sigjump_save.c` and `runtime/parts/rebind_jump.c`,
+# `hero_jmp_across` and `hero_rebind_across`).
+# MUST BE REFUSED: the jump is never made.
+extern "fixedbugs-carved-once-across.h"
+    function ca_carve(kind: i64) -> i64
+    function ca_run(cb: (function(i64) -> i64)) -> i64
+    function ca_raise(n: i64) -> i64
+
+function across(n: i64) -> i64
+    return ca_raise(n: n)
+
+function starting(n: i64) -> i64
+    beside = spawn(across, n).must()
+    return beside.wait()
+
+function main()
+    print("carved, kind 1: ", ca_carve(kind: 1))
+    print("result ", ca_run(cb: starting))

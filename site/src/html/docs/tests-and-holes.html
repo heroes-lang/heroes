@@ -32,12 +32,12 @@ ok   "a rectangle keeps its size when it moves"
 2 tests, 1 failed</code></pre>
   <p>
     The other tests still run and still report. The exit status is non-zero, so
-    this works in a script without anyone parsing the output.
+    a script can tell the run failed without parsing the output.
   </p>
 
   <h2><code>???</code> is a legal expression</h2>
   <p>
-    Write <code>???</code> where a value is missing. The compiler checks the surrounding code and reports the type needed to complete the expression.
+    <mark>Write <code>???</code> where a value is missing.</mark> The compiler checks the surrounding code and reports the type needed to complete the expression.
   </p>
   <figure class="example" data-src="examples/gallery/09-holes.hero" data-lines="12-19">
 <pre><code># Written, tested, done.
@@ -83,7 +83,7 @@ hole at holes.hero:28:74
 
   <h2>Everything else still gets checked</h2>
   <p>
-    A file with unfinished expressions is checked in full. The check exits with status 0 only if there are no other errors. While a <code>???</code> remains, the compiler produces no executable and identifies the code to complete:
+    <mark>A file with unfinished expressions is checked in full.</mark> The check exits with status 0 only if there are no other errors. While a <code>???</code> remains, the compiler produces no executable and identifies the code to complete:
   </p>
   <pre><code>$ heroes test holes.hero
 no binary: 2 holes in holes.hero
@@ -106,7 +106,7 @@ hole at holes.hero:28:74
 
   <h2>Why this is in the language rather than in an editor</h2>
   <p>
-    A person or model can get this information directly from the compiler, without installing an editor or extensions. The three characters <code>???</code> mark the unfinished code in the source.
+    <mark>A person or model can get this information directly from the compiler, without installing an editor or extensions.</mark> The three characters <code>???</code> mark the unfinished code in the source.
   </p>
   <figure class="example" data-src="examples/gallery/09-holes.hero" data-lines="34-35">
 <pre><code>function main()
