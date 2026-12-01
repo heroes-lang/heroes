@@ -444,16 +444,19 @@ hero_rebind_swap_masked(void *from, const void *to) {
  * first, so its range's end is seen (defect 2868); nothing of the context
  * switched to is read once the switch has returned (defect d-lane-d2745-1:
  * the program may have given it back). */
-__attribute__((noinline, no_sanitize("address"))) static int hero_rebind_swapcontext(void *from, const void *to) {
-    HeroSignalStack *own = hero_rebind_own();
-    hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
-    hero_rebind_range_leaving(own, (uintptr_t)__builtin_frame_address(0));
+__attribute__((used, visibility("hidden"), noinline, no_sanitize("address"))) int
+hero_rebind_swap_entered(void *from, const void *to, volatile uintptr_t *slots) {
+    HeroSignalStack *own = hero_signal_own_now();
     HeroSigSwitch outer;
     if (own != NULL) {
-        hero_signal_switch_open(own, (uintptr_t)__builtin_frame_address(0), (uintptr_t)from, (uintptr_t)to, &outer);
+        hero_signal_switch_open(own, (uintptr_t)__builtin_frame_address(0), (uintptr_t)from, (uintptr_t)to, &outer,
+                                slots);
     } else {
+        hero_signal_entry_done(slots);
         hero_signal_switch_none(&outer);
     }
+    hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
+    hero_rebind_range_leaving(own, (uintptr_t)__builtin_frame_address(0));
     uint64_t marks[HERO_SIG_DEPTH];
     unsigned gens[HERO_SIG_DEPTH];
     int n = 0;
@@ -830,13 +833,15 @@ __attribute__((noreturn, no_sanitize("address"))) static void hero_rebind__longj
  * (`rebind_entries.c`, the life of a range). The C library's own is called, never reached by a tail call, so its frames link
  * to this one while it switches (defect 2871); it returns only where it
  * refused the context. */
-__attribute__((noinline, no_sanitize("address"))) static int hero_rebind_setcontext(const void *context) {
-    HeroSignalStack *own = hero_rebind_own();
+__attribute__((used, visibility("hidden"), noinline, no_sanitize("address"))) int
+hero_rebind_set_entered(const void *context, volatile uintptr_t *slots) {
+    HeroSignalStack *own = hero_signal_own_now();
     HeroSigSwitch outer;
     if (own != NULL) {
-        hero_signal_switch_open(own, (uintptr_t)__builtin_frame_address(0), 0, (uintptr_t)context, &outer);
+        hero_signal_switch_open(own, (uintptr_t)__builtin_frame_address(0), 0, (uintptr_t)context, &outer, slots);
         hero_rebind_switch_begins(own, "setcontext", (uintptr_t)__builtin_frame_address(0), NULL, context);
     } else {
+        hero_signal_entry_done(slots);
         hero_signal_switch_none(&outer);
     }
     uintptr_t t = hero_rebind_set(context);
@@ -848,6 +853,95 @@ __attribute__((noinline, no_sanitize("address"))) static int hero_rebind_setcont
     if (own != NULL) hero_signal_switch_back(own, &outer, (uintptr_t)__builtin_frame_address(0));
     return r;
 }
+
+/* THE ENTRIES (defect 2916, `parts/sigguard.c`'s `hero_signal_in_entry`), as
+ * Linux's (`sigjump_save.c`): the slots a program's `swapcontext` and
+ * `setcontext` are bound to (`rebind_image.c`) are these few instructions,
+ * which keep both contexts in a frame of their own before any call, then
+ * call the wrappers above with where they lie; each wrapper clears them once
+ * its note is published. */
+#if defined(HERO_SIG_ENTRY_ASM) && defined(__aarch64__)
+__asm__(".text\n.p2align 2\n"
+        ".globl _hero_sig_entry_swap\n.private_extern _hero_sig_entry_swap\n"
+        ".globl _hero_sig_entry_swap_back\n.private_extern _hero_sig_entry_swap_back\n"
+        "_hero_sig_entry_swap:\n"
+        "  adrp x16, _hero_sig_entries_seen@PAGE\n"
+        "  ldrb w17, [x16, _hero_sig_entries_seen@PAGEOFF]\n"
+        "  cbnz w17, 1f\n"
+        "  mov w17, #1\n"
+        "  strb w17, [x16, _hero_sig_entries_seen@PAGEOFF]\n"
+        "1:\n"
+        "  stp x29, x30, [sp, #-32]!\n"
+        "  mov x29, sp\n"
+        "  stp x0, x1, [sp, #16]\n"
+        "  add x2, sp, #16\n"
+        "  bl _hero_rebind_swap_entered\n"
+        "_hero_sig_entry_swap_back:\n"
+        "  ldp x29, x30, [sp], #32\n"
+        "  ret\n"
+        ".p2align 2\n"
+        ".globl _hero_sig_entry_set\n.private_extern _hero_sig_entry_set\n"
+        ".globl _hero_sig_entry_set_back\n.private_extern _hero_sig_entry_set_back\n"
+        "_hero_sig_entry_set:\n"
+        "  adrp x16, _hero_sig_entries_seen@PAGE\n"
+        "  ldrb w17, [x16, _hero_sig_entries_seen@PAGEOFF]\n"
+        "  cbnz w17, 1f\n"
+        "  mov w17, #1\n"
+        "  strb w17, [x16, _hero_sig_entries_seen@PAGEOFF]\n"
+        "1:\n"
+        "  stp x29, x30, [sp, #-32]!\n"
+        "  mov x29, sp\n"
+        "  stp xzr, x0, [sp, #16]\n"
+        "  add x1, sp, #16\n"
+        "  bl _hero_rebind_set_entered\n"
+        "_hero_sig_entry_set_back:\n"
+        "  ldp x29, x30, [sp], #32\n"
+        "  ret\n");
+#define HERO_REBIND_SWAP_ENTRY ((void *)hero_sig_entry_swap)
+#define HERO_REBIND_SET_ENTRY ((void *)hero_sig_entry_set)
+#elif defined(HERO_SIG_ENTRY_ASM) && defined(__x86_64__)
+__asm__(".text\n.p2align 4\n"
+        ".globl _hero_sig_entry_swap\n.private_extern _hero_sig_entry_swap\n"
+        ".globl _hero_sig_entry_swap_back\n.private_extern _hero_sig_entry_swap_back\n"
+        "_hero_sig_entry_swap:\n"
+        "  cmpb $0, _hero_sig_entries_seen(%rip)\n"
+        "  jne 1f\n"
+        "  movb $1, _hero_sig_entries_seen(%rip)\n"
+        "1:\n"
+        "  push %rbp\n"
+        "  mov %rsp, %rbp\n"
+        "  push %rsi\n"
+        "  push %rdi\n"
+        "  mov %rsp, %rdx\n"
+        "  call _hero_rebind_swap_entered\n"
+        "_hero_sig_entry_swap_back:\n"
+        "  leave\n"
+        "  ret\n"
+        ".p2align 4\n"
+        ".globl _hero_sig_entry_set\n.private_extern _hero_sig_entry_set\n"
+        ".globl _hero_sig_entry_set_back\n.private_extern _hero_sig_entry_set_back\n"
+        "_hero_sig_entry_set:\n"
+        "  cmpb $0, _hero_sig_entries_seen(%rip)\n"
+        "  jne 1f\n"
+        "  movb $1, _hero_sig_entries_seen(%rip)\n"
+        "1:\n"
+        "  push %rbp\n"
+        "  mov %rsp, %rbp\n"
+        "  push %rdi\n"
+        "  push $0\n"
+        "  mov %rsp, %rsi\n"
+        "  call _hero_rebind_set_entered\n"
+        "_hero_sig_entry_set_back:\n"
+        "  leave\n"
+        "  ret\n");
+#define HERO_REBIND_SWAP_ENTRY ((void *)hero_sig_entry_swap)
+#define HERO_REBIND_SET_ENTRY ((void *)hero_sig_entry_set)
+#else
+static int hero_rebind_swapcontext(void *from, const void *to) { return hero_rebind_swap_entered(from, to, NULL); }
+static int hero_rebind_setcontext(const void *context) { return hero_rebind_set_entered(context, NULL); }
+#define HERO_REBIND_SWAP_ENTRY ((void *)hero_rebind_swapcontext)
+#define HERO_REBIND_SET_ENTRY ((void *)hero_rebind_setcontext)
+#endif
 
 /* The save points: on route A each records, with a frame below its caller's
  * stack pointer (`hero_rebind_below`, called here); on route C each only tells

@@ -1,0 +1,24 @@
+# Fixed 2026-12-01, defect 2916, lane h2916 (panel 263's ffi-pragmatist,
+# `gt.hero` mode 0): shape 0 with the handler on an alternate
+# signal stack.
+# Symptom: nothing stopped the switch: on push 6's tree, Linux arm64,
+# `sw_3: 1` at `-O2` 5 runs of 5 and at `-O0` 3 of 5 (one Segmentation
+# fault, one no delivery there in 30 s), AddressSanitizer's SEGV under both
+# `--sanitize` builds, 10 of 10; this Mac at `-O0`, `sw_3: 1`, 1 of 1.
+# Cause: step 199j's stop saw a switch only from its wrapper's note to the
+# moment the C library's load took the target's frame pointer, and a timer
+# lands outside that span, in the call's first steps (the wrapper's
+# prologue, its look-up of the thread's record, its copy of the old note)
+# or in the load's last ones: the deliveries `gt.hero` mode 0 died of, read
+# from their cores in Linux arm64 and on this Mac.
+# Fix: the program's `swapcontext` and `setcontext` are an entry of
+# assembly that keeps both contexts in a frame of its own before any call,
+# which the stop reads until the wrapper's note stands, and the C library's
+# load is known by its bounds, where the stop holds the interrupted stack
+# and frame pointers to the context the note says it loads
+# (`runtime/parts/sigguard.c`).
+extern "fixedbugs-2916-a-handler-switching-at-a-switchs-first-or-last-steps.h"
+    function sw_run(shape: i32) -> i64
+
+function main()
+    print("sw_3: ", sw_run(shape: 3))

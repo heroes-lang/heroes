@@ -704,11 +704,20 @@ static _Thread_local HeroSignalStack hero_signal_stack;
  * running into another's context, a race of the program's own that C alone
  * dies of too (forced: Bus error on this Mac, SIGTRAP as C alone, 3 of 3); the
  * same race wherever the signal lands after the program chose the context it
- * will switch to and before its wrapper has noted the switch, in the program's
- * own code or in the wrapper's first instructions, where no runtime has seen a
- * switch begin (`gt.h` of panel 263 with that window of its own widened by
- * a loop of 2000, Linux arm64, `-O0`: 20 runs of 20 died of SIGSEGV with
- * nothing said; lane sig-family-3, step 199t); and a handler installed where
+ * will switch to and before its call of `swapcontext` or `setcontext` begins,
+ * in the program's own code, where no runtime has seen a switch begin (`gt.h`
+ * of panel 263 with that window of its own widened by a loop of 2000, Linux
+ * arm64, `-O0`: 20 runs of 20 died of SIGSEGV with nothing said; lane
+ * sig-family-3, step 199t; and once defect 2916's entries stood, the five
+ * runs of 14,359 of `gt.hero` mode 0 at `-O0` and `-O2` in Linux arm64 that
+ * died outside the stop's words, every one at a delivery in the program's own
+ * code, read from their cores: `gt_switch_next` after `gt_cur = next`, and
+ * `setitimer` before the first switch); a load the C library makes of a
+ * context no wrapper asked for (glibc's of a coroutine's `uc_link` when its
+ * function returns) and the load's last steps where its bounds are not known
+ * (Darwin x86-64, a Darwin whose `setcontext` reads otherwise than
+ * `rebind_decode.c` expects); the first steps of a call on an architecture
+ * with no entry of assembly (glibc's others); and a handler installed where
  * no route stands. */
 #define HERO_SIG_SWITCH_WALK 8
 
@@ -745,8 +754,7 @@ static void hero_signal_switch_none(HeroSigSwitch *note) {
 /* The switch a wrapper begins, noted as the first thing the wrapper does: its
  * frame `frame` and its two contexts, the stack that frame lies on not yet
  * known (`lo` and `hi` 0, which `hero_signal_in_switch` then reads by the
- * kernel), the switch it is made inside of kept in `prev`, whose shadow is
- * cleared first as `hero_signal_switch_none` clears it. Until panel 263's gap
+ * kernel), the switch it is made inside of kept in `prev`. Until panel 263's gap
  * (d-p263-switch-stop-gap) the note was written only once the wrapper had
  * looked its frame's stack up among the ranges `makecontext` handed out and
  * asked every entry whether the switch must stop, and a delivery landing in
@@ -755,11 +763,26 @@ static void hero_signal_switch_none(HeroSigSwitch *note) {
  * through a frame the race had reused faulted in words that blame a handle
  * (Linux arm64, `gt.hero` mode 0, `main` at beecb6c30: 7 runs of 100 at `-O0`,
  * the dying runs' deliveries read from their cores in `hero_sig_range_slot`
- * and in the stop's own loop; 7 of 50 under `--sanitize`). */
-static void hero_signal_switch_open(HeroSignalStack *own, uintptr_t frame, uintptr_t from, uintptr_t to,
-                                    HeroSigSwitch *prev) {
-    hero_signal_switch_none(prev);
-    *prev = own->switching;
+ * and in the stop's own loop; 7 of 50 under `--sanitize`).
+ * WHAT CAME BEFORE THE NOTE IS THE ENTRY'S (defect 2916): the wrapper's own
+ * first steps, the look-up of the thread's record and the copy of the note
+ * it replaces, still came before it, and every run of `gt.hero` mode 0 that
+ * died outside the stop's words died at a delivery landing there (Linux
+ * arm64, push 6's tree: the cores of 9 of 10, at `swapcontext+0`, in
+ * `pthread_getspecific`, in the record's look-up and in the C library's
+ * `memcpy` of the old note; this Mac, 2 of 2). So the wrapper is reached
+ * through an entry of assembly that keeps both contexts in a frame of its own
+ * before any call (`hero_sig_entry_swap`, `hero_sig_entry_set`), the record
+ * is looked up inline (`hero_signal_own_now`), and the old note is read into
+ * registers, never copied by the C library, before the new one is published;
+ * then the entry's two words are cleared (`slots`, NULL where none), and only
+ * then is the frame's copy of the old note written, its shadow cleared first
+ * as `hero_signal_switch_none` clears it. */
+__attribute__((always_inline, no_sanitize("address"))) static inline void
+hero_signal_switch_open(HeroSignalStack *own, uintptr_t frame, uintptr_t from, uintptr_t to, HeroSigSwitch *prev,
+                        volatile uintptr_t *slots) {
+    uintptr_t was_frame = own->switching.frame, was_lo = own->switching.lo, was_hi = own->switching.hi;
+    uintptr_t was_from = own->switching.from, was_to = own->switching.to;
     own->switching.frame = 0;
     atomic_signal_fence(memory_order_seq_cst);
     own->switching.lo = 0;
@@ -768,6 +791,28 @@ static void hero_signal_switch_open(HeroSignalStack *own, uintptr_t frame, uintp
     own->switching.to = to;
     atomic_signal_fence(memory_order_seq_cst);
     own->switching.frame = frame;
+    atomic_signal_fence(memory_order_seq_cst);
+    if (slots != NULL) {
+        slots[0] = 0;
+        slots[1] = 0;
+    }
+    atomic_signal_fence(memory_order_seq_cst);
+    hero_signal_switch_none(prev);
+    prev->frame = was_frame;
+    prev->lo = was_lo;
+    prev->hi = was_hi;
+    prev->from = was_from;
+    prev->to = was_to;
+}
+
+/* An entry whose wrapper notes no switch (a thread this runtime never
+ * claimed) clears its two words all the same, so no later delivery reads
+ * them as a switch begun. */
+__attribute__((always_inline)) static inline void hero_signal_entry_done(volatile uintptr_t *slots) {
+    if (slots == NULL) return;
+    slots[0] = 0;
+    slots[1] = 0;
+    atomic_signal_fence(memory_order_seq_cst);
 }
 
 /* The switch `next` begins, the wrapper of `call` asking: refused where the
@@ -853,12 +898,10 @@ static bool hero_signal_word(uintptr_t at, uintptr_t *word);
  * handler resumes frames it left (`run/fixedbugs-2702-a-handler-swapped-away-
  * from-and-resumed-after-it-was-left-form-0-on-the-own-stack-is-refused` and
  * its form 2, this repair's first run of them). */
-__attribute__((no_sanitize("address"))) static bool hero_signal_in_switch(const HeroSignalStack *own,
-                                                                          void *context) {
+__attribute__((no_sanitize("address"))) static bool hero_signal_in_noted(const HeroSignalStack *own, uintptr_t fp,
+                                                                        uintptr_t sp) {
     uintptr_t f = own->switching.frame;
-    if (f == 0 || context == NULL) return false;
-    uintptr_t pc = 0, fp = 0, sp = 0, lr = 0;
-    hero_stack_regs(context, &pc, &fp, &sp, &lr);
+    if (f == 0) return false;
     bool known = own->switching.hi > own->switching.lo;
     uintptr_t lo = known ? own->switching.lo : sp, hi = known ? own->switching.hi : f + 16;
     for (int i = 0; i < HERO_SIG_SWITCH_WALK; i += 1) {
@@ -874,6 +917,213 @@ __attribute__((no_sanitize("address"))) static bool hero_signal_in_switch(const 
         fp = next;
     }
     return false;
+}
+
+/* THE C LIBRARY'S LOAD OF THE TARGET (defect 2916). A switch's last steps
+ * are the C library's own load of the context it switches to, and the load
+ * takes the target's frame pointer before it branches there: glibc 2.41's
+ * `setcontext` on Linux arm64, which its `swapcontext` ends in, loads x29 at
+ * +76, the stack pointer at +88 and branches at +292; Darwin's `_setcontext`
+ * the stack pointer at +76, x29 at +88, and returns at +144 (both read in
+ * lldb). From there the interrupted frame records are the target's, and the
+ * walk above never reached the noted frame: one death of four at `-O2` in
+ * Linux arm64 was a delivery at `setcontext+84`, its handler's switch let
+ * through. So the code of each such load is known by its bounds (glibc's
+ * `swapcontext` and `setcontext` by their symbols' sizes, `sigjump.c`;
+ * Darwin's `_setcontext` by its words, `rebind_decode.c`), and a delivery
+ * there is inside the switch noted where the C library is loading the very
+ * context the note names: the interrupted stack pointer is that context's
+ * own (above it by what x86-64 pushes, 16 bytes at most), or its frame
+ * pointer is while the stack pointer still lies on the noted stack below the
+ * noted frame. A load the C library makes of another context, as glibc's of
+ * a coroutine's `uc_link` when its function returns, is no switch noted. The
+ * two words of the target are copied by the kernel, and only for a delivery
+ * inside such a load. Where no load's bounds are known (Darwin x86-64, a
+ * Darwin whose `setcontext` reads otherwise) this reaches nothing, as before. */
+static _Atomic uintptr_t hero_signal_load_lo[2];
+static _Atomic uintptr_t hero_signal_load_hi[2];
+
+#if !defined(__APPLE__) || defined(__aarch64__)
+static void hero_signal_load_is(int k, uintptr_t lo, uintptr_t hi) {
+    if (k < 0 || k > 1 || hi <= lo) return;
+    atomic_store_explicit(&hero_signal_load_hi[k], hi, memory_order_relaxed);
+    atomic_store_explicit(&hero_signal_load_lo[k], lo, memory_order_release);
+}
+#endif
+
+/* Where a context keeps its stack and frame pointers, which the load takes. */
+#if defined(__APPLE__) && defined(__aarch64__)
+#define HERO_SIG_CTX_SP ((uintptr_t)0x148)
+#define HERO_SIG_CTX_FP ((uintptr_t)0x138)
+static inline uintptr_t hero_signal_strip(uintptr_t p) {
+    __asm__("xpacd %0" : "+r"(p));
+    return p;
+}
+#elif defined(__linux__) && defined(__aarch64__)
+#define HERO_SIG_CTX_SP ((uintptr_t)offsetof(ucontext_t, uc_mcontext.sp))
+#define HERO_SIG_CTX_FP ((uintptr_t)offsetof(ucontext_t, uc_mcontext.regs) + 29 * sizeof(uintptr_t))
+static inline uintptr_t hero_signal_strip(uintptr_t p) { return p; }
+#elif defined(__linux__) && defined(__x86_64__)
+#define HERO_SIG_CTX_SP ((uintptr_t)offsetof(ucontext_t, uc_mcontext.gregs) + REG_RSP * sizeof(greg_t))
+#define HERO_SIG_CTX_FP ((uintptr_t)offsetof(ucontext_t, uc_mcontext.gregs) + REG_RBP * sizeof(greg_t))
+static inline uintptr_t hero_signal_strip(uintptr_t p) { return p; }
+#else
+#define HERO_SIG_CTX_SP ((uintptr_t)0)
+#define HERO_SIG_CTX_FP ((uintptr_t)0)
+static inline uintptr_t hero_signal_strip(uintptr_t p) { return p; }
+#endif
+
+__attribute__((no_sanitize("address"))) static bool hero_signal_loading(const HeroSignalStack *own, uintptr_t pc,
+                                                                       uintptr_t fp, uintptr_t sp) {
+    uintptr_t f = own->switching.frame, lo = own->switching.lo, hi = own->switching.hi, to = own->switching.to;
+    if (f == 0 || hi <= lo || to == 0 || HERO_SIG_CTX_SP == 0) return false;
+    bool in = false;
+    for (int k = 0; k < 2; k += 1) {
+        uintptr_t at = atomic_load_explicit(&hero_signal_load_lo[k], memory_order_acquire);
+        if (at != 0 && pc >= at && pc < atomic_load_explicit(&hero_signal_load_hi[k], memory_order_relaxed)) in = true;
+    }
+    if (!in) return false;
+    uintptr_t its_sp = 0, its_fp = 0;
+    if (hero_signal_word(to + HERO_SIG_CTX_SP, &its_sp)) {
+        its_sp = hero_signal_strip(its_sp);
+        if (its_sp != 0 && sp <= its_sp && its_sp - sp <= 16) return true;
+    }
+    if (sp < lo || sp >= f || !hero_signal_word(to + HERO_SIG_CTX_FP, &its_fp)) return false;
+    its_fp = hero_signal_strip(its_fp);
+    return its_fp != 0 && fp == its_fp;
+}
+
+/* THE ENTRY'S OWN STEPS (defect 2916). A program's `swapcontext` and
+ * `setcontext` reach this runtime's wrappers through an entry of assembly
+ * (`sigjump_save.c` on Linux, `rebind_jump.c` on Darwin) whose first
+ * instructions keep both contexts in a frame of its own, `from` (0 for
+ * `setcontext`) and `to`, then call the wrapper, which clears them once its
+ * note is published. So a delivery before the note reads the switch here: in
+ * the entry's own instructions, from the registers the contexts came in; in
+ * the wrapper's first steps or the one call it makes before its note, the
+ * C library's leaf `pthread_getspecific`, from the entry's frame, found as
+ * the frame record whose return address is the entry's own, or, inside the
+ * wrapper's prologue before its record stands, as the frame pointer itself
+ * where the return address is still in the link register (x86-64: on top of
+ * the stack, or under the frame pointer the prologue pushed). Two records at
+ * most are read above the interrupted stack pointer, within
+ * HERO_SIG_ENTRY_REACH bytes, each word copied by the kernel. */
+#if (defined(__aarch64__) || defined(__x86_64__)) && !defined(HERO_SIG_ENTRY_IN_C)
+#define HERO_SIG_ENTRY_ASM 1
+#endif
+
+#if defined(HERO_SIG_ENTRY_ASM)
+extern char hero_sig_entry_swap[], hero_sig_entry_swap_back[], hero_sig_entry_set[], hero_sig_entry_set_back[];
+/* 1 once any entry has run in this process, written by the entry itself
+ * before its frame (a load first, so the line is written once): until then
+ * no frame record can return into one, and a delivery reads no record. */
+__attribute__((visibility("hidden"), used)) volatile unsigned char hero_sig_entries_seen = 0;
+#define HERO_SIG_ENTRY_WALK 2
+#define HERO_SIG_ENTRY_REACH ((uintptr_t)64 << 10)
+#if defined(__aarch64__)
+#define HERO_SIG_ENTRY_SLOTS 16
+#else
+#define HERO_SIG_ENTRY_SLOTS (-16)
+#endif
+
+/* The first two arguments the interrupted code holds. */
+static void hero_signal_args(void *ctx, uintptr_t *a0, uintptr_t *a1) {
+    ucontext_t *uc = (ucontext_t *)ctx;
+#if defined(__APPLE__) && defined(__aarch64__)
+    *a0 = (uintptr_t)uc->uc_mcontext->__ss.__x[0];
+    *a1 = (uintptr_t)uc->uc_mcontext->__ss.__x[1];
+#elif defined(__APPLE__) && defined(__x86_64__)
+    *a0 = (uintptr_t)uc->uc_mcontext->__ss.__rdi;
+    *a1 = (uintptr_t)uc->uc_mcontext->__ss.__rsi;
+#elif defined(__linux__) && defined(__x86_64__)
+    *a0 = (uintptr_t)uc->uc_mcontext.gregs[REG_RDI];
+    *a1 = (uintptr_t)uc->uc_mcontext.gregs[REG_RSI];
+#elif defined(__linux__) && defined(__aarch64__)
+    *a0 = (uintptr_t)uc->uc_mcontext.regs[0];
+    *a1 = (uintptr_t)uc->uc_mcontext.regs[1];
+#else
+    (void)uc;
+    *a0 = 0;
+    *a1 = 0;
+#endif
+}
+
+static bool hero_signal_entry_back(uintptr_t w) {
+    return w == (uintptr_t)hero_sig_entry_swap_back || w == (uintptr_t)hero_sig_entry_set_back;
+}
+
+__attribute__((no_sanitize("address"))) static bool hero_signal_in_entry(void *context, uintptr_t pc, uintptr_t fp,
+                                                                        uintptr_t sp, uintptr_t lr, uintptr_t *from,
+                                                                        uintptr_t *to) {
+    uintptr_t a0 = 0, a1 = 0;
+    if (pc >= (uintptr_t)hero_sig_entry_swap && pc < (uintptr_t)hero_sig_entry_swap_back) {
+        hero_signal_args(context, &a0, &a1);
+        *from = a0;
+        *to = a1;
+        return a1 != 0;
+    }
+    if (pc >= (uintptr_t)hero_sig_entry_set && pc < (uintptr_t)hero_sig_entry_set_back) {
+        hero_signal_args(context, &a0, &a1);
+        *from = 0;
+        *to = a0;
+        return a0 != 0;
+    }
+    if (hero_sig_entries_seen == 0) return false;
+    uintptr_t s = 0, r = fp;
+    for (int i = 0; i < HERO_SIG_ENTRY_WALK; i += 1) {
+        if (r < sp || r - sp > HERO_SIG_ENTRY_REACH || (r & 7) != 0) break;
+        uintptr_t up = 0, back = 0;
+        if (!hero_signal_word(r + 8, &back) || !hero_signal_word(r, &up)) break;
+        if (hero_signal_entry_back(back)) {
+            s = up;
+            break;
+        }
+        if (up <= r) break;
+        r = up;
+    }
+    /* The wrapper's prologue, before its own record stands: the frame pointer
+     * is still the entry's, which the walk read as the program's. */
+#if defined(__aarch64__)
+    if (s == 0 && hero_signal_entry_back(lr)) s = fp;
+#else
+    (void)lr;
+    uintptr_t top = 0;
+    if (s == 0 && hero_signal_word(sp, &top) && hero_signal_entry_back(top)) s = fp;
+    if (s == 0 && hero_signal_word(sp + 8, &top) && hero_signal_entry_back(top)) s = fp;
+#endif
+    if (s == 0 || s < sp || s - sp > HERO_SIG_ENTRY_REACH || (s & 7) != 0) return false;
+    uintptr_t was_from = 0, was_to = 0;
+    uintptr_t at = (uintptr_t)((intptr_t)s + HERO_SIG_ENTRY_SLOTS);
+    if (!hero_signal_word(at + 8, &was_to) || was_to == 0 || !hero_signal_word(at, &was_from)) return false;
+    *from = was_from;
+    *to = was_to;
+    return true;
+}
+#endif
+
+/* Whether a delivery, its context `context`, interrupted a switch of this
+ * thread before it loaded its target, and that switch's two contexts: one
+ * its wrapper noted, the frame records reaching the noted frame or the C
+ * library loading the noted target; or one whose entry has not yet reached
+ * its note. */
+__attribute__((no_sanitize("address"))) static bool hero_signal_in_switch(const HeroSignalStack *own, void *context,
+                                                                         uintptr_t *from, uintptr_t *to) {
+    *from = 0;
+    *to = 0;
+    if (context == NULL) return false;
+    uintptr_t pc = 0, fp = 0, sp = 0, lr = 0;
+    hero_stack_regs(context, &pc, &fp, &sp, &lr);
+    if (hero_signal_in_noted(own, fp, sp) || hero_signal_loading(own, pc, fp, sp)) {
+        *from = own->switching.from;
+        *to = own->switching.to;
+        return true;
+    }
+#if defined(HERO_SIG_ENTRY_ASM)
+    return hero_signal_in_entry(context, pc, fp, sp, lr, from, to);
+#else
+    (void)lr;
+    return false;
+#endif
 }
 
 /* A delivery's entry, `mine` its serial, given the stack pointer the signal
@@ -894,13 +1144,13 @@ __attribute__((no_sanitize("address"))) static void hero_signal_mark_from(HeroSi
 }
 
 /* A delivery's entry, `mine` its serial, given the contexts of the switch
- * noted where the signal interrupted it (`cut`). */
-static void hero_signal_mark_cut(HeroSignalStack *own, uint64_t mine, bool cut) {
+ * the signal interrupted (`cut`, the two `hero_signal_in_switch` read). */
+static void hero_signal_mark_cut(HeroSignalStack *own, uint64_t mine, bool cut, uintptr_t from, uintptr_t to) {
     if (!cut || mine == 0) return;
     for (int i = own->depth - 1; i >= 0; i -= 1) {
         if (own->entries[i].serial == mine) {
-            own->entries[i].cut_from = own->switching.from;
-            own->entries[i].cut_to = own->switching.to;
+            own->entries[i].cut_from = from;
+            own->entries[i].cut_to = to;
             return;
         }
     }
@@ -922,6 +1172,17 @@ static bool hero_rebind_coroutine_top(uintptr_t frame, uintptr_t *top);
  * and whether it is: 0 not yet, 1 being made, 2 made. */
 static _Atomic pthread_key_t hero_signal_key;
 static _Atomic int hero_signal_keyed = 0;
+
+#if defined(HERO_SIG_WRAPS) || defined(HERO_SIG_REBIND)
+/* The claimed thread's record, as `hero_sig_own` and `hero_rebind_own` find
+ * it, through the thread key, never a thread-local access; inline, so the
+ * switch's wrappers make no call of their own before their note but the C
+ * library's leaf `pthread_getspecific` (defect 2916). */
+__attribute__((always_inline)) static inline HeroSignalStack *hero_signal_own_now(void) {
+    if (atomic_load_explicit(&hero_signal_keyed, memory_order_acquire) != 2) return NULL;
+    return pthread_getspecific(atomic_load_explicit(&hero_signal_key, memory_order_relaxed));
+}
+#endif
 
 /* 2492's refusal (`parts/thread.c`), async-signal-safe. */
 static _Noreturn void hero_thread_refuse(const char *what);

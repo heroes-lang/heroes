@@ -483,6 +483,19 @@ hero_rebind_cal_load(hero_rebind_load_fn load) {
     return kept && loads == 1;
 }
 
+/* The bounds of `_setcontext`, where a switch's last steps load the target
+ * (defect 2916, `sigguard.c`'s `hero_signal_loading`): from its first word to
+ * its first return, `retab`, `retaa` or `ret` (`retab` at +144 on this Mac,
+ * lldb, 2026-12-01), read within 64 words; none where no return is there. */
+static void hero_rebind_load_bounds(const uint32_t *t) {
+    for (int i = 13; i < 64; i += 1) {
+        if (t[i] == 0xd65f0fffu || t[i] == 0xd65f0bffu || t[i] == 0xd65f03c0u) {
+            hero_signal_load_is(0, (uintptr_t)t, (uintptr_t)(t + i + 1));
+            return;
+        }
+    }
+}
+
 __attribute__((noinline, no_sanitize("address"))) static void hero_rebind_cal_set(void) {
     uintptr_t at = hero_rebind_strip_i((uintptr_t)atomic_load(&hero_rebind_real_setcontext));
     if (at == 0 || atomic_load(&hero_rebind_real_getcontext) == NULL) return;
@@ -502,6 +515,7 @@ __attribute__((noinline, no_sanitize("address"))) static void hero_rebind_cal_se
     }
     hero_rebind_load_fn load = (hero_rebind_load_fn)(uintptr_t)t;
     if (!hero_rebind_cal_load(load)) return;
+    hero_rebind_load_bounds(t);
     atomic_store_explicit(&hero_rebind_real__setcontext, load, memory_order_release);
 }
 
