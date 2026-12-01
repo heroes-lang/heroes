@@ -110,7 +110,7 @@
     campi condividono tutti lo stesso pezzo di memoria. E la regola che il
     rapporto su Oberon si dà, che quello che non dice si ricava dalle regole che
     enuncia o è taciuto di proposito, è un criterio che la specifica di Heroes
-    applica a se stessa: dice apertamente che non ci sono funzioni anonime,
+    applica a sé stessa: dice apertamente che non ci sono funzioni anonime,
     funzioni scritte sul posto senza un nome, perché niente nelle sue regole
     permette di ricavarlo.</li>
   </ul>
@@ -139,10 +139,10 @@
     quindi una scritta come corpo breve di un caso di <code>match</code>, la
     forma che sceglie fra più casi, come in <code>=&gt; x = 5</code>, è
     rifiutata già mentre il programma viene letto. Il controllo di Rust per un
-    tipo che contiene se stesso una volta ha esaurito lo stack, la memoria in
+    tipo che contiene sé stesso una volta ha esaurito lo stack, la memoria in
     cui un programma tiene traccia delle sue chiamate, e per questo il controllo
     di Heroes su un tipo così lo percorre un passo alla volta invece di chiamare
-    se stesso sempre più a fondo.</li>
+    sé stesso sempre più a fondo.</li>
     <li><b>Rust</b> e <b>Zig</b> insieme: un float, un numero con la parte
     decimale, non può essere la chiave di una mappa. La mappa di Rust chiede
     alle sue chiavi l&rsquo;uguaglianza e un hash, un numero ricavato dalla
@@ -185,7 +185,7 @@
     Gli escape sono divisi come in Go (un escape è una barra rovesciata che
     cambia il senso del carattere che segue): quello dell&rsquo;apice vale solo
     in un carattere scritto fra apici, quello delle virgolette solo in un testo
-    fra virgolette. Una struttura che contiene se stessa direttamente, o dentro
+    fra virgolette. Una struttura che contiene sé stessa direttamente, o dentro
     un array, una lista di valori, è rifiutata come un tipo senza dimensione,
     come la rifiuta Go, e il messaggio nomina tutto il giro dei tipi, la
     correzione che Go ha fatto quando il suo errore ne nominava uno solo. Quello
@@ -533,7 +533,7 @@
     programma gira, porta la parola <code>scope</code>, mentre la funzione
     passata ad <code>atexit</code>, che il C conserva per chiamarla quando il
     programma finisce, non porta nessun segno.</li>
-    <li><b>GCC</b>: il Progetto GNU. Quando GCC compila se stesso in più fasi, si
+    <li><b>GCC</b>: il Progetto GNU. Quando GCC compila sé stesso in più fasi, si
     confrontano i compilatori della seconda e della terza fase, e se sono diversi
     di solito è il compilatore della seconda ad aver compilato GCC in modo
     sbagliato. Il suo strumento che cerca errori nel codice senza eseguirlo sa
@@ -574,7 +574,7 @@
     quel motivo.</li>
     <li><b>APL</b> di nuovo, nella direzione opposta: la notazione
     ultracompatta è l&rsquo;unico punto in cui questo progetto cita
-    <a href="https://en.wikipedia.org/wiki/Kenneth_E._Iverson">Iverson</a> contro se stesso. Heroes preferisce forme più esplicite per aiutare i modelli a leggere e generare codice.</li>
+    <a href="https://en.wikipedia.org/wiki/Kenneth_E._Iverson">Iverson</a> contro sé stesso. Heroes preferisce forme più esplicite per aiutare i modelli a leggere e generare codice.</li>
     <li><b>R e MATLAB</b> di nuovo: documentano i costi delle copie quando si modificano dati condivisi. Anche in Heroes, una modifica può richiedere di copiare la struttura: è un costo da considerare nei cicli.</li>
     <li><b>Unison</b>: Paul Chiusano e Rúnar Bjarnason. Il codice
     conservato come albero con i nomi come etichette: l&rsquo;origine di

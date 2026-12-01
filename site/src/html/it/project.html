@@ -4,10 +4,10 @@
     <span class="nod">· <a href="/it/about/thanks/#a-new-career-in-a-new-town">a new career in a new town</a></span>
   </div>
   <p class="lede">
-    Come verificare che il compilatore compili se stesso, come si valutano le modifiche al linguaggio e quali sono i venti principi stampati da <code>heroes this</code>. <a href="/it/log/">Il diario di costruzione</a>, una voce per ogni fase del progetto, ha una pagina sua.
+    Come verificare che il compilatore compili sé stesso, come si valutano le modifiche al linguaggio e quali sono i venti principi stampati da <code>heroes this</code>. <a href="/it/log/">Il diario di costruzione</a>, una voce per ogni fase del progetto, ha una pagina sua.
   </p>
 
-  <h2 id="self-hosted">Come verificare che compili se stesso</h2>
+  <h2 id="self-hosted">Come verificare che compili sé stesso</h2>
   <p>
     Il compilatore di Heroes è scritto in Heroes. Compilarlo richiede dati annidati, tabelle di nomi, ricorsione, gestione degli errori e programmi distribuiti su più file. È una prova concreta di come il linguaggio gestisce un programma complesso.
   </p>
@@ -21,7 +21,7 @@ $ cmp out.c seed/heroes.c
 <span class="c">                    (cmp non stampa niente: non un byte di differenza)</span>
 
   seed/heroes.c   il C che il repository contiene: la via d&rsquo;ingresso
-  out.c           quello che il compilatore scrive compilando se stesso
+  out.c           quello che il compilatore scrive compilando sé stesso
 
 <span class="c">  oltre venti megabyte di C, e più di 250.000 righe</span></code></pre>
   <p>
@@ -42,7 +42,7 @@ $ cmp out.c seed/heroes.c
 
   <h3>Gli errori trovati compilando i propri sorgenti</h3>
   <p>
-    Il nuovo compilatore ha inizialmente rifiutato i propri sorgenti: segnalava, per errore, una struttura che conteneva se stessa. L&rsquo;indagine ha individuato difetti sia nel compilatore nuovo sia in quello precedente. Uno riguardava la sottolineatura dei messaggi d&rsquo;errore, che copriva l&rsquo;annotazione usata dal test per verificarne la posizione.
+    Il nuovo compilatore ha inizialmente rifiutato i propri sorgenti: segnalava, per errore, una struttura che conteneva sé stessa. L&rsquo;indagine ha individuato difetti sia nel compilatore nuovo sia in quello precedente. Uno riguardava la sottolineatura dei messaggi d&rsquo;errore, che copriva l&rsquo;annotazione usata dal test per verificarne la posizione.
   </p>
   <p>
     Compilare i sorgenti del compilatore mette alla prova molte forme del linguaggio nello stesso programma. Diversi difetti avevano la stessa causa: un salto di ciclo dentro un ramo di <code>match</code> saltava l&rsquo;istruzione che aggiornava un indice gestito a mano.
