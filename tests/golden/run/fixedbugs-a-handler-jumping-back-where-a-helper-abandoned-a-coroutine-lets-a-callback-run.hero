@@ -1,0 +1,33 @@
+# Fixed 2026-12-01, defect d-lane-stalerange-2, lane stalerange (step 261b): a
+# helper carves 256 KiB from `main`'s own stack, hands it to `makecontext`,
+# enters the coroutine, is switched back to and returns, the coroutine never
+# resumed; then on `main`, 64 KiB, 2 KiB and 256 bytes over the block's
+# lowest byte, a save point by `sigsetjmp`, SIGUSR1 raised there, its handler
+# jumping back by `siglongjmp`, and `answer` called back after the jump.
+# Correct.
+# Symptom: before, in Linux arm64 at `-O0` and `-O2`, at 256 bytes: `panic:
+# ...answer was called after C, inside a signal handler, jumped ... onto a
+# stack a context switch had entered and this runtime has not seen end`,
+# where the landing was `main`'s own stack.
+# Cause: the abandoned coroutine's range read alive for ever, so the landing
+# was read as one onto the coroutine, which may leave the handler standing.
+# Fix: the range ends where the frame it lies in or the coroutine's own
+# outermost frame was written over, or the thread was seen above it
+# (`runtime/parts/sigentries.c`, `hero_sig_range_gone`, and its twin).
+extern "fixedbugs-carved-once-handler.h"
+    function ch_carve() -> i64
+    function ch_jump(cb: (function(i64) -> i64), n: i64, above: i64) -> i64
+
+function answer(n: i64) -> i64
+    return n * 10
+
+function main()
+    print("carved, its coroutine abandoned: ", ch_carve())
+
+    for above in [65536, 2048, 256]
+        print(
+            "a handler's jump back to a save ",
+            above,
+            " bytes over the block, then a callback: ",
+            ch_jump(cb: answer, n: 41, above: above)
+        )

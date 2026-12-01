@@ -1,0 +1,4 @@
+carved, its coroutine abandoned: 1
+a context saved 256 bytes over the block: the callback left by setcontext 20000 times
+a context saved 128 bytes over the block: the callback left by setcontext 20000 times
+the helper again, carving nothing, 128 bytes over the block: 20000 times

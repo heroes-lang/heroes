@@ -951,9 +951,22 @@ static _Atomic uintptr_t hero_signal_threads_lo[HERO_SIGNAL_THREADS];
 static _Atomic uintptr_t hero_signal_threads_hi[HERO_SIGNAL_THREADS];
 static _Atomic int hero_signal_threads_taken[HERO_SIGNAL_THREADS];
 
+#if defined(HERO_SIG_WRAPS)
+static void hero_sig_ranges_claimed(uintptr_t lo, uintptr_t hi);
+#elif defined(HERO_SIG_REBIND)
+static void hero_rebind_ranges_claimed(uintptr_t lo, uintptr_t hi);
+#endif
+
 static void hero_signal_thread_kept(HeroSignalStack *own) {
     own->thread_at = 0;
     if (own->hi <= own->lo) return;
+    /* A range named over this thread's own stack before it was claimed is
+     * memory given back and taken again (lane stalerange). */
+#if defined(HERO_SIG_WRAPS)
+    hero_sig_ranges_claimed(own->lo, own->hi);
+#elif defined(HERO_SIG_REBIND)
+    hero_rebind_ranges_claimed(own->lo, own->hi);
+#endif
     for (int i = 0; i < HERO_SIGNAL_THREADS; i += 1) {
         int none = 0;
         if (atomic_compare_exchange_strong(&hero_signal_threads_taken[i], &none, 1)) {
@@ -987,6 +1000,98 @@ __attribute__((unused)) static bool hero_signal_on_another(const HeroSignalStack
         if (at < hi) return true;
     }
     return false;
+}
+
+/* THE FRAME A CARVED RANGE LIES IN (lane stalerange, d-lane-stalerange-2). A
+ * range `makecontext` is handed inside the calling thread's own stack lies in
+ * the frame of a function of that thread, which carved it (an `alloca`, a
+ * local array); it is memory only while that frame stands, and nothing the
+ * runtime sees marks the frame's return. So at `makecontext` the chain of
+ * frame records is climbed from the call to the first record at or above the
+ * range's top: the carving function's own, or a caller's, every one of them a
+ * frame that stands at least as long as the carving one, since the frames
+ * between the call and the range are the carving function's callees. Its two
+ * words, the frame pointer and the return address it saved, are kept; a frame
+ * writes them in its prologue and never again while it stands, so once they
+ * differ the carving frame has returned and the range names memory that is no
+ * longer the coroutine's: dead to every question of its life, whatever a
+ * switch once did. Measured before it was written (lane stalerange's `chain`
+ * probe, the four builds, this Mac and Linux arm64, clang): the first record
+ * above a block carved by `alloca` or as a local array is the carving
+ * helper's own, and its words change once the helper returned and another
+ * call stood there.
+ *
+ * Only on AArch64, whose two systems here keep frame records (Darwin's ABI,
+ * and clang's default on Linux, measured); a record is believed only where it
+ * is 16-aligned, rises inside the thread's stack, and the return address it
+ * saved follows a call instruction (`BL`, `BLR` or an authenticated `BLR`),
+ * so a register holding something else is never read as one. Where the chain
+ * is not so (C built without frame records between the call and the carving
+ * frame) no record is kept, and the range is read by its life alone, as
+ * before. A record that comes back unchanged though its frame returned (the
+ * same call made again at the same depth, lane stalerange's ABA probes, this
+ * Mac and Linux arm64 at `-O0`) is answered by the coroutine's own outermost
+ * frame, kept when the runtime sees it leave (`hero_sig_range_leaving`), and
+ * on glibc by the thread's own frames found standing in the range
+ * (`hero_sig_ranges_seen`); and every hook that sees the thread run on its own
+ * stack above a carved range ends it. */
+#if defined(__aarch64__)
+static bool hero_stack_called(uintptr_t ret) {
+    if ((ret & 3) != 0 || ret < 8) return false;
+    uintptr_t at = ret - 4, word = 0;
+    if (!hero_signal_word(at & ~(uintptr_t)7, &word)) return false;
+    uint32_t insn = (uint32_t)((at & 4) != 0 ? word >> 32 : word);
+    return (insn & 0xFC000000u) == 0x94000000u || (insn & 0xFFFFFC1Fu) == 0xD63F0000u ||
+           (insn & 0xFEFFF800u) == 0xD63F0800u;
+}
+#endif
+
+/* The record above `[range_lo, range_hi)` in the chain from `fp`, on the
+ * stack `[lo, hi)`: true with its address and its two words where every
+ * record on the way is believed. Called by `makecontext`'s hook, never inside
+ * a signal; the words below `hi` and above the calling frame are mapped. */
+__attribute__((unused)) static bool hero_stack_anchor_find(uintptr_t fp, uintptr_t lo, uintptr_t hi, uintptr_t range_lo,
+                                                           uintptr_t range_hi, uintptr_t *at, uintptr_t *w0,
+                                                           uintptr_t *w1) {
+#if defined(__aarch64__)
+    for (int step = 0; step < 4096; step += 1) {
+        if ((fp & 15) != 0 || fp < lo || hi - fp < 16) return false;
+        if (fp >= range_lo && fp < range_hi) return false;
+        const volatile uintptr_t *rec = (const volatile uintptr_t *)fp;
+        uintptr_t next = rec[0], ret = rec[1];
+        if (!hero_stack_called(ret)) return false;
+        if (fp >= range_hi) {
+            *at = fp;
+            *w0 = next;
+            *w1 = ret;
+            return true;
+        }
+        if (next <= fp) return false;
+        fp = next;
+    }
+#else
+    (void)fp, (void)lo, (void)hi, (void)range_lo, (void)range_hi, (void)at, (void)w0, (void)w1;
+#endif
+    return false;
+}
+
+/* Whether the record kept at `at` no longer holds `w0` and `w1`: its frame
+ * returned. Read by a load on the thread whose stack `[lo, hi)` (`own`, NULL
+ * for none) holds it, else copied by the kernel (`hero_signal_word`), which
+ * answers for a stack already gone rather than faulting: a record the kernel
+ * cannot copy where it copies this frame's own word is memory that is gone. A
+ * kernel refusing every copy says nothing, and the record stands. Atomic
+ * loads and system calls alone: inside a signal. */
+__attribute__((unused)) static bool hero_stack_anchor_moved(const HeroSignalStack *own, uintptr_t at, uintptr_t w0,
+                                                            uintptr_t w1) {
+    if (own != NULL && own->hi > own->lo && at >= own->lo && own->hi - at >= 16) {
+        const volatile uintptr_t *rec = (const volatile uintptr_t *)at;
+        return rec[0] != w0 || rec[1] != w1;
+    }
+    uintptr_t a = 0, b = 0;
+    if (hero_signal_word(at, &a) && hero_signal_word(at + sizeof(uintptr_t), &b)) return a != w0 || b != w1;
+    uintptr_t probe = 0;
+    return hero_signal_word((uintptr_t)&probe, &probe);
 }
 
 /* The refusal, said as every refusal of a signal is (async-signal-safe). */

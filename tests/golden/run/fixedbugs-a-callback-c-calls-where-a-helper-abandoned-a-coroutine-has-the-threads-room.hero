@@ -1,0 +1,40 @@
+# Fixed 2026-12-01, defect d-lane-stalerange-2, lane stalerange (step 261b): a
+# helper carves 256 KiB from `main`'s own stack, hands it to `makecontext`,
+# enters the coroutine, is switched back to and returns, the coroutine never
+# resumed; then C calls `deep` back 8 KiB over the block's lowest byte, on
+# `main`'s own stack, and `deep` recurses 20,000 deep. Then the same with the
+# helper called twice from one call site at one depth, the second call
+# carving nothing and calling `deep` back from where the block was. Correct.
+# Symptom: before, `panic: stack exhausted in ...rec` or AddressSanitizer's
+# stack-overflow, on this Mac and in Linux arm64; the second shape at `-O0`
+# and `--sanitize -O0` on this Mac even once the carving frame's record was
+# asked, since the second call writes the same two words there.
+# Cause: a coroutine a switch entered is held to hold frames until its
+# function returns, and an abandoned one never returns, so its range read
+# alive where the thread's own frames stood.
+# Fix: a range carved from the thread's own stack keeps the record of the
+# frame it lies in and, once seen leaving it, the record of the coroutine's
+# own outermost frame; either moving, or the thread seen running above the
+# range, ends it (`runtime/parts/sigguard.c`, `hero_stack_anchor_find`;
+# `runtime/parts/sigentries.c`, `hero_sig_range_gone`, and their twins).
+extern "fixedbugs-carved-once.h"
+    function co_carve(kind: i64) -> i64
+    function co_at(cb: (function(i64) -> i64), n: i64, above: i64) -> i64
+    function co_twice(mode: i64, cb: (function(i64) -> i64), n: i64, above: i64) -> i64
+
+function rec(n: i64, a: i64, b: i64, c: i64) -> i64
+    if n == 0
+        return a + b + c
+    x = rec(n: n - 1, a: a + 1, b: b, c: c)
+    return x + rec(n: 0, a: b, b: c, c: a) - b - c - a
+
+function deep(n: i64) -> i64
+    return rec(n: n, a: 0, b: 0, c: 0)
+
+function main()
+    print("carved, its coroutine abandoned: ", co_carve(kind: 2))
+    print("C calls back over the block, 20,000 deep: ", co_at(cb: deep, n: 20000, above: 8192))
+    print(
+        "the helper again, carving nothing, C calls back where the block was: ",
+        co_twice(mode: 0, cb: deep, n: 20000, above: 8192)
+    )
