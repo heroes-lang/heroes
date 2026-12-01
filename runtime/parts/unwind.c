@@ -100,8 +100,13 @@
 static bool hero_cb_crosses(uintptr_t target, uintptr_t fp, uintptr_t next, uintptr_t *lo, uintptr_t *hi);
 /* And the frame record of the switch a jump's hook made onto this thread's
  * decision stack while its work runs there, with that stack's range; 0 where
- * none (`hero_cb_hook_run`, defect d-lane-r29measure-3). */
+ * none (`hero_cb_hook_run`, defect d-lane-r29measure-3). Declared under the
+ * condition of its one caller, `hero_unwind_jump`'s walk below, since on
+ * Windows no hook is built and clang's `-Wunused-function` reads this
+ * declaration alone (push 5's CI, Windows, `warnings`). */
+#if !defined(_WIN32) && (defined(__aarch64__) || defined(__x86_64__))
 static uintptr_t hero_cb_hook_rec(uintptr_t *lo, uintptr_t *hi);
+#endif
 /* And whether the frame whose frame pointer is `fp` is an open door's switch
  * the jump to `target` kept: its own stack pointer at its call is where its C
  * call begins, which may be the target itself (`hero_cb_door_frame`). */

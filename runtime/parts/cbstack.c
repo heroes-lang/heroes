@@ -1219,12 +1219,14 @@ _Static_assert(__builtin_offsetof(HeroCbDoor, r_regs) == 64, "the door's switch 
  * defect d-lane-r29measure-3): the switch's frame record on the stack the
  * jump was made on, which the switch writes (`hero_cb_hook_switch`), the work
  * and its argument, and under the sanitizer that stack's range as the
- * sanitizer knew it, kept while the work runs. */
+ * sanitizer knew it, kept while the work runs. Those fields stand where the
+ * hook is built, not on Windows, whose C library has no `sigset_t` and no
+ * jump's hook (push 5's CI, Windows, the runtime sanitised). */
 typedef struct HeroCbHook {
     uintptr_t rec;
     void (*fn)(void *);
     void *arg;
-#if defined(HERO_CB_ASAN)
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
     const void *c_bottom;
     size_t c_size;
     bool told;
