@@ -261,9 +261,11 @@ Plain means assume zero compiler knowledge, name the thing before the term for
 it, and say what a change means for a program somebody writes rather than for a
 module; it is every explanation, not only the summaries. Alive means good and
 bad news both land with force, attached to something that was **run**. No em
-dashes (CL-029). No measured number inside an image (CL-035). One standing class
-of exception to the English rule: **a translation that is itself a
-deliverable**, today the two books and the Italian site (CL-052).
+dashes (CL-029). No measured number inside an image (CL-035). Two standing
+classes of exception to the English rule: **a translation that is itself a
+deliverable**, today the two books and the Italian site (CL-052), and **a skill
+somebody else wrote, kept as written** (author, 2026-12-01;
+`site/.claude/skills/VENDORED.md`).
 
 `Heroes` in prose, `heroes` for the binary, `.hero` for files. ASCII-only
 syntax. Bowie belongs in prose and packaging, never in error text or library

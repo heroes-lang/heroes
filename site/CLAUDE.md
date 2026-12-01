@@ -158,6 +158,13 @@ loaded whenever anything under `site/` is touched: every page edit was paying
 for a rulebook it was not using. Invoke `/no-ai-slop` to edit a draft or to
 audit one without rewriting it.
 
+**And two skills written elsewhere pass after it, since 2026-12-01** (the
+author's instruction that day, the whole site through them once): `/humanizer`
+on the English edition and `/italiano-scrittura-anti-ai` on the Italian.
+Where one disagrees with this file, `/no-ai-slop` or `README.md` § Style
+guide, they win; where the skills' scripts are named, none is here.
+`.claude/skills/VENDORED.md` says where the two come from.
+
 What stays here is what binds **every** line of site copy, whoever writes it and
 whatever they are doing: no dates, no assumed expert, no em dashes, the
 README following the site. The wider
