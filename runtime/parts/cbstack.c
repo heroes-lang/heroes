@@ -28,18 +28,17 @@
  *
  * 2. The switch is made before anything is decided on C's stack (P4). C is
  *    handed the callback's TRAMPOLINE, which branches to the stub
- *    `hero_cb_enter_s` with the callback's descriptor, or, where the bytes C
- *    passes the callback in memory cannot be counted from its C type, its
- *    THUNK, a function of the callback's own C type that calls the
- *    trampoline (`HERO_CB_DIRECT`, `heroes_runtime.h`); the arguments travel
- *    in the registers C's convention gave them (P1), those C passed in memory
- *    copied below the runner, the stub moves to the thread's decision stack
- *    before its first store, decides there (`hero_cb_decide`) and runs the
- *    RUNNER, the program's side, on the runtime stack it chose; what C's stack
- *    holds of a callback while it runs is C's call's return address (none on
- *    AArch64, whose call leaves it in a register), or the thunk's frame,
- *    refused past a reserve of 16 bytes above C's known range's lowest byte,
- *    told on the decision stack. One past the deepest a stack of C's holds,
+ *    `hero_cb_enter_s` with the callback's descriptor (where a switch is
+ *    written; elsewhere its THUNK, a function of the callback's own C type
+ *    that calls the runner: `HERO_CB_DIRECT`, `heroes_runtime.h`); the
+ *    arguments travel in the registers C's convention gave them (P1), those C
+ *    passed in memory copied below the runner, the stub moves to the thread's
+ *    decision stack before its first store, decides there (`hero_cb_decide`)
+ *    and runs the RUNNER, the program's side, on the runtime stack it chose;
+ *    what C's stack holds of a callback while it runs is C's call's return
+ *    address (none on AArch64, whose call leaves it in a register), refused
+ *    past a reserve of 16 bytes above C's known range's lowest byte, told on
+ *    the decision stack. One past the deepest a stack of C's holds,
  *    nothing below it but C's own frames (panel 263's item C; lane cposix on
  *    AArch64 and System V, lane bpp-win on Windows x64).
  *
@@ -86,16 +85,17 @@
  * since then x86-64 does too, System V (Linux, Darwin) and Windows, each with
  * its own stub and door switch below (the amendment's items 14 and 15), every
  * other target running the thunk's runner where C called it, as before this
- * route. And C handed the thunk, where the bytes it passes the callback in
- * memory cannot be counted from the callback's C type (on System V a record
- * of 16 bytes or less, whose class every member decides), keeps the thunk's
- * frame on its stack while the callback runs: a copy bounded past those bytes
- * would read above C's stack pointer what may be no stack (`HERO_CB_DIRECT`;
- * panel 263's R15, lane widedirect, which counts every other C type exactly,
- * as the convention allocates its arguments). On AArch64 C is handed the
- * trampoline there too, and the stub's copy is bounded by C's stack instead:
- * the top of its known range, or what the system says can be read
- * (`hero_cb_bound_copy`; panel 263's R26, lane thunkfree).
+ * route. Where the bytes C passes the callback in memory cannot be counted
+ * from the callback's C type (on System V a record of 16 bytes or less, whose
+ * class every member decides), C is handed the trampoline too, and the
+ * stub's copy is bounded by C's stack instead of the count: the top of its
+ * known range, or what the system says can be read (`hero_cb_bound_copy`;
+ * panel 263's R26, lane thunkfree on AArch64, lane sysv on System V), since
+ * a copy bounded past those bytes alone would read above C's stack pointer
+ * what may be no stack (`HERO_CB_DIRECT`; panel 263's R15, lane widedirect,
+ * which counts every other C type exactly, as the convention allocates its
+ * arguments). Until lane sysv C was handed the THUNK there on System V,
+ * which kept its frame on C's stack while the callback ran.
  *
  * WINDOWS, BESIDE THE FOUR RULES. Its stacks are the system's shape and the
  * thread information block names the stack the frames stand on at every
@@ -2057,7 +2057,9 @@ _Static_assert(__builtin_offsetof(HeroCbDecided, mask) == 280, "the stub holds t
 #else
 /* x86-64: the thunk's rbp and its return address, the entry, a word the
  * Windows record keeps C's stack's bounds by, C's stack pointer where the
- * thunk's call left it, the slot (Darwin: the key), the descriptor, then the
+ * thunk's call left it, the slot (Darwin: the key), the descriptor, on System
+ * V the bytes of C's stack the stub copies where the callback's C type does
+ * not count them (`hero_cb_bound_copy`, read by `HERO_CB_RECORD`), then the
  * argument registers (System V: rdi, rsi, rdx, rcx, r8, r9; Windows: rcx,
  * rdx, r8, r9, with rbx and rsi in `x`'s last two words and rdi and r12 to
  * r15 in `q`'s fifth and sixth, the nesting walk's, `hero_cb_reached_win`)
@@ -2073,7 +2075,7 @@ typedef struct {
     uintptr_t c_sp;
     uintptr_t slot;
     const HeroCbDesc *desc;
-    uintptr_t self;
+    uintptr_t bounded;
     uintptr_t x[6];
     unsigned char q[8][16];
     const void *c_bottom;
@@ -2091,6 +2093,7 @@ _Static_assert(__builtin_offsetof(HeroCbDecided, c_tib) == 272, "the stub's offs
 _Static_assert(HERO_CB_DECIDE_SIZE == 131072 && HERO_CB_WIN_LOW == 262144, "the stub names the decision stack by these");
 #endif
 _Static_assert(__builtin_offsetof(HeroCbDecided, q) == 112, "the stub's offsets");
+_Static_assert(__builtin_offsetof(HeroCbDecided, bounded) == 56, "the System V stub reads the bounded count here");
 _Static_assert(__builtin_offsetof(HeroCbDecided, mask) == 264, "the stub holds the mask here");
 #endif
 _Static_assert(sizeof(HeroCbDecided) == HERO_CB_DECIDED_BYTES, "the stub's frame on the decision stack");
@@ -2111,11 +2114,13 @@ __attribute__((unused)) static uintptr_t hero_cb_decided_top(const HeroCbDecided
 }
 #endif
 
-#if defined(__aarch64__) && !defined(_WIN32)
+#if !defined(_WIN32)
 /* WHERE THE BYTES C PASSED IN MEMORY CANNOT BE COUNTED (`HeroCbDesc.hero_direct`
- * 2; lane thunkfree, panel 263's R26). C is handed the trampoline all the same,
- * so no thunk's frame stands on C's stack, and the stub copies from C's stack
- * pointer at most the descriptor's bound (`HERO_CB_ARGS`), never past the top
+ * 2; lane thunkfree on AArch64, lane sysv on System V, panel 263's R26). C is
+ * handed the trampoline all the same, so no thunk's frame stands on C's stack,
+ * and the stub copies from C's stack pointer (above its call's return address
+ * on System V) at most the descriptor's bound (`HERO_CB_COPIED`: AArch64's
+ * count of parameters, System V's fold's own), never past the top
  * of C's known range (the thread's own or `makecontext`'s, or the runtime
  * stack C runs on under a door) and never past what the system says can be
  * read, asked by the kernel's copy (`mach_vm_read_overwrite`,
@@ -2126,8 +2131,10 @@ __attribute__((unused)) static uintptr_t hero_cb_decided_top(const HeroCbDecided
  * page of no access at Linux -O0 while the range alone bounded the copy). What
  * C passed lies within both, since C wrote it there. Where the system will
  * not answer, the program stops in words, never reading what may be no stack.
- * The count is a multiple of 16, as C's stack pointer and the tops are, and
- * the stub reads it from the record's tenth argument word. */
+ * The bound is rounded up to 16 first (System V's counts 8-byte slots), and
+ * the count is a multiple of 16, as C's stack pointer and the tops are; the
+ * stub reads it from the record's tenth argument word on AArch64, from its
+ * word `bounded` on System V. */
 static int hero_cb_peek_block(uintptr_t at, void *into, size_t size) {
 #if defined(__APPLE__)
     mach_vm_size_t got = 0;
@@ -2172,6 +2179,7 @@ static uintptr_t hero_cb_readable(uintptr_t at, uintptr_t want) {
 static void hero_cb_bound_copy(HeroCbDecided *b) {
     HeroCbThread *t = &hero_cb_thread;
     uintptr_t at = b->c_sp, want = b->desc->hero_args, lo = 0, hi = 0;
+    want = want > ~(uintptr_t)15 ? want : (want + 15) & ~(uintptr_t)15;
     const HeroCbEntry *cur = t->current_at != NULL ? (const HeroCbEntry *)*t->current_at : NULL;
     if (t->own != NULL && hero_cb_c_range_in(t->own, at, &lo, &hi) && at <= hi) {
         if (hi - at < want) want = hi - at;
@@ -2181,7 +2189,11 @@ static void hero_cb_bound_copy(HeroCbDecided *b) {
                at >= t->newest->owner->c_lo && at <= t->newest->owner->c_hi) {
         if (t->newest->owner->c_hi - at < want) want = t->newest->owner->c_hi - at;
     }
+#if defined(__aarch64__)
     b->x[9] = hero_cb_readable(at, want & ~(uintptr_t)15);
+#else
+    b->bounded = hero_cb_readable(at, want & ~(uintptr_t)15);
+#endif
 }
 #endif
 
@@ -2709,9 +2721,7 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
      * top where it called the thunk, from which the range is asked and above
      * which a landing leaves the callback. */
     bool direct = b->desc->hero_direct != 0;
-#if defined(__aarch64__)
     if (b->desc->hero_direct == 2) hero_cb_bound_copy(b);
-#endif
     void *frame = (void *)b->fp;
     if (direct) {
         /* C's own frame pointer may be no frame record at all (C built
@@ -2823,8 +2833,10 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     uintptr_t copied = (b->desc->hero_args + 15) & ~(uintptr_t)15;
 #else
     /* Where C was handed the trampoline, exactly what C passed in memory, as
-     * the stub copies it (`HERO_CB_RECORD`), rounded as it is. */
-    uintptr_t copied = direct                                      ? b->desc->hero_args
+     * the stub copies it (`HERO_CB_RECORD`), rounded as it is: the count the
+     * decision bounded where its C type does not count it (lane sysv). */
+    uintptr_t copied = b->desc->hero_direct == 2                   ? b->bounded
+                       : direct                                    ? b->desc->hero_args
                        : b->fp - b->c_sp < b->desc->hero_args ? b->fp - b->c_sp
                                                               : b->desc->hero_args;
     copied = (copied + 15) & ~(uintptr_t)15;
@@ -3300,7 +3312,12 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
  * its stack pointer above it; the bytes C passed in memory above its return
  * address copied, exactly as the descriptor counts them (panel 263's R15, lane
  * widedirect), and the way back writes C's return address where C's call had
- * put it. */
+ * put it. Where they cannot be counted (`hero_direct` 2), C is handed the
+ * trampoline too since lane sysv (panel 263's R26), and the copy is the count
+ * the decision bounded by the fold's bound, C's stack and what the system
+ * says can be read (`hero_cb_bound_copy`): until then C was handed the thunk
+ * there, whose saved rbp and call's return address stood below C's stack
+ * where C called it with no room left. */
 #if defined(__APPLE__)
 #define HERO_CB_TAKE                                                                                  \
     "movq _hero_cb_dkey(%rip), %rax\n"                                                                \
@@ -3338,7 +3355,9 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
 /* The record at r10 from the decision frame at rbp (`entry` its third word),
  * the thunk's frame below `c_sp` copied below it (all of it: the System V
  * argument area holds an aggregate C passes in memory whole), or, where C was
- * handed the trampoline, the bytes above `c_sp` the descriptor counts, from its highest
+ * handed the trampoline, the bytes above `c_sp` the descriptor counts, or
+ * where they cannot be counted the count the decision bounded
+ * (`HeroCbDecided.bounded`, `hero_cb_bound_copy`), from its highest
  * 16 bytes down, so a copy that would not fit lands in the guard first; then
  * the stack pointer below the copy and rbp on the record. Every register but
  * rbp and rsp is free here: the arguments wait in the decision frame. */
@@ -3359,6 +3378,8 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
     "cmovaq %rcx, %rax\n"                                                                             \
     "cmpq $0, 24(%rdx)\n"                                                                             \
     "cmovneq %rcx, %rax\n"                                                                            \
+    "cmpq $2, 24(%rdx)\n"                                                                             \
+    "cmoveq 56(%rbp), %rax\n"                                                                         \
     "addq $15, %rax\n"                                                                                \
     "andq $-16, %rax\n"                                                                               \
     "movq %r10, %rsp\n"                                                                               \
@@ -3496,7 +3517,12 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
          * runner's question reads where C was handed the trampoline
          * (`HERO_CB_RECORD_SP`); until lane cposix a plain frame stood here,
          * whose fifth word was C's own. rax, r10 and xmm8 are no argument's,
-         * and r11 holds the descriptor until the runner's call. */
+         * and r11 holds the descriptor until the runner's call. Where C's
+         * bytes in memory cannot be counted (`hero_direct` 2) and no decision
+         * can ask the system, the copy is held to the bound and to the page
+         * C's call wrote its return address in, which is mapped since that
+         * call wrote there: C's frame pointer may be no frame record on
+         * x86-64, so it bounds nothing here (lane sysv). */
         "7:\n"
         "movq %rsp, %rax\n"
         ".cfi_def_cfa %rax, 8\n"
@@ -3520,6 +3546,16 @@ __asm__(".text\n.p2align 4\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         "cmovaq 16(%r11), %rax\n"
         "cmpq $0, 24(%r11)\n"
         "cmovneq 16(%r11), %rax\n"
+        "cmpq $2, 24(%r11)\n"
+        "jne 9f\n"
+        "leaq -8(%r10), %rax\n"
+        "orq $4095, %rax\n"
+        "leaq 1(%rax), %rax\n"
+        "subq %r10, %rax\n"
+        "andq $-16, %rax\n"
+        "cmpq 16(%r11), %rax\n"
+        "cmovaq 16(%r11), %rax\n"
+        "9:\n"
         "addq $15, %rax\n"
         "andq $-16, %rax\n"
         "subq %rax, %rsp\n"
