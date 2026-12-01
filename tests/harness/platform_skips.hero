@@ -509,6 +509,7 @@ function unbuildable_on_windows() -> [Skip]
         Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-loading-the-context-the-c-library-is-loading-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-on-an-alternate-stack-loading-the-context-a-swapcontext-loads-at-its-first-instructions-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-swapping-other-contexts-at-a-swapcontexts-first-instructions-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-a-signal-taken-inside-another-handlers-entry-keeps-the-handlers-record-whole.hero", why: SIGJMP_BUF_ON_WINDOWS)
     ]
 
 # Why the program at `source` is not built on this machine: one of
@@ -968,7 +969,11 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # refused at `alloca.h` and then at `ucontext.h` not found by `zig cc` 0.15.2
     # for both Windows targets, the header alone, on 2026-12-01
     # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 301
+    # Then the 1 of lane ci17triage (step 265d), a signal taken inside another
+    # handler's entry: its header refused at its first `sigjmp_buf`, an unknown
+    # type name, by `zig cc` 0.15.2 for both Windows targets, the header alone,
+    # on 2026-12-01 (`SIGJMP_BUF_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 302
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")
