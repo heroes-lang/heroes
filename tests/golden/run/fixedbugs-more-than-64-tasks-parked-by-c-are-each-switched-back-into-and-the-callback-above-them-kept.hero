@@ -1,0 +1,91 @@
+# Fixed 2026-12-01, defect d-lane-r29measure-2, lane fib65 (step 260a): 600
+# tasks, fibres carved from an array of `fm_host`'s frame above the function
+# `body` it calls back, started by the header's own assembly and switched by
+# `_setjmp`/`_longjmp`; C calls `step` back once a task's step and parks the
+# task in C between steps. `body` starts every task once, so 600 stacks hold
+# C's left frames at once, then switches back into the first task, a middle
+# one and the last, and into every task once more, and says what it holds.
+# Correct C.
+# Symptom: before, with 65 tasks, the run hung (exit 124) or faulted (139) at
+# `-O2` and `-O0` on this Mac and in Linux arm64, ASan's SEGV or BUS under
+# `--sanitize`, nothing said by `body`; 64 tasks right.
+# Cause: the runtime remembered at most 64 stacks carved above a callback's C
+# call that C had parked (`HERO_CB_PARKED`), the oldest forgotten past them,
+# so the switch back into the first task was read as a landing in C's frames
+# above `body`, left for good: `body`'s entry abandoned and its runtime stack
+# given back while `body` stood inside `fm_step`, retired and unmapped at the
+# next callback's entry, and `body` resumed on it.
+# Fix: the table of parked stacks grows instead, out of the thread's record
+# into a mapping that doubles, a stack whose carving frame is gone given its
+# slot first, and nothing a jump left is forgotten while its frame stands;
+# where the system maps no more, the program is refused in words.
+extern "fixedbugs-tasks-parked-past-64.h"
+    function fm_host(body: (function(i64) -> i64), n: i64) -> i64
+    function fm_step(k: i64, f: (function(i64) -> i64), n: i64) -> i64
+    function fm_tasks() -> i64
+
+record E0
+    x: i64
+
+record E1
+    a: E0
+    b: E0
+    c: E0
+    d: E0
+    e: E0
+    f: E0
+    g: E0
+    h: E0
+
+record E2
+    a: E1
+    b: E1
+    c: E1
+    d: E1
+    e: E1
+    f: E1
+    g: E1
+    h: E1
+
+record E3
+    a: E2
+    b: E2
+    c: E2
+    d: E2
+    e: E2
+    f: E2
+    g: E2
+    h: E2
+
+function e3(n: i64) -> E3
+    v0 = E0(x: n)
+    v1 = E1(a: v0, b: v0, c: v0, d: v0, e: v0, f: v0, g: v0, h: v0)
+    v2 = E2(a: v1, b: v1, c: v1, d: v1, e: v1, f: v1, g: v1, h: v1)
+    return E3(a: v2, b: v2, c: v2, d: v2, e: v2, f: v2, g: v2, h: v2)
+
+function step(n: i64) -> i64
+    v = e3(n)
+    return v.d.d.d.x * 2
+
+function body(n: i64) -> i64
+    mine = e3(n)
+    tasks = fm_tasks()
+    started: i64 @= 0
+
+    for k in range(from: 0, to: tasks)
+        started @ started + fm_step(k: k, f: step, n: k)
+
+    first = fm_step(k: 0, f: step, n: 1000)
+    middle = fm_step(k: tasks / 2, f: step, n: 2000)
+    last = fm_step(k: tasks - 1, f: step, n: 3000)
+    again: i64 @= 0
+
+    for k in range(from: 0, to: tasks)
+        again @ again + fm_step(k: k, f: step, n: 1)
+
+    print("body holds ", mine.a.a.a.x, ", started ", started, " (7 and 359400 are right)")
+    print("then ", first, " ", middle, " ", last, ", again ", again, " (2000 4000 6000 and 1200 are right)")
+    return mine.h.h.h.x
+
+function main()
+    print("tasks carved, stepped: ", fm_host(body: body, n: 7))

@@ -1,0 +1,46 @@
+# Fixed 2026-12-01, defect d-lane-r29measure-3, lane fib65 (step 260a): two
+# tasks on fibres carved from an array of `fm_host`'s frame above the function
+# `body` it calls back, started by the header's own assembly and switched by
+# `_setjmp`/`_longjmp`, each stepped once and parked in C; then task 0's C
+# burns its fibre down to 512 bytes above its lowest byte and calls `low`
+# back, whose C call jumps out of it to task 0's C. And with no callback
+# below, `main`'s C call carves one fibre from its own frame and does the
+# same there. Correct C.
+# Symptom: before, *panic: a null function pointer was called* (pc 0, lr 0),
+# exit 134, at 16 KiB and at 512 bytes at every build of this Mac and at
+# 8 KiB or less in Linux arm64; the C alone right at 512 bytes.
+# Cause: a C jump's hook ran its work on the stack the jump was made on,
+# which the runtime took for the thread's own by its addresses: the unwind
+# of panel 258's R2 took about 22 KiB below the jump on this Mac and 8 to
+# 16 KiB in Linux, the hook's own records about 0.9 KiB, and ran past the
+# fibre's lowest byte over the frames standing below it, the door's C call
+# under `body` and the thunk's, its frame record written zero.
+# Fix: the hook's work runs on the thread's decision stack, through a switch
+# whose frame record stays on C's stack and whose CFI the unwinder crosses
+# back by; on C's stack the hook leaves its wrapper's frame, the switch's and
+# the jump's own, 240 bytes at `-O2` on this Mac.
+extern "fixedbugs-a-fibre-burnt-low.h"
+    function fm_host(body: (function(i64) -> i64), n: i64) -> i64
+    function fm_step(k: i64, f: (function(i64) -> i64), n: i64, burn: i64) -> i64
+    function fm_jump()
+    function nd_run(f: (function(i64) -> i64)) -> i64
+
+function step(n: i64) -> i64
+    return n * 2
+
+function low(n: i64) -> i64
+    fm_jump()
+    return n
+
+function body(n: i64) -> i64
+    a = n * 3
+    b = n * 5
+    started = fm_step(k: 0, f: step, n: 1, burn: 0) + fm_step(k: 1, f: step, n: 2, burn: 0)
+    first = fm_step(k: 0, f: low, n: 11, burn: 1)
+    print("body holds ", a, " and ", b, ", started ", started, ", the first again ", first)
+    print("(21, 35, 6 and -1 are right)")
+    return a + b
+
+function main()
+    print("tasks carved, stepped: ", fm_host(body: body, n: 7))
+    print("a fibre of main's C call answers ", nd_run(f: low), " (-1 is right)")

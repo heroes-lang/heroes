@@ -391,6 +391,11 @@ __asm__(".text\n.p2align 4\n.globl " HERO_FIBER_SYM "\n" HERO_FIBER_HIDE HERO_FI
 #error "a jump is moved onto the stack it lands on on AArch64 and x86-64 alone"
 #endif
 
+/* `parts/cbstack.c`, later in this unit: the signals a jump's hook held
+ * while C's stack was told again from the decision stack, let in once the
+ * jump stands on the stack it lands on (defect d-lane-r29measure-3). */
+static void hero_cb_hook_unmask(void);
+
 /* On the stack the jump lands on: told there, and what the telling doomed
  * destroyed, since nothing of the jump returns from here (defect
  * d-lane-route-sig2-3). THE MOVE'S RECORD IS COPIED INTO THIS FRAME
@@ -412,6 +417,7 @@ __attribute__((noreturn, no_sanitize("address"))) static void hero_fiber_landed(
     if (l.own != NULL) l.own->fiber_owed = 0;
     hero_fiber_settle(l.own);
     pthread_sigmask(SIG_SETMASK, &l.was, NULL);
+    hero_cb_hook_unmask();
     l.real(l.env, l.val);
     __builtin_unreachable();
 }
@@ -437,6 +443,7 @@ __attribute__((noreturn, noinline, no_sanitize("address"))) static void hero_fib
     if (!l.tell && (l.own == NULL || l.own->fiber_open || t == 0 ||
                     (!HERO_FIBER_STACK(l.own, t, &l.lo, &l.hi) && !hero_cb_bounds_of(t - 1, &l.lo, &l.hi)))) {
         if (l.own != NULL) l.own->fiber_owed = 0;
+        hero_cb_hook_unmask();
         real(env, val);
         __builtin_unreachable();
     }
@@ -445,6 +452,7 @@ __attribute__((noreturn, noinline, no_sanitize("address"))) static void hero_fib
         if (l.tell) hero_fiber_tell(l.own, l.lo, l.hi, t);
         if (l.own != NULL) l.own->fiber_owed = 0;
         hero_fiber_settle(l.own);
+        hero_cb_hook_unmask();
         real(env, val);
         __builtin_unreachable();
     }

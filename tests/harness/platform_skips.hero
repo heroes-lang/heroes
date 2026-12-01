@@ -368,6 +368,8 @@ function unbuildable_on_windows() -> [Skip]
         Skip(name: "tests/golden/run/fixedbugs-a-coroutine-holding-a-large-value-across-its-own-switch-on-a-carved-stack-leaves-the-callers-alone.hero", why: SYSV_SWITCH_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-a-function-giving-back-its-large-value-after-a-carved-coroutine-yielded-keeps-it-whole.hero", why: SYSV_SWITCH_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-one-carved-region-each-keep-their-large-values.hero", why: SYSV_SWITCH_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-more-than-64-tasks-parked-by-c-are-each-switched-back-into-and-the-callback-above-them-kept.hero", why: SYSV_SWITCH_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.hero", why: SYSV_SWITCH_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-a-c-longjmp-inside-coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values.hero", why: SYSV_SWITCH_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-a-region-carved-from-the-threads-own-leave-a-large-value-alone.hero", why: SYSV_SWITCH_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-a-carved-region-ended-first-to-last-leave-a-large-value-alone.hero", why: SYSV_SWITCH_ON_WINDOWS)
