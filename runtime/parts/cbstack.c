@@ -1769,10 +1769,16 @@ __attribute__((unused)) static bool hero_cb_bounds_of(uintptr_t at, uintptr_t *l
     return false;
 }
 
-/* THE RANGE OF C'S STACK A WALK MAY READ: the known range `makecontext` was
- * handed holding `at` (a coroutine's, a carved one's), else the thread's own
- * stack where it holds `at`, else none. Every word a walk reads lies between
- * a live frame and the top of the stack it stands on, so it is mapped. */
+/* THE RANGE OF C'S STACK A WALK MAY READ: the range `makecontext` was handed
+ * holding `at` that may hold a coroutine's frames now (a coroutine's, a carved
+ * one's), else the thread's own stack where it holds `at`, else none. Every
+ * word a walk reads lies between a live frame and the top of the stack it
+ * stands on, so it is mapped. A range no switch entered, or whose coroutine
+ * ended, is no stack of C's here (lane stalerange): it outlives the memory it
+ * names, and asked as known, a callback C called on the thread's own stack
+ * where a helper had once carved a coroutine's was given 64 KiB of room for
+ * the thread's megabytes, and a door's C call below it was refused as out of
+ * room. */
 #if defined(_WIN32)
 /* WINDOWS: the stack the thread information block named where C called the
  * callback, `c`, as the stub read the block (`HeroCbDecided.c_tib`): the
@@ -1793,9 +1799,9 @@ static bool hero_cb_c_range_tib(const HeroCbTib *c, uintptr_t at, uintptr_t *lo,
  * (`HeroCbThread.own`). */
 static bool hero_cb_c_range_in(const HeroSignalStack *own, uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
 #if defined(HERO_SIG_WRAPS)
-    if (hero_sig_known_range(at, lo, hi)) return true;
+    if (hero_sig_live_range(at, lo, hi)) return true;
 #elif defined(HERO_SIG_REBIND)
-    if (hero_rebind_known_range(at, lo, hi)) return true;
+    if (hero_rebind_live_range(at, lo, hi)) return true;
 #endif
     if (own->hi > own->lo && at >= own->lo && at < own->hi) {
         *lo = own->lo;

@@ -77,7 +77,7 @@ __attribute__((noinline)) static void hero_jmp_leaving(void) {
     uintptr_t here = (uintptr_t)__builtin_frame_address(0), lo = 0, hi = 0, al = 0, ah = 0;
     HeroSignalStack *own = hero_sig_own();
     bool thread = own != NULL && here >= own->lo && here < own->hi;
-    if (!thread && hero_sig_known_range(here, &lo, &hi)) {
+    if (!thread && hero_sig_live_range(here, &lo, &hi)) {
         __asan_unpoison_memory_region((const void *)here, (size_t)(hi - here));
     } else if (own == NULL || thread || (hero_sig_alt_now(&al, &ah) && here >= al && here < ah)) {
         uintptr_t floor = thread ? own->lo : al;
@@ -115,7 +115,7 @@ hero_jmp_go(hero_jmp_jump_fn real, struct __jmp_buf_tag *env, int val, uintptr_t
  * since a coroutine may be resumed from any thread. */
 static void hero_jmp_across(const HeroSignalStack *own, uintptr_t t) {
     uintptr_t lo = 0, hi = 0;
-    if (t == 0 || hero_sig_known_range(t - 1, &lo, &hi)) return;
+    if (t == 0 || hero_sig_live_range(t - 1, &lo, &hi)) return;
     if (hero_signal_on_another(own, t - 1)) hero_signal_jumped_across();
 }
 
@@ -190,7 +190,7 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
     bool route_c = !hero_ctx_recording();
     if (route_c) {
         t = hero_jmp_context_sp(ucp);
-        hero_sig_range_entered(t);
+        hero_sig_range_entered(t, ucp);
     } else {
         int made = hero_sig_range_switched(ucp);
         if (!hero_jmp_switch_target(own, ucp, made, &t, &back)) {
@@ -219,8 +219,8 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
      * then giving back only what stands on the stack the switch is made from. */
     hero_jmp_across(own, t);
     uintptr_t here = (uintptr_t)__builtin_frame_address(0), cb_lo = 0, cb_hi = 0, at_lo = 0, at_hi = 0;
-    bool gives_back = !hero_sig_known_range(t, &cb_lo, &cb_hi) ||
-                      (hero_sig_known_range(here, &at_lo, &at_hi) && at_lo == cb_lo && at_hi == cb_hi);
+    bool gives_back = !hero_sig_live_range(t, &cb_lo, &cb_hi) ||
+                      (hero_sig_live_range(here, &at_lo, &at_hi) && at_lo == cb_lo && at_hi == cb_hi);
     /* The handlers judged first, then the records given back, as at a jump
      * of the setjmp family (`hero_jmp_jump`, panel 264's R1). */
     if (standing) {
@@ -228,7 +228,7 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
         hero_signal_hold_all(&was);
         hero_sig_landing(own, t);
         uintptr_t lo = 0, hi = 0;
-        if (hero_sig_known_range(t, &lo, &hi)) {
+        if (hero_sig_live_range(t, &lo, &hi)) {
             hero_sig_prune_to(own, t, false, !route_c);
             for (int i = 0; i < own->depth; i += 1) {
                 if (!own->entries[i].dead) own->entries[i].held = 1;
@@ -315,7 +315,7 @@ static uintptr_t hero_jmp_unwinds(const struct __jmp_buf_tag *env, uintptr_t her
      * coroutine's, leaving for good or switching by a jump). */
     uintptr_t t = hero_jmp_sp_of(env), rl = 0, rh = 0;
     if (here < own->lo || here >= own->hi || t <= here || t >= own->hi) return 0;
-    if (hero_sig_known_range(here, &rl, &rh)) return 0;
+    if (hero_sig_live_range(here, &rl, &rh)) return 0;
     *lo = own->lo;
     *hi = own->hi;
     return t;
@@ -493,7 +493,7 @@ int(swapcontext)(ucontext_t *restrict oucp, const ucontext_t *restrict ucp) {
         bool back = false;
         bool known = field;
         if (field) {
-            hero_sig_range_entered(t);
+            hero_sig_range_entered(t, ucp);
         } else {
             known = hero_jmp_switch_target(own, ucp, hero_sig_range_switched(ucp), &t, &back);
         }

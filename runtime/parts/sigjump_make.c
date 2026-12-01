@@ -176,7 +176,7 @@ void hero_ctx_ended(uintptr_t sp, const ucontext_t *link) {
     hero_sig_range_ended(sp);
     if (link == NULL) return;
     hero_ctx_watch_end(link);
-    hero_sig_range_entered(hero_jmp_context_sp(link));
+    hero_sig_range_entered(hero_jmp_context_sp(link), link);
     hero_fiber_jump(hero_jmp_context_sp(link));
 }
 #else

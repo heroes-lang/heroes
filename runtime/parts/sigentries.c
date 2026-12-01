@@ -282,7 +282,24 @@ static int hero_sig_range_slot(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
 }
 
 /* The known range holding `at`, where one does: every range `makecontext`
- * handed out and nothing overlapped since, whether or not it may hold frames. */
+ * handed out and nothing overlapped since, whether or not it may hold frames.
+ * Asked by the end's watch alone (`hero_ctx_watch_end`), at a switch into a
+ * context before that switch enters its range.
+ *
+ * A RANGE OUTLIVES THE MEMORY IT NAMES (lane stalerange): nothing removes it
+ * but a later range over it, so a block carved from the thread's own stack by
+ * a helper that has since returned, or a block given back and mapped again,
+ * stays named here while the thread's own frames, or C's, stand in it. Every
+ * question of which stack an address lies on asks `hero_sig_live_range`
+ * below, a range a switch entered and no end was seen of, or one route A
+ * holds: a range no switch entered, or whose coroutine ended, is the memory
+ * it lies in again, as rule 4 has read it since defect 2706. Until then the
+ * questions of a jump's landing, a jump's unwind, a `setcontext`'s callbacks
+ * and C's stack at a callback asked this one, and a correct program was
+ * stopped: a jump onto another thread's own stack made where its save lay in
+ * such a range; a callback given 64 KiB where the thread's stack had
+ * megabytes; the stacks of callbacks left by `setcontext` held until 1 GiB;
+ * and the values a C jump abandons never released. */
 static bool hero_sig_known_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) { return hero_sig_range_slot(at, lo, hi) >= 0; }
 
 /* What the known range holding `at` may hold now: 0 no coroutine's frames,
@@ -330,12 +347,26 @@ __attribute__((unused)) static bool hero_sig_range_above(uintptr_t addr, uintptr
     return found;
 }
 
-/* A switch whose target's stack pointer is `at` enters the range holding it
- * (a `swapcontext` or `setcontext`, called before anything judges the target). */
-static void hero_sig_range_entered(uintptr_t at) {
+/* A switch to `context`, whose target's stack pointer is `at`, enters the
+ * range holding it (a `swapcontext` or `setcontext`, called before anything
+ * judges the target). A range that may hold no coroutine's frames now, one no
+ * switch entered or whose coroutine ended, is entered only by a switch to the
+ * very context `makecontext` was handed for it, which starts its coroutine or
+ * starts it again (a pointer compared, nothing of the context read): any other
+ * target there was saved by code running in the memory the range lies in, a
+ * frame of the thread's own where a helper's returned frame once lent it
+ * (lane stalerange). Until then a `setcontext` back to a context `getcontext`
+ * saved there entered the dead range, and every question asked of the range's
+ * life read a coroutine's stack where the thread's own frames stood: the
+ * callbacks the switch left were held rather than given back, 1 GiB of them. */
+static void hero_sig_range_entered(uintptr_t at, const void *context) {
     uintptr_t lo = 0, hi = 0;
     int i = hero_sig_range_slot(at, &lo, &hi);
     if (i < 0) return;
+    int state = atomic_load_explicit(&hero_sig_stack_state[i], memory_order_relaxed);
+    bool live = ((state & HERO_SIG_RANGE_ENTERED) != 0 && (state & HERO_SIG_RANGE_ENDED) == 0) ||
+                (state & HERO_SIG_RANGE_HELD) != 0;
+    if (!live && atomic_load(&hero_sig_stack_ctx[i]) != (uintptr_t)context) return;
     atomic_store_explicit(&hero_sig_stack_state[i], HERO_SIG_RANGE_ENTERED, memory_order_relaxed);
     hero_sig_range_links(i);
 }

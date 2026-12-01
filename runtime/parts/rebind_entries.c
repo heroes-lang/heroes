@@ -184,7 +184,12 @@ static int hero_rebind_range_slot(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
 }
 
 /* The known range holding `at`, where one does: every range `makecontext`
- * handed out and nothing overlapped since, whether or not it may hold frames. */
+ * handed out and nothing overlapped since, whether or not it may hold frames.
+ * Asked by the end's watch alone (`hero_rebind_ctx_watch_end`), at a switch
+ * into a context before that switch enters its range; every question of which
+ * stack an address lies on asks `hero_rebind_live_range` below, since a range
+ * outlives the memory it names (`parts/sigentries.c`, `hero_sig_known_range`,
+ * lane stalerange). */
 static bool hero_rebind_known_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) { return hero_rebind_range_slot(at, lo, hi) >= 0; }
 
 /* What the known range holding `at` may hold now: 0 no coroutine's frames,
@@ -265,12 +270,20 @@ static bool hero_rebind_range_top(int i, uintptr_t *t) {
     return true;
 }
 
-/* A switch whose target's stack pointer is `at` enters the range holding it
- * (a `swapcontext` or `setcontext`, called before anything judges the target). */
-static void hero_rebind_range_entered(uintptr_t at) {
+/* A switch to `context`, whose target's stack pointer is `at`, enters the
+ * range holding it (a `swapcontext` or `setcontext`, called before anything
+ * judges the target). A range that may hold no coroutine's frames now is
+ * entered only by a switch to the very context `makecontext` was handed for
+ * it, a pointer compared (`parts/sigentries.c`, `hero_sig_range_entered`, lane
+ * stalerange): any other target there lies in the memory the range lies in. */
+static void hero_rebind_range_entered(uintptr_t at, const void *context) {
     uintptr_t lo = 0, hi = 0;
     int i = hero_rebind_range_slot(at, &lo, &hi);
     if (i < 0) return;
+    int state = atomic_load_explicit(&hero_rebind_stack_state[i], memory_order_relaxed);
+    bool live = ((state & HERO_REBIND_RANGE_ENTERED) != 0 && (state & HERO_REBIND_RANGE_ENDED) == 0) ||
+                (state & HERO_REBIND_RANGE_HELD) != 0;
+    if (!live && atomic_load(&hero_rebind_stack_ctx[i]) != (uintptr_t)context) return;
     atomic_store_explicit(&hero_rebind_stack_state[i], HERO_REBIND_RANGE_ENTERED, memory_order_relaxed);
     hero_rebind_range_links(i);
 }
