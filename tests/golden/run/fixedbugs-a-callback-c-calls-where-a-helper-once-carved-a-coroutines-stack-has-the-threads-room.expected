@@ -1,0 +1,4 @@
+carved, its coroutine run to its end: 1
+C calls back over the block, 20,000 deep: 20000
+carved, its context made and never entered: 3
+C calls back over the block, 20,000 deep: 20000

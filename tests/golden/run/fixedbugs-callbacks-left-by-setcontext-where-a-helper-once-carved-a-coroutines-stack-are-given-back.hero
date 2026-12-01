@@ -1,0 +1,48 @@
+# Fixed 2026-12-01, defect d-lane-stalerange-1, lane stalerange (step 261a): a
+# helper carves 256 KiB from `main`'s own stack, hands it to `makecontext`
+# and returns, its coroutine run to its end, or made and never switched to;
+# then 20,000 times C saves a context by `getcontext` 256 and 128 bytes over
+# the block's lowest byte, on `main`'s own stack, calls `body` back, and
+# `body`'s C call switches back to that context by `setcontext`, leaving the
+# callback for good. Correct.
+# Symptom: before, the stacks of the callbacks left were held until `panic:
+# stack exhausted: the room ... is full, 1 GiB for the whole program, while
+# 13107 callbacks C called have not returned` (`-O2`, `--sanitize`), or a
+# door refused, `body called C with 40 bytes left of the stack C called it
+# back on`, where the thread's stack had megabytes (`-O0`), on this Mac and
+# in Linux arm64.
+# Cause: a `setcontext` landing in a range `makecontext` was ever handed was
+# read as a switch to a coroutine's stack, which suspends the callbacks it
+# leaves rather than giving them back, and C's stack at the callback and its
+# door was the dead range; and the switch itself entered the dead range
+# again, so even a question of its life read a coroutine there.
+# Fix: both ask the range that may hold a coroutine's frames now
+# (`runtime/parts/sigjump_save.c` and `runtime/parts/rebind_jump.c`, the
+# `setcontext` hook; `runtime/parts/cbstack.c`, `hero_cb_c_range_in`), and a
+# range no switch entered or whose coroutine ended is entered only by a
+# switch to the context `makecontext` was handed for it
+# (`runtime/parts/sigentries.c`, `hero_sig_range_entered`, and its twin).
+extern "fixedbugs-carved-once.h"
+    function co_carve(kind: i64) -> i64
+    function co_round(cb: (function(i64) -> i64), n: i64, above: i64) -> i64
+    function co_leave() -> i64
+
+function body(n: i64) -> i64
+    held = f"held by the callback, round {n}"
+    return co_leave() + held.len()
+
+function rounds(kind: i64)
+    print("carved, kind ", kind, ": ", co_carve(kind: kind))
+
+    for above in [256, 128]
+        left: i64 @= 0
+
+        for round in range(from: 0, to: 20000)
+            if co_round(cb: body, n: round, above: above) == 1
+                left @ left + 1
+
+        print("a context saved ", above, " bytes over the block: the callback left by setcontext ", left, " times")
+
+function main()
+    rounds(kind: 1)
+    rounds(kind: 3)

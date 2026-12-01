@@ -1,0 +1,3 @@
+carved, its coroutine abandoned: 1
+C calls back over the block, 20,000 deep: 20000
+the helper again, carving nothing, C calls back where the block was: 20000
