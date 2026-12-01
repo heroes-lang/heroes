@@ -144,7 +144,7 @@ __attribute__((naked)) static void hero_rebind_ctx_tramp(void) {
  * `hero_rebind_ctx_tramp` calls it (lane stalerange,
  * `hero_rebind_range_leaving`): no other frame returns there. */
 extern void hero_rebind_ctx_back(void) __asm__("_hero_rebind_ctx_back");
-__attribute__((unused)) static bool hero_rebind_base_return(uintptr_t ret) { return ret == (uintptr_t)hero_rebind_ctx_back; }
+static bool hero_rebind_base_return(uintptr_t ret) { return ret == (uintptr_t)hero_rebind_ctx_back; }
 
 static void hero_rebind_watch_end(const void *uc) {
     uintptr_t start = atomic_load_explicit(&hero_rebind_ctx_start, memory_order_acquire);
@@ -174,7 +174,7 @@ void hero_rebind_ctx_ended(uintptr_t sp, const void *uc) {
     hero_fiber_jump(hero_rebind_ctx_sp(link));
 }
 #else
-__attribute__((unused)) static bool hero_rebind_base_return(uintptr_t ret) {
+static bool hero_rebind_base_return(uintptr_t ret) {
     (void)ret;
     return false;
 }
