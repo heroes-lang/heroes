@@ -12,7 +12,7 @@
 
   <h2>Argomenti scambiati</h2>
   <p>
-    Se due parametri hanno lo stesso tipo, il controllo dei tipi da solo non distingue un argomento dall&rsquo;altro. Heroes richiede quindi le etichette, cioè i nomi degli argomenti nella chiamata:
+    <mark>Se due parametri hanno lo stesso tipo, il controllo dei tipi da solo non distingue un argomento dall&rsquo;altro.</mark> Heroes richiede quindi le etichette, cioè i nomi degli argomenti nella chiamata:
   </p>
   <pre class="diag"><code><span class="msg"><span class="k">error</span>[needs_label]: two of `copy_text`'s parameters are `str`, so every one of them is named at the call site — this one is `from` in the order written, or `to` in the other order</span>
   at tests/golden/check/swapped-arguments.hero:16:21
@@ -37,7 +37,7 @@
 
   <h2>Correzioni automatiche e suggerimenti</h2>
   <p>
-    Una correzione contrassegnata da <code>certain</code> si basa su informazioni verificate dal compilatore, come il tipo dedotto o l&rsquo;unico nome simile disponibile. <code>heroes check --apply</code> applica queste correzioni, ma altri errori possono restare da correggere prima che il programma sia completo. Le correzioni contrassegnate da <code>guess</code> sono suggerimenti da valutare, e il comando non le applica da solo.
+    <mark>Una correzione contrassegnata da <code>certain</code> si basa su informazioni verificate dal compilatore, come il tipo dedotto o l&rsquo;unico nome simile disponibile.</mark> <code>heroes check --apply</code> applica queste correzioni, ma altri errori possono restare da correggere prima che il programma sia completo. Le correzioni contrassegnate da <code>guess</code> sono suggerimenti da valutare, e il comando non le applica da solo.
   </p>
   <p>
     Gli stessi messaggi escono anche in JSON, schema 2, scritto su stderr, se
@@ -68,7 +68,7 @@ $ heroes run program.hero</code></pre>
 
   <h2>Parole chiave di altri linguaggi</h2>
   <p>
-    Un modello può usare per errore una parola chiave di un altro linguaggio. Heroes riconosce alcune di queste parole e indica la forma da usare:
+    <mark>Un modello può usare per errore una parola chiave di un altro linguaggio.</mark> Heroes riconosce alcune di queste parole e indica la forma da usare:
   </p>
   <pre class="diag"><code><span class="msg">tests/golden/check/reserved-words.hero:19:1: <span class="k">error</span>[reserved_word]: `struct` is not a word in this language — use `record`: `record Point`</span>
 <span class="msg">tests/golden/check/reserved-words.hero:20:1: <span class="k">error</span>[reserved_word]: `let` is not a word in this language — bind with `=`: `x = 5`</span>
@@ -80,7 +80,7 @@ $ heroes run program.hero</code></pre>
 
   <h2>Completare un programma con l&rsquo;aiuto del compilatore</h2>
   <p>
-    Puoi scrivere <code>???</code> dove manca un&rsquo;espressione. Il compilatore controlla il codice circostante e indica il tipo atteso, i nomi disponibili e le funzioni che restituiscono quel tipo. Se non ci sono altri errori, il controllo termina con codice <b>zero</b>, ma finché restano espressioni incomplete non si produce un eseguibile:
+    <mark>Puoi scrivere <code>???</code> dove manca un&rsquo;espressione.</mark> Il compilatore controlla il codice circostante e indica il tipo atteso, i nomi disponibili e le funzioni che restituiscono quel tipo. Se non ci sono altri errori, il controllo termina con codice <b>zero</b>, ma finché restano espressioni incomplete non si produce un eseguibile:
   </p>
   <pre><code>hole at examples/gallery/09-holes.hero:24:5
   position: statement &mdash; any type, or none
@@ -100,7 +100,7 @@ hole at examples/gallery/09-holes.hero:28:74
 
   <h2 id="measured">Come si misura</h2>
   <p>
-    <code>heroes mutate</code> introduce un errore plausibile alla volta in programmi funzionanti e conta quanti errori rileva il compilatore. Ripete poi il controllo sugli stessi programmi con le regole specifiche di Heroes disattivate. La differenza tra i risultati misura l&rsquo;effetto di queste regole.
+    <mark><code>heroes mutate</code> introduce un errore plausibile alla volta in programmi funzionanti e conta quanti errori rileva il compilatore.</mark> Ripete poi il controllo sugli stessi programmi con le regole specifiche di Heroes disattivate. La differenza tra i risultati misura l&rsquo;effetto di queste regole.
   </p>
   <p>
     La tabella riporta un&rsquo;esecuzione completa su ogni programma di

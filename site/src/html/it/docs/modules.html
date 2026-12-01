@@ -12,7 +12,7 @@
 
   <h2>I percorsi partono dalla radice del programma</h2>
   <p>
-    Se esegui <code>heroes run shapes/main.hero</code>, la cartella <code>shapes/</code> è la radice del programma. Tutti i percorsi <code>use</code>, in qualsiasi file, partono da quella cartella. L&rsquo;eccezione è un <code>use</code> che comincia con un nome tra parentesi angolari, <code>use &lt;rebel&gt;/strings</code>: raggiunge un pacchetto pubblicato da qualcun altro, l&rsquo;argomento del <a href="/it/docs/packages/">capitolo 13</a>.
+    <mark>Se esegui <code>heroes run shapes/main.hero</code>, la cartella <code>shapes/</code> è la radice del programma.</mark> Tutti i percorsi <code>use</code>, in qualsiasi file, partono da quella cartella. L&rsquo;eccezione è un <code>use</code> che comincia con un nome tra parentesi angolari, <code>use &lt;rebel&gt;/strings</code>: raggiunge un pacchetto pubblicato da qualcun altro, l&rsquo;argomento del <a href="/it/docs/packages/">capitolo 13</a>.
   </p>
   <figure class="example" data-src="examples/shapes/main.hero" data-lines="19-23">
 <pre><code>use geom/area
@@ -55,7 +55,7 @@ error[module_path_climbs]: a `use` path cannot climb — every `use` starts at t
 
   <h2>Il nome è l&rsquo;ultimo pezzo</h2>
   <p>
-    <code>use geom/point</code> rende disponibile il nome <code>point</code>, ricavato dall&rsquo;ultima parte del percorso. Le cartelle non entrano nel nome: non si usa <code>geom_point</code> né <code>geom.point</code>.
+    <mark><code>use geom/point</code> rende disponibile il nome <code>point</code>, ricavato dall&rsquo;ultima parte del percorso.</mark> Le cartelle non entrano nel nome: non si usa <code>geom_point</code> né <code>geom.point</code>.
   </p>
   <figure class="example" data-src="examples/shapes/main.hero" data-lines="26-31">
 <pre><code>    corner = point.Point(x: 0, y: 0)
@@ -72,7 +72,7 @@ error[module_path_climbs]: a `use` path cannot climb — every `use` starts at t
 
   <h2>Due moduli possono finire con la stessa parola</h2>
   <p>
-    <code>scale.hero</code> nella radice e <code>render/scale.hero</code> hanno entrambi il nome <code>scale</code>. Possono esistere nello stesso programma, ma un file che usa entrambi deve distinguerli:
+    <mark><code>scale.hero</code> nella radice e <code>render/scale.hero</code> hanno entrambi il nome <code>scale</code>.</mark> Possono esistere nello stesso programma, ma un file che usa entrambi deve distinguerli:
   </p>
   <pre><code>$ heroes check shapes/main.hero
 error[module_binding_taken]: this file already calls `render/scale` by the name `scale`, so `scale` cannot have it too — a file may not bind one name twice
@@ -95,7 +95,7 @@ error[module_binding_taken]: this file already calls `render/scale` by the name 
 
   <h2>Evitare conflitti tra nomi</h2>
   <p>
-    <code>use geom/point</code> dichiara il nome <code>point</code> nel file. Una variabile nello stesso file non può usare quel nome: nasconderebbe il modulo, come spiegato nel <a href="/it/docs/bindings-and-mutation/">capitolo 7</a>:
+    <mark><code>use geom/point</code> dichiara il nome <code>point</code> nel file.</mark> Una variabile nello stesso file non può usare quel nome: nasconderebbe il modulo, come spiegato nel <a href="/it/docs/bindings-and-mutation/">capitolo 7</a>:
   </p>
   <pre><code>$ heroes check shapes/main.hero
 error[shadowed_binding]: `point` is what this file calls the module `geom/point`, so a local may not take it — shadowing is an error here

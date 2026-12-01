@@ -12,7 +12,7 @@
 
   <h2>Swapped arguments</h2>
   <p>
-    When two parameters have the same type, type checking alone cannot tell one argument from the other. So Heroes requires labels, the argument names written in the call:
+    <mark>When two parameters have the same type, type checking alone cannot tell one argument from the other.</mark> So Heroes requires labels, the argument names written in the call:
   </p>
   <pre class="diag"><code><span class="msg"><span class="k">error</span>[needs_label]: two of `copy_text`'s parameters are `str`, so every one of them is named at the call site — this one is `from` in the order written, or `to` in the other order</span>
   at tests/golden/check/swapped-arguments.hero:16:21
@@ -37,7 +37,7 @@
 
   <h2>Automatic fixes and suggestions</h2>
   <p>
-    A fix marked <code>certain</code> uses information checked by the compiler, such as an inferred type or the only similar name available. <code>heroes check --apply</code> applies these fixes, though other errors may still need correcting before the program is complete. Fixes marked <code>guess</code> are suggestions to review, and the command does not apply them on its own.
+    <mark>A fix marked <code>certain</code> uses information checked by the compiler, such as an inferred type or the only similar name available.</mark> <code>heroes check --apply</code> applies these fixes, though other errors may still need correcting before the program is complete. Fixes marked <code>guess</code> are suggestions to review, and the command does not apply them on its own.
   </p>
   <p>
     The same messages also come out as JSON, schema 2, written to stderr, when
@@ -68,7 +68,7 @@ $ heroes run program.hero</code></pre>
 
   <h2>Keywords from other languages</h2>
   <p>
-    A model can accidentally use a keyword from another language. Heroes recognises some of these words and suggests the correct form:
+    <mark>A model can accidentally use a keyword from another language.</mark> Heroes recognises some of these words and suggests the correct form:
   </p>
   <pre class="diag"><code><span class="msg">tests/golden/check/reserved-words.hero:19:1: <span class="k">error</span>[reserved_word]: `struct` is not a word in this language — use `record`: `record Point`</span>
 <span class="msg">tests/golden/check/reserved-words.hero:20:1: <span class="k">error</span>[reserved_word]: `let` is not a word in this language — bind with `=`: `x = 5`</span>
@@ -80,7 +80,7 @@ $ heroes run program.hero</code></pre>
 
   <h2>Completing a program with the compiler&rsquo;s help</h2>
   <p>
-    You can write <code>???</code> where an expression is missing. The compiler checks the surrounding code and reports the expected type, the available names and functions that return that type. If there are no other errors, the check exits with status <b>zero</b>, but no executable is produced while expressions remain unfinished:
+    <mark>You can write <code>???</code> where an expression is missing.</mark> The compiler checks the surrounding code and reports the expected type, the available names and functions that return that type. If there are no other errors, the check exits with status <b>zero</b>, but no executable is produced while expressions remain unfinished:
   </p>
   <pre><code>hole at examples/gallery/09-holes.hero:24:5
   position: statement &mdash; any type, or none
@@ -100,7 +100,7 @@ hole at examples/gallery/09-holes.hero:28:74
 
   <h2 id="measured">How it is measured</h2>
   <p>
-    <code>heroes mutate</code> introduces one plausible mistake at a time into working programs and counts how many the compiler catches. It repeats the checks on the same programs with the Heroes-specific rules disabled. The difference measures the effect of these rules.
+    <mark><code>heroes mutate</code> introduces one plausible mistake at a time into working programs and counts how many the compiler catches.</mark> It repeats the checks on the same programs with the Heroes-specific rules disabled. The difference measures the effect of these rules.
   </p>
   <p>
     The table records a complete run on every program in <code>examples/</code>,

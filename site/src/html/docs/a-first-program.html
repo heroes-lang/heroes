@@ -27,7 +27,7 @@
 
   <h2>What is not in that file</h2>
   <p>
-    The file contains only the code the program needs. These rules reduce how much information you need to look up elsewhere:
+    <mark>The file contains only the code the program needs.</mark> These rules reduce how much information you need to look up elsewhere:
   </p>
   <ul>
     <li>No import or include line. <code>print</code>, <code>len</code> and the
@@ -41,7 +41,7 @@
 
   <h2>The indentation <em>is</em> the structure</h2>
   <p>
-    Indent each block by four spaces relative to the line that opens it. The rule applies at every level. A different indentation produces this error:
+    <mark>Indent each block by four spaces relative to the line that opens it.</mark> The rule applies at every level. A different indentation produces this error:
   </p>
   <pre><code>$ heroes check hello.hero
 error[indentation_not_multiple_of_4]: indentation must be exactly 4 spaces per level; found 2
@@ -65,7 +65,7 @@ error[indentation_not_multiple_of_4]: indentation must be exactly 4 spaces per l
 
   <h2>Comments are where the documentation lives</h2>
   <p>
-    Write documentation in comments. <code>#</code> starts a comment that ends at the end of the line. Comments may contain Markdown, a text format for headings, lists and other elements. <code>##</code> opens a section:
+    <mark>Write documentation in comments.</mark> <code>#</code> starts a comment that ends at the end of the line. Comments may contain Markdown, a text format for headings, lists and other elements. <code>##</code> opens a section:
   </p>
   <figure class="example" data-src="examples/gallery/01-points.hero" data-lines="1-4">
 <pre><code>## Points
@@ -87,7 +87,7 @@ record Point
 
   <h2>One file is one module</h2>
   <p>
-    When you need more than one file, organize them into modules. <code>use</code> makes another module available:
+    <mark>When you need more than one file, organize them into modules.</mark> <code>use</code> makes another module available:
   </p>
   <figure class="example" data-src="examples/calculator/main.hero" data-lines="31-31">
 <pre><code>use eval</code></pre>

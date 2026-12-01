@@ -1,0 +1,85 @@
+  <div class="page-head">
+    <h1 class="page">La simbiosi</h1>
+  </div>
+  <p class="lede">
+    Heroes lo scrive un assistente AI e lo dirige una persona. Questa pagina dice chi fa che cosa, come il lavoro della macchina viene controllato da altre macchine e perché alcune di queste macchine non devono sapere niente del progetto.
+  </p>
+
+  <h2 id="division">Una divisione del lavoro del 1960</h2>
+  <p>
+    Nel 1960 J. C. R. Licklider pubblicò un saggio intitolato <a href="https://groups.csail.mit.edu/medg/people/psz/Licklider.html"><i>Man-Computer Symbiosis</i></a>. Prese la parola dalla biologia: il fico è impollinato da un solo insetto, una piccola vespa le cui larve vivono e si nutrono dentro il frutto, così nessuno dei due può fare a meno dell&rsquo;altro. Propose la stessa collaborazione stretta tra persone e computer e divise il lavoro in una frase, con le parole del 1960:
+  </p>
+  <blockquote>
+    <p>gli uomini fisseranno gli obiettivi, formuleranno le ipotesi, stabiliranno i criteri e faranno le valutazioni.</p>
+  </blockquote>
+  <p>
+    Ai computer, nel suo piano, tocca il lavoro di routine che prepara la strada alle intuizioni e alle decisioni.
+  </p>
+  <p>
+    Heroes tiene quella divisione, con una differenza: la parte della macchina è molto più grande del lavoro di routine. L&rsquo;autore decide e legge ogni revisione; il compilatore, i suoi test e gran parte dei documenti del progetto li scrive un assistente AI, Claude, secondo regole che il repository conserva e che l&rsquo;assistente legge all&rsquo;inizio di ogni sessione.
+  </p>
+
+  <h2 id="author">Cosa tiene l&rsquo;autore</h2>
+  <p>
+    L&rsquo;assistente non si limita a eseguire. Per ogni decisione mette in fila le strade possibili, misura quanto costa ciascuna e dice quale raccomanda e perché, appoggiando la raccomandazione su una misura o su un fatto verificato, perché un elenco neutro di opzioni lascerebbe all&rsquo;autore un lavoro che l&rsquo;assistente ha già fatto. <b>La decisione resta dell&rsquo;autore</b>, e restano sue anche le decisioni sul linguaggio, su come si presenta e sul suo stile.
+  </p>
+  <p>
+    La parte più pesante è il terzo compito di Licklider, stabilire i criteri. Quando i giudici di una revisione non erano d&rsquo;accordo su quanto sarebbe costata ciascuna soluzione, l&rsquo;autore ha dato il criterio due volte nella stessa sera, e il registro conserva le parole: «voglio quella più robusta, non transigo». Oggi è una regola del progetto: <b>vince la soluzione più robusta, mai la più economica e mai un compromesso.</b>
+  </p>
+
+  <h2 id="credit">Di chi era l&rsquo;idea</h2>
+  <p>
+    I documenti del progetto dicono quando un&rsquo;idea è stata dell&rsquo;autore, così che il progetto non sembri codice prodotto da un modello lasciato fare. La regola è nata da un caso preciso. Una protezione per i thread, le parti di un programma che girano nello stesso momento, costava il 6,6 per cento in più, e l&rsquo;assistente trattava quel numero come un costo su cui trattare. L&rsquo;autore ha fatto un&rsquo;altra domanda: se il costo si paga solo durante la compilazione conta poco, se si paga mentre il programma gira bisogna cercare un compromesso. Rispondere voleva dire trovare il punto in cui un thread nato fuori dal programma ci entra, e questo ha spostato la protezione da tre posti sbagliati a quello giusto. La prima stesura della misura aveva registrato la risposta senza il nome dell&rsquo;autore.
+  </p>
+  <p>
+    La regola vale nei due sensi. Attribuire all&rsquo;autore una cosa trovata dall&rsquo;assistente sarebbe la stessa falsità col segno lusinghiero, e la più difficile da notare, perché nessuno la controllerebbe. Una volta l&rsquo;assistente ha registrato due approvazioni dell&rsquo;autore come date senza leggere; l&rsquo;autore le aveva lette tutte e due, e ha chiesto di scrivere una volta per tutte che legge sempre.
+  </p>
+
+  <h2 id="judges">Giudici che vedono cose diverse</h2>
+  <p>
+    Una macchina che scrive quasi tutto il codice va comunque controllata, e gran parte dei controlli la fanno altre macchine. Ogni modifica al linguaggio passa da un panel, un gruppo di cinque giudici AI che la esaminano ciascuno per conto suo. <b>Si distinguono per quello che ricevono</b>, oltre che per quello che devono fare, e a tre di loro si chiede in modo esplicito di trovare la ragione più forte per cui la proposta è sbagliata: approvare non costa niente al giudice, e a pagare è il progetto.
+  </p>
+  <ul>
+    <li>Il giudice del compilatore legge il compilatore vero e ne cita i file: una stima di costo senza il file che la sostiene non è ammessa.</li>
+    <li>Il giudice del C scrive il codice C che servirebbe a un vero collegamento con una libreria e lo compila contro l&rsquo;header della libreria, il file che ne descrive le funzioni.</li>
+    <li>Il custode della specifica riceve la lunghezza della specifica misurata in token prima e dopo la modifica, mai una stima. Un token è un pezzo di testo che un modello legge.</li>
+    <li>Un giudice riceve solo una copia della specifica, fuori dal repository, e qualche programma da scrivere. Deve vedere quello che vedrebbe un modello che incontra Heroes per la prima volta.</li>
+    <li>Lo storico cerca precedenti in altri linguaggi e deve verificarli tutti sul web: un precedente senza fonte non è ammesso.</li>
+  </ul>
+  <p>
+    Quattro dei cinque possono mettere il veto, ciascuno nel suo campo, e un veto è un rifiuto, non un prezzo da contrattare. Giudici con materiali diversi inciampano in punti diversi, e l&rsquo;inciampo è un&rsquo;informazione: mostra quello che la specifica non dice, o quello che il linguaggio rende difficile. Un sesto ruolo, il critico, non dà verdetti. Legge i cinque rapporti e cerca quello che manca, una strada che nessuno ha elencato o un&rsquo;affermazione che nessuno ha misurato, e nelle sue prime otto revisioni ha cambiato ogni volta la decisione finale.
+  </p>
+  <p>
+    La decisione del panel resta provvisoria finché l&rsquo;autore non l&rsquo;ha letta: adotta la soluzione più robusta e completa, il lavoro va avanti e l&rsquo;autore può rimandarla indietro. Le revisioni finora sono più di 260. Il primo giorno, uno dei revisori del piano del progetto aveva dato al panel di cinque giudici l&rsquo;85 per cento di probabilità di essere abbandonato entro un mese.
+  </p>
+
+  <h2 id="coordinator">Chi controlla il coordinatore</h2>
+  <p>
+    La sessione che coordina le altre scrive le istruzioni dei giudici e la sintesi finale, e nessun giudice è lì per controllarla. Una volta ha segnalato da sé un proprio errore: in tre revisioni, sei numeri delle sue istruzioni erano stati copiati dai documenti invece che misurati sul codice. I giudici li hanno trovati tutti e sei. Quattro dei sei avrebbero favorito la soluzione verso cui il coordinatore già pendeva, perché la versione che chi scrive non ricontrolla è quella che gli dà ragione. Il rimedio quindi è meccanico: ogni numero, percorso o conteggio nelle istruzioni di un giudice ora viene da un comando eseguito mentre le si scrive.
+  </p>
+  <p>
+    Ogni verdetto si chiude con una previsione da verificare più avanti, e una previsione sbagliata resta scritta. In una revisione il giudice che vede solo la specifica aveva previsto che almeno 7 nuovi lettori su 20 avrebbero fatto un certo errore. La prova è stata fatta nella stessa revisione, e nessuno dei 10 lettori provati l&rsquo;ha fatto; il registro segna la previsione come smentita.
+  </p>
+  <p>
+    Ogni milestone ha anche cinque casi di test scritti apposta per essere cattivi con la funzione appena costruita, e restano segnati come non verificati finché l&rsquo;autore non ha detto da che cosa protegge ciascuno.
+  </p>
+
+  <h2 id="blind">Chi non deve sapere</h2>
+  <p>
+    Chi ha seguito le discussioni riempie a memoria i buchi della specifica; un modello che incontra Heroes per la prima volta ha soltanto le parole scritte. Per questo il giudice che vede solo la specifica lavora in una sessione nuova, fuori dal repository, in una cartella che contiene la copia della specifica, i suoi compiti e nient&rsquo;altro. Una volta è partito come aiutante dentro la sessione del coordinatore e, alla domanda se gli fosse arrivato qualcosa del progetto, ha risposto di sì: un aiutante avviato così riceve le regole del progetto e la sua storia recente, qualunque cosa contenga la sua cartella.
+  </p>
+  <p>
+    Più tardi, in una revisione, 51 sessioni cieche hanno risposto tutte che non era arrivato loro niente, e sono state trovate comunque quattro fughe. Due portavano dentro notizie del progetto: l&rsquo;elenco delle cartelle di tutte le sessioni aggiunto al prompt e lo stato del repository con cinque messaggi di commit recenti. Due lasciavano tracce fuori: le trascrizioni salvate nella cartella dell&rsquo;utente e un file temporaneo lasciato da una sessione. <b>Un lettore non può riferire quello che non sa di sapere.</b> Ogni sessione cieca ora gira in un repository vuoto tutto suo, con le sue cartelle home e temporanea, dopo una sessione di prova che non deve costare niente; una scansione legge ogni trascrizione e fallisce se non trova niente da leggere; e le previsioni si registrano prima che la prova parta.
+  </p>
+  <p>
+    Quando il panel deve scegliere tra due testi, i lettori li ricevono senza etichette, le risposte giuste si fissano prima, e altri due lettori classificano gli errori senza vedere né le etichette né le risposte. In una di queste letture i quindici lettori del testo adottato non hanno sbagliato nessuna delle loro 85 risposte, e quelli del testo allora in vigore ne hanno sbagliate 21.
+  </p>
+  <p>
+    I compiti che misurano la tesi del progetto li ha scritti l&rsquo;autore; quelli che scrive l&rsquo;assistente servono solo a collaudare lo strumento e non entrano mai in un numero pubblicato. I compiti dell&rsquo;autore sono conservati cifrati nel repository pubblico, in tre archivi con tre chiavi che l&rsquo;autore tiene in un password manager, perché un test che un modello ha già letto durante l&rsquo;addestramento misura la sua memoria, non il linguaggio: su HumanEval, una raccolta di compiti di programmazione, i programmi già visti in addestramento hanno preso 42 punti in più di quelli mai visti, in una misura. <a href="/it/why/measured/">Cosa è stato misurato&nbsp;&rarr;</a>
+  </p>
+
+  <h2 id="both">Tutti e due, o nessuno</h2>
+  <p>
+    L&rsquo;autore ha detto quello che resta in una frase, scritta per un intervento: «nessun LLM, senza di me, avrebbe mai creato questo Heroes, e questo Heroes non sarebbe mai esistito senza gli LLM». Un LLM è un modello linguistico di grandi dimensioni, il tipo di modello AI che scrive codice.
+  </p>
+  <p class="more"><a href="/it/project/#panel">Come funziona il panel&nbsp;&rarr;</a> <a href="/it/about/">L&rsquo;autore&nbsp;&rarr;</a></p>

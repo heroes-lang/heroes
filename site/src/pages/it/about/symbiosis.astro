@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { page } from '../../../lib/figures.ts';
+import content from '../../../html/it/about/symbiosis.html?raw';
+---
+<BaseLayout url="/it/about/symbiosis/" title={"La simbiosi: come si costruisce Heroes con un’AI"} description={"Una persona dirige, un assistente AI scrive il compilatore: chi fa cosa, come altri giudici AI controllano il lavoro e perché alcuni non devono sapere niente."} current="symbiosis">
+<Fragment set:html={page(content, 'site/src/html/it/about/symbiosis.html')} />
+</BaseLayout>
