@@ -32,7 +32,10 @@
 # was delivered at the alternate stack's top over the hook's live frames,
 # since Linux reads that stack from the stack pointer; a jump made while a
 # handler stands, or from the alternate stack, now holds every signal from
-# its hook to its landing.
+# its hook to its landing. And the second alarm comes at every tick of the
+# profiling clock since step 265c: every third of the period, it left the
+# plain `-O0` build right where at every tick it ended 9 runs of 10 by
+# SIGSEGV on push 6's runtime.
 # MUST RUN, every jump made and the second handler returned.
 extern "fixedbugs-a-handler-returning-inside-a-watchdogs-jump-off-the-alternate-stack-resumes-the-jump-whole.h"
     function hz_run() -> i64

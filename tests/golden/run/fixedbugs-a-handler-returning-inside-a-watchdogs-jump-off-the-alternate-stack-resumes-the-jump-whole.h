@@ -2,13 +2,19 @@
  * repeats every 100 microseconds (1 millisecond under Linux's sanitizer, as
  * in the watchdog on each of four threads) `siglongjmp`s 20,000 times (2,000
  * there) from an alternate
- * stack back into its loop, beside a second alarm (SIGPROF, every third of
- * that) whose handler, on the same alternate stack, counts and returns. A
- * second alarm taken while the watchdog's jump is leaving the alternate stack
- * returns into the jump, which must go on whole. POSIX's signals, timers and
- * alternate stacks, which a platform without them lacks: such a platform is
- * told the header is missing and skips the case. Nothing here allocates or
- * prints. */
+ * stack back into its loop, beside a second alarm (SIGPROF, asked every
+ * `HZ_PROF_US` microseconds of the process's time, so it comes as often as the
+ * system's profiling clock gives it) whose handler, on the same alternate
+ * stack, counts and returns. A second alarm taken while the watchdog's jump
+ * is leaving the alternate stack returns into the jump, which must go on
+ * whole; one taken while the jump's hook works off the alternate stack must
+ * not be delivered over the hook's frames (defect d-lane-ci17triage-1: asked
+ * every third of the watchdog's period, the second alarm read right at the
+ * plain `-O0` build in push 5's CI, where asked every 7 microseconds it ended
+ * 9 runs of 10 by SIGSEGV on push 6's runtime, Linux arm64). POSIX's
+ * signals, timers and alternate stacks, which a platform without them lacks:
+ * such a platform is told the header is missing and skips the case. Nothing
+ * here allocates or prints. */
 #if defined(__APPLE__)
 #define _DARWIN_C_SOURCE 1
 #elif !defined(_GNU_SOURCE)
@@ -32,6 +38,8 @@
 #define HZ_PERIOD_US 100
 #define HZ_WANT 20000
 #endif
+/* The second alarm's interval, below every system's profiling tick. */
+#define HZ_PROF_US 7
 static sigjmp_buf hz_env;
 static volatile int hz_armed;
 static volatile int64_t hz_jumps;
@@ -53,7 +61,7 @@ static inline void hz_timers(int64_t period) {
     t.it_value.tv_usec = (int)period;
     t.it_interval.tv_usec = (int)period;
     setitimer(ITIMER_REAL, &t, NULL);
-    t.it_value.tv_usec = period == 0 ? 0 : (int)(period / 3 + 1);
+    t.it_value.tv_usec = period == 0 ? 0 : HZ_PROF_US;
     t.it_interval.tv_usec = t.it_value.tv_usec;
     setitimer(ITIMER_PROF, &t, NULL);
 }
