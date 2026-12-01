@@ -492,6 +492,11 @@ function unbuildable_on_windows() -> [Skip]
         Skip(name: "tests/golden/run/fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2913-callbacks-whose-c-types-do-not-count-their-stacked-bytes-write-nothing-below-and-are-handed-them-right.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.hero", why: SIGJMP_BUF_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-loading-the-context-a-setcontext-loads-at-its-first-instructions-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-loading-the-context-a-swapcontext-loads-at-its-first-instructions-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-loading-the-context-the-c-library-is-loading-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-on-an-alternate-stack-loading-the-context-a-swapcontext-loads-at-its-first-instructions-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-swapping-other-contexts-at-a-swapcontexts-first-instructions-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
     ]
 
 # Why the program at `source` is not built on this machine: one of
@@ -937,7 +942,11 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # Windows targets, the header alone (lane sysv, 2026-12-01, read again by
     # the coordinator); neither step listed them (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`,
     # `POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 284
+    # Then the 5 of lane h2916 (step 264a), a handler switching at a switch's
+    # first or last steps: their header refused at `ucontext.h` not found by
+    # `zig cc` 0.15.2 for both Windows targets, the header alone, on 2026-12-01
+    # (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 289
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")
