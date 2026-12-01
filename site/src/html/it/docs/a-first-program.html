@@ -19,7 +19,7 @@
   <pre><code>$ heroes run examples/gallery/00-first.hero
 20</code></pre>
   <p>
-    <code>heroes</code> è il compilatore che <a href="/it/start/">Inizia</a> costruisce in cinque comandi: <code>./heroes</code> nella cartella del clone, oppure <code>heroes</code> quando quella cartella è nel tuo <code>PATH</code>, l&rsquo;elenco delle cartelle in cui il terminale cerca i programmi. I comandi di questi capitoli si danno dalla cartella del clone.
+    <code>heroes</code> è il compilatore che costruisci con i cinque comandi della pagina <a href="/it/start/">Inizia</a>: <code>./heroes</code> nella cartella del clone, oppure <code>heroes</code> quando quella cartella è nel tuo <code>PATH</code>, l&rsquo;elenco delle cartelle in cui il terminale cerca i programmi. I comandi di questi capitoli si danno dalla cartella del clone.
   </p>
   <p>
     <code>function main()</code> definisce il punto di partenza del programma. Non riceve argomenti e non restituisce un valore, quindi dopo le parentesi non compare un tipo di ritorno. Una funzione che restituisce un numero intero lo indica con <code>-&gt; i64</code>. <code>print</code> è una funzione predefinita: stampa gli argomenti uno dopo l&rsquo;altro, poi va a capo.
@@ -52,7 +52,7 @@ error[indentation_not_multiple_of_4]: indentation must be exactly 4 spaces per l
     | ^^
   fix (certain): indent with 4 spaces</code></pre>
   <p>
-    Anche i tab producono un errore, con un messaggio specifico. Un rientro uniforme rende più facile confrontare due versioni dello stesso file. <code>heroes fmt</code> stampa il codice nel formato standard del linguaggio. I file già formattati restano identici, byte per byte.
+    Anche i tab producono un errore, con un messaggio specifico. Un rientro uniforme rende più facile confrontare due versioni dello stesso file. <code>heroes fmt</code> stampa il codice nel formato standard del linguaggio, e un file che è già in quel formato esce identico, byte per byte.
   </p>
   <p>
     La regola è più vecchia di quanto sembri. Non l&rsquo;ha inventata Python:
@@ -96,12 +96,12 @@ record Point
     <figcaption>examples/calculator/main.hero, riga 31</figcaption>
   </figure>
   <p>
-    Questa riga associa il nome <code>eval</code> al file <code>eval.hero</code> nella stessa cartella. Per usare una sua funzione, aggiungi quel nome davanti: <code>eval.calculate(text, env)</code>. Ogni modulo richiede una riga <code>use</code>; non esiste un import con l&rsquo;asterisco per importare tutti i nomi insieme. Puoi rinominare un modulo con <code>as</code>, come mostra il <a href="/it/docs/modules/">capitolo 12</a>. Il prefisso e la riga <code>use</code> indicano sempre quale file consultare.
+    Questa riga associa il nome <code>eval</code> al file <code>eval.hero</code> nella stessa cartella. Per usare una sua funzione, aggiungi quel nome davanti: <code>eval.calculate(text, env)</code>. Ogni modulo richiede una riga <code>use</code>; non esiste un import con l&rsquo;asterisco che porti dentro tutti i nomi insieme. Puoi rinominare un modulo con <code>as</code>, come mostra il <a href="/it/docs/modules/">capitolo 12</a>. Il prefisso e la riga <code>use</code> indicano sempre quale file consultare.
   </p>
 
   <h2>I verbi</h2>
   <p>
-    Il comando <code>heroes</code> comprende questi sottocomandi, ciascuno con una funzione precisa:
+    Il comando <code>heroes</code> ha questi sottocomandi:
   </p>
   <pre><code>$ heroes check program.hero    <span class="c"># nomi e tipi, senza produrre un binario</span>
 $ heroes run program.hero      <span class="c"># compila ed esegue</span>
@@ -124,7 +124,7 @@ ok   "a rectangle keeps its size when it moves"
 
   <p class="next away">
     Esegui un programma tuo: <a href="/it/start/">bastano cinque comandi</a>.
-    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a>, e
+    Oppure prendi <a href="/it/spec/">tutto il linguaggio in un file solo</a> e
     <a href="/it/examples/">tutti i programmi già scritti</a>.
   </p>
 

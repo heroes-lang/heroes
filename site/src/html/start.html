@@ -88,8 +88,8 @@ $ ./heroes-seed.exe build selfhost/main.hero -o heroes.exe</code></pre>
     Windows gives a program&rsquo;s first thread 1 MB of room for function calls
     where macOS and Linux give 8, and this compiler calls itself deeply while
     reading a program. The flag gives the compiler built from the C file 64 MB,
-    the same room the compiler gives every program it builds on Windows, the one
-    the second line makes included. The project&rsquo;s own checks build the
+    the same room the compiler gives every program it builds on Windows,
+    including the one the second line makes. The project&rsquo;s own checks build the
     compiler this way on Windows at every change to it.
   </p>
 
@@ -114,7 +114,7 @@ $ ./heroes-seed.exe build selfhost/main.hero -o heroes.exe</code></pre>
 
   <h2>Your own program</h2>
   <p>
-    This program needs only one file with a <code>main</code> function, where execution starts. No <code>import</code> statements or project file are required.
+    This program needs only one file with a <code>main</code> function, where execution starts. It needs no <code>import</code> statements and no project file.
   </p>
   <pre><code>$ printf 'function main()\n    print("we can be heroes")\n' &gt; hello.hero
 $ ./heroes run hello.hero
@@ -184,7 +184,7 @@ we can be heroes</code></pre>
 
   <h2>If something goes wrong</h2>
   <p>
-    <code>./heroes doctor</code> reports what is missing on your computer. Error messages say what the compiler expected and where in the code. The docs explain <a href="/docs/errors/">how to read them</a>. If something is wrong that these do not explain, report it on <a href="https://github.com/heroes-lang/heroes/issues">the issue tracker</a>: a program that should compile and does not, or one that compiles and gives the wrong answer, is the most useful thing this project can receive. A security problem, above all a Heroes program that crashes on a bad memory access or corrupts memory, does not go into a public report: send it with the private form on the repository&rsquo;s Security tab, and <a href="https://github.com/heroes-lang/heroes/blob/main/SECURITY.md">SECURITY.md</a> says how.
+    <code>./heroes doctor</code> reports what is missing on your computer. Error messages say what the compiler expected and where in the code. The docs explain <a href="/docs/errors/">how to read them</a>. If something is wrong that these do not explain, report it on <a href="https://github.com/heroes-lang/heroes/issues">the issue tracker</a>, the public list of problems: a program that should compile and does not, or one that compiles and gives the wrong answer, is the most useful thing this project can receive. A security problem, above all a Heroes program that crashes on a bad memory access or corrupts memory, does not go into a public report: send it with the private form on the repository&rsquo;s Security tab, and <a href="https://github.com/heroes-lang/heroes/blob/main/SECURITY.md">SECURITY.md</a> says how.
   </p>
 
   <p class="next away">
@@ -194,5 +194,5 @@ we can be heroes</code></pre>
   </p>
 
   <footer>
-    <p>Heroes has no installer yet. Building it takes a C compiler and the two build commands above. Installation with a single command is planned but not available yet.</p>
+    <p>Heroes has no installer yet. Building it takes a C compiler and the two build commands above. Installation with a single command is planned.</p>
   </footer>

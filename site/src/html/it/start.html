@@ -112,7 +112,7 @@ $ ./heroes-seed.exe build selfhost/main.hero -o heroes.exe</code></pre>
   </p>
   <pre><code>$ HEROES_RUNTIME=~/heroes/runtime heroes run hello.hero</code></pre>
   <p>
-    Se il runtime manca, <code>heroes run</code> lo segnala e nomina la variabile da impostare. Per controllare gli altri requisiti, esegui <code>./heroes doctor</code>.
+    Se il runtime manca, <code>heroes run</code> lo segnala e nomina la variabile da impostare. Se manca qualcos&rsquo;altro, lo nomina <code>./heroes doctor</code>.
   </p>
 
   <h2>Il tuo programma</h2>
@@ -189,7 +189,7 @@ we can be heroes</code></pre>
 
   <h2>Se qualcosa va storto</h2>
   <p>
-    <code>./heroes doctor</code> segnala cosa manca sul tuo computer. I messaggi d&rsquo;errore indicano cosa si aspettava il compilatore e in quale punto del codice. La documentazione spiega <a href="/it/docs/errors/">come leggerli</a>. Se qualcosa non torna e questi non lo spiegano, segnalalo sull&rsquo;<a href="https://github.com/heroes-lang/heroes/issues">issue tracker</a>, il sistema per segnalare problemi: un programma che dovrebbe compilare e non compila, o che compila e dà la risposta sbagliata, è la cosa più utile che questo progetto possa ricevere. Un problema di sicurezza, soprattutto un programma Heroes che va in crash su un accesso sbagliato alla memoria o la corrompe, non va in una segnalazione pubblica: si manda con il modulo privato della scheda Security del repository, e <a href="https://github.com/heroes-lang/heroes/blob/main/SECURITY.md">SECURITY.md</a> spiega come.
+    <code>./heroes doctor</code> segnala cosa manca sul tuo computer. I messaggi d&rsquo;errore indicano cosa si aspettava il compilatore e in quale punto del codice. La documentazione spiega <a href="/it/docs/errors/">come leggerli</a>. Se qualcosa non torna e questi non lo spiegano, scrivilo sull&rsquo;<a href="https://github.com/heroes-lang/heroes/issues">issue tracker</a>, l&rsquo;elenco pubblico dei problemi: un programma che dovrebbe compilare e non compila, o che compila e dà la risposta sbagliata, è la cosa più utile che questo progetto possa ricevere. Un problema di sicurezza, soprattutto un programma Heroes che va in crash su un accesso sbagliato alla memoria o la corrompe, non va in una segnalazione pubblica: si manda con il modulo privato della scheda Security del repository, e <a href="https://github.com/heroes-lang/heroes/blob/main/SECURITY.md">SECURITY.md</a> spiega come.
   </p>
 
   <p class="next away">
@@ -200,5 +200,5 @@ we can be heroes</code></pre>
   </p>
 
   <footer>
-    <p>Heroes non ha ancora un installer. Per compilarlo servono un compilatore C e i due comandi qui sopra che lo costruiscono. L&rsquo;installazione con un solo comando è prevista, ma non è ancora disponibile.</p>
+    <p>Heroes non ha ancora un installer. Per compilarlo servono un compilatore C e i due comandi qui sopra che lo costruiscono. È prevista un&rsquo;installazione con un solo comando.</p>
   </footer>

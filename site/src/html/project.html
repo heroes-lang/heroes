@@ -37,12 +37,12 @@ $ cmp out.c seed/heroes.c
     <li><span class="n">{{sittings}}+</span><span class="what">design sittings on the record</span></li>
   </ul>
   <p>
-    Heroes implements every part of the compiler: reading the words and structure of the code, connecting names to declarations, checking types, creating and checking an intermediate representation of the program, managing memory, generating C, checking external libraries, reporting errors, formatting code and handling commands.
+    Every part of the compiler is written in Heroes: reading the words and structure of the code, connecting names to declarations, checking types, creating and checking an intermediate representation of the program, managing memory, generating C, checking external libraries, reporting errors, formatting code and handling commands.
   </p>
 
   <h3>Errors found by compiling its own source</h3>
   <p>
-    The new compiler initially rejected its own source, incorrectly reporting a structure that contained itself. Investigating this found defects in both the new compiler and its predecessor. One involved the underline in an error message: it covered the annotation that the test used to check its position.
+    The new compiler initially rejected its own source, incorrectly reporting a structure that contained itself. The investigation found defects in both the new compiler and its predecessor. One involved the underline in an error message: it covered the annotation that the test used to check its position.
   </p>
   <p>
     Compiling the compiler&rsquo;s source tests many language forms in one program. Several defects had the same cause: a loop jump inside a <code>match</code> branch skipped the instruction that updated a manually maintained index.
@@ -53,7 +53,7 @@ $ cmp out.c seed/heroes.c
 
   <h2 id="panel">How language changes are reviewed <span class="nod">&middot; <a href="/about/thanks/#five-years">five years</a></span></h2>
   <p>
-    Changes to syntax, language rules, error messages or compiler structure are reviewed by a panel of five seats. Each seat receives different material, and four can veto a proposal. Internal compiler or runtime changes, which affect the code that supports execution, go to two of the five if they leave syntax, error messages and the specification unchanged.
+    Changes to syntax, language rules, error messages or compiler structure are reviewed by a panel of five seats. Each seat receives different material, and four can veto a proposal. Changes inside the compiler or the runtime, the code that supports a program while it runs, go to two of the five if they leave syntax, error messages and the specification unchanged.
   </p>
   <ul class="seats">
     <li><span class="who">The reader</span><span>Receives the specification and sample programs, without the design document or compiler source. Tests whether the language can be understood. <span class="veto">veto</span></span></li>
@@ -106,12 +106,12 @@ $ cmp out.c seed/heroes.c
   </p>
 
   <p class="next away">
-    Next: <b><a href="/start/">five commands build it yourself</a></b>, or take
+    Next: <b><a href="/start/">build it yourself with five commands</a></b>, or take
     <a href="/spec/">the whole language in one file</a>.
   </p>
 
   <footer>
     <p>
-    The continuous integration system, which runs automated checks, runs the second command, the build from the C file, on all four platforms, Linux on two different processor families, macOS and Windows, whenever compiler changes are submitted. The last two commands run only on Linux: they check that the compiler reproduces its own C, which is the same everywhere. Decisions, reviews and measurements are in the <a href="https://github.com/heroes-lang/heroes">repository</a>, open to read.
+    The continuous integration system, which runs the automated checks, executes the second command, the build from the C file, on all four platforms, Linux on two different processor families, macOS and Windows, whenever compiler changes are submitted. The last two commands run only on Linux: they check that the compiler reproduces its own C, which is the same everywhere. Decisions, reviews and measurements are in the <a href="https://github.com/heroes-lang/heroes">repository</a>, open to read.
   </p>
   </footer>

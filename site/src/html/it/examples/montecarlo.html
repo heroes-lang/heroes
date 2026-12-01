@@ -1,3 +1,3 @@
-<p class="tagline">Una stima di pi greco ottenuta simulando lanci casuali, con più thread.</p>
+<p class="tagline">Una stima di pi greco ottenuta simulando lanci di freccette, con un seme casuale diverso per ogni thread.</p>
 
-<p>Ogni thread, una parte del programma che può lavorare in parallelo, riceve un seme: il numero iniziale da cui genera la propria sequenza di numeri pseudocasuali. I thread usano generatori separati. In questo modo non possono interferire modificando lo stesso generatore.</p>
+<p>Ogni thread, una parte del programma che può lavorare in parallelo, riceve un seme: il numero iniziale da cui genera la propria sequenza di numeri pseudocasuali, e con questa le posizioni dei suoi lanci. Qui i thread non possono condividere un generatore, perché ognuno riceve un solo numero intero; con generatori separati, nessuno può disturbare gli altri modificando lo stesso generatore.</p>

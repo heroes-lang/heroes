@@ -1,3 +1,3 @@
 <p class="tagline">Keep a ledger in SQLite and check each total with a separate calculation.</p>
 
-<p>The program reuses a prepared statement, a database command prepared once, to insert entries in a transaction so they are saved together. It also joins related rows from different tables. Money is stored as a whole number of cents. The database and the Heroes code calculate every total independently, then compare the results.</p>
+<p>To insert entries, the program reuses a prepared statement, a database command prepared once, and works inside a transaction, which saves them all together. It also joins related rows from different tables. Money is stored as a whole number of cents. The database and the Heroes code calculate every total independently, then the program compares the results.</p>

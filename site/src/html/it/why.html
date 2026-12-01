@@ -4,12 +4,12 @@
     <span class="nod">· <a href="/it/about/thanks/#life-on-mars">life on mars?</a></span>
   </div>
   <p class="lede">
-    Heroes nasce da due vincoli: il codice deve essere facile da leggere per un modello e deve poter usare le librerie C.
+    Heroes nasce da due vincoli: il codice deve essere facile da leggere per un modello, e i programmi devono poter usare le librerie C.
   </p>
 
   <h2>Gli errori ricorrenti dei modelli <span class="nod">&middot; <a href="/it/about/thanks/#sound-and-vision">sound and vision</a></span></h2>
   <p>
-    I modelli che generano codice commettono errori ricorrenti: scambiano argomenti dello stesso tipo, dimenticano un caso, usano un nome non dichiarato o una parola chiave di un altro linguaggio. Heroes è progettato per far rilevare questi errori al compilatore.
+    I modelli che generano codice sbagliano spesso nello stesso modo: scambiano argomenti dello stesso tipo, dimenticano un caso, usano un nome non dichiarato o una parola chiave di un altro linguaggio. Heroes è progettato perché questi errori li trovi il compilatore.
   </p>
   <blockquote>
     Un linguaggio progettato perché ogni sbaglio plausibile di un modello sia
@@ -18,21 +18,21 @@
     programma costa più token da scrivere.
   </blockquote>
   <p>
-    Una parte della tesi è stata verificata introducendo errori plausibili in programmi funzionanti e contando quelli rilevati dal compilatore. Gli stessi programmi vengono poi controllati con le regole specifiche di Heroes disattivate. Il confronto misura l&rsquo;effetto di quei controlli. Resta da misurare il risparmio totale di token, cioè dei frammenti di testo che un modello legge e genera. <a href="/it/docs/errors/#measured">I risultati delle prove&nbsp;&rarr;</a> <a href="/it/why/measured/">Che cosa è misurato, che cosa è stato scritto prima di misurare e che cosa non si sa ancora&nbsp;&rarr;</a>
+    Una parte della tesi è stata messa alla prova: si introducono errori plausibili in programmi che funzionano e si contano quelli che il compilatore trova, poi si ricontrollano gli stessi programmi con le regole proprie di Heroes disattivate, e il confronto misura l&rsquo;effetto di quei controlli. Resta da misurare il risparmio totale di token, cioè dei frammenti di testo che un modello legge e genera. <a href="/it/docs/errors/#measured">I risultati delle prove&nbsp;&rarr;</a> <a href="/it/why/measured/">Che cosa è misurato, che cosa è stato scritto prima di misurare e che cosa non si sa ancora&nbsp;&rarr;</a>
   </p>
 
   <h2>Perché evitare errori può far risparmiare token</h2>
   <pre><code>costo reale = token del programma × (1 + tasso di riscrittura)</code></pre>
   <p>
-    Accorciare la sintassi riduce i token necessari per scrivere un file. Correggere un errore richiede invece altri passaggi: il modello legge il messaggio, rilegge il codice, riscrive una funzione e riprova la compilazione. Evitare una correzione può quindi far risparmiare più token di una sintassi più breve.
+    Una sintassi più corta riduce i token che servono a scrivere un file. Correggere un errore costa altri passaggi: il modello legge il messaggio, rilegge il codice, riscrive una funzione e riprova a compilare. Evitare una correzione può far risparmiare più token di una sintassi più breve.
   </p>
   <p>
-    Per questo Heroes usa dichiarazioni esplicite e forme brevi per le operazioni comuni. Richiede qualche parola in più dove serve a rendere riconoscibile un errore.
+    Per questo Heroes usa dichiarazioni esplicite e forme brevi per le operazioni comuni. Le parole in più le chiede dove aiutano il compilatore a riconoscere un errore.
   </p>
 
   <h2>Usare le librerie esistenti</h2>
   <p>
-    <b>Heroes usa le librerie C per file, socket, database e grafica.</b> Sviluppare e mantenere librerie proprie richiederebbe troppo lavoro per un progetto seguito da una sola persona. Heroes fornisce quindi le operazioni essenziali e usa le librerie C esistenti per il resto.
+    <b>Heroes usa le librerie C per file, socket, database e grafica.</b> Sviluppare e mantenere librerie proprie richiederebbe troppo lavoro per un progetto seguito da una sola persona, così Heroes fornisce le operazioni essenziali e il resto lo prende dalle librerie C che esistono già.
   </p>
   <pre class="table"><code>matematica oltre l&rsquo;aritmetica  →  libm          file, socket   →  libc
 espressioni regolari           →  PCRE2         HTTP           →  libcurl
@@ -49,7 +49,7 @@ grafica, audio, terminale      →  SDL, raylib, ncurses</code></pre>
     <figcaption>examples/gallery/08-ffi.hero, righe 12&ndash;15</figcaption>
   </figure>
   <p>
-    Una persona o un modello potrebbe dichiarare una funzione C che non esiste. Il compilatore segnala anche questo errore, verificando l&rsquo;header della libreria:
+    Una persona o un modello potrebbe dichiarare una funzione C che non esiste. Anche questo errore il compilatore lo segnala, perché controlla l&rsquo;header della libreria:
   </p>
   <pre class="diag"><code><span class="msg"><span class="k">error</span>[ffi_unknown_name]: `math.h` declares no `sqrtt` — clang read the header and could not find it</span>
   at ffi-demo.hero:2:5
@@ -58,21 +58,21 @@ grafica, audio, terminale      →  SDL, raylib, ncurses</code></pre>
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 <span class="msg">  note: an `extern` names what the header already has (§4.19): check the spelling, or name the header that does declare `sqrtt`</span></code></pre>
   <p>
-    Clang usa l&rsquo;header reale della libreria. Verifica sia i nomi sia le dimensioni dei tipi nelle posizioni che lo richiedono e segnala gli errori prima dell&rsquo;esecuzione. Heroes non deve mantenere una seconda descrizione della libreria da aggiornare.
+    Clang legge l&rsquo;header vero della libreria, controlla i nomi e le dimensioni dei tipi dove serve e segnala gli errori prima che il programma parta. Heroes non deve tenere aggiornata una seconda descrizione della libreria.
   </p>
   <p>
-    L&rsquo;header permette di verificare le dichiarazioni. Restano valide anche le regole di Heroes: <code>pow(base:, exponent:)</code> riceve due valori dello stesso tipo, quindi la chiamata deve specificare i nomi degli argomenti.
+    Accanto ai controlli dell&rsquo;header valgono le regole di Heroes: <code>pow(base:, exponent:)</code> riceve due valori dello stesso tipo, quindi la chiamata deve nominare gli argomenti.
   </p>
   <p>
     Le operazioni disponibili comprendono <code>print</code>, <code>len</code>, <code>push</code>, <code>slice</code>, <code>sort</code>, le conversioni tra tipi, <code>map</code>, <code>filter</code> e <code>fold</code>. Ogni aggiunta richiede una decisione registrata.
   </p>
   <p>
-    <b>Usare le librerie C deve essere semplice quanto scrivere in Heroes.</b> Se una libreria non è accessibile da Heroes, chi la vuole usare deve scrivere altro codice C. Il progetto cerca di ridurre questa necessità. <a href="/it/examples/#c">I programmi che usano il C&nbsp;&rarr;</a>
+    <b>Usare le librerie C deve essere semplice quanto scrivere in Heroes.</b> Quando una libreria non si può usare da Heroes, chi la vuole deve scrivere altro codice C, e il progetto punta a farlo succedere sempre meno. <a href="/it/examples/#c">I programmi che usano il C&nbsp;&rarr;</a>
   </p>
 
   <h2>Perché il compilatore emette C</h2>
   <p>
-    Heroes traduce il tuo programma in C e affida a clang la produzione dell&rsquo;eseguibile. Questo permette a clang di verificare le dichiarazioni delle funzioni C sugli header delle librerie a ogni compilazione. Il progetto iniziale prevedeva di generare direttamente codice macchina; è stato modificato per usare questi controlli. La scelta dipende dalla verifica delle librerie, non da un vantaggio di velocità.
+    Heroes traduce il tuo programma in C e lascia a clang il compito di produrre l&rsquo;eseguibile, così a ogni compilazione clang verifica le dichiarazioni delle funzioni C sugli header delle librerie. All&rsquo;inizio il piano era generare direttamente codice macchina, ed è cambiato per avere questi controlli. A decidere è stata la verifica delle librerie, non un vantaggio di velocità.
   </p>
 
   <h2>Sette parole possono aprire una riga</h2>
@@ -82,8 +82,8 @@ grafica, audio, terminale      →  SDL, raylib, ncurses</code></pre>
     <code>function</code>, <code>record</code> per un gruppo di campi con un
     nome, <code>variant</code> per un valore che arriva in più forme. Altre tre
     non dichiarano niente sui tuoi dati: <code>use</code> per un altro file,
-    <code>test</code>, e <code>extern</code> per quello che viene dal C. La
-    lista finisce lì. Nessuna classe, nessuna interfaccia, e in nessun punto una
+    <code>test</code> ed <code>extern</code> per quello che viene dal C. Non ce
+    ne sono altre: niente classi, niente interfacce, e da nessuna parte una
     variabile globale che chiunque possa modificare.
   </p>
   <figure class="example" data-src="examples/gallery/01-points.hero" data-lines="6-14">
@@ -99,7 +99,7 @@ record Rect
     <figcaption>examples/gallery/01-points.hero, righe 6&ndash;14</figcaption>
   </figure>
   <p>
-    Puoi scrivere le dichiarazioni in qualsiasi ordine. Due funzioni possono chiamarsi a vicenda senza dichiarazioni anticipate. Durante la compilazione, Heroes riconduce il codice a <b>sette costrutti</b> interni, le forme di base usate per rappresentare il programma.
+    Puoi scrivere le dichiarazioni in qualsiasi ordine, e due funzioni possono chiamarsi a vicenda senza dichiarazioni anticipate. Durante la compilazione, Heroes riconduce il codice a <b>sette costrutti</b> interni, le forme di base usate per rappresentare il programma.
   </p>
 
   <h2>Perché le stringhe hanno dei buchi</h2>
@@ -112,13 +112,13 @@ record Rect
     <figcaption>examples/gallery/12-interpolation.hero, righe 20&ndash;21</figcaption>
   </figure>
   <p>
-    Perché la <code>f</code>: dentro le stringhe normali la graffa era già in uso, e oltre duecento stringhe del compilatore stesso ne contengono una, quindi una stringa con dei buchi lo dice dal primo carattere e tutte le altre restano come prima. Perché qualsiasi espressione: elencare le forme ammesse costava più token di specifica che ammetterle tutte, e a decidere è stato il conteggio. Cosa può stare in un buco, cosa scrive <code>{{</code> e cosa dice il compilatore davanti a un buco senza testo stanno nel capitolo. <a href="/it/docs/strings/">Le stringhe, buchi compresi&nbsp;&rarr;</a> <a href="/it/examples/gallery/12-interpolation/">L&rsquo;esempio intero&nbsp;&rarr;</a>
+    La <code>f</code> serve perché dentro le stringhe normali la graffa era già in uso, e oltre duecento stringhe del compilatore stesso ne contengono una: così una stringa con dei buchi lo dice dal primo carattere e tutte le altre restano come prima. Un buco accetta qualsiasi espressione perché elencare le forme ammesse costava più token di specifica che ammetterle tutte, e a decidere è stato il conteggio. Cosa può stare in un buco, cosa scrive <code>{{</code> e cosa dice il compilatore davanti a un buco senza testo stanno nel capitolo. <a href="/it/docs/strings/">Le stringhe, buchi compresi&nbsp;&rarr;</a> <a href="/it/examples/gallery/12-interpolation/">L&rsquo;esempio intero&nbsp;&rarr;</a>
   </p>
 
   <h2>Le regole del linguaggio <span class="nod">&middot; <a href="/it/about/thanks/#fashion">fashion</a></span></h2>
   <ul class="pillars">
-    <li><b>Una riga si capisce guardando quella riga.</b> Il suo significato è
-    deciso dalla riga, dalla funzione intorno e dalle dichiarazioni che nomina.
+    <li><b>Una riga si capisce guardando quella riga.</b> Il suo significato
+    dipende dalla riga, dalla funzione intorno e dalle dichiarazioni che nomina.
     Una regola arriva più lontano, e la specifica la dice:
     <code>x.f(y)</code> chiama il campo <code>f</code> di <code>x</code> quando
     il suo record ne ha uno, e la funzione <code>f</code> altrimenti, quindi un
@@ -129,14 +129,14 @@ record Rect
     <code>nullptr</code>; un <code>ptr</code> è un indirizzo nudo che nessun
     codice Heroes legge, e il puntatore che una libreria C ti consegna porta il
     nome che la libreria gli dà, così uno non passa al posto di un altro. Ognuno
-    di questi no è a registro, con chi l&rsquo;ha detto:
+    di questi no è scritto, insieme a chi l&rsquo;ha detto:
     <a href="/it/why/not/">i no di Heroes&nbsp;&rarr;</a></li>
     <li><b>Un solo modo di scrivere qualunque cosa.</b> Un formattatore con
-    una sola forma canonica, una parola sola per i cicli, e i nomi degli
+    una sola forma canonica, una parola sola per i cicli e i nomi degli
     argomenti obbligatori dove i tipi non bastano a distinguerli.</li>
     <li><b>Messaggi d&rsquo;errore utilizzabili anche da una macchina.</b> Ogni messaggio indica il problema e la posizione nel codice. Se coinvolge una dichiarazione in un altro punto, indica anche quella. Le correzioni suggerite sono contrassegnate da <code>certain</code> se sono certe o da <code>guess</code> se richiedono una verifica. Con <code>???</code> puoi lasciare un&rsquo;espressione incompleta e chiedere al compilatore quale tipo si aspetta.</li>
-    <li><b>Un programma non deve corrompere la memoria.</b> Il programma si ferma e segnala il punto dell&rsquo;errore in casi come questi: un intero supera il suo intervallo, una divisione intera ha divisore zero, un indice esce dai limiti di un array, una porzione di stringa taglia un carattere, la ricorsione è troppo profonda o <code>.must()</code> riceve un errore. Nelle scelte di progetto, evitare l&rsquo;accesso a memoria non verificata ha la precedenza sull&rsquo;eleganza e sulla brevità del codice.</li>
-    <li><b>Abbastanza piccolo da stare in un prompt.</b> La specifica resta sotto il limite di 16K token, contati come li conta il modello stesso, attraverso l&rsquo;API di conteggio dei token di Claude. Il conteggio è registrato insieme al modello che lo ha prodotto, e un test a ogni commit, cioè a ogni modifica registrata, tiene il conteggio registrato sotto il tetto e rifiuta un testo cambiato senza un nuovo conteggio. Puoi passarla intera a un modello. <a href="/it/spec/">Leggila&nbsp;&rarr;</a></li>
+    <li><b>Un programma non deve corrompere la memoria.</b> Si ferma e segnala il punto dell&rsquo;errore in casi come questi: un intero supera il suo intervallo, una divisione intera ha divisore zero, un indice esce dai limiti di un array, una porzione di stringa taglia un carattere, la ricorsione è troppo profonda o <code>.must()</code> riceve un errore. Nelle scelte di progetto, evitare l&rsquo;accesso a memoria non verificata ha la precedenza sull&rsquo;eleganza e sulla brevità del codice.</li>
+    <li><b>Abbastanza piccolo da stare in un prompt.</b> La specifica resta sotto il limite di 16K token, contati come li conta il modello stesso, attraverso l&rsquo;API di conteggio dei token di Claude. Il conteggio porta scritto il modello che lo ha prodotto, e un test a ogni commit, cioè a ogni modifica registrata, tiene quel conteggio sotto il tetto e rifiuta un testo cambiato senza un nuovo conteggio. Puoi passarla intera a un modello. <a href="/it/spec/">Leggila&nbsp;&rarr;</a></li>
   </ul>
 
   <h2 id="bad-at">Cosa Heroes fa male</h2>
@@ -169,22 +169,22 @@ record Rect
     all&rsquo;altro. Due thread non hanno mai gli stessi dati, quindi non
     c&rsquo;è niente da bloccare; il prezzo è che un array grande dato a
     quattro thread viene copiato quattro volte, e nessun thread può lavorare
-    su una parte di un array che tiene un altro. Un puntatore C non passa mai,
+    su una parte di un array tenuto da un altro thread. Un puntatore C non passa mai,
     e il compilatore lo dice con <code>error[thread_crossing]</code>.</li>
     <li><b>Oltre il confine con il C si controlla quello che hai scritto.</b>
     clang verifica che le tue dichiarazioni combacino con l&rsquo;header della
     libreria. Un handle, il puntatore a qualcosa che la libreria tiene per sé,
     preso con una chiamata marcata <code>acquires</code> viene contato, e il
     programma si ferma in uscita se uno non è stato restituito; uno ricevuto in
-    prestito non passa a una chiamata che lo chiude. Quello che nessun controllo
-    vede: cosa la libreria fa di un indirizzo una volta che lo ha, e se legge
-    ancora un testo dopo che gliel&rsquo;hai ritirato. Quella parte resta tua.
+    prestito non passa a una chiamata che lo chiude. Nessun controllo vede cosa
+    la libreria fa di un indirizzo una volta che lo ha, né se legge ancora un
+    testo dopo che gliel&rsquo;hai ritirato: quella parte resta tua.
     <a href="/it/docs/the-c-boundary/#handles">Cosa il confine controlla&nbsp;&rarr;</a></li>
     <li><b>Alcuni errori nessun controllo li prende.</b> Un codice
     d&rsquo;errore scritto male dentro una stringa resta una stringa valida, e
     <code>10</code> dove volevi <code>100</code> resta un numero. La pagina
-    degli errori porta la misura, così la quota che il compilatore prende
-    davvero è un numero che puoi leggere e non una promessa.
+    degli errori riporta la misura, così la quota che il compilatore prende
+    davvero è un numero che puoi leggere.
     <a href="/it/docs/errors/#measured">I risultati disponibili&nbsp;&rarr;</a></li>
     <li><b>I programmi sono più lenti dello stesso programma in C.</b> Ogni
     indice viene controllato, ogni operazione sugli interi ferma il programma se
@@ -207,8 +207,8 @@ record Rect
     <a href="/it/why/not/">I no&nbsp;&rarr;</a></li>
     <li><b>Linux, macOS e Windows, a 64 bit, passando da clang.</b> Heroes gira
     su macchine a 64 bit e compila attraverso clang, che installi tu: non
-    c&rsquo;è ancora un installer di nessun tipo. Il browser e i
-    microcontrollori non sono posti dove gira oggi.
+    c&rsquo;è ancora un installer di nessun tipo. Oggi non gira nel browser
+    né sui microcontrollori.
     <a href="/it/start/">Per cominciare&nbsp;&rarr;</a></li>
   </ul>
 
@@ -227,6 +227,6 @@ record Rect
 
   <footer>
     <p>
-    Il sito verifica gli esempi di codice contrassegnati con un percorso confrontandoli con i file in <code>examples/</code>. Questi controlli impediscono che il codice mostrato diverga dai sorgenti.
+    Il sito confronta ogni esempio di codice che porta un percorso con il suo file in <code>examples/</code>, così il codice mostrato non può allontanarsi dai sorgenti.
   </p>
   </footer>

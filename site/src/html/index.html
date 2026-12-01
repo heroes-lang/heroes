@@ -11,6 +11,7 @@
         <a class="primary" href="/spec/">Read the specification</a>
         <a class="ghost" href="/examples/#gallery">See the code</a>
       </div>
+      <p class="journey">Like the book it comes from, this page is a single night: it starts at midnight, and each hour shows one part of Heroes, until dawn.</p>
     </div>
     <svg class="corridor night" viewBox="0 -100 1600 740" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
       <circle class="glow" cx="800" cy="400" r="560"/>
@@ -24,8 +25,9 @@
       <p class="clock"><span><span class="t" aria-hidden="true">01<i>:</i>00<span class="dot"> &middot; </span></span><span class="label">What it is</span></span></p>
       <div class="prose">
         <p class="lede">Many of the mistakes LLMs make, the AI models that
-        write code, simply don&rsquo;t compile here. It reads like Python, with
+        write code, don&rsquo;t compile here. It reads like Python, with
         all the power of C underneath.</p>
+        <p>In the example, a <code>Token</code> can be one of seven cases, and <code>name_of</code> answers for each of them. Delete the line for <code>.close</code> and the program no longer compiles: the compiler names the case that is missing. A model that forgets a case finds out there, before anyone runs the program.</p>
       </div>
       <div class="side">
         <div class="demo">
@@ -96,7 +98,7 @@ function name_of(t: Token) -&gt; str
       <div class="prose">
         <h2>Mistakes stop at the compiler</h2>
         <p>
-          A model writes <code>totl</code> instead of <code>total</code>. In languages that let an assignment declare a variable, a typo like this can create a new variable. Heroes uses different syntax for declaring and updating variables: the compiler rejects the unknown name and suggests a correction:
+          A model writes <code>totl</code> instead of <code>total</code>. In languages that let an assignment declare a variable, a typo like this can create a new variable. Heroes uses different syntax for declaring and updating variables, so the compiler rejects the unknown name and suggests a correction:
         </p>
         <p>
           The compiler also catches swapped labelled arguments, missing cases and keywords from other languages. Each message identifies the problem and its location in the code. When possible, it suggests a fix; fixes marked <code>certain</code> can be applied automatically. An agent reads the same messages as data with <code>heroes check --json</code>, and <code>heroes check --apply</code> hands back the program with its certain fixes written.
@@ -111,6 +113,10 @@ function name_of(t: Token) -&gt; str
      |         ^^^^
 <span class="note">  note: `totl @ …` changes a cell that already exists; a new cell is declared `totl @= &lt;value&gt;`, and a value bound once with `totl = &lt;value&gt;`</span>
   fix (certain): rename to `total`</code></pre>
+        <p class="side-note">And when a model writes a keyword from another language:</p>
+        <pre class="diag"><code><span class="msg">tests/golden/check/reserved-words.hero:19:1: <span class="k">error</span>[reserved_word]: `struct` is not a word in this language — use `record`: `record Point`</span>
+<span class="msg">tests/golden/check/reserved-words.hero:20:1: <span class="k">error</span>[reserved_word]: `let` is not a word in this language — bind with `=`: `x = 5`</span>
+<span class="msg">tests/golden/check/reserved-words.hero:21:1: <span class="k">error</span>[reserved_word]: `const` is not a word in this language — use `constant`: `constant MAX: i64`</span></code></pre>
       </div>
     </div>
   </section>
@@ -128,10 +134,10 @@ function name_of(t: Token) -&gt; str
       </div>
       <div class="wide cols">
         <p>
-          One part of the thesis has been tested. <code>heroes mutate</code> introduces one realistic mistake at a time into working programs and counts how many the compiler catches. It repeats the run with the Heroes-specific checks switched off. The rules that require argument names where two parameters share a type, and refuse a name already declared, carry the difference: with them off, those mistakes compile. The same table names the mistakes no check catches.
+          One part of the thesis has been tested. <code>heroes mutate</code> introduces one realistic mistake at a time into working programs and counts how many the compiler catches. It repeats the run with the Heroes-specific checks switched off. The rules that require argument names where two parameters share a type, and refuse a name already declared, carry the difference: with them off, those mistakes compile. The table it prints also names the mistakes no check catches.
         </p>
         <p>
-          The other part is the total number of tokens a working program costs, corrections included, with the Heroes-specific checks on and with them off. The instrument that measures it has run once, on tasks written and sealed before the run, under a prediction published first. With the Heroes-specific checks and without them, the models solved the same tasks within three tries: for the experiment, that result is called inconclusive. On the measure chosen before the run, Claude Sonnet 5.5 wrote 116 working programs of 120 by the third try either way, and every program that worked with the checks worked without them too. A comparison with other languages comes later.
+          The other part is the total number of tokens a working program costs, corrections included, with the Heroes-specific checks on and with them off. The instrument that measures it has run once, on tasks written and sealed before the run, under a prediction published first. With the Heroes-specific checks and without them, the models solved the same tasks within three tries, which by the experiment&rsquo;s own terms is an inconclusive result. On the measure chosen before the run, Claude Sonnet 5.5 wrote 116 working programs of 120 by the third try either way, and every program that worked with the checks worked without them too. A comparison with other languages comes later.
         </p>
       </div>
       <div class="wide"><p class="more"><a href="/why/measured/">What is measured&nbsp;&rarr;</a> <a href="/docs/errors/#measured">The available results&nbsp;&rarr;</a></p></div>
@@ -144,7 +150,7 @@ function name_of(t: Token) -&gt; str
       <div class="prose">
         <h2>Heroes uses C libraries</h2>
         <p>
-          Heroes uses C libraries for maths, files, sockets, databases and graphics. A few lines declare the library functions your program needs. Clang, the C compiler, checks these declarations against the library&rsquo;s header, the file that describes its functions and types. If the types do not match, compilation stops.
+          A program can take maths, files, sockets, databases and graphics from C libraries. A few lines declare the library functions your program needs. Clang, the C compiler, checks these declarations against the library&rsquo;s header, the file that describes its functions and types. If the types do not match, compilation stops.
         </p>
         <p>
           The examples include programs that use a database, call a graphics library and send a web request. Their pages also show recorded output where available.
@@ -158,6 +164,12 @@ function name_of(t: Token) -&gt; str
     function pow(base: f64, exponent: f64) -&gt; f64
     function floor(x: f64) -&gt; f64</code></pre>
           <figcaption>examples/gallery/08-ffi.hero, lines 12&ndash;15</figcaption>
+        </figure>
+        <p class="side-note">Then the program calls them like its own functions:</p>
+        <figure class="example" data-src="examples/gallery/08-ffi.hero" data-lines="30-31">
+<pre><code>function hypotenuse(a: f64, b: f64) -&gt; f64
+    return sqrt(a * a + b * b)</code></pre>
+          <figcaption>examples/gallery/08-ffi.hero, lines 30&ndash;31</figcaption>
         </figure>
       </div>
     </div>
@@ -173,7 +185,7 @@ function name_of(t: Token) -&gt; str
         <h2 id="rebel">A library, if you want one</h2>
         <p class="joke">Heroes has no standard library, unless you want to <a href="/rebel/">rebel</a>.</p>
         <p>
-          Rebel is the library this project writes for Heroes, from scratch and in Heroes: {{rebelPackages}} packages, from text and time zones to the network, databases and cryptography. It is optional. The compiler is written without it, and a program that does not take it carries none of it.
+          Rebel is the library this project writes for Heroes, from scratch and in Heroes: {{rebelPackages}} packages, among them text, time zones, the network, databases and cryptography. It is optional. The compiler is written without it, and a program that does not take it carries none of it.
         </p>
         <p>
           With Rebel the project has written {{rebelApplications}} applications, more than {{rebelApplicationLinesK}}k lines of Heroes in all. Many do the same kind of work as a well-known program: SQLite, Redis, git, etcd, Keycloak, Envoy, Kafka, Meilisearch. They are written in Heroes, not wrapped around the original. Each has a recorded demo session, which a check runs again and compares with the recording whenever Rebel or the program changes.
@@ -230,6 +242,22 @@ $ ./heroes run examples/gallery/03-fallible.hero
 read 42
 failed: not_a_digit (expected 0-9)
 20</code></pre>
+        <p class="side-note">A piece of what that demo prints: a join across three tables, grouped and sorted.</p>
+        <figure class="example wrap" data-src="rebel/examples/minidb/main.expected" data-lines="44-55">
+<pre><code>-- Who bought what: a join, groups, and their order.
+SELECT c.name, COUNT(*) AS orders, ROUND(SUM(o.qty * p.price), 2) AS spent
+    FROM customers c JOIN orders o ON o.customer_id = c.id JOIN products p ON p.id = o.product_id
+    GROUP BY c.name
+    HAVING SUM(o.qty) &gt; 100
+    ORDER BY spent DESC;
+name     orders  spent
+-------  ------  -------
+Grace    100     3264.6
+Ada      100     3151.7
+Edsger   100     2738.4
+Barbara  100     2720.55</code></pre>
+          <figcaption>rebel/examples/minidb/main.expected, lines 44&ndash;55</figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -247,6 +275,16 @@ failed: not_a_digit (expected 0-9)
         <p class="more"><a href="/about/">Who wrote this&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/project/#panel">how changes are reviewed&nbsp;&rarr;</a></p>
       </div>
       <div class="side">
+        <blockquote class="words">
+          <p>The book came first. I finished it and something was missing: I had spent all that time with the people who built languages, and I had never built one.</p>
+          <cite>Giuseppe Arici, on why this language exists</cite>
+        </blockquote>
+        <div class="author">
+          <img src="/images/giuseppe-arici.jpg" width="720" height="720" loading="lazy" decoding="async" alt="Giuseppe Arici, smiling, in a cap with a yellow bird on it.">
+          <p><b>Giuseppe Arici</b>Co-founder and CTO at Codermine, in Brescia. Writing software for over twenty years.</p>
+        </div>
+      </div>
+      <div class="wide">
         <aside class="book">
           <a class="book-cover" href="https://www.amazon.it/Heroes-code-journey-programming-languages/dp/B0HHLBWWZH/">
             <img src="/images/book/cover-en.webp" width="800" height="1135" loading="lazy" decoding="async"

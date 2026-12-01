@@ -8,7 +8,7 @@
     An operation may find no value or fail. Many languages represent these cases with <code>null</code>, which means no value, or exceptions, which interrupt normal execution. If the code does not handle them, the problem may only appear when the program runs.
   </p>
   <p>
-    Heroes uses a type that represents both outcomes: a value or an error. It has no <code>null</code> or exceptions. A function&rsquo;s declaration tells you whether it can fail, without requiring you to read its body.
+    Heroes uses one type for both outcomes: a value or an error. It has no <code>null</code> or exceptions. A function&rsquo;s declaration tells you whether it can fail, without your having to read its body.
   </p>
 
   <h2>A type that means &ldquo;or an error&rdquo;</h2>
@@ -48,7 +48,7 @@ function number_of(text: str) -&gt; i64?
     <code>digit_of(text[i])?</code> calls <code>digit_of</code>. If the result is an error, it <b>immediately exits the current function and returns that error to the caller</b>. Otherwise, it uses the returned number and continues the loop.
   </p>
   <p>
-    The example also uses a mutable variable, a range, and calls with a dot.
+    The example also uses a variable whose value changes, a range, and calls with a dot.
   </p>
   <p>
     <code>total: i64 @= 0</code> declares a mutable variable. The line <code>total @ total * 10 + …</code> assigns a new value to it. The symbol <code>=</code> binds a name that cannot be reassigned. <a href="/docs/bindings-and-mutation/">Bindings and mutation&nbsp;&rarr;</a>

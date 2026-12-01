@@ -38,8 +38,9 @@ function rect(a: point.Point, b: point.Point) -&gt; i64
 
   <h2>There is no way up</h2>
   <p>
-    No <code>..</code>, no leading slash, no way to leave the root. Try it and
-    the compiler tells you what the rule is rather than what the syntax was:
+    A <code>use</code> path takes no <code>..</code> and no leading slash: there
+    is no way to leave the root. Try it and the compiler tells you what the rule
+    is rather than what the syntax was:
   </p>
   <pre><code>$ heroes check shapes/main.hero
 error[module_path_climbs]: a `use` path cannot climb — every `use` starts at the directory of the file you compile, so write the path from there: `use lex/token`, wherever the file that writes it sits
@@ -109,7 +110,7 @@ error[shadowed_binding]: `point` is what this file calls the module `geom/point`
 
   <h2>Module access rules</h2>
   <p>
-    There is no <code>public</code> or <code>private</code>: a module&rsquo;s declarations are accessible from every file that uses it, and a module under a folder called <code>internal</code> is private to the module that folder belongs to, as <a href="/docs/packages/">chapter 13</a> explains. The qualifier is always required. The compiler reports circular imports at the <code>use</code> line. No project or configuration file is needed: directories organise the modules, and the file passed to the command determines the root. A program that uses a package has one file more, its catalogue.
+    There is no <code>public</code> or <code>private</code>: a module&rsquo;s declarations are accessible from every file that uses it, and a module under a folder called <code>internal</code> is private to the module that folder belongs to, as <a href="/docs/packages/">chapter 13</a> explains. The qualifier is always required. The compiler reports circular imports, modules that end up using each other, at the <code>use</code> line. No project or configuration file is needed: directories organise the modules, and the file passed to the command determines the root. A program that uses a package has one file more, its catalogue.
   </p>
 
   <p class="next">
