@@ -1,0 +1,92 @@
+# Fixed 2026-12-01, defect 2913, panel 263's R26 (lane sysv): C calling the program's callbacks that take by value a
+# record of 16 bytes or less, whose class on System V its members decide: two doubles, a double and an integer, a
+# union of an integer and a double, a 16-aligned record of two integers, eight doubles and then two doubles, and a
+# packed record whose integer stands misplaced; each with 16, 32 and 48 bytes of a coroutine's stack left, and the
+# last two again from 32 and 16 bytes under the top of a block C switched to by its own assembly, a page of no access
+# above it, whose range the runtime does not know.
+# Symptom: on x86-64 one past the deepest alternation of each of the first four, the callback's thunk wrote its saved
+# frame pointer and its call's return address below a coroutine's stack (lane sysv, Linux x86-64 -O2, and -O0 for the
+# union), and the runtime said C's own frames had run past it.
+# Cause: on System V C was handed the thunk wherever the fold could not count the bytes C passes in memory, a record of
+# 16 bytes or less among them, since a packed one goes in memory where its twin goes in registers.
+# Fix: C is handed the trampoline all the same (`HERO_CB_DIRECT` 2, `runtime/heroes_runtime.h`), the fold keeping a
+# bound of what C may have passed in memory, and the stub copies from C's stack pointer at most that bound, never past
+# the top of C's known range, and never past what the system says can be read (`hero_cb_bound_copy`,
+# `parts/cbstack.c`). A thunk's frame would take this room.
+extern "fixedbugs-2913-calls-small-records-types.h"
+    record SD2 tag SD2
+        a: f64
+        b: f64
+    record SDI tag SDI
+        a: f64
+        b: i64
+    record SU8
+        n: i64
+        d: f64
+    record SA16 tag SA16
+        a: i64
+        b: i64
+    record SPK tag SPK
+        c: i8
+        x: i64
+
+extern "fixedbugs-2913-calls-small-records.h"
+    function sr_d2(cb: (function(r: SD2) -> SD2), k: i64, room: i64) -> i64
+    function sr_di(cb: (function(r: SDI) -> SDI), k: i64, room: i64) -> i64
+    function sr_u8(cb: (function(r: SU8) -> SU8), k: i64, room: i64) -> i64
+    function sr_a16(cb: (function(r: SA16) -> SA16), k: i64, room: i64) -> i64
+    function sr_late(cb: (function(d0: f64, d1: f64, d2: f64, d3: f64, d4: f64, d5: f64, d6: f64, d7: f64, r: SD2) -> SD2), k: i64, room: i64) -> i64
+    function sr_pk(cb: (function(r: SPK) -> i64), k: i64, room: i64) -> i64
+    function sr_late_unknown(cb: (function(d0: f64, d1: f64, d2: f64, d3: f64, d4: f64, d5: f64, d6: f64, d7: f64, r: SD2) -> SD2), k: i64, room: i64) -> i64
+    function sr_pk_unknown(cb: (function(r: SPK) -> i64), k: i64, room: i64) -> i64
+    function sr_below() -> i64
+
+function twice_d2(r: SD2) -> SD2
+    return SD2(a: r.a * 2.0, b: r.b + 1.0)
+
+function twice_di(r: SDI) -> SDI
+    return SDI(a: r.a * 2.0, b: r.b + 1)
+
+function twice_u8(r: SU8) -> SU8
+    return SU8(n: r.n * 2)
+
+function twice_a16(r: SA16) -> SA16
+    return SA16(a: r.a * 2, b: r.b + 1)
+
+function late(d0: f64, d1: f64, d2: f64, d3: f64, d4: f64, d5: f64, d6: f64, d7: f64, r: SD2) -> SD2
+    return SD2(a: r.a + d0 + d1 + d2 + d3 + d4 + d5 + d6 + d7, b: r.b)
+
+function packed(r: SPK) -> i64
+    return r.x * 2 + to_i64(r.c).must()
+
+function main()
+    for room in [16, 32, 48]
+        print("room ", room, ": two doubles right: ", sr_d2(cb: twice_d2, k: 21, room: room), ", below: ", sr_below())
+        print(
+            "room ",
+            room,
+            ": a double and an integer right: ",
+            sr_di(cb: twice_di, k: 21, room: room),
+            ", below: ",
+            sr_below()
+        )
+        print("room ", room, ": union right: ", sr_u8(cb: twice_u8, k: 21, room: room), ", below: ", sr_below())
+        print("room ", room, ": aligned right: ", sr_a16(cb: twice_a16, k: 21, room: room), ", below: ", sr_below())
+        print(
+            "room ",
+            room,
+            ": eight doubles and a record right: ",
+            sr_late(cb: late, k: 21, room: room),
+            ", below: ",
+            sr_below()
+        )
+        print("room ", room, ": packed right: ", sr_pk(cb: packed, k: 21, room: room), ", below: ", sr_below())
+
+    for room in [32, 16]
+        print(
+            "unknown stack, room ",
+            room,
+            ": eight doubles and a record right: ",
+            sr_late_unknown(cb: late, k: 21, room: room)
+        )
+        print("unknown stack, room ", room, ": packed right: ", sr_pk_unknown(cb: packed, k: 21, room: room))

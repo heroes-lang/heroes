@@ -491,6 +491,7 @@ function unbuildable_on_windows() -> [Skip]
         Skip(name: "tests/golden/run/fixedbugs-2913-shared-stack-coroutines-reached-through-function-values-inside-a-callback-run-right.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2913-callbacks-whose-c-types-do-not-count-their-stacked-bytes-write-nothing-below-and-are-handed-them-right.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.hero", why: SIGJMP_BUF_ON_WINDOWS)
     ]
 
@@ -937,7 +938,12 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # Windows targets, the header alone (lane sysv, 2026-12-01, read again by
     # the coordinator); neither step listed them (`POSIX_CONTEXT_SHAPES_ON_WINDOWS`,
     # `POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 284
+    # Then the 1 of lane sysv (step 263b; panel 263's R26, defect 2913), C
+    # calling callbacks of records of 16 bytes or less at a coroutine's last
+    # bytes, its header refused at `sys/mman.h` not found by `zig cc` 0.15.2 for
+    # both Windows targets, the header alone, on 2026-12-01
+    # (`POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 285
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")
