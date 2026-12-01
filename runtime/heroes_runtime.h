@@ -155,7 +155,12 @@ void hero_callback_left(void);
  * `hero_cb_door_switch` on the stack C entered the callback on, and closes.
  * `hero_direct` is whether C is handed the trampoline, which the stub's
  * decision reads to know whose frame pointer and return address it was
- * handed: C's own, or the thunk's. */
+ * handed: C's own, or the thunk's (0). C's own with the bytes it passed in
+ * memory counted (1), or, on AArch64, where they cannot be counted from the
+ * callback's C type, bounded by the stack C called on (2): the stub copies
+ * at most `hero_args` of them and never past the top of C's known range, or
+ * where none is known, past what the system says can be read (lane
+ * thunkfree, panel 263's R26), so no thunk's frame stands on C's stack. */
 typedef struct HeroCbDesc {
     void (*hero_run)(void);
     const char *hero_who;
@@ -228,9 +233,11 @@ typedef struct HeroCbDesc {
  * trampoline, exactly the bytes C passed the callback in memory, read at
  * C's stack pointer (above its call's return address on System V), so C's
  * stack keeps nothing of the callback's while it runs; where those bytes
- * cannot be known, C is handed the thunk, whose frame holds what C passed
- * and bounds the stub's copy (`HERO_CB_ARGS`): a bound past them would read
- * above C's stack pointer what may be no stack.
+ * cannot be known, on System V C is handed the thunk, whose frame holds what
+ * C passed and bounds the stub's copy (`HERO_CB_ARGS`): a bound past them
+ * would read above C's stack pointer what may be no stack; on AArch64 the
+ * trampoline all the same, the stub bounding its copy by C's stack itself
+ * (`HERO_CB_DIRECT` 2; lane thunkfree, panel 263's R26).
  *
  * THE COUNT IS THE CONVENTION'S OWN ALLOCATION, one enumerator a parameter
  * that the emitter writes (`emit/callback_fold.hero`): `HERO_CB_FOLD_IN` of
@@ -262,8 +269,9 @@ typedef struct HeroCbDesc {
  * an `f32` or an `f64` (codes 2 and 3), AArch64 asks both answers below
  * (lane thunkfree, panel 263's R26). Every other record, a System V record
  * of 16 bytes or less, a union and one aligned past 8 bytes there, and a
- * scalar wider than 8 bytes cannot be counted here, and C is handed the
- * thunk. Windows x64 hands the trampoline for every callback: each parameter
+ * scalar wider than 8 bytes cannot be counted here: C is handed the thunk
+ * on System V, and on AArch64 the trampoline with the copy bounded by C's
+ * stack. Windows x64 hands the trampoline for every callback: each parameter
  * there takes one slot, and the stub copies those past the fourth
  * (`HERO_CB_ARGS`; lane bpp-win). Where no switch is written, the thunk. */
 #if defined(HERO_CB_SWITCHED) && !defined(_WIN32)
@@ -415,7 +423,11 @@ typedef struct HeroCbDesc {
              HERO_CB_STACKED(hero_first) != HERO_CB_STACKED(hero_second)                                              \
          ? 1 << 30                                                                                                    \
          : (hero_first))
+#if defined(__aarch64__)
+#define HERO_CB_DIRECT(hero_params) (HERO_CB_UNKNOWN(hero_params) == 0 ? 1 : 2)
+#else
 #define HERO_CB_DIRECT(hero_params) (HERO_CB_UNKNOWN(hero_params) == 0)
+#endif
 #endif
 #if defined(__x86_64__) && defined(_WIN32)
 #define HERO_CB_DIRECT(hero_params) 1
@@ -431,12 +443,13 @@ typedef struct HeroCbDesc {
 #define HERO_CB_EITHER(hero_first, hero_second) 0
 #endif
 /* What the stub copies of C's stack for the runner (`HeroCbDesc.hero_args`):
- * on AArch64 and System V, where C is handed the trampoline, exactly the
- * bytes C passed in memory, and where it is handed the thunk, the thunk's
- * outgoing arguments, bounded; on Windows x64 C's own slots past the
- * fourth. */
+ * on AArch64 and System V, where C is handed the trampoline with the bytes C
+ * passed in memory counted, exactly those, and where it is handed the thunk,
+ * the thunk's outgoing arguments, bounded; on AArch64 where they cannot be
+ * counted, the same bound, which the stub bounds again by C's stack; on
+ * Windows x64 C's own slots past the fourth. */
 #if defined(HERO_CB_SWITCHED) && !defined(_WIN32)
-#define HERO_CB_COPIED(n, hero_params) (HERO_CB_DIRECT(hero_params) ? (__UINTPTR_TYPE__)HERO_CB_STACKED(hero_params) : HERO_CB_ARGS(n))
+#define HERO_CB_COPIED(n, hero_params) (HERO_CB_DIRECT(hero_params) == 1 ? (__UINTPTR_TYPE__)HERO_CB_STACKED(hero_params) : HERO_CB_ARGS(n))
 #else
 #define HERO_CB_COPIED(n, hero_params) HERO_CB_ARGS(n)
 #endif
