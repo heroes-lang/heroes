@@ -432,12 +432,14 @@ static void hero_ctx_watch_end(const ucontext_t *ucp);
  * C library's own is called, never reached by a tail call, so its frames link
  * to this one while it switches (defect 2871); it returns only where it
  * refused the context. */
-__attribute__((noinline, no_sanitize("address"))) int(setcontext)(const ucontext_t *ucp) {
-    HeroSignalStack *own = hero_sig_own();
+__attribute__((used, visibility("hidden"), noinline, no_sanitize("address"))) int
+hero_ctx_set_entered(const ucontext_t *ucp, volatile uintptr_t *slots) {
+    HeroSignalStack *own = hero_signal_own_now();
     HeroSigSwitch outer;
     if (own != NULL) {
-        hero_signal_switch_open(own, (uintptr_t)__builtin_frame_address(0), 0, (uintptr_t)ucp, &outer);
+        hero_signal_switch_open(own, (uintptr_t)__builtin_frame_address(0), 0, (uintptr_t)ucp, &outer, slots);
     } else {
+        hero_signal_entry_done(slots);
         hero_signal_switch_none(&outer);
     }
     hero_jmp_find();
@@ -466,14 +468,15 @@ __attribute__((noinline, no_sanitize("address"))) int(setcontext)(const ucontext
  * (defect d-lane-d2745-1: the program may have given it back). It carries what the C
  * library's declaration writes after its parameters (`HERO_CTX_SWAP_RETURN`,
  * `sigjump.c`), written before it, where a definition takes attributes. */
-__attribute__((noinline, no_sanitize("address"))) HERO_CTX_SWAP_RETURN
-int(swapcontext)(ucontext_t *restrict oucp, const ucontext_t *restrict ucp) {
-    HeroSignalStack *own = hero_sig_own();
+__attribute__((used, visibility("hidden"), noinline, no_sanitize("address"))) HERO_CTX_SWAP_RETURN int
+hero_ctx_swap_entered(ucontext_t *restrict oucp, const ucontext_t *restrict ucp, volatile uintptr_t *slots) {
+    HeroSignalStack *own = hero_signal_own_now();
     HeroSigSwitch outer;
     if (own != NULL) {
         hero_signal_switch_open(own, (uintptr_t)__builtin_frame_address(0), (uintptr_t)oucp, (uintptr_t)ucp,
-                                &outer);
+                                &outer, slots);
     } else {
+        hero_signal_entry_done(slots);
         hero_signal_switch_none(&outer);
     }
     hero_jmp_find();
@@ -543,5 +546,113 @@ int(swapcontext)(ucontext_t *restrict oucp, const ucontext_t *restrict ucp) {
     }
     return r;
 }
+
+/* THE ENTRIES (defect 2916, `parts/sigguard.c`'s `hero_signal_in_entry`):
+ * the program's `swapcontext` and `setcontext` are these few instructions,
+ * which keep both contexts in a frame of their own, `from` (0 for
+ * `setcontext`) and `to` at `slots`, before any call, then call the wrapper
+ * above with `slots`; the wrapper clears them once its note is published. No
+ * tail call: the frame the C library saves stays under the wrapper's, and
+ * the wrapper returns here for the first or the second time, as `makecontext`'s
+ * entry beside it (`sigjump_make.c`) returns to its caller. Elsewhere (no
+ * entry of assembly for the architecture, or `HERO_SIG_ENTRY_IN_C`) each is a
+ * C function calling the wrapper, and a delivery in its first steps is
+ * unseen, as it was before this defect. */
+#if defined(HERO_SIG_ENTRY_ASM) && defined(__aarch64__)
+__asm__(".text\n.p2align 2\n"
+        ".globl swapcontext\n.type swapcontext, %function\n"
+        ".globl hero_sig_entry_swap\n.hidden hero_sig_entry_swap\n"
+        ".globl hero_sig_entry_swap_back\n.hidden hero_sig_entry_swap_back\n"
+        "swapcontext:\n"
+        "hero_sig_entry_swap:\n"
+        "  adrp x16, hero_sig_entries_seen\n"
+        "  ldrb w17, [x16, :lo12:hero_sig_entries_seen]\n"
+        "  cbnz w17, 1f\n"
+        "  mov w17, #1\n"
+        "  strb w17, [x16, :lo12:hero_sig_entries_seen]\n"
+        "1:\n"
+        "  stp x29, x30, [sp, #-32]!\n"
+        "  mov x29, sp\n"
+        "  stp x0, x1, [sp, #16]\n"
+        "  add x2, sp, #16\n"
+        "  bl hero_ctx_swap_entered\n"
+        "hero_sig_entry_swap_back:\n"
+        "  ldp x29, x30, [sp], #32\n"
+        "  ret\n"
+        ".size swapcontext, .-swapcontext\n"
+        ".p2align 2\n"
+        ".globl setcontext\n.type setcontext, %function\n"
+        ".globl hero_sig_entry_set\n.hidden hero_sig_entry_set\n"
+        ".globl hero_sig_entry_set_back\n.hidden hero_sig_entry_set_back\n"
+        "setcontext:\n"
+        "hero_sig_entry_set:\n"
+        "  adrp x16, hero_sig_entries_seen\n"
+        "  ldrb w17, [x16, :lo12:hero_sig_entries_seen]\n"
+        "  cbnz w17, 1f\n"
+        "  mov w17, #1\n"
+        "  strb w17, [x16, :lo12:hero_sig_entries_seen]\n"
+        "1:\n"
+        "  stp x29, x30, [sp, #-32]!\n"
+        "  mov x29, sp\n"
+        "  stp xzr, x0, [sp, #16]\n"
+        "  add x1, sp, #16\n"
+        "  bl hero_ctx_set_entered\n"
+        "hero_sig_entry_set_back:\n"
+        "  ldp x29, x30, [sp], #32\n"
+        "  ret\n"
+        ".size setcontext, .-setcontext\n");
+#elif defined(HERO_SIG_ENTRY_ASM) && defined(__x86_64__)
+__asm__(".text\n.p2align 4\n"
+        ".globl swapcontext\n.type swapcontext, @function\n"
+        ".globl hero_sig_entry_swap\n.hidden hero_sig_entry_swap\n"
+        ".globl hero_sig_entry_swap_back\n.hidden hero_sig_entry_swap_back\n"
+        "swapcontext:\n"
+        "hero_sig_entry_swap:\n"
+        "  endbr64\n"
+        "  cmpb $0, hero_sig_entries_seen(%rip)\n"
+        "  jne 1f\n"
+        "  movb $1, hero_sig_entries_seen(%rip)\n"
+        "1:\n"
+        "  push %rbp\n"
+        "  mov %rsp, %rbp\n"
+        "  push %rsi\n"
+        "  push %rdi\n"
+        "  mov %rsp, %rdx\n"
+        "  call hero_ctx_swap_entered\n"
+        "hero_sig_entry_swap_back:\n"
+        "  leave\n"
+        "  ret\n"
+        ".size swapcontext, .-swapcontext\n"
+        ".p2align 4\n"
+        ".globl setcontext\n.type setcontext, @function\n"
+        ".globl hero_sig_entry_set\n.hidden hero_sig_entry_set\n"
+        ".globl hero_sig_entry_set_back\n.hidden hero_sig_entry_set_back\n"
+        "setcontext:\n"
+        "hero_sig_entry_set:\n"
+        "  endbr64\n"
+        "  cmpb $0, hero_sig_entries_seen(%rip)\n"
+        "  jne 1f\n"
+        "  movb $1, hero_sig_entries_seen(%rip)\n"
+        "1:\n"
+        "  push %rbp\n"
+        "  mov %rsp, %rbp\n"
+        "  push %rdi\n"
+        "  push $0\n"
+        "  mov %rsp, %rsi\n"
+        "  call hero_ctx_set_entered\n"
+        "hero_sig_entry_set_back:\n"
+        "  leave\n"
+        "  ret\n"
+        ".size setcontext, .-setcontext\n");
+#else
+__attribute__((noinline, no_sanitize("address"))) int(setcontext)(const ucontext_t *ucp) {
+    return hero_ctx_set_entered(ucp, NULL);
+}
+
+__attribute__((noinline, no_sanitize("address"))) HERO_CTX_SWAP_RETURN
+int(swapcontext)(ucontext_t *restrict oucp, const ucontext_t *restrict ucp) {
+    return hero_ctx_swap_entered(oucp, ucp, NULL);
+}
+#endif
 
 #endif

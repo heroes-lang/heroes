@@ -179,6 +179,18 @@ static void *hero_jmp_next(const char *name) {
     return found;
 }
 
+/* The bounds of the C library's own `setcontext` (`k` 0) and `swapcontext`
+ * (1), its symbol's size, where the switch's last steps load the target
+ * (defect 2916, `sigguard.c`'s `hero_signal_loading`); none where the
+ * dynamic linker gives no size. */
+static void hero_jmp_load_bounds(int k, void *fn) {
+    Dl_info info;
+    const ElfW(Sym) *sym = NULL;
+    if (fn == NULL || dladdr1(fn, &info, (void **)&sym, RTLD_DL_SYMENT) == 0 || sym == NULL) return;
+    if (sym->st_size == 0 || info.dli_saddr != fn) return;
+    hero_signal_load_is(k, (uintptr_t)fn, (uintptr_t)fn + (uintptr_t)sym->st_size);
+}
+
 /* `swapcontext`'s pointer is published last, with a release, so one found
  * there means all are. */
 static void hero_jmp_find(void) {
@@ -195,7 +207,10 @@ static void hero_jmp_find(void) {
     atomic_store_explicit(&hero_ctx_real_get, (hero_ctx_get_fn)hero_jmp_next("getcontext"), memory_order_relaxed);
     atomic_store_explicit(&hero_ctx_real_set, (hero_ctx_set_fn)hero_jmp_next("setcontext"), memory_order_relaxed);
     atomic_store_explicit(&hero_ctx_real_make, (hero_ctx_make_fn)hero_jmp_next("makecontext"), memory_order_relaxed);
-    atomic_store_explicit(&hero_ctx_real_swap, (hero_ctx_swap_fn)hero_jmp_next("swapcontext"), memory_order_release);
+    void *swap = hero_jmp_next("swapcontext");
+    hero_jmp_load_bounds(0, (void *)atomic_load_explicit(&hero_ctx_real_set, memory_order_relaxed));
+    hero_jmp_load_bounds(1, swap);
+    atomic_store_explicit(&hero_ctx_real_swap, (hero_ctx_swap_fn)swap, memory_order_release);
 }
 
 /* 1 once the key is verified; written once, before `main`, by the

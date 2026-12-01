@@ -831,14 +831,15 @@ __attribute__((no_sanitize("function", "address"))) static void hero_rebind_tram
     if (own != NULL) {
         uintptr_t me = (uintptr_t)__builtin_frame_address(0);
         hero_rebind_relived(own, me);
-        bool cut = hero_signal_in_switch(own, context);
+        uintptr_t cut_from = 0, cut_to = 0;
+        bool cut = hero_signal_in_switch(own, context, &cut_from, &cut_to);
         uintptr_t al = 0, ah = 0;
         if (!hero_rebind_alt_now(&al, &ah) || me < al || me >= ah) al = ah = 0;
         if (!hero_rebind_push(own, me, al, ah, 0, &mine)) {
             own->lost += 1;
             lost = true;
         }
-        hero_signal_mark_cut(own, mine, cut);
+        hero_signal_mark_cut(own, mine, cut, cut_from, cut_to);
         hero_signal_mark_from(own, mine, context);
     }
     catcher(sig, info, context);
