@@ -1,0 +1,3 @@
+carved, its coroutine abandoned: 1
+C jumped over the callback 1000 times, blocks still live: 1
+the helper again, carving nothing: 1000 jumps, blocks still live: 0

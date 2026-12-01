@@ -2760,6 +2760,13 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
     }
     HeroCbThread *t = &hero_cb_thread;
     void **current = t->current_at; /* `hero_cb_current` */
+    /* C runs at its stack pointer where it called: a range carved from the
+     * thread's own stack below it is gone (lane stalerange). */
+#if defined(HERO_SIG_WRAPS)
+    hero_sig_ranges_seen(t->own, b->c_sp, b->fp);
+#elif defined(HERO_SIG_REBIND)
+    hero_rebind_ranges_seen(t->own, b->c_sp);
+#endif
     if (t->in_place) {
         t->in_place = false;
         return NULL;

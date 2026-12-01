@@ -131,12 +131,20 @@ static void hero_rebind_range_ended(uintptr_t sp) {
 __attribute__((naked)) static void hero_rebind_ctx_tramp(void) {
     __asm__ volatile("mov x22, x30\n\t"
                      "blr x21\n\t"
+                     ".private_extern _hero_rebind_ctx_back\n"
+                     "_hero_rebind_ctx_back:\n\t"
                      "mov x0, sp\n\t"
                      "mov x1, x19\n\t"
                      "bl _hero_rebind_ctx_ended\n\t"
                      "mov x30, x22\n\t"
                      "ret");
 }
+
+/* The return a coroutine's own function saves in its frame record, where
+ * `hero_rebind_ctx_tramp` calls it (lane stalerange,
+ * `hero_rebind_range_leaving`): no other frame returns there. */
+extern void hero_rebind_ctx_back(void) __asm__("_hero_rebind_ctx_back");
+__attribute__((unused)) static bool hero_rebind_base_return(uintptr_t ret) { return ret == (uintptr_t)hero_rebind_ctx_back; }
 
 static void hero_rebind_watch_end(const void *uc) {
     uintptr_t start = atomic_load_explicit(&hero_rebind_ctx_start, memory_order_acquire);
@@ -166,6 +174,10 @@ void hero_rebind_ctx_ended(uintptr_t sp, const void *uc) {
     hero_fiber_jump(hero_rebind_ctx_sp(link));
 }
 #else
+__attribute__((unused)) static bool hero_rebind_base_return(uintptr_t ret) {
+    (void)ret;
+    return false;
+}
 static void hero_rebind_watch_end(const void *uc) { (void)uc; }
 void hero_rebind_ctx_ended(uintptr_t sp, const void *uc) {
     (void)sp;
@@ -257,6 +269,8 @@ static void hero_cb_hook_left(void);
 __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uintptr_t here) {
     HeroSignalStack *own = hero_rebind_own();
     if (own == NULL || env == NULL) return 0;
+    hero_rebind_ranges_seen(own, here);
+    hero_rebind_range_leaving(own, here);
     uintptr_t judged = 0;
     hero_rebind_relived(own, here);
     bool standing = hero_rebind_standing(own);
@@ -305,6 +319,8 @@ __attribute__((noinline)) static uintptr_t hero_rebind_jump(const void *env, uin
 __attribute__((noinline)) static uintptr_t hero_rebind_set(const void *uc) {
     HeroSignalStack *own = hero_rebind_own();
     if (own == NULL || !hero_rebind_ctx_valid(uc)) return 0;
+    hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
+    hero_rebind_range_leaving(own, (uintptr_t)__builtin_frame_address(0));
     hero_rebind_relived(own, (uintptr_t)__builtin_frame_address(0));
     bool standing = hero_rebind_standing(own);
     uintptr_t t = 0;
@@ -430,6 +446,8 @@ hero_rebind_swap_masked(void *from, const void *to) {
  * the program may have given it back). */
 __attribute__((noinline, no_sanitize("address"))) static int hero_rebind_swapcontext(void *from, const void *to) {
     HeroSignalStack *own = hero_rebind_own();
+    hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
+    hero_rebind_range_leaving(own, (uintptr_t)__builtin_frame_address(0));
     HeroSigSwitch outer;
     if (own != NULL) {
         hero_signal_switch_open(own, (uintptr_t)__builtin_frame_address(0), (uintptr_t)from, (uintptr_t)to, &outer);
@@ -839,6 +857,7 @@ __attribute__((noinline, no_sanitize("address"))) static int hero_rebind_setcont
 static void hero_rebind_saving(const void *buf, int family) {
     hero_cb_saving((uintptr_t)__builtin_frame_address(0));
     HeroSignalStack *own = hero_rebind_own();
+    hero_rebind_ranges_seen(own, (uintptr_t)__builtin_frame_address(0));
     uintptr_t below = hero_rebind_below();
     if (own != NULL && own->depth > 0) hero_rebind_saved_at(own, below);
     if (!hero_rebind_decoding(family)) {

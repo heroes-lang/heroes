@@ -136,6 +136,8 @@ static void hero_jmp_across(const HeroSignalStack *own, uintptr_t t) {
 static uintptr_t hero_jmp_jump(const void *env, uintptr_t here) {
     HeroSignalStack *own = hero_sig_own();
     if (own == NULL || env == NULL) return 0;
+    hero_sig_ranges_seen(own, here, here);
+    hero_sig_range_leaving(own, here);
     uintptr_t judged = 0;
     hero_sig_relived(own, here);
     bool standing = hero_sig_standing(own);
@@ -183,6 +185,8 @@ static uintptr_t hero_jmp_jump(const void *env, uintptr_t here) {
 __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
     HeroSignalStack *own = hero_sig_own();
     if (own == NULL || ucp == NULL) return 0;
+    hero_sig_ranges_seen(own, (uintptr_t)__builtin_frame_address(0), (uintptr_t)__builtin_frame_address(0));
+    hero_sig_range_leaving(own, (uintptr_t)__builtin_frame_address(0));
     hero_sig_relived(own, (uintptr_t)__builtin_frame_address(0));
     bool standing = hero_sig_standing(own);
     uintptr_t t = 0;
@@ -254,6 +258,7 @@ __attribute__((noinline)) static uintptr_t hero_jmp_set(const ucontext_t *ucp) {
 static void hero_jmp_saving(void) {
     hero_cb_saving((uintptr_t)__builtin_frame_address(0));
     HeroSignalStack *own = hero_sig_own();
+    hero_sig_ranges_seen(own, (uintptr_t)__builtin_frame_address(0), (uintptr_t)__builtin_frame_address(0));
     if (own == NULL || (own->left_n == 0 && own->depth == 0)) return;
     uintptr_t below = hero_jmp_below();
     if (own->left_n > 0) hero_sig_relived(own, below);
@@ -469,6 +474,8 @@ __attribute__((noinline, no_sanitize("address"))) int(setcontext)(const ucontext
 __attribute__((noinline, no_sanitize("address"))) HERO_CTX_SWAP_RETURN
 int(swapcontext)(ucontext_t *restrict oucp, const ucontext_t *restrict ucp) {
     HeroSignalStack *own = hero_sig_own();
+    hero_sig_ranges_seen(own, (uintptr_t)__builtin_frame_address(0), (uintptr_t)__builtin_frame_address(0));
+    hero_sig_range_leaving(own, (uintptr_t)__builtin_frame_address(0));
     HeroSigSwitch outer;
     if (own != NULL) {
         hero_signal_switch_open(own, (uintptr_t)__builtin_frame_address(0), (uintptr_t)oucp, (uintptr_t)ucp,

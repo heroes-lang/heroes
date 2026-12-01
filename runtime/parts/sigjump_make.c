@@ -113,6 +113,8 @@ __asm__(".text\n.p2align 2\n.globl hero_ctx_call\n.hidden hero_ctx_call\n.type h
         "  hint #34\n"
         "  mov x22, x30\n"
         "  blr x21\n"
+        ".globl hero_ctx_call_back\n.hidden hero_ctx_call_back\n"
+        "hero_ctx_call_back:\n"
         "  mov x0, sp\n"
         "  mov x1, x19\n"
         "  bl hero_ctx_ended\n"
@@ -151,6 +153,15 @@ void hero_ctx_end(void);
 void hero_ctx_call(void);
 #endif
 
+/* The return a coroutine's own function saves in its frame record, where the
+ * runtime sends its return through `hero_ctx_end` or calls it from
+ * `hero_ctx_call` (lane stalerange, `hero_sig_range_leaving`): no other frame
+ * returns there. */
+void hero_ctx_call_back(void);
+__attribute__((unused)) static bool hero_sig_base_return(uintptr_t ret) {
+    return ret == (uintptr_t)hero_ctx_call_back || ret == (uintptr_t)hero_ctx_end;
+}
+
 static void hero_ctx_watch_end(const ucontext_t *ucp) {
     uintptr_t start = atomic_load_explicit(&hero_ctx_start_routine, memory_order_acquire);
     uintptr_t lo = 0, hi = 0;
@@ -180,6 +191,10 @@ void hero_ctx_ended(uintptr_t sp, const ucontext_t *link) {
     hero_fiber_jump(hero_jmp_context_sp(link));
 }
 #else
+__attribute__((unused)) static bool hero_sig_base_return(uintptr_t ret) {
+    (void)ret;
+    return false;
+}
 static void hero_ctx_watch_end(const ucontext_t *ucp) { (void)ucp; }
 void hero_ctx_ended(uintptr_t sp, const ucontext_t *link) {
     (void)sp;

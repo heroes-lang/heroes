@@ -1,6 +1,8 @@
 /* Defect d-lane-stalerange-1 (lane stalerange): a block a helper carved from `main`'s own stack and handed
- * `makecontext` (`ca_carve(kind)`: kind 1 runs the coroutine to its end, kind 3 makes the context and never
- * switches to it), the helper then returning; then `main` saves a buffer by `sigsetjmp` with its stack pointer 64 KiB
+ * `makecontext` (`ca_carve(kind)`: kind 1 runs the coroutine to its end, kind 2 enters it and is switched back
+ * to, the coroutine abandoned, kind 3 makes the context and never switches to it; `ca_twice` calls the carving
+ * helper twice from one call site at one depth, the second time carving nothing and saving the buffer where the
+ * block was), the helper then returning; then `main` saves a buffer by `sigsetjmp` with its stack pointer 64 KiB
  * over the block's lowest byte, and a thread the program started raises SIGUSR1 on itself, its handler
  * `siglongjmp`ing to `main`'s buffer: two threads on one stack, which the runtime refuses. */
 #if defined(__APPLE__)
@@ -23,13 +25,18 @@ static uintptr_t ca_lo;
 static volatile int ca_ran;
 static sigjmp_buf ca_env;
 
-static void ca_entry(void) { ca_ran = 1; }
+static int ca_kind;
+static void ca_entry(void) {
+    ca_ran = 1;
+    if (ca_kind == 2) swapcontext(&ca_made, &ca_home);
+}
 
 __attribute__((noinline)) static int64_t ca_carve_in(int64_t kind) {
     unsigned char *block = alloca(CA_SIZE);
     memset(block, 0, 64);
     ca_lo = (uintptr_t)block;
     ca_ran = 0;
+    ca_kind = (int)kind;
     if (getcontext(&ca_made) != 0) return -1;
     ca_made.uc_stack.ss_sp = block;
     ca_made.uc_stack.ss_size = CA_SIZE;
@@ -66,3 +73,18 @@ static inline int64_t ca_raise(int64_t n) {
     raise(SIGUSR1);
     return n;
 }
+
+/* The carving helper called twice from one call site at one depth (defect d-lane-stalerange-2): the first call
+ * carves and abandons the coroutine, the second carves nothing and does what `ca_run` does, the buffer saved where
+ * the block was. */
+__attribute__((noinline)) static int64_t ca_again_in(int carve, ca_cb_t cb) {
+    if (carve) return ca_carve_in(2);
+    return ca_run_in(cb);
+}
+
+__attribute__((noinline)) static int64_t ca_twice_in(ca_cb_t cb) {
+    int64_t got = 0;
+    for (int round = 0; round < 2; round++) got = ca_again_in(round == 0, cb);
+    return got;
+}
+static inline int64_t ca_twice(ca_cb_t cb) { return ca_twice_in(cb); }
