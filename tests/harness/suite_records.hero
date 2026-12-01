@@ -932,11 +932,23 @@ constant ITALIAN_MARKERS: [str]
 # licence, and the next person to write a paragraph of Italian into a wrapper
 # would believe it had one. A live one is the record of a deliverable, which is
 # what §11's second exception exists for.
+#
+# **The fourth, 2026-12-01, by the author's decision that day**: a skill
+# written by somebody else, kept here as its author wrote it, in the language
+# it teaches. `italiano-scrittura-anti-ai` is the pass the Italian edition goes
+# through (`site/.claude/skills/VENDORED.md` says where it comes from, its
+# licence and the one section changed). Measured before the row, the skill as
+# its author wrote it in the tree: `records/english` reported 110 of its lines
+# as Italian, which they are, and no line of any other file; this suite's only
+# route for a text read in Italian on purpose is this list. The folder, not a
+# file, because all sixteen of its files, `SKILL.md`, `LICENSE` and fourteen
+# references, are the skill's.
 constant ITALIAN_BY_DESIGN: [str]
     [
         "site/src/html/it"
         "site/src/pages/it"
         ".claude/skills/where/italian-vocabulary.md"
+        "site/.claude/skills/italiano-scrittura-anti-ai"
     ]
 
 # **The same words again, and many more of them, for use INSIDE A QUOTATION
