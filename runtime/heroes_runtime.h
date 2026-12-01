@@ -251,47 +251,127 @@ typedef struct HeroCbDesc {
  * signatures at `-O2` for Darwin and Linux AArch64 and Linux and Darwin
  * x86-64, and found no difference.
  *
- * A RECORD BY VALUE IS COUNTED ONLY WHERE ITS NAMED FIELDS DECIDE ITS
+ * A RECORD BY VALUE IS COUNTED ONLY WHERE WHAT IT NAMES DECIDES ITS
  * CLASS, whatever a member the binding leaves unnamed holds (a `partial`
  * record's, or a union's other arms, which a record may leave unnamed):
  * where a field it names is an integer, a `bool` or a pointer at any depth
- * (`hero_int`, the emitter's), AAPCS64 can make no homogeneous
+ * (`hero_int` 1, the emitter's code), AAPCS64 can make no homogeneous
  * floating point aggregate of it, so it takes integer registers by its size
- * or, past 16 bytes, its address; System V passes it in memory past 16
- * bytes. Every other record, one aligned past 8 bytes, a union, a System V
- * record of 16 bytes or less and a scalar wider than 8 bytes cannot be
- * counted here, and C is handed the thunk. Windows x64 hands the trampoline
- * for every callback: each parameter there takes one slot, and the stub
- * copies those past the fourth (`HERO_CB_ARGS`; lane bpp-win). Where no
- * switch is written, the thunk. */
+ * or, past 16 bytes, its address, a union's and a 16-aligned record's too;
+ * System V passes it in memory past 16 bytes. Where every leaf it names is
+ * an `f32` or an `f64` (codes 2 and 3), AArch64 asks both answers below
+ * (lane thunkfree, panel 263's R26). Every other record, a System V record
+ * of 16 bytes or less, a union and one aligned past 8 bytes there, and a
+ * scalar wider than 8 bytes cannot be counted here, and C is handed the
+ * thunk. Windows x64 hands the trampoline for every callback: each parameter
+ * there takes one slot, and the stub copies those past the fourth
+ * (`HERO_CB_ARGS`; lane bpp-win). Where no switch is written, the thunk. */
 #if defined(HERO_CB_SWITCHED) && !defined(_WIN32)
 #define HERO_CB_CLASS(type) __builtin_classify_type(*(__typeof__(type) *)0)
 #define HERO_CB_SCALAR(type) (HERO_CB_CLASS(type) >= 1 && HERO_CB_CLASS(type) <= 5 && sizeof(type) <= 8)
 #define HERO_CB_REAL(type) (HERO_CB_CLASS(type) == 8 && sizeof(type) <= 8)
+#define HERO_CB_USED_INTS(hero_params) ((hero_params) & 15)
+#define HERO_CB_USED_REALS(hero_params) ((hero_params) >> 4 & 15)
+#define HERO_CB_STACKED(hero_params) ((hero_params) >> 8 & 0x3FFFFF)
+#define HERO_CB_UNKNOWN(hero_params) ((hero_params) >> 30 & 1)
 #if defined(__aarch64__)
-#define HERO_CB_BY_VALUE(type, hero_int)                                                                              \
-    (HERO_CB_CLASS(type) == 12 && (hero_int) != 0 && _Alignof(type) <= 8 && sizeof(type) > 0)
+/* AARCH64 (lane thunkfree, panel 263's R26): a record or a union by value,
+ * `hero_int` its code (`emit/callback_fold.hero`): 1 names an integer, so it
+ * is no homogeneous floating point aggregate and goes by its size, in
+ * integer registers to 16 bytes and by its address past them; 2 and 3 name
+ * only `f32` or only `f64` leaves, so it is such an aggregate of 4- or 8-byte
+ * members, as many as its size holds, or, where a member the binding leaves
+ * unnamed is anything else, one by its size. That question, and on Linux
+ * whether a 16-byte record aligned to 16 starts at an even register (its
+ * unadjusted alignment, a member's or the type's own, which `_Alignof` does
+ * not tell apart; Darwin starts it anywhere), is `hero_reading`'s: 0 the
+ * first answer, 1 the second, 2 neither, the parameter then unknown. The
+ * emitter folds twice, once under each, where one record type is passed, and
+ * `HERO_CB_EITHER` keeps the count only where both agree. Unknown: a record
+ * of code 0, one aligned past 16, one of code 2 or 3 aligned past 8, a
+ * scalar wider than 8 bytes. */
 #define HERO_CB_INTS 8
-#define HERO_CB_GPRS(type, hero_int)                                                                                  \
-    (HERO_CB_SCALAR(type) ? 1 : HERO_CB_BY_VALUE(type, hero_int) ? (sizeof(type) > 16 ? 1 : ((int)sizeof(type) + 7) / 8) : 0)
+#define HERO_CB_AGG(type) ((HERO_CB_CLASS(type) == 12 || HERO_CB_CLASS(type) == 13) && sizeof(type) > 0)
+#define HERO_CB_BASE(hero_int) ((hero_int) == 2 ? 4 : (hero_int) == 3 ? 8 : 0)
+#define HERO_CB_HFA_MAY(type, hero_int)                                                                               \
+    (HERO_CB_AGG(type) && HERO_CB_BASE(hero_int) != 0 && _Alignof(type) <= 8 &&                                       \
+     sizeof(type) % HERO_CB_BASE(hero_int) == 0 && sizeof(type) / HERO_CB_BASE(hero_int) <= 4)
 #if defined(__APPLE__)
-#define HERO_CB_ARG_SLOT(type, hero_int)                                                                              \
-    (HERO_CB_SCALAR(type) || HERO_CB_REAL(type)  ? (int)sizeof(type)                                                  \
-     : HERO_CB_BY_VALUE(type, hero_int)          ? (sizeof(type) > 16 ? 8 : ((int)sizeof(type) + 7) / 8 * 8)          \
-                                                 : 0)
-#define HERO_CB_ARG_ALIGN(type, hero_int) (HERO_CB_SCALAR(type) || HERO_CB_REAL(type) ? (int)sizeof(type) : 8)
+#define HERO_CB_EVEN_MAY(type, hero_int) 0
 #else
-#define HERO_CB_ARG_SLOT(type, hero_int)                                                                              \
-    (HERO_CB_SCALAR(type) || HERO_CB_REAL(type)  ? 8                                                                  \
-     : HERO_CB_BY_VALUE(type, hero_int)          ? (sizeof(type) > 16 ? 8 : ((int)sizeof(type) + 7) / 8 * 8)          \
-                                                 : 0)
-#define HERO_CB_ARG_ALIGN(type, hero_int) 8
+#define HERO_CB_EVEN_MAY(type, hero_int) (HERO_CB_AGG(type) && (hero_int) == 1 && _Alignof(type) == 16 && sizeof(type) == 16)
 #endif
+#define HERO_CB_OPEN(type, hero_int) (HERO_CB_HFA_MAY(type, hero_int) || HERO_CB_EVEN_MAY(type, hero_int))
+#define HERO_CB_COUNTED(type, hero_int, hero_reading)                                                                 \
+    ((HERO_CB_SCALAR(type) || HERO_CB_REAL(type) ||                                                                   \
+      (HERO_CB_AGG(type) && (((hero_int) == 1 && _Alignof(type) <= 16) ||                                             \
+                             (HERO_CB_BASE(hero_int) != 0 && _Alignof(type) <= 8)))) &&                               \
+     ((hero_reading) != 2 || !HERO_CB_OPEN(type, hero_int)))
+#define HERO_CB_HFA(type, hero_int, hero_reading) (HERO_CB_HFA_MAY(type, hero_int) && (hero_reading) == 1)
+#define HERO_CB_EVEN(type, hero_int, hero_reading) (HERO_CB_EVEN_MAY(type, hero_int) && (hero_reading) == 1)
+#define HERO_CB_FPRS_R(type, hero_int, hero_reading)                                                                  \
+    (HERO_CB_REAL(type) ? 1 : HERO_CB_HFA(type, hero_int, hero_reading) ? (int)(sizeof(type) / HERO_CB_BASE(hero_int)) : 0)
+#define HERO_CB_GPRS_R(type, hero_int, hero_reading)                                                                  \
+    (HERO_CB_SCALAR(type) ? 1                                                                                         \
+     : HERO_CB_AGG(type) && !HERO_CB_HFA(type, hero_int, hero_reading) ? (sizeof(type) > 16 ? 1 : ((int)sizeof(type) + 7) / 8) \
+                                                                        : 0)
+#define HERO_CB_FIRST(hero_params, type, hero_int, hero_reading)                                                      \
+    (HERO_CB_EVEN(type, hero_int, hero_reading) ? (HERO_CB_USED_INTS(hero_params) + 1) / 2 * 2 : HERO_CB_USED_INTS(hero_params))
+#define HERO_CB_ON_STACK(hero_params, type, hero_int, hero_reading)                                                   \
+    (HERO_CB_GPRS_R(type, hero_int, hero_reading) != 0                                                                \
+         ? HERO_CB_FIRST(hero_params, type, hero_int, hero_reading) + HERO_CB_GPRS_R(type, hero_int, hero_reading) > 8 \
+         : HERO_CB_USED_REALS(hero_params) + HERO_CB_FPRS_R(type, hero_int, hero_reading) > 8)
+/* A slot of the argument area: Darwin packs a scalar at its own size and
+ * alignment and a homogeneous aggregate at its members', Linux gives each
+ * 8 bytes and 8 of alignment; a record by its size rounded to 8, or 8 for
+ * its address; 16-aligned where its alignment is 16 (Darwin) or it starts at
+ * an even register (Linux). */
+#if defined(__APPLE__)
+#define HERO_CB_SLOT_R(type, hero_int, hero_reading)                                                                  \
+    (HERO_CB_SCALAR(type) || HERO_CB_REAL(type) || HERO_CB_HFA(type, hero_int, hero_reading)                          \
+         ? (int)sizeof(type)                                                                                          \
+         : (sizeof(type) > 16 ? 8 : ((int)sizeof(type) + 7) / 8 * 8))
+#define HERO_CB_ALIGN_R(type, hero_int, hero_reading)                                                                 \
+    (HERO_CB_SCALAR(type) || HERO_CB_REAL(type) ? (int)sizeof(type)                                                   \
+     : HERO_CB_HFA(type, hero_int, hero_reading) ? HERO_CB_BASE(hero_int)                                             \
+     : sizeof(type) <= 16 && _Alignof(type) == 16 ? 16                                                                \
+                                                  : 8)
+#else
+#define HERO_CB_SLOT_R(type, hero_int, hero_reading)                                                                  \
+    (HERO_CB_SCALAR(type) || HERO_CB_REAL(type) ? 8 : sizeof(type) > 16 && !HERO_CB_HFA(type, hero_int, hero_reading) ? 8 \
+                                                                                         : ((int)sizeof(type) + 7) / 8 * 8)
+#define HERO_CB_ALIGN_R(type, hero_int, hero_reading) (HERO_CB_EVEN(type, hero_int, hero_reading) ? 16 : 8)
+#endif
+#define HERO_CB_AREA_R(hero_params, type, hero_int, hero_reading)                                                     \
+    (HERO_CB_ON_STACK(hero_params, type, hero_int, hero_reading)                                                      \
+         ? (HERO_CB_STACKED(hero_params) + HERO_CB_ALIGN_R(type, hero_int, hero_reading) - 1) /                       \
+                   HERO_CB_ALIGN_R(type, hero_int, hero_reading) * HERO_CB_ALIGN_R(type, hero_int, hero_reading) +   \
+               HERO_CB_SLOT_R(type, hero_int, hero_reading)                                                           \
+         : HERO_CB_STACKED(hero_params))
+#define HERO_CB_FOLD_R(hero_params, type, hero_int, hero_reading)                                                     \
+    (HERO_CB_UNKNOWN(hero_params) || !HERO_CB_COUNTED(type, hero_int, hero_reading) ||                                \
+             HERO_CB_AREA_R(hero_params, type, hero_int, hero_reading) > 0x3FFFFF                                     \
+         ? 1 << 30                                                                                                    \
+         : (HERO_CB_GPRS_R(type, hero_int, hero_reading) == 0 ? HERO_CB_USED_INTS(hero_params)                        \
+            : HERO_CB_ON_STACK(hero_params, type, hero_int, hero_reading)                                             \
+                ? 8                                                                                                   \
+                : HERO_CB_FIRST(hero_params, type, hero_int, hero_reading) + HERO_CB_GPRS_R(type, hero_int, hero_reading)) | \
+               (HERO_CB_FPRS_R(type, hero_int, hero_reading) == 0 ? HERO_CB_USED_REALS(hero_params)                   \
+                : HERO_CB_ON_STACK(hero_params, type, hero_int, hero_reading)                                         \
+                    ? 8                                                                                               \
+                    : HERO_CB_USED_REALS(hero_params) + HERO_CB_FPRS_R(type, hero_int, hero_reading))                 \
+                   << 4 |                                                                                             \
+               HERO_CB_AREA_R(hero_params, type, hero_int, hero_reading) << 8)
+#define HERO_CB_FOLD(hero_params, type, hero_int) HERO_CB_FOLD_R(hero_params, type, hero_int, 2)
 #define HERO_CB_FOLD_IN(type, hero_int) 0
 #define HERO_CB_FOLD_VOID 0
 #else
+/* System V: a record by value counted where it names an integer (code 1) and
+ * is past 16 bytes, copied whole into the argument area; one of 16 bytes or
+ * less, whose class every member decides, a union and one aligned past 8
+ * are unknown, and the fold's second reading is its first. */
 #define HERO_CB_BY_VALUE(type, hero_int)                                                                              \
-    (HERO_CB_CLASS(type) == 12 && (hero_int) != 0 && _Alignof(type) <= 8 && sizeof(type) > 16)
+    (HERO_CB_CLASS(type) == 12 && (hero_int) == 1 && _Alignof(type) <= 8 && sizeof(type) > 16)
 #define HERO_CB_INTS 6
 #define HERO_CB_GPRS(type, hero_int) (HERO_CB_SCALAR(type) ? 1 : 0)
 #define HERO_CB_ARG_SLOT(type, hero_int)                                                                              \
@@ -300,12 +380,7 @@ typedef struct HeroCbDesc {
 #define HERO_CB_FOLD_IN(type, hero_int)                                                                               \
     (HERO_CB_SCALAR(type) || HERO_CB_REAL(type) ? 0 : HERO_CB_BY_VALUE(type, hero_int) ? 1 : 1 << 30)
 #define HERO_CB_FOLD_VOID 0
-#endif
 #define HERO_CB_FPRS(type) (HERO_CB_REAL(type) ? 1 : 0)
-#define HERO_CB_USED_INTS(hero_params) ((hero_params) & 15)
-#define HERO_CB_USED_REALS(hero_params) ((hero_params) >> 4 & 15)
-#define HERO_CB_STACKED(hero_params) ((hero_params) >> 8 & 0x3FFFFF)
-#define HERO_CB_UNKNOWN(hero_params) ((hero_params) >> 30 & 1)
 /* The argument area after one more argument: a parameter goes on the stack
  * where it takes no register (a System V record past 16 bytes) or finds too
  * few of its kind, aligned as its slot is. */
@@ -331,6 +406,15 @@ typedef struct HeroCbDesc {
                                                                              : HERO_CB_USED_REALS(hero_params) + 1)    \
                    << 4 |                                                                                             \
                HERO_CB_AREA(hero_params, type, hero_int) << 8)
+#define HERO_CB_FOLD_R(hero_params, type, hero_int, hero_reading) HERO_CB_FOLD(hero_params, type, hero_int)
+#endif
+/* Both readings' states: the first where they count the same bytes in
+ * memory, which is then what C passed either way, else unknown. */
+#define HERO_CB_EITHER(hero_first, hero_second)                                                                       \
+    (HERO_CB_UNKNOWN(hero_first) || HERO_CB_UNKNOWN(hero_second) ||                                                   \
+             HERO_CB_STACKED(hero_first) != HERO_CB_STACKED(hero_second)                                              \
+         ? 1 << 30                                                                                                    \
+         : (hero_first))
 #define HERO_CB_DIRECT(hero_params) (HERO_CB_UNKNOWN(hero_params) == 0)
 #endif
 #if defined(__x86_64__) && defined(_WIN32)
@@ -343,6 +427,8 @@ typedef struct HeroCbDesc {
 #define HERO_CB_FOLD_IN(type, hero_int) 0
 #define HERO_CB_FOLD_VOID 0
 #define HERO_CB_FOLD(hero_params, type, hero_int) 0
+#define HERO_CB_FOLD_R(hero_params, type, hero_int, hero_reading) 0
+#define HERO_CB_EITHER(hero_first, hero_second) 0
 #endif
 /* What the stub copies of C's stack for the runner (`HeroCbDesc.hero_args`):
  * on AArch64 and System V, where C is handed the trampoline, exactly the

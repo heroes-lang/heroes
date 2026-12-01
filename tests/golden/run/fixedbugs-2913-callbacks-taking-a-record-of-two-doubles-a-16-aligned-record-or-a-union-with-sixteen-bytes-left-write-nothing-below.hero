@@ -1,0 +1,43 @@
+# Fixed 2026-11-30, defect 2913, panel 263's R26 (lane thunkfree): C calling the program's callbacks that take and
+# give back by value a record of two doubles, a 16-aligned record of two integers and a union of an integer and a
+# double, with 16, 32 and 48 bytes of a 64 KiB `malloc`'d coroutine stack left.
+# Symptom: one past the deepest alternation of each signature, the callback's thunk wrote its frame below a coroutine's
+# stack (lane r29measure: the record of two doubles at this Mac -O2, -O0 and --sanitize -O0 and Linux arm64 -O2, the
+# other two beside it), and the runtime said C's own frames had run past it.
+# Cause: C was handed the thunk wherever the fold could not count the bytes C passes in memory: a record none of whose
+# named fields is an integer, one aligned past 8 bytes, a union.
+# Fix: on AArch64 the fold counts them (`HERO_CB_FOLD_R`, `runtime/heroes_runtime.h`; `emit/callback_fold.hero`): a
+# union or a record naming an integer by its size, from an even register where Linux says so, a record of only `f32`
+# or only `f64` fields as a homogeneous floating point aggregate or by its size, the fold written under both readings
+# and C handed the trampoline only where both count the same bytes in memory. A thunk's frame would take this room.
+extern "fixedbugs-2913-calls-at-records-types.h"
+    record D2 tag D2
+        a: f64
+        b: f64
+    record A16 tag A16
+        a: i64
+        b: i64
+    record U8
+        n: i64
+        d: f64
+
+extern "fixedbugs-2913-calls-at-records.h"
+    function at_d2(cb: (function(r: D2) -> D2), k: i64, room: i64) -> i64
+    function at_a16(cb: (function(r: A16) -> A16), k: i64, room: i64) -> i64
+    function at_u8(cb: (function(r: U8) -> U8), k: i64, room: i64) -> i64
+    function at_below_r() -> i64
+
+function twice_d2(r: D2) -> D2
+    return D2(a: r.a * 2.0, b: r.b + 1.0)
+
+function twice_a16(r: A16) -> A16
+    return A16(a: r.a * 2, b: r.b + 1)
+
+function twice_u8(r: U8) -> U8
+    return U8(n: r.n * 2)
+
+function main()
+    for room in [16, 32, 48]
+        print("room ", room, ": two doubles right: ", at_d2(cb: twice_d2, k: 21, room: room), ", below: ", at_below_r())
+        print("room ", room, ": aligned right: ", at_a16(cb: twice_a16, k: 21, room: room), ", below: ", at_below_r())
+        print("room ", room, ": union right: ", at_u8(cb: twice_u8, k: 21, room: room), ", below: ", at_below_r())

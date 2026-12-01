@@ -87,14 +87,15 @@
  * its own stub and door switch below (the amendment's items 14 and 15), every
  * other target running the thunk's runner where C called it, as before this
  * route. And C handed the thunk, where the bytes it passes the callback in
- * memory cannot be counted from the callback's C type (a record whose named
- * fields hold no integer, which a union arm the binding leaves unnamed could
- * make one passed in floating point registers or not; on System V a record of
- * 16 bytes or less, whose class every member decides), keeps the thunk's frame
- * on its stack while the callback runs: a copy bounded past those bytes would
- * read above C's stack pointer what may be no stack (`HERO_CB_DIRECT`; panel
+ * memory cannot be counted from the callback's C type (on AArch64 a record
+ * whose two readings, a homogeneous floating point aggregate or not, an even
+ * first register or not, count different bytes, or that is read beside a
+ * second such record type, lane thunkfree; on System V a record of 16 bytes
+ * or less, whose class every member decides), keeps the thunk's frame on its
+ * stack while the callback runs: a copy bounded past those bytes would read
+ * above C's stack pointer what may be no stack (`HERO_CB_DIRECT`; panel
  * 263's R15, lane widedirect, which counts every other C type exactly, as the
- * convention allocates its arguments).
+ * convention allocates its arguments, and its R26).
  *
  * WINDOWS, BESIDE THE FOUR RULES. Its stacks are the system's shape and the
  * thread information block names the stack the frames stand on at every
