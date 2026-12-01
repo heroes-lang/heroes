@@ -42,6 +42,7 @@
 import bylineEn from '../html/_byline.html?raw';
 import bylineIt from '../html/it/_byline.html?raw';
 import { version } from '../lib/tables.ts';
+import { footerColumns, label } from '../lib/map-groups.ts';
 
 interface Props {
   /** The URL this page answers at, absolute, ending in `/`. */
@@ -62,10 +63,25 @@ const release = version();
 // `aria-hidden`: it says nothing a reader needs, and the footer's words follow
 // it in the order they always had.
 //
-// What is NOT here and is in the prototype: the closing line over the footer
-// and the three columns of links. Both are new copy, and this stage keeps every
-// word the site said and adds none; whether they come is the author's choice.
+// What is NOT here and is in the prototype: the closing line over the footer.
+// It is new copy, and whether it comes is the author's choice.
+//
+// **The columns of links came on 2026-12-01**, the prototype's three as four
+// (the author that afternoon, meant as: *a taller footer with a few more
+// links, as Go's site and Rust's have, a mini site map, really mini*). They
+// are the site map's groups, read from the one table both use
+// (`src/lib/map-groups.ts`), each with a handful of its pages by their short
+// names, so the footer and the map cannot file a page in different places.
+// They stand first, above the page's own paragraphs and the byline; the link
+// to the whole map, which the copyright line carried since that morning, is
+// the last of the project's column. A `nav` with a name, because it is a way
+// round the site, and the column headings are `h2` so a screen reader can
+// jump between them as it jumps between a page's sections. The words are the
+// labels fragments' HTML, set as the map sets them, so an entity there reads
+// the same in both places.
 const home = url === '/' || url === '/it/';
+const columns = footerColumns(lang);
+const mapName = label(lang, 'title');
 ---
 <div class="road" aria-hidden="true">
   <svg class="corridor day" viewBox={home ? '0 -100 1600 740' : '0 -100 1600 600'} preserveAspectRatio="xMidYMax slice" focusable="false">
@@ -76,10 +92,20 @@ const home = url === '/' || url === '/it/';
 </div>
 <footer class="foot">
   <div class="in">
+    <nav class="foot-map" aria-label={mapName}>
+      {columns.map((column) => (
+        <div>
+          <h2 class="label" set:html={column.heading} />
+          <ul>
+            {column.links.map((link) => <li><a href={link.url} set:html={link.name} /></li>)}
+          </ul>
+        </div>
+      ))}
+    </nav>
     <div class="about-foot">
       <slot />
       <Fragment set:html={byline} />
     </div>
-    <p class="last"><a target="_blank" rel="noopener" href={`https://github.com/heroes-lang/heroes/releases/tag/v${release}`}>heroes {release}</a> &middot; &copy; 2026 Giuseppe Arici &middot; heroes-lang.org &middot; <a href={lang === 'it' ? '/it/sitemap/' : '/sitemap/'}>{lang === 'it' ? 'mappa del sito' : 'site map'}</a></p>
+    <p class="last"><a target="_blank" rel="noopener" href={`https://github.com/heroes-lang/heroes/releases/tag/v${release}`}>heroes {release}</a> &middot; &copy; 2026 Giuseppe Arici &middot; heroes-lang.org</p>
   </div>
 </footer>

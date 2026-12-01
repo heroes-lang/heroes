@@ -895,12 +895,34 @@ body.doc .corridor.day { height: 37.5vw; min-height: 240px; max-height: 760px; }
 }
 .foot .last a { color: inherit; text-decoration: none; }
 .foot .last a:hover { color: var(--sun); }
+/* The mini map (the author, 2026-12-01: a taller footer with a few more links,
+   as Go's and Rust's sites have, a mini site map, really mini): the site map's
+   groups, a handful of links each, read from the table the map reads
+   (`src/lib/map-groups.ts`). Two to a row on a phone, four in a row from
+   700px, and from 1000px in the prose and side columns, above the page's own
+   paragraphs, a hairline between. Its heads are the caps of `.last` and its
+   links the size of the paragraphs, so the footer gains no size. */
+.foot .foot-map {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px clamp(20px, 3vw, 48px);
+  padding-bottom: clamp(26px, 3vw, 40px); border-bottom: 1px solid rgba(236, 229, 213, .12);
+}
+.foot .foot-map h2 {
+  margin: 0 0 10px; font-family: var(--f-label); font-weight: 600; font-size: 11.5px; line-height: 1.4;
+  letter-spacing: .14em; text-transform: uppercase; color: #f0e9da;
+}
+.foot .foot-map ul { list-style: none; margin: 0; padding: 0; }
+.foot .foot-map li { font-size: .86em; line-height: 1.95; }
+.foot .foot-map a { color: #d9d2c2; text-decoration: none; }
+.foot .foot-map a:hover { color: var(--sun); text-decoration-line: underline; }
+@media (min-width: 700px) {
+  .foot .foot-map { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (min-width: 1000px) {
   .foot .in {
     grid-template-columns: [clock] minmax(120px, 1.1fr) [prose] minmax(0, 3.9fr) [side] minmax(0, 5fr);
     column-gap: clamp(36px, 3.6vw, 76px);
   }
-  .foot .about-foot { grid-column: prose / -1; }
+  .foot .foot-map, .foot .about-foot { grid-column: prose / -1; }
   .foot .last { grid-column: 1 / -1; }
 }
 
@@ -1025,7 +1047,7 @@ p.lede code { white-space: nowrap; }
 @media (min-width: 1380px) {
   .pages.sectioned { grid-template-columns: 232px minmax(0, 1fr); }
   .pages.sectioned .text { max-width: none; }
-  .pages.sectioned .text > :not(figure):not(pre):not(.demo):not(details) { max-width: 700px; }
+  .pages.sectioned .text > :not(figure):not(pre):not(.demo):not(details):not(.map):not(.map-names) { max-width: 700px; }
 }
 
 /* The rails stay beside the text while it scrolls, below the bar. */
@@ -1101,8 +1123,41 @@ p.lede code { white-space: nowrap; }
   border-radius: 2px; background: var(--sun);
 }
 .text { --marker: color-mix(in srgb, var(--sun) 26%, transparent); }
-/* The site map's long runs of names, set as one paragraph each. */
-.text .map-names { line-height: 1.9; }
+/* The site map (`src/lib/sitemap-page.ts`; the author, 2026-12-01: its order
+   read as messy; the people first, and a nicer structure). A group's pages
+   are tiles: the page's name, and under it what the page is, a hairline over
+   each so the tiles of a row line up as a table's rows do. As many to a row
+   as the column holds at 15rem each: one on a phone, two in the 700px
+   column, three where the text takes the wide column from 1380px. The
+   chapters carry their number in the sun, as the chapters' rail does, in the
+   display face and at the text's size. The long runs, the examples and the
+   references, are columns of one name a line, two on a phone, a long name
+   breaking after a slash. No size here is new: the text,
+   and nine tenths of it for what a page is and for a name in code. */
+.text .map {
+  list-style: none; margin: 0 0 1.2em; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  column-gap: clamp(20px, 2.6vw, 40px);
+}
+.text .map > li { min-width: 0; padding: .6em 0 .85em; border-top: 1px solid var(--line); line-height: 1.45; }
+.text .map .what { display: block; margin-top: .25em; font-size: .9em; line-height: 1.4; color: var(--dim); text-wrap: pretty; }
+.text .map.numbered { counter-reset: ch; }
+.text .map.numbered > li {
+  counter-increment: ch; display: grid; grid-template-columns: 2em minmax(0, 1fr); align-content: start;
+}
+.text .map.numbered > li::before {
+  content: counter(ch); grid-column: 1; grid-row: 1 / span 2;
+  font-family: var(--f-display); color: var(--red); font-variant-numeric: lining-nums;
+}
+.text .map.numbered > li > a, .text .map.numbered .what { grid-column: 2; }
+.text .map-names {
+  list-style: none; margin: 0 0 1.2em; padding: 0;
+  columns: 8rem; column-gap: clamp(20px, 2.6vw, 40px);
+}
+.text .map-names li { break-inside: avoid; padding: .1em 0; line-height: 1.5; }
+/* A reference's name is a path, `containers/ordered`, and wants the room: from
+   700px its columns are half as wide again, so few of them break. */
+@media (min-width: 700px) { .text .map-names.paths { columns: 12rem; } }
 .text .map-names a { text-decoration: none; }
 .text .map-names a:hover code { color: var(--red); }
 /* The home's hours carry the same stroke on the night, stronger, since a 26%
@@ -1608,7 +1663,7 @@ pre:focus-visible { outline: 2px solid var(--slate-lt); outline-offset: 2px; }
 /* On paper the night is ink on white: the bar, the corridor, the rails and the
    sky go, and a code block keeps its frame and loses its ground. */
 @media print {
-  .topbar, .road, .stripes, .corridor, .toc, .onpage, .horizon { display: none; }
+  .topbar, .road, .stripes, .corridor, .toc, .onpage, .horizon, .foot-map { display: none; }
   body, .hero, .hour, .foot { background: #fff; color: #000; font-size: 11pt; }
   pre, .demo, figure.example { background: #f4f4f4; border-color: #ccc; color: #000; }
   pre *, .demo * { color: inherit; }
