@@ -22,6 +22,13 @@
 # callback it leaves, its doors and its stack; every record it reads is
 # changed in an order that leaves it whole at each instruction, and the hook
 # runs with every signal but a fault's held.
+# And defect d-lane-ci17triage-3 (step 265a), Linux arm64 under `--sanitize
+# -O0`: once step 260a ran a jump's hook on the decision stack with signals
+# let in there, the `SA_NODEFER` alarm was taken inside the hook's work, its
+# handler's jump's hook ran in place over it, and each nested one level
+# deeper to the decision stack's end (ASan's stack-overflow, or a SEGV
+# report the watchdog's jump cut short); a jump made while a handler stands
+# now holds every signal from its hook to its landing.
 # MUST RUN, the counts printed.
 extern "fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back.h"
     function jgb_run(cb: (function(i64) -> i64), want: i64, nodefer: i64) -> i64

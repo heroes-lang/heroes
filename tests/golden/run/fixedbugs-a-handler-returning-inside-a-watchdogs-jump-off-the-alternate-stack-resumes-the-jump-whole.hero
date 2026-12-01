@@ -25,6 +25,14 @@
 # sanitizer's own move reading its record from the alternate stack after
 # giving the mask back, where Linux delivered the second alarm over it; the
 # record is copied first.
+# And in Linux arm64 under `--sanitize -O0` again, defect d-lane-ci17triage-1
+# (step 265a): 50 runs of 50 ended by ASan's SEGV with the program counter,
+# the frame pointer and the link register one stack address, once step 260a
+# ran a jump's hook on the decision stack: the second alarm, let in there,
+# was delivered at the alternate stack's top over the hook's live frames,
+# since Linux reads that stack from the stack pointer; a jump made while a
+# handler stands, or from the alternate stack, now holds every signal from
+# its hook to its landing.
 # MUST RUN, every jump made and the second handler returned.
 extern "fixedbugs-a-handler-returning-inside-a-watchdogs-jump-off-the-alternate-stack-resumes-the-jump-whole.h"
     function hz_run() -> i64
