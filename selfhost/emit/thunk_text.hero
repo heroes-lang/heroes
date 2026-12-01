@@ -165,12 +165,15 @@ function written(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: sou
     # What C passes the callback in memory, counted by the convention's own
     # allocation (`emit/callback_fold.hero`), which says whether C is handed
     # the trampoline and how many bytes the stub copies.
-    for line in callback_fold.lines(tag: tag, words: words, integers: callback_fold.integer_flags(c, decls, f))
+    codes = callback_fold.codes_of(c, decls, f)
+    aggregates = callback_fold.aggregates_of(c, decls, f)
+
+    for line in callback_fold.lines(tag: tag, words: words, codes: codes, aggregates: aggregates)
         writer.line(@w, text: line)
 
     writer.line(
         @w,
-        text: "HERO_CB_DOOR_IN(hero_cbt_" + tag + ", hero_cbd_" + tag + ", " + runner + ", \"" + who + "\", " + f.params.len().to_str() + ", " + callback_fold.state_named(tag: tag, count: f.params.len()) + ");"
+        text: "HERO_CB_DOOR_IN(hero_cbt_" + tag + ", hero_cbd_" + tag + ", " + runner + ", \"" + who + "\", " + f.params.len().to_str() + ", " + callback_fold.final_named(tag: tag, words: words, codes: codes, aggregates: aggregates) + ");"
     )
     writer.line(@w, text: OWN_FRAME + BARE_FRAME + head + " {")
     through = "((" + typed + "(*)" + listed + ")HERO_CB_IN(hero_cbt_" + tag + ", " + runner + "))(" + handed.join(", ") + ")"
