@@ -18,6 +18,13 @@
 # sanitizer that stack, gives the mask back and makes the C library's jump
 # from there, so a signal taken anywhere in it runs where the sanitizer was
 # told.
+# And defect d-lane-ci17triage-2 (step 265b), Linux arm64 under `--sanitize
+# -O0`: 10 runs of 50 ended by ASan's stack-overflow in the coroutine's half,
+# once step 260a made the jump longer: an alarm taken where the loop of C
+# itself runs jumps to the stack it is on, and the C library's jump gave the
+# mask back before the stack pointer moved, so the next alarm nested below
+# the handler at every jump that outlasted the period; such a jump is now
+# moved below its landing first, as one to another stack was.
 # MUST RUN, the counts printed.
 extern "fixedbugs-a-watchdog-jumping-off-a-callbacks-stack-lands-where-the-sanitizer-was-told.h"
     function jst_run(cb: (function(i64) -> i64), want: i64) -> i64

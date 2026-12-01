@@ -337,9 +337,40 @@ __attribute__((noinline)) static void hero_fiber_here(void) {
  * cleared, as a jump's leaving is), the stack told there where the sanitizer
  * names another, the mask given back, and the C library's own jump made from
  * there; a signal taken anywhere in it runs on the stack the jump lands on,
- * where the sanitizer was told, the stack it left abandoned whole. Where the
- * jump is made from that stack already it is told and made as before, and so
- * where too little of it lies below the landing. Not reached,
+ * where the sanitizer was told, the stack it left abandoned whole. Where too
+ * little of the stack lies below the landing it is told and made as before.
+ *
+ * AND FROM THE STACK IT LANDS ON (defect d-lane-ci17triage-2): a jump made
+ * on the stack it lands on, below the landing, leaves the same way, the stack
+ * pointer moved up to below the landing over the frames the jump abandons, so
+ * the mask is given back at the landing's depth. Made by the C library from
+ * where it stood, a handler taken at the give-back nested below the one
+ * jumping, and where jumps outlasted the alarm's period one after another
+ * each took the next alarm there: a watchdog jumping out of the loop C ran
+ * on a coroutine's stack of 1 MiB, its alarm every 100 microseconds, nested
+ * its handlers past the stack's lowest byte once step 260a made the jump a
+ * few microseconds longer (Linux arm64 `--sanitize -O0`,
+ * `run/fixedbugs-a-watchdog-jumping-off-a-callbacks-stack-...`: 10 runs of 50
+ * ended by ASan's *stack-overflow*, the chain `jst_alarm`, `siglongjmp`, this
+ * leap, the C library's `longjmp`, `sigprocmask`, the next alarm; push 4's
+ * runtime 0 of 50; the jump's mean time from the alarm's handler to the
+ * landing, the case's C timing it, 53 to 56 microseconds on the thread's
+ * stack before step 260a and 58 to 59 after, the Docker host quiet). Lifted,
+ * a jump that outlasts the period takes the next alarm at the landing's
+ * depth, and nothing nests: where every jump outlasts it the program makes no
+ * progress until one is faster, as C's alone would not either, but its stack
+ * stays whole (lldb on
+ * the case of the decided watchdog with the Docker host at load 106: three
+ * samples, each at this give-back, at one depth). Lifted only where the
+ * landing stands above this frame by `HERO_FIBER_LIFT`, more than the frame
+ * the move calls there (`hero_fiber_landed`, 400 bytes at `--sanitize -O0`
+ * in Linux arm64, 224 at `-O2`), so the record it copies first lies below
+ * that frame; a landing closer above is made as before, and the handler a
+ * jump from there nests stands deeper, so the next jump is lifted. Not
+ * lifted, said: a jump in a stack whose extent the runtime does not know (the
+ * first branch), and every build without the sanitizer, where the C
+ * library's own jump is made as a program's C alone makes it, the runtime's
+ * jump there not timed by this lane. Not reached,
  * said: a `setcontext` or a `swapcontext`, whose context the C library loads
  * the same way (its mask, then its stack pointer) and whose saving half a
  * move cannot make; unrun. */
@@ -348,6 +379,7 @@ typedef void (*hero_fiber_real_fn)(void *, int);
 #define HERO_FIBER_ROOM ((uintptr_t)32 << 10)
 #define HERO_FIBER_CLEAR ((uintptr_t)64 << 10)
 #define HERO_FIBER_FRAME ((uintptr_t)2048)
+#define HERO_FIBER_LIFT (HERO_FIBER_FRAME + (uintptr_t)64)
 typedef struct {
     HeroSignalStack *own;
     hero_fiber_real_fn real;
@@ -448,7 +480,9 @@ __attribute__((noreturn, noinline, no_sanitize("address"))) static void hero_fib
         __builtin_unreachable();
     }
     uintptr_t at = (t - HERO_FIBER_GAP) & ~(uintptr_t)15;
-    if ((here >= l.lo && here < l.hi) || t - 1 < l.lo || t > l.hi || at < l.lo || at - l.lo < HERO_FIBER_ROOM) {
+    bool same = here >= l.lo && here < l.hi;
+    if ((same && (at <= here || at - here < HERO_FIBER_LIFT)) || t - 1 < l.lo || t > l.hi || at < l.lo ||
+        at - l.lo < HERO_FIBER_ROOM) {
         if (l.tell) hero_fiber_tell(l.own, l.lo, l.hi, t);
         if (l.own != NULL) l.own->fiber_owed = 0;
         hero_fiber_settle(l.own);
