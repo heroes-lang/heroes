@@ -1,0 +1,130 @@
+# Pinned 2026-12-01, panel 263's R17 and R28, lane r17case (step 262a): a
+# nested callback entered where its caller was takes a stack of its own.
+# C's `lv_try` calls `outer` back, whose own `lv_try` calls `inner` back at a
+# new save level, each holding a value in the room, and `inner`'s C jumps to
+# the inner save point on even rounds and to the outer on odd ones. What the
+# frames C left held stays held, counted against the room's 1 GiB (spec
+# section 13), so the loop ends at the room's abort, which says how many
+# callbacks C called have not returned and how many stacks this runtime gave
+# callbacks. The program is
+# `fixedbugs-2752-nested-callbacks-holding-room-jumped-to-either-level-give-it-back`'s,
+# unchanged below this header: that case pins the abort's words before its
+# counts, this one the stacks' count, which R17 decides.
+# R17: a stack this runtime gives a callback holds the room C's stack had
+# left at the entry, and the entry stands where that room ends
+# (`runtime/parts/cbstack.c`, `hero_cb_take` and `hero_cb_decide`). A nested
+# callback goes on on its caller's stack only where the room left below the
+# caller's C call is at least C's room at the nested entry, so it takes a
+# stack of its own exactly where the caller's own frames between its entry
+# and its C call (H, on the runtime stack) are more than C's frames between
+# the two entries (C, on C's stack): here `outer`'s against `lv_try`'s, and
+# the abort says 2 stacks. Sized as C's whole range, its entry at the top, as
+# before R17, the room below the caller's C call holds what C's stack held
+# above the outer entry too (M), so `inner` goes on on `outer`'s stack and
+# the abort says 1 stack: the case sees R17 while 0 < H - C <= M.
+# The callbacks' count and the stacks' bytes are left out: they move with a
+# thread's own stack (2,015 callbacks under this Mac's 8,176 KiB and Linux
+# arm64's 8 MiB, 1,983 under Linux's 16 MiB) and a page's size.
+# THE MARGIN, read at each nested choice by an instrumented copy of the
+# runtime on push 5's tree, at `-O2`, `-O0`, `--sanitize -O2` and
+# `--sanitize -O0`: H - C 320, 464, 560 and 784 bytes on this Mac, 304, 464,
+# 272 and 496 in Linux arm64 under 8 and 16 MiB, the same in every run. M
+# 7,776, 8,048, 8,064 and 8,960 bytes on this Mac in each of 30 runs; in
+# Linux arm64 it moves from run to run with where the system starts C's
+# stack, at the least 704, 992, 768 and 1,600 bytes over 60 runs, every one
+# of which said 1 stack with R17 undone. A few hundred bytes of frames, which
+# another ABI, compiler or level can move, as defect 2870's pin moved with
+# two functions' frames. OWED: Windows's four builds on the box (step 243c's
+# record: 2 stacks at `-O2`, 30 runs of 30, clang 23.1.1, the other three
+# builds unread) and x86-64, the CI's legs. A red there is the comparison
+# moving, not R17 undone, and its repair is the margin widened by
+# construction.
+# Before and after: right at the four builds on this Mac and in Linux arm64
+# under 8 and 16 MiB; with R17 undone in a copy of the runtime (a stack sized
+# as C's whole range, a spare taken at any size at least that, the entry at
+# its top), red at all of them, the abort saying 1 stack.
+extern "fixedbugs-2752-levels.h"
+    function lv_try(cb: (function(i64) -> i64), n: i64) -> i64
+    function lv_throw(up: i64)
+
+record E0
+    x: i64
+
+record E1
+    a: E0
+    b: E0
+    c: E0
+    d: E0
+    e: E0
+    f: E0
+    g: E0
+    h: E0
+
+record E2
+    a: E1
+    b: E1
+    c: E1
+    d: E1
+    e: E1
+    f: E1
+    g: E1
+    h: E1
+
+record E3
+    a: E2
+    b: E2
+    c: E2
+    d: E2
+    e: E2
+    f: E2
+    g: E2
+    h: E2
+
+record E4
+    a: E3
+    b: E3
+    c: E3
+    d: E3
+    e: E3
+    f: E3
+    g: E3
+    h: E3
+
+record E5
+    a: E4
+    b: E4
+    c: E4
+    d: E4
+    e: E4
+    f: E4
+    g: E4
+    h: E4
+
+function e4(n: i64) -> E4
+    v0 = E0(x: n)
+    v1 = E1(a: v0, b: v0, c: v0, d: v0, e: v0, f: v0, g: v0, h: v0)
+    v2 = E2(a: v1, b: v1, c: v1, d: v1, e: v1, f: v1, g: v1, h: v1)
+    v3 = E3(a: v2, b: v2, c: v2, d: v2, e: v2, f: v2, g: v2, h: v2)
+    return E4(a: v3, b: v3, c: v3, d: v3, e: v3, f: v3, g: v3, h: v3)
+
+function e5(n: i64) -> E5
+    v4 = e4(n)
+    return E5(a: v4, b: v4, c: v4, d: v4, e: v4, f: v4, g: v4, h: v4)
+
+function inner(n: i64) -> i64
+    v = e5(n)
+    lv_throw(up: n % 2)
+    return v.a.a.a.a.a.x
+
+function outer(n: i64) -> i64
+    v = e5(n)
+    got = lv_try(cb: inner, n: n)
+    return got + v.d.d.d.d.d.x - n
+
+function main()
+    total: i64 @= 0
+
+    for i in range(from: 0, to: 2000)
+        total @ total + lv_try(cb: outer, n: i)
+
+    print("nested, sum ", total)
