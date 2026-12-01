@@ -116,6 +116,7 @@ answers at drops the extension and gains a slash, so `why.html` is `/why/` and
 | `docs/` | the documentation: landing + chapters |
 | `rebel.html` | **Rebel**, the library a program takes or leaves: what it is, what is built with it, how a program takes it, its packages' counts and what a program owes for it. Under it, by the author's request of 2026-11-27 (*I cannot find a catalogue of its packages, nor one of the applications built with it*): `rebel/packages.html`, every package by layer, each row § A1's line, its ledger's three counts, *over C* where C stands under it and the applications that take it; `rebel/apps.html`, every application the walk of `rebel/examples/` finds, one card each, its line opening with the known tool it is modelled on where its README or its code names one; and a reference page per face, `heroes doc`'s output. All three generated at build time (`rebel-page.ts`, `rebel-catalogue.ts`, `reference.ts`). In the nav row since the evening of 2026-11-27, in Log's place, as the nav's paragraphs above say, so `rebel.html` carries no crumb and its pages mark Rebel as current |
 | `404.html` | what a reader gets for an address that does not exist, one per edition, with four links out: home, docs, examples, the language in one file. **Without it Cloudflare Pages assumes a single-page application** and answers every unknown path with the home page at status 200, which was measured on this deployment and on the two before it. The nested one has to reach the output as `it/404.html` rather than `it/404/index.html`, which is what `astro.config.mjs`'s `heroes:nested-404` does and says why |
+| `sitemap` | **the site map**, every page of its edition, generated at build time by `src/lib/sitemap-page.ts` from the pages' own wrappers, the docs' index, `examples()` and `faces()`, its words in `src/html/_sitemap-labels.html` and its Italian twin, so a page added tomorrow is on it with nobody remembering. Asked for by the author on 2026-12-01 and drawn again that afternoon (meant as: *the order looks a bit messy; put the people first, the author, symbiosis, thanks; give it a nicer graphic structure*): it had followed the nav, eleven sections of one to sixteen pages, the chapters sorted by name. It opens now on four groups, People, The language, Using it and The project, from `src/lib/map-groups.ts`, each page a tile with its name and, under it, what the page is; then the long lists in full, the chapters in the docs' own order, every example and each package's reference, one name a line in as many columns as the width holds, a long name breaking after a slash. A page under a section no group holds, or a page a group names that no wrapper answers, stops the build. One tile to a row on a phone, two in the 700px column, three from 1380px, where the tiles take the wide column the page's text leaves empty |
 | `style.css` | the only cross-page *stylesheet* |
 | `images/` | the one binary asset the site has: `giuseppe-arici.jpg`, the author's portrait, used by both editions of `about.html`, duotoned, and since 2026-12-01 by both editions of the home, at dawn, as the photograph it is |
 
@@ -421,6 +422,26 @@ that carries the tag; the line is in neither language, so it stays in the
 component. The tag's page answers as soon as the tag is pushed, before the CI
 has written the release's notes into it, so the push that carries a release's
 commit carries its tag.
+
+**A mini map heads the footer since 2026-12-01** (the author, meant as: *at
+the bottom, a taller footer with a few more links, as Go's site and Rust's
+have, a mini site map, but really mini*). Four short columns, the site map's
+four groups, each with three or four of its pages by their short names, read
+from the table the map reads, `src/lib/map-groups.ts`, so the footer and the
+map cannot file a page in different places; a page the footer shows that its
+group does not list stops the build. The link to the whole map, which the
+copyright line carried that morning, is the last of the project's column.
+go.dev's footer (five groups of three to nine links) and rust-lang.org's
+(three groups, of three to six) were read for the shape and nothing else. Two
+columns to a row under 700px, four from 700px, and from 1000px the row stands
+over the prose and side columns, above the page's own paragraphs and the
+byline, a hairline between; its heads take the copyright line's caps and its
+links the paragraphs' size, so the footer gains no size. Measured on the built site in headless Chrome,
+both editions and both themes, at 320, 390, 768, 1024 and 1440px: two columns
+to a row at 320 and 390px, four from 768px, thirteen links, and nothing past
+the screen's edge; the site map's own footer went from 209 to 431px at 1440px
+and from 232 to 570px at 390px, the home's from 446 to 668px and from 620 to
+958px.
 
 **This paragraph used to end differently**, and the sentence it ended with is
 worth keeping as a record of how the decision was actually made: *"Adding a page
