@@ -54,7 +54,7 @@ function name_of(t: Token) -&gt; str
 
   <h2>Tutti i casi, o non compila</h2>
   <p>
-    Lasciane fuori uno e la compilazione si ferma. Questo è il file di sopra con
+    <mark>Lasciane fuori uno e la compilazione si ferma.</mark> Questo è il file di sopra con
     l&rsquo;ultimo ramo cancellato:
   </p>
   <pre><code>$ heroes check tokens.hero
@@ -66,7 +66,7 @@ error[non_exhaustive]: this `match` does not cover `.close`
 
   <h2>Il ramo <code>_</code> è vietato sui variant</h2>
   <p>
-    Su un variant, Heroes vieta il ramo <code>_</code> che gestirebbe tutti i casi non elencati. Il messaggio spiega il motivo:
+    <mark>Su un variant, Heroes vieta il ramo <code>_</code> che gestirebbe tutti i casi non elencati.</mark> Il messaggio spiega il motivo:
   </p>
   <pre><code>$ heroes check tokens.hero
 error[wildcard_on_variant]: `_` is not allowed as an arm over `Token` — name every case, so that adding one breaks this `match` instead of silently falling through

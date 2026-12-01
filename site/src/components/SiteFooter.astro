@@ -80,6 +80,6 @@ const home = url === '/' || url === '/it/';
       <slot />
       <Fragment set:html={byline} />
     </div>
-    <p class="last"><a target="_blank" rel="noopener" href={`https://github.com/heroes-lang/heroes/releases/tag/v${release}`}>heroes {release}</a> &middot; &copy; 2026 Giuseppe Arici &middot; heroes-lang.org</p>
+    <p class="last"><a target="_blank" rel="noopener" href={`https://github.com/heroes-lang/heroes/releases/tag/v${release}`}>heroes {release}</a> &middot; &copy; 2026 Giuseppe Arici &middot; heroes-lang.org &middot; <a href={lang === 'it' ? '/it/sitemap/' : '/sitemap/'}>{lang === 'it' ? 'mappa del sito' : 'site map'}</a></p>
   </div>
 </footer>

@@ -252,6 +252,22 @@ prompt. The Italian label is `Specifica` and not `Spec`: § The reader is never
 assumed to be an expert outranks the twenty pixels, and `Grazie`'s precedent was
 about a word four characters longer than this one.
 
+**The row went to twelve on 2026-12-01, in a new order, by the author's
+instruction** (meant as: *add three menu entries, since there is room*, and
+then *reorder the entries logically, with marketing in mind*). The three are
+the common questions (`FAQ`), the log (`Log`, `Diario`) and the page on who
+decides and who writes (`Built with AI`, `Fatto con l'AI`, a label a stranger
+reads at a glance where `Symbiosis` would need the page). The order runs the
+way a stranger is won: the pitch and its objections (Why, FAQ), the product as
+one takes it (Examples, Start, Docs, Spec, Rebel), the story and the trust
+behind it (Built with AI, Project, Log), the people (Author, Thanks).
+`SiteNav.astro` keeps the reasons beside the entries. Measured with `navscan`
+on `/`, `/it/`, a chapter and the new page, every 10px from 801 to 1920px:
+twelve entries held one line in English from 1181px and in Italian from
+1331px with the old gaps, so the row starts at 1360px, its gaps closed from
+1360 to 1599px, and below 1360px the links are the Menu's panel; after the
+change, one line at every width and no sideways scroll, in both editions.
+
 **The second entry says `Docs` in both editions since 2026-11-27, and Rebel
 asked for a tenth that the row does not hold** (the author's request that
 morning, meant as: *Rebel has no menu entry ... and perhaps the Guide entry
@@ -313,7 +329,8 @@ on a phone. Measured the same evening on the built page, every 10px from
 The row holds one line and stays unscrolled at every width where it did
 before, in both editions, and nowhere takes three rows.
 
-**The row stays at seven, so a page enters it only by displacing one.** That
+**The row stays at seven, so a page enters it only by displacing one** (until
+2026-12-01, when the author grew it to twelve, the paragraph above). That
 rule is unchanged from when the row was nine (author instruction 2026-08-18);
 only the number moved. The exchange that proved it: `thanks.html` went in and
 `errors.html` came out, and a tenth item was once built, measured and removed,
@@ -915,7 +932,9 @@ Two things that are easy to get wrong and are therefore rules:
   ink and slate, and one colour that shouts, the sun (`--sun`, and `--sun-ink`
   where it is text on the day's paper). The slate is the colour of a quotation.
 - **Type**: Libre Bodoni for titles and the display lines, XCharter for reading,
-  Inter for the name and the caps labels, DejaVu Sans Mono for code, and Old
+  Inter for the name and the caps labels, JetBrains Mono for code (since
+  2026-12-01, the author asking for a better face; DejaVu Sans Mono stands behind
+  it for the few characters it does not draw, and its ligatures are cut out), and Old
   Standard for the two quotation marks of the name and nothing else. Every face
   is served from `site/public/fonts/` under the free licence beside it, so a
   reader on Windows or Android sees what the author approved. The name is set
@@ -1063,11 +1082,21 @@ second half is the book's pages.
   counter starting at `--from` draws the number in front of it, so a copy takes
   the code alone and the drift check reads the same bytes it always read. A
   slice whose range and lines disagree fails the build.
+- **A page's text has two sizes** (the author, 2026-12-01: too many sizes in
+  the body text, .9em and nothing larger): the text, at nine tenths of route
+  3b's first, and nine tenths of it for a code word, a table and the ways on.
+  A quotation, a lede and the next chapter's name differ by face and colour,
+  never by size. A wall of text is varied without a size either (the same
+  day: *less monotonous, with highlighted text*): a short rule of the sun
+  over each section's heading, and a highlighter's stroke under the words a
+  page sets in bold or marks. A comment in code is a muted italic,
+  `--code-remark`, 3.73:1 on the night (the same day: comments darker, less
+  in evidence).
 - **The bar stays on screen.** It is sticky, its height is the `--bar-h` token
-  (67 to 68px from 1024px, 60 to 61px below), and every sticky offset and the
-  landing place of every anchor read that token. Below 1024px the links are a
+  (67 to 68px from 1360px, 60 to 61px below), and every sticky offset and the
+  landing place of every anchor read that token. Below 1360px the links are a
   popover opened by the Menu button, with the browser's own `popover` and no
-  script. The row is measured on one line at every width from 1024 to 1920px,
+  script. The row is measured on one line at every width from 1360 to 1920px,
   every 10px, in both editions.
 - **Grain**, one 220px `feTurbulence` tile generated in the stylesheet (no
   request, no script), on the home's bands and its bar, and nowhere else: the

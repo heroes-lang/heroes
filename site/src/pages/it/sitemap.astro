@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { sitemapPage } from '../../lib/sitemap-page.ts';
+
+// Tutte le pagine del sito, ricavate dalle pagine stesse (`sitemap-page.ts`).
+const html = sitemapPage('it');
+---
+<BaseLayout url="/it/sitemap/" title={"Mappa del sito: tutte le pagine di heroes-lang.org"} description={"Tutte le pagine del sito in un elenco, per sezione: i capitoli della documentazione, ogni esempio, le applicazioni di Rebel e il riferimento di ogni pacchetto."}>
+<Fragment set:html={html} />
+</BaseLayout>

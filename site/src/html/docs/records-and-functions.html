@@ -82,7 +82,7 @@ error[needs_label]: two of `dist2`'s parameters are `Point`, so every one of the
 
   <h2>Calls with dot syntax</h2>
   <p>
-    <code>x.f(y)</code> means <code>f(x, y)</code>. Dot syntax is another way to write an ordinary function call. It does not define a method, a function attached to a type; the compiler decides which function to call before the program runs.
+    <mark><code>x.f(y)</code> means <code>f(x, y)</code>.</mark> Dot syntax is another way to write an ordinary function call. It does not define a method, a function attached to a type; the compiler decides which function to call before the program runs.
   </p>
   <figure class="example" data-src="examples/gallery/01-points.hero" data-lines="33-36">
 <pre><code># Reads as a sentence, and it is one function call: `translate(r, by)`.
@@ -115,7 +115,7 @@ ok   "a rectangle keeps its size when it moves"
 
   <h2>Function limits</h2>
   <p>
-    Heroes has no inheritance, interfaces, overloading, meaning multiple functions with the same name, or default parameter values. You cannot define functions with a variable number of arguments. These limits reduce the rules needed to understand a call.
+    <mark>Heroes has no inheritance, interfaces, overloading, meaning multiple functions with the same name, or default parameter values.</mark> You cannot define functions with a variable number of arguments. These limits reduce the rules needed to understand a call.
   </p>
 
   <p class="next">

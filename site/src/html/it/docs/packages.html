@@ -12,7 +12,7 @@
 
   <h2>Scaricare un pacchetto</h2>
   <p>
-    Rebel pubblica tutti i suoi pacchetti insieme sotto un nome solo, <code>rebel</code>, e un programma nomina ognuno di quelli che usa. Questo piccolo programma legge una tabella scritta in CSV, valori separati da virgole, il testo semplice che salva un foglio di calcolo, con il <code>csv</code> di Rebel:
+    <mark>Rebel pubblica tutti i suoi pacchetti insieme sotto un nome solo, <code>rebel</code>, e un programma nomina ognuno di quelli che usa.</mark> Questo piccolo programma legge una tabella scritta in CSV, valori separati da virgole, il testo semplice che salva un foglio di calcolo, con il <code>csv</code> di Rebel:
   </p>
 <figure class="example" data-src="rebel/examples/reach/reach_csv.hero" data-lines="5-16">
 <pre><code>use &lt;rebel&gt;/csv
@@ -90,7 +90,7 @@ packages = ["csv"]</code></pre>
 
   <h2>Il mio e lo scaricato: le parentesi angolari</h2>
   <p>
-    In un file possono stare uno accanto all&rsquo;altro due tipi di <code>use</code>. <code>use book/entry</code>, senza parentesi, è un modulo del programma, letto dalla sua radice come nel capitolo 12. <code>use &lt;rebel&gt;/csv</code> è il modulo <code>csv</code> del pacchetto che il catalogo chiama <code>rebel</code>. Le parentesi sono tutta la differenza tra il mio e lo scaricato, e la vedi sulla riga senza aprire un altro file. È stata una scelta dell&rsquo;autore, presa prima che il panel si riunisse; la seduta l&rsquo;ha messa alla prova invece di decidere al suo posto, e le altre due grafie provate accanto non sono andate meglio.
+    <mark>In un file possono stare uno accanto all&rsquo;altro due tipi di <code>use</code>.</mark> <code>use book/entry</code>, senza parentesi, è un modulo del programma, letto dalla sua radice come nel capitolo 12. <code>use &lt;rebel&gt;/csv</code> è il modulo <code>csv</code> del pacchetto che il catalogo chiama <code>rebel</code>. Le parentesi sono tutta la differenza tra il mio e lo scaricato, e la vedi sulla riga senza aprire un altro file. È stata una scelta dell&rsquo;autore, presa prima che il panel si riunisse; la seduta l&rsquo;ha messa alla prova invece di decidere al suo posto, e le altre due grafie provate accanto non sono andate meglio.
   </p>
   <p>
     Tra le parentesi va un nome, mai un indirizzo. In Go un import porta l&rsquo;indirizzo del repository da cui arriva; qui l&rsquo;indirizzo sta nel catalogo, e il codice dice soltanto <code>rebel</code>. Quando un pacchetto si sposta, per esempio da un repository git a un indice (git è lo strumento con cui la maggior parte dei progetti tiene la propria storia), cambia la voce del catalogo e nessuna riga di codice. Se scrivi lo stesso un indirizzo, il compilatore ti dice dove va messo:
@@ -137,7 +137,7 @@ use io</code></pre>
 
   <h2>I moduli privati: <code>internal/</code></h2>
   <p>
-    Il modulo <code>csv/internal/scan</code> legge le righe di un testo per conto di <code>csv</code>, e nessun programma lo chiama. Un modulo dentro una cartella che si chiama <code>internal</code> appartiene al modulo che viene prima dell&rsquo;ultimo <code>internal</code> del suo percorso, qui <code>csv</code>, e solo quel modulo e i moduli sotto di lui possono nominarlo. Da un programma la cui voce mette Rebel intero:
+    <mark>Il modulo <code>csv/internal/scan</code> legge le righe di un testo per conto di <code>csv</code>, e nessun programma lo chiama.</mark> Un modulo dentro una cartella che si chiama <code>internal</code> appartiene al modulo che viene prima dell&rsquo;ultimo <code>internal</code> del suo percorso, qui <code>csv</code>, e solo quel modulo e i moduli sotto di lui possono nominarlo. Da un programma la cui voce mette Rebel intero:
   </p>
 <pre class="diag"><code>$ heroes check reach_csv.hero
 <span class="msg">error[private_module]: `&lt;rebel&gt;/csv/internal/scan` is private to `&lt;rebel&gt;/csv`: a module whose path holds `internal` as a part after its first, a folder's name or its own, is named only by the module the path before the last such part names and by the modules under it; name what `&lt;rebel&gt;/csv` offers instead</span>
@@ -215,7 +215,7 @@ removed rebel 0.1.0 heroes.packages/rebel@0.1.0-d15253004def87ef, which no entry
 
   <h2>Una sola versione di ogni pacchetto</h2>
   <p>
-    Un programma tiene una sola versione di ogni pacchetto, e il suo catalogo elenca tutti i pacchetti che la build compila, compresi quelli di cui hanno bisogno i suoi pacchetti. Quando due di loro vogliono due versioni di un terzo, <code>heroes add</code> tiene la più alta: è la regola di Go, che si chiama minimal version selection. Qui un piccolo indice fatto apposta contiene <code>a</code>, che vuole <code>strs</code> 1.0.0, e <code>b</code>, che vuole <code>strs</code> 1.1.0:
+    <mark>Un programma tiene una sola versione di ogni pacchetto, e il suo catalogo elenca tutti i pacchetti che la build compila, compresi quelli di cui hanno bisogno i suoi pacchetti.</mark> Quando due di loro vogliono due versioni di un terzo, <code>heroes add</code> tiene la più alta: è la regola di Go, che si chiama minimal version selection. Qui un piccolo indice fatto apposta contiene <code>a</code>, che vuole <code>strs</code> 1.0.0, e <code>b</code>, che vuole <code>strs</code> 1.1.0:
   </p>
 <pre><code>$ heroes add a --index file://../index3
 added a 1.0.0
@@ -247,7 +247,7 @@ b sees 1.1.0</code></pre>
 
   <h2>Altre due fonti: git, e una cartella tua</h2>
   <p>
-    Una voce può nominare un repository git invece di un indice. Un <i>commit</i> è uno stato salvato di un repository, e un <i>tag</i> è un nome dato a un commit, come <code>v0.1.0</code>. <code>heroes add</code> con un indirizzo e <code>--tag</code> scrive l&rsquo;indirizzo, il tag, il commit a cui il tag punta e la <code>sum</code>. Il repository qui è uno locale fatto apposta:
+    <mark>Una voce può nominare un repository git invece di un indice.</mark> Un <i>commit</i> è uno stato salvato di un repository, e un <i>tag</i> è un nome dato a un commit, come <code>v0.1.0</code>. <code>heroes add</code> con un indirizzo e <code>--tag</code> scrive l&rsquo;indirizzo, il tag, il commit a cui il tag punta e la <code>sum</code>. Il repository qui è uno locale fatto apposta:
   </p>
 <pre><code>$ heroes add file://../greet --tag v0.1.0
 added greet v0.1.0
@@ -283,7 +283,7 @@ note: the package `rebel` is read from the folder `../heroes/rebel/library/0.1.0
 
   <h2>Che cosa c&rsquo;è oggi</h2>
   <p>
-    Questo progetto ha un pacchetto suo, <a href="/it/rebel/">Rebel</a>, nella cartella <code>rebel/library/</code> del repository (la cartella che contiene tutti i file di un progetto e la loro storia), con più di cento pacchetti che un programma può nominare, tutti scritti in Heroes. Quello che a Rebel serve del sistema operativo lo raggiunge attraverso il C: quello del runtime, il C che questo progetto scrive e distribuisce accanto al runtime, che un programma si porta dietro solo dove lo chiama, e per pochi pacchetti una libreria del sistema, come <code>sql/sqlite</code> si appoggia a quella di SQLite. I programmi che lo usano, compreso il programma di prova di ogni pacchetto, stanno nella cartella <code>rebel/examples/</code>, e leggono Rebel con una voce <code>path</code>.
+    <mark>Questo progetto ha un pacchetto suo, <a href="/it/rebel/">Rebel</a>, nella cartella <code>rebel/library/</code> del repository (la cartella che contiene tutti i file di un progetto e la loro storia), con più di cento pacchetti che un programma può nominare, tutti scritti in Heroes.</mark> Quello che a Rebel serve del sistema operativo lo raggiunge attraverso il C: quello del runtime, il C che questo progetto scrive e distribuisce accanto al runtime, che un programma si porta dietro solo dove lo chiama, e per pochi pacchetti una libreria del sistema, come <code>sql/sqlite</code> si appoggia a quella di SQLite. I programmi che lo usano, compreso il programma di prova di ogni pacchetto, stanno nella cartella <code>rebel/examples/</code>, e leggono Rebel con una voce <code>path</code>.
   </p>
   <p>
     Un catalogo senza la riga <code>index</code> legge l&rsquo;indice di Heroes, un sito che non è ancora stato costruito: costruirlo, pubblicarci un pacchetto e decidere chi può prendersi un nome sono <a href="https://github.com/heroes-lang/heroes/blob/main/docs/roadmap/milestones/M-package-index.md">una milestone a sé</a>, M-package-index, nella roadmap. Finché non esiste, un pacchetto che arriva da fuori di questo repository viene da git, o da una cartella tua. Le regole che segue ogni pacchetto di Rebel, per chi scriverà il prossimo, sono <a href="https://github.com/heroes-lang/heroes/blob/main/rebel/examples/README.md">la guida di Rebel per chi lo scrive</a>.

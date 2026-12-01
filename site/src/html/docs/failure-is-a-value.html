@@ -13,7 +13,7 @@
 
   <h2>A type that means &ldquo;or an error&rdquo;</h2>
   <p>
-    <code>i64?</code> means an integer or an error. Before using the integer, you must handle the possibility of failure. In a function with this return type, <code>ok(v)</code> returns a value and <code>fail(code, msg)</code> returns an error:
+    <mark><code>i64?</code> means an integer or an error.</mark> Before using the integer, you must handle the possibility of failure. In a function with this return type, <code>ok(v)</code> returns a value and <code>fail(code, msg)</code> returns an error:
   </p>
   <figure class="example" data-src="examples/gallery/03-fallible.hero" data-lines="7-11">
 <pre><code># Parses a decimal digit. Fails on anything else.
@@ -29,7 +29,7 @@ function digit_of(c: u8) -&gt; i64?
 
   <h2>Returning an error to the caller: <code>?</code></h2>
   <p>
-    To return an error to the caller without handling it here, add <code>?</code> to the call. The symbol <i>marks the point where the function can return early</i>:
+    <mark>To return an error to the caller without handling it here, add <code>?</code> to the call.</mark> The symbol <i>marks the point where the function can return early</i>:
   </p>
   <figure class="example" data-src="examples/gallery/03-fallible.hero" data-lines="13-22">
 <pre><code># Reads a whole non-negative number. Empty input is an error, not a zero.
@@ -143,7 +143,7 @@ failed: not_a_digit (expected 0-9)
 
   <h2>What changes in the code</h2>
   <p>
-    The return type tells you whether a function can fail. In calls, <code>?</code> marks where an error can end the current function. To get the value, handle the error with <code>match</code> or <code>.default()</code>, or explicitly use <code>.must()</code> and accept that the program will stop on failure.
+    <mark>The return type tells you whether a function can fail.</mark> In calls, <code>?</code> marks where an error can end the current function. To get the value, handle the error with <code>match</code> or <code>.default()</code>, or explicitly use <code>.must()</code> and accept that the program will stop on failure.
   </p>
 
   <p class="next">

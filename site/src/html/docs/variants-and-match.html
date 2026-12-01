@@ -54,7 +54,7 @@ function name_of(t: Token) -&gt; str
 
   <h2>Every case, or it does not compile</h2>
   <p>
-    Leave one out and the build stops. This is the file above with its last arm
+    <mark>Leave one out and the build stops.</mark> This is the file above with its last arm
     deleted:
   </p>
   <pre><code>$ heroes check tokens.hero
@@ -66,7 +66,7 @@ error[non_exhaustive]: this `match` does not cover `.close`
 
   <h2>A <code>_</code> branch is forbidden for variants</h2>
   <p>
-    For a variant, Heroes forbids a <code>_</code> branch that would handle all unlisted cases. The message explains why:
+    <mark>For a variant, Heroes forbids a <code>_</code> branch that would handle all unlisted cases.</mark> The message explains why:
   </p>
   <pre><code>$ heroes check tokens.hero
 error[wildcard_on_variant]: `_` is not allowed as an arm over `Token` — name every case, so that adding one breaks this `match` instead of silently falling through

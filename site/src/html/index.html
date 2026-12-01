@@ -25,9 +25,9 @@
       <p class="clock"><span><span class="t" aria-hidden="true">01<i>:</i>00<span class="dot"> &middot; </span></span><span class="label">What it is</span></span></p>
       <div class="prose">
         <p class="lede">Many of the mistakes LLMs make, the AI models that
-        write code, don&rsquo;t compile here. It reads like Python, with
+        write code, <mark>don&rsquo;t compile here</mark>. It reads like Python, with
         all the power of C underneath.</p>
-        <p>In the example, a <code>Token</code> can be one of seven cases, and <code>name_of</code> answers for each of them. Delete the line for <code>.close</code> and the program no longer compiles: the compiler names the case that is missing. A model that forgets a case finds out there, before anyone runs the program.</p>
+        <p>In the example, a <code>Token</code> can be one of seven cases, and <code>name_of</code> answers for each of them. Delete the line for <code>.close</code> and the program no longer compiles: <mark>the compiler names the case that is missing</mark>. A model that forgets a case finds out there, before anyone runs the program.</p>
       </div>
       <div class="side">
         <div class="demo">
@@ -101,7 +101,7 @@ function name_of(t: Token) -&gt; str
           A model writes <code>totl</code> instead of <code>total</code>. In languages that let an assignment declare a variable, a typo like this can create a new variable. Heroes uses different syntax for declaring and updating variables, so the compiler rejects the unknown name and suggests a correction:
         </p>
         <p>
-          The compiler also catches swapped labelled arguments, missing cases and keywords from other languages. Each message identifies the problem and its location in the code. When possible, it suggests a fix; fixes marked <code>certain</code> can be applied automatically. An agent reads the same messages as data with <code>heroes check --json</code>, and <code>heroes check --apply</code> hands back the program with its certain fixes written.
+          The compiler also catches swapped labelled arguments, missing cases and keywords from other languages. Each message identifies the problem and its location in the code. When possible, it suggests a fix; fixes marked <code>certain</code> <mark>can be applied automatically</mark>. An agent reads the same messages as data with <code>heroes check --json</code>, and <code>heroes check --apply</code> hands back the program with its certain fixes written.
         </p>
         <p class="more"><a href="/docs/errors/">More error examples&nbsp;&rarr;</a></p>
       </div>
@@ -137,7 +137,7 @@ function name_of(t: Token) -&gt; str
           One part of the thesis has been tested. <code>heroes mutate</code> introduces one realistic mistake at a time into working programs and counts how many the compiler catches. It repeats the run with the Heroes-specific checks switched off. The rules that require argument names where two parameters share a type, and refuse a name already declared, carry the difference: with them off, those mistakes compile. The table it prints also names the mistakes no check catches.
         </p>
         <p>
-          The other part is the total number of tokens a working program costs, corrections included, with the Heroes-specific checks on and with them off. The instrument that measures it has run once, on tasks written and sealed before the run, under a prediction published first. With the Heroes-specific checks and without them, the models solved the same tasks within three tries, which by the experiment&rsquo;s own terms is an inconclusive result. On the measure chosen before the run, Claude Sonnet 5.5 wrote 116 working programs of 120 by the third try either way, and every program that worked with the checks worked without them too. A comparison with other languages comes later.
+          The other part is the total number of tokens a working program costs, corrections included, with the Heroes-specific checks on and with them off. The instrument that measures it has run once, on tasks written and sealed before the run, under a prediction published first. With the Heroes-specific checks and without them, <mark>the models solved the same tasks within three tries</mark>, which by the experiment&rsquo;s own terms is an inconclusive result. On the measure chosen before the run, Claude Sonnet 5.5 wrote 116 working programs of 120 by the third try either way, and every program that worked with the checks worked without them too. A comparison with other languages comes later.
         </p>
       </div>
       <div class="wide"><p class="more"><a href="/why/measured/">What is measured&nbsp;&rarr;</a> <a href="/docs/errors/#measured">The available results&nbsp;&rarr;</a></p></div>
@@ -150,7 +150,7 @@ function name_of(t: Token) -&gt; str
       <div class="prose">
         <h2>Heroes uses C libraries</h2>
         <p>
-          A program can take maths, files, sockets, databases and graphics from C libraries. A few lines declare the library functions your program needs. Clang, the C compiler, checks these declarations against the library&rsquo;s header, the file that describes its functions and types. If the types do not match, compilation stops.
+          A program can take maths, files, sockets, databases and graphics from C libraries. A few lines declare the library functions your program needs. Clang, the C compiler, checks these declarations against the library&rsquo;s header, the file that describes its functions and types. <mark>If the types do not match, compilation stops.</mark>
         </p>
         <p>
           The examples include programs that use a database, call a graphics library and send a web request. Their pages also show recorded output where available.
@@ -188,7 +188,7 @@ function name_of(t: Token) -&gt; str
           Rebel is the library this project writes for Heroes, from scratch and in Heroes: {{rebelPackages}} packages, among them text, time zones, the network, databases and cryptography. It is optional. The compiler is written without it, and a program that does not take it carries none of it.
         </p>
         <p>
-          With Rebel the project has written {{rebelApplications}} applications, more than {{rebelApplicationLinesK}}k lines of Heroes in all. Many do the same kind of work as a well-known program: SQLite, Redis, git, etcd, Keycloak, Envoy, Kafka, Meilisearch. They are written in Heroes, not wrapped around the original. Each has a recorded demo session, which a check runs again and compares with the recording whenever Rebel or the program changes.
+          With Rebel the project has written {{rebelApplications}} applications, more than {{rebelApplicationLinesK}}k lines of Heroes in all. Many do the same kind of work as a well-known program: SQLite, Redis, git, etcd, Keycloak, Envoy, Kafka, Meilisearch. <mark>They are written in Heroes, not wrapped around the original.</mark> Each has a recorded demo session, which a check runs again and compares with the recording whenever Rebel or the program changes.
         </p>
         <p class="more">
           <a href="/rebel/apps/">All {{rebelApplications}} applications&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/rebel/packages/">the packages, layer by layer&nbsp;&rarr;</a>
@@ -223,7 +223,7 @@ function name_of(t: Token) -&gt; str
         <p>
           Of the five commands, the third builds a compiler from a single C file. It takes under
           ten seconds on a MacBook Air, the machine every measurement here comes
-          from. The Heroes compiler generated that C file, so clang is all you need.
+          from. The Heroes compiler generated that C file, <mark>so clang is all you need</mark>.
           The fourth has that compiler build today&rsquo;s from its own source,
           written in Heroes, in a few minutes. The line saying
           <code>failed</code> is the example refusing a character it cannot read.
@@ -270,9 +270,9 @@ Barbara  100     2720.55</code></pre>
       <div class="prose">
         <h2>Who is building it</h2>
         <p>
-          One person and an AI assistant. The person had never seriously written a compiler before this one, but had studied the history of programming languages and their compilers, and that study became a book, <i>Heroes of code</i>. The assistant writes the compiler, in Heroes, under rules stored in the repository, the project&rsquo;s archive. A panel of five judges reviews every language change; four can veto it. The author approves or rejects each decision.
+          One person and an AI assistant. The person had never seriously written a compiler before this one, but had studied the history of programming languages and their compilers, and that study became a book, <i>Heroes of code</i>. <mark>The assistant writes the compiler, in Heroes</mark>, under rules stored in the repository, the project&rsquo;s archive. A panel of five judges reviews every language change; four can veto it. The author approves or rejects each decision.
         </p>
-        <p class="more"><a href="/about/">Who wrote this&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/project/#panel">how changes are reviewed&nbsp;&rarr;</a></p>
+        <p class="more"><a href="/about/">Who wrote this&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/project/#panel">how changes are reviewed&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/about/symbiosis/">the symbiosis&nbsp;&rarr;</a></p>
       </div>
       <div class="side">
         <blockquote class="words">

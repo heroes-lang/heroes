@@ -13,7 +13,7 @@
 
   <h2>Un tipo che significa &laquo;oppure un errore&raquo;</h2>
   <p>
-    <code>i64?</code> indica un numero intero oppure un errore. Prima di usare il numero devi gestire la possibilità di errore. In una funzione con questo tipo di ritorno, <code>ok(v)</code> restituisce il valore e <code>fail(code, msg)</code> restituisce un errore:
+    <mark><code>i64?</code> indica un numero intero oppure un errore.</mark> Prima di usare il numero devi gestire la possibilità di errore. In una funzione con questo tipo di ritorno, <code>ok(v)</code> restituisce il valore e <code>fail(code, msg)</code> restituisce un errore:
   </p>
   <figure class="example" data-src="examples/gallery/03-fallible.hero" data-lines="7-11">
 <pre><code># Parses a decimal digit. Fails on anything else.
@@ -29,7 +29,7 @@ function digit_of(c: u8) -&gt; i64?
 
   <h2>Restituire un errore al chiamante: <code>?</code></h2>
   <p>
-    Per restituire un errore alla funzione chiamante senza gestirlo qui, aggiungi <code>?</code> alla chiamata. Il simbolo <i>indica il punto in cui la funzione può terminare in anticipo</i>:
+    <mark>Per restituire un errore alla funzione chiamante senza gestirlo qui, aggiungi <code>?</code> alla chiamata.</mark> Il simbolo <i>indica il punto in cui la funzione può terminare in anticipo</i>:
   </p>
   <figure class="example" data-src="examples/gallery/03-fallible.hero" data-lines="13-22">
 <pre><code># Reads a whole non-negative number. Empty input is an error, not a zero.
@@ -143,7 +143,7 @@ failed: not_a_digit (expected 0-9)
 
   <h2>Che cosa cambia nel codice</h2>
   <p>
-    Il tipo di ritorno indica se una funzione può fallire. Nelle chiamate, <code>?</code> segnala dove un errore può terminare la funzione corrente. Per ottenere il valore devi gestire l&rsquo;errore con <code>match</code> o <code>.default()</code>, oppure usare esplicitamente <code>.must()</code> e accettare che il programma termini in caso di errore.
+    <mark>Il tipo di ritorno indica se una funzione può fallire.</mark> Nelle chiamate, <code>?</code> segnala dove un errore può terminare la funzione corrente. Per ottenere il valore devi gestire l&rsquo;errore con <code>match</code> o <code>.default()</code>, oppure usare esplicitamente <code>.must()</code> e accettare che il programma termini in caso di errore.
   </p>
 
   <p class="next">

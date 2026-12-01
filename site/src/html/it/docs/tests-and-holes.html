@@ -36,7 +36,7 @@ ok   "a rectangle keeps its size when it moves"
 
   <h2><code>???</code> è un&rsquo;espressione legale</h2>
   <p>
-    Scrivi <code>???</code> dove manca un valore. Il compilatore verifica il codice circostante e indica il tipo necessario per completare l&rsquo;espressione.
+    <mark>Scrivi <code>???</code> dove manca un valore.</mark> Il compilatore verifica il codice circostante e indica il tipo necessario per completare l&rsquo;espressione.
   </p>
   <figure class="example" data-src="examples/gallery/09-holes.hero" data-lines="12-19">
 <pre><code># Written, tested, done.
@@ -82,7 +82,7 @@ hole at holes.hero:28:74
 
   <h2>Tutto il resto viene controllato lo stesso</h2>
   <p>
-    Un file con espressioni incomplete viene controllato per intero. Il controllo restituisce il codice 0 solo se non ci sono altri errori. Finché resta un <code>???</code>, il compilatore non produce un eseguibile e indica il punto da completare:
+    <mark>Un file con espressioni incomplete viene controllato per intero.</mark> Il controllo restituisce il codice 0 solo se non ci sono altri errori. Finché resta un <code>???</code>, il compilatore non produce un eseguibile e indica il punto da completare:
   </p>
   <pre><code>$ heroes test holes.hero
 no binary: 2 holes in holes.hero
@@ -105,7 +105,7 @@ hole at holes.hero:28:74
 
   <h2>Perché sta nel linguaggio e non dentro un editor</h2>
   <p>
-    Una persona o un modello può ottenere queste informazioni direttamente dal compilatore, senza installare un editor o estensioni. I tre caratteri <code>???</code> indicano nel sorgente il punto ancora da completare.
+    <mark>Una persona o un modello può ottenere queste informazioni direttamente dal compilatore, senza installare un editor o estensioni.</mark> I tre caratteri <code>???</code> indicano nel sorgente il punto ancora da completare.
   </p>
   <figure class="example" data-src="examples/gallery/09-holes.hero" data-lines="34-35">
 <pre><code>function main()
