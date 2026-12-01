@@ -163,6 +163,23 @@ __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, s
     uint64_t mine = 0;
     bool lost = false;
     if (own != NULL) {
+        /* THE RECORD KEPT WITH EVERY SIGNAL BUT A FAULT'S HELD (defect
+         * d-lane-ci17triage-4), here and at the return below: a handler taken
+         * inside this bookkeeping (a second signal, or the same one under
+         * `SA_NODEFER`) kept the record too, and the two interleaved: its
+         * push took the slot this one had read (`hero_sig_push` reads the
+         * depth, fills the slot, then stores the depth), its drop loop then
+         * dropped this entry, and this handler's return was refused as made
+         * after a jump had left it (*"a signal handler of C's returned after
+         * this runtime had judged it left by a jump"*, a correct program);
+         * its walk removed the span this one's walk was removing, which then
+         * wrote one slot before the arrays. Measured with a thread of the
+         * program's sending SIGPROF (`SA_NODEFER`) beside handlers left by
+         * jumps, Linux arm64: every run refused or out of bounds before,
+         * none after (`run/fixedbugs-a-signal-taken-inside-another-handlers-
+         * entry-...`). */
+        sigset_t was;
+        hero_signal_hold_all(&was);
         hero_jmp_observe(own);
         uintptr_t me = (uintptr_t)__builtin_frame_address(0);
         hero_sig_relived(own, me);
@@ -176,14 +193,17 @@ __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, s
         }
         hero_signal_mark_cut(own, mine, cut, cut_from, cut_to);
         hero_signal_mark_from(own, mine, context);
+        pthread_sigmask(SIG_SETMASK, &was, NULL);
     }
     if ((flags & SA_SIGINFO) != 0) {
         ((hero_sig_info_fn)h)(sig, info, context);
     } else {
         ((hero_sig_handler_fn)h)(sig);
     }
-    if (own != NULL && mine != 0) hero_sig_returned(own, mine);
     if (own != NULL) {
+        sigset_t was;
+        hero_signal_hold_all(&was);
+        if (mine != 0) hero_sig_returned(own, mine);
         if (mine != 0) {
             for (int i = own->depth - 1; i >= 0; i -= 1) {
                 HeroSigEntry *e = &own->entries[i];
@@ -192,6 +212,7 @@ __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, s
             }
         }
         if (lost && own->lost > 0) own->lost -= 1;
+        pthread_sigmask(SIG_SETMASK, &was, NULL);
     }
 }
 

@@ -1,0 +1,34 @@
+# Fixed 2026-12-01, defect d-lane-ci17triage-4, lane ci17triage (step 265d):
+# each of 300,000 rounds (900,000 at -O2) leaves an alarm's handler by a
+# jump out of it, then takes a SIGPROF below the frames it left, while a
+# thread of the program's own C sends SIGPROF again and again to the same
+# thread, its handler installed `SA_NODEFER`. Correct C, by spec section 13:
+# every jump lands back in the loop's function, which the signal interrupted,
+# and the SIGPROF handler only counts and returns.
+# Symptom, push 6's runtime (d2bfd4f88) against the repaired one, each run
+# ending red by a refusal of correct C (*"a signal handler of C's returned
+# after this runtime had judged it left by a jump"*, or that C returned into
+# the program while a handler stood), ASan's SEGV or a plain SIGSEGV:
+# Darwin arm64, the sender every 5 microseconds (20 under the sanitizer):
+# red 3 runs of 3 at -O0, -O2, --sanitize and --sanitize -O0; repaired right
+# 3 of 3 at each, 2 to 6 seconds a run. Linux arm64, every 2 microseconds at
+# -O0 and 3 at -O2 (20 under the sanitizer): red 5 of 5 at -O0 and at
+# --sanitize -O0, but only 2 of 5 at -O2 and 2 of 5 at --sanitize, where the
+# case witnesses the defect at that rate (at -O2 3,000,000 rounds read 4 of
+# 4, but a right run then takes 34 to 42 seconds, too long for this suite).
+# Repaired right 5 of 5 at each: 7.8 to 9.4 seconds at -O0, 13.2 to 14.7 at
+# -O2, 12.3 to 12.7 at --sanitize, 13.2 to 23.6 at --sanitize -O0.
+# Cause: a handler's entry and return kept the runtime's record of the
+# handlers standing and of the frames left by jumps with the handler's own
+# mask, and a handler taken inside that bookkeeping kept it too: its push
+# took the slot the outer one had read, its drop loop dropped the outer's
+# entry, whose return was then refused; its walk removed the span the
+# outer's walk was removing, which then wrote one slot before the arrays.
+# Fix: that bookkeeping, at a handler's entry and at its return, and every
+# walk of the left frames, runs with every signal but a fault's held.
+# MUST RUN, every round run and the sender's signals taken.
+extern "fixedbugs-a-signal-taken-inside-another-handlers-entry-keeps-the-handlers-record-whole.h"
+    function tkr_run(rounds: i64) -> i64
+
+function main()
+    print("every round ran ", tkr_run(rounds: 300000))
