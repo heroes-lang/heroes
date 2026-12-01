@@ -1,0 +1,47 @@
+# Fixed 2026-12-01, defect 2913, panel 263's R26 (lane thunkfree, step 259c): C calling the program's callbacks whose
+# C types do not say how many bytes C passes them in memory: a record of two doubles beside a record of two floats,
+# and eight doubles then a record of two doubles, whose two readings count different bytes; each with 16, 32 and 48
+# bytes of a coroutine's stack left, and the second again from 32 and 16 bytes under the top of a block C switched to
+# by its own assembly, a page of no access above it, whose range the runtime does not know.
+# Symptom: one past the deepest alternation of the first signature, the callback's thunk wrote its frame below a
+# coroutine's stack (lane thunkfree's watch, this Mac -O2 K 24 and 32, Linux arm64 -O2 K 8 and 16, the thunk
+# `h_0cb_altg_step`'s), and the runtime said C's own frames had run past it.
+# Cause: where the fold answers unknown, C was handed the thunk, a C function of the callback's own type whose frame
+# C's call wrote on C's stack before the runtime could decide anything.
+# Fix: on AArch64 C is handed the trampoline all the same (`HERO_CB_DIRECT` 2, `runtime/heroes_runtime.h`), and the
+# stub copies from C's stack pointer at most the callback's bound, never past the top of C's known range, or where
+# none is known past what the system says can be read (`hero_cb_bound_copy`, `parts/cbstack.c`).
+extern "fixedbugs-2913-calls-uncounted-types.h"
+    record UD2 tag UD2
+        a: f64
+        b: f64
+    record UF2 tag UF2
+        a: f32
+        b: f32
+
+extern "fixedbugs-2913-calls-uncounted.h"
+    function un_pair(cb: (function(r: UD2, f: UF2) -> UD2), k: i64, room: i64) -> i64
+    function un_late(cb: (function(d0: f64, d1: f64, d2: f64, d3: f64, d4: f64, d5: f64, d6: f64, d7: f64, r: UD2) -> UD2), k: i64, room: i64) -> i64
+    function un_late_unknown(cb: (function(d0: f64, d1: f64, d2: f64, d3: f64, d4: f64, d5: f64, d6: f64, d7: f64, r: UD2) -> UD2), k: i64, room: i64) -> i64
+    function un_below() -> i64
+
+function pair(r: UD2, f: UF2) -> UD2
+    return UD2(a: r.a, b: r.b + to_f64(f.a) + to_f64(f.b))
+
+function late(d0: f64, d1: f64, d2: f64, d3: f64, d4: f64, d5: f64, d6: f64, d7: f64, r: UD2) -> UD2
+    return UD2(a: r.a + d0 + d1 + d2 + d3 + d4 + d5 + d6 + d7, b: r.b)
+
+function main()
+    for room in [16, 32, 48]
+        print("room ", room, ": two records right: ", un_pair(cb: pair, k: 21, room: room), ", below: ", un_below())
+        print(
+            "room ",
+            room,
+            ": eight doubles and a record right: ",
+            un_late(cb: late, k: 21, room: room),
+            ", below: ",
+            un_below()
+        )
+
+    for room in [32, 16]
+        print("unknown stack, room ", room, ": right: ", un_late_unknown(cb: late, k: 21, room: room))

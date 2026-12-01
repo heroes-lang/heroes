@@ -19,7 +19,8 @@
 # pass it in floating point registers whatever a member the binding leaves
 # unnamed holds (a `partial` record's, a union's other arm); 2 or 3 where
 # every leaf it names is an `f32` or an `f64`; 0 elsewhere, and the header
-# counts nothing and C is handed the thunk.
+# counts nothing: C is handed the thunk on System V, and on AArch64 the
+# trampoline, whose stub bounds its copy by C's stack (`HERO_CB_DIRECT` 2).
 #
 # A code of 2 or 3 leaves one question the header cannot settle (lane
 # thunkfree, panel 263's R26): whether the record is AArch64's homogeneous
@@ -32,7 +33,7 @@
 # reading (`HERO_CB_FOLD_R`), and C is handed the trampoline only where both
 # count the same bytes in memory (`HERO_CB_EITHER`): either way the stub
 # copies exactly what C passed. Where they hold two or more, an open question
-# answers unknown (`HERO_CB_FOLD`), as before.
+# answers unknown (`HERO_CB_FOLD`), and the copy is bounded as for code 0.
 
 use ast
 use check/state

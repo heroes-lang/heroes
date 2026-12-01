@@ -87,15 +87,15 @@
  * its own stub and door switch below (the amendment's items 14 and 15), every
  * other target running the thunk's runner where C called it, as before this
  * route. And C handed the thunk, where the bytes it passes the callback in
- * memory cannot be counted from the callback's C type (on AArch64 a record
- * whose two readings, a homogeneous floating point aggregate or not, an even
- * first register or not, count different bytes, or that is read beside a
- * second such record type, lane thunkfree; on System V a record of 16 bytes
- * or less, whose class every member decides), keeps the thunk's frame on its
- * stack while the callback runs: a copy bounded past those bytes would read
- * above C's stack pointer what may be no stack (`HERO_CB_DIRECT`; panel
- * 263's R15, lane widedirect, which counts every other C type exactly, as the
- * convention allocates its arguments, and its R26).
+ * memory cannot be counted from the callback's C type (on System V a record
+ * of 16 bytes or less, whose class every member decides), keeps the thunk's
+ * frame on its stack while the callback runs: a copy bounded past those bytes
+ * would read above C's stack pointer what may be no stack (`HERO_CB_DIRECT`;
+ * panel 263's R15, lane widedirect, which counts every other C type exactly,
+ * as the convention allocates its arguments). On AArch64 C is handed the
+ * trampoline there too, and the stub's copy is bounded by C's stack instead:
+ * the top of its known range, or what the system says can be read
+ * (`hero_cb_bound_copy`; panel 263's R26, lane thunkfree).
  *
  * WINDOWS, BESIDE THE FOUR RULES. Its stacks are the system's shape and the
  * thread information block names the stack the frames stand on at every
@@ -2020,6 +2020,80 @@ __attribute__((unused)) static uintptr_t hero_cb_decided_top(const HeroCbDecided
 }
 #endif
 
+#if defined(__aarch64__) && !defined(_WIN32)
+/* WHERE THE BYTES C PASSED IN MEMORY CANNOT BE COUNTED (`HeroCbDesc.hero_direct`
+ * 2; lane thunkfree, panel 263's R26). C is handed the trampoline all the same,
+ * so no thunk's frame stands on C's stack, and the stub copies from C's stack
+ * pointer at most the descriptor's bound (`HERO_CB_ARGS`), never past the top
+ * of C's known range (the thread's own or `makecontext`'s, or the runtime
+ * stack C runs on under a door) and never past what the system says can be
+ * read, asked by the kernel's copy (`mach_vm_read_overwrite`,
+ * `process_vm_readv`, as `parts/unwind.c` reads frames) whether a range is
+ * known or not: a range is what the runtime was told, and a stack given back
+ * since may lie where another now stands (lane thunkfree's case, a block C
+ * mapped where a freed `makecontext` stack had been, read past its top into a
+ * page of no access at Linux -O0 while the range alone bounded the copy). What
+ * C passed lies within both, since C wrote it there. Where the system will
+ * not answer, the program stops in words, never reading what may be no stack.
+ * The count is a multiple of 16, as C's stack pointer and the tops are, and
+ * the stub reads it from the record's tenth argument word. */
+static int hero_cb_peek_block(uintptr_t at, void *into, size_t size) {
+#if defined(__APPLE__)
+    mach_vm_size_t got = 0;
+    kern_return_t k =
+        mach_vm_read_overwrite(mach_task_self(), (mach_vm_address_t)at, size, (mach_vm_address_t)(uintptr_t)into, &got);
+    if (k == KERN_SUCCESS && got == size) return 1;
+    return k == KERN_INVALID_ADDRESS || k == KERN_PROTECTION_FAILURE || k == KERN_SUCCESS ? 0 : -1;
+#else
+    int was = errno;
+    struct iovec mine = {into, size};
+    struct iovec there = {(void *)at, size};
+    ssize_t got = process_vm_readv(getpid(), &mine, 1, &there, 1, 0);
+    int why = errno;
+    errno = was;
+    if (got == (ssize_t)size) return 1;
+    return got >= 0 || why == EFAULT ? 0 : -1;
+#endif
+}
+
+static uintptr_t hero_cb_readable(uintptr_t at, uintptr_t want) {
+    unsigned char block[256];
+    uintptr_t done = 0;
+    if (want <= sizeof block && (at & ~(uintptr_t)4095) == ((at + want - 1) & ~(uintptr_t)4095)) {
+        int read = want == 0 ? 1 : hero_cb_peek_block(at, block, (size_t)want);
+        if (read > 0) return want & ~(uintptr_t)15;
+    }
+    while (done < want) {
+        uintptr_t p = at + done, n = want - done, edge = (p | 4095) + 1;
+        if (n > sizeof block) n = sizeof block;
+        if (n > edge - p) n = edge - p;
+        int read = hero_cb_peek_block(p, block, (size_t)n);
+        if (read < 0) {
+            hero_panic("the runtime could not ask the system which bytes of the stack C called a callback on can be "
+                       "read, and the callback's C type does not say how many C passed there");
+        }
+        if (read == 0) break;
+        done += n;
+    }
+    return done & ~(uintptr_t)15;
+}
+
+static void hero_cb_bound_copy(HeroCbDecided *b) {
+    HeroCbThread *t = &hero_cb_thread;
+    uintptr_t at = b->c_sp, want = b->desc->hero_args, lo = 0, hi = 0;
+    const HeroCbEntry *cur = t->current_at != NULL ? (const HeroCbEntry *)*t->current_at : NULL;
+    if (t->own != NULL && hero_cb_c_range_in(t->own, at, &lo, &hi) && at <= hi) {
+        if (hi - at < want) want = hi - at;
+    } else if (cur != NULL && cur->stack != NULL && at >= cur->stack->lo && at <= cur->stack->hi) {
+        if (cur->stack->hi - at < want) want = cur->stack->hi - at;
+    } else if (t->newest != NULL && t->newest->owner != NULL && t->newest->owner->c_lo != 0 &&
+               at >= t->newest->owner->c_lo && at <= t->newest->owner->c_hi) {
+        if (t->newest->owner->c_hi - at < want) want = t->newest->owner->c_hi - at;
+    }
+    b->x[9] = hero_cb_readable(at, want & ~(uintptr_t)15);
+}
+#endif
+
 #if defined(_WIN32)
 /* Given back when the thread ends, but never from under the frames standing
  * on it: the system calls a fibre-local index's callback when the process
@@ -2269,6 +2343,9 @@ __attribute__((used, noinline, visibility("hidden"))) HeroCbEntry *hero_cb_decid
      * top where it called the thunk, from which the range is asked and above
      * which a landing leaves the callback. */
     bool direct = b->desc->hero_direct != 0;
+#if defined(__aarch64__)
+    if (b->desc->hero_direct == 2) hero_cb_bound_copy(b);
+#endif
     void *frame = (void *)b->fp;
     if (direct) {
         /* C's own frame pointer may be no frame record at all (C built
@@ -2607,15 +2684,39 @@ __attribute__((used, noinline, visibility("hidden"), no_sanitize("address"))) vo
  * to 16 bytes, so the stack pointer below the copy keeps the convention's
  * alignment (C passes 24 bytes of `wide`'s signature, and 41 of a packed
  * Darwin one): C's argument area is itself a multiple of 16 bytes at its
- * stack pointer, so the bytes past the count are C's own frame. x17 is no
- * argument's. */
+ * stack pointer, so the bytes past the count are C's own frame. Where C was
+ * handed the trampoline and its bytes in memory cannot be counted (2), the
+ * count the decision made, the record's tenth argument word
+ * (`hero_cb_bound_copy`). x17 is no argument's. */
 #define HERO_CB_BOUNDED                                                                               \
     "ldr x17, [x16, #24]\n"                                                                           \
     "ldr x16, [x16, #16]\n"                                                                           \
     "cmp x14, x16\n"                                                                                  \
     "csel x14, x16, x14, hi\n"                                                                        \
-    "cmp x17, #0\n"                                                                                   \
-    "csel x14, x16, x14, ne\n"                                                                        \
+    "cmp x17, #1\n"                                                                                   \
+    "csel x14, x16, x14, eq\n"                                                                        \
+    "cmp x17, #2\n"                                                                                   \
+    "b.ne 5f\n"                                                                                       \
+    "ldr x14, [x29, #120]\n"                                                                          \
+    "5:\n"                                                                                            \
+    "add x14, x14, #15\n"                                                                             \
+    "and x14, x14, #-16\n"
+
+/* The same where no decision was made (the bare path below, x11 the frame
+ * pointer the stub was handed and x13 the stack pointer): where C's bytes in
+ * memory cannot be counted, C's own frame, between its stack pointer and its
+ * frame pointer, held to the descriptor's bound, and nothing where the frame
+ * pointer stands at or below the stack pointer, which no frame record of C's
+ * does. */
+#define HERO_CB_BOUNDED_BARE                                                                          \
+    "ldr x17, [x16, #24]\n"                                                                           \
+    "ldr x16, [x16, #16]\n"                                                                           \
+    "cmp x14, x16\n"                                                                                  \
+    "csel x14, x16, x14, hi\n"                                                                        \
+    "cmp x11, x13\n"                                                                                  \
+    "csel x14, xzr, x14, ls\n"                                                                        \
+    "cmp x17, #1\n"                                                                                   \
+    "csel x14, x16, x14, eq\n"                                                                        \
     "add x14, x14, #15\n"                                                                             \
     "and x14, x14, #-16\n"
 
@@ -2797,7 +2898,7 @@ __asm__(".text\n.p2align 2\n.globl " HERO_CB_SYM(hero_cb_enter_s) "\n" HERO_CB_T
         ".cfi_def_cfa w29, 48\n"
         "sub x14, x11, x13\n"
         "mov x16, x9\n"
-        HERO_CB_BOUNDED
+        HERO_CB_BOUNDED_BARE
         "sub sp, sp, x14\n"
         "mov x15, sp\n"
         HERO_CB_COPY
