@@ -662,7 +662,7 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
 }
 enum {
     hero_cbk_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill_0 = HERO_CB_FOLD_IN(int64_t, 1),
-    hero_cbk_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill_0, HeroMail *, 0),
+    hero_cbk_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill_0, HeroMail *, 1),
 };
 HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill, hero_cbd_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill, h_0rcb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill, "fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding.fill", 1, hero_cbk_h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill_1);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugsaheadersmacrosoverthewordstheunitwritesleaveitbuilding_fill(HeroMail * h0_m) {

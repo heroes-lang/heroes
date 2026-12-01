@@ -537,9 +537,12 @@ __attribute__((__no_sanitize__("address"))) __attribute__((__noinline__)) static
 }
 enum {
     hero_cbk_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder_0 = HERO_CB_FOLD_IN(int64_t, 1),
-    hero_cbk_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder_1 = HERO_CB_FOLD(hero_cbk_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder_0, h_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_Boxes, 0),
+    hero_cbk_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder_1 = HERO_CB_FOLD_R(hero_cbk_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder_0, h_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_Boxes, 1, 0),
+    hero_cbr_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder_0 = HERO_CB_FOLD_IN(int64_t, 1),
+    hero_cbr_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder_1 = HERO_CB_FOLD_R(hero_cbr_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder_0, h_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_Boxes, 1, 1),
+    hero_cbk_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder_either = HERO_CB_EITHER(hero_cbk_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder_1, hero_cbr_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder_1),
 };
-HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder, hero_cbd_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder, h_0rcb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder, "fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned.holder", 1, hero_cbk_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder_1);
+HERO_CB_DOOR_IN(hero_cbt_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder, hero_cbd_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder, h_0rcb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder, "fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned.holder", 1, hero_cbk_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder_either);
 __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_t h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder(h_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_Boxes h0_boxes) {
     return ((int64_t (*)(h_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_Boxes h0_boxes))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder, h_0rcb_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_holder))(h0_boxes);
 }
@@ -551,7 +554,7 @@ void h_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotretu
     t15 = HERO_STR_LIT(hero_str_6bf5d3c3); t16 = h0_boxes.f_done; t17 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned.hero", "fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned.main", 116, 39}; t18 = *(h_0opt_e201354 *)__builtin_memset(&t18, 0, sizeof t18); t18.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t16, &t18.hero_as.hero_ok, t17, &hero_here); if (hero_answer != 0) t18 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t59 = h12_own12; h12_own12 = t18; h_0opt_e201354_release(&t59); t60 = h3_f1; h_0opt_e201354_retain(&t18); h3_f1 = t18; h_0opt_e201354_release(&t60); t19 = h3_f1; t20 = t19.hero_tag; t21 = ((__INT64_TYPE__)0); t22 = t20 == t21; if (t22) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 115
     t11 = h1_f0; t12 = t11.hero_as.hero_err;
-#line 555 "fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned.c"
+#line 558 "fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned.c"
     hero_panic_must_at(t12, "fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned.hero", "fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned.main", 115, 13);
     hero_unreachable();
 hero_bb3:
@@ -562,7 +565,7 @@ hero_bb3:
     t29 = ((__INT64_TYPE__)0); t30 = ((__INT64_TYPE__)3000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned.hero", "fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned.main", 119, 14}; t31 = h_library_range(t29, t30, &hero_here); } t61 = h13_own13; h13_own13 = t31; hero_array_decref(t61); t62 = h5_xs0; hero_array_incref(t31); h5_xs0 = t31; hero_array_decref(t62); t32 = ((__INT64_TYPE__)0); h6_i0 = t32; goto hero_bb5; hero_bb4:
 #line 116
     t23 = h3_f1; t24 = t23.hero_as.hero_err;
-#line 566 "fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned.c"
+#line 569 "fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned.c"
     hero_panic_must_at(t24, "fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned.hero", "fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned.main", 116, 39);
     hero_unreachable();
 hero_bb5:
@@ -573,7 +576,7 @@ hero_bb5:
     t45 = h6_i0; t46 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t45, t46, &t47)) hero_panic_overflow_at("fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned.hero", "fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned.main", 119, 9); h6_i0 = t47; goto hero_bb5; hero_bb8:
 #line 122
     t48 = HERO_STR_LIT(hero_str_671bf62); t49 = h4_total; t50 = HERO_STR_LIT(hero_str_20); t51 = h2_other; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned.hero", "fixedbugs-2854-the-rooms-abort-counts-the-callbacks-a-thread-still-running-has-not-returned.main", 122, 32}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t51, &hero_here); t52 = *(int64_t *)__builtin_memset(&t52, 0, sizeof t52); h_0take_1b9a87(HERO_THREAD_BOX_ANSWER(hero_box), &t52); hero_thread_box_free(hero_box); } hero_print_str(t48); hero_print_int(t49); hero_print_str(t50); hero_print_int(t52); hero_print_end();
-#line 577 "fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned.c"
+#line 580 "fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned.c"
     h_fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned_0Boxes_release(hero_slot_escape(&h0_boxes));
     h_0opt_16d320dd_release(hero_slot_escape(&h1_f0));
     h_0opt_e201354_release(hero_slot_escape(&h3_f1));
@@ -595,7 +598,7 @@ __attribute__((__no_sanitize__("address"))) HeroArrayHeader * h_library_range(in
     t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
     t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
     t12 = h2_out;
-#line 599 "fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned.c"
+#line 602 "fixedbugs2854theroomsabortcountsthecallbacksathreadstillrunninghasnotreturned.c"
     hero_array_incref(t12);
     hero_array_release_at(&h2_out);
     hero_array_release_at(&h4_own4);
