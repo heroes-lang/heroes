@@ -13,61 +13,213 @@
 # The count is the convention's own allocation, asked of clang one parameter
 # at a time: one enumerator a parameter, each folding the one before it with
 # the parameter's C word, so the state is named once and no macro expands it
-# twice. What clang cannot know from a C type, and this file can, is whether a
-# record names an integer: where a field it names is one, at any depth, no
-# convention can pass it in floating point registers whatever a member the
-# binding leaves unnamed holds (a `partial` record's, a union's other arm),
-# and the header counts it; where none is, the header counts nothing and C is
-# handed the thunk, as before.
+# twice. What clang cannot know from a C type, and this file can, is what a
+# record names, each parameter's CODE: 1 where a field it names is an
+# integer, a `bool` or a pointer, at any depth, so that no convention can
+# pass it in floating point registers whatever a member the binding leaves
+# unnamed holds (a `partial` record's, a union's other arm); 2 or 3 where
+# every leaf it names is an `f32` or an `f64`; 0 elsewhere, and the header
+# counts nothing: C is handed the thunk on System V, and on AArch64 the
+# trampoline, whose stub bounds its copy by C's stack (`HERO_CB_DIRECT` 2).
+#
+# A code of 2 or 3 leaves one question the header cannot settle (lane
+# thunkfree, panel 263's R26): whether the record is AArch64's homogeneous
+# floating point aggregate, passed in floating point registers, or one passed
+# by its size in integer ones, which a member the binding leaves unnamed
+# decides; and on Linux AArch64 a 16-byte record aligned to 16 is passed
+# from an even register or not as the alignment comes from a member or from
+# the type itself, which `_Alignof` does not tell apart. So where the
+# parameters hold one record type, the fold is written TWICE, once under each
+# reading (`HERO_CB_FOLD_R`), and C is handed the trampoline only where both
+# count the same bytes in memory (`HERO_CB_EITHER`): either way the stub
+# copies exactly what C passed. Where they hold two or more, an open question
+# answers unknown (`HERO_CB_FOLD`), and the copy is bounded as for code 0.
 
 use ast
 use check/state
 use check/table
 use handles
 use ir/containers
+use widths
 
 # The enumerator that names the state after `count` parameters of the thunk
-# `tag`, the last of which `HERO_CB_DOOR_IN` reads.
+# `tag`, the last of which `HERO_CB_DOOR_IN` reads, under the first reading.
 function state_named(tag: str, count: i64) -> str
     return "hero_cbk_" + tag + "_" + count.to_str()
 
+# The same state under the second reading (`HERO_CB_FOLD_R`).
+function second_named(tag: str, count: i64) -> str
+    return "hero_cbr_" + tag + "_" + count.to_str()
+
+# Whether the fold is written under both readings: the parameters' records,
+# those of a nonzero code that are aggregates, are of exactly one C type.
+function read_twice(words: [str], codes: [i64], aggregates: [bool]) -> bool
+    seen: [str] @= []
+
+    for i in range(from: 1, to: words.len())
+        if i < codes.len() && i < aggregates.len() && codes[i] != 0 && aggregates[i] && !holds(seen, word: words[i])
+            seen @ seen.push(words[i])
+
+    return seen.len() == 1
+
+function holds(words: [str], word: str) -> bool
+    for one in words
+        if one == word
+            return true
+
+    return false
+
+# The state `HERO_CB_DOOR_IN` reads: the last one, or where the fold is read
+# twice, the enumerator that keeps it only where both readings agree.
+function final_named(tag: str, words: [str], codes: [i64], aggregates: [bool]) -> str
+    if read_twice(words, codes, aggregates)
+        return "hero_cbk_" + tag + "_either"
+    return state_named(tag: tag, count: words.len() - 1)
+
 # The fold's lines: the result's state, then one a parameter, `words` the
-# head's C words (the result's first) and `integers` whether each names an
-# integer, in the same order.
-function lines(tag: str, words: [str], integers: [bool]) -> [str]
+# head's C words (the result's first), `codes` each one's code and
+# `aggregates` whether each is a record or a fixed array, in the same order.
+function lines(tag: str, words: [str], codes: [i64], aggregates: [bool]) -> [str]
     out: [str] @= ["enum {"]
     first: str @= "HERO_CB_FOLD_VOID"
 
     if words.len() > 0 && words[0] != "void"
-        first @ "HERO_CB_FOLD_IN(" + words[0] + ", " + flag(integers, at: 0) + ")"
+        first @ "HERO_CB_FOLD_IN(" + words[0] + ", " + code_at(codes, at: 0) + ")"
     out @ out.push("    " + state_named(tag: tag, count: 0) + " = " + first + ",")
+    twice = read_twice(words, codes, aggregates)
 
     for i in range(from: 1, to: words.len())
+        if twice
+            out @ out.push(
+                "    " + state_named(tag: tag, count: i) + " = HERO_CB_FOLD_R(" + state_named(tag: tag, count: i - 1) + ", " + words[i] + ", " + code_at(codes, at: i) + ", 0),"
+            )
+        else
+            out @ out.push(
+                "    " + state_named(tag: tag, count: i) + " = HERO_CB_FOLD(" + state_named(tag: tag, count: i - 1) + ", " + words[i] + ", " + code_at(codes, at: i) + "),"
+            )
+
+    if twice
+        out @ out.push("    " + second_named(tag: tag, count: 0) + " = " + first + ",")
+
+        for i in range(from: 1, to: words.len())
+            out @ out.push(
+                "    " + second_named(tag: tag, count: i) + " = HERO_CB_FOLD_R(" + second_named(tag: tag, count: i - 1) + ", " + words[i] + ", " + code_at(codes, at: i) + ", 1),"
+            )
+
+        last = words.len() - 1
         out @ out.push(
-            "    " + state_named(tag: tag, count: i) + " = HERO_CB_FOLD(" + state_named(tag: tag, count: i - 1) + ", " + words[i] + ", " + flag(integers, at: i) + "),"
+            "    " + final_named(tag: tag, words: words, codes: codes, aggregates: aggregates) + " = HERO_CB_EITHER(" + state_named(tag: tag, count: last) + ", " + second_named(tag: tag, count: last) + "),"
         )
 
     out @ out.push("};")
     return out
 
-function flag(integers: [bool], at: i64) -> str
-    if at < integers.len() && integers[at]
-        return "1"
+function code_at(codes: [i64], at: i64) -> str
+    if at < codes.len()
+        return codes[at].to_str()
     return "0"
 
-# Whether the result and each parameter of `f` names an integer, the result's
-# first, as `lines` reads them.
-function integer_flags(c: state.Checked, decls: [ast.Decl], f: containers.Function) -> [bool]
-    out: [bool] @= [names_integer(c, decls, ty: f.result, depth: 0)]
+# Each code of `f`, the result's first, as `lines` reads them.
+function codes_of(c: state.Checked, decls: [ast.Decl], f: containers.Function) -> [i64]
+    out: [i64] @= [code_of(c, decls, ty: f.result)]
 
     for slot_id in f.params
-        out @ out.push(names_integer(c, decls, ty: f.slots[slot_id].ty, depth: 0))
+        out @ out.push(code_of(c, decls, ty: f.slots[slot_id].ty))
 
     return out
 
+# Whether the result and each parameter of `f` is a record or a fixed array,
+# in the same order.
+function aggregates_of(c: state.Checked, decls: [ast.Decl], f: containers.Function) -> [bool]
+    out: [bool] @= [is_aggregate(c, decls, ty: f.result)]
+
+    for slot_id in f.params
+        out @ out.push(is_aggregate(c, decls, ty: f.slots[slot_id].ty))
+
+    return out
+
+function is_aggregate(c: state.Checked, decls: [ast.Decl], ty: i64) -> bool
+    return match table.get(c.types, ty)
+        .fixed => true
+        .named n => !handles.is_handle(decls[n.decl]) && is_record(decls, decl: n.decl)
+        .int_ty | .bool | .ptr | .cstr | .str | .float_ty | .unit | .array | .map => false
+        .fallible | .function_ty | .case_ty | .failure | .generic | .error => false
+        .thread_ty | .mailbox_ty => false
+
+function is_record(decls: [ast.Decl], decl: i64) -> bool
+    return match decls[decl].kind
+        .record_decl                                                 => true
+        .constant_decl | .function_decl | .variant_decl | .test_decl => false
+
+# A parameter's code: 1 where it names an integer, 2 or 3 where it is a
+# record every leaf it names of which is an `f32` or an `f64`, else 0.
+function code_of(c: state.Checked, decls: [ast.Decl], ty: i64) -> i64
+    if names_integer(c, decls, ty: ty, depth: 0)
+        return 1
+
+    if !is_aggregate(c, decls, ty: ty)
+        return 0
+
+    leaves = float_leaves(c, decls, ty: ty, depth: 0)
+
+    if leaves == 4
+        return 2
+
+    if leaves == 8
+        return 3
+    return 0
+
+# The size every leaf `ty` names has, where each is an `f32` (4) or each an
+# `f64` (8); 0 where it names no leaf, and -1 where a leaf is anything else,
+# the sizes differ, or no record reaches the depth.
+function float_leaves(c: state.Checked, decls: [ast.Decl], ty: i64, depth: i64) -> i64
+    if depth > 64
+        return -1
+
+    return match table.get(c.types, ty)
+        .float_ty x => float_size(x.kind)
+        .fixed x => fixed_leaves(c, decls, element: x.element, length: x.length, depth: depth)
+        .named n => record_leaves(c, decls, decl: n.decl, depth: depth)
+        .int_ty | .bool | .ptr | .cstr | .str | .unit | .array | .map => -1
+        .fallible | .function_ty | .case_ty | .failure | .generic | .error => -1
+        .thread_ty | .mailbox_ty => -1
+
+function float_size(kind: widths.FloatKind) -> i64
+    return match kind
+        .f32 => 4
+        .f64 => 8
+
+function fixed_leaves(c: state.Checked, decls: [ast.Decl], element: i64, length: i64, depth: i64) -> i64
+    if length <= 0
+        return -1
+    return float_leaves(c, decls, ty: element, depth: depth + 1)
+
+function record_leaves(c: state.Checked, decls: [ast.Decl], decl: i64, depth: i64) -> i64
+    if handles.is_handle(decls[decl]) || !is_record(decls, decl: decl)
+        return -1
+    size: i64 @= 0
+
+    match decls[decl].kind
+        .record_decl rec =>
+            for field in rec.fields
+                written = state.written_type(c, field.ty)
+
+                if written.is_err()
+                    return -1
+                one = float_leaves(c, decls, ty: written.must(), depth: depth + 1)
+
+                if one <= 0 || size != 0 && one != size
+                    return -1
+                size @ one
+        .constant_decl | .function_decl | .variant_decl | .test_decl => return -1
+
+    return size
+
 # Whether `ty` is, or names at any depth, an integer, a `bool` or a pointer:
-# a handle, `ptr` and `cstr` are C pointers, and a `str` is the runtime's
-# `HeroStr`, a pointer and a length (`runtime/heroes_runtime.h`). A fixed
+# a handle, `ptr` and `cstr` are C pointers, a `str` is the runtime's
+# `HeroStr`, a pointer and a length (`runtime/heroes_runtime.h`), a `[T]`
+# and a map their headers' addresses, a mailbox its queue's and a thread one
+# `int64_t` (`emit/ctype.hero`). A fixed
 # array names its element's; a record whatever one of its named fields names.
 # Every other type answers no, which only keeps the thunk, and so does a
 # depth no record reaches.
@@ -79,9 +231,9 @@ function names_integer(c: state.Checked, decls: [ast.Decl], ty: i64, depth: i64)
         .int_ty | .bool | .ptr | .cstr | .str => true
         .fixed x => x.length > 0 && names_integer(c, decls, ty: x.element, depth: depth + 1)
         .named n => record_names_integer(c, decls, decl: n.decl, depth: depth)
-        .float_ty | .unit | .array | .map | .fallible => false
+        .array | .map | .thread_ty | .mailbox_ty => true
+        .float_ty | .unit | .fallible => false
         .function_ty | .case_ty | .failure | .generic | .error => false
-        .thread_ty | .mailbox_ty => false
 
 function record_names_integer(c: state.Checked, decls: [ast.Decl], decl: i64, depth: i64) -> bool
     if handles.is_handle(decls[decl])
@@ -98,17 +250,36 @@ function record_names_integer(c: state.Checked, decls: [ast.Decl], decl: i64, de
 
     return false
 
-test "the fold names one enumerator a parameter, each folding the one before"
-    got = lines(tag: "h_0cb_m_f", words: ["struct W24", "int64_t", "struct W24"], integers: [true, false, true])
-    assert got.len() == 5
+test "the fold names one enumerator a parameter, each folding the one before, twice where one record type is passed"
+    got = lines(
+        tag: "h_0cb_m_f",
+        words: ["struct W24", "int64_t", "struct W24"],
+        codes: [1, 1, 1],
+        aggregates: [true, false, true]
+    )
+    assert got.len() == 9
     assert got[0] == "enum {"
     assert got[1] == "    hero_cbk_h_0cb_m_f_0 = HERO_CB_FOLD_IN(struct W24, 1),"
-    assert got[2] == "    hero_cbk_h_0cb_m_f_1 = HERO_CB_FOLD(hero_cbk_h_0cb_m_f_0, int64_t, 0),"
-    assert got[3] == "    hero_cbk_h_0cb_m_f_2 = HERO_CB_FOLD(hero_cbk_h_0cb_m_f_1, struct W24, 1),"
-    assert got[4] == "};"
+    assert got[2] == "    hero_cbk_h_0cb_m_f_1 = HERO_CB_FOLD_R(hero_cbk_h_0cb_m_f_0, int64_t, 1, 0),"
+    assert got[3] == "    hero_cbk_h_0cb_m_f_2 = HERO_CB_FOLD_R(hero_cbk_h_0cb_m_f_1, struct W24, 1, 0),"
+    assert got[4] == "    hero_cbr_h_0cb_m_f_0 = HERO_CB_FOLD_IN(struct W24, 1),"
+    assert got[5] == "    hero_cbr_h_0cb_m_f_1 = HERO_CB_FOLD_R(hero_cbr_h_0cb_m_f_0, int64_t, 1, 1),"
+    assert got[6] == "    hero_cbr_h_0cb_m_f_2 = HERO_CB_FOLD_R(hero_cbr_h_0cb_m_f_1, struct W24, 1, 1),"
+    assert got[7] == "    hero_cbk_h_0cb_m_f_either = HERO_CB_EITHER(hero_cbk_h_0cb_m_f_2, hero_cbr_h_0cb_m_f_2),"
+    assert got[8] == "};"
+    assert final_named(tag: "h_0cb_m_f", words: ["struct W24", "int64_t", "struct W24"], codes: [1, 1, 1], aggregates: [true, false, true]) == "hero_cbk_h_0cb_m_f_either"
+
+test "two record types, or none, are folded once, an open question answering unknown"
+    words = ["void", "struct D2", "struct A16", "double"]
+    got = lines(tag: "t", words: words, codes: [0, 3, 1, 0], aggregates: [false, true, true, false])
+    assert got.len() == 6
+    assert got[2] == "    hero_cbk_t_1 = HERO_CB_FOLD(hero_cbk_t_0, struct D2, 3),"
+    assert final_named(tag: "t", words: words, codes: [0, 3, 1, 0], aggregates: [false, true, true, false]) == "hero_cbk_t_3"
+    assert !read_twice(words: ["void", "int64_t"], codes: [0, 1], aggregates: [false, false])
+    assert !read_twice(words: ["void", "struct M"], codes: [0, 0], aggregates: [false, true])
     assert state_named(tag: "h_0cb_m_f", count: 2) == "hero_cbk_h_0cb_m_f_2"
 
 test "a void result starts the fold empty, and a callback of no parameter has its one state"
-    got = lines(tag: "t", words: ["void"], integers: [false])
+    got = lines(tag: "t", words: ["void"], codes: [0], aggregates: [false])
     assert got.len() == 3
     assert got[1] == "    hero_cbk_t_0 = HERO_CB_FOLD_VOID,"
