@@ -146,6 +146,17 @@ __attribute__((naked)) static void hero_rebind_ctx_tramp(void) {
 extern void hero_rebind_ctx_back(void) __asm__("_hero_rebind_ctx_back");
 static bool hero_rebind_base_return(uintptr_t ret) { return ret == (uintptr_t)hero_rebind_ctx_back; }
 
+/* The known range holding `at`, where one does: every range `makecontext`
+ * handed out and nothing overlapped since, whether or not it may hold frames
+ * (`parts/sigentries.c`, A RANGE OUTLIVES THE MEMORY IT NAMES). Asked by the
+ * end's watch alone, at a switch into a context before that switch enters its
+ * range; so here, beside it, on AArch64, where it is (lane stalerange:
+ * defined in `rebind_entries.c` once its other readers asked the range's
+ * life, clang's `-Wall` called it unused on Darwin x86-64, lane h2916). */
+static bool hero_rebind_known_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
+    return hero_rebind_range_slot(at, lo, hi) >= 0;
+}
+
 static void hero_rebind_watch_end(const void *uc) {
     uintptr_t start = atomic_load_explicit(&hero_rebind_ctx_start, memory_order_acquire);
     uintptr_t lo = 0, hi = 0;

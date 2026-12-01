@@ -323,12 +323,7 @@ static int hero_sig_range_slot(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
     return -1;
 }
 
-/* The known range holding `at`, where one does: every range `makecontext`
- * handed out and nothing overlapped since, whether or not it may hold frames.
- * Asked by the end's watch alone (`hero_ctx_watch_end`), at a switch into a
- * context before that switch enters its range.
- *
- * A RANGE OUTLIVES THE MEMORY IT NAMES (lane stalerange): nothing removes it
+/* A RANGE OUTLIVES THE MEMORY IT NAMES (lane stalerange): nothing removes it
  * but a later range over it, so a block carved from the thread's own stack by
  * a helper that has since returned, or a block given back and mapped again,
  * stays named here while the thread's own frames, or C's, stand in it. Every
@@ -341,8 +336,9 @@ static int hero_sig_range_slot(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
  * stopped: a jump onto another thread's own stack made where its save lay in
  * such a range; a callback given 64 KiB where the thread's stack had
  * megabytes; the stacks of callbacks left by `setcontext` held until 1 GiB;
- * and the values a C jump abandons never released. */
-static bool hero_sig_known_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) { return hero_sig_range_slot(at, lo, hi) >= 0; }
+ * and the values a C jump abandons never released. Any range at all is asked
+ * by the end's watch alone (`hero_sig_known_range`, `parts/sigjump_make.c`,
+ * beside it and under its condition). */
 
 /* Whether the range in slot `i`, carved from a thread's own stack, is gone:
  * known so, or its frame's record moved (`hero_stack_anchor_moved`), which is

@@ -220,14 +220,11 @@ static int hero_rebind_range_slot(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
     return -1;
 }
 
-/* The known range holding `at`, where one does: every range `makecontext`
- * handed out and nothing overlapped since, whether or not it may hold frames.
- * Asked by the end's watch alone (`hero_rebind_ctx_watch_end`), at a switch
- * into a context before that switch enters its range; every question of which
- * stack an address lies on asks `hero_rebind_live_range` below, since a range
- * outlives the memory it names (`parts/sigentries.c`, `hero_sig_known_range`,
- * lane stalerange). */
-static bool hero_rebind_known_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) { return hero_rebind_range_slot(at, lo, hi) >= 0; }
+/* Every question of which stack an address lies on asks
+ * `hero_rebind_live_range` below, since a range outlives the memory it names
+ * (`parts/sigentries.c`, A RANGE OUTLIVES THE MEMORY IT NAMES, lane
+ * stalerange); any range at all is asked by the end's watch alone
+ * (`hero_rebind_known_range`, `parts/rebind_jump.c`, beside it on AArch64). */
 
 /* Whether the range in slot `i`, carved from a thread's own stack, is gone
  * (`parts/sigentries.c`, `hero_sig_range_gone`). Inside a signal. */
