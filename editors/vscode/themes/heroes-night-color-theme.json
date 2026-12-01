@@ -1,0 +1,124 @@
+{
+  "$schema": "vscode://schemas/color-theme",
+  "name": "Heroes Night",
+  "type": "dark",
+  "colors": {
+    "editor.background": "#070a14",
+    "editor.foreground": "#e8e1d1",
+    "editorLineNumber.foreground": "#7a849e",
+    "editorLineNumber.activeForeground": "#e8e1d1",
+    "editorCursor.foreground": "#e8622c",
+    "editor.selectionBackground": "#93b2c340",
+    "editor.lineHighlightBackground": "#0f152880",
+    "editorIndentGuide.background1": "#93b2c31f",
+    "editorWhitespace.foreground": "#93b2c32e",
+    "sideBar.background": "#0a0e1b",
+    "sideBar.foreground": "#a3abbf",
+    "activityBar.background": "#0a0e1b",
+    "activityBar.foreground": "#e8e1d1",
+    "activityBarBadge.background": "#e8622c",
+    "titleBar.activeBackground": "#0a0e1b",
+    "titleBar.activeForeground": "#e8e1d1",
+    "statusBar.background": "#0f1528",
+    "statusBar.foreground": "#a3abbf",
+    "editorGroupHeader.tabsBackground": "#0a0e1b",
+    "tab.inactiveBackground": "#0a0e1b",
+    "tab.activeBackground": "#070a14",
+    "tab.activeBorderTop": "#e8622c",
+    "panel.background": "#0a0e1b",
+    "input.background": "#0f1528",
+    "dropdown.background": "#0f1528",
+    "focusBorder": "#e8622c",
+    "button.background": "#e8622c",
+    "button.foreground": "#0a0e1b",
+    "badge.background": "#e8622c",
+    "badge.foreground": "#0a0e1b",
+    "editorError.foreground": "#e8622c",
+    "editorWarning.foreground": "#f0a77e"
+  },
+  "tokenColors": [
+    {
+      "name": "Comment, the site's muted italic",
+      "scope": [
+        "comment",
+        "markup.heading.hero"
+      ],
+      "settings": {
+        "foreground": "#626b85",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "name": "A word the language reserves",
+      "scope": [
+        "keyword.control",
+        "keyword.other.contextual",
+        "storage.type.declaration"
+      ],
+      "settings": {
+        "foreground": "#93b2c3"
+      }
+    },
+    {
+      "name": "A type the language names",
+      "scope": [
+        "support.type"
+      ],
+      "settings": {
+        "foreground": "#b6a6d6"
+      }
+    },
+    {
+      "name": "A literal",
+      "scope": [
+        "string",
+        "constant.numeric",
+        "constant.character"
+      ],
+      "settings": {
+        "foreground": "#f0a77e"
+      }
+    },
+    {
+      "name": "An escape inside a literal",
+      "scope": [
+        "constant.character.escape"
+      ],
+      "settings": {
+        "foreground": "#f0a77e",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "name": "The name a declaration gives",
+      "scope": [
+        "entity.name.function",
+        "entity.name.type"
+      ],
+      "settings": {
+        "foreground": "#fbf4e6",
+        "fontStyle": "bold"
+      }
+    },
+    {
+      "name": "A hole, ???",
+      "scope": [
+        "markup.italic.hole"
+      ],
+      "settings": {
+        "foreground": "#e8622c",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "name": "What the lexer refuses",
+      "scope": [
+        "invalid.illegal"
+      ],
+      "settings": {
+        "foreground": "#e8622c",
+        "fontStyle": "underline"
+      }
+    }
+  ]
+}
