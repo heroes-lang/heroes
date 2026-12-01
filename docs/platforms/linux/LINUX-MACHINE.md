@@ -112,6 +112,29 @@ bytes read *detected memory leaks* there the same hour. Neither program needs a
 display. The x86-64 file carries the package unbuilt, so the two still differ
 on the platform alone.
 
+**`curl` is the seventh since 2026-12-01**, in both files and in a layer of
+its own after the packages' layer: the program, beside the library the fifth
+installs. The compiler's own tests and the `fetch` suite read a package index
+through it (`selfhost/fetch/`), and at push 6's gate on `eb2fcd4cc` 14 of the
+compiler's 2,412 tests and 52 of `fetch`'s 109 cases failed here for want of
+it, the same 14 lane sig-family-3's gate had met on 2026-11-28, while this
+Mac's runs of the same commit read 2,412 and 0 and 109 and 0. With `curl` in
+the image the same commit read 2,412 and 0 here, and `fetch` 108 and 1: the
+one left was the net writing this container's root, `/w`, as `<root>` inside
+`/words`, repaired in the harness the same evening (`146dd1464`). The author's
+word that day, meant as: *fix curl before the push, so we have no errors*. Its
+own layer, because the packages' layer is about 1 GB (`docker history`) and a
+package added to its line rebuilds it whole. **How the arm64 image on this Mac
+was made that day, which is not the file's route**: a first `docker build -f
+Dockerfile.arm64` pulled a newer `silkeh/clang:22` (about 385 MB of layers)
+and stopped on a full disk, so the image was built `FROM` the image already
+here with the same `curl` layer (`heroes-linux-arm64:latest`, the one before
+it kept as `heroes-linux-arm64:pre-curl`): 10.2 MB of package lists and
+1.47 MB of packages, `curl 8.14.1-2+deb13u7`, which upgraded `libcurl4t64`,
+`libcurl4-openssl-dev` and `libcurl3t64-gnutls` from `deb13u5` to `deb13u7`.
+The file built from nothing, on the newer base, is unrun; the x86-64 file
+carries the layer unbuilt.
+
 Each file's first line is a parser directive that
 switches off one lint, `FromPlatformFlagConstDisallowed`: Docker warns that
 the `FROM` names a constant platform, and it does, in both files and for the

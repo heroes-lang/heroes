@@ -60,9 +60,26 @@ FROM --platform=linux/arm64 silkeh/clang:22
 # asks for SDL's revision and counts the video drivers compiled in. The CI's
 # Linux legs build the same release from its source, Ubuntu 24.04 carrying no
 # SDL3 package (`.github/workflows/ci.yml`, the Linux install step).
+#
+# `curl` is the seventh since 2026-12-01, in its own layer below, the program
+# beside the library the fifth installs, which the bare image lacks: the
+# compiler's own tests read a package index through it (`selfhost/fetch/`), and
+# at push 6's gate 14 of them failed here for want of it (12 told `no_curl`, two
+# the listing they could not read), the same 14 lane sig-family-3's gate met on
+# 2026-11-28, while this Mac's run of the same tests on the same commit read
+# 2412 and 0. The author's word of that day, meant as: *fix curl before the
+# push, so we have no errors*.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git lldb-22 pkg-config libsqlite3-dev libcurl4-openssl-dev libsdl3-dev \
  && ([ -e /usr/bin/lldb ] || ln -s /usr/bin/lldb-22 /usr/bin/lldb) \
+ && rm -rf /var/lib/apt/lists/*
+
+# `curl`'s own layer, after the one above and never inside it: that layer is
+# about 1 GB (`docker history`, 2026-12-01), and a package added to its line
+# rebuilds it whole, downloading again every package it holds; one more line
+# downloads the package lists and `curl` alone.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl \
  && rm -rf /var/lib/apt/lists/*
 
 # Where the repository is copied to. It is COPIED, from a read-only mount,
