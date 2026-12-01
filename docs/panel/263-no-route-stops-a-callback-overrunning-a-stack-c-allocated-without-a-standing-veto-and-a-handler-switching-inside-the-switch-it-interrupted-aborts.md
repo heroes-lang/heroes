@@ -991,3 +991,938 @@ its row *"w1's own row"* reads the same under (b'').
 ### The author's word on the cost, 2026-11-28 at about 13:25
 
 Given in the conversation after lane bpp-land measured route (b'') with P1 and P4 at **+289 instructions a callback** at `-O2` on this Mac (step 221f, re-measured after 221m), against (b)'s +284, the ceiling the compiler-engineer's condition (7) on (b) named, and the amendment's registered prediction of under +160. The author's words, meant as: *between 284 and 289 there are 5 instructions, which seems negligible to me; we can widen the ceiling to 300: little changes, and the solution stays robust.* So **the cost a callback may take under the route is +300 instructions at `-O2` on this Mac**, by the author's decision, in place of (b)'s +284; the prediction of under +160 stays registered and is scored as failed (+289), and R13's item 7 owes no further saving. CLAUDE.md § Precedence (the author's amendment of 2026-11-22: the most robust solution always wins) is what this applies: the cost is no seat's soundness veto, and the critic and the synthesis read every other veto again on the lanes' runs as R13 says.
+
+## Amendment of 2026-11-29: every veto read again on what the landing built
+
+**Resolution adopted: provisional — author ratification pending.** **On the main question no route is adopted, a third
+time; and every veto that still stands now stands on a named defect or a named text, each with the run that would lift
+it, none on a finding against the route.** Read on the lanes' runs since the first amendment (lanes bpp-win,
+bpp-winedge, winfibre, bpp-hmc, sigdoor, sig5, route-sig, cposix, r264, as8 and costcut, and the completeness critic's
+fourth and fifth readings), route (b'') **lifts the ffi-pragmatist's veto on `csh.hero` at every build run, its class in
+the band on three platforms, in the stacks C leaves by a jump or a `setcontext` the runtime sees, and in the
+never-allocating watchdog (`d-lane-sig4-3`); the compiler-engineer's class for bytes below a stack at the eight arm64
+builds, with R13 item 11 restated (R15); and the spec-warden's ground wherever it was run.** What stands, on `main` at
+**`a1d66991d`**, the integrated tree: **the spec-warden's veto by its letter** (neither c1 nor `spec-w1` is in the spec:
+R13 item 9 unbuilt); **the ffi-pragmatist's class at two open `blocking` drafts the lanes found and `main` does not
+repair** (`d-lane-cposix-2`, a correct program refused in Linux arm64 under `--sanitize`; `d-lane-route-sig-1`, a
+correct program refused, killed or hung on this Mac at every form, repaired on lane route-sig2's branch and not on
+`main`); and **the compiler-engineer's class on native x86-64** (D: no case of `main` holds `helper.hero`'s shape,
+so the CI's leg cannot judge it). Beside the vetoes, E is ruled told (R16), its golden owed. CLAUDE.md § 4 and
+§ Precedence bind this amendment as they bound the sitting and its first amendment: what lifts every seat's veto is
+adopted, or nothing is, and a veto lifted by a condition is lifted only with that condition built. **(b'') does not lift every veto on `main` today, so it is not adopted** (R14). It stays ranked
+first, R23 is what remains of R13, and when R23 stands the critic and the synthesis read the vetoes once more and the
+route goes to the author. Eight questions left open by the first amendment and the critic's fifth reading are settled
+here (R15 to R22), and **the integrated tree's verdict** is the CI run 46309685007, whose cases are listed per veto
+below for the coordinator to read when it ends.
+
+Drafted 2026-11-29 from about 22:20 (`date`: 22:28 at the first write) by the synthesis's clerk, from the coordinator's
+brief (`.claude/worktrees/rebel-scratch/coord/panel263-amend2-brief.md`), having read whole the sitting's first amendment
+(R9 to R13 and the author's word on the cost), the critic's fourth and fifth readings (`263-reports/critic-land.md`,
+`critic-win.md`), the reports `bpp-win.md`, `bpp-winedge.md` and `winfibre.md`, the closings and drafts the brief names
+(`coord/closing/`, `coord/issues/`), and the coordinator's log (`coord/agents-live.md`) from the line *263 critic's FIFTH
+reading* on. **What it ran, and nothing else**: `git` reads (`log`, `show`, `ls-tree`, `grep`, `merge-base
+--is-ancestor`) on this checkout, two `gh issue view` reads (defect 2913 and decision 2902, both `OPEN`), `grep` and
+`shasum` over files, and arithmetic over lane costcut's run files. No
+sub-agent, no paid run, no build or run of any program, no commit, push, merge or GitHub write, and nothing outside the
+repository's root but three temporary copies, removed (§ For the coordinator). **Every program outcome below is a lane's or the critic's, cited, never this amendment's**; a fact no
+report holds is written *unmeasured*.
+
+### The ground: which tree each run stands on
+
+The vetoes are read on lanes' trees, each named; **a lane's tree is not `main`**, and the integrated tree is judged
+only by the CI run named last. In the order things happened (`coord/agents-live.md`, lines 727 to 813):
+
+- **The critic's fifth reading** (2026-11-28 from 19:23): lane bpp-land at **`aa97c6b3b`** (step 221v, lane bpp-win's
+  tip, stage 2 `sources 6db4796626c578a5`) against `main` at **`798281fc8`** (`sources 4d1480f26a99eb0f`), this Mac and
+  Linux arm64; Windows read from lane bpp-win's box files, against `main` at `3dd4206de`.
+- **Lane bpp-winedge** (the box, 2026-11-28): route `aa97c6b3b` against `main` `798281fc8` and the old `3dd4206de`.
+  **Lane winfibre** (the box, 2026-11-29 to 00:34): `main`'s own commits from `3a4e73863` to `798281fc8`.
+- **Lane bpp-hmc**: steps 221w (`ee679061a`), 221x (`f2571500e`), 221y (`32a4143bf`) on lane bpp-land; its gate on
+  `32a4143bf`, `sources 204566bc0ca80dac`, both arm64 platforms.
+- **Lane sigdoor**: step 228a (`d900308ee`) on lane sig4 (`90682b99d`) with lane bpp-land `aa97c6b3b` merged. **Lane
+  sig5**: step 229a (`d48c81c23`) on lane sig4.
+- **Lane route-int** (2026-11-29, 00:57): lane-route at `43ab59458`, lane bpp-land `32a4143bf` with lanes sig4, sigdoor,
+  sig5 and `main` `829f2f85d` merged. **Lane route-sig**: steps 232a (`b20551ad4`), 232b (`e2a6cf950`), 232c
+  (`672535d9a`), 232d (`da4c63aa2`) on lane-route.
+- **Lane cposix**: step 234a (`df52c4bc0`) with lane-route `da4c63aa2` merged, gate on **`5a8fb141c`**, tip
+  **`b5149f883`**, `sources 5ce639341163089b`; its *before* is lane-route at `672535d9a`.
+- **Lane r264** (panel 264's R1 and R5): steps 233a to 233i over lane-route with lane cposix merged, gate on
+  **`7e7aded97`**, `sources 3713fab2660b6bb8`. **Lane as8** (panel 264's R3): steps 235a to 235f, tip `f404a4b51`.
+- **Lane costcut**: steps 238a to 238g, lane-route `b5149f883` merged at **`00d608c30`** (stage 2 `sources
+  6aa856792bb55c3e`), its counts against `main` `991f06a12`.
+- **The integration** (21:41 to 21:48 by the log): lane-route took lanes r264, as8, spec (236a to 236c), `main`'s
+  `8cb5608ad` (lanes emitstamp, winshadow) and costcut (`390425812`), then step 241a; **pushed as `main` `a1d66991d`
+  at 22:00**, runs heroes 46309685007, Deploy site 46309684992, CodeQL 46309685197. `git merge-base --is-ancestor` reads
+  every commit named above on `main` (run here before 22:28), **but lane route-sig2's six** (240a `cdc4a29f1` to 240f
+  `649b1addb`), which stand on `lane-route-sig2` alone.
+- **What nobody has run on `a1d66991d`**: any program of the vetoes. Its verdict is the CI run's (§ The integrated tree's
+  verdict), and its callback cost is unmeasured by the author's choice of about 22:04 (`coord/before-tag.md`: asked again
+  just before the tag).
+
+### The first amendment's predictions, scored
+
+- **P4 at the sanitized levels, no shallower than the base, no room larger**: **held**, on both arm64 platforms at the
+  four builds (the critic's fourth reading at `aabd61009`, its fifth at `aa97c6b3b`), and now against the older base too:
+  3,275 at `--sanitize -O2` where `8e818cf9c` read 3,270 (`critic-win.md` § 6.1); deeper again on lane cposix's tree.
+- **The 368 bytes: 0 under P4**: **held**, 0 in every counted canary, `helper` and reproducer run on this Mac (48 of 48)
+  and in Linux arm64 (28 counted; the other 20 ASan's own end, uncounted) (`critic-land.md` §§ 2.2, 3.3).
+- **R2 across (b''): `uwx` 0 live blocks at exit on the thread's own stack, both platforms**: **held** at the four builds
+  on both (fourth and fifth readings), and again after lane cposix found its own change reading 11,000 and repaired it
+  (`hero_cb_door_frame`, its closing).
+- **The cost, under +160 instructions a callback at `-O2` here**: **failed**, scored once already by the author's word
+  (+289); by lane wincost's one definition it is +244 here on lane costcut's tree (R18).
+- **`held.hero` with the guards uncounted: at least the base's 9,000**: **held**, told at 13,107 here and 15,420 in
+  Linux arm64 (`critic-land.md` §§ 2.4, 3.3), where the base runs 100,000 (R22).
+- **The blind reading**: unrun; the author has not been asked for it since (none of the log's lines from 727 on names
+  it for panel 263).
+
+### Each seat's veto, held to what the lanes built
+
+**The ffi-pragmatist.** Its veto of (b) as stated, on `csh.hero`; its class, a correct program refused.
+
+| what | the runs, and the tree each stands on | verdict |
+|---|---|---|
+| **`csh.hero` and `cshv.hero`** (its veto's own ground, and the yield through a function value) | the fifth reading, lane bpp-land `aa97c6b3b` against `main` `798281fc8`: the lane the base at every build on both arm64 platforms; Linux `--sanitize -O2` right 3 of 3 on both sides since step 221s (`a518bc1a9`, the door's C side kept off ASan's fake stack), `--sanitize -O0` `task stack overflow` 3 of 3 on both, the base's own; x86-64 `-O0` and `-O2` right, emulated (the fourth reading at `aabd61009`; lane cposix at `b5149f883`); Windows' model `wcsh` right on the box (lane bpp-x64, read in `critic-land.md` § 6) | **lifted**, with 221s built; x86-64's sanitized builds unrun anywhere (no x86-64 sanitizer runtime in the image), the CI's Linux x86-64 leg the first |
+| **the band**: the alternation's deepest and a single callback's smallest room | `aa97c6b3b`: no build shallower and no room larger on both arm64 platforms, the sanitized builds deeper than `main` (`critic-win.md` § 6.1); lane cposix `b5149f883` deeper still at the eight (this Mac 5,460 / 1,488 / 4,094 / 1,091, Linux 5,460 / 1,637 / 4,094 / 1,169 at `-O2` / `-O0` / `--sanitize -O2` / `--sanitize -O0`), rooms the same or smaller; x86-64 `-O2` and `-O0` 5,460 and 1,637, emulated; **Windows**: kind 4 no shallower and no room larger at the four builds (lane bpp-win, `aa97c6b3b`); the fibre's `-O2` edge the edge's own motion, route against the old base indistinguishable over 30 rounds (Mann-Whitney U 533.5 of 900, p 0.21) and far deeper than `main`'s tip at `798281fc8` (1,694), lane bpp-winedge | **lifted**, with P1 and P4 (221a on), 221q and 221u (Windows) and 234a (C on POSIX) built |
+| **`main`'s own fibre loss on Windows** (`d-lane-winfibre-1`, `blocking`) | 2,546 to 2,548 deep at `3dd4206de`, 1,695 to 1,700 at `798281fc8`, three commits of the trunk each adding 16 bytes to the thunk for a mechanism that does nothing on Windows (lane winfibre, the box); the route's tree `aa97c6b3b` reads 2,543 to 2,552 and 1,092 to 1,093 at `-O0` | **not the route's**, and lifted on the route's tree; **the trunk's reading after the landing is owed**: the draft's reproducer on `a1d66991d` on the box, no shallower than 2,546 at `-O2` and 692 at `-O0` (R23) |
+| **E**, a callback resumed on another thread | `xr`, `xr2`: `main` right only by not seeing the move, its callback count false by one a round; `xe`, the same thread *entering*, refused on both sides at every build (fifth reading, § 3.2) | **told, not a correct program refused** (R16); its golden is owed |
+| **the held stacks** | `hm` released by 221t (`a4ee5f078`); `hmc` by 221w (`ee679061a`); two callbacks nested on a coroutine's own stack by 221x (`f2571500e`): `left 20000` at 64, 256 and 1,024 KiB, the four builds, both platforms (lane bpp-hmc, gate on `32a4143bf`); **still held, as w1 says**: `held.hero` (coroutines C never resumes) told at 13,107 / 15,420 where `main` runs 100,000, and a `swapcontext` whose saved context is never resumed, told at 3,855 / 4,032 at 256 KiB (lane bpp-hmc: *"`main` unrun on it"*) | **lifted where C leaves the callbacks by a jump or `setcontext` the runtime sees**; for callbacks suspended for good, **lifted only with w1 in § 13**, the price the seat accepted under w1 (the first amendment; its § 17: (b) *"needs § 13's held-memory sentence to name it"*), and w1 is not on `main` (R22, R23) |
+| **the never-allocating watchdog** (`d-lane-sig4-3`, the fifth reading's `wcb`) | repaired at `d48c81c23` (229a), its sanitized half by `d900308ee` (228a) and `b20551ad4` (232a) | **lifted, its condition built** (R19) |
+| **`d-lane-cposix-2`** (`blocking`, open): the third shape of `fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back`, an alarm inside a `SA_NODEFER` handler a jump leaves, refused in a handler's words | Linux arm64 `--sanitize` (`-O2`), 10 runs each: lane-route `672535d9a` 5 refused, lane cposix (234a) 2; plain and `--sanitize -O0` unrun by that lane; lane r264's gate (`7e7aded97`) read `callback` 71 and 0 on both platforms, one run a build, which a refusal in two runs of ten need not meet; `main` before the route unrun on it | **STANDING**: a correct program by panel 262's R1 refused in false words, the shape's records the route's own; lifted once repaired, or shown `main`'s before the route, by ten runs or more a build at both sanitized builds in Linux arm64 on `main` |
+| **`d-lane-route-sig-1`** (`blocking`): a watchdog on `main`'s thread beside a second thread | **at every form on this Mac, not under `--sanitize` alone** (step 240a's body: 0 of 48 runs right over its shapes on lane-route's runtime `da4c63aa2`, 58 of 58 after); its cause Darwin's `longjmp`, which gives the saved mask to every thread by `sigprocmask`; repaired at `cdc4a29f1` (240a) **on `lane-route-sig2`, not on `main`**; the draft: the same on `43ab59458` (lane route-int's tree); `main` before the route unrun on it | **STANDING on `main`**; lifted once lane route-sig2 lands with its gate (R21) |
+| **panel 264's R3's known cost** (a coroutine abandoned for good while a handler on it is away; defect 2522's correct inline jump, refused one step sooner) | lane as8, `6f5419690` and on (R20) | **not this sitting's veto**: no seat of panel 263 cast one on a handler's state, and the route does not make it (a callback +0 by lane as8's count); put to the author (R20) |
+
+**The compiler-engineer.** Its one veto is of (c1), which nothing here touches: **untouched**. Its class, bytes below a
+stack in a shape the route claims, and its seven conditions on (b), held to (b''):
+
+| what | the runs, and the tree | verdict |
+|---|---|---|
+| **bytes the runtime writes below a stack** (the canary's kinds 4 and 6, `helper.hero`, the defect's reproducers) | 0 in every counted run on this Mac (48 of 48) and Linux arm64 (28 counted), every counted run on x86-64, emulated (the fourth reading, `aabd61009`); the 368 bytes gone | **lifted on both arm64 platforms** |
+| **D: `helper.hero` at x86-64 `-O2`** | silent `exit 139` under Rosetta at `aabd61009`; a C program with no runtime dies the same way there, and one `push`, `mov` or `call` into the guard is delivered (fifth reading, § 2); after lane cposix's change the emulator tells it (its closing, one run a side); **no native x86-64 run, and no case of `main` holds `helper`'s shape** (`git ls-tree` of `main`'s run cases: no name of the route's with *helper*), so the CI's leg cannot judge it | **STANDING on native x86-64**, the emulator's by every run that exists; lifted once a run golden of `helper`'s shape (a recursion in a function the callback calls, its address never taken, on a coroutine's stack as `helper.hero` makes it, `CO_N` 9,000 to 100,000) is told on the CI's native Linux x86-64 leg at `-O2` |
+| **one past the alternation's deepest** (R13 item 11) | lane cposix, watchpoint a word, the eight arm64 builds | **lifted at the eight arm64 builds under the item as restated** (R15); x86-64 and Windows owe the writers named, and a callback with an argument in memory owes its run (R15) |
+| **(1) the spawn doors run in place** | built by lane bpp; every lane gate's fixpoint since (lane cposix: stage 2 and stage 3 42,520,265 bytes equal; lane bpp-hmc 42,271,608) | **lifted** |
+| **(2) CFI on every switch, and panel 258's R2 across the stacks** | CFI: lldb crosses both switches to the coroutine's entry at the four builds on both arm64 platforms, before and after C on POSIX (lane cposix), the stub then returning straight into C; R2: `uwx` 0 / 11,000 / 11,000 at the four builds on both arm64 platforms (`aa97c6b3b`; and `b5149f883` after lane cposix's own repair), and at x86-64's plain levels, emulated; **Windows**: R2 is POSIX's, panel 258's Windows arm open, ratified *"as this sitting wrote it"* (fifth reading, § 5.1); C's jump crosses the doors at exit 0 on the box (lane bpp-win); `uwx`'s case and defect 2924's skipped there for `R2_ON_WINDOWS` (221r; 241a, `a1d66991d`, after `d-lane-costcut-1` read 12 and 23 blocks live there) | **lifted on POSIX**; on Windows nothing to cross, as panel 258's text gives; its Windows arm is panel 258's open item, owed by an issue (not searched on GitHub here) |
+| **(3) the signal-guard cases** | the family's run forms 0 failed on both arm64 platforms in every lane gate since: lane sig5; lane route-sig (`da4c63aa2`); lane r264 (`7e7aded97`, at the four builds and under Guard Malloc on this Mac: `unwind` 9, `fixedbugs-287` 19, `-2522` 25, `-27` 95, `-285` 16, `-2848` 6, `-2494` 15, `coroutine` 155 / 143, `fixedbugs-2913` 10, `-2918` 3, `-2919` 44 / 27, `callback` 71) | **lifted on the lanes' trees**; the integrated tree is the CI's |
+| **(4), (5) the sanitizer's fibre annotations** | built; lane sigdoor's 228a holds every signal but a fault's across each switch under the sanitizer: defect 2873's open switch 76 of 400 to 0 of 400 at Linux `-O0`, 116 to 0 at `-O2`, 2 to 0 and 3 to 0 here, 200 runs | **lifted** |
+| **(6) a bound on held stacks, its words** | built; the told end names the stacks (*"... while 3855 callbacks C called have not returned, 3855 stacks this runtime gave callbacks holding 1073725440 bytes of it"*, fifth reading § 3.3) | **lifted**; its rule is R22's |
+| **(7) the cost** | R18 | **met at +300 on the three platforms counted, on lane costcut's tree**; no soundness veto, by the author's word |
+
+**The spec-warden.** Its veto as cast: *"any route that leaves a callback's stack unguarded while § 9 stays unmoved"*.
+
+| what | the runs, and the tree | verdict |
+|---|---|---|
+| **its letter** | `grep -c 'runs on the stack C called'` over `main`'s spec at `a1d66991d` reads 0 (run here); w1's *"and a stack this runtime gave them"* is not in line 438 (read) | **STANDING**: R13 item 9 unbuilt |
+| **its ground, P4's clause** (nothing of the runtime's on C's block before the switch) | `td` at the probe's 256-byte floor at the four builds on both arm64 platforms (`aabd61009`) and on x86-64 emulated (`b5149f883`); **Windows**: 256 at the four builds, exactly 16 bytes below C's stack pointer, C's own return address and the stub's saved `rbp` (lane bpp-winedge, `aa97c6b3b`): a bounded frame of the runtime's, 8 bytes, which is its own condition on (b), *"nothing but a bounded frame before the switch"* | **met** |
+| **c1's *"C that a callback calls runs on the stack C called the callback on"*** | `tdc` on the box, the thread's own stack and a `CreateFiberEx` fibre, four builds, both sides, 3 of 3: inside the stack C called on, the system's bounds naming it (lane bpp-winedge); Linux `--sanitize -O2` true since 221s; a function value's call through its door (`cshv`) | **met where run** |
+| ***"running out of stack aborts"*** | told every run one past the deepest at the eight arm64 builds (fifth reading; lane cposix); x86-64 D (above) | **met on arm64**; native x86-64 owed |
+| ***"where running out is C's"*** | R15: nothing below but C's own frames at the eight arm64 builds; Windows' 288 bytes at the sanitized smallest room are C's, ASan's poisoning `memset` in the model's own `_alloca`, the route's frames 128 bytes and more above (lane bpp-winedge's trace) | **met on arm64**; x86-64 and Windows as R15 says |
+| **its third finding**, the room's words naming no stack | built (compiler-engineer (6), above) | **lifted** |
+| **w1's condition** | R22 | settled there |
+| **the counts** | c1 +23, w1 +6, both +29 vendored on the spec at `deca4f570f4bd3bd` (the fourth reading); `main`'s spec has moved since by lane spec's 236a to 236c (13,924 to 14,312 real by the coordinator's log of that lane); **re-counted vendored and real: unmeasured**, one `--refresh` with c1, w1 and R16's text applied together (R23) | owed |
+
+**The historian** (advisory): unmoved; (b'') is the shape it verified for OCaml 5, C on the system stack and later
+callbacks on the current fibre.
+
+**So, per seat, on `main` at `a1d66991d`**: the ffi-pragmatist's veto on `csh.hero` lifted, its class standing at
+`d-lane-cposix-2` and `d-lane-route-sig-1`, and lifted for callbacks suspended for good only with w1 landed; the
+compiler-engineer's (c1) veto untouched, its class standing on native x86-64 (D); the spec-warden's veto standing by its
+letter, its ground met wherever it was run. **No run shows a veto no named build could lift**, as the first amendment
+found; what changed since is that every item but those marked STANDING above has its build and its runs.
+
+### What this amendment adopts, and what it does not
+
+- **R14, no route for the main question, a third time**: (b'') does not lift every veto on `main` at `a1d66991d`. The
+  defect 2913 stays open and `blocking` (`gh issue view 2913`, read: `OPEN`), and by `.claude/rules/verification.md` § Bounded discovery the milestone's tag waits on
+  it and on the `blocking` drafts above. **(b'') stays ranked first**, above (b), (c2) and (b') as the first amendment set
+  them; **recommended to the author: no ratification yet, R23 built first**, its runs on `main`, then the critic's and
+  the synthesis's reading of every veto once more, then the route put to the author.
+- **R15 to R22**, the eight questions settled below, each in its own paragraph.
+- **R23, what the landing still owes**: R13's items not lifted above, and what R15 to R22 add.
+- **R10 to R13 stand**, as amended by R15 to R22; R1 to R8 as the first amendment left them.
+
+### R15: R13 item 11 restated, *nothing below the stack but C's own frames*
+
+**The item now reads**: *one past the alternation's deepest, at every build, told every run, with nothing below the
+stack but C's own frames, each word below named by its writer.* **Why**: C's call into the callback writes C's own frame
+before any code of the route runs, so no route can tell a callback before that frame exists (the critic's fifth reading,
+§ 4); *"told with 0 bytes one past"*, as the first amendment wrote it, is unmet by every route on every platform, and
+held to its letter it would rank nothing. What c1 promises is that what lies below is C's, which is what this asks.
+
+**Measured, lane cposix** (`b5149f883`, against lane-route at `672535d9a`; `alt.hero` on a 256 KiB `malloc`'d
+coroutine, `n` the deepest plus 1 and 51, 10,000 and 100,000; each word named by a hardware watchpoint a word, one lldb
+session a word, the critic's `lx-49.sh` method), bytes below at the stop, after: **this Mac** `-O2` 17 (`c_again_` at K
+8, 16 and 24), `-O0` 0, `--sanitize -O2` 0, `--sanitize -O0` 57 (`c_again_` at K 8 to 24 and 88 to 120, K 32 to 80
+unchanged); **Linux arm64** `-O2` 1 (`c_again_` at K 8), `-O0` 1 (the same), `--sanitize -O2` 0, `--sanitize -O0` 33
+(`c_again_` at K 8 and 72 to 96). Before it the thunk's frame stood below at five of the eight. **So the restated item is
+met at the eight arm64 builds**, on lane cposix's tree; told every run, and nothing of the thunk's or the runtime's below.
+
+**Where it is not yet met**: **x86-64**, told at both plain levels under Rosetta (one past, `-O2` 25 bytes, the lowest at
+40; `-O0` 9, the lowest at 24; lane cposix), its words unnamed, the image having no debugger: owed on a native machine,
+one word a session. **Windows**, told every run with C's own bytes below by lane bpp-win's reading (17 at `--sanitize
+-O2`), the files holding the count and not the writer (fifth reading, § 1): owed, a watchpoint a word on the box (the
+lane's own single-step tracer, `p/wtrace.c` of lane bpp-winedge, is one route; unrun for this). **And a shape beside it
+nobody ran**: lane cposix hands C the trampoline only where every argument travels in a register, and *"a callback C
+may pass an argument in memory ... keeps its thunk, whose frame bounds the copy"*; for such a callback one past the
+deepest is unrun, and if the thunk's frame stands below there, the restated item is unmet for that signature and the
+direct path for it (the stub reading the arguments at C's stack pointer on AArch64, above C's return address on System
+V, the fifth reading's § 4 item 2) is owed. The run: the alternation with `wide`'s signature (ten integers, two doubles,
+a 24-byte record) one past its deepest at the eight arm64 builds, a watchpoint a word.
+
+### R16: E, a callback resumed on another thread, is told
+
+**Ruled: R13 item 12's *"right or told"* is met by *told*.** A callback C suspends inside a call it made and resumes on
+another thread is no correct program the route refuses: `main` refuses the same foreign thread *entering* a callback
+(`xe`, both sides, every build, both platforms; panel 114's R4, defect 2492's *"the refusal itself is right"*), and runs
+`xr` only by not seeing the move, its count of callbacks not returned false by one a round (lldb at the exit audit,
+fifth reading § 3.2), the count the leak gate and the room's abort then trust. And the spec's own words: values cross a
+thread only through `spawn`, `wait` and a mailbox. **A reading that held `xr` correct would hold `xe` correct**, and then
+the refusal is `main`'s since panel 114, not the route's.
+
+**The words, and where**, read on `main` at `a1d66991d` (`runtime/parts/cbstack.c`, `hero_cb_moved`, under its head *"A
+CALLBACK RESUMED ON ANOTHER THREAD, TOLD (panel 263's R13 item 12)"*): *"panic: <the function>, which C called back on
+one thread and suspended inside a call it made, was resumed by C on another thread: this runtime keeps a callback's
+stacks with the thread that entered it, and cannot run it on another"*, through `hero_signal_stop`; asked at the first
+act on the other thread, the return of the C call the callback was suspended in (`hero_cb_door_close`: `d->thread !=
+&hero_cb_thread`) or its own return, **before anything is touched**. Its test is *any other thread*, one the program
+started included, which the spec's same sentence covers: a callback's values moving to a thread the program started is
+a crossing by none of the three.
+
+**The spec**: since lane spec's 236a (`aca29b961`, on `main`), § 13 says the entry: *"a callback C calls on a thread
+of its own aborts, saying it ran on a thread this program did not start"* (line 438, read). **The resumption it does
+not say** (`grep -c -i resume` over `main`'s spec reads 1, the line's *"a coroutine it never resumes"*). **The text adopted**,
+provisional, by that anchor, to land with c1 and w1: *"... saying it ran on a thread this program did not start**, and
+one C suspends inside a call it made and resumes on another thread aborts there, saying so**."* Its count, vendored and
+real: unmeasured, taken with c1's and w1's in one `--refresh` (R23). The critic's own wording (*"a function of the
+program C calls back, or resumes, on a thread the program did not start aborts, saying so"*) is registered as the rival:
+it says less than the runtime does, a resumption on a thread the program started being refused too.
+
+**What item 12 still owes**: **its golden**. `git grep` of the refusal's words over `main`'s `tests/golden/` finds them
+only in a comment of another case's source (`fixedbugs-a-raw-installed-watchdog-...`), so no case holds the told end.
+Owed: `xr` and `xr2` (the critic's fourth reading's programs, `263-reports/evidence-fourth.tar.xz`) as run goldens,
+annotated in their sources, refused in these words at the four builds on both arm64 platforms and skipped by name on
+Windows (`makecontext`).
+
+### R17: R11 sized as C's room at the entry (`d-lane-bpp-win-2`)
+
+**Adopted, as a build to make and measure**: a runtime stack holds **the room C's stack had left at the entry**,
+`here − lo` (C's stack pointer at the entry less the known range's lowest byte), never under 64 KiB, 8 MiB where no
+range is known; its guards and its record's page as before. **Why**: it is what R11 already says in its own words, *"the
+room C's stack gave the callback ... no callback has less room than the base gave it and none more"*, which the stack as
+built does not do: sized as the known range's whole size, a callback entered deep in C's stack gets more than the base
+gave it. And it is what makes the nested choice the same in every run: `hero_cb_decide` continues a nested callback on
+its caller's runtime stack only where the room left below the door is at least C's room at the nested entry
+(`cbstack.c`, read by the draft and the critic), and with the whole range on one side of that comparison the two sides
+come within the motion of C's starting stack pointer in its reservation on Windows (the draft's question: unread why it
+moves), so the room's nested twin reads *1919 ... 1 stack* in 29 runs of 30 at `-O2` on the box and *1791 ... 2 stacks*
+in the thirtieth (lane bpp-win; 26 and 4 before 221u). With C's room at the entry on both sides, both are the program's
+own frames (the critic's reading, unrun). **By the critic's reading it refuses nothing the base ran** (the base's
+callback had exactly `here − lo` below it, and the 64 KiB floor stays): an inference, which the band's run settles. **Its
+price**: every count of the room moves, on every platform (a held stack holds less), so every case pinned to one is
+re-pinned: the 2752 and 2854 cases and their Windows twins, the loop of `longjmp`s that ends at the room's bound, and
+the four signal cases R13 item 6 re-pinned. **The runs that lift `d-lane-bpp-win-2`**: the room's nested twin 30 of 30
+at `-O2` on the box with one count; its POSIX twin's 240 runs steady as now (fifth reading § 6.4); the band at the eight
+arm64 builds and the box's four, no shallower and no room larger than `main`'s; `held.hero` and the `hmc` sizes; the
+re-pinned cases at the four builds on three platforms.
+
+**The conservative resolution, recorded**: R11 as built, the Windows twin's pin taking either count. Not adopted: a pin
+that accepts two told ends hides a choice resting on where the system put C's stack pointer, so the program's told end
+would depend on the run; robustness ranks first. **A third route nobody listed** (CLAUDE.md § RUN IT, the option set):
+the nested comparison asked against the stack's own floor rather than C's room, the stacks' sizing left alone; unbuilt
+and unmeasured, for the landing to measure beside R17 if R17's band moves.
+
+### R18: the bound of +300 instructions binds every platform the route switches on
+
+**Ruled**: the author's +300 a callback at `-O2` binds **Darwin arm64, Linux arm64, Linux x86-64 and Windows x86-64**,
+each counted by one definition against `main`'s own count on that platform at the same base: **lane wincost's**,
+instructions the thread executes per callback between `wcost.hero`'s markers at `-O2`, `(pair 2 − pair 1) / 100`,
+lldb's count on arm64 (`mcount.py`), the box's single-step tracer on Windows (`wtrace.c`), each tool calibrated (3, and
+40 for ten calls of a four-instruction function). **Why**: the author's word was given on this Mac's number because it
+was the only one counted (*"we can widen the ceiling to 300: little changes"*); the compiler-engineer's condition (7)
+names a callback's cost, not a machine's; the route runs on four platforms, and Windows' stub does work AArch64's does
+not (`xmm6` to `xmm15`, the thread block's stack fields: fifth reading § 5.3), so a ceiling held on one machine says
+nothing of the program on another. **The conservative reading, recorded**: the author's letter, this Mac alone, at +289
+by `/usr/bin/time -l` over 20,000,000 callbacks. Both are the author's to choose; the count below meets either.
+
+**Measured, lane costcut**, on its merge `00d608c30` (lane-route `b5149f883` with steps 238a to 238g; stage 2 `sources
+6aa856792bb55c3e`), against `main` `991f06a12` (lane wincost's base: Darwin 209, Linux 220, Windows 91); by this
+amendment's arithmetic over the lane's files, which agrees with its log line of 21:44: **Darwin arm64 453, +244**
+(`out/mac-after2.txt`: 45,301 and 90,600); **Linux arm64 447, +227** (`out/lx-after2.txt`: 44,701 and 89,400);
+**Windows x86-64 370, +279** (`out/box-final2.txt`, after: 37,002 and 74,002; before, lane-route's runtime under the same
+stage 2, 45,302 and 90,602, **+362**). **Under +300 on the three counted**, and on Windows only because of lane
+costcut's cuts. **Unmeasured**: Linux x86-64, and an Intel Mac's (lane cposix's x86-64 runs were under Rosetta, whose
+instructions are its translation's; the instrument is a native machine); and **the integrated tree `a1d66991d`**, by the
+author's choice of about 22:04, asked again just before the tag (`coord/before-tag.md`). What moved on a callback's path
+since `00d608c30`, by the lanes' own words: lane as8, *"a callback +0"* (502 here and 458 in Linux arm64 before and after
+its step, on lane r264's tip with lane cposix, another base); panel 264's R1, *"0 per callback"* by its
+compiler-engineer's estimate as the log records it. So the integrated cost near lane costcut's is an inference, not a
+count. **Beside it**: a C call made inside a callback costs **+132.9 / +133.1** (lane cposix, `/usr/bin/time -l`, this
+Mac; +109 when the first amendment cited it), under no seat's veto and no word of the author's, written so it is seen;
+and a jump out of a handler costs +27 more under lane route-sig2's bounded walks (R21).
+
+### R19: `d-lane-sig4-3` is a condition of the ffi-pragmatist's class, and it is built
+
+**Ruled**: the never-allocating watchdog (a C loop calling back a Heroes function that never allocates, an alarm every
+100 microseconds `siglongjmp`ing back to the loop's head, 20,000 times) is a correct program by § 13 as `main` holds it
+and by panel 262's R1, which `main` before the route ran at every build on both platforms and the route refused in words
+at the plain builds and killed under `--sanitize -O0` (fifth reading § 7): **the seat's class in its own words**, so a
+condition of the route, not a defect beside it. **Built**: `d48c81c23` (229a: a handler whose signal lands while a
+callback is decided is judged on the thread's decision stack, which `off_stack` now knows; no scan of the runtime
+stacks' registry for a handler on the thread's own stack; the decision stack sized as the thread's own), its sanitized
+half by `d900308ee` (228a, the switch's signals held) and `b20551ad4` (232a: under the sanitizer a jump onto another
+stack the runtime knows is made from that stack, the C library giving the mask back before it moves the stack pointer).
+**The runs**: the watchdog, 20 runs each, Linux arm64 `-O0` and `-O2` and this Mac `-O0`, 20 refused before and 20 right
+after (lane sig5, its tree); the shapes beside it, 10 runs each on this Mac (`SA_NODEFER`, `signal`, `longjmp`,
+`_longjmp`, `SA_ONSTACK`, an allocating callback, two threads, the raw install), right, or stopped at the jump in panel
+258's words where the callback allocates; under `--sanitize`, the case (`run/fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided`)
+clean 2 to 10 of 10 here and 0 to 10 of 10 in Linux arm64 (lane route-sig, 232a, on lane-route); and the run form at the
+four builds on both platforms green in lanes route-sig's, cposix's and r264's gates, but once on this Mac at `--sanitize`
+in lane cposix's, the case's own count printing 20,001 for 20,000, a race in its header's C (`d-lane-cposix-1`,
+`adjacent`; 52 runs apart read 20,000 on each side). **So lifted, its condition built.** The critic's own count, 20 of
+20 at the four builds on both platforms on one tree, has not run as one: owed on `main` (R23), cheap beside the rest.
+
+### R20: panel 264's R3's known cost, a correct program refused
+
+Lane as8 built R3 (steps 235a to 235f, on `main`): after every call of an `extern` function the emitted C asks whether a
+signal handler of C's on the thread stands, and stops the program before its next line where one does
+(`selfhost/emit/c_returned.hero`, `hero_c_returned` in `runtime/parts/sigguard.c`). **What it buys, measured**: `q8d`
+(a handler's jump out of C's `malloc`), which corrupted glibc's heap 20 runs of 20 on the runtime before it, refused 26
+of 26 in Linux arm64 and 16 of 16 here; `q8s`, its seen-save twin, which R1 alone let corrupt the heap 4 of 4, the same.
+**What it costs**: **a correct program refused**, pinned as
+`run/fixedbugs-c-returning-into-the-program-while-a-handler-left-for-good-on-an-abandoned-coroutine-stands-is-refused`
+(its header, read on `main`: the handler's coroutine abandoned for good, its signal having interrupted `raise`, *"so the
+program is correct by POSIX's letter"*; *"MUST BE REFUSED at `cr_run`'s return, a known cost of a correct program"*),
+because at the return the runtime holds the same state for it as for a program an unseen save brings back; and defect
+2522's correct inline jump, refused since the author's ruling B of 2026-11-20, now refused one step sooner, before
+`escaped` is printed. Its instructions: 2 a return where no handler of C's has run, 36 here and 52 in Linux arm64 once
+one has, +3 a handler's delivery, +0 a callback. Its residue: `q8o` (a handler judged ended whose signal interrupted C's
+`malloc`), POSIX's undefined behaviour, unrefused.
+
+**Ruled**: **not a veto of this sitting's seats**: no seat of panel 263 cast one on a handler's state, and the route does
+not make the refusal (*"a callback +0"*). **Kept**, by CLAUDE.md § Precedence: robustness ranks first, and the runtime
+cannot tell this program from one whose heap the next line corrupts, which is measured; a told end over a corrupted heap.
+**Put to the author with this amendment**, because the author's reading of panel 264 (02:23) came before the cost was
+measured (21:20): the recommendation is to keep it, its reason the 20 of 20 above. **What it owes the spec**: § 13 says
+no return from C may abort (`grep -c 'returning into the program'` over `main`'s spec reads 0), so on `main` today a
+correct program is refused in words no sentence of the spec announces; lane as8's two sentences
+(`coord/as8-spec-draft.md`, A1 and A2) are lane spec2's to land by anchor, counted for real, before the tag.
+
+### R21: what lane route-sig2 still owes
+
+Lane route-sig2's six commits stand on `lane-route-sig2` alone, **none on `main`** (`git log main..lane-route-sig2`,
+read): **240a** (`cdc4a29f1`, `d-lane-route-sig-1`'s repair: on Darwin a jump gives its buffer's mask to the jumping
+thread alone, and an image's `sigprocmask` is the calling thread's; 0 of 48 right to 58 of 58 over its shapes, this Mac,
+every form, lane-route's runtime `da4c63aa2` against its own); **240b** (`0430606db`: a jump or `setcontext` landing on
+another claimed thread's own stack refused before it is made; before, a second thread ran `main`'s code on `main`'s stack
+and the runtime said the false *"1 thread(s) never waited for"*); **240c** (`20c18cdc5`, **the bounded walks**: the
+eight walks of route (b'')'s lists that had no bound, enumerated from `cbstack.c`'s 31 loops, each counted against what
+the records can hold, past it a stop naming the walk; proven live by a tests' hook, `HERO_CB_TEST_HOOKS`, defined only in
+the copy of the runtime the `special` suite's new check builds, so no program's runtime carries it: before, 4 of 4 deaf
+to `SIGTERM` and killed at 65 s; after, 4 of 4 at exit 134 within a second; **+27 instructions a jump out of a handler**,
+1,327 to 1,354, 2.0%, lldb, this Mac, `-O2`); **240d and 240e** (`8b8e0fc58`, `0d128d44a`: the decision stack's key
+`hero_cb_dkey`, which the stub reads by name on Darwin, kept as an object, so a runtime compiled at `-O3` links;
+`d-lane-route-sig2-1`, `blocking`); **240f** (`649b1addb`: the new watchdog case's `setjmp` round installs its handler
+`SA_NODEFER`, glibc's `longjmp` giving back no mask).
+
+**What it still owes, before `d-lane-route-sig-1` lifts on `main`**: its gate's Linux arm64 runs (240f's body:
+*"Linux arm64 is the lane's next run"*), the rest of its gate as its brief sets it, its closings in `coord/closing/`
+(none there when this amendment listed the folder, before 22:28), its drafts in closed form (`d-lane-route-sig-1`,
+`d-lane-route-sig2-1`, and `d-lane-route-sig2-2`, `adjacent`), and the merge into `main`. **What it leaves unreached, said by its own bodies**: on
+Darwin the mask a `setcontext` or `swapcontext` loads (by `sigprocmask` inside the shared cache, unexported); a
+`swapcontext` landing on another thread's stack, and a landing on another thread's alternate or decision stack; and
+whether `nest-CA`'s 7 h 37 min was such a cycle, unrun. **On `main` meanwhile**: `hero_cb_dkey` is declared at
+`runtime/parts/cbstack.c:1511` without `used` (read), the line 240d repairs, so `special`'s `-O3` check is to be
+expected red on the CI's Darwin leg, an inference from lane route-sig2's run on lane-route's runtime (unrun on `main`).
+
+### R22: w1 stays the text, though the warden's own condition for w1b is met
+
+**The warden's condition**, in its words: *"the seats' measured S and a correct program's count of suspended callbacks
+passing 1 GiB ÷ S, which makes w1b (+20, a lower bound) the text"*. **Measured**: since 221t, 221w and 221x the route
+gives back the callbacks C leaves by a jump or a `setcontext` in every shape run (`hm`, `hj`, `hjc`, `hmc`, two
+nested, `left 20000`, R13 item 6's shapes); what it still holds is **callbacks suspended for good**, the case w1 names (*"a coroutine it
+never resumes"*): `held.hero` (64 KiB coroutines), told at the 13,107th here and the 15,420th in Linux arm64 where `main`
+runs 100,000 (`critic-land.md` §§ 2.4, 3.3), and a `swapcontext` whose saved context is never resumed, told at 3,855
+here and 4,032 in Linux arm64 at 256 KiB (lane bpp-hmc). **So a correct program's count passes 1 GiB ÷ S, and by the
+warden's own words w1b is the text.**
+
+**Adopted nonetheless: w1**, counted against the room with the live stacks, its told abort at 1 GiB. **Why**, by
+CLAUDE.md § Precedence as the author amended it on 2026-11-22 (*the most robust solution always wins ... the
+spec-warden's vetoes yield to it*): w1b bounds held stacks by nothing but the system's refusal to map one, which with a
+lazily committed `mmap` *"may never meet before an untold kill (Linux's OOM killer, as recalled, a question)"*, the
+warden's own reading, *"less robust, so second"*; and panel 259's amendment made the abort ending a loop of abandonment
+the told one whatever was abandoned. A told abort at a bound the spec states, over an end nobody tells. **What w1 costs,
+said**: `held.hero` and the never-resumed `swapcontext`, correct programs `main` runs, refused at the bound in words;
+the ffi-pragmatist accepted that price under w1 (the first amendment), so it is lifted only with w1 in § 13 (R23).
+Beside it, an inference unrun: `held.hero`'s own C keeps a 64 KiB coroutine stack of its own for each callback it
+leaves suspended (where it takes them from, unread here), so at the bound the program already holds about as much.
+**w1b is recorded as the text the warden's condition gives**, for the author to choose; it is not this amendment's.
+
+### R23: what the landing still owes, on `main`
+
+Each item names what judges it; every run is on `main` (or a lane merged into it before the run), at the run form's four
+builds on both arm64 platforms unless it says otherwise. **When every item stands, the critic and the synthesis read
+every veto once more on these runs and no others, and the route goes to the author.**
+
+**The spec-warden's letter, and the texts the route carries**
+
+1. **c1 in § 9's last bullet** (`spec/heroes-spec.md:340-341` on `main`), **`spec-w1` and R16's sentence in § 13's
+   line 438**, each by its anchor over `main`'s spec as it stands then (lane spec2's § 13 work, as8's A1 and A2 among
+   it, landing on the same line); one `heroes measure spec/heroes-spec.md --refresh` for the real count of what lands;
+   the pins and the ledger's row; the `spec` suite and the net's own tests; the site's build, and the push that
+   publishes it (`spec/heroes-spec.md` is in `deploy-site.yml`'s `paths:`). **c1 lands only with items 2, 5, 8 and 9 below
+   and the CI's native x86-64 verdict**, R13 item 9's rule (*"only with items 2, 12, 14 and 15"*) as it now reads.
+
+**The ffi-pragmatist's class**
+
+2. **E's golden** (R16): `xr` and `xr2` refused in `hero_cb_moved`'s words at the four builds on both arm64 platforms,
+   skipped by name on Windows.
+3. **`d-lane-cposix-2`**: repaired, or shown `main`'s before the route; judged by ten runs or more a build of the case's
+   third shape at `--sanitize` and `--sanitize -O0` in Linux arm64, every one right.
+4. **Lane route-sig2 merged with its gate** (R21): `d-lane-route-sig-1` and `d-lane-route-sig2-1` closed; its cases at
+   the four builds on both platforms; the `special` suite's walks check and `-O3` check green on this Mac.
+5. **`d-lane-winfibre-1`'s reproducer on `main`**, the box: no shallower than 2,546 at `-O2` and 692 at `-O0`.
+6. **R19's count**: the watchdog, 20 runs a build at the four builds on both arm64 platforms, every one right.
+7. **R17 built and measured**, the runs R17 names; `d-lane-bpp-win-2` closed by the box's 30 of 30.
+
+**The compiler-engineer's class**
+
+8. **D**: a run golden of `helper.hero`'s shape, told on the CI's native Linux x86-64 leg at `-O2`.
+9. **R15's owed runs**: x86-64's words one past named on a native machine; Windows' named on the box; the alternation
+   with `wide`'s signature one past its deepest at the eight arm64 builds, and the direct path for it if the thunk's
+   frame stands below.
+
+**The rest of R13**
+
+10. **R13 item 8, the compiler not slowed**: `tests/harness/latency.hero compare` of the compiler before the route and
+    after it, the machine still, and the eleven examples that declare `hero_thread_spawn` timed beside it. **No report
+    read here names such a run** (searched: the coordinator's log from line 727 on, and every closing the brief names,
+    for `latency` and `compare`), so it is owed, unrun.
+11. **R13 item 10's two unread notes**: `selfhost/emit/callback_guard.hero:28-30` and `runtime/parts/thread.c`'s guard,
+    read and rewritten where stale. Read here and lifted: `cbstack.c`'s head no longer calls itself a prototype
+    (*"Built to the amendment's list and put to the critic"*); design.md's Coroutines row (`:3642`) carries its dated
+    line; `runtime/parts/stack.c` holds no `199i` (`grep`).
+12. **R13 item 11's `held.hero`, told in the stacks' words**: no run case of `main` is named for it (`grep` of the run
+    cases' names for *held* and *suspend*: none of the route's), so its golden is owed beside `hmc`'s.
+13. **R18's counts**: the integrated tree's, if the author asks for it before the tag (`coord/before-tag.md`); Linux
+    x86-64's on a native machine.
+14. **R13 item 19**: decision 2902's `## Prior art` (cgo and OCaml 5, as the historian verified them), written when the
+    route is ratified, after their pages are re-read.
+15. **The integrated tree's verdict**: the CI run 46309685007, read per veto as the next section lists.
+
+### The integrated tree's verdict: the cases of run 46309685007 that judge each veto
+
+The run is the heroes workflow on `main` at `a1d66991d` (the log, 22:00); the coordinator fills in each line when it
+ends. Names are run cases under `tests/golden/run/` on `main` (`git ls-tree`, read here), or a prefix ending `-`; *skipped
+on Windows* means named in `main`'s `tests/harness/platform_skips.hero` (read here). **A green line proves a case's one
+run a build; a draft whose failure comes two runs in ten is judged by its own count (R23), not by this run.**
+
+**The ffi-pragmatist**
+
+- *`csh.hero` and its function-value shape*:
+  `fixedbugs-2913-shared-stack-coroutines-measuring-and-copying-their-stack-inside-a-callback-run-right`,
+  `fixedbugs-2913-shared-stack-coroutines-reached-through-function-values-inside-a-callback-run-right`. Verdict: ____
+- *the band and a single callback's room*:
+  `fixedbugs-2913-a-c-and-heroes-alternation-and-a-callback-with-little-room-run-right-as-deep-as-the-base-ran-them`,
+  `fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it`,
+  `fixedbugs-2913-a-callback-of-ten-integers-two-doubles-and-a-record-each-way-is-handed-them-as-c-passed-them`.
+  Verdict: ____
+- *the held stacks*: `fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back`,
+  `fixedbugs-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-their-stacks-back`,
+  `fixedbugs-nested-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-both-stacks-back` (the three
+  skipped on Windows); `fixedbugs-2752-` (six; the POSIX two skipped on Windows, their `-on-windows` twins judged there),
+  `fixedbugs-2854-` (two, the same), `fixedbugs-a-loop-of-longjmps-` (three, the same),
+  `fixedbugs-coroutines-holding-large-values-resumed-in-either-order-each-give-their-own-room-back`,
+  `fixedbugs-three-coroutines-holding-large-values-resumed-in-every-order-each-give-their-own-room-back`. Verdict: ____
+- *E*: the entry's refusal, `fixedbugs-2492-a-heroes-function-c-calls-on-a-thread-of-its-own-is-refused-naming-what-to-do`,
+  `a-callback-a-librarys-own-worker-thread-calls-is-refused`,
+  `fixedbugs-2494-a-heroes-function-a-c-handler-calls-on-a-thread-c-made-is-refused`; **the resumption: no case** (R16).
+  Verdict: ____
+- *the watchdog* (R19): `fixedbugs-a-watchdog-jumping-out-of-callbacks-as-they-are-decided`,
+  `fixedbugs-a-raw-installed-watchdog-jumping-out-of-callbacks-that-call-c-runs-on-either-stack`,
+  `fixedbugs-a-watchdog-jumping-off-a-callbacks-stack-lands-where-the-sanitizer-was-told`,
+  `a-watchdog-jumping-out-of-the-allocator-is-stopped-at-the-jump` and
+  `fixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump` (both skipped on Windows).
+  Verdict: ____
+- *`d-lane-cposix-2`*: `fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back`, the Linux
+  arm64 leg's `--sanitize` builds (a red confirms the draft; a green does not lift it). Verdict: ____
+- *`d-lane-route-sig-1`*: **no case on `main`** (its cases are lane route-sig2's); not judged by this run.
+- *panel 264's R1 and R3, beside the vetoes* (R20): `fixedbugs-c-returning-` (seven, skipped on Windows),
+  `fixedbugs-2522-a-correct-inline-jump-out-of-a-handler-is-refused-in-words-never-false`, `fixedbugs-2919-`,
+  `fixedbugs-2918-`. Verdict: ____
+
+**The compiler-engineer**
+
+- *bytes the runtime writes below a stack* (and, on the Linux x86-64 leg, their first native runs):
+  `fixedbugs-2913-a-callback-recursing-past-a-coroutines-malloc-stack-is-told-with-nothing-written-below`,
+  `fixedbugs-2913-a-callback-recursing-past-a-coroutines-stack-in-a-static-array-is-told-with-nothing-written-below`,
+  `fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below`,
+  `fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts`. Verdict: ____
+- *one past, R15*: `fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it`
+  (its count says *0 below*; the words' writers are no run's of the CI). Verdict: ____
+- *D*: **no case on `main`**; not judged by this run.
+- *(2) R2 and CFI across the stacks*: `unwind-` (nine; `unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held`,
+  the `uwx` case, skipped on Windows), `fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns`
+  (skipped on Windows since 241a), `fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back`,
+  `abort-calls-` (seven; `abort-calls-through-a-callback-from-c` the abort's walk across a door and an entry). Verdict: ____
+- *(3) the signal family*: the run form's cases matching `unwind`, `fixedbugs-287`, `fixedbugs-2522`, `fixedbugs-27`,
+  `fixedbugs-285`, `fixedbugs-2848`, `fixedbugs-2494`, `coroutine`, `fixedbugs-2913`, `fixedbugs-2918`, `fixedbugs-2919`,
+  `callback`, the lanes' narrowing words. Verdict: ____
+- *(1) the spawn doors, and the census of emissions*: the two-stage build of each leg, and the suites `emission`,
+  `emit`, `determinism`, `wholes` and `descriptors`. Verdict: ____
+- *(7) the cost*: no case; R18.
+
+**The spec-warden**
+
+- *its letter*: no case can lift it until c1 lands; the `spec` suite judges `main`'s spec as it stands (panel 262's R1
+  and this sitting's R1, landed). Verdict: ____
+- *its ground*: shape D, `fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes` (c1's *"where running
+  out is C's"*); the function value's door, `fixedbugs-2913-shared-stack-coroutines-reached-through-function-values-inside-a-callback-run-right`;
+  *"running out of stack aborts"* on native x86-64, the bytes-below cases above on the Linux x86-64 leg. Verdict: ____
+
+**Beside the vetoes, for the coordinator to read in the same run**: the Darwin leg's `special` suite (`-O3` check; R21
+expects it red, an inference unrun on `main`); and how the Windows leg treats the nine `fixedbugs-2913-` cases, whose
+header includes `ucontext.h` (`fixedbugs-2913-counting-canary.h:25`, read) and none of which `git grep` finds named in
+`main`'s `platform_skips.hero`: a question, the run's to answer; a red there is a skip owed, not a veto.
+
+### The blind reading, registered (nothing paid)
+
+Its arms grow by R16's sentence: **`now`**, `main`'s spec at the landing; **`adopted`**, `now` with c1, w1 and R16's
+sentence; **`rival`**, `adopted` with c2 for c1 and the critic's sentence for R16's. Programs: the first amendment's, and
+`xr` with `xe` beside it. Still the author's to authorise; its size by the first amendment's inference, about 12 USD for
+three arms, unmeasured.
+
+### What is open and unrun
+
+- **On `main` at `a1d66991d`, every program of the vetoes**: the CI run is the first.
+- **Native x86-64**: D, the words one past, the sanitized builds, the cost.
+- **Windows**: the words one past; R17's nested twin; `main`'s fibre after the landing; R2's Windows arm (panel 258's).
+- **A callback with an argument in memory, one past its deepest** (R15).
+- **R17's band, held stacks and re-pinned counts on three platforms**; the third route beside it.
+- **`d-lane-cposix-2` on `main`, and on `main` before the route**; **`d-lane-route-sig-1` before the route**.
+- **The compiler's speed under the route**; the eleven spawn examples' cost; the integrated tree's callback cost.
+- **c1's, w1's and R16's counts**, vendored and real, on `main`'s spec as it now stands; the blind reading.
+
+### For the coordinator
+
+- **No route is put for ratification**: the author is owed the result in ten lines, and four of this amendment's rulings
+  are the author's to turn: R16's sentence (and its rival), R17 (and the conservative pin), R18's reach (and the letter,
+  this Mac alone), R22's w1 (and w1b, the warden's own condition's text); and R20, panel 264's R3's known cost, measured
+  after the author read that sitting.
+- **The order R23 suggests**: lane route-sig2's gate and merge first (it holds a `blocking` repair and the `-O3` link);
+  then the drafts `d-lane-cposix-2` and R17 in lanes of their own (both in `cbstack.c`, so one after the other, or one
+  lane); the goldens of items 2, 8 and 12 beside them; the spec's texts last, with lane spec2's § 13 work, by anchor.
+- **Read beside the run**: `special` on the Darwin leg (R21), and the nine `fixedbugs-2913-` cases on the Windows leg.
+- **Nothing of this amendment ran a program**; its files are this one, under `.claude/worktrees/panel263-amend2-scratch/`.
+  **One breach of a hard stop, said**: three read-only copies of `main`'s files (the run cases' names, the spec, the
+  skip list) were written to the session's scratchpad under `/private/tmp/` from about 22:21, outside the repository's
+  root, against CLAUDE.md § Hard stops; removed at 22:35, nothing else written there.
+
+**Added 2026-11-30 by the coordinator:** the draft was written at 22:38 on 2026-11-29 into
+`.claude/worktrees/panel263-amend2-scratch/amendment-2.md`, which the sweep removed at about 08:25 on 2026-11-30 (six
+hours idle, no tracked file naming it); the clerk rewrote it from its own context, word for word by its account, into
+`.claude/worktrees/rebel-scratch/coord/263-amendment-2.md`, and this file is that rewrite. It is the clerk's draft, not
+yet beneath the sitting: push 2 (`b6e6d241e`) and the lanes after it have built several of its R23 items since.
+
+## Amendment of 2026-11-30: R23 as built, every veto read once more
+
+**Resolution adopted: provisional — author ratification pending.** **Route (b'') is adopted for the main question (R24),
+on the tree push 4 carries: on `lane-push4` at `8530af2de` every seat's veto is lifted, each with what stays unmeasured
+said, and no row stands on a finding against the route.** Read on R23's fifteen items as the lanes built them since the
+second amendment's draft (lanes r23-goldens, spec2, route-sig2's landing, fakestack, ci13win, winsan, sighold, sigjudge,
+push2, push3, twofibres, winemit, r23measure, statics, pin2870, note2242 and widedirect) and on the CI's runs of push 2
+(`b6e6d241e`, run 46373339147) and push 3 (`452ff4766`, run 46476903666). **On `main` as it stands (`02accc86d`: push
+3's `452ff4766`, which is `origin/main`, and three local commits, SITE's 270c and two records) one row does not hold**:
+lane r23measure found the thunk's frame below the stack, one past the alternation's deepest, for a callback whose C type
+passes arguments in memory, at 5 of the 8 arm64 builds (R23 item 9), the compiler-engineer's class, the last clause of
+c1 as § 9 has stated it since push 3, and the runtime's own words at those builds; lane widedirect's `aaed22e19` repairs
+it, on its lane and `lane-push4`, not on `main`. **So, as the sitting's second amendment read a repair that had not
+landed (R21, lane route-sig2's), R24 takes effect on `main` when push 4's merge of lane widedirect, `96946a249`, is an
+ancestor of `origin/main`**, its CI the verdict listed below; until then R14 stands on `main`. Beside the vetoes this
+reading finds: **c1 landed in § 9 at push 3 before two of the four items R23 item 1 made its condition** (R27); the
+thunk kept where a callback's stacked bytes cannot be counted, R15 unmeasured there (R26); R17's property held by no
+case since its pins dropped the count (R28); and three Darwin jobs of push 3's CI that never ran (no runner). CLAUDE.md
+§ 4 and § Precedence bind this amendment as they bound the sitting and its two amendments: what lifts every seat's veto
+is adopted, or nothing is, and a veto lifted by a condition is lifted only with that condition built.
+
+Drafted 2026-11-30 from 22:59 (`date`: 23:09 at the first write) by the critic and the synthesis's clerk, from the
+coordinator's brief (`.claude/worktrees/rebel-scratch/coord/amend3-brief.md`), having read whole the second amendment's
+draft (`docs/panel/263-reports/synthesis-amendment-2-draft.md`, R14 to R23) and lane r23measure's report
+(`docs/panel/263-reports/r23-runs.md`); every closing of `coord/closing/` written since 2026-11-29 22:00 (`ls -lt`:
+`widedirect`, `d-lane-statics-1` and `-2`, `d-lane-closeprep-1`, `d-lane-ci14-triage-1` to `-3`, `d-lane-cposix-1`,
+`d-lane-fakestack-1` to `-3`, `d-lane-spec2-1`, `d-lane-sigjudge-1` and `-2`, `d-lane-sighold-1` and `-2`, `cposix2`,
+`bppwin2`, `fakestack`, `d-lane-ci13-triage-1` to `-3`, `d-lane-route-sig2-1`, `route-sig2-walks`,
+`d-lane-route-sig-1`); the open drafts `d-lane-statics-3`, `d-lane-route-sig2-2` and the closed-form
+`d-lane-r23-goldens-1` (`coord/issues/`); the bodies of steps 242a, 245a, 245b, 243c and 253a and `git log -p` of
+`spec/heroes-spec.md`; lane widedirect's notes and cost files (`.claude/worktrees/lane-widedirect-scratch/`); the
+comment over `HERO_CB_FOLD` in push 4's `runtime/heroes_runtime.h`; the coordinator's log (`coord/agents-live.md`) from
+2026-11-29 17:49 on; `coord/before-tag.md`, `coord/before-push2.md` and `coord/close/close-issues.md`; and the CI's logs
+under `.claude/worktrees/rebel-scratch/logs/ci14/` (push 2) and `ci15/` (push 3). Lane r23-goldens' scratch no longer
+stands; its items are read from the commits 245a to 245c on `main`. **What it ran, and nothing else**: `git` reads
+(`log`, `show`, `diff --stat`, `ls-tree`, `merge-base --is-ancestor`) on this checkout; `gh issue view` of decision 2902
+and defect 2913 (both `OPEN`, read at 23:06); `gh run view` of runs 46373339147, 46476903666, 46373339121 and
+46476903584 (their conclusions) and of 46476903666's jobs; `grep`, `sed` and `awk` over files and logs; `date`. No
+sub-agent, no build or run of any program, no paid run, no commit, push or GitHub write. **Every program outcome below
+is a lane's, the CI's or an earlier reading's, cited**; a fact no document holds is written *unmeasured*. **Said,
+against CLAUDE.md § Hard stops**: one listing of `.claude/worktrees/` (32 KB) was saved by the session's harness, not by
+a command of this clerk, at
+`/Users/joseph/.claude/projects/-Users-joseph-Temp-heroes-heroes-lang/9d1670cb-db5d-4975-9d5b-1db104217e45/tool-results/bww6m8n0z.txt`,
+outside the repository's root; left where the harness put it, nothing else written there.
+
+### The ground: which tree each reading stands on
+
+- **Push 2**, `main` `b6e6d241e` (pushed 08:24): lanes r23-goldens (245a to 245c), spec2 (242a, 242b; c1 out again at
+  248a), route-sig2 (240a to 240g: `60344f5f1` is an ancestor of `b6e6d241e` and not of `a1d66991d`), fakestack's 243a,
+  ci13win, winsan, sighold. **Its CI, run 46373339147, `failure`**: every red named in its logs (38 `FAIL` lines, 32
+  distinct, in fourteen of the fifteen failed jobs' logs, read here; the fifteenth, Windows' `emission 1/2`, holds a
+  failed fetch, not its log) is one lane ci14-triage assigned, and each was repaired in push 3 (the room's counts by
+  243c, the watchdogs by 249a, 249f and 251b, the transcribed 2919 twin by 250a, the two fibres by 251a, Windows'
+  handler case skipped by 252b, Windows' emissions by 252a). Deploy site 46373339121 `success`.
+- **Push 3**, `main` `452ff4766` (pushed 18:46): fakestack's 243b and 243c, sigjudge (249a to 249f), push3 (250a to
+  250d; **253a, c1 back in § 9**; 253b), twofibres (251a, 251b), winemit (252a to 252c). **Its CI, run 46476903666,
+  `failure`**: 41 green, 9 red, 3 never run; the reds four kinds, the skip count (254b), `runtime/threads` (254a), the
+  raw-installed watchdog hung at `--sanitize` in both Linux legs (254c), the mutual recursion's pin at Linux x86-64
+  `-O0` (256a); **the three never acquired a runner** (`gh run view --json jobs`, read here): `Darwin arm64` (the build
+  job, whose twins on the other legs ran the net's own tests, red there on 254b's count), `the net 3 of 9 (run 3/4,
+  probe)` and `the net 6 of 9 (determinism 2/2, corpus)`, so a quarter of the `run` cases has no Darwin verdict on push
+  3's tree. Deploy site 46476903584 `success`: § 9's c1 is published.
+- **Lane r23measure's trees**, `98566c1ff` and `cc85d151e`, both ancestors of `main` (push 3's).
+- **Push 4**, `lane-push4` at **`8530af2de`**, not pushed (the log, 22:59: waiting on SITE's head, site paths alone):
+  statics (254a to 254c, merge `255d96263`), pin2870 (256a, merge `9343cfe81`; 257a), note2242 (258a), widedirect (255a
+  `aaed22e19`, 255b `5b6cbffe5`, merge `96946a249`, re-blessed at 257b). `git diff --stat main lane-push4 -- spec
+  runtime selfhost/emit` (run here): `spec/` unmoved; the runtime's moves `cbstack.c`, `heroes_runtime.h`, the two guard
+  headers, `unwind.c` and `rebind_decode.c`. Lane widedirect's gate was cut by the author's word of 21:52 to the
+  fixpoint, its own tests, its cases, R15's watch after the repair and the bless: in Linux arm64 it ran `fixedbugs-2913`
+  (15 passed) and the watch, not the callback family's other forms, which push 4's CI is the first to run there on its
+  stub.
+
+### R23, item by item
+
+| item | what stands, the commit and the runs | verdict |
+|---|---|---|
+| **1. c1 in § 9, `spec-w1` and R16's sentence in § 13** | w1 (*"and a stack this runtime gave them"*) and R16's sentence (*"and one C suspends inside a call it made and resumes on another thread aborts there, saying so"*) in line 438 since 242a `ec8af32bf` (push 2); c1 out at 248a, **back at 253a `98566c1ff`** (push 3), line 341 (all three read here on `main`); real 14,489 to 14,517 (+28), vendored 11,018 to 11,041, the ledger's row 11041, `spec` 38/0 and `records` 32/0 (253a's body); the site published by Deploy site 46476903584. **Its condition**, *"c1 lands only with items 2, 5, 8 and 9 below and the CI's native x86-64 verdict"* (restated in `coord/before-push2.md`): 253a's body names item 8 alone; items 5 and 9 were read by lane r23measure at 19:47, an hour after push 3, and item 9 read **unmet** | **stands as text; landed out of its order** (R27) |
+| **2. E's golden** | 245a `648026bd5`: `fixedbugs-2913-a-callback-c-suspends-on-one-thread-and-resumes-on-another-is-refused` and `...-a-callback-holding-values-c-suspends-...-is-refused`, `hero_cb_moved`'s words, exit 134, the four builds on both arm64 platforms (14 of 14 `run fixedbugs-2913`); skipped on Windows by name (245a, 245c); in no `FAIL` line of push 2's or push 3's CI (`grep` of the failed jobs' logs; a green job prints none), the skip list naming them for Windows alone | **stands** |
+| **3. `d-lane-cposix-2`** | repaired at 243b `e37801bd0` (`cposix2.md`): a jump leaving the innermost handler the record holds leaves the handlers nested past it too; the cause measured first (`depth 0 lost 29`); the draft's third shape at both sanitized builds in Linux arm64, 2 of 60 refused before, **60 of 60 right after**, and 10 of 10 each again at 243c's tree; new case `fixedbugs-a-jump-out-of-handlers-nested-past-the-record-ends-them-all` (12 of 12 at the four builds, before refused 12 of 12); on `main` since push 3, its two cases in no `FAIL` line of push 3's CI (one run a build). The ten-run count is the lane's tree's, before push 3's later runtime steps (249a to 251b) | **stands** |
+| **4. lane route-sig2 merged with its gate** | 240a to 240g on `main` since push 2; `d-lane-route-sig-1` (240a `cdc4a29f1`: 0 of 48 right before, 58 of 58 after, this Mac, every form) and `d-lane-route-sig2-1` (240d, 240e: the `-O3` link) in closed form, unfiled; its cases at the four builds: the four threads' `--sanitize` SEGV in Linux arm64 (`d-lane-route-sig2-3`) repaired by 243a `820d6eb2c` (10 of 10 at both sanitized builds, `fakestack.md`), the Guard Malloc refusals on Darwin (`d-lane-fakestack-2`) by 249a `8b602fbb5` (30 of 30), the Windows header case skipped by 252b; `special` 16/0 on this Mac at the lane's gate and on push 3's CI in the Darwin, Linux arm64 and Linux x86-64 logs (read here: the `-O3` check and the walks' check among the 16) | **stands** |
+| **5. `d-lane-winfibre-1`'s reproducer on the box** | lane r23measure, clang 20.1.8: `-O0` 1,089 (`98566c1ff`) and 1,092 (`cc85d151e`) by median against **692**; `-O2` **2,543.5** and **2,549.5** by median over 20 rounds a tip, the trunk at `3dd4206de` beside it in the same rounds 2,547 and 2,545.5, not told apart (Mann-Whitney p 0.24 and 0.09); `n` 2,000 and 640 right at every binary | **stands by R25's reading**; by the letter's bare 2,546, `-O2` falls 2.5 short in one session of two |
+| **6. R19's count** | lane r23measure at `cc85d151e`: this Mac, the 14 `watchdog` cases 20 of 20 at the four builds and under Guard Malloc; Linux arm64, the 12 that run there 20 of 20 at the four builds, the two Boost cases skipped (no `boost_context` in the image) and judged by their transcribed twins; at `98566c1ff` R19's own case read 18 of 20 at Linux `--sanitize -O0`, the case header's race, repaired by 251b `9fc660c96` (`d-lane-cposix-1`) | **stands** at `cc85d151e`; push 4's runtime moves (254a, 255a) unmeasured on the count, one run a build on push 4's CI |
+| **7. R17 built and measured** | 243c `6a3c2eed6` (`bppwin2.md`): a runtime stack holds `here − lo` to the byte, never under 64 KiB; **the box's nested twin 30 of 30 at `-O2` with one count** (1,791 callbacks, 2 stacks; before R17 30 of 30 at 1,919, 1 stack, the draft's 1 in 30 not met in that sample), **under clang 23.1.1, the CI's 20.1.8 unrun for it**; in Linux arm64 the nested case takes its own stack at `-O0` and `-O2` under 8 and 16 MiB; the room's form 22 of 22 under both limits there, 22 here, the box's four builds right. **The band after R17**, read off lane r23measure's control on push 3 (`alt`): this Mac 5,460 / 1,488 / 4,094 / 1,076, Linux arm64 5,460 / 1,637 / 4,094 / 1,169, against the base's 3,274 / 778 / 2,044 / 677 and 3,275 / 817 / 2,337 / 707 (`critic-win.md` § 6.1); the box's `walt` 2,729 / 1,169 / 2,338 / 909, lane bpp-win's route to the level, the base 2,728 / 743 / 2,333 / 627: **no build shallower than the base**. **Unmeasured since R17**: the smallest rooms (`n` 0, `n` 1), `held.hero`'s and `hmc`'s sizes, the POSIX twin's 240 runs. The room's cases pinned by the abort's words without the count (R28) | **stands, with what stays unmeasured said**; `d-lane-bpp-win-2` closed form |
+| **8. D on the CI's native Linux x86-64 at `-O2`** | 245a's case `fixedbugs-2913-a-callback-calling-a-helper-that-recurses-past-a-coroutines-malloc-stack-is-told-with-nothing-written-below` (n 100,000; `stack exhausted in <case>.walk` plain, ASan's `stack-overflow` sanitized, 0 bytes below); push 2's three Linux x86-64 run shards, **1,287 passed and 7 failed, D in no `FAIL` line and in no `SKIP` line** (433+2, 426+1, 428+4, `grep` of jobs 141695159957, 141695160334, 141695159831, Ubuntu clang 21.1.8, `ubuntu-26.04`), at the four builds the leg runs (its `FAIL` lines name `-O0` and `--sanitize`); push 3's shard 1 red on 2870 and the raw-installed watchdog alone, shards 2 and 3 green | **stands** |
+| **9. R15's owed runs** | **Windows x86-64**: met at the four builds, lane r23measure on the box, `walt` one past told every run, every word below C's own, each named by the lane's own watchpoint debugger (`wwatch.c`), and the wide signature (`waltw`, an aligned block) the same; **the wide signature on arm64**: on push 3's tree the thunk's frame below at **5 of 8** (this Mac `-O0`, `--sanitize -O2`, `--sanitize -O0`; Linux `-O2`, `--sanitize -O2`), the lowest word the thunk's at four of them; **after lane widedirect** (255a, its tree from `452ff4766`): nothing below but C's own frames at the eight builds, each word named, deeper at each (this Mac 1,022 / 527 / 480 / 226 to 1,488 / 818 / 545 / 272, Linux 1,023 / 542 / 743 / 258 to 1,488 / 853 / 908 / 320); Linux `--sanitize -O2` one past (`n` 909) right, exit 0, with C's own 8 bytes below under its sanitizer, untold, and told from `n` 959 (R25); the `--sanitize -O0` ends ASan's report (R25); **native x86-64**: the words one past **unrun** (no machine; the CI's leg names no word); System V's direct path built and read by its disassembly only (`leaq hero_cbd(%rip), %r11; jmp hero_cb_enter_s`), first run natively by push 4's CI | **stands on push 4's tree for every shape the fold counts; on `main` it does not** (5 of 8); native x86-64 unrun; the kept shapes unmeasured (R26) |
+| **10. R13 item 8, the compiler not slowed** | **no report names such a run** (searched: the log from 2026-11-29 17:49 on, and every closing above, for `latency` and `compare`); the close's `compare --clock all` against `m-package-manager`'s compiler (`/step` § 5; `coord/close/close-issues.md`'s item 6) will judge the milestone whole, not the route apart; the eleven examples declaring `hero_thread_spawn`: untimed | **unrun** |
+| **11. R13 item 10's notes** | 245b `720653723`: `runtime/parts/thread.c`'s note stale and rewritten (x86-64 and Windows switch since 221p), `callback_guard.hero:28-30` and its correction said underneath, the heads of `callback_door.hero` and `thunk_text.hero` no longer a prototype's; comments only | **stands** |
+| **12. `held.hero`'s golden** | 245a: `fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks`, 300 coroutines of 4 MiB each, `.expected` read here: *"... while 255 callbacks C called have not returned, 255 stacks this runtime gave callbacks holding"*, at the four builds; skipped on Windows; in no `FAIL` line of push 2's or push 3's CI | **stands** |
+| **13. R18's counts** | **the integrated tree's is the author's question before the tag** (`coord/before-tag.md`). Beside it, held by lane widedirect's files and by nobody's report till now (`.claude/worktrees/lane-widedirect-scratch/ox/cost/`, `notes.md` at 22:36): lane wincost's instrument (`mcount.py`, lldb) over `wcost.hero` at `-O2` on this Mac, **481 on push 3's tree** (48,101 and 96,200) **and 486 on lane widedirect's** (48,601 and 97,200); the wide signature 732 (the thunk) and 700 (the trampoline). Against lane wincost's base of 209 on `main` `991f06a12` (the second amendment's R18) that would read **+272 and +277**, an inference across two lanes' runs, the base not run again beside them; lane costcut's 453 on `00d608c30` is 28 under push 3's 481. Linux arm64, Windows and Linux x86-64 on the integrated tree: **unmeasured** | **open, the author's** |
+| **14. decision 2902's `## Prior art`** | written when the route is ratified, the historian's pages re-read then (`.claude/rules/records.md` § And the record says whose idea it was) | **owed then** |
+| **15. the integrated tree's verdict** | run 46309685007 read by lane ci13-triage; push 2's and push 3's runs above, every red assigned and repaired by push 4 at the latest; **push 4's run: pending**, the cases it reads per veto listed at the end | **pending** |
+
+### Each seat's veto, read once more
+
+**The ffi-pragmatist.** Its veto of (b) as stated, on `csh.hero`; its class, a correct program refused.
+
+| what | the runs, and the tree | verdict |
+|---|---|---|
+| **`csh.hero` and `cshv.hero`** | lifted at the second amendment on both arm64 platforms and x86-64's plain levels, emulated; **x86-64's sanitized builds, then *"unrun anywhere"***, now run natively: the two `fixedbugs-2913-shared-stack-coroutines-...` cases in no `FAIL` line of push 2's or push 3's Linux x86-64 run shards, whose `FAIL` lines name `--sanitize` builds of other cases | **lifted** |
+| **the band and a single callback's room** | item 7: no build shallower than the base at the eight arm64 builds and the box's four on push 3's tree, R17 in it; this Mac's `--sanitize -O0` reads 1,076 where lane cposix's tree read 1,091, deeper than the base's 677, its end moved to ASan's report (R25); the rooms since R17 unmeasured | **lifted**; the rooms owed (R29) |
+| **`main`'s own fibre loss on Windows** (`d-lane-winfibre-1`) | item 5 | **lifted, by R25's reading** |
+| **E, a callback resumed on another thread** | told (R16); the sentence in § 13 (item 1) and its golden (item 2) | **lifted** |
+| **the held stacks** | callbacks C leaves by a jump or `setcontext` given back (221t, 221w, 221x, the second amendment); callbacks suspended for good told at the room's bound in the stacks' words, w1 in § 13 (item 1) and `held.hero`'s golden (item 12): the price the seat accepted under w1 | **lifted, its condition built** |
+| **the never-allocating watchdog** (R19) | item 6 | **lifted** |
+| **`d-lane-cposix-2`** | item 3 | **lifted** |
+| **`d-lane-route-sig-1`** | item 4 | **lifted** |
+| **found since: the watchdogs under Linux's sanitizer** (`d-lane-statics-2`, `-3`) | push 3's CI hung the raw-installed watchdog at `--sanitize` on both Linux legs; lane statics measured a livelock, a jump off the alternate stack 63 µs a jump against C alone's 48 under the same sanitizer, 33 µs on the thread's own stack against C's 0.8; 254c gives the case's alarm 1 ms under Linux's sanitizer, as its two siblings'; the runtime's share drafted apart, `adjacent` | **not the seat's class** (R28); the base's own edge unmeasured |
+| **panel 264's R3's known cost** | R20, unchanged | **not this sitting's veto**; the author's |
+
+**The compiler-engineer.** Its one veto is of (c1), the route, which nothing here touches: **untouched**. Its class,
+bytes below a stack in a shape the route claims, and its seven conditions on (b), held to (b''):
+
+| what | the runs, and the tree | verdict |
+|---|---|---|
+| **bytes the runtime writes below a stack** | lifted on both arm64 platforms (the second amendment); **Linux x86-64, native**: the four bytes-below cases (`fixedbugs-2913-a-callback-recursing-past-a-coroutines-malloc-stack-...`, `...-in-a-static-array-...`, `...-within-a-coroutines-malloc-stack-returns-right-...`, `fixedbugs-2870-...-on-a-spawned-thread-aborts`, the second amendment's list) in no `FAIL` line of push 2's or push 3's run shards at the leg's four builds; **Windows**: the canary skipped (245c), the box's `walt` and `waltw` nothing of the runtime's below at the four builds (item 9) | **lifted on the four platforms** |
+| **D** | item 8 | **lifted** |
+| **one past the alternation's deepest, R15** | item 9: a callback whose arguments all travel in registers met at the eight arm64 builds since 234a, again on push 3 (`alt`: 0 or C's `c_again_` below, the `--sanitize -O0` end ASan's); **a callback C passes arguments in memory**: met at the eight on push 4's tree, **unmet on `main`** (5 of 8); Windows met; native x86-64 unrun; the shapes whose stacked bytes cannot be counted keep the thunk, unmeasured (R26) | **lifted on push 4's tree; STANDING on `main` until push 4 lands** |
+| **(1) the spawn doors run in place** | every gate's fixpoint since; lane widedirect's: stage 2 and stage 3, selfhost's C 42,609,016 bytes equal by `cmp`, `sources 22b32eb555af6278` | **lifted** |
+| **(2) CFI on every switch, and panel 258's R2 across the stacks** | POSIX as the second amendment read it; on Windows lane winsan's 246a (a C jump over a nested callback clears its frames on the caller's runtime stack for the sanitizer) and 246b (the abort's walk crosses the stub and a door's return, frame by frame), each with new cases; panel 258's Windows arm still its open item | **lifted on POSIX**; on Windows as panel 258's text gives |
+| **(3) the signal-guard cases** | every red of the family on push 2's and push 3's CI is named above and repaired by push 4 at the latest; the lanes' gates passed the family's forms narrowed (fakestack, sigjudge, push3 515/0 here and 484/0 in Linux arm64, twofibres, statics, widedirect here) | **lifted on the lanes' trees; push 4's CI the integrated verdict** |
+| **(4), (5) the sanitizer's fibre annotations** | 243a gives a jump's landing stack its own fake stack back and destroys the abandoned (the CI's `0x59` SEGV gone: 10 of 10 at both sanitized builds in Linux arm64); 249d copies the move's record before the mask is given back (4 of 30 SEGV to 30 of 30) | **lifted** |
+| **(6) a bound on held stacks, its words** | built; `held.hero`'s golden names the stacks (item 12) | **lifted** |
+| **(7) the cost** | R18; item 13 | **the author's**, by the author's word no soundness veto |
+
+**The spec-warden.** Its veto as cast: *"any route that leaves a callback's stack unguarded while § 9 stays unmoved"*.
+
+| what | the runs, and the tree | verdict |
+|---|---|---|
+| **its letter** | c1 in § 9 (line 341), w1 and R16's sentence in § 13 (line 438), read here on `main` | **lifted**, c1 landed out of its order (R27) |
+| **its ground, P4's clause** | unchanged since the second amendment | **met** |
+| **c1's *"C that a callback calls runs on the stack C called the callback on"*** | unchanged; and for a callback with arguments in memory the stub now copies them from C's stack pointer (255a) | **met where run** |
+| ***"running out of stack aborts"*** | arm64 as before; native Linux x86-64 by D and the bytes-below cases on the CI (items 8, 9); Windows on the box | **met on the four platforms** |
+| ***"where running out is C's"*** | on push 4's tree at the eight arm64 builds for every shape the fold counts, and on Windows; **on `main` false for a callback with arguments in memory at 5 of the 8 arm64 builds**, where the lowest words below were the thunk's while the runtime said *"C's own frames had already run past it"* (lane r23measure: this Mac `-O0`, the words at K 8 to 144 the thunk's); x86-64 unnamed; the kept shapes unmeasured (R26) | **met on push 4's tree where counted**; on `main` not |
+| **the counts** | real 14,517, vendored 11,041, measured at 253a by `heroes measure --refresh` (its body) | **lifted** |
+
+**The historian** (advisory): unmoved.
+
+**So, per seat.** On push 4's tree: the ffi-pragmatist's veto and class lifted; the compiler-engineer's (c1) veto
+untouched and its class lifted, the kept shapes and native x86-64's words unmeasured; the spec-warden's veto lifted by
+its letter and its ground met where run. On `main` as it stands: one row of the compiler-engineer's class, and with it
+c1's last clause, does not hold, and push 4 is what lifts it. **No row stands on a finding no named build lifts.**
+
+### What this amendment adopts
+
+- **R24**, the route adopted, on push 4's tree; its effect on `main` at push 4.
+- **R25** to **R28**, the readings and rulings below, each in its own paragraph.
+- **R29**, what is owed before the tag.
+- **R10 to R13 stand** as R15 to R22 amended them, and R1 to R8 as the first amendment left them; **R14 is superseded by
+  R24** from the moment R24 takes effect on `main`.
+
+### R24: route (b'') adopted for the main question
+
+**Adopted, provisional**: for decision 2902's question (a callback C calls on a stack C allocated, recursing past it),
+**route (b'')** as push 4 lands it: a callback C calls runs on a stack of the runtime's own, sized as the room C's stack
+had left at the entry (R17), C's own calls from it run on the stack C called it on (c1), entered through the trampoline
+wherever the callback's C type lets its stacked bytes be counted (234a, 255a) and through the thunk elsewhere (R26); the
+held stacks counted against the room, told at 1 GiB (w1); a callback resumed on another thread told (R16); every walk of
+its lists bounded (240c). **Why**: every seat's veto is lifted on that tree, each by the commit and the runs named
+above, and nothing still open is a finding against the route: what is not lifted by a run is unmeasured, said, and R29
+owes it before the tag, whose clean list (CLAUDE.md § Verification) holds any `blocking` defect those runs file.
+
+**When it takes effect on `main`**: when `96946a249`, push 4's merge of lane widedirect, is an ancestor of
+`origin/main`. Until then R14 stands on `main`, as the sitting's R21 held `d-lane-route-sig-1` standing on `main` while
+its repair stood on a lane. **If push 4's run reads red on a case listed below under a seat**, that seat's row reopens
+and R24 is suspended for it, until the red is repaired or shown not the route's by its own count, as R14 read the CI's
+run; **if push 4 lands without lane widedirect**, R27's rule holds and R24 waits.
+
+**What the author ratifies, a reading** (CLAUDE.md § 4):
+
+1. **The route**, R1 to R13 as R15 to R22 amended them, and R24 to R29.
+2. **Its three texts, on `main` since push 2 and push 3**, each beside its rival: c1 (the rival c2, the first
+   amendment's); w1 (the rival w1b, the warden's own condition's text, R22); R16's sentence (the rival the critic's *"a
+   function of the program C calls back, or resumes, on a thread the program did not start aborts, saying so"*).
+3. **The rulings the second amendment left to the author**: R17 (its conservative pin, and 243c's pin without the count,
+   which is neither: R28); R18's reach, four platforms (the letter: this Mac alone); R20, panel 264's R3's known cost,
+   kept (the recommendation and its reason unchanged); R22, w1 over w1b.
+4. **This amendment's own**: R25's three readings, R26's account of the kept shapes, R27's account of c1's landing,
+   R28's classes.
+
+**The costs a robust reading accepts, said each once**:
+
+- **The thunk, kept where a callback's stacked bytes cannot be counted** (R26): R15 unmeasured there, by inference unmet
+  at some builds; and c1's last clause unmeasured with it.
+- **The `--sanitize -O0` ends told by AddressSanitizer's own words**: one past the deepest, ASan's report of a stack
+  overflow on a stack of the runtime's, nothing below C's stack, the runtime's words not said (this Mac's `alt` on push
+  3, *"in `hero_cb_held_open`"* at `98566c1ff`, then *"in `hero_fiber_finish`"* at `cc85d151e`; Linux arm64's `altw`,
+  *"in `hero_fiber_finish`"* then *"in `hero_cb_door_open`"* before lane widedirect, *"in `hero_cb_door_open`"* after
+  it) (R25).
+- **C's own overrun past the deepest, untold**: Linux arm64 `--sanitize -O2`, the wide alternation at `n` 909 right with
+  8 bytes below the stack by C's own instrumented frame, no callback called past the end (R25).
+- **Native x86-64's words one past, unmeasured**: no native machine; the CI's leg judges the bytes counted and the told
+  ends, never the writers.
+- **Item 10, the compiler's latency: unrun until the close's `compare`**, which judges the milestone whole; the eleven
+  spawn examples untimed.
+- **Item 13, the integrated callback cost**: this Mac +272 to +277 by an inference across two lanes' runs, the other
+  three platforms unmeasured; the author's question before the tag.
+- **Item 15, push 4's CI: pending**; push 3's three Darwin jobs never ran, so push 4's run is the first Darwin verdict
+  on the build, a quarter of the `run` cases and half of `determinism` since push 2.
+- **R17's property pinned by no case** (R28), the box's 30 of 30 under clang 23.1.1 its one measure.
+- **`d-lane-statics-3`**, `adjacent`, and lane twofibres' named residues (R28).
+
+**Recommended to the author**: ratify R24 once push 4 is on `main` and its run's listed cases read right, R29's runs
+owed before the tag. **Its reason, measured**: on that tree every veto row has the commit and the runs that lift it, and
+the rows the second amendment found standing (the spec-warden's letter and w1, two texts then unbuilt; `d-lane-cposix-2`
+and `d-lane-route-sig-1`, repaired on lanes alone; D, which no case could judge) each stand on `main` with their runs;
+what is left is unmeasured, not found against the route. **The rival, recorded** (CLAUDE.md § 4): adopt nothing until
+R26's run and push 4's run have both read, since c1 states the kept shapes and the only two runs of their mechanism read
+it unmet; not adopted, because an adoption here moves no program (the route is on `main` since `a1d66991d`), the
+ratification is the author's reading in any case, and the tag, which is where a wrong claim would be sealed, waits on
+R26's run by R29.
+
+### R25: three readings of R23's letter
+
+**(a) Item 5's *"no shallower than 2,546 at `-O2`"* is read as *no shallower than the trunk before the three commits, in
+the same session's rounds*.** The 2,546 was lane winfibre's median of three bisections, inside the fibre's own motion of
+about 13 levels a side (lane bpp-winedge read 2,536 to 2,551 over 30 rounds for `3dd4206de`), and lane r23measure's
+same-session baseline moved 1.5 levels between two sessions of twenty rounds; what the number stood for is the trunk's
+edge, which two sessions do not tell from push 3's (p 0.24, 0.09). **The rival**: the bare number, which push 3's median
+misses by 2.5 in one session of two and meets in the other.
+
+**(b) R15's *"told every run"* admits, under `--sanitize`, AddressSanitizer's own report.** The runtime installs no
+fault handler under the sanitizer by design (`runtime/parts/stack.c`'s head, *"NOTHING UNDER THE SANITIZER. ASan
+installs its own SIGSEGV/SIGBUS handler ... ours would replace a richer report with a poorer one"*), and where the stack
+that runs out is one of the runtime's own (by its address; which one, unread by lane r23measure), ASan's
+*stack-overflow* is the told end, nothing below C's stack. **What it costs**: the runtime's words, which name the
+callback and C's stack, are not said at the `--sanitize -O0` one past of this Mac's `alt`, where lane cposix's tree said
+them (57 bytes below, C's), nor of Linux arm64's `altw`, first run on push 3's tree (Linux's `alt` there is still told
+in the runtime's words): the end moved between lane cposix's tree and push 3's, unbisected (R17's 64 KiB floor under
+`-O0`'s large frames is a question rather than a premise). **The rival**: the runtime's own words at every build, which
+would hold R15 unmet at `--sanitize -O0` on both arm64 platforms.
+
+**(c) R15's *"told"* binds a run in which the callback is called past the stack's end; C's own overrun before any is
+C's, untold, as c1 says.** At Linux arm64 `--sanitize -O2` the wide alternation one past its deepest returned right with
+8 bytes below the stack, written for C's `cw_level` under its sanitizer (`__asan::PoisonShadow` under
+`__asan_stack_malloc_2`), no callback entered below the stack, and from `n` 959 it is told with only C's words below
+(lane widedirect). R15's own reason extends to it: no route can tell what runs before any of its code does.
+
+### R26: the thunk kept where the stacked bytes cannot be counted
+
+**The shapes**, from the comment over `HERO_CB_FOLD` in push 4's `runtime/heroes_runtime.h` and lane widedirect's
+closing: a callback one of whose parameters is **a record by value none of whose named fields is an integer, a `bool` or
+a pointer** (a record of two doubles; a program record of two mailboxes, the one record of the blessed corpus left so,
+by the closing), **a record aligned past 8 bytes, a union, a scalar wider than 8 bytes**, and **on System V a record of
+16 bytes or less**, or there **a result of a type the fold does not count** (`HERO_CB_FOLD_IN`); and every callback
+where no switch is written. On Windows x64 C is handed the trampoline for every signature (item 9). The thunk is the
+callback's whole entry wherever one parameter is such, whether or not anything travels in memory.
+
+**R15 there: unmeasured.** No run of any kept shape one past its deepest exists. **The inference**, said as one: the
+thunk's frame is pushed by C's call before any code of the runtime's runs, and the only two runs of that frame one past
+the deepest found it below the stack at 5 of the 8 arm64 builds each (lane cposix's `alt` before 234a, whose arguments
+all travel in registers; lane r23measure's `altw` before 255a), with the runtime's words then naming C for what was the
+thunk's. **Owed before the tag** (R29): the alternation with a kept shape (a record of two doubles each way) one past
+its deepest at the eight arm64 builds, a watchpoint a word, as lane r23measure ran `altw`. **If it reads the thunk
+below**, it is a `blocking` defect of the compiler-engineer's class and a false message (`.claude/rules/verification.md`
+§ Bounded discovery), and c1's last clause is false for those shapes; the routes then, none built: the shapes counted
+after all (the fold asking clang more than `__builtin_classify_type` answers); a thunk that takes no frame before the
+stub decides; or c1 saying the thunk's frame, with its count. **Refusing such a callback type at compile time is not one
+of them**: a correct binding refused, the ffi-pragmatist's class.
+
+### R27: c1 landed before its condition, said
+
+**What happened, read**: R23 item 1 let c1 land *"only with items 2, 5, 8 and 9 below and the CI's native x86-64
+verdict"*, and `coord/before-push2.md` restated it; step 253a (`98566c1ff`, 14:26) put c1 back in § 9 on item 8 alone
+(its body: *"its condition met by the CI's native x86-64 verdict on D's case"*); lane r23measure, opened at 14:37, read
+items 5 and 9 at 19:47; push 3, pushed at 18:46, published c1 (Deploy site 46476903584). **What it cost**: from push 3
+until push 4 lands, § 9 says *"where running out is C's"* of every callback, false at 5 of the 8 arm64 builds for a
+callback C passes arguments in memory, and the runtime's words there name C's frames for the thunk's. **Ruled**: not
+undone, since push 4 makes the clause true for every shape the fold counts, and push 4 is built and waits on site paths
+alone; **if push 4 lands without lane widedirect, c1 comes out of § 9 in it, under one real count, as 248a did for push
+2**. The kept shapes are R26's. 253a's commit body stands as written; this paragraph is its correction.
+
+### R28: beside the vetoes
+
+- **`d-lane-statics-3`**, `adjacent` as drafted: under the sanitizer a jump out of a callback clears the shadow of the
+  callback's whole stack, 16 MiB of room under the CI's limit (R17 sizes it so), and makes and destroys a fake stack
+  (243a), 33 µs a jump on the thread's own stack against C's 0.8, 63 off the alternate stack against C's 48, so a
+  watchdog at 60 µs spins where C alone runs; on push 3's CI the raw-installed watchdog's 100 µs hung both Linux legs at
+  `--sanitize`, and 254c gave the case 1 ms there, as its two siblings had. **Ruled not the ffi-pragmatist's class**: no
+  implementation ends a watchdog whose period is shorter than its jump takes (C alone dies at 45 µs), the route moves
+  where that edge lies under the sanitizer and nowhere else (0.9 µs a jump against C's 0.2 without it), and the base's
+  own edge under the sanitizer is unmeasured. **The rival**: the class read as *a program that ends under C alone hangs
+  under the route*, which makes it `blocking` and its repair (clearing from the lowest frame the abandoned callback
+  reached) a condition before the tag. Filed `adjacent` either way; its repair recommended beside the close, unrun.
+- **Lane twofibres' residues** (251a, `d-lane-ci14-triage-3`'s closing, *"What it does not reach, said"*): more than 64
+  stacks parked on one thread (the oldest forgotten), a first switch into a carved fibre the runtime never saw, a parked
+  stack whose frame record holds the same two words again; each *"read as before"*, which before 251a gave a runtime
+  stack to the spares while its frames stood, and whether a spare given so is then taken at the same room is the
+  closing's own *"question rather than a premise"*. **A question in the compiler-engineer's class, unrun**; its run owed
+  (R29).
+- **R17's property, pinned by no case**: 243c pins the room's five cases by the abort's words without the count, since
+  the count moves with a thread's own stack (the nested case 2,015 under Linux's 8 MiB, 1,983 under 16 MiB, 1,791 on the
+  box, `bppwin2.md`); the nested case's `.expected` (read here) ends at *"while"*, and the stacks' count, 2 in all three
+  readings, is left out with the callbacks', so no case would see the nested choice move from run to run again, which is
+  what `d-lane-bpp-win-2` was. Neither R17 as adopted nor its recorded conservative pin. **An instrument owed** (R29):
+  whether the run form can pin the words around a count it leaves out is unread here.
+- **Darwin x86-64**: 250b's load gives a context's mask to the loading thread alone on Darwin arm64; on x86-64 the
+  contexts stay the C library's (`d-lane-fakestack-1`'s closing: compiled, never run), so `d-lane-route-sig-1`'s class
+  stands on an Intel Mac, no leg of the CI's; and 250b's decoding of `setcontext` before `main` has an unmeasured cost.
+
+### R29: what is owed before the tag
+
+1. **Push 4 on `main`**, lane widedirect in it, and its run read per veto (the list below).
+2. **R26's run**: a kept shape's alternation one past its deepest at the eight arm64 builds, each word named.
+3. **Lane twofibres' residue**: 65 fibres parked by C on one thread at the same room, a callback jumped out of the
+   first, plain and under Guard Malloc and `--sanitize`, whether a stack given back is taken while its frames stand.
+4. **R17's rooms** (`n` 0 and `n` 1) and `hmc`'s sizes at the eight arm64 builds; **R17's instrument** (R28).
+5. **Item 10**: the close's `compare`, and the eleven spawn examples timed beside it.
+6. **Item 13**: the author's question (`coord/before-tag.md`).
+7. **Item 14**: decision 2902's `## Prior art` at ratification.
+8. **Native x86-64's words one past** and **Linux x86-64's cost**: no machine here; registered unrun at the tag if none
+   is found.
+9. **The blind reading** of the first and second amendments: unrun, the author's to authorise.
+
+### The lines decision 2902 and defect 2913 need
+
+- **Decision 2902** (`OPEN`, read 23:06; its title opens *"Panel 263: No route stops a callback overrunning a stack C
+  allocated without a seat's veto standing, so none is adopted ..."*). **Now**, a `comment` through
+  `tests/harness/issues.hero` once this amendment is committed beneath the sitting: *"Panel 263's third amendment
+  (2026-11-30), provisional, author ratification pending: route (b'') is adopted (R24) on the tree push 4 carries, every
+  seat's veto lifted there, each with what stays unmeasured said; it takes effect on `main` when push 4's merge
+  `96946a249` lands. The author's reading ratifies it."* **At the author's reading**, `edit` (the issue is open) its
+  title to say the route adopted (proposed: *"Panel 263: route (b''), a callback C calls run on a stack of the runtime's
+  own and C's calls from it on the stack C called it on, is adopted with every seat's veto lifted; step 199j's stop is
+  said in § 13 once its gap is repaired"*, the last clause kept as it stands, whether that gap is repaired being unread
+  here), and its body's `## Prior art` (R29 item 7); then `close 2902` with `## What was done`: the route, its texts
+  (242a `ec8af32bf`, 253a `98566c1ff`), the author's reading and its day, ending with the hash of the commit that
+  records the ratification.
+- **Defect 2913** (`OPEN`, `blocking`). **What closes it if the route is adopted**: (1) push 4 on `main`; (2) push 4's
+  run reading its fourteen `fixedbugs-2913-*` run cases (`git ls-tree` of `lane-push4`; thirteen on `main`, lane
+  widedirect's `...-callbacks-c-passes-arguments-in-memory-are-handed-them-as-c-passed-them` the fourteenth) right on
+  every leg that runs them, Windows skipping by name; (3) the author's reading of R24. Then `close 2913` with `## The
+  repair`: route (b''), a callback C calls run on a stack of the runtime's own, nothing of the runtime's written below a
+  stack C allocated; its commits named by step (lane bpp's 217a to 217g and lane bpp-land's 221a to 221y; 228a, 229a and
+  232a to 232d, the signal lanes'; 234a `df52c4bc0`, C handed the trampoline; 238a to 238g, the cost; 240a to 240g, lane
+  route-sig2; 243a to 243c, lane fakestack; 245a to 245c; 255a, lane widedirect; the list read again from `git log` when
+  the text is written); what stays unmeasured (R24's list); and that from push 3 to push 4 a callback with arguments in
+  memory left the thunk's frame below at 5 of 8 arm64 builds, said in the runtime's words as C's (R27); ending with
+  `aaed22e19981c9c8f91c7153bdd04088c67c7860`. **If R26's run then reads the thunk below**, it files a new `blocking`
+  defect naming 2913, as `.claude/rules/verification.md` § The optimistic chain item 5 has a red on a closed defect's
+  case do.
+- **The cards of the sitting's family** (`coord/issues/`, unfiled): `d-lane-winfibre-1`, open and `blocking`, closable
+  by R25(a) with lane r23measure's item 5 as its text and the route's landing as its repair; `d-lane-bpp-win-2`,
+  `d-lane-cposix-2`, `d-lane-route-sig-1`, `d-lane-route-sig2-1` and `d-lane-route-sig2-3` in closed form with their
+  closings (`bppwin2.md`, `cposix2.md`, `d-lane-route-sig-1.md`, `d-lane-route-sig2-1.md`, `fakestack.md`). Defects
+  2870, 2914, 2915 and 2916, which `coord/close/close-issues.md` has waiting on panel 263: the adoption is what they
+  waited on; their own closings are not read by this amendment.
+
+### Push 4's run: the cases that judge each veto
+
+Names are run cases under `tests/golden/run/` on `lane-push4` (`git ls-tree`, read here). **A green line proves a case's
+one run a build**; a count of runs is a lane's.
+
+- **The ffi-pragmatist**: `fixedbugs-2913-shared-stack-coroutines-` (two); the band's three
+  (`fixedbugs-2913-a-c-and-heroes-alternation-...`, `...-with-sixteen-bytes-...`, `...-of-ten-integers-two-doubles-...`)
+  and `fixedbugs-2913-callbacks-c-passes-arguments-in-memory-are-handed-them-as-c-passed-them` (System V's first native
+  run of the fold); the held stacks (`fixedbugs-callbacks-c-leaves-by-setcontext-` two,
+  `fixedbugs-nested-callbacks-c-leaves-by-setcontext-...`, `fixedbugs-2752-` four, their Windows twins merged into them
+  by 243c, `fixedbugs-2854-...`, `fixedbugs-a-loop-of-longjmps-` two, `fixedbugs-2913-coroutines-c-never-resumes-...`);
+  E (`fixedbugs-2913-a-callback-c-suspends-...`, `...-holding-values-...`, `fixedbugs-2492-...`,
+  `a-callback-a-librarys-own-worker-thread-calls-is-refused`, `fixedbugs-2494-...-on-a-thread-c-made-is-refused`); the
+  watchdogs (the fourteen `watchdog` cases, the raw-installed one with its alarm at 1 ms under Linux's sanitizer since
+  254c); `d-lane-cposix-2` (`fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-records-back`,
+  `fixedbugs-a-jump-out-of-handlers-nested-past-the-record-ends-them-all`); `d-lane-route-sig-1`
+  (`fixedbugs-a-watchdog-on-main-beside-two-threads-...`, `fixedbugs-a-watchdog-on-each-of-four-threads-...`,
+  `fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused`, skipped on Windows,
+  `fixedbugs-a-setcontext-or-swapcontext-on-one-thread-leaves-every-other-threads-mask-as-it-was`); the fake stacks and
+  the fibres (`fixedbugs-jumps-out-of-callbacks-give-each-thread-its-own-fake-stack-back-and-leave-none-mapped`,
+  `fixedbugs-two-fibres-...`, `fixedbugs-a-fibre-yielding-...`, `fixedbugs-tasks-parked-...`). Verdict: ____
+- **The compiler-engineer**: the bytes-below cases (`fixedbugs-2913-a-callback-recursing-` three,
+  `fixedbugs-2870-a-callback-recursing-past-a-coroutines-stack-on-a-spawned-thread-aborts`); D
+  (`fixedbugs-2913-a-callback-calling-a-helper-...`); R2 and CFI (`unwind-` ten, `abort-calls-` nine,
+  `fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back`, one of the four above); the
+  signal family's run forms as the lanes narrowed them; the spawn doors (each leg's two-stage build, `emission`, `emit`,
+  `determinism`, `wholes`, `descriptors`); `runtime` (254a's `runtime/threads`). Verdict: ____
+- **The spec-warden**: `spec`; `fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes`. Verdict: ____
+- **Beside them**: Darwin's build job and its `run 3/4` and `determinism 2/2`, unrun on push 3; the net's own tests
+  (254b's count). Verdict: ____
+
+### For the coordinator
+
+- **The route goes to the author once push 4 is on `main`**, in ten lines, with R24's list of what the reading ratifies;
+  R26's run and lane twofibres' residue are the two runs before the tag that could reopen a row.
+- **Nothing of this amendment ran a program**; its one file is this one. The harness's file outside the root is said
+  above.
+
+### The author's reading of the third amendment, 2026-12-01 at about 18:14
+
+The two amendments above stand here as their critic-clerk wrote them in `263-reports/`
+(`synthesis-amendment-2-draft.md` and `-3-draft.md`), committed beneath the sitting the day the third was read. The
+coordinator put the third to the author at about 18:07 with its recommendation, *ratify, effective when push 6's CI
+reads green*, beside what push 6 repaired of R29's list (R26's kept shapes, steps 259a, 259c and 263a; lane twofibres'
+residue, step 260a; the stale stack ranges found beside them, steps 261a to 261d; the signal holds of steps 265a to
+265d) and what stays unmeasured, said (native x86-64's words one past, Linux x86-64's cost, Windows x64's R26 reading
+with the box off since about 12:32, the x86-64 sanitized builds). The author's answer, meant as: *I accept every
+recommended answer*. So **the third amendment is ratified, by the author's reading, effective when push 6's CI reads
+green**, and R24's route (b'') is adopted. The second amendment, whose R23 the third reads as built, was put to the
+author through the third alone.
+
+The same answer settled R29's items 6 and 9. **Item 6 (R23's item 13), the cost on the integrated tree**: measured
+before the tag against the author's ceiling of +300 instructions (lane intcost2, opened at about 18:16). **Item 9, the
+blind reading**: authorised; the size the coordinator first gave the author (two sessions, at most 6 USD) was wrong,
+and the registered size was put to them at about 18:15 (about 31 sessions and 12 USD for the three arms above, an
+inference from panel 262's 0.376 USD a session), its budget the author's answer. **Item 7, decision 2902's `## Prior
+art`**, is written when 2902 closes, the historian's pages read again that day.
