@@ -301,10 +301,10 @@ let `cargo` build the compiler had an expiry date written into it, and it
 expired the day the compiler could build itself.
 
 > [!NOTE]
-> Developed on macOS arm64. CI runs every push that touches code on four
-> platforms: Linux x86-64, Linux arm64, macOS arm64 and Windows x86-64; a push
-> of texts alone (`docs/`, the roadmap, this file) runs one Linux job of its
-> own. Windows cost the most to reach: it arrived only once the last POSIX
+> Developed on macOS arm64. CI runs every push on four platforms when the push
+> touches code: Linux x86-64, Linux arm64, macOS arm64 and Windows x86-64; a
+> push of texts alone (`docs/`, the roadmap, this file) runs one Linux job of
+> its own. Windows cost the most to reach: it arrived only once the last POSIX
 > header left `seed/heroes.c`, and the first tag meant to confirm it was red on
 > all three platforms of the time, at three different steps. It is green on all
 > four now. This file said the red out loud rather than letting a partial green
