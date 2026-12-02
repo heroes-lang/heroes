@@ -786,6 +786,7 @@ export function checkClaims(html: string, pagePath: string): void {
   problems.push(...checkContributionsOpen(html, pagePath));
   problems.push(...checkSpecLinesThreshold(html, pagePath));
   problems.push(...checkReadmePromise(html, pagePath));
+  problems.push(...checkBannerLabel(html, pagePath));
   problems.push(...checkTwoStageBuild(html, pagePath));
   if (NAME_EVERY_VERB.includes(pagePath)) {
     markVisited(pagePath);
@@ -1022,6 +1023,41 @@ function checkReadmePromise(text: string, pagePath: string): string[] {
     return [`${README}: the line under the banner says\n      ${flat(line[1])}\n    and the home's promise is\n      ${promise}\n    docs/assets/README.md, rule 6: when one moves the other follows.`];
   }
   return [];
+}
+
+/**
+ * The banner draws the home's kicker over the name since 2026-12-02 (the
+ * author's instruction that day, meant as: *put the writing "A language for
+ * the age of agents" in the logo*), which `docs/assets/README.md` rule 6 had
+ * refused since 2026-09-03 for a reason that still holds: the site once
+ * changed its line and the drawing kept the old one, and a drawing is read by
+ * nothing. The lettering is outlines, which no check can read, so its words
+ * travel beside it where one can: each banner's `<title>` and `aria-label`,
+ * and the README's `alt` for it, are `Heroes: ` and the home's
+ * `<p class="kicker">`. A kicker changed on the home turns this red until the
+ * banners are drawn again with it (rule 7) and their words say so.
+ */
+const BANNERS = ['docs/assets/banner-dark.svg', 'docs/assets/banner-light.svg'];
+
+function checkBannerLabel(text: string, pagePath: string): string[] {
+  if (pagePath !== README) return [];
+  const kicker = /<p class="kicker">([^<]*)<\/p>/.exec(readText(HOME));
+  if (kicker === null) {
+    return [`${HOME}: no <p class="kicker">, the words the README's banner draws over the name (docs/assets/README.md, rule 6).`];
+  }
+  const label = `Heroes: ${kicker[1].replace(/\s+/g, ' ').trim()}`;
+  const redraw = `draw the banners again with the home's kicker (docs/assets/README.md, rule 7) and write "${label}"`;
+  const out: string[] = [];
+  for (const banner of BANNERS) {
+    const svg = readText(banner);
+    const aria = /<svg\b[^>]*\baria-label="([^"]*)"/.exec(svg)?.[1] ?? null;
+    const title = /<title>([^<]*)<\/title>/.exec(svg)?.[1] ?? null;
+    if (aria !== label) out.push(`${banner}: its aria-label is ${aria === null ? 'missing' : `"${aria}"`}, and the home's kicker makes it "${label}": ${redraw}.`);
+    if (title !== label) out.push(`${banner}: its <title> is ${title === null ? 'missing' : `"${title}"`}, and the home's kicker makes it "${label}": ${redraw}.`);
+  }
+  const alt = /<img src="docs\/assets\/banner-light\.svg" alt="([^"]*)">/.exec(text)?.[1] ?? null;
+  if (alt !== label) out.push(`${README}: the banner's alt is ${alt === null ? 'missing' : `"${alt}"`}, and the home's kicker makes it "${label}".`);
+  return out;
 }
 
 /**

@@ -50,7 +50,9 @@ on:
     # ROADMAP for the chain on the project page; the panel's seats and its
     # sittings; the sealed suite's hashes and prediction on the Measured page;
     # the measurements figures are cut from; ci.yml for the platforms it names;
-    # README.md, the repository's front page, whose shared facts it checks; the
+    # README.md, the repository's front page, whose shared facts it checks, and
+    # its two banners, whose title and label it holds to the home's kicker
+    # since 2026-12-02 (`claims.ts`, `checkBannerLabel`); the
     # editor's grammar for the shapes of a number and a character literal; and
     # the seed and the runtime, which the compiler that judges the colouring is
     # built from (`site/src/lib/lexed.ts`).
@@ -83,6 +85,8 @@ on:
       - 'docs/measurements/**'
       - '.claude/agents/**'
       - 'README.md'
+      - 'docs/assets/banner-dark.svg'
+      - 'docs/assets/banner-light.svg'
       - 'editors/vscode/syntaxes/heroes.tmLanguage.json'
       - 'seed/heroes.c'
       - 'runtime/**'
