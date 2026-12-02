@@ -7,23 +7,28 @@ matches their theme.
 
 | picture | what it is |
 |---|---|
-| `banner-*.svg` | the marquee, drawn after the site's share card (`site/cards/card.html`): the name in lower case between the sun's quotation marks, the book's bolt, and the half sun risen on the horizon. The kicker is its alt text and the README's first line of prose, the promise under it markdown (rule 6) |
+| `banner-*.svg` | the marquee, drawn after the home page's hero (`site/src/html/index.html`): the corridor of the book's cover converging on the sun, its glow, and the name in lower case between the sun's quotation marks, centred over it. The kicker is its alt text and the README's first line of prose, the promise under it markdown (rule 6) |
 | `error-*.svg` | one real diagnostic, the compiler's own output |
 | `fixpoint-*.svg` | the loop: C makes the compiler, the compiler makes the C, the two are the same bytes |
 
 The art direction is the site's, route 3b, and it is not re-invented here: the
-night's stage in the dark twins and the day's paper in the light ones; one
-motif, the book's bolt, the slate above the elbow and the sun below it; one
-colour that shouts, the sun, spent on the name's quotation marks, the half sun
-on the horizon, the error and its caret, and the arc that closes the fixpoint;
-the dawn's glow low on the banner's right and nowhere else; and the
-diagnostic on the night in both twins, since every code block on the site is
-the night whatever the reader's theme. The palette is copied from
-`site/public/style.css`, both themes, and the rules behind it live in
-`site/README.md` § Style guide and § The visual system. Until 2026-12-02 these
-pictures were the site's first style, a cream plate, red over blue, gold
-quotation marks and a condensed name in capitals; the three were brought to
-route 3b together, their content untouched.
+night in the dark twins and the day's paper in the light ones; the corridor of
+the book's cover, which the site draws once (`site/src/components/Corridor.astro`)
+and shows under the home's name at midnight and as the road at dawn, the
+banner's polygons copied from it whole, the night's colours
+(`.corridor.night`) in the dark twin and the dawn's (`.corridor.day`) in the
+light one; one colour that shouts, the sun, spent on the disc the corridor
+converges on and its glow, the name's quotation marks, the error and its
+caret, and the arc that closes the fixpoint; and the diagnostic on the night
+in both twins, since every code block on the site is the night whatever the
+reader's theme. The palette is copied from `site/public/style.css`, both
+themes, and the rules behind it live in `site/README.md` § Style guide and
+§ The visual system. Until 2026-12-02 these pictures were the site's first
+style, a cream plate, red over blue, gold quotation marks and a condensed name
+in capitals; the three were brought to route 3b together, their content
+untouched. That day's first banner followed the share card, the name beside
+the bolt over a horizon; the author asked instead for the home page, the
+corridor like the book's and the name in the middle, and it is the second.
 
 ## Seven rules
 
@@ -79,7 +84,7 @@ route 3b together, their content untouched.
    line under the banner in `README.md` is now the same words, with the same
    `<em>`, as the `promise` paragraph in `site/src/html/index.html`, and when
    one moves the other follows. The picture keeps what does not change: the
-   name, the bolt and the horizon. **It kept the kicker too until 2026-12-02**,
+   name and the corridor. **It kept the kicker too until 2026-12-02**,
    when the site's style came to it; *a language for the age of agents* is now
    the picture's alt text and the README's first line of prose, never drawn.
    **And since that day the build holds the line to the home's promise**
@@ -93,10 +98,12 @@ route 3b together, their content untouched.
    image loads no font from anywhere, so a name set in the site's faces would
    reach most readers in whatever their system has; the name is two paths
    instead, the outlines of the site's own faces, and no reader sees a fallback
-   face. They were made as the share card sets the name (`site/cards/card.html`):
-   Inter at weight 600 and optical size 32, the quotation marks Old Standard
-   Bold at 0.91 of the name's size and raised 0.07 of theirs, laid out by
-   headless Chrome at 184px with each glyph's place read back from the page,
+   face. They were made as the home's hero sets the name (`.hero h1` in
+   `site/public/style.css`): Inter at weight 600 and optical size 32, in lower
+   case, the quotation marks Old Standard Bold at 0.91 of the name's size and
+   raised 0.07 of theirs, laid out by headless Chrome at 262px, the hero's
+   16.4vw on the corridor's 1600 units, with each glyph's place read back from
+   the page and the whole centred on the corridor's vanishing point,
    each outline then taken from `site/public/fonts/` by fontTools (Inter
    instanced at those two axes) and placed there. Chrome's own rendering of the
    text and the outlines differ only in the anti-aliasing at a stroke's edge. A
