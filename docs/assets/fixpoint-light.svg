@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="The fixpoint: seed/heroes.c is compiled by clang into the heroes binary, which compiles selfhost/ back into a C file identical to seed/heroes.c">
   <!-- The fixpoint, drawn as the loop it is: C makes the compiler, the compiler
        makes the C, and the two C files are the same bytes. Daylight twin. Same art direction as
-       the banner (site/README.md § The visual system): paper and ink, with red
-       spent once, on the closing arc, because that arc is the claim.
+       the banner (site/README.md § The visual system): the site's ground and its
+       inks, with the sun spent once, on the closing arc, because that arc is
+       the claim.
 
        Twin of fixpoint-dark.svg: the two files differ ONLY in the palette
        block below, so a change to the layout is made twice or not at all.
@@ -17,17 +18,17 @@
        against seed/heroes.c reports no difference, which is the whole point
        (CLAUDE.md §11, no measured number inside an image). -->
   <style>
-    .plate { fill: #fffdf7; stroke: #dbd2be; stroke-width: 1.5; }
-    .box   { fill: #f1ebdd; stroke: #dbd2be; stroke-width: 1; }
-    .fg    { fill: #17150f; }
-    .dim   { fill: #6a6559; }
-    .blue  { fill: #1f4fd8; }
-    .red   { fill: #c2262b; }
-    .code  { fill: #23345a; }
-    .arrow { stroke: #a79e8b; stroke-width: 1.5; fill: none; }
-    .head  { fill: #a79e8b; }
-    .loop  { stroke: #c2262b; stroke-width: 1.5; fill: none; }
-    .loophead { fill: #c2262b; }
+    .plate { fill: #f3eee3; stroke: #d4cfc4; stroke-width: 1.5; }
+    .box   { fill: #ebe4d5; stroke: #d4cfc4; stroke-width: 1; }
+    .fg    { fill: #1d2332; }
+    .dim   { fill: #596278; }
+    .blue  { fill: #4e6a7a; }
+    .red   { fill: #b4461a; }
+    .code  { fill: #1a2130; }
+    .arrow { stroke: rgba(29, 35, 50, .38); stroke-width: 1.5; fill: none; }
+    .head  { fill: rgba(29, 35, 50, .38); }
+    .loop  { stroke: #e8622c; stroke-width: 1.5; fill: none; }
+    .loophead { fill: #e8622c; }
     .mono  { font-family: ui-monospace,'SF Mono',Menlo,monospace; }
     .name  { font-size: 17px; }
     .sub   { font-size: 12px; }

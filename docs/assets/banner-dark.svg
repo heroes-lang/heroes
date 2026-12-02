@@ -1,79 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Heroes, a language for the age of agents.">
-  <!-- The README's marquee, in the site's own art direction (site/README.md
-       § Style guide and § The visual system): one light source (the red and blue
-       wash), one motif (the Aladdin Sane bolt of 1973, red over blue at a jaunty
-       angle), one quotation colour (gold, on Bowie's own quotation marks).
-       Everything else is paper and ink.
-
-       Twin of banner-light.svg: the two files differ ONLY in the palette block
-       below, so a change to the layout is made twice or not at all.
-
-       **No measured number appears in this picture** (author instruction
-       2026-08-31). The four figures that used to sit along the bottom are now
-       markdown in README.md, under the banner: a number in a picture ages in
-       silence, because nobody re-measures a drawing, and CLAUDE.md §1 wants the
-       count in the session that writes it. **And no sentence either** (author
-       instruction 2026-09-03): the promise that used to sit under the name is
-       markdown in README.md as well, and it is the site's own hero line. The
-       site changed that line and this drawing kept the old one for a day, which
-       is the same silence with words instead of digits. docs/assets/README.md
-       is the home of both rules.
-
-       Path data is written `M 14 0`, with the space, because a bare capital M
-       followed by a digit is the milestone shape the net refuses in a living
-       file (tests/harness/suite_records.hero, records/numbered). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="Heroes">
   <style>
-    .plate  { fill: #0b0b10; stroke: #262633; stroke-width: 1.5; }
-    .fg     { fill: #efece4; }
-    .blue   { fill: #3f7bff; }
-    .red    { fill: #ef4a52; }
-    .gold   { fill: #e8b552; }
-    .rule-blue { stroke: #3f7bff; }
-    .cond   { font-family: 'Avenir Next Condensed','HelveticaNeue-CondensedBold','Helvetica Neue','Roboto Condensed','Arial Narrow',sans-serif; font-weight: 700; }
-    .mono   { font-family: ui-monospace,'SF Mono',Menlo,monospace; }
-    .kicker { font-size: 15px; letter-spacing: 3.4px; }
-    .title  { font-size: 112px; letter-spacing: 1px; }
-    .quote  { font-size: 92px; }
+    /* the palette, the night: site/public/style.css, its first block */
+    .stage   { fill: #0a0e1b; stroke: rgba(236, 229, 213, .14); }
+    .name    { fill: #ece5d5; }
+    .q       { fill: #e8622c; }
+    .sky     { fill: #93b2c3; }
+    .sun     { fill: #e8622c; }
+    .horizon { fill: rgba(236, 229, 213, .34); }
+    .dawn    { stop-color: #e8622c; stop-opacity: .26; }
+    .dusk    { stop-color: #e8622c; stop-opacity: 0; }
   </style>
+  <!-- The README's banner in the site's style (site/README.md § Style guide
+       and § The visual system), drawn after the share card
+       (site/cards/card.html): the night's stage with the dawn low on the
+       right, the name in lower case between the sun's quotation marks, the
+       book's bolt with the slate above the elbow and the sun below it, and
+       the half sun risen on the horizon.
 
+       Twin of the other banner-*.svg: the two files differ ONLY in the
+       palette block above, which is why it comes first. A change to the
+       layout is made in both or in neither.
+
+       No number and no sentence is drawn here (docs/assets/README.md, rules
+       1, 2 and 6): the kicker is the README's alt text and its first line of
+       prose, and the promise is markdown under the picture.
+
+       The name is drawn, not set. Its two paths are the outlines of the
+       site's own faces in site/public/fonts/, Inter at weight 600 and optical
+       size 32 for the letters and Old Standard Bold for the marks, placed
+       where headless Chrome set them in the card's style, so every reader
+       sees the same name and no reader sees a fallback face. Path data is
+       written with a space after the M (rule 4). -->
   <defs>
-    <clipPath id="plateClip"><rect x="1" y="1" width="1198" height="318" rx="16"/></clipPath>
-    <radialGradient id="washRed"><stop offset="0" stop-color="#ef4a52" stop-opacity="0.30"/><stop offset="1" stop-color="#ef4a52" stop-opacity="0"/></radialGradient>
-    <radialGradient id="washBlue"><stop offset="0" stop-color="#3f7bff" stop-opacity="0.24"/><stop offset="1" stop-color="#3f7bff" stop-opacity="0"/></radialGradient>
-    <linearGradient id="beam" x1="0" y1="0.04" x2="1" y2="0.13">
-      <stop offset="0.34" stop-color="#ef4a52" stop-opacity="0"/>
-      <stop offset="0.47" stop-color="#ef4a52" stop-opacity="0.09"/>
-      <stop offset="0.53" stop-color="#3f7bff" stop-opacity="0.09"/>
-      <stop offset="0.66" stop-color="#3f7bff" stop-opacity="0"/>
-    </linearGradient>
-    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/></filter>
-    <filter id="glow" x="-70%" y="-70%" width="240%" height="240%">
-      <feGaussianBlur stdDeviation="9" result="b"/>
-      <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 0.29 0 0 0  0 0 0.32 0 0  0 0 0 0.75 0"/>
-    </filter>
+    <clipPath id="frame"><rect width="1200" height="340" rx="16"/></clipPath>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(1056 381) scale(720 306)">
+      <stop class="dawn" offset="0"/>
+      <stop class="dusk" offset=".7"/>
+    </radialGradient>
   </defs>
 
-  <rect class="plate" x="0.75" y="0.75" width="1198.5" height="318.5" rx="16"/>
+  <rect class="stage" x=".5" y=".5" width="1199" height="339" rx="16"/>
+  <rect width="1200" height="340" fill="url(#glow)" clip-path="url(#frame)"/>
 
-  <g clip-path="url(#plateClip)">
-    <!-- one light, raked along the bolt's own angle -->
-    <ellipse cx="300" cy="120" rx="560" ry="330" fill="url(#washRed)"/>
-    <ellipse cx="910" cy="304" rx="500" ry="300" fill="url(#washBlue)"/>
-    <rect x="0" y="0" width="1200" height="320" fill="url(#beam)"/>
-    <rect x="0" y="0" width="1200" height="320" filter="url(#grain)" opacity="0.035"/>
+  <!-- the horizon, and the sun half risen on it -->
+  <rect class="horizon" x="96" y="278" width="1008" height="1"/>
+  <path class="sun" d="M 96 279 A 32 32 0 0 1 160 279 Z"/>
+
+  <!-- the bolt: the sun below, the slate above the elbow -->
+  <g transform="translate(954.84 40.77) scale(3.22581)">
+    <path class="sun" d="M 30 2 L 8 36 H 22 L 16 62 L 44 24 H 28 Z"/>
+    <path class="sky" d="M 30 2 L 11.88 30 H 39.58 L 44 24 H 28 Z"/>
   </g>
 
-  <!-- the 1973 bolt: blue plate a hair off the red one, worn at eight degrees -->
-  <g transform="translate(568 33) rotate(8) scale(1.5)">
-    <path class="red" d="M 30 2 L8 36 h14 L16 62 L44 24 h-16 z" filter="url(#glow)" opacity="1"/>
-    <path class="blue" d="M 30 2 L8 36 h14 L16 62 L44 24 h-16 z" transform="translate(3.5 3)"/>
-    <path class="red" d="M 30 2 L8 36 h14 L16 62 L44 24 h-16 z"/>
-  </g>
-
-  <line x1="323" y1="171" x2="389" y2="171" stroke-width="1" opacity="0.85" class="rule-blue"/>
-  <line x1="811" y1="171" x2="877" y2="171" stroke-width="1" opacity="0.85" class="rule-blue"/>
-  <text class="mono kicker blue" x="600" y="176" text-anchor="middle">A LANGUAGE FOR THE AGE OF AGENTS</text>
-
-  <text class="cond title fg" x="600" y="278" text-anchor="middle"><tspan class="gold quote">&#8220;</tspan>HEROES<tspan class="gold quote">&#8221;</tspan></text>
-
+  <!-- the name, and its quotation marks -->
+  <path class="name" d="M 204.47 131.35 V 185 H 181.76 V 51.13 H 204.47 V 114.26 H 199.64 Q 204.21 101.57 212.54 94.88 Q 220.87 88.2 233.23 88.2 Q 243.2 88.2 250.81 92.51 Q 258.43 96.81 262.74 105.17 Q 267.05 113.52 267.05 125.74 V 185 H 244.34 V 129.34 Q 244.34 118.87 239.35 113.49 Q 234.35 108.1 225.21 108.1 Q 219.27 108.1 214.58 110.53 Q 209.89 112.96 207.18 118.09 Q 204.47 123.23 204.47 131.35 Z M 329.03 187.16 Q 314.81 187.16 304.4 180.79 Q 294 174.43 288.35 163.23 Q 282.71 152.03 282.71 137.68 Q 282.71 123.18 288.51 111.97 Q 294.31 100.75 304.55 94.36 Q 314.79 87.97 328.08 87.97 Q 338.35 87.97 346.7 91.55 Q 355.06 95.12 361.07 101.72 Q 367.09 108.32 370.33 117.36 Q 373.56 126.4 373.56 137.32 V 143.48 H 291.7 V 127.85 H 362.21 L 352.07 132.04 Q 352.07 124.02 349.17 118.17 Q 346.28 112.32 340.99 109.14 Q 335.71 105.96 328.43 105.96 Q 321.25 105.96 315.97 109.14 Q 310.7 112.32 307.81 118.17 Q 304.92 124.02 304.92 132.04 V 141.9 Q 304.92 150.05 307.8 156.24 Q 310.68 162.42 316.2 165.87 Q 321.71 169.31 329.54 169.31 Q 335.25 169.31 339.64 167.6 Q 344.03 165.9 346.97 162.82 Q 349.9 159.74 351.17 155.67 H 372.4 Q 370.63 164.97 364.55 172.06 Q 358.47 179.14 349.3 183.15 Q 340.13 187.16 329.03 187.16 Z M 388.85 185 V 90.12 H 410.72 V 105.88 H 411.01 Q 413.62 97.7 419.21 93.45 Q 424.81 89.2 434.03 89.2 Q 436.29 89.2 438.17 89.32 Q 440.05 89.43 441.4 89.55 V 109.67 Q 440.15 109.5 437.1 109.24 Q 434.06 108.98 430.7 108.98 Q 425.36 108.98 421 111.44 Q 416.63 113.9 414.1 118.84 Q 411.57 123.79 411.57 131.26 V 185 Z M 495.62 187.16 Q 481.69 187.16 471.14 180.92 Q 460.58 174.68 454.7 163.54 Q 448.82 152.4 448.82 137.68 Q 448.82 122.9 454.7 111.71 Q 460.58 100.53 471.14 94.25 Q 481.69 87.97 495.62 87.97 Q 509.64 87.97 520.15 94.25 Q 530.66 100.53 536.54 111.71 Q 542.43 122.9 542.43 137.68 Q 542.43 152.4 536.54 163.54 Q 530.66 174.68 520.15 180.92 Q 509.64 187.16 495.62 187.16 ZM 495.62 168.21 Q 502.92 168.21 508.27 164.52 Q 513.61 160.83 516.54 153.95 Q 519.47 147.08 519.47 137.68 Q 519.47 128.13 516.54 121.27 Q 513.61 114.41 508.27 110.66 Q 502.92 106.91 495.62 106.91 Q 488.41 106.91 483.02 110.63 Q 477.63 114.35 474.7 121.24 Q 471.77 128.13 471.77 137.68 Q 471.77 147.13 474.7 153.98 Q 477.63 160.83 482.99 164.52 Q 488.35 168.21 495.62 168.21 Z M 599.99 187.16 Q 585.78 187.16 575.37 180.79 Q 564.97 174.43 559.32 163.23 Q 553.67 152.03 553.67 137.68 Q 553.67 123.18 559.48 111.97 Q 565.28 100.75 575.52 94.36 Q 585.76 87.97 599.05 87.97 Q 609.32 87.97 617.67 91.55 Q 626.03 95.12 632.04 101.72 Q 638.06 108.32 641.3 117.36 Q 644.53 126.4 644.53 137.32 V 143.48 H 562.67 V 127.85 H 633.18 L 623.03 132.04 Q 623.03 124.02 620.14 118.17 Q 617.25 112.32 611.96 109.14 Q 606.68 105.96 599.4 105.96 Q 592.22 105.96 586.94 109.14 Q 581.67 112.32 578.78 118.17 Q 575.88 124.02 575.88 132.04 V 141.9 Q 575.88 150.05 578.77 156.24 Q 581.65 162.42 587.17 165.87 Q 592.68 169.31 600.51 169.31 Q 606.22 169.31 610.61 167.6 Q 615 165.9 617.93 162.82 Q 620.87 159.74 622.14 155.67 H 643.37 Q 641.6 164.97 635.52 172.06 Q 629.44 179.14 620.27 183.15 Q 611.1 187.16 599.99 187.16 Z M 697.09 187.25 Q 685.52 187.25 676.36 183.62 Q 667.21 179.99 661.65 172.93 Q 656.09 165.87 655.33 155.67 H 677.73 Q 678.48 162.6 683.35 166.43 Q 688.21 170.25 696.67 170.25 Q 704.9 170.25 709.6 167.01 Q 714.3 163.77 714.3 158.74 Q 714.3 154.45 710.84 151.83 Q 707.37 149.21 701.35 147.97 L 685.17 144.63 Q 671.57 141.78 664.53 134.88 Q 657.49 127.98 657.49 117.23 Q 657.49 108.52 662.2 101.96 Q 666.91 95.39 675.53 91.73 Q 684.14 88.07 695.75 88.07 Q 707.25 88.07 715.98 91.92 Q 724.72 95.78 729.71 102.84 Q 734.71 109.89 734.98 119.65 H 713.66 Q 713.58 113.33 708.79 109.16 Q 704 105 696.26 105 Q 688.81 105 684.47 108.33 Q 680.14 111.67 680.14 116.51 Q 680.14 120.77 683.49 123.44 Q 686.84 126.1 692.73 127.4 L 709.82 130.92 Q 723.96 133.9 730.61 140.26 Q 737.27 146.62 737.27 157.02 Q 737.27 166.28 732.12 173.07 Q 726.97 179.86 717.89 183.56 Q 708.81 187.25 697.09 187.25 Z"/>
+  <path class="q" d="M 105.58 85.21 C 103.57 85.21 102.73 83.53 102.73 82.19 C 102.73 71.48 112.28 60.93 126.18 55.74 L 123.83 51.05 C 107.76 56.91 95.03 69.97 95.03 89.22 C 95.03 100.28 101.73 108.65 112.78 108.65 C 119.65 108.65 127.18 103.96 127.18 94.41 C 127.18 86.21 120.82 82.36 115.29 82.36 C 110.6 82.36 108.43 85.21 105.58 85.21 ZM 142.42 85.21 C 140.41 85.21 139.57 83.53 139.57 82.19 C 139.57 71.48 149.12 60.93 163.01 55.74 L 160.67 51.05 C 144.59 56.91 131.87 69.97 131.87 89.22 C 131.87 100.28 138.57 108.65 149.62 108.65 C 156.48 108.65 164.02 103.96 164.02 94.41 C 164.02 86.21 157.66 82.36 152.13 82.36 C 147.44 82.36 145.26 85.21 142.42 85.21 Z M 772.01 74.49 C 774.01 74.49 774.85 76.16 774.85 77.5 C 774.85 88.22 765.31 98.77 751.41 103.96 L 753.75 108.65 C 769.83 102.79 782.55 89.73 782.55 70.47 C 782.55 59.42 775.86 51.05 764.81 51.05 C 757.94 51.05 750.41 55.74 750.41 65.28 C 750.41 73.48 756.77 77.34 762.29 77.34 C 766.98 77.34 769.16 74.49 772.01 74.49 ZM 808.84 74.49 C 810.85 74.49 811.69 76.16 811.69 77.5 C 811.69 88.22 802.14 98.77 788.25 103.96 L 790.59 108.65 C 806.67 102.79 819.39 89.73 819.39 70.47 C 819.39 59.42 812.69 51.05 801.64 51.05 C 794.78 51.05 787.24 55.74 787.24 65.28 C 787.24 73.48 793.6 77.34 799.13 77.34 C 803.82 77.34 806 74.49 808.84 74.49 Z"/>
 </svg>

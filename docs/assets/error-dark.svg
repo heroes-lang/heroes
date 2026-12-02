@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 228" width="900" height="228" role="img" aria-label="A real diagnostic: error[unknown_name]: nothing named totl is in scope, did you mean total? The message points at the typo, quotes the line, underlines the span, and ends with fix (certain): rename to total.">
   <!-- A real diagnostic, set in the site's own code-block furniture
-       (site/public/style.css § code: comments dim, keywords red, the base text
-       in the code colour). The card is a picture of the compiler's own output
+       (site/public/style.css § the code at midnight: the night in both themes,
+       comments dim, the error and its caret in the sun, the base text in the
+       code colour). The card is a picture of the compiler's own output
        and nothing else: the text below is byte for byte what
        `heroes check tests/golden/check/typo-not-a-new-binding.hero` printed on
        2026-08-31, which is why the em dash in the message stays (site/CLAUDE.md
@@ -14,12 +15,12 @@
        runs are tspans with no x of their own, so the glyphs flow and the caret
        row stays under the span it marks whatever monospace font the reader has. -->
   <style>
-    .plate { fill: #14141d; stroke: #262633; stroke-width: 1; }
-    .bar   { fill: #101017; }
-    .rule  { stroke: #1c1c26; stroke-width: 1; }
-    .code  { fill: #d6dcf2; }
-    .dim   { fill: #9d998f; }
-    .red   { fill: #ef4a52; }
+    .plate { fill: #03050b; stroke: rgba(147, 178, 195, .10); stroke-width: 1; }
+    .bar   { fill: #070a14; }
+    .rule  { stroke: rgba(147, 178, 195, .13); stroke-width: 1; }
+    .code  { fill: #e8e1d1; }
+    .dim   { fill: #7d88a2; }
+    .red   { fill: #e8622c; }
     .mono  { font-family: ui-monospace,'SF Mono',Menlo,monospace; }
     .diag  { font-size: 15px; }
     .cmd   { font-size: 12px; }
