@@ -6,12 +6,12 @@
   </picture>
 </p>
 
-<h3 align="center">A whole language in one prompt. It <em>compiles itself</em>.</h3>
+<h3 align="center">Decades of programming-language history, <em>condensed into fewer than 16K tokens</em>.</h3>
 
 <p align="center">
   the whole language in <b>fewer than 600 lines</b> &nbsp;&middot;&nbsp;
   measured against a hard ceiling of <b>16384</b> spec tokens<br>
-  <b>more than 50,000</b> lines of Heroes that compile themselves &nbsp;&middot;&nbsp;
+  <b>more than 200,000</b> lines of Heroes that compile themselves &nbsp;&middot;&nbsp;
   <b>0</b> bytes of difference at the fixpoint
 </p>
 
@@ -23,7 +23,8 @@
   <a href="docs/records/journal/README.md">The journals</a> &nbsp;&middot;&nbsp;
   <a href="docs/panel/">The panels</a> &nbsp;&middot;&nbsp;
   <a href="examples/">The examples</a> &nbsp;&middot;&nbsp;
-  <a href="https://heroes-lang.org/rebel/">Rebel</a>
+  <a href="https://heroes-lang.org/rebel/">Rebel</a> &nbsp;&middot;&nbsp;
+  <a href="https://heroes-lang.org/about/symbiosis/">The symbiosis</a>
 </p>
 
 A language for the age of agents, designed so that **every plausible mistake a
@@ -34,12 +35,15 @@ that the wrong program does not compile, and the diagnostic arrives with the
 repair already written. The bet is stated as a cost formula and measured rather
 than asserted; where the measurement is missing, this file says so.
 
-**Who writes it.** The author decides, reads every sitting and makes every
-outward act; the compiler, its tests and most of these records are written by
-an AI assistant, Claude, under the rules in [`CLAUDE.md`](CLAUDE.md), which it
-reads at the start of every session. A language designed around the mistakes
-models make is built here by one, and that is part of the experiment, said on
-its first page rather than left for a reader to find.
+**Who writes it.** The author decides and reads every sitting of the panel
+below; the compiler, its tests and most of these records are written by an AI
+assistant, Claude, under the rules in [`CLAUDE.md`](CLAUDE.md), which it reads
+at the start of every session. A language designed around the mistakes models
+make is built here by one, and that is part of the experiment, said on its
+first page rather than left for a reader to find.
+[The symbiosis](https://heroes-lang.org/about/symbiosis/), on the site, says
+who does what, how other machines check the machine's work, and why some of
+them must know nothing about the project.
 
 ## Why this exists
 
@@ -82,7 +86,8 @@ that was already declared, so the typo has nowhere to land:
 
 Every diagnostic carries three things: the place that is wrong, the other end of
 the story, and the repair. A fix tagged `certain` was worked out rather than
-guessed, so `heroes check --apply` can write it for you.
+guessed, so `heroes check --apply` can write it for you, and an agent reads the
+same messages as data with `heroes check --json`.
 
 ## Five judges, and they are not shown the same thing
 
@@ -103,6 +108,15 @@ reader the language is designed around, so it is kept from everything that would
 tell it what the answer is supposed to be, and its verdict is an experiment
 rather than an opinion. The historian advises and cannot veto, because precedent
 is a reason and not a permission.
+
+A sixth role, the critic, gives no verdict: it reads the briefs before the
+seats do and their reports after, looking for what is missing, a route nobody
+listed or a number nobody measured. Where a sitting has to choose between two
+texts, the ergonomist's question can go to blind readers, fresh sessions that
+get the texts without their labels, with the right answers fixed before the
+run. A sitting adopts the most robust and complete resolution, never the
+cheapest and never a compromise, and it stays provisional until the author has
+read it. There have been more than 260 sittings so far.
 
 The briefs are in `.claude/agents/`, and every sitting is in `docs/panel/`:
 verdicts, the vetoes, and what lifted them.
@@ -155,13 +169,30 @@ working is a calculator, spread over four modules, with its own tests.
 |---|---|
 | lexer, parser, formatter, resolver, bidirectional type checker | a second backend, the proof that the IR is not C in disguise |
 | three-address IR with basic blocks, ownership pass, C11 emission, one `.c` per module behind a build cache | an LSP server, the program an editor asks for errors as you type; the VS Code extension in `editors/vscode/` highlights `.hero` files, runs `check`, `build`, `run` and `test` as tasks, and debugs a program through lldb with Heroes' own value formatters |
-| value semantics with copy-on-write, refcounted `str`/`[T]`/`{K: V}` | the rewrite rate, the thesis's third instrument, below |
+| value semantics with copy-on-write, refcounted `str`/`[T]`/`{K: V}` | a comparison with other languages, which the thesis's measurement below leaves for later |
 | generics by monomorphisation, function values, `T?`, `test`/`assert` | an installer of any kind: a tap, a manifest, a flake, an image |
-| packages: `use` paths, and where a program's files live | a compatibility promise, which is why the version stays below `1.0.0` |
+| packages: a catalogue, `heroes.toml`, that names each dependency with the fingerprint of every file it holds, checked at every build, and `heroes add` and `heroes fetch` to fill it | a compatibility promise, which is why the version stays below `1.0.0` |
 | threads, isolated, with a stack guard that speaks on every one | the two books of `docs/records/book/`: how this language came to be, and the guide as a book you would find in a shop |
-| an FFI that binds raylib, SDL, SQLite and curl with no shim | |
+| an FFI that binds raylib, SDL, SQLite and curl with no shim, a callback from C running on a stack of the runtime's own | |
 | `read_file`/`write_file`, `args()`, `exit(code)` | |
+| `heroes doc`, a module's reference printed from its own comments, with the call a program writes and its examples | |
 | the documentation, chapter by chapter, in English and Italian, at [heroes-lang.org/docs](https://heroes-lang.org/docs/) | |
+
+**Where C calls back into a program, a fault stops it with a message.** A
+callback, a Heroes function that a C library calls, runs on a stack of the
+runtime's own (the stack is the memory a function's local values live in),
+with a guard on either side that nothing may touch. A callback that recurses
+too deep therefore stops and says so, where it used to write on past the end of
+a stack the library had made for it and leave at exit 0. A signal handler of
+C's, the function C runs when the system interrupts the program, is held the
+same way. One that C leaves by a jump and later resumes from a point the
+runtime never saw saved is refused in words: before any Heroes function runs,
+where the runtime can tell where the jump landed, and when the handler
+returns, where it cannot. One that switches to either side of a stack switch
+its signal interrupted half-way stops before it switches, saying so, where the
+runtime saw both. What no runtime can catch, a jump out of a signal that landed
+in the middle of `malloc`, say, the specification names in the same paragraph
+of its section on C (§ 13).
 
 **Heroes imposes no standard library.** The language ships its compiler and a
 minimal runtime, and what a program needs beyond them comes from C through the
@@ -172,8 +203,16 @@ catalogue or leaves it, and the compiler is written without it. There is no
 standard library to obey; there is a Rebel to call, or not. Why is
 `docs/design.md` §1.11.
 
+Rebel is written from scratch, in more than 180 packages: text and numbers,
+files and folders, time and time zones, the network and the web, data formats
+from JSON to spreadsheets, compression, cryptography and databases. Go's,
+Rust's and Python's libraries are its yardstick: a package is complete when
+every capability those three offer in its area is offered here, or refused in
+writing with the reason. Nothing of it is compiled into the runtime, and a
+program that does not take it carries none of it.
+
 Rebel's own programs show how far it reaches: more than thirty applications
-in [`rebel/examples/`](rebel/examples/INDEX.md), more than 200,000 lines of
+in [`rebel/examples/`](rebel/examples/INDEX.md), more than 230,000 lines of
 Heroes in all. Many stand beside a program every developer knows and do the
 same kind of work, written in Heroes rather than wrapped around the
 original. Among them:
@@ -182,13 +221,26 @@ original. Among them:
 - version control in git's model;
 - a replicated store in the manner of etcd's, under a simulated network;
 - a RISC-V machine in the manner of QEMU's `virt` board;
-- a language server for Kite, a small language it defines itself.
+- a language server for Kite, a small language it defines itself;
+- an identity server modelled on Keycloak and a gateway modelled on Envoy and
+  Kong, built on Rebel's router;
+- an AI assistant for a folder of documents, which serves its tools to other
+  agents over the Model Context Protocol.
 
 Each has a recorded demo that a check runs again whenever Rebel or the
 program changes. Its packages, one row each
 with its ledger against Go, Rust and Python, and its applications, each with
 the tool it is modelled on, are listed at
 [heroes-lang.org/rebel](https://heroes-lang.org/rebel/).
+
+**The examples are two groups.** [`examples/`](examples/) holds the programs
+the compiler is tested on, and they take no library at all, Rebel included: a
+program there that needs a library's function carries its own. The programs
+that take Rebel live in [`rebel/examples/`](rebel/examples/INDEX.md), each
+package's own driver among them, and Rebel has a CI pipeline of its own that
+starts when a push touches it. Both groups are on the site's
+[examples page](https://heroes-lang.org/examples/), each program with its
+command and its real output.
 
 The chain from here is `ROADMAP.md` § The chain. What is already built has
 one journal each, indexed at `docs/records/journal/README.md`.
@@ -227,7 +279,7 @@ clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-seed   # seconds: the
 ```
 
 The compiler you get is today's. It compiled `selfhost/`, its own source,
-**more than 50,000 lines of Heroes across more than 180 files**, and the second
+**more than 200,000 lines of Heroes across more than 900 files**, and the second
 line of `./heroes --version`, `sources`, names that source; it differs from
 `./heroes-seed --version`'s whenever the source has moved since the seed was
 refreshed. `seed/README.md` is the seed's ritual: when it is refreshed,
@@ -261,10 +313,13 @@ expired the day the compiler could build itself.
 The design rule is a cost formula: a construct's cost is its token count times
 one plus the rate at which a model rewrites it wrongly. All three of its
 instruments have run. The first is the spec's measured size, held **under a hard
-ceiling of 16384** tokens by a test that fails the day it is crossed, counted by
-two vendored BPE tables so that neither can hide its own drift, with every
-amendment's cost in `docs/measurements/010-spec-budget-ledger.md` and the
-standing figure in `ROADMAP.md`. The second is a mutation-based check over
+ceiling of 16384** tokens by a test that fails the day it is crossed. The count
+is the model's own, taken through Claude's token-counting API and recorded with
+the model that produced it, and the test refuses a specification that changed
+without a new count; two tokenizers shipped with the compiler print a second
+count beside it. Every amendment's cost is in
+`docs/measurements/010-spec-budget-ledger.md`, and the standing figure in
+`ROADMAP.md`. The second is a mutation-based check over
 the compiler's own corpus. **The third, the rewrite rate, was measured for the
 first time on forty held-out tasks sealed before the run, under a prediction
 pushed first: with the thesis's rules and without them, the models solved the

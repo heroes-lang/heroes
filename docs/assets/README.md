@@ -1,23 +1,31 @@
 # docs/assets — the pictures on the front page, and the rules they follow
 
-Six files, three pictures, each one a hand-written SVG with a dark and a
-daylight twin. `README.md` selects between them with `<picture>` and
-`prefers-color-scheme`, so a reader gets the one that matches their theme.
+Six files, three pictures, each one an SVG with a dark and a daylight twin,
+written by hand but for the banner's name (rule 7). `README.md` selects between
+them with `<picture>` and `prefers-color-scheme`, so a reader gets the one that
+matches their theme.
 
 | picture | what it is |
 |---|---|
-| `banner-*.svg` | the marquee: the 1973 bolt, the kicker, the name in its gold quotation marks. The promise under it is markdown in `README.md` (rule 6) |
+| `banner-*.svg` | the marquee, drawn after the site's share card (`site/cards/card.html`): the name in lower case between the sun's quotation marks, the book's bolt, and the half sun risen on the horizon. The kicker is its alt text and the README's first line of prose, the promise under it markdown (rule 6) |
 | `error-*.svg` | one real diagnostic, the compiler's own output |
 | `fixpoint-*.svg` | the loop: C makes the compiler, the compiler makes the C, the two are the same bytes |
 
-The art direction is the site's, and it is not re-invented here: one motif (the
-bolt, red over blue at eight degrees), one light source (the red and blue wash,
-behind the banner and nowhere else), one quotation colour (gold), everything
-else paper and ink. The palette is copied from `site/public/style.css`, both
-themes, and the rules behind it live in `site/README.md` § Style guide and
-§ The visual system.
+The art direction is the site's, route 3b, and it is not re-invented here: the
+night's stage in the dark twins and the day's paper in the light ones; one
+motif, the book's bolt, the slate above the elbow and the sun below it; one
+colour that shouts, the sun, spent on the name's quotation marks, the half sun
+on the horizon, the error and its caret, and the arc that closes the fixpoint;
+the dawn's glow low on the banner's right and nowhere else; and the
+diagnostic on the night in both twins, since every code block on the site is
+the night whatever the reader's theme. The palette is copied from
+`site/public/style.css`, both themes, and the rules behind it live in
+`site/README.md` § Style guide and § The visual system. Until 2026-12-02 these
+pictures were the site's first style, a cream plate, red over blue, gold
+quotation marks and a condensed name in capitals; the three were brought to
+route 3b together, their content untouched.
 
-## Six rules
+## Seven rules
 
 1. **The banner carries no measured number** (author instruction 2026-08-31).
    The four figures that used to sit along its bottom edge are markdown in
@@ -71,7 +79,30 @@ themes, and the rules behind it live in `site/README.md` § Style guide and
    line under the banner in `README.md` is now the same words, with the same
    `<em>`, as the `promise` paragraph in `site/src/html/index.html`, and when
    one moves the other follows. The picture keeps what does not change: the
-   bolt, the kicker and the name.
+   name, the bolt and the horizon. **It kept the kicker too until 2026-12-02**,
+   when the site's style came to it; *a language for the age of agents* is now
+   the picture's alt text and the README's first line of prose, never drawn.
+   **And since that day the build holds the line to the home's promise**
+   (`site/src/lib/claims.ts`, `checkReadmePromise`, run by `checkReadme`): the
+   README had gone on saying *A whole language in one prompt. It compiles
+   itself.* after the home's promise had become *Decades of
+   programming-language history, condensed into fewer than 16K tokens*, and
+   nothing read the two together.
+
+7. **The banner's name is drawn, not set** (2026-12-02). An SVG shown as an
+   image loads no font from anywhere, so a name set in the site's faces would
+   reach most readers in whatever their system has; the name is two paths
+   instead, the outlines of the site's own faces, and no reader sees a fallback
+   face. They were made as the share card sets the name (`site/cards/card.html`):
+   Inter at weight 600 and optical size 32, the quotation marks Old Standard
+   Bold at 0.91 of the name's size and raised 0.07 of theirs, laid out by
+   headless Chrome at 184px with each glyph's place read back from the page,
+   each outline then taken from `site/public/fonts/` by fontTools (Inter
+   instanced at those two axes) and placed there. Chrome's own rendering of the
+   text and the outlines differ only in the anti-aliasing at a stroke's edge. A
+   redraw repeats those steps, or draws the name again by hand: no script for
+   it is kept, a script being what CLAUDE.md § 10 refuses. The twins' paths are
+   the same bytes, so rule 3 holds.
 
 ## Checking a change
 
@@ -79,6 +110,12 @@ Open the file in a browser, or preview `README.md` itself: nothing here needs a
 build step, a font download or a network. Two things are worth a look before a
 commit, because neither shows up in the source: that the SVG still parses (an
 unescaped `--` inside an XML comment is a silent killer, and cost one round
-here), and that the text still fits its plate under a fallback font, since
-`Avenir Next Condensed` exists on macOS and resolves to something wider almost
+here), and that the text still fits its plate under a fallback font. The
+banner has no text (rule 7). The other two name `ui-monospace`, `SF Mono` and
+`Menlo`, which only Apple's systems have, so a reader on Windows or Linux sees
+the system's own `monospace`. DejaVu Sans Mono's letters are as wide as Menlo's,
+0.602 of the size in both font files, and rendered on 2026-12-02 with DejaVu
+Sans Mono or `Courier New` in their place, every line still stood inside its
+plate. Until that day the banner's name was set in `Avenir
+Next Condensed`, which exists on macOS and resolved to something wider almost
 everywhere else.
