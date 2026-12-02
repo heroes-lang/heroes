@@ -7,11 +7,15 @@
 # `head_names.hero` on 2026-10-03 when that file stood at its 300 lines and
 # defect 234's rules needed room there (panel 188's R12), word for word but a
 # guard against an empty value, which `head_names` never hands it.
+#
+# It reads tokens and text and never the parser's cursor: the two readers
+# that moved the cursor, the misspelled mark's and what a head's junk is told
+# where the mark stands, are `parse/group_head.hero`'s `misspelled_mark` and
+# `parse/members_below.hero`'s `unmarked` since M-compiler-layout step 1
+# (2026-12-02), so this leaf belongs to the lexical layer `lexer.hero` reaches.
 
 use bytes
-use cursor
 use diag
-use keywords
 use shown_char
 use token
 
@@ -55,29 +59,6 @@ function near(written: str, at: token.Span) -> diag.Diagnostic
     )
     return d
 
-# Where the mark stands, the old word or a near spelling told
-# (`parse/group_head.one_library`): how many tokens it takes, the cursor left
-# on its last, 0 where neither stands. Here, outside `parse/`'s budget, as
-# `cell_errors.old_symbol` is.
-function read_word(@c: cursor.Cursor, text: str, word: str) -> i64
-    if word == RETIRED
-        cursor.say(@c, retired(cursor.current_span(c)))
-        return 1
-    width = near_width(c.tokens, at: c.pos, text: text)
-
-    if width == 0
-        return 0
-    first = cursor.current_span(c)
-    whole = token.Span(start: first.start, end: c.tokens[c.pos + width - 1].span.end)
-    cursor.say(@c, near(written: text.slice(from: whole.start, to: whole.end), at: whole))
-    skipped: i64 @= 1
-
-    while skipped < width
-        _ = cursor.bump(@c)
-        skipped @ skipped + 1
-
-    return width
-
 # How many tokens a near spelling of the mark takes from `tokens[at]`, 0
 # where none stands there.
 function near_width(tokens: [token.Token], at: i64, text: str) -> i64
@@ -108,31 +89,6 @@ function lower_is(word: str, want: str) -> bool
         i @ i + 1
 
     return true
-
-# What a head's junk is told where the mark stands, right after an `extern`
-# line's header: a name there that is no mark, or a string with no mark
-# before it, is where `link` or `pkgconfig` goes, so the message names both
-# (panel 240, the spec-warden's condition 3; design.md §4.17), and the head
-# junk's report says it (`parse/members_below.junk_after_head`). Anywhere
-# else, nothing.
-#
-# **And where `layer` stands** (panel 260): right after the header's string,
-# before the library, so `layer` written after a library's name is told
-# where it goes, and junk after `layer` what may follow it.
-function unmarked(c: cursor.Cursor, text: str) -> str
-    if !cursor.at(c, .ident) && !cursor.at(c, .str_lit)
-        return ""
-    at = c.pos
-
-    if cursor.at(c, .ident) && cursor.slice_of(text, cursor.current_span(c)) == keywords.WORD_LAYER && at >= 4 && c.tokens[at - 1].kind == .str_lit && c.tokens[at - 2].kind == .ident && c.tokens[at - 3].kind == .str_lit && c.tokens[at - 4].kind == .kw_extern
-        return "`" + keywords.WORD_LAYER + "` stands right after the header's string and before the library, as `extern \"libnow.h\" layer link \"now\"`; "
-
-    if at >= 3 && c.tokens[at - 1].kind == .ident && cursor.slice_of(text, c.tokens[at - 1].span) == keywords.WORD_LAYER && c.tokens[at - 2].kind == .str_lit && c.tokens[at - 3].kind == .kw_extern
-        return "after `" + keywords.WORD_LAYER + "` a group writes `link` or `pkgconfig` and its library's name in quotes, as `layer link \"now\"`, or ends the line there; "
-
-    if at < 2 || c.tokens[at - 1].kind != .str_lit || c.tokens[at - 2].kind != .kw_extern
-        return ""
-    return "after the header's name a group writes `link` or `pkgconfig` and its library's name in quotes, as `link \"sqlite3\"` or `pkgconfig \"raylib\"`, or ends the line there; "
 
 # What `pkg-config` cannot be handed as one library's name: `unwritable_name`
 # where it splits its argument, `option_like_name` where it would read an

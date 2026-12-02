@@ -120,7 +120,7 @@ function one_library(@c: cursor.Cursor, text: str) -> ast.Library?
         return fail(code: "absent", msg: "no library clause")
     word = cursor.slice_of(text, cursor.current_span(c))
 
-    if word != keywords.WORD_LINK && word != keywords.WORD_PKGCONFIG && pkgconfig_head.read_word(@c, text: text, word: word) == 0
+    if word != keywords.WORD_LINK && word != keywords.WORD_PKGCONFIG && misspelled_mark(@c, text: text, word: word) == 0
         return fail(code: "absent", msg: "no library clause")
     _ = cursor.bump(@c)
 
@@ -137,3 +137,27 @@ function one_library(@c: cursor.Cursor, text: str) -> ast.Library?
     if word != keywords.WORD_LINK
         return ok(.pkgconfig(name: span))
     return ok(.link(name: span))
+
+# Where the mark stands, the old word or a near spelling told (`one_library`):
+# how many tokens it takes, the cursor left on its last, 0 where neither
+# stands. The messages and the spelling's width are `pkgconfig_head.hero`'s,
+# which reads tokens and no cursor; this reader moves the cursor, so it stands
+# in `parse/` (M-compiler-layout step 1, 2026-12-02).
+function misspelled_mark(@c: cursor.Cursor, text: str, word: str) -> i64
+    if word == pkgconfig_head.RETIRED
+        cursor.say(@c, pkgconfig_head.retired(cursor.current_span(c)))
+        return 1
+    width = pkgconfig_head.near_width(c.tokens, at: c.pos, text: text)
+
+    if width == 0
+        return 0
+    first = cursor.current_span(c)
+    whole = token.Span(start: first.start, end: c.tokens[c.pos + width - 1].span.end)
+    cursor.say(@c, pkgconfig_head.near(written: text.slice(from: whole.start, to: whole.end), at: whole))
+    skipped: i64 @= 1
+
+    while skipped < width
+        _ = cursor.bump(@c)
+        skipped @ skipped + 1
+
+    return width

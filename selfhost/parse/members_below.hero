@@ -21,11 +21,11 @@
 use ast
 use cursor
 use diag
+use keywords
 use parse/brace_habit
 use parse/head_lines
 use parse/member_lines
 use parse/swap_reading
-use pkgconfig_head
 use text_lines
 use token
 
@@ -215,9 +215,9 @@ function close_of(below: Below) -> i64
 # mistake, and the message says where the members go; and where the junk is
 # a `<`, `record Pair<T>`, that type parameters are a function's alone (spec
 # § 9; defect 135's class, lane recovery-b3); where it stands in an `extern`
-# line's mark, that `link` or `pkgconfig` goes there (`pkgconfig_head.unmarked`).
+# line's mark, that `link` or `pkgconfig` goes there (`unmarked`, below).
 function junk_after_head(@c: cursor.Cursor, text: str, head: str, found: str, span: token.Span, members: str, generic: bool)
-    rule: str @= pkgconfig_head.unmarked(c, text)
+    rule: str @= unmarked(c, text)
 
     if generic
         rule @ "type parameters are written on a function only; "
@@ -227,6 +227,32 @@ function junk_after_head(@c: cursor.Cursor, text: str, head: str, found: str, sp
         message: "expected the end of the line after `" + head + "`, found " + found + " — " + rule + "its " + members + " go on the lines below it, one level deeper",
         span: span
     )
+
+# What a head's junk is told where the mark stands, right after an `extern`
+# line's header: a name there that is no mark, or a string with no mark
+# before it, is where `link` or `pkgconfig` goes, so the message names both
+# (panel 240, the spec-warden's condition 3; design.md §4.17), and
+# `junk_after_head` says it. Anywhere else, nothing. It reads the cursor, so
+# it stands here and not in `pkgconfig_head.hero`, which reads tokens alone
+# (M-compiler-layout step 1, 2026-12-02).
+#
+# **And where `layer` stands** (panel 260): right after the header's string,
+# before the library, so `layer` written after a library's name is told
+# where it goes, and junk after `layer` what may follow it.
+function unmarked(c: cursor.Cursor, text: str) -> str
+    if !cursor.at(c, .ident) && !cursor.at(c, .str_lit)
+        return ""
+    at = c.pos
+
+    if cursor.at(c, .ident) && cursor.slice_of(text, cursor.current_span(c)) == keywords.WORD_LAYER && at >= 4 && c.tokens[at - 1].kind == .str_lit && c.tokens[at - 2].kind == .ident && c.tokens[at - 3].kind == .str_lit && c.tokens[at - 4].kind == .kw_extern
+        return "`" + keywords.WORD_LAYER + "` stands right after the header's string and before the library, as `extern \"libnow.h\" layer link \"now\"`; "
+
+    if at >= 3 && c.tokens[at - 1].kind == .ident && cursor.slice_of(text, c.tokens[at - 1].span) == keywords.WORD_LAYER && c.tokens[at - 2].kind == .str_lit && c.tokens[at - 3].kind == .kw_extern
+        return "after `" + keywords.WORD_LAYER + "` a group writes `link` or `pkgconfig` and its library's name in quotes, as `layer link \"now\"`, or ends the line there; "
+
+    if at < 2 || c.tokens[at - 1].kind != .str_lit || c.tokens[at - 2].kind != .kw_extern
+        return ""
+    return "after the header's name a group writes `link` or `pkgconfig` and its library's name in quotes, as `link \"sqlite3\"` or `pkgconfig \"raylib\"`, or ends the line there; "
 
 # The head as it stands on one line: its tokens as the text spells them, one
 # space where a line break stood between two of them, and no comment. The

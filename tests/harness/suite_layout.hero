@@ -690,9 +690,21 @@ constant DECIDED: [str]
 # name's reader moved there with the new one, so `parse/type.hero` reads 298
 # against its 300 before: 36 in this row's unit, measured by this suite's
 # counter. A surface form the panel adopted is read beside its neighbours.
+# **Raised 2026-12-02, 8845 -> 8887, at M-compiler-layout step 1, by no
+# line written: the parser's lines that stood outside the row come home.**
+# `pkgconfig_head.hero` held two readers that move the cursor, the misspelled
+# mark's (`read_word`, now `parse/group_head.hero`'s `misspelled_mark`) and
+# what a head's junk is told where the mark stands (`unmarked`, now
+# `parse/members_below.hero`'s), written there *outside `parse/`'s budget*, as
+# its comment said; this row's premise above calls that escaping the row.
+# With them gone the module reads tokens and text and no cursor, so the walk
+# from `lexer.hero` no longer reaches the parser, which is what lets the
+# lexical layer move into `selfhost/lex/` (the author's answer of 2026-11-13,
+# *split it first*): 42 in this row's unit, measured by this suite's counter,
+# the module 171 -> 135.
 constant BUDGETS: [str]
     [
-        "selfhost/parse/ 8845"
+        "selfhost/parse/ 8887"
     ]
 
 # The floor is the Rust's own idea —
