@@ -40,17 +40,17 @@
 #
 # A leaf: nothing here reads the parser.
 
-use brace_layout
 use cursor
 use laid_braces
-use line_above
-use map_alone
+use lex/brace_layout
+use lex/line_above
+use lex/map_alone
+use lex/state
+use lex/word_place
 use pairing
 use parse/line_end
-use state
 use stray_closers
 use token
-use word_place
 
 ## The habit
 

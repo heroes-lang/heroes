@@ -15,8 +15,8 @@
 # a binding's repair, is taken back where this is said
 # (`use_path_reports.hero`), so the word is told once, as what it is here.
 
-use describe
 use diag
+use lex/describe
 use module/entry_name
 use module_text
 use token

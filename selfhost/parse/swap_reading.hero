@@ -52,13 +52,13 @@
 
 use bytes
 use cursor
-use foreign_at
 use foreign_words
 use keywords
+use lex/foreign_at
+use lex/text_outline
+use lex/word_place
 use lexer
-use text_outline
 use token
-use word_place
 
 ## Reading
 

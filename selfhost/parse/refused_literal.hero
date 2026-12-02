@@ -19,9 +19,9 @@
 # the cursor and the text.
 
 use cursor
-use describe
+use lex/describe
+use lex/literals
 use lexer
-use literals
 use token
 
 # Whether the cursor stands on a literal the lexer refused, a number or a

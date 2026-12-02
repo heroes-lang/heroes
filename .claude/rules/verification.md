@@ -100,7 +100,7 @@ which pins a diagnostic's notes and excerpts (defect 289).
 | `selfhost/**` | `canonical` `layout` `order` `probe` `records` `seed` `spec`, **plus the compiler's own tests** |
 | `seed/heroes.c` | **`seed`** (it defines what the compiler it builds reads of its own C, panel 222's R3), `descriptors` `wholes`; the CI's two-stage check after the push |
 | `selfhost/emit/**`, `selfhost/ir/**` (they move `tests/emission/**`, `tests/golden/emit/**` and `seed/heroes.c`) | **`emission`** **`emit`** `determinism` **`wholes`** `descriptors`, `lldb` (its sessions pin the `#line`s and the C names a stopped frame shows; issue 944, 2026-10-12), plus everything `selfhost/**` already gets |
-| `selfhost/print/**`, `selfhost/lexer.hero`, `selfhost/parse/**` | **`probe`** `surface`, `grammar` for `selfhost/parse/**` (it reads the contextual words there), plus everything `selfhost/**` already gets, and the run by hand below, owed after the push (panel 229's R4) |
+| `selfhost/print/**`, `selfhost/lexer.hero`, `selfhost/lex/**` (the lexical layer since 2026-12-02), `selfhost/parse/**` | **`probe`** `surface`, `grammar` for `selfhost/parse/**` (it reads the contextual words there), plus everything `selfhost/**` already gets, and the run by hand below, owed after the push (panel 229's R4) |
 | `tests/golden/check/**` | **`check`** `annotations` `fixes` |
 | `tests/golden/fixedbugs/**` | `annotations` `canonical` **`emission`** |
 | `tests/golden/unsupported/**` | **`unsupported`** `annotations` |
@@ -927,9 +927,11 @@ Author instruction 2026-09-29: *prevent the trivial mistakes before any suite
 runs; a file over the ceiling, a file that does not parse: check the touched
 files and only those, so that the suite never finds what something simpler
 could.* Measured on the trunk's compiler the same day, `real` equal to `user`:
-`heroes fmt` on a module **0.02 s**, `heroes check selfhost/open_line.hero`
-**0.18 s**, `heroes check selfhost/grammar_expr.hero`, the largest module,
-**0.48 s**. Five layers, each with an executor, cheapest first:
+`heroes fmt` on a module **0.02 s**,
+`heroes check selfhost/open_line.hero` **0.18 s** (its path on 2026-09-29,
+`selfhost/lex/open_line.hero` since 2026-12-02),
+`heroes check selfhost/grammar_expr.hero`, the largest module, **0.48 s**. Five
+layers, each with an executor, cheapest first:
 
 - **Layer 0, at the moment of writing** (`.claude/hooks/fmt_check.py`, on the
   touched file only): a `.hero` that does not parse puts the compiler's message

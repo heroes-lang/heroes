@@ -5,7 +5,7 @@ keyword imported from another language. Each one is a **loud failure with the
 solution pre-written** — the lexer recognises these words and emits the exact
 text below; where the word stands in a place its own repair does not fit, such
 as `struct` inside a body or `int(` called, the message says instead what is
-right there (`selfhost/foreign_at.hero`). This file is the registry; the golden
+right there (`selfhost/lex/foreign_at.hero`). This file is the registry; the golden
 tests in `check/` pin the text, and the `spec` suite holds each row to
 `selfhost/foreign_words.hero`'s `declared_word`, or runs it.
 

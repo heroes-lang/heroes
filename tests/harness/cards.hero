@@ -78,6 +78,8 @@ constant KINDS: [str]
 # a directory of `selfhost/` this list does not name is a failure, not a file
 # filed under nothing. `packages` joined on 2026-11-08, the package
 # index having left `examples/` for the repository's root (panel 238's R10).
+# `lex` joined on 2026-12-02, the lexical layer moved into `selfhost/lex/` at
+# M-compiler-layout step 2; its GitHub label is the author's to create.
 constant AREAS: [str]
     [
         "check"
@@ -85,6 +87,7 @@ constant AREAS: [str]
         "emit"
         "fetch"
         "ir"
+        "lex"
         "measure"
         "module"
         "mutate"

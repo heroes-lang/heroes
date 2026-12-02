@@ -58,8 +58,8 @@
 use ast
 use cursor
 use diag
-use join_fix
 use joined_lines as seams
+use lex/join_fix
 use lexer
 use parse/below_a_head as below
 use parse/decl

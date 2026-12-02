@@ -30,8 +30,8 @@ use cli/io
 use cli/table as cli_table
 use grammar_expr
 use keywords
+use lex/operand_families
 use module/reading
-use operand_families
 use operators
 use token
 

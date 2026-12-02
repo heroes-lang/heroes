@@ -59,6 +59,7 @@
 
 use ast
 use cursor
+use lex/word_place
 use lexer
 use parse/brace_habit
 use parse/braced_lines
@@ -67,7 +68,6 @@ use parse/member_lines
 use parse/orphans
 use parse/refused_heads
 use token
-use word_place
 
 ## Reading
 

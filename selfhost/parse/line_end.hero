@@ -28,10 +28,10 @@
 # | `continued` | `parse/unclosed`, under an opener the lexer named never closed; `parse/list_line`, between a literal's elements |
 
 use cursor
-use describe
 use diag
 use keywords
-use open_line
+use lex/describe
+use lex/open_line
 use operators
 use parse/line_end_readings
 use report_marks

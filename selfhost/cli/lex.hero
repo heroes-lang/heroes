@@ -8,12 +8,12 @@
 # eight-line program printed 470 lines, the library's included, at
 # concatenated numbers with no file marker.
 
-use char_column
 use cli/argv
 use cli/io
 use cli/json_text
 use cli/table as cli_table
 use diag
+use lex/char_column
 use lexer
 use shown_char
 use source

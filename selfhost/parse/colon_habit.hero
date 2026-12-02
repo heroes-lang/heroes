@@ -41,12 +41,12 @@
 
 use cursor
 use diag
+use lex/word_place
 use lexer
 use parse/line_end
 use stream_tables
 use text_lines
 use token
-use word_place
 
 ## The `:` that ends its line
 

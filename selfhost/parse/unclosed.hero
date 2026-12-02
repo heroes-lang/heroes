@@ -33,8 +33,8 @@
 use cursor
 use diag
 use laid_braces
+use lex/next_line
 use lexer
-use next_line
 use pairing
 use parse/line_end
 use text_lines

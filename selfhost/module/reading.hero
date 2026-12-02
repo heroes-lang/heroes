@@ -16,7 +16,6 @@
 # and a list of the bytes that are not text, instead of a failure that every
 # reader took for *cannot read*, or for absence.
 
-use byte_evidence
 use cli/digest
 use cli/files
 use cli/path_room
@@ -24,6 +23,7 @@ use cli/process
 use cli/stands
 use cli/strings
 use diag
+use lex/byte_evidence
 use not_text
 use source
 

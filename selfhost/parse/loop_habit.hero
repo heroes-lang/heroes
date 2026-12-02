@@ -41,7 +41,7 @@
 use cursor
 use diag
 use laid_braces
-use lex_interp
+use lex/lex_interp
 use operators
 use pairing
 use parse/brace_habit

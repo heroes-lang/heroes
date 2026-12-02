@@ -14,8 +14,8 @@
 # seam the parser's budget lets a move pay along
 # (`tests/harness/suite_layout.hero`, `BUDGETS`).
 
+use lex/text_outline
 use lexer
-use text_outline
 use token
 
 # One joined line that holds refused breaks, by the offsets the comparison

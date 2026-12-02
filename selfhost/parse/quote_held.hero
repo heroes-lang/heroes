@@ -18,7 +18,7 @@
 # | `held` | `parse.parse_source`, `parse.parse_bounded` |
 
 use diag
-use lost_quote
+use lex/lost_quote
 use parse/which_arm
 use token
 

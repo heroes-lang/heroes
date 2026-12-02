@@ -35,9 +35,9 @@
 # | `view` | `parse/braced_lines` |
 
 use cursor
+use lex/literals
+use lex/text_outline
 use lexer
-use literals
-use text_outline
 use token
 
 # The index of the closer that closes the opener at token `open`, as the

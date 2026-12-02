@@ -24,8 +24,8 @@
 # **The note under the first names what the bytes prove and nothing they do
 # not** (panel 189's R4): `byte_evidence.hero` reads it.
 
-use byte_evidence
 use diag
+use lex/byte_evidence
 use source
 use source_extent
 use token

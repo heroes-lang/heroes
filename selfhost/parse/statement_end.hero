@@ -54,7 +54,8 @@
 
 use ast
 use cursor
-use line_opens
+use lex/line_opens
+use lex/separator_runs
 use parse/brace_habit
 use parse/headless
 use parse/line_end
@@ -62,7 +63,6 @@ use parse/loop_habit
 use parse/orphans
 use parse/refused_heads
 use parse/refused_literal
-use separator_runs
 use stray_closers
 use token
 

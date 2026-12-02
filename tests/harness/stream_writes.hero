@@ -351,7 +351,7 @@ test "relaid and the lexer's state are where the check says they are"
         s: home.must(),
         substr: "function relaid(@tokens: [token.Token], at: i64, kind: token.TokenKind, span: token.Span)\n    assert is_invisible(kind)\n"
     )
-    lexer = read_file("selfhost/state.hero")
+    lexer = read_file("selfhost/lex/state.hero")
     assert !lexer.is_err()
     assert strings.contains(s: lexer.must(), substr: "record LexState\n")
     assert strings.contains(s: lexer.must(), substr: "\n    tokens: [token.Token]\n")

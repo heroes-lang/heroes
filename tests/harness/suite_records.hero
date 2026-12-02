@@ -3479,7 +3479,7 @@ function issue_redirect(part: str, known: {str: bool}) -> str
 # so that no shorter prefix names a day's every file. Measured 2026-10-12, the
 # day an issue path's own day stopped excusing it: four such citations stood in
 # living files, in `docs/design.md`, `docs/learn/`, a milestone's page and
-# `selfhost/indent_runs.hero`, every one of a file of the old log.
+# `selfhost/lex/indent_runs.hero`, every one of a file of the old log.
 function shortened_issue(part: str, known: {str: bool}) -> bool
     cut = strings.without_suffix(text: part, suffix: "…")
     rest: str @= ""

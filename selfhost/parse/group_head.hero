@@ -8,10 +8,10 @@
 
 use ast
 use cursor
-use head_names
 use keywords
+use lex/head_names
+use lex/pkgconfig_head
 use parse/heads
-use pkgconfig_head
 use token
 
 # The head line's header string. A missing one is where the old headerless

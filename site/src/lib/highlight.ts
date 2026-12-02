@@ -3,9 +3,9 @@
  * nothing, and (`lexed.ts`) holding them to what the compiler's lexer reads.
  *
  * This is a reading of the compiler's own lexer, close enough to be checkable:
- * `selfhost/scan.hero`'s `line_body` dispatches on the first byte of each token,
- * `selfhost/number.hero` says which characters are a number in each of the four
- * bases, and `selfhost/literals.hero` says a string and a character literal
+ * `selfhost/lex/scan.hero`'s `line_body` dispatches on the first byte of each token,
+ * `selfhost/lex/number.hero` says which characters are a number in each of the four
+ * bases, and `selfhost/lex/literals.hero` says a string and a character literal
  * stop at the end of their line. Everything here follows those three, and where
  * it cannot follow them it stays plain rather than guessing.
  *
@@ -140,7 +140,7 @@ function unshowable(code: number): boolean {
 }
 
 /**
- * Whether `\u{…}` writes `code` in a string: `selfhost/raw_chars.hero`'s
+ * Whether `\u{…}` writes `code` in a string: `selfhost/lex/raw_chars.hero`'s
  * `written_by_code`, a character a line cannot show but the NUL, which no
  * escape writes, and the carriage return, which `\r` writes.
  */
@@ -390,7 +390,7 @@ export function tokenize(source: string): Token[] {
    * site, it did that 70 times for `function`, 10 for `record` and 2 for
    * `extern`. The compiler's own lexer never had the bug, and says why in its
    * own words: a comment "bypasses `emit` and leaves `last_significant` alone"
-   * (`selfhost/scan.hero::comment`).
+   * (`selfhost/lex/scan.hero::comment`).
    */
   let previous: Token | null = null;
 
@@ -530,7 +530,7 @@ export function tokenize(source: string): Token[] {
     }
 
     // A string with holes, `f"line {n}: {word}"`, read as the compiler's lexer
-    // reads it (`selfhost/lex_interp.hero`): `f"` opens one token that runs to
+    // reads it (`selfhost/lex/lex_interp.hero`): `f"` opens one token that runs to
     // the first `{` that is not `{{`, each hole is ordinary code up to the `}`
     // that closes it at its own bracket depth, and the piece after that `}`
     // runs to the next hole or the closing quote. Before this, the string

@@ -123,8 +123,10 @@ constant SPEC_TOKENS: i64
 # defaults to the other file. 1139 -> 1141 on 2026-10-14: the registry names
 # `selfhost/foreign_words.hero` as the home of `declared_word`, which was
 # `selfhost/keywords.hero` until the foreign words left it that day.
+# 1141 -> 1143 on 2026-12-02: the registry names `selfhost/lex/foreign_at.hero`,
+# which moved into the lexical layer at M-compiler-layout step 2.
 constant REGISTRY_TOKENS: i64
-    1141
+    1143
 
 # **The ceiling, 16384 by author decision 2026-10-14**, taken the day the chain
 # was re-ordered consolidation first, with the document at 10,048 real against

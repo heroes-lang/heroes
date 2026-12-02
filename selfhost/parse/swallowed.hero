@@ -27,13 +27,13 @@
 # | `body_below` | `grammar_expr.call_args` |
 
 use cursor
-use next_line
+use lex/next_line
+use lex/word_place
 use pairing
 use parse/line_end
 use parse/unclosed
 use spill_reading
 use text_lines
-use word_place
 
 # Where the body below a head begun at token `from` ends, read through a view
 # from the cursor, where the head's bracket took it in (`lines_to`), or, for

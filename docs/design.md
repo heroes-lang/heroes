@@ -2263,7 +2263,7 @@ invents:**
   the line above (a binary operator, a `-` set apart from its operand by panel 180's criterion,
   `?`, `::`), at the statement's margin or after a block that has just closed, are one mistake,
   refused by one diagnostic at the line break, `continuation_outside_brackets`. The lexer emits it
-  (`selfhost/open_line.hero`) and hands the parser the one line the author broke, so nothing
+  (`selfhost/lex/open_line.hero`) and hands the parser the one line the author broke, so nothing
   downstream moves, and `check --permissive`, where the code is a thesis rule, reads the join.
   Three block heads are not continuations: `else` and `=>` before a deeper line open their bodies,
   and `:` before one keeps the parser's `trailing_colon`. A line that begins with a declaration or
@@ -2663,7 +2663,7 @@ exist and `heroes mutate` shows them raising the `selfhost/` kill rate by **≥ 
 `heroes doc` reads the Go/D form, and the question is whether a fence adds anything it does not.
 **If it ever enters**: route R1 only (a second bounded pass over the doc spans producing a
 synthetic `test_decl`, ~370-420 lines and zero exhaustive-match arms; the lexer route is vetoed,
-because it contradicts `selfhost/scan.hero:83-85`'s written invariant that comments never influence
+because it contradicts `selfhost/lex/scan.hero:83-85`'s written invariant that comments never influence
 terminator insertion), the declaration-shaped fence decided in the specification's own text rather
 than in the milestone, the clause the complete one at +61 tokens, and a name for a failing example
 — today a failing `assert` carries no file and no line, `runtime/heroes_runtime.h:300-301`, so what
@@ -4493,7 +4493,7 @@ visible rather than patched with a second form.
     `hero_cstr_nonnull` is already emitted at **every** `cstr` lend, so a lent literal carrying a C0
     control byte is checkable at one existing site with no new syntax. The compiler already refuses a
     **raw** carriage return in a literal for word-for-word the same reason
-    (`selfhost/literals.hero:104-107`). **None of the three is adopted here** — nobody built the check,
+    (`selfhost/lex/literals.hero:104-107`). **None of the three is adopted here** — nobody built the check,
     and separating an intended `\t` from a transcribed one is heuristic and owes its own sitting.
     **Note also that this language has no warning level**: a diagnostic is exit 1 or nothing, so
     "just warn" is not available.

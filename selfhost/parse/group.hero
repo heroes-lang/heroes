@@ -24,10 +24,10 @@
 # panel 252's R1, 2026-11-19.
 
 use ast
-use c_names
 use cursor
 use diag
 use doc_comments
+use lex/c_names
 use parse/braced_lines
 use parse/group_head
 use parse/line_end

@@ -22,8 +22,8 @@ use ast
 use cursor
 use diag
 use escape
-use escape_readings
 use grammar_expr
+use lex/escape_readings
 use lexer
 use pairing
 use token

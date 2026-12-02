@@ -19,9 +19,9 @@
 
 use diag
 use joined_lines as seams
+use lex/text_outline
 use lexer
 use parse/readings
-use text_outline
 
 # Which reading a line below a bodiless head is read as: the head's body, one
 # level deeper (`body`); a line beside the head, apart (`beside`); or the

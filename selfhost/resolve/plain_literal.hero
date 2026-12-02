@@ -25,8 +25,8 @@
 
 use ast
 use diag
-use escape_readings
 use inventory
+use lex/escape_readings
 use plain_holes
 use resolve/braced_names
 use resolve/state

@@ -15,15 +15,15 @@ use ast
 use cursor
 use diag
 use joined_lines as seams
+use lex/swap_words
+use lex/text_outline
+use lex/word_place
 use lexer
 use pairing
 use parse/decl
 use parse/which_arm
 use stable
-use swap_words
-use text_outline
 use token
-use word_place
 
 ## A reading's diagnostics, in the order of the text
 

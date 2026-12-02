@@ -16,11 +16,11 @@
 
 use ast
 use bytes
-use c_names
 use cursor
 use grammar_expr
 use handles
 use keywords
+use lex/c_names
 use lexer
 use parse/brace_habit
 use parse/headless

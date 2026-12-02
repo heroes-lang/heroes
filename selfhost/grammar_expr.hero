@@ -70,7 +70,7 @@ use cursor
 use dot_words
 use expr_kinds
 use expr_render
-use lex_interp
+use lex/lex_interp
 use parse/annotation
 use parse/argument_marker
 use parse/arm_body

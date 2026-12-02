@@ -360,10 +360,10 @@ The grammar is a *second* description of the lexical surface, so it can
 drift from the lexer's own tables: the keywords and the contextual words
 in `selfhost/keywords.hero`, the foreign words in
 `selfhost/foreign_words.hero`, the tokens in
-`selfhost/token.hero` and `selfhost/punctuation.hero`, the escapes in
-`selfhost/escape.hero` and `selfhost/code_escape.hero`, the numbers in
-`selfhost/number.hero`, the character literals in `selfhost/literals.hero`,
-and the `f` literal's holes in `selfhost/lex_interp.hero`. The `spec`
+`selfhost/token.hero` and `selfhost/lex/punctuation.hero`, the escapes in
+`selfhost/escape.hero` and `selfhost/lex/code_escape.hero`, the numbers in
+`selfhost/lex/number.hero`, the character literals in `selfhost/lex/literals.hero`,
+and the `f` literal's holes in `selfhost/lex/lex_interp.hero`. The `spec`
 suite holds the grammar to them two ways: its words are read from
 `keywords.hero`, `foreign_words.hero` and `escape.hero`, and its rules for
 the numbers, the character literals, the strings, the `f` literals and the

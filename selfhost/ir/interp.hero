@@ -25,7 +25,7 @@ use ir/build
 use ir/emissions
 use ir/inout
 use ir/interning
-use lex_interp
+use lex/lex_interp
 use source
 use token
 

@@ -150,7 +150,7 @@ The list to walk, and each one is owed a test rather than a reading:
 
 **And this clause was paid for before it was written.** Measured 2026-09-10, four
 days after `f"…"` landed: the site's highlighter knew the form, read a string
-with holes as `selfhost/lex_interp.hero` reads it, and cited that module by name;
+with holes as `selfhost/lex/lex_interp.hero` reads it, and cited that module by name;
 the TextMate grammar had **no `f"…"` rule at all**, admitted **four escapes where
 `spec:76` gives five** in a string — so a legal `\r` was painted
 `invalid.illegal`, a correct program shown as an error — and knew **none** of the

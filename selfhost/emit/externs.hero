@@ -25,9 +25,9 @@ use check/state
 use checker
 use cli/strings
 use escape
-use head_names
 use ir/containers
 use ir/lower
+use lex/head_names
 use parse
 use resolve
 use source

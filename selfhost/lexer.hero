@@ -18,22 +18,25 @@
 # coordinates, Eof at the end of the ROOT file. That loop needs the Source
 # record (source.rs), which is not lexer code; the probe ports `lex_one`
 # faithfully and the Source half is measured when a second file needs it.
+#
+# The modules it drives stand in `lex/` since 2026-12-02 and read text and
+# tokens, never the parser.
 
 use diag
 use escape
-use file_start
-use heads_told
-use indent_runs
-use layout
-use line_joins
+use lex/file_start
+use lex/heads_told
+use lex/indent_runs
+use lex/layout
+use lex/line_joins
+use lex/open_line
+use lex/refused_runs
+use lex/scan
+use lex/state
+use lex/swap_words
 use not_text
-use open_line
-use refused_runs
-use scan
 use source
 use source_extent
-use state
-use swap_words
 use token
 
 ## The output
