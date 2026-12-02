@@ -1941,3 +1941,17 @@ callback runs), and a task after the tag to recover the nine `hero_cb_give`'s ou
 meant as: *I accept all your recommendations*. So **a callback under route (b'') may take +310 instructions at `-O2`**,
 by the author's decision; the recovery is a task, never a condition of the tag. The `HERO_CB_DIRECT 2` road (a callback
 whose stacked bytes its C type does not count) and Windows x86-64 stay unmeasured, said.
+
+### The condition read, 2026-12-02
+
+The third amendment was ratified *effective when push 6's CI reads green*. Push 6's run 46813044611, on `624d49c24`,
+ended with 49 jobs green, 4 red and 2 skipped, the reds cases on their first native runs, repaired by steps 266a to
+266d (lane ci18, merged at `2a99e9651`) and carried by push 7, `8165021f3`, whose run 46893944772 read 39 jobs success
+and 0 failure before push 8's arrival cancelled it. Push 8's run 46914684356, on `90b6dfc02`, read 53 of its 55 jobs
+success and 0 failure on 2026-12-02 at 20:05 CET, the net on all four platforms among them. **The coordinator's
+reading**: push 8's green stands for push 6's, push 8 being push 6 with the repairs of its reds and texts alone, told to
+the author at about 11:31 with no objection, the author answering at about 11:32 (meant as: *we will wait for push 8's
+green anyway*). So R24's route (b'') is adopted from that green, and decision 2902 closed on it at about 21:51.
+**Unread, a question rather than a premise**: whether one of push 6's four reds was a case § Push 4's run names for a
+seat's veto, which would have suspended R24 for that seat until its repair; no job of push 8's run is red, its net
+run on all four platforms with each platform's own skips.

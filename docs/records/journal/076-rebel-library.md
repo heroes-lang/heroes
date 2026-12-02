@@ -44,8 +44,10 @@ of the runtime's own, every veto lifted on push 4's tree with what stays unmeasu
 ratified it on 2026-12-01 at about 18:14, effective when push 6's CI reads green** (the sitting's § The author's
 reading of the third amendment, committed at `624d49c24`). Push 6's run, 46813044611, ended with 49 jobs green, 4 red
 and 2 skipped (the coordinator's log, 2026-12-02 09:08), the four reds below; push 7's run is 46893944772 (log
-2026-12-02 14:40), ____ (the day it reads green, and the coordinator's reading beneath the sitting of whether that
-green stands for push 6's and whether a red of push 6's suspended R24 for a seat).
+2026-12-02 14:40), cancelled by push 8's arrival at 39 jobs success and 0 failure; push 8's run 46914684356, on
+`90b6dfc02`, read green on 2026-12-02 at 20:05 CET, 53 of its 55 jobs success and 0 failure. The coordinator's reading
+beneath the sitting (§ The condition read, 2026-12-02): that green stands for push 6's, push 8 being push 6 with the
+repairs of its reds; whether a red of push 6's suspended R24 for a seat is said there as a question, unread.
 
 **What a C type does not say, the stub cannot count.** Route (b'') hands C a trampoline that switches to the runtime's
 stack; where a callback takes arguments C passes in memory, the trampoline must copy them, and where the fold could
@@ -184,8 +186,8 @@ the close.
 --state all`, 2026-12-02 10:17, counted to issue 2930, the newest before the close's filings began): 372, of which 257
 defects (210 closed, 47 open), 77 features (75 closed), 30 decisions (28 closed) and 8 tasks (1 closed); of the
 defects, `blocking` 175 (169 closed), `adjacent` 64 (33 closed), `improvement` 17 (7 closed), `systemic` 1 (closed).
-The close's own filings were under way as this was counted, 382 issues and the newest 2940 at 10:17; ____ (the count
-at the tag, by the same command once lane file1's filings and the open drafts are in).
+The close's own filings were under way as this was counted, 382 issues and the newest 2940 at 10:17; at the tag,
+read 2026-12-02 at 21:59: 484 issues filed since the row opened (`gh issue list --search "created:>=2026-11-15" --state all`), the newest 3042: 352 defects (303 closed), 80 features (78 closed), 34 decisions (34 closed), 18 tasks (1 closed); of the defects, `blocking` 260 (260 closed), `adjacent` 73 (35 closed), `improvement` 18 (7 closed), `systemic` 1 (1 closed). Open at the tag, of every kind and day: `blocking` 0, `systemic` 0, a defect with no class 0, `adjacent` 38, `improvement` 11; decisions 0 (none)
 
 **The first push carried the row whole**: 1,076 commits on 2026-11-24 at 16:31 (log), and its CI read Darwin red at
 the seed's stage 2, a Swift member of the platform layer typing `PMPrinterGetID` against the runner's SDK (step 170a).
@@ -213,8 +215,10 @@ gate on `2a99e9651`, before this close's commit and the README's banner, steps 2
 stage 3 emitting the same 42,647,728 bytes, `sources 36a442bd50d4fe68`, the compiler's own tests 2412 and 0 failed, the
 net's own 734 and 0, the whole net in three pools and `warnings` in two shards across the Mac's sleep, 38 suites,
 18,357 passed and 0 failed, the runtime for both Windows targets under `zig cc`; on its head `records` 32 and 0,
-`unseen` 3 and 0, `spec` 38 and 0, `latency` 5 and 0, the site's build 680 pages; run 46893944772, ____ (its result,
-per leg)). **The author's word of 2026-12-01 09:19**, meant as *enough pushes,
+`unseen` 3 and 0, `spec` 38 and 0, `latency` 5 and 0, the site's build 680 pages; run 46893944772, cancelled by push 8's arrival
+at 39 jobs success, 0 failure and 15 cancelled (the net: Linux x86-64 7 of 7, Linux arm64 5 of 7, Windows x86-64
+21 of 24, Darwin arm64 0 of 9, six of those never given a runner); push 8 `90b6dfc02`, the close's blanks of push 7's
+gate and the notes under sittings 217 and 262, its run 46914684356 53 of 55 jobs success and 0 failure). **The author's word of 2026-12-01 09:19**, meant as *enough pushes,
 make one definitive*: push 6 was meant to be the last before the tag, gated whole on this Mac and in Linux arm64 before
 it went (log 16:13 to 00:56: the fixpoint, `sources 38cb428b4fa4c110`, the compiler's own tests 2412 and 0 failed, the
 net's own 734 and 0, the whole net on this Mac and in Linux arm64, the runtime for both Windows targets under `zig cc`,
@@ -337,7 +341,8 @@ callback's stack, a task to a sitting (above); the latency's cost per line (abov
 next, and the release `v0.7.0` once this row is tagged (task 2930).
 
 **The close, 2026-12-02.** Row 76 reads `done`, journal 076 and its beat stand, and the tag `m-rebel-library` is placed
-over ____ (the commit `records/tagged` passes, once push 7's CI reads green and defects 2870, 2874, 2913, 2914, 2915 and
-2916 close on it). The chain's entry: **76 · M-rebel-library**, done 2026-12-02, `m-rebel-library`, Rebel, the
+over `90b6dfc02`, push 8's head, annotated at 22:02 and pushed at 22:06, after push 8's run 46914684356 read green
+and defects 2870, 2874, 2913, 2914, 2915 and 2916 closed on it at about 21:51; `records/tagged` read 32 passed and 0
+failed with the tag in place (22:02 to 22:04). The chain's entry: **76 · M-rebel-library**, done 2026-12-02, `m-rebel-library`, Rebel, the
 non-standard standard library, a package a program takes or leaves, written from scratch in Heroes, the compiler and
 its examples using none; `heroes doc`, and `core` removed.
