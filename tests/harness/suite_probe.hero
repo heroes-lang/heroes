@@ -255,12 +255,20 @@ function trees() -> [Tree]
     # 2026-11-24** (the author's 1a of 2026-11-23): `packages/` left the tree,
     # and the row reads the library where every instrument reads it,
     # `package_rules.LIBRARY`, its name following its root.
+    # **Three rows raised 2026-12-02 in M-rebel-library's closing commit**, to
+    # what push 6's gate B told as `FLOOR probe/...` on this Mac at
+    # `eb2fcd4cc`, the one machine whose log read the suite: selfhost 951
+    # seeds and 8559 variants, past 758 and 6822, the compiler's 951 modules;
+    # tests 3775 and 33975, past 2332 and 20988; and Rebel's library 1923
+    # and 17307, past 29 and 261, the row having read the library's 1,923
+    # `.hero` files since its folder moved and its floor kept from the 29 of
+    # the package it walked before.
     none: [str] = []
     return [
-        Tree(name: "selfhost, multi", root: "selfhost", seeds: 758, floor: Floor(family: "multi", generated: 6822, parsing: 6822), known: none)
-        Tree(name: "tests, multi", root: "tests", seeds: 2332, floor: Floor(family: "multi", generated: 20988, parsing: 20988), known: none)
+        Tree(name: "selfhost, multi", root: "selfhost", seeds: 951, floor: Floor(family: "multi", generated: 8559, parsing: 8559), known: none)
+        Tree(name: "tests, multi", root: "tests", seeds: 3775, floor: Floor(family: "multi", generated: 33975, parsing: 33975), known: none)
         Tree(name: "examples, multi", root: "examples", seeds: 144, floor: Floor(family: "multi", generated: 1296, parsing: 1296), known: none)
-        Tree(name: package_rules.LIBRARY + ", multi", root: package_rules.LIBRARY, seeds: 29, floor: Floor(family: "multi", generated: 261, parsing: 261), known: none)
+        Tree(name: package_rules.LIBRARY + ", multi", root: package_rules.LIBRARY, seeds: 1923, floor: Floor(family: "multi", generated: 17307, parsing: 17307), known: none)
     ]
 
 function run_all(scratch: str, compiler: str) -> report.Report?

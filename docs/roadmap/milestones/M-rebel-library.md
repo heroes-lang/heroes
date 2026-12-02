@@ -965,3 +965,27 @@ Read from `git log` of the branch `rebel-round`, which opened from `main` at `f6
 comments (decision 10, panel 253's R1), https://github.com/heroes-lang/heroes/issues/2610; this page carries no list of it. The records
 that held a superseded decision each end with a dated note pointing at it.
 
+
+## Closed 2026-12-02, the tag waiting
+
+What a later milestone owes this row, and nothing of its story, which is journal 076:
+
+- **Rebel is a package a program takes or leaves.** The compiler, its examples and its net use none of it
+  (decisions 6 and 7 of 2026-11-15), the compiler's examples and Rebel's are two groups, and Rebel's own pipeline
+  judges Rebel's: a change that makes the compiler or the net reach `rebel/` undoes the row. The package manager written
+  with Rebel is the one tool that takes the library, on its own row, M-rebel-packages-manager (78), next.
+- **A callback C calls runs on a stack of the runtime's own** (panel 263's route (b''), ratified by the author's
+  reading on 2026-12-01, effective at the CI's green). Its cost is held under a ceiling of +310 instructions a
+  callback at `-O2`, the author's second word on the cost (`1f44c76cb`, beneath the sitting), with Darwin arm64's
+  +306.00 and Linux arm64's +283.99 measured and Windows x86-64 unrun; a change that adds to a callback's path is
+  measured against it by lane intcost2's method, and a task after the tag owes the nine instructions `hero_cb_give`'s
+  outlining costs.
+- **What stayed unrun at the close**, each a task: route (b'') and step 264a's switch entries on native x86-64
+  beyond the CI's run, and on the Windows box, which did not answer from 2026-12-01 at about 08:32; stale ranges on
+  code without frame records; `gt.hero` mode 4 against panel 263's R1. And the specification's sentence on the stack
+  a callback is given, and its size, which the blind reading found missing: a sitting after the tag.
+- **The latency level is 12.3, 12.3 and 66.0 s** (`b4d24fb97`, the author's answer of 2026-12-02, decision 2282's
+  rule over the close's row), its cause the compiler's source 20.7 % larger and the seed 24.3 %; what part of the
+  growth is the compiler's own, on an input both compilers read, is a task after the tag, since today's sources form
+  a ring of modules that m-package-manager's compiler refuses.
+- **The release `v0.7.0`** follows the tag on a clean `main` (task 2930).

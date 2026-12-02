@@ -90,11 +90,15 @@ constant WALK: str
 #
 # **103 marks and 106 walks at batch 31's gate, 2026-11-11**, measured by this
 # suite on the round, past a quarter above both floors.
+#
+# **145 marks and 153 walks at M-rebel-library's close, 2026-12-02**, told by
+# this suite as `FLOOR order` at push 6's gate B on this Mac (`eb2fcd4cc`),
+# the one machine whose log read it, past a quarter above both floors.
 constant LEAST_MARKS: i64
-    103
+    145
 
 constant LEAST_WALKS: i64
-    106
+    153
 
 function run_all(scratch: str) -> report.Report?
     r: report.Report @= report.empty()

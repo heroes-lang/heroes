@@ -94,9 +94,12 @@ constant ROOT: str
 # 32, inside the floor's slack until then, and the round's eleven, defects
 # 2453 (four), 2493 (three) and 2506 (four); seventy-seven in batch 37's lane
 # b37-pm, 2026-11-14, sixty-four found standing and task 2312's thirteen for
-# the verbs' observables no case held.
+# the verbs' observables no case held. **108 on 2026-12-02**, raised in
+# M-rebel-library's closing commit as push 6's gates told it, `FLOOR fetch`
+# with 108 on this Mac at `eb2fcd4cc` and in Linux arm64 at `eb2fcd4cc` and
+# `624d49c24`.
 constant LEAST: i64
-    77
+    108
 
 # The variables a case's `environment` may give its commands, a fact about
 # each: `PATH`, through which the verbs find `git` and `curl` (panel 235's

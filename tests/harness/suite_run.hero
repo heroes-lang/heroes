@@ -69,8 +69,15 @@ constant RUN_DIR: str
 # this suite, `run 1/413`, the first run that asked it: 800 `.hero` cases and
 # 25 `.case` folders, against 87 held by a plain comparison that told no
 # slack, so a walk missing 738 of them passed.
+#
+# **1344 on 2026-12-02**, raised in M-rebel-library's closing commit as
+# push 6's gates told it, `FLOOR run` with 1344 on every machine that ran the
+# suite: this Mac's gate B at `eb2fcd4cc`, Linux arm64's four shards, and the
+# CI's Linux x86-64 and Darwin arm64 legs at `624d49c24`. 1,284 `.hero` cases
+# and 60 `.case` folders, the row's repairs taking the directory past 825 by
+# more than a quarter.
 constant LEAST: i64
-    825
+    1344
 
 # `only` narrows the suite to the cases whose name holds it, or to a shard of
 # them, `<i>/<n>` (cases.selected, defect 537). A filter's cases are not the

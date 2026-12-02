@@ -134,8 +134,12 @@ constant ALLOCATORS: [str]
 # `rebel-round` at 181555e9a, raised with defect 2588's repair: M-rebel-library's
 # platform layer, sixteen members and their headers, put the tree past a
 # quarter above 48.
+#
+# **79 -> 182 on 2026-12-02**, told by this suite's own `FLOOR` line at push
+# 6's gate, on this Mac at `eb2fcd4cc` and in Linux arm64 on the same commit,
+# and raised in M-rebel-library's closing commit.
 constant LEAST_FILES: i64
-    79
+    182
 
 # **3 -> 7 on 2026-09-13.** Four allocation sites had been added to the single
 # point since the floor was written, which is the single point doing its job —
@@ -475,8 +479,12 @@ constant SHARED_BY_DECISION: [str]
 # rule's spelling read line by line that day, which took the tree from 333,
 # inside a quarter above 275, to 360; panel 254's mailbox, merged the same
 # day, had put 8 of the 333 there.
+#
+# **612 on 2026-12-02**, told by this suite's own `FLOOR` line at push 6's
+# gate, on this Mac at `eb2fcd4cc` and in Linux arm64 on the same commit, 612
+# on both, and raised in M-rebel-library's closing commit.
 constant LEAST_SHARED_STATE: i64
-    360
+    612
 
 function run_all(scratch: str) -> report.Report?
     nothing: [str] = []
@@ -880,8 +888,11 @@ constant LAYER: str
 # **Sixteen on 2026-11-19**, told by this suite's own `FLOOR` line on
 # `rebel-round` at 181555e9a and raised with defect 2588's repair:
 # M-rebel-library's members, `hero_crypto.c` to `hero_watch.c`.
+# **43 on 2026-12-02**, told by this suite's own `FLOOR` line at push 6's
+# gate, on this Mac at `eb2fcd4cc` and in Linux arm64 on the same commit, and
+# raised in M-rebel-library's closing commit.
 constant LEAST_LAYER_MEMBERS: i64
-    16
+    43
 
 function keep_layer(@r: report.Report, sources: [str])
     wrong: [str] @= []
