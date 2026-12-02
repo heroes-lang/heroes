@@ -24,10 +24,13 @@
     <div class="in">
       <p class="clock"><span><span class="t" aria-hidden="true">01<i>:</i>00<span class="dot"> &middot; </span></span><span class="label">What it is</span></span></p>
       <div class="prose">
-        <p class="lede">Many of the mistakes LLMs make, the AI models that
-        write code, <mark>don&rsquo;t compile here</mark>. It reads like Python, with
-        all the power of C underneath.</p>
-        <p>In the example, a <code>Token</code> can be one of seven cases, and <code>name_of</code> answers for each of them. Delete the line for <code>.close</code> and the program no longer compiles: <mark>the compiler names the case that is missing</mark>. A model that forgets a case finds out there, before anyone runs the program.</p>
+        <p class="lede">It reads like Python and has all the power of C. Many
+        of the mistakes LLMs make, the AI models that write code, simply
+        <mark>don&rsquo;t compile here</mark>.</p>
+        <p>No braces, no semicolons. No interpreter, no virtual machine. No null
+        in your own types, no exceptions. No garbage collector, no heavy runtime.
+        Mature enough to compile its own compiler. Small enough to fit in a
+        prompt. What you write becomes a standalone executable.</p>
       </div>
       <div class="side">
         <div class="demo">
