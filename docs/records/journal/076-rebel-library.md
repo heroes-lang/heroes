@@ -43,9 +43,9 @@ every seat's veto three times; its third amendment (2026-11-30) adopted route (b
 of the runtime's own, every veto lifted on push 4's tree with what stays unmeasured said (R24), and **the author
 ratified it on 2026-12-01 at about 18:14, effective when push 6's CI reads green** (the sitting's § The author's
 reading of the third amendment, committed at `624d49c24`). Push 6's run, 46813044611, ended with 49 jobs green, 4 red
-and 2 skipped (the coordinator's log, 2026-12-02 09:08), the four reds below; ____ (push 7's run, the day it reads
-green, and the coordinator's reading beneath the sitting of whether that green stands for push 6's and whether a red
-of push 6's suspended R24 for a seat).
+and 2 skipped (the coordinator's log, 2026-12-02 09:08), the four reds below; push 7's run is 46893944772 (log
+2026-12-02 14:40), ____ (the day it reads green, and the coordinator's reading beneath the sitting of whether that
+green stands for push 6's and whether a red of push 6's suspended R24 for a seat).
 
 **What a C type does not say, the stub cannot count.** Route (b'') hands C a trampoline that switches to the runtime's
 stack; where a callback takes arguments C passes in memory, the trampoline must copy them, and where the fold could
@@ -208,7 +208,13 @@ blessed, and three watchdog cases at Linux arm64's `--sanitize -O0`, lane ci17tr
 `624d49c24` (`git push` from 2026-12-01 00:56, returned 2026-12-02 05:53 across the Mac's sleep, 46 commits, 26 on the
 site's paths, log; run 46813044611: 49 green, 4 red, 2 skipped, log 09:08, the four reds the cases on the first native
 x86-64 runs above and their Darwin twin, repaired by lane ci18 in steps 266a to 266d and merged at `2a99e9651`); push 7
-____ (its commit, its gate's counts and its run). **The author's word of 2026-12-01 09:19**, meant as *enough pushes,
+`8165021f3` (`git push` 2026-12-02 14:40, 18 commits, 11 of the 13 that are not merges on the site's paths, log; its
+gate on `2a99e9651`, before this close's commit and the README's banner, steps 267a to 267d: the fixpoint, stage 2 and
+stage 3 emitting the same 42,647,728 bytes, `sources 36a442bd50d4fe68`, the compiler's own tests 2412 and 0 failed, the
+net's own 734 and 0, the whole net in three pools and `warnings` in two shards across the Mac's sleep, 38 suites,
+18,357 passed and 0 failed, the runtime for both Windows targets under `zig cc`; on its head `records` 32 and 0,
+`unseen` 3 and 0, `spec` 38 and 0, `latency` 5 and 0, the site's build 680 pages; run 46893944772, ____ (its result,
+per leg)). **The author's word of 2026-12-01 09:19**, meant as *enough pushes,
 make one definitive*: push 6 was meant to be the last before the tag, gated whole on this Mac and in Linux arm64 before
 it went (log 16:13 to 00:56: the fixpoint, `sources 38cb428b4fa4c110`, the compiler's own tests 2412 and 0 failed, the
 net's own 734 and 0, the whole net on this Mac and in Linux arm64, the runtime for both Windows targets under `zig cc`,
