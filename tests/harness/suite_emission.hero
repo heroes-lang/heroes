@@ -246,8 +246,13 @@ constant ENTRIES: [str]
 # past 589 by more than a quarter. **752 on 2026-11-07**, at batch 23's gate,
 # the count its blessing run told as `FLOOR emission`; the two met at batch 1's
 # merge of the trunk, which keeps the higher.
+# **1432 on 2026-12-02**, raised in M-rebel-library's closing commit to the
+# lowest count push 6's gates told as `FLOOR emission`: 1432 on this Mac's
+# gate B at `eb2fcd4cc` and in Linux arm64 on the same commit, 1433 on the
+# CI's Linux x86-64 leg at `624d49c24`, the one more there not read; the
+# lowest of the three is the floor.
 constant LEAST: i64
-    752
+    1432
 
 # **The refusals, counted apart** (defect 341): the programs with nothing
 # blessed, each of which passes only as a refusal, exit 1 and no C. Floored so

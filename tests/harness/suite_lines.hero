@@ -105,8 +105,14 @@ constant LIBRARY_FILE: str
 # `.case` folders, 179 more than at 29715956f, the commit that set 632
 # (whose tree holds 632 by the same count), the run cases of batches 26 to
 # 35 past it by more than a quarter, and the suite asked 811.
+#
+# **1344 on 2026-12-02**, raised in M-rebel-library's closing commit as
+# push 6's gates told it, `FLOOR lines` with 1344: this Mac's gate B at
+# `eb2fcd4cc` and the CI's Linux x86-64 leg at `624d49c24`, the two that ran
+# the suite whole; 1,284 `.hero` cases and 60 `.case` folders, the row's
+# repairs past 811 by more than a quarter.
 constant LEAST: i64
-    811
+    1344
 
 # `only` narrows the walk to the cases whose name holds it, or to a shard of
 # them, `<i>/<n>` (`cases.selected`, defect 2529): until then the suite took no

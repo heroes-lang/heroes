@@ -66,26 +66,35 @@ use report
 # function of `json`'s face: a floor follows a deletion made on purpose in the
 # commit that makes it, which says so, and never a walk that lost the tree.
 # **1,508 on 2026-11-21**, raised by step 86g over the D wave's four packages
-# and their private modules (steps 82a to 82e).
+# and their private modules (steps 82a to 82e). **1,923 on 2026-12-02**,
+# raised in M-rebel-library's closing commit as push 6's gates told it,
+# `FLOOR rebel` with 1923 on this Mac at `eb2fcd4cc` and in Linux arm64 at
+# `624d49c24`.
 constant LEAST_MODULES: i64
-    1508
+    1923
 
 # The floor of the ledgers read: **144 on 2026-11-19**, one per row of README § A1;
 # **145 the same day**, step 56e giving `tokenizer/tables` its own; **149 on
-# 2026-11-21**, the ledgers of `math/complex`, `scram`, `retries` and `otlp`.
+# 2026-11-21**, the ledgers of `math/complex`, `scram`, `retries` and `otlp`;
+# **187 on 2026-12-02**, raised in M-rebel-library's closing commit as push
+# 6's gates told it on this Mac and in Linux arm64, as for the modules above.
 constant LEAST_LEDGERS: i64
-    149
+    187
 
 # The floor of README § A1's rows: **144 on 2026-11-19**, the page's *a hundred and
 # forty-four packages*; **145 the same day**, step 56e's row of
-# `tokenizer/tables`; **149 on 2026-11-21**, the D wave's four rows.
+# `tokenizer/tables`; **149 on 2026-11-21**, the D wave's four rows; **187 on
+# 2026-12-02**, raised in M-rebel-library's closing commit as push 6's gates
+# told it on this Mac and in Linux arm64, one row per ledger.
 constant LEAST_ROWS: i64
-    149
+    187
 
 # The floor of the references `heroes doc` printed for the `docs` check:
-# **175 on 2026-11-21**, 152 faces and 23 floors.
+# **175 on 2026-11-21**, 152 faces and 23 floors; **227 on 2026-12-02**,
+# raised in M-rebel-library's closing commit as push 6's gates told it on
+# this Mac and in Linux arm64.
 constant LEAST_REFERENCES: i64
-    175
+    227
 
 # One finding of one instrument: the check, what the review keeps it under, and
 # what it says, its file and line first.

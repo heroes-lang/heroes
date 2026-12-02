@@ -64,6 +64,9 @@ constant DOC_DIR: str
 # and `.case` folders its directory held at 0f924302a, the walk's own rule
 # (`cases.collect`): 29 in `ir/`, 13 in `emit/`, and 800 files and 25 folders
 # in `run/`. Raised as `floors.check` tells, never lowered.
+# **`run/` 1344 on 2026-12-02**, raised in M-rebel-library's closing commit
+# as push 6's gates told it, `FLOOR determinism` with 1344 on this Mac's
+# gate B at `eb2fcd4cc` and in Linux arm64 on the same commit.
 constant LEAST_IR: i64
     29
 
@@ -71,12 +74,15 @@ constant LEAST_EMIT: i64
     13
 
 constant LEAST_RUN: i64
-    825
+    1344
 
 # `doc/`'s floor, its count when it entered with panel 253's R2, 2026-11-19:
-# five files and one folder.
+# five files and one folder. **10 on 2026-12-02**, raised in
+# M-rebel-library's closing commit as push 6's gates told it, `FLOOR
+# determinism` with 10 on this Mac's gate B at `eb2fcd4cc` and in Linux arm64
+# on the same commit.
 constant LEAST_DOC: i64
-    6
+    10
 
 # The IR's directory, with its floor.
 function ir_walk() -> floors.Walked

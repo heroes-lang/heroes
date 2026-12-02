@@ -85,8 +85,11 @@ constant EXEMPT: [str]
 # than a quarter (Rebel's packages, their ledgers and the applications'
 # documents among the files read); measured by this suite on the merge of
 # rebel-round at b9129d41b.
+# **14,723 on 2026-12-02**, raised in M-rebel-library's closing commit as
+# push 6's gate B told it on this Mac at `eb2fcd4cc` and its final reading
+# at `624d49c24` (`FLOOR unseen`), the one machine whose logs read it.
 constant LEAST_DOCUMENTS: i64
-    11501
+    14723
 
 # One character found, by its file, its line and its code.
 record Found

@@ -64,8 +64,12 @@ constant EXAMPLES: str
 # folders of `examples/` holding a `main.hero`, the count `corpus` floors. The
 # gallery's floor is its module's, `gallery.LEAST`, as `corpus` asks it.
 # Raised as `floors.check` tells, never lowered to fit a walk.
+# **`run/` 1344 on 2026-12-02**, raised in M-rebel-library's closing commit
+# as push 6's gate B told it on this Mac at `eb2fcd4cc`, `FLOOR warnings`,
+# the one machine whose log read this suite; the same 1,344 cases `run`'s
+# floor counts.
 constant LEAST_RUN: i64
-    825
+    1344
 
 constant LEAST_EMIT: i64
     13
