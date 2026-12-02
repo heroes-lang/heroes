@@ -153,16 +153,6 @@ void hero_ctx_end(void);
 void hero_ctx_call(void);
 #endif
 
-/* The known range holding `at`, where one does: every range `makecontext`
- * handed out and nothing overlapped since, whether or not it may hold frames
- * (`parts/sigentries.c`, A RANGE OUTLIVES THE MEMORY IT NAMES). Asked by the
- * end's watch alone, at a switch into a context before that switch enters its
- * range; so here, beside it, and only where contexts decode, where it is
- * (lane stalerange: defined in `sigentries.c` once its other readers asked
- * the range's life, clang's `-Wall` called it unused wherever the watch is
- * not built). */
-static bool hero_sig_known_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) { return hero_sig_range_slot(at, lo, hi) >= 0; }
-
 /* The return a coroutine's own function saves in its frame record, where the
  * runtime sends its return through `hero_ctx_end` or calls it from
  * `hero_ctx_call` (lane stalerange, `hero_sig_range_leaving`): no other frame
@@ -176,10 +166,28 @@ static bool hero_sig_base_return(uintptr_t ret) {
 static bool hero_sig_base_return(uintptr_t ret) { return ret == (uintptr_t)hero_ctx_end; }
 #endif
 
-static void hero_ctx_watch_end(const ucontext_t *ucp) {
+/* ONLY THE CONTEXT `makecontext` WAS HANDED FOR THE RANGE ITS STACK POINTER
+ * LIES IN (defect d-lane-closeprep3-7), a pointer compared, as a switch
+ * enters a range (`parts/sigentries.c`, `hero_sig_range_entered`): any other
+ * context there was saved by code running in that memory, and a range
+ * outlives it (A RANGE OUTLIVES THE MEMORY IT NAMES), so a context
+ * `getcontext` saved on the thread's own frames standing where a helper's
+ * returned frame once lent `makecontext` a block had the word at its stack
+ * pointer read, a word of a frame alive now, and written where it held the
+ * routine's address. AddressSanitizer read that word as the left redzone of
+ * the frame's `alloca` (*dynamic-stack-buffer-overflow*, the carved block's
+ * case at `--sanitize`, the CI's Linux x86-64 leg, push 6). Until then any
+ * range `makecontext` ever handed out was asked. The read itself is not
+ * instrumented: on x86-64 it is a word on the stack the context names, which
+ * for the very context `makecontext` made is the routine's return, and for a
+ * save the coroutine itself made into that context later is a word of its own
+ * frame, that frame's redzone where it saved just below an `alloca`. */
+__attribute__((no_sanitize("address"))) static void hero_ctx_watch_end(const ucontext_t *ucp) {
     uintptr_t start = atomic_load_explicit(&hero_ctx_start_routine, memory_order_acquire);
     uintptr_t lo = 0, hi = 0;
-    if (start == 0 || ucp == NULL || !hero_sig_known_range(hero_jmp_context_sp(ucp), &lo, &hi)) return;
+    if (start == 0 || ucp == NULL) return;
+    int at = hero_sig_range_slot(hero_jmp_context_sp(ucp), &lo, &hi);
+    if (at < 0 || atomic_load(&hero_sig_stack_ctx[at]) != (uintptr_t)ucp) return;
     ucontext_t *uc = (ucontext_t *)(uintptr_t)ucp;
 #if defined(__aarch64__)
     if (atomic_load_explicit(&hero_ctx_start_layout, memory_order_relaxed) == HERO_CTX_CALLS_FROM) {

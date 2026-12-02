@@ -152,8 +152,28 @@ static void hero_jmp_observe(HeroSignalStack *own);
  * `siginfo_t *`), which UndefinedBehaviorSanitizer's `function` check called
  * a mismatch under `--sanitize` once this wrapper made the call (Linux arm64,
  * 2026-11-19, `fixedbugs-2494-a-heroes-function-with-siginfo-...`), where the
- * kernel's own call is never checked. */
+ * kernel's own call is never checked.
+ *
+ * NO FAKE FRAME, SO NOTHING OF THE SANITIZER'S RUNS BEFORE THE HOLD (defect
+ * d-lane-closeprep3-8): where use-after-return detection is on (Linux's
+ * default), AddressSanitizer takes an instrumented frame's locals from its
+ * fake stack in the prologue (`__asan_stack_malloc_N`), which collects the
+ * frames a jump left first (`FakeStack::GC`, a walk of every frame) and is
+ * no code a signal may re-enter: a signal taken inside it, a handler's under
+ * `SA_NODEFER` or another's, entered this wrapper, whose prologue entered the
+ * collection again from its start, before the hold below could begin, nested
+ * until the collection read an address it could not (step 265d's case at
+ * `--sanitize`, the CI's Linux x86-64 leg, push 6: `hero_sig_wrapper`,
+ * `__asan_stack_malloc_4`, `__asan::FakeStack::GC`, repeating down the report).
+ * A function holding inline assembly takes no fake frame (LLVM's
+ * AddressSanitizer, as `selfhost/emit/callback_door.hero`'s door; `clang -S
+ * -fsanitize=address` at -O0 and -O2 for Linux x86-64 and arm64 and Darwin
+ * arm64 and x86-64, run: no `__asan_stack_malloc` where the empty statement
+ * stands), and keeps every check and redzone of its frame on the thread's
+ * stack, so what it hands its callees by pointer lies where the sanitizer
+ * was told; `hero_signal_hold_all` takes none either. */
 __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, siginfo_t *info, void *context) {
+    __asm__ volatile("");
     if (sig <= 0 || sig >= NSIG) return;
     uintptr_t h = atomic_load_explicit(&hero_sig_handlers[sig], memory_order_acquire);
     int flags = atomic_load_explicit(&hero_sig_flags[sig], memory_order_relaxed);
