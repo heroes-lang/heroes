@@ -336,9 +336,11 @@ static int hero_sig_range_slot(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
  * stopped: a jump onto another thread's own stack made where its save lay in
  * such a range; a callback given 64 KiB where the thread's stack had
  * megabytes; the stacks of callbacks left by `setcontext` held until 1 GiB;
- * and the values a C jump abandons never released. Any range at all is asked
- * by the end's watch alone (`hero_sig_known_range`, `parts/sigjump_make.c`,
- * beside it and under its condition). */
+ * and the values a C jump abandons never released. The end's watch asks the
+ * range holding a context for the context `makecontext` was handed for it,
+ * whatever its life (`hero_ctx_watch_end`, `parts/sigjump_make.c`; defect
+ * d-lane-closeprep3-7: until then it asked any range at all, and read a word
+ * of a frame alive in a range a helper's returned frame once lent). */
 
 /* Whether the range in slot `i`, carved from a thread's own stack, is gone:
  * known so, or its frame's record moved (`hero_stack_anchor_moved`), which is

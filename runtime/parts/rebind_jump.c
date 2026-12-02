@@ -146,27 +146,29 @@ __attribute__((naked)) static void hero_rebind_ctx_tramp(void) {
 extern void hero_rebind_ctx_back(void) __asm__("_hero_rebind_ctx_back");
 static bool hero_rebind_base_return(uintptr_t ret) { return ret == (uintptr_t)hero_rebind_ctx_back; }
 
-/* The known range holding `at`, where one does: every range `makecontext`
- * handed out and nothing overlapped since, whether or not it may hold frames
- * (`parts/sigentries.c`, A RANGE OUTLIVES THE MEMORY IT NAMES). Asked by the
- * end's watch alone, at a switch into a context before that switch enters its
- * range; so here, beside it, on AArch64, where it is (lane stalerange:
- * defined in `rebind_entries.c` once its other readers asked the range's
- * life, clang's `-Wall` called it unused on Darwin x86-64, lane h2916). */
-static bool hero_rebind_known_range(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
-    return hero_rebind_range_slot(at, lo, hi) >= 0;
+/* Whether `uc` is the context `makecontext` was handed for the known range
+ * holding `at`, a pointer compared, as a switch enters a range
+ * (`hero_rebind_range_entered`): the end's watch acts on that context alone,
+ * any other there saved by code running in memory a range outlives
+ * (`parts/sigjump_make.c`'s watch, defect d-lane-closeprep3-7, where Linux
+ * x86-64's read a word of a frame alive now). Here, beside the watch, on
+ * AArch64, where it is (clang's `-Wall` called its forerunner unused on Darwin
+ * x86-64, lane h2916). */
+static bool hero_rebind_made_for_range(uintptr_t at, const void *uc) {
+    uintptr_t lo = 0, hi = 0;
+    int i = hero_rebind_range_slot(at, &lo, &hi);
+    return i >= 0 && atomic_load(&hero_rebind_stack_ctx[i]) == (uintptr_t)uc;
 }
 
 static void hero_rebind_watch_end(const void *uc) {
     uintptr_t start = atomic_load_explicit(&hero_rebind_ctx_start, memory_order_acquire);
-    uintptr_t lo = 0, hi = 0;
     if (start == 0 || uc == NULL) return;
     unsigned char *c = (unsigned char *)(uintptr_t)uc;
     /* Written only where its registers lie inside it, as the C library's own
      * `makecontext` puts them: a context whose machine context the program
      * keeps elsewhere is left as it is, and its coroutine's end unseen. */
     if (hero_rebind_word(c, HERO_REBIND_CTX_MCONTEXT_WORD) != (uintptr_t)uc + HERO_REBIND_CTX_MCONTEXT) return;
-    if (!hero_rebind_known_range(hero_rebind_ctx_sp(uc), &lo, &hi)) return;
+    if (!hero_rebind_made_for_range(hero_rebind_ctx_sp(uc), uc)) return;
     if (hero_rebind_strip_i(hero_rebind_word(c, HERO_REBIND_CTX_LR)) != start) return;
     uintptr_t token = atomic_load_explicit(&hero_rebind_ctx_token, memory_order_relaxed);
     uintptr_t fn = hero_rebind_word(c, HERO_REBIND_CTX_X20) ^ token;

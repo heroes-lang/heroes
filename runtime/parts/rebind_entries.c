@@ -223,8 +223,10 @@ static int hero_rebind_range_slot(uintptr_t at, uintptr_t *lo, uintptr_t *hi) {
 /* Every question of which stack an address lies on asks
  * `hero_rebind_live_range` below, since a range outlives the memory it names
  * (`parts/sigentries.c`, A RANGE OUTLIVES THE MEMORY IT NAMES, lane
- * stalerange); any range at all is asked by the end's watch alone
- * (`hero_rebind_known_range`, `parts/rebind_jump.c`, beside it on AArch64). */
+ * stalerange); the end's watch asks the range holding a context for the
+ * context `makecontext` was handed for it, whatever its life
+ * (`hero_rebind_made_for_range`, `parts/rebind_jump.c`, beside it on AArch64;
+ * defect d-lane-closeprep3-7). */
 
 /* Whether the range in slot `i`, carved from a thread's own stack, is gone
  * (`parts/sigentries.c`, `hero_sig_range_gone`). Inside a signal. */
