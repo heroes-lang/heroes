@@ -65,3 +65,44 @@ Where a premise is unavoidable, two things are owed:
 And put the fallback in the **loud** direction: `_ => hero_unreachable()` beat
 `_ => false` by a whole class of defect, and the same lesson was paid for twice
 (CL-004).
+
+## The top of the compiler's tree
+
+Author's answers of 2026-11-13 and 2026-11-29 (M-compiler-layout), meant as:
+*move the lexical layer into its own directory, split `pkgconfig_head` first,
+and a rule and its check so the top stops growing back*. Until then nothing
+decided which module may stand at the top of `selfhost/`: M-selfhost-nesting
+(2026-09-02) had nested the subsystems, and every module written since for the
+lexer's or the checker's messages was born at the top, 129 of them on
+2026-11-09 (`1517fae51`) and 138 on 2026-12-02 before the move (`90b6dfc02`).
+
+**A module stands at the top for one of four reasons, and says which**, a row
+of `TOP` in `tests/harness/layout_top.hero`:
+
+- **`door`**, a phase's entry: `lexer`, `parse`, `resolve`, `checker`, `ir`,
+  `emit`, `modules`, and `main` itself;
+- **`foundation`**, used from three or more directories of the tree, which the
+  check asks of the tree, so a foundation nobody shares any more is told;
+- **`read`**, read by its path from outside the compiler, where a move breaks a
+  reader the compiler cannot see (`foreign_words.hero`, which the site and the
+  `spec` suite open);
+- **`awaiting`**, a module of a phase whose directory is not made yet, the
+  checker's messages and the parser's habits among them: a row a later move
+  takes away, never one a new module may take.
+
+**A new module is born in the directory of the phase it serves.** One that
+belongs at the top takes its row in the same change, with its reason.
+
+**The lexical layer, `selfhost/lex/`, reads text and tokens and never the
+parser**: no chain of `use` lines from a module of it reaches the parser's
+cursor, its tree, its door or its directory (`PARSER` in the same file). It is
+a chain and not a line because the one edge that made the layer the parser's
+was indirect: `pkgconfig_head.hero`'s `use cursor`, through which the walk from
+`lexer.hero` reached the parser whole. A reader of the parser's cursor stands
+in `parse/`, under its budget.
+
+The judge is the `layout` suite (`layout/top` and `layout/lex`); the write
+hook asks the written file the same two questions (`.claude/hooks/ceiling.py`,
+`top_verdict`), reading the tables from the judge's file. `PARSER` is a premise
+about the world, so a name in it the tree no longer holds is red too: a
+refusal of a name nobody has watches nothing.

@@ -1,0 +1,538 @@
+# What stands at the top of the compiler's tree, and what its lexical layer may
+# reach: `.claude/rules/module-shape.md` § The top of the compiler's tree, the
+# rule this module is the check of (M-compiler-layout step 3; the author's
+# answer of 2026-11-13, *a rule and its check*, so the top stops growing back).
+#
+# Until that day nothing decided which module may stand at the top of
+# `selfhost/`: M-selfhost-nesting (2026-09-02) had nested the subsystems, and
+# every module written since for the lexer's or the checker's messages was born
+# at the top, 129 of them on 2026-11-09 (`1517fae51`) and 138 on 2026-12-02.
+# And one `use` line, `pkgconfig_head.hero`'s `use cursor`, had made the walk
+# from `lexer.hero` reach the parser whole, so the lexical layer could not be
+# told from the parser at all. `suite_layout.hero` asks both questions of the
+# tree through the two functions below, and `.claude/hooks/ceiling.py` asks
+# them of a file at the moment it is written, reading `TOP` and `PARSER` from
+# this file on disk.
+
+use strings
+
+# Every module at the top of the compiler's tree, with the reason it stands
+# there, one of `REASONS`. A module at the top with no row is red, and so is a
+# row naming no module at the top, or a reason that is not one of the four.
+constant TOP: [str]
+    [
+        "args_left_open awaiting"
+        "ast foundation"
+        "body_margin awaiting"
+        "bytes foundation"
+        "cell_errors awaiting"
+        "checker door"
+        "closer_runs awaiting"
+        "contextless_errors awaiting"
+        "cursor awaiting"
+        "data_errors awaiting"
+        "diag foundation"
+        "diag_render awaiting"
+        "digits foundation"
+        "discard_errors awaiting"
+        "doc_comments awaiting"
+        "dot_words awaiting"
+        "emit door"
+        "ending_calls awaiting"
+        "escape foundation"
+        "excerpt_window awaiting"
+        "expr_kinds awaiting"
+        "expr_render awaiting"
+        "ffi_errors awaiting"
+        "field_lend_errors awaiting"
+        "flow_errors awaiting"
+        "foreign_words read"
+        "generic_errors awaiting"
+        "grammar_expr awaiting"
+        "handles foundation"
+        "inventory foundation"
+        "ir door"
+        "joined_lines awaiting"
+        "keywords foundation"
+        "label_errors awaiting"
+        "laid_braces awaiting"
+        "lease_errors awaiting"
+        "lend_errors awaiting"
+        "lexer door"
+        "library_source foundation"
+        "main door"
+        "mark_line awaiting"
+        "module_text foundation"
+        "modules door"
+        "name_rows awaiting"
+        "named_fields awaiting"
+        "not_text foundation"
+        "operators awaiting"
+        "package_mark awaiting"
+        "pairing awaiting"
+        "parse door"
+        "placed_use foundation"
+        "plain_holes awaiting"
+        "read_lend foundation"
+        "rename_fit awaiting"
+        "report_marks awaiting"
+        "resolve door"
+        "resolved foundation"
+        "shown_char foundation"
+        "size_errors awaiting"
+        "source foundation"
+        "source_extent foundation"
+        "spill_reading awaiting"
+        "stable foundation"
+        "statement_front awaiting"
+        "stray_closers awaiting"
+        "stream_tables awaiting"
+        "text_lines foundation"
+        "thread_errors awaiting"
+        "token foundation"
+        "type_text foundation"
+        "unclosed_runs awaiting"
+        "use_dots awaiting"
+        "use_key awaiting"
+        "use_path_reports awaiting"
+        "use_told awaiting"
+        "value_errors awaiting"
+        "value_parts awaiting"
+        "widths foundation"
+        "wrap_break awaiting"
+    ]
+
+# The four reasons a module stands at the top. `door`: a phase's entry, which
+# `main` or the phase before it names (`lexer`, `parse`, `resolve`, `checker`,
+# `ir`, `emit`, `modules`, and `main` itself). `foundation`: used from
+# `FOUNDATION_DIRECTORIES` directories of the tree or more, asked of the tree
+# by `unplaced`, so a foundation nobody shares any more is told. `read`: read
+# by its path from outside the compiler, where a move would break a reader
+# nothing here sees (`foreign_words.hero`, which the site's `tables.ts` and the
+# `spec` suite open). `awaiting`: a module of a phase whose directory is not
+# made yet, the checker's messages and the parser's habits among them; a row
+# a later step moves, never one a new module may take.
+constant REASONS: [str]
+    ["door", "foundation", "read", "awaiting"]
+
+# How many directories under the compiler's root a foundation is used from,
+# at least: the measure the step that wrote `TOP` classified by (22 modules,
+# 2026-12-02).
+constant FOUNDATION_DIRECTORIES: i64
+    3
+
+# What a module of `lex/` may never reach through its `use` lines, directly
+# or through any module it uses: the parser's cursor, the tree it builds, its
+# door and its directory (a name ending in `/` names every module under it),
+# and the expression grammar, the parser's knot at the top. The lexical layer
+# reads text and tokens; a module that reads the parser's cursor is the
+# parser's. **A premise about the world**, so each name is asked to exist:
+# a name the tree no longer holds is red, since a refusal of a name nobody
+# has watches nothing.
+constant PARSER: [str]
+    ["cursor", "ast", "parse", "grammar_expr", "parse/"]
+
+# The module a path of the compiler's tree names, as a `use` line spells it:
+# `<root>/lex/scan.hero` is `lex/scan`; "" for a path outside `root` or not a
+# module.
+function module_of(root: str, path: str) -> str
+    prefix = root + "/"
+
+    if !strings.has_prefix(s: path, prefix: prefix) || !strings.has_suffix(s: path, suffix: ".hero")
+        return ""
+    return strings.without_suffix(text: strings.without_prefix(text: path, prefix: prefix), suffix: ".hero")
+
+# The modules a module's text names in its `use` lines, as the lines spell
+# them, an `as` left out.
+function uses_in(text: str) -> [str]
+    out: [str] @= []
+
+    for row in strings.lines(text)
+        if strings.has_prefix(s: row, prefix: "use ")
+            parts = strings.words(row)
+
+            if parts.len() >= 2
+                out @ out.push(parts[1])
+
+    return out
+
+# The directories a module is used from, by `uses`, every module's own `use`
+# lines: the directory of each module naming it, the top left out.
+function directories_using(name: str, uses: {str: [str]}) -> [str]
+    out: [str] @= []
+
+    for user in keys(uses)
+        if holds(uses[user].must(), name)
+            place = directory_of(user)
+
+            if place != "" && !holds(out, place)
+                out @ out.push(place)
+
+    return out
+
+# The directory a module stands in, as its `use` line spells it: `lex` for
+# `lex/scan`, `""` for a module at the top.
+function directory_of(name: str) -> str
+    i: i64 @= name.len() - 1
+
+    while i >= 0
+        if name[i] == '/'
+            return name.slice(from: 0, to: i)
+        i @ i - 1
+
+    return ""
+
+# Whether `xs` holds `x`.
+function holds(xs: [str], x: str) -> bool
+    for y in xs
+        if y == x
+            return true
+
+    return false
+
+# What the top of the tree owes `rows`, one line each: a module the walk asked
+# that stands at the top with no row; a row that is not a module and one of
+# `REASONS`; a `foundation` used from fewer than `FOUNDATION_DIRECTORIES`
+# directories; and, on a whole walk alone, a row naming no module at the top,
+# since a narrowed walk asked only some. `asked` are the modules the walk
+# took, as `module_of` spells them; `uses` every module's `use` lines.
+function unplaced(rows: [str], asked: [str], uses: {str: [str]}, whole: bool) -> [str]
+    out: [str] @= []
+    named: [str] @= []
+
+    for row in rows
+        parts = strings.words(row)
+
+        if parts.len() != 2 || !holds(REASONS, parts[1])
+            out @ out.push("    `" + row + "` is not a module's name and one of the reasons " + REASONS.join(", "))
+            continue
+        named @ named.push(parts[0])
+
+        if !holds(asked, parts[0])
+            if whole
+                out @ out.push(
+                    "    `" + row + "` names no module at the top of the tree: a module moved into a directory leaves its row with it"
+                )
+            continue
+
+        if parts[1] == "foundation"
+            places = directories_using(name: parts[0], uses: uses)
+
+            if places.len() < FOUNDATION_DIRECTORIES
+                out @ out.push(
+                    "    `" + row + "`: " + parts[0] + " is used from " + places.len().to_str() + " directories, and a foundation from " + FOUNDATION_DIRECTORIES.to_str() + " or more: it goes into the directory of the phase that uses it, or its row says the reason it stays"
+                )
+
+    for name in asked
+        if directory_of(name) == "" && !holds(named, name)
+            out @ out.push(
+                "    " + name + ".hero stands at the top of the tree with no row in `TOP`: a new module is born in the directory of the phase it serves, and one that belongs at the top takes a row with its reason, one of " + REASONS.join(", ")
+            )
+
+    return out
+
+# What the lexical layer reaches of the parser, one line each: for every
+# module of `lex/` the walk asked, the first module of `PARSER` its `use`
+# lines reach, directly or through others, with the chain that reaches it;
+# and every name of `PARSER` the tree no longer holds.
+function reaching_parser(asked: [str], uses: {str: [str]}) -> [str]
+    out: [str] @= []
+
+    for entry in PARSER
+        if !parser_present(entry: entry, uses: uses)
+            out @ out.push(
+                "    `PARSER` names " + entry + ", which the tree no longer holds: a refusal of a name nobody has watches nothing, so the rule names the parser's module as it is called now"
+            )
+
+    for name in asked
+        if strings.has_prefix(s: name, prefix: "lex/")
+            chain = chain_to_parser(start: name, uses: uses)
+
+            if chain.len() > 0
+                out @ out.push(
+                    "    " + name + " reaches the parser's " + chain[chain.len() - 1] + ": " + chain.join(" uses ") + ". The lexical layer reads text and tokens; what reads the parser's cursor or its tree stands in `parse/`"
+                )
+
+    return out
+
+# Whether `PARSER`'s `entry` names a module of the tree: a name, that module;
+# a directory, with its `/`, a module under it.
+function parser_present(entry: str, uses: {str: [str]}) -> bool
+    if !strings.has_suffix(s: entry, suffix: "/")
+        return !uses[entry].is_err()
+
+    for name in keys(uses)
+        if strings.has_prefix(s: name, prefix: entry)
+            return true
+
+    return false
+
+# Whether a module is one of `PARSER`'s.
+function is_parser(name: str) -> bool
+    for entry in PARSER
+        if strings.has_suffix(s: entry, suffix: "/")
+            if strings.has_prefix(s: name, prefix: entry)
+                return true
+        else if name == entry
+            return true
+
+    return false
+
+# The shortest chain of `use` lines from `start` to a module of `PARSER`,
+# `start` first, or none where it reaches none. A breadth-first walk, each
+# module taken once, so a ring of modules (panel 252's R1) ends it.
+function chain_to_parser(start: str, uses: {str: [str]}) -> [str]
+    before: {str: str} @= {}
+    before[start] @ ""
+    queue: [str] @= [start]
+    at: i64 @= 0
+
+    while at < queue.len()
+        here = queue[at]
+        at @ at + 1
+
+        if here != start && is_parser(here)
+            return chain_back(last: here, before: before)
+
+        for target in uses[here].default([])
+            if before[target].is_err() && !uses[target].is_err()
+                before[target] @ here
+                queue @ queue.push(target)
+
+    nothing: [str] = []
+    return nothing
+
+# The chain that ends at `last`, read back through `before` and turned
+# around, its start first.
+function chain_back(last: str, before: {str: str}) -> [str]
+    back: [str] @= [last]
+    here: str @= last
+
+    while before[here].default("") != ""
+        here @ before[here].default("")
+        back @ back.push(here)
+
+    out: [str] @= []
+    i: i64 @= back.len() - 1
+
+    while i >= 0
+        out @ out.push(back[i])
+        i @ i - 1
+
+    return out
+
+# The shortest chain of `use` lines from `start` to `goal`, both in it, or
+# none where `start` does not reach `goal`; `[start]` where they are one.
+function chain_between(start: str, goal: str, uses: {str: [str]}) -> [str]
+    before: {str: str} @= {}
+    before[start] @ ""
+    queue: [str] @= [start]
+    at: i64 @= 0
+
+    while at < queue.len()
+        here = queue[at]
+        at @ at + 1
+
+        if here == goal
+            return chain_back(last: here, before: before)
+
+        for target in uses[here].default([])
+            if before[target].is_err() && !uses[target].is_err()
+                before[target] @ here
+                queue @ queue.push(target)
+
+    nothing: [str] = []
+    return nothing
+
+# The shortest chain from a module of `lex/` to `name`, or none where the
+# lexical layer does not reach it; `[name]` for a module of `lex/`.
+function from_lexical(name: str, uses: {str: [str]}) -> [str]
+    if strings.has_prefix(s: name, prefix: "lex/")
+        return [name]
+    best: [str] @= []
+
+    for start in keys(uses)
+        if strings.has_prefix(s: start, prefix: "lex/")
+            chain = chain_between(start: start, goal: name, uses: uses)
+
+            if chain.len() > 0 && (best.len() == 0 || chain.len() < best.len())
+                best @ chain
+
+    return best
+
+# What the lexical layer reaches of the parser THROUGH the modules a narrowed
+# walk took, one line each: for each that a module of `lex/` reaches, or that
+# is one, the chain from that module through it to a module of `PARSER`. A
+# module outside `lex/` is asked too, since one line of it, `use cursor` in a
+# foundation the layer uses, makes the layer the parser's, which is the shape
+# `pkgconfig_head.hero` had until 2026-12-02.
+function reaching_through(taken: [str], uses: {str: [str]}) -> [str]
+    out: [str] @= []
+
+    for name in taken
+        head = from_lexical(name: name, uses: uses)
+
+        if head.len() == 0
+            continue
+        tail: [str] @= chain_to_parser(start: name, uses: uses)
+
+        if is_parser(name)
+            tail @ [name]
+
+        if tail.len() == 0
+            continue
+        chain: [str] @= head
+
+        for step in tail.slice(from: 1, to: tail.len())
+            chain @ chain.push(step)
+
+        out @ out.push(
+            "    " + chain[0] + " reaches the parser's " + chain[chain.len() - 1] + " through " + name + ": " + chain.join(" uses ") + ". The lexical layer reads text and tokens; what reads the parser's cursor or its tree stands in `parse/`"
+        )
+
+    return out
+
+# Every module the lexical layer holds or reaches through its `use` lines,
+# one walk from all of `lex/` at once: the modules a narrowed walk asks the
+# layer's question about.
+function lexical_reach(uses: {str: [str]}) -> {str: bool}
+    seen: {str: bool} @= {}
+    queue: [str] @= []
+
+    for name in keys(uses)
+        if strings.has_prefix(s: name, prefix: "lex/")
+            seen[name] @ true
+            queue @ queue.push(name)
+
+    at: i64 @= 0
+
+    while at < queue.len()
+        here = queue[at]
+        at @ at + 1
+
+        for target in uses[here].default([])
+            if seen[target].is_err() && !uses[target].is_err()
+                seen[target] @ true
+                queue @ queue.push(target)
+
+    return seen
+
+test "module_of spells a path as its use line does, and names nothing outside the root"
+    assert module_of(root: "selfhost", path: "selfhost/lex/scan.hero") == "lex/scan"
+    assert module_of(root: "selfhost", path: "selfhost/main.hero") == "main"
+    assert module_of(root: "selfhost", path: "tests/harness/main.hero") == ""
+    assert module_of(root: "selfhost", path: "selfhost/README.md") == ""
+
+test "uses_in reads the use lines and leaves an alias out"
+    assert uses_in("# use comment\nuse token\nuse lex/scan as sc\n\nfunction f()\n    _ = 0\n") == ["token", "lex/scan"]
+
+test "unplaced: a module at the top with no row is told, one with its row is not"
+    uses: {str: [str]} = {"main": ["lexer"], "lexer": [], "stray": []}
+    told = unplaced(rows: ["main door", "lexer door"], asked: ["main", "lexer", "stray"], uses: uses, whole: true)
+    assert told.len() == 1
+    assert strings.contains(s: told[0], substr: "stray.hero stands at the top of the tree with no row")
+
+test "unplaced: a stale row is told on a whole walk and not on a narrowed one"
+    uses: {str: [str]} = {"main": []}
+    assert unplaced(rows: ["main door", "gone awaiting"], asked: ["main"], uses: uses, whole: true).len() == 1
+    assert unplaced(rows: ["main door", "gone awaiting"], asked: ["main"], uses: uses, whole: false).len() == 0
+
+test "unplaced: a reason outside the four, and a row without one, are told"
+    uses: {str: [str]} = {"main": []}
+    told = unplaced(rows: ["main entry", "main"], asked: ["main"], uses: uses, whole: false)
+    assert told.len() == 3
+    assert strings.contains(
+        s: told[0],
+        substr: "`main entry` is not a module's name and one of the reasons door, foundation, read, awaiting"
+    )
+
+test "unplaced: a foundation used from fewer than three directories is told, and from three is not"
+    shared: {str: [str]} = {"token": [], "a/x": ["token"], "b/y": ["token"], "c/z": ["token"]}
+    assert unplaced(rows: ["token foundation"], asked: ["token", "a/x", "b/y", "c/z"], uses: shared, whole: true).len() == 0
+    narrow: {str: [str]} = {"token": [], "a/x": ["token"], "a/w": ["token"], "main": ["token"]}
+    told = unplaced(
+        rows: ["token foundation", "main door"],
+        asked: ["token", "a/x", "a/w", "main"],
+        uses: narrow,
+        whole: true
+    )
+    assert told.len() == 1
+    assert strings.contains(s: told[0], substr: "token is used from 1 directories")
+
+test "reaching_parser: a lex module reaching the cursor through a foundation is told with its chain"
+    uses: {str: [str]} = {
+        "lex/head": ["diag"]
+        "diag": ["cursor"]
+        "cursor": ["token"]
+        "token": []
+        "ast": []
+        "parse": []
+        "grammar_expr": []
+        "parse/group": []
+    }
+    told = reaching_parser(asked: ["lex/head", "diag"], uses: uses)
+    assert told.len() == 1
+    assert strings.contains(s: told[0], substr: "lex/head reaches the parser's cursor: lex/head uses diag uses cursor")
+
+test "reaching_parser: a module under parse/ is the parser's, and a ring of modules ends the walk"
+    uses: {str: [str]} = {
+        "lex/a": ["lex/b"]
+        "lex/b": ["lex/a", "parse/group"]
+        "cursor": []
+        "ast": []
+        "parse": []
+        "grammar_expr": []
+        "parse/group": []
+    }
+    told = reaching_parser(asked: ["lex/a"], uses: uses)
+    assert told.len() == 1
+    assert strings.contains(s: told[0], substr: "lex/a uses lex/b uses parse/group")
+
+test "reaching_parser: a name of PARSER the tree no longer holds is told"
+    uses: {str: [str]} = {"lex/a": [], "ast": [], "parse": [], "grammar_expr": [], "parse/group": []}
+    told = reaching_parser(asked: ["lex/a"], uses: uses)
+    assert told.len() == 1
+    assert strings.contains(s: told[0], substr: "`PARSER` names cursor, which the tree no longer holds")
+
+test "reaching_through: a foundation the layer uses, taking `use cursor`, is told with the chain through it"
+    uses: {str: [str]} = {
+        "lex/scan": ["token"]
+        "token": ["cursor"]
+        "cursor": []
+        "emit/c": ["cursor"]
+    }
+    told = reaching_through(taken: ["token"], uses: uses)
+    assert told.len() == 1
+    assert strings.contains(
+        s: told[0],
+        substr: "lex/scan reaches the parser's cursor through token: lex/scan uses token uses cursor"
+    )
+    assert reaching_through(taken: ["emit/c"], uses: uses).len() == 0
+    reach = lexical_reach(uses)
+    assert !reach["lex/scan"].is_err() && !reach["token"].is_err() && !reach["cursor"].is_err()
+    assert reach["emit/c"].is_err()
+
+test "reaching_through: a module of the parser the layer reaches is told, and one it does not reach is not"
+    uses: {str: [str]} = {"lex/a": ["parse/group"], "parse/group": [], "parse/other": [], "cursor": []}
+    told = reaching_through(taken: ["parse/group", "parse/other"], uses: uses)
+    assert told.len() == 1
+    assert strings.contains(
+        s: told[0],
+        substr: "lex/a reaches the parser's parse/group through parse/group: lex/a uses parse/group"
+    )
+    assert chain_between(start: "lex/a", goal: "lex/a", uses: uses) == ["lex/a"]
+
+# The premise `PARSER` rests on, asked of the world: the modules it names are
+# the parser's today. A rename of one turns this red, naming which.
+test "PARSER's names are the parser's modules in the tree"
+    cursor = read_file("selfhost/cursor.hero")
+    assert !cursor.is_err()
+    assert strings.contains(s: cursor.must(), substr: "\nrecord Cursor\n")
+    tree = read_file("selfhost/ast.hero")
+    assert !tree.is_err()
+    door = read_file("selfhost/parse.hero")
+    assert !door.is_err()
+    knot = read_file("selfhost/grammar_expr.hero")
+    assert !knot.is_err()
+    group = read_file("selfhost/parse/group_head.hero")
+    assert !group.is_err()

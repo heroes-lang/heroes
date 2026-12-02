@@ -3484,5 +3484,80 @@ class SweepStopsALoop(unittest.TestCase):
         self.assertTrue(alive(far))
 
 
+
+class TheTop(unittest.TestCase):
+    """M-compiler-layout step 3 (`.claude/rules/module-shape.md` § The top of
+    the compiler's tree): a module written at the top of `selfhost/` with no
+    row in `TOP`, and a module of `selfhost/lex/` whose `use` lines reach the
+    parser, are told at the write, `ceiling.top_verdict` reading the judge's
+    tables from `tests/harness/layout_top.hero`; the `layout` suite judges."""
+
+    TABLES = (
+        'constant TOP: [str]\n    [\n        "main door"\n        "library_source foundation"\n'
+        '        "token foundation"\n        "cursor awaiting"\n    ]\n\n'
+        'constant PARSER: [str]\n    ["cursor", "ast", "parse", "grammar_expr", "parse/"]\n'
+    )
+
+    def setUp(self):
+        self.top = fresh("hooks-top-")
+        self.tree = make_tree(os.path.join(self.top, "tree"))
+        write(os.path.join(self.tree, "tests", "harness", "layout_top.hero"), self.TABLES)
+        write(os.path.join(self.tree, "selfhost", "token.hero"), "record Span\n    start: i64\n")
+        write(os.path.join(self.tree, "selfhost", "cursor.hero"), "use token\n\nrecord Cursor\n    pos: i64\n")
+
+    def module(self, rel, text):
+        return write(os.path.join(self.tree, *rel.split("/")), text)
+
+    def test_a_module_at_the_top_with_no_row_is_told(self):
+        code, said = written(self.tree, self.module("selfhost/stray.hero", "function f()\n    return\n"))
+        self.assertEqual(code, 2, said)
+        self.assertIn("selfhost/stray.hero stands at the top of the compiler's tree", said)
+        self.assertIn("has no row for it", said)
+
+    def test_a_module_at_the_top_with_its_row_is_quiet(self):
+        code, said = written(self.tree, os.path.join(self.tree, "selfhost", "token.hero"))
+        self.assertEqual((code, said), (0, ""))
+
+    def test_a_lex_module_reaching_the_cursor_through_another_is_told_its_chain(self):
+        self.module("selfhost/lex/words.hero", "use cursor\n\nfunction w()\n    return\n")
+        code, said = written(self.tree, self.module("selfhost/lex/head.hero", "use lex/words\n\nfunction h()\n    return\n"))
+        self.assertEqual(code, 2, said)
+        self.assertIn("selfhost/lex/head.hero reaches the parser's cursor: lex/head uses lex/words uses cursor", said)
+
+    def test_a_lex_module_naming_a_module_under_parse_is_told(self):
+        self.module("selfhost/parse/group.hero", "function g()\n    return\n")
+        code, said = written(self.tree, self.module("selfhost/lex/mark.hero", "use parse/group\n\nfunction m()\n    return\n"))
+        self.assertEqual(code, 2, said)
+        self.assertIn("reaches the parser's parse/group", said)
+
+    def test_a_lex_module_reading_tokens_is_quiet(self):
+        code, said = written(self.tree, self.module("selfhost/lex/scan.hero", "use token\n\nfunction s()\n    return\n"))
+        self.assertEqual((code, said), (0, ""))
+
+    def test_a_module_the_layer_does_not_reach_may_use_the_cursor(self):
+        code, said = written(self.tree, self.module("selfhost/check/x.hero", "use cursor\n\nfunction x()\n    return\n"))
+        self.assertEqual((code, said), (0, ""))
+
+    def test_a_foundation_the_layer_uses_taking_the_cursor_is_told_the_chain_through_it(self):
+        self.module("selfhost/lex/scan.hero", "use token\n\nfunction s()\n    return\n")
+        code, said = written(self.tree, self.module("selfhost/token.hero", "use cursor\n\nrecord Span\n    start: i64\n"))
+        self.assertEqual(code, 2, said)
+        self.assertIn("selfhost/token.hero lets the lexical layer reach the parser's cursor: lex/scan uses token uses cursor", said)
+
+    def test_a_tree_without_the_judge_says_nothing(self):
+        os.remove(os.path.join(self.tree, "tests", "harness", "layout_top.hero"))
+        code, said = written(self.tree, self.module("selfhost/stray.hero", "function f()\n    return\n"))
+        self.assertEqual((code, said), (0, ""))
+
+    def test_the_mirror_reads_the_tables_the_judge_holds(self):
+        import ceiling
+
+        top, parser = ceiling.top_tables(os.path.dirname(os.path.dirname(HOOKS)))
+        self.assertIn("lexer", top)
+        self.assertIn("foreign_words", top)
+        self.assertNotIn("scan", top)
+        self.assertEqual(parser, ["cursor", "ast", "parse", "grammar_expr", "parse/"])
+
+
 if __name__ == "__main__":
     unittest.main()

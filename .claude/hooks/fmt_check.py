@@ -361,6 +361,9 @@ def main():
     if place.rel is not None:
         how = None if parses and fmt.stdout == on_disk else ("its canonical form, which `heroes fmt --in-place` writes" if parses else "the text as written, which does not parse")
         beside.append(ceiling.verdict(place.tree, place.rel, text=shaped, counted=how))
+        # What stands at the top of `selfhost/`, and what `lex/` reaches
+        # (M-compiler-layout step 3), asked by the same mirror of `layout`.
+        beside.append(ceiling.top_verdict(place.tree, place.rel, shaped))
 
     # 3. Names and types: the whole compiler for one of its modules, the one
     #    file for a harness module, each in the tree the file stands in, of a

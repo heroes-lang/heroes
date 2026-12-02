@@ -20,7 +20,8 @@
 # faithfully and the Source half is measured when a second file needs it.
 #
 # The modules it drives stand in `lex/` since 2026-12-02 and read text and
-# tokens, never the parser.
+# tokens, never the parser (`.claude/rules/module-shape.md` § The top of the
+# compiler's tree).
 
 use diag
 use escape

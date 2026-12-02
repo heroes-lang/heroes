@@ -35,6 +35,7 @@
 
 use floors
 use growth
+use layout_top
 use placed_trees
 use report
 use shell
@@ -889,14 +890,22 @@ function run_all(scratch: str, only: str) -> report.Report?
         spent @ spent.push(0)
         held @ held.push(0)
 
+    # Every module's `use` lines, which the top's and the lexical layer's
+    # questions read (`layout_top.hero`, M-compiler-layout step 3).
+    graph: {str: [str]} @= {}
+
     # A row is a directory's sum, so a narrowed walk reads every module under
-    # the rows it asks, not only the modules it took.
-    if only != "" && rows.len() > 0
+    # the rows it asks, not only the modules it took; and the questions of
+    # `layout_top.hero` ask a module's users and what it reaches, so a
+    # narrowed walk reads every module's `use` lines too.
+    if only != ""
         for path in modules_of(files: files, only: "")
             whole = read_file(path)
 
             if !whole.is_err()
-                tally(spent: @spent, held: @held, rows: rows, path: path, lines: code_lines(whole.must()))
+                if rows.len() > 0
+                    tally(spent: @spent, held: @held, rows: rows, path: path, lines: code_lines(whole.must()))
+                graph[layout_top.module_of(root: COMPILER, path: path)] @ layout_top.uses_in(whole.must())
 
     for path in modules
         text = read_file(path)
@@ -921,6 +930,7 @@ function run_all(scratch: str, only: str) -> report.Report?
 
         if only == ""
             tally(spent: @spent, held: @held, rows: rows, path: path, lines: lines)
+            graph[layout_top.module_of(root: COMPILER, path: path)] @ layout_top.uses_in(text.must())
         limit = ceiling_for(path)
 
         if lines > limit
@@ -971,6 +981,62 @@ function run_all(scratch: str, only: str) -> report.Report?
                 @r,
                 label: "layout/budget",
                 detail: "  a directory's modules may not pass the lines its row in `BUDGETS` grants (panel 187's R9): a repair pays for its lines by deleting or moving others, and a `blocking` one that cannot raises the row with its reason:\n" + past.join("\n")
+            )
+        else
+            report.keep_pass(@r)
+
+    # **What stands at the top, and what the lexical layer reaches** (the
+    # author's answer of 2026-11-13, *a rule and its check*, so the top stops
+    # growing back; `.claude/rules/module-shape.md` § The top of the
+    # compiler's tree). A whole walk asks both of the tree, a stale row of
+    # `TOP` included. A narrowed walk asks each only where it is about a
+    # module the walk took, as `layout/budget` is asked (defect 209: a walk
+    # records nothing it did not ask): `layout/top` of a module at the top,
+    # `layout/lex` of a module the lexical layer reaches or holds, the chain
+    # asked THROUGH that module, so a foundation outside `lex/` that takes
+    # `use cursor` is told where it is written.
+    asked: [str] @= []
+
+    for path in modules
+        asked @ asked.push(layout_top.module_of(root: COMPILER, path: path))
+
+    tops: [str] @= []
+    lexical: [str] @= []
+    reach: {str: bool} @= {}
+
+    if only != ""
+        reach @ layout_top.lexical_reach(graph)
+
+    for name in asked
+        if layout_top.directory_of(name) == ""
+            tops @ tops.push(name)
+
+        if !reach[name].is_err()
+            lexical @ lexical.push(name)
+
+    if only == "" || tops.len() > 0
+        unplaced = layout_top.unplaced(rows: layout_top.TOP, asked: asked, uses: graph, whole: only == "")
+
+        if unplaced.len() > 0
+            report.keep_failure(
+                @r,
+                label: "layout/top",
+                detail: "  a module stands at the top of selfhost/ only with a row in `TOP` (tests/harness/layout_top.hero) giving its reason, a phase's door, a foundation three directories share, a module read by its path from outside, or one awaiting its phase's directory; a new module is born in the directory of the phase it serves:\n" + unplaced.join("\n")
+            )
+        else
+            report.keep_pass(@r)
+
+    if only == "" || lexical.len() > 0
+        reaching: [str] @= layout_top.reaching_parser(asked: asked, uses: graph)
+
+        if only != ""
+            reaching @ layout_top.reaching_through(taken: lexical, uses: graph)
+
+        if reaching.len() > 0
+            report.keep_failure(
+                @r,
+                label: "layout/lex",
+                detail: "  the lexical layer, selfhost/lex/, reads text and tokens and never the parser: no chain of `use` lines from it reaches a module `PARSER` names (tests/harness/layout_top.hero). `pkgconfig_head.hero`'s one `use cursor` made the walk from the lexer reach the parser whole until 2026-12-02:\n" + reaching.join("\n")
             )
         else
             report.keep_pass(@r)
@@ -1335,7 +1401,10 @@ test "the ceiling is per file, and a decided file keeps its own"
 # DEFECT 209, held as a test (2026-10-04): a narrowed walk that selects no
 # module records nothing, where it read one pass, and one that selects a module
 # asks its ceiling, and since defect 215 its appends and its growths: three;
-# four since defect 483, its writes to a stream's tokens.
+# four since defect 483, its writes to a stream's tokens; five since
+# M-compiler-layout step 3 (2026-12-03), `ast` standing at the top, so
+# `layout/top` asks its row, while `layout/lex` asks nothing of a module the
+# lexical layer does not reach and records nothing.
 test "fixedbugs: a narrowed layout walk that selects no module records nothing (defect 209)"
     scratch = shell.own_scratch()
     none = run_all(scratch: scratch, only: "no-module-is-named-this")
@@ -1344,8 +1413,12 @@ test "fixedbugs: a narrowed layout walk that selects no module records nothing (
     assert none.must().failed == 0
     one = run_all(scratch: scratch, only: "selfhost/ast.hero")
     assert !one.is_err()
-    assert one.must().passed == 4
+    assert one.must().passed == 5
     assert one.must().failed == 0
+    lexical = run_all(scratch: scratch, only: "selfhost/token.hero")
+    assert !lexical.is_err()
+    assert lexical.must().passed == 6
+    assert lexical.must().failed == 0
     assert !shell.remove_tree(scratch).is_err()
 
 # DEFECT 215, held as a test (2026-10-07): a narrowed walk asks its module's
