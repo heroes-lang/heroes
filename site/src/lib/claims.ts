@@ -785,6 +785,7 @@ export function checkClaims(html: string, pagePath: string): void {
   problems.push(...checkRepositoryIsOpen(html, pagePath));
   problems.push(...checkContributionsOpen(html, pagePath));
   problems.push(...checkSpecLinesThreshold(html, pagePath));
+  problems.push(...checkReadmePromise(html, pagePath));
   problems.push(...checkTwoStageBuild(html, pagePath));
   if (NAME_EVERY_VERB.includes(pagePath)) {
     markVisited(pagePath);
@@ -986,6 +987,39 @@ function checkSpecLinesThreshold(text: string, pagePath: string): string[] {
   }
   if (Number(said[1]) !== next) {
     return [`${README}: says the whole language is in fewer than ${said[1]} lines, and ${SPEC_FILE} has ${lines}: write "fewer than ${next} lines".`];
+  }
+  return [];
+}
+
+/**
+ * The line under the README's banner is the home's promise, word for word and
+ * with the same `<em>` (`docs/assets/README.md`, rule 6, since 2026-09-03:
+ * when one moves the other follows). Nothing read the two together, and the
+ * README went on saying *A whole language in one prompt* after the home's
+ * promise had become *Decades of programming-language history, condensed into
+ * fewer than 16K tokens*, found by reading on 2026-12-02. So the README's
+ * `<h3 align="center">` is held to the home's `<p class="promise">`, its
+ * spans (which only set where the line breaks) taken out and a
+ * `{{ceilingK}}` the home may carry written as the build writes it; the
+ * home's own row above holds the ceiling inside that line, and through it the
+ * README's.
+ */
+const HOME = 'site/src/html/index.html';
+
+function checkReadmePromise(text: string, pagePath: string): string[] {
+  if (pagePath !== README) return [];
+  const flat = (s: string) => s.replace(/\s+/g, ' ').trim();
+  const home = /<p class="promise">([\s\S]*?)<\/p>/.exec(readText(HOME));
+  if (home === null) {
+    return [`${HOME}: no <p class="promise">, the line ${README} repeats under its banner (docs/assets/README.md, rule 6).`];
+  }
+  const promise = flat(home[1].replace(/<span\b[^>]*>|<\/span>/g, '').replaceAll('{{ceilingK}}', ceilingK()));
+  const line = /<h3 align="center">([\s\S]*?)<\/h3>/.exec(text);
+  if (line === null) {
+    return [`${README}: no <h3 align="center"> under the banner, the line that repeats the home's promise: write\n      <h3 align="center">${promise}</h3>`];
+  }
+  if (flat(line[1]) !== promise) {
+    return [`${README}: the line under the banner says\n      ${flat(line[1])}\n    and the home's promise is\n      ${promise}\n    docs/assets/README.md, rule 6: when one moves the other follows.`];
   }
   return [];
 }
