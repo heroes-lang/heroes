@@ -95,10 +95,40 @@ on:
     # `npm run build` on every push that touches a file the site's build reads,
     # its `paths:`, which that build holds to its reads, so a site that does not
     # build is a red workflow rather than a bad deploy.
+    #
+    # **And the texts have their own workflow, so a push of texts alone starts
+    # none of this one** (the author's words of 2026-12-02: at about 16:42,
+    # meant as *do it now, before the tag*, on the ask *build everything only
+    # when the compiler, the examples or other code are touched, and not when
+    # the documentation or the roadmap are*; at about 17:47, meant as *can you
+    # not simply make two CIs, one for Heroes' code and compiler and one for
+    # the docs and texts? they stand in different root folders*). The lines
+    # after the site's three below are the texts, and
+    # `.github/workflows/texts.yml` runs on exactly them, its `paths:`, with
+    # its own workflow file: one Linux job, the compiler built from the seed
+    # and then from the tree, the net's own tests and `records`, `unseen`,
+    # `spec` and `latency`. Two workflows rather than one that asks which
+    # kind of push it is, because one workflow's run for a push of texts
+    # would cancel, by the `concurrency` group below, the run judging the
+    # code pushed before it, and a push of texts starts none of this one's
+    # runs. The direction stays the safe one: a path no line names, a new
+    # tree of code included, runs everything, and so does a tag, since
+    # GitHub reads no path filter on a tag's push. The texts are held to the
+    # world and not written once: the net's `records/texts`
+    # (`tests/harness/text_scope.hero`) refuses them where code this
+    # workflow runs and `texts.yml` does not names a path they match, and
+    # where these lines and `texts.yml`'s `paths:` differ. Measured that day:
+    # push 6's run, 46813044611, held 55 jobs and stood 2 h 49 min from its
+    # start to its end.
     paths-ignore:
       - 'site/**'
       - '.github/workflows/deploy-site.yml'
       - '.github/workflows/release-site.yml'
+      - 'docs/**'
+      - 'CLAUDE.md'
+      - 'README.md'
+      - 'ROADMAP.md'
+      - '.github/workflows/texts.yml'
   pull_request:
   workflow_dispatch:
     # **One leg at a time, when one leg is what is being fixed.** A full run is

@@ -1,0 +1,226 @@
+# The texts, on one machine.
+#
+# A push that changes the documentation, the roadmap, the contract or the
+# README starts this workflow, and a push that changes nothing else starts no
+# other: `.github/workflows/ci.yml` ignores exactly these paths, beside the
+# site's three, and runs the whole matrix on everything else. The author's
+# words of 2026-12-02: at about 16:42, meant as *do it now, before the tag*,
+# on the ask *build everything only when the compiler, the examples or other
+# code are touched, and not when the documentation or the roadmap are*; at
+# about 17:47, meant as *can you not simply make two CIs, one for Heroes' code
+# and compiler and one for the docs and texts? they stand in different root
+# folders*. Measured that day: push 6's run of ci.yml, 46813044611, held 55
+# jobs and stood 2 h 49 min from its start to its end.
+#
+# **Two workflows, never one that asks which kind of push it is.** A run of
+# ci.yml for a push of texts would cancel, by its `concurrency` group, the run
+# judging the code pushed before it; this workflow's group is its own, so a
+# push of texts cancels only an older run of the texts.
+#
+# **The paths below are ci.yml's `paths-ignore` without the site's three**,
+# and `records/texts` (`tests/harness/text_scope.hero`) refuses the two lists
+# where they differ, refuses a line other than an exact path or `dir/**` under
+# `docs/`, a `.md` file at the root or this file, and refuses the list where a
+# suite or a module of the compiler that this workflow does not run names a
+# path it matches. This file is among them, so a change to it alone runs it
+# and not ci.yml, as a change to the site's workflow runs the site's build.
+
+name: texts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'CLAUDE.md'
+      - 'README.md'
+      - 'ROADMAP.md'
+      - '.github/workflows/texts.yml'
+
+# One run per ref, and a newer push of texts makes an older one's verdict
+# about a tree nobody has any more. Named for this workflow alone, never as
+# ci.yml's, so nothing here cancels a run judging code.
+concurrency:
+  group: texts-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  # WHERE THIS PUSH CHANGED MORE THAN TEXTS, CI.YML RAN FOR IT, or this job is
+  # red. GitHub's path filter reads at most 3,000 changed files (docs.github.com,
+  # workflow syntax, read 2026-12-02: "If the generated diff contains more than
+  # 3,000 files and the files the workflow filter matches are not in the first
+  # 3,000 returned by the filter, the workflow will not run"), so a push of
+  # code that large could start this workflow and not ci.yml. So this job lists
+  # the whole push with git, from the commit before to this one, its history
+  # fetched whole and its blobs left out; reads ci.yml's own `paths-ignore`;
+  # and where a path stands outside it, or the range cannot be read (a push
+  # naming no commit before it, one this history does not hold, a forced
+  # push), asks GitHub whether ci.yml has a run for this commit, and is red
+  # where none is found. A list git gives whole, never the compare API's,
+  # which stops at 300 files; `--no-renames`, so a move names both its ends.
+  guard:
+    name: Where this push changed more than texts, ci.yml ran for it
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Every path this push changed, against ci.yml's paths-ignore
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          FORCED: ${{ github.event.forced }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          export LC_ALL=C
+          code=.github/workflows/ci.yml
+
+          # ci.yml must have a run for this commit; red where GitHub shows none.
+          ran() {
+            echo "$1, so ci.yml must have a run for $AFTER"
+            for attempt in 1 2 3 4 5 6; do
+              if runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$AFTER&event=push&per_page=100" \
+                --jq ".workflow_runs[] | select(.path == \"$code\") | \"\(.id) \(.status) \(.conclusion)\""); then
+                if [ -n "$runs" ]; then
+                  echo "it has: $runs"
+                  exit 0
+                fi
+                echo "GitHub shows no run of $code for $AFTER yet (attempt $attempt of 6)"
+              else
+                echo "GitHub did not answer which runs $AFTER has (attempt $attempt of 6)"
+              fi
+              sleep 20
+            done
+            echo "::error::$1, and GitHub shows no run of $code for $AFTER: the code this push brought is judged by nothing; run ci.yml on it by hand"
+            exit 1
+          }
+
+          if [ -z "${BEFORE//0/}" ]; then ran "the push names no commit before it"; fi
+          if [ "$FORCED" = true ]; then ran "a forced push"; fi
+          if ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then ran "this history holds no commit $BEFORE"; fi
+          if ! git merge-base --is-ancestor "$BEFORE" "$AFTER" 2>/dev/null; then ran "$BEFORE is not an ancestor of $AFTER"; fi
+
+          # ci.yml's paths-ignore, read as `records/texts` reads it: the lines
+          # `      - '<pattern>'` under `    paths-ignore:`, each an exact path
+          # or `dir/**`.
+          specs=(.)
+          while IFS= read -r line; do
+            body=${line%/\*\*}
+            if ! printf '%s\n' "$body" | grep -Eqx '[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*'; then
+              ran "the line '$line' of $code's paths-ignore is not an exact path or dir/**"
+            fi
+            if [ "$body" = "$line" ]; then specs+=(":(exclude,literal)$body"); else specs+=(":(exclude,glob)$body/**"); fi
+          done < <(sed -n '/^    paths-ignore:$/,/^  [a-z]/p' "$code" | sed -nE "s/^      - '([^']+)'\$/\1/p")
+          if [ "${#specs[@]}" -eq 1 ]; then ran "$code's paths-ignore reads as no line"; fi
+
+          rest="$RUNNER_TEMP/outside"
+          if ! git diff --no-renames --name-only -z "$BEFORE" "$AFTER" -- "${specs[@]}" > "$rest"; then ran "git could not diff $BEFORE and $AFTER"; fi
+          outside=$(tr -cd '\0' < "$rest" | wc -c | tr -d ' ')
+          echo "$BEFORE..$AFTER: $outside paths outside $code's paths-ignore"
+          tr '\0' '\n' < "$rest" | sed -n '1,40p'
+          if [ "$outside" -ne 0 ]; then ran "$outside of the paths this push changed are outside $code's paths-ignore"; fi
+          echo "texts alone, and the site's: ci.yml has nothing to judge"
+
+  # THE TEXTS' JOB, on Linux x86-64, ci.yml's cheapest leg, with the ground its
+  # `test` job gives the net's own tests there, step for step, why each is
+  # there being that job's comments: clang, lldb, pkg-config, sqlite and curl
+  # from apt, SDL3 built from its source, stage 1 from the seed, stage 2 from
+  # this commit's source, and bubblewrap. Then the net's own tests, since the
+  # thesis instrument's read `docs/metrics/first-try.md` from the tree and no
+  # suite reads it (1172 s on the `test` job's Linux x86-64 leg of run
+  # 46813044611); and the four suites the map gives the texts,
+  # `.claude/rules/verification.md`'s table: `records` and `unseen` for
+  # `docs/**`, `spec` for `CLAUDE.md`, `ROADMAP.md` and the spec's ledger,
+  # `latency` for its own. `records/texts` holds `SUITES` and the net's own
+  # tests here to its own list, so the two change together.
+  texts:
+    name: The texts, judged by the net's own tests and the suites that read them
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Install clang, pkg-config, and the C libraries the FFI examples bind
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev
+          lldb --version \
+            || { echo '::error::lldb does not answer `--version` after the install, so the lldb suite of the net would SKIP on a leg meant to run it'; exit 1; }
+
+      - name: Build SDL3 from its source, the release the Linux image carries
+        run: |
+          sdl3="$RUNNER_TEMP/sdl3"
+          git -c advice.detachedHead=false clone --quiet --depth 1 --branch release-3.2.10 https://github.com/libsdl-org/SDL "$sdl3/src"
+          test "$(git -C "$sdl3/src" rev-parse HEAD)" = 877399b2b2cf21e67554ed9046410f268ce1d1b2 \
+            || { echo '::error::the tag release-3.2.10 of libsdl-org/SDL no longer names 877399b2, the commit this step was measured on'; exit 1; }
+          cmake -S "$sdl3/src" -B "$sdl3/build" -DCMAKE_BUILD_TYPE=Release -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF -DSDL_STATIC=OFF \
+            -DSDL_UNIX_CONSOLE_BUILD=ON -DSDL_X11=OFF -DSDL_WAYLAND=OFF
+          cmake --build "$sdl3/build" --parallel
+          sudo cmake --install "$sdl3/build"
+          sudo ldconfig
+          test "$(pkg-config --modversion sdl3)" = 3.2.10 \
+            || { echo '::error::pkg-config does not answer sdl3 3.2.10 after the install, so the SDL3 case would skip'; exit 1; }
+
+      - name: Build the compiler from the seed
+        shell: bash
+        run: |
+          clang --version
+          clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
+          ./heroes-from-seed --version
+
+      - name: Stage 2, the compiler this commit's source builds
+        shell: bash
+        run: |
+          ./heroes-from-seed build selfhost/main.hero -o heroes
+          ./heroes --version
+
+      - name: Bubblewrap, the sandbox a model's program runs in on Linux
+        run: |
+          sudo apt-get install -y bubblewrap
+          bwrap --version
+          probe() { bwrap --ro-bind /usr /usr --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind-try /bin /bin --dev /dev --proc /proc --unshare-all --die-with-parent /bin/true; }
+          if probe; then
+            echo "bwrap makes its namespaces on this runner"
+          else
+            echo "bwrap is refused its namespaces; kernel.apparmor_restrict_unprivileged_userns reads $(sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null || echo 'nothing'), lifted for this job"
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+            probe
+          fi
+
+      - name: The net's own tests
+        shell: bash
+        env:
+          HEROES_COMPILER: ./heroes
+        run: ./heroes test tests/harness/main.hero
+
+      # ci.yml's parts' loop, one harness process per suite, built by stage 1
+      # and judging stage 2, every suite run whatever the one before read, the
+      # step ending with the worst exit. `GH_TOKEN` is the job's own, read-only
+      # by `permissions` above, which `records` reads the issues with.
+      - name: The net, the suites that read the texts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUITES: records unseen spec latency
+        run: |
+          worst=0
+          red=""
+          for suite in $SUITES; do
+            code=0
+            ./heroes-from-seed run tests/harness/main.hero -- ./heroes "$suite" || code=$?
+            if [ "$code" -ne 0 ]; then red="$red $suite (exit $code)"; fi
+            if [ "$code" -gt "$worst" ]; then worst=$code; fi
+          done
+          if [ -n "$red" ]; then echo "::error::the suites of this push of texts that did not end green:$red"; fi
+          exit "$worst"
