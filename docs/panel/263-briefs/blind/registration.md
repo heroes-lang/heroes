@@ -278,3 +278,21 @@ otherwise. (3) After the run, every transcript is scanned again, and every reade
 
 **Linux arm64**, and every other platform: the tasks ask about a Mac alone. **A reader of `now` without R1**: no arm.
 **`rival`'s other R16 reading** (the entry clause replaced too): recorded above, not an arm.
+
+## Amended during the run, 2026-12-02 00:44, before any session the change reaches
+
+**The margin binds before the run's end, on the costs measured.** The first four sessions cost **0.540160, 0.535021,
+0.684998 and 0.608633** (their `run.json` files, `total_cost_usd`; mean 0.592), above the registration's 0.35 to 0.50.
+At that mean the thirty cost about 17.8, so under the registered rule (stop where spent + cap + 2.00 would pass 20.00)
+the runner would stop before the 30th graded session (spent above 17.00) and before the verdict (above 16.00): one cell
+short and no verdict, inside a ceiling the run would not reach (17.8 + the verdict's 1.33 at panel 262 is about 19.1).
+**Amended, for every session not yet started**: the graded sessions' **margin 0.50** (a graded session starts only
+where spent + 1.00 + 0.50 ≤ 20.00, so at most 18.50 spent before it, and 19.50 at its cap); **the verdict's cap is
+min(2.00, 20.00 − 0.30 − spent), in cents rounded down, and the verdict runs only where that cap is at least 1.50**
+(panel 262's verdict cost 1.33 on thirty reports); so the run's sum stays under 19.70 at every cap, the 0.30 kept for
+the one turn by which `--max-budget-usd` may pass a cap (it stops a session after the turn that crosses it; panel
+264's overshoot of 0.445 came from four system suspends, which the AC-power stop and the held-awake Mac guard
+against). **The 20.00 ceiling is unchanged and is the bound.** `run.sh` takes the change by a new file renamed over the
+old, so the runner already running (started 00:30:41, reading the old file) keeps the old rule until it stops; the
+runner is then started again on the new file, which skips every folder already run and counts its cost. The rest of
+this registration stands.

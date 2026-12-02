@@ -333,3 +333,53 @@ letters standing in none of `now`, `adopted`, `rival`, written to `key.txt` alon
  def graded_files(task):
      return sorted(['brief.md', 'spec.md', 'task.md'] + [f'programs/{p}' for p in PROGRAMS[task]])
 ```
+
+## Amended during the run, 2026-12-02 00:45
+
+`registration.md` § Amended during the run says why (the margin binding before the ceiling, on the first four sessions'
+costs). `run.sh` as started at 00:30:41 (its bytes reconstructed by reversing the three changes, then held to the
+registered diff above: only the `+++` header line differs) against `run.sh` as amended, written to a new file and renamed
+over the old, so the running runner kept the file it had opened; `preflight.sh`'s margin check moved with it (2.00 to 0.50):
+
+```diff
+--- <scratch>/run.sh.as-started	2026-12-02 00:45:05
++++ run.sh	2026-12-02 00:44:51
+@@ -55,7 +55,11 @@
+ CAP_T1=1.00
+ CAP_T2=1.00
+ CAP_VERDICT=2.00
+-MARGIN=2.00
++MARGIN=0.50
++# Amended during the run (registration.md § Amended during the run): the verdict's cap is min(CAP_VERDICT, CEILING -
++# VERDICT_RESERVE - spent), in cents rounded down, and the verdict runs only where that cap is at least VERDICT_FLOOR.
++VERDICT_RESERVE=0.30
++VERDICT_FLOOR=1.50
+ CEILING=20.00
+ REGISTERED_CEILING=20.00
+ SESSION_LIMIT=1800
+@@ -64,7 +68,7 @@
+ WARDEN_SECTION_SHA=08bfbaee5f5284d6b3204249fa24497398c41a44cde95a9a1533a518e9d6e286
+ # The registration written before any session by the run's session, pinned here.
+ REGISTRATION="$HERE/tools/registration.md"
+-REGISTRATION_SHA=ccfe31a05ad2e3fcc3a453738eab444c39cada636b25730dad3ff34da58616d3
++REGISTRATION_SHA=374e9b445101319ecdd0771912f44a76985607474686a6ea5c67f8ea2750efa5
+ HEADING="## Predictions registered before the blind run"
+ CLI_TMP="/private/tmp/claude-$(id -u)"
+ REFUSED_KEY="sk-ant-api03-refused-by-design-panel-preflight"
+@@ -229,7 +233,14 @@
+         continue
+     fi
+     spent=$(python3 -I tools/spent.py)
+-    if ! python3 -I -c "import sys; sys.exit(0 if $spent + $cap + $MARGIN <= $CEILING else 1)"; then
++    if [ "$folder" = verdict ]; then
++        cap=$(python3 -I -c "import math; print(f'{min($CAP_VERDICT, math.floor(($CEILING - $VERDICT_RESERVE - $spent) * 100) / 100):.2f}')")
++        if ! python3 -I -c "import sys; sys.exit(0 if $cap >= $VERDICT_FLOOR else 1)"; then
++            log "stopped before verdict: spent $spent leaves it a cap of $cap, under $VERDICT_FLOOR"
++            STOPPED=3
++            break
++        fi
++    elif ! python3 -I -c "import sys; sys.exit(0 if $spent + $cap + $MARGIN <= $CEILING else 1)"; then
+         log "stopped before $folder: spent $spent, and $cap + $MARGIN more would pass $CEILING"
+         STOPPED=3
+         break
+```
