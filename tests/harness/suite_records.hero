@@ -487,6 +487,8 @@ constant REFUSED: [str]
         "M-package-registry"
         "M-heroes-index"
         "M-central-index"
+        "M-lexer-directory"
+        "M-compiler-rename"
     ]
 
 # Measured 2026-08-25: 40 rows in the ROADMAP's alias table (39 until
@@ -784,8 +786,13 @@ constant REFUSED: [str]
 # both by the author's decision 4 of 2026-11-15, at M-rebel-library's
 # landing. `M-core-packages`, `M-doc-generator` and `M-web-framework` keep
 # their rows here, retired into the first (`superseded.retired_into`).
+# **99 -> 100 on 2026-12-02**, `M-compiler-layout`, the author's answer of
+# 2026-11-29 (*its own milestone*): the lexical layer in `selfhost/lex/`, the
+# rule of the top, and `selfhost/` renamed `compiler/`. `REFUSED` gains its two
+# runners-up, each refused in its `docs/roadmap/names.md` row:
+# `M-lexer-directory` and `M-compiler-rename`.
 constant ROWS: i64
-    99
+    100
 
 # **`WATCHED` stood here until 2026-09-07 and nothing had read it since
 # 2026-08-19.** It listed `design.md` and `CLAUDE.md` as *"the two documents whose
