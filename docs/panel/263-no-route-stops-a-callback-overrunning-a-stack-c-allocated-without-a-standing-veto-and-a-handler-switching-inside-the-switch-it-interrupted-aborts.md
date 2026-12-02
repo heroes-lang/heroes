@@ -1926,3 +1926,18 @@ blind reading**: authorised; the size the coordinator first gave the author (two
 and the registered size was put to them at about 18:15 (about 31 sessions and 12 USD for the three arms above, an
 inference from panel 262's 0.376 USD a session), its budget the author's answer. **Item 7, decision 2902's `## Prior
 art`**, is written when 2902 closes, the historian's pages read again that day.
+
+### The author's word on the cost, again, 2026-12-02 at about 07:50
+
+R29's item 6, measured as the author's reading of the third amendment asked (lane intcost2, 2026-12-02 00:58,
+instructions per callback between `wcost.hero`'s markers at `-O2`, lldb's count, three runs byte-identical): **Darwin
+arm64 +306.00** (208.99 on `991f06a12` by its own stage 2, 514.99 on `ecd8e3af4`), **Linux arm64 +283.99** (220.00 to
+503.99), **Windows x86-64 unrun** (the box never answered). Costcut's `00d608c30` rebuilt reads its +244 and +227
+exactly; `main` at `6bfb753b8`, push 6's base, reads +298.00 and +271.99, so push 6 added +8 on Darwin (step 261b's
+range question on every callback) and +12 on Linux. Of Darwin's +62 since costcut, `hero_cb_decide` +46, `hero_cb_give`
+outlined +18 with `hero_cb_left` −9 (net +9), `hero_cb_enter_s` +7 (step 259c's bounded copy). The coordinator's
+recommendation: widen the ceiling to +310, the reasoning of 2026-11-28 (six instructions, about 1 % of the 515 a
+callback runs), and a task after the tag to recover the nine `hero_cb_give`'s outlining costs. The author's answer,
+meant as: *I accept all your recommendations*. So **a callback under route (b'') may take +310 instructions at `-O2`**,
+by the author's decision; the recovery is a task, never a condition of the tag. The `HERO_CB_DIRECT 2` road (a callback
+whose stacked bytes its C type does not count) and Windows x86-64 stay unmeasured, said.
