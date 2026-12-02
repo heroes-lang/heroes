@@ -26,6 +26,7 @@ use report
 use shell
 use strings
 use superseded
+use text_scope
 
 # Dated records: a panel, a journal, a measurement, a defect report, a
 # story beat, a golden fixture, the design log. They KEEP the identifiers
@@ -1177,6 +1178,12 @@ function run_all(scratch: str, only: str) -> report.Report?
     unmerged(@r, scratch: scratch)
     entries(@r, present: walked)
     portable.check(@r, present: walked)
+
+    # **The texts have a workflow of their own** (the author's words of
+    # 2026-12-02, `text_scope.hero`): the paths `texts.yml` runs on and ci.yml
+    # ignores are refused where code ci.yml runs and texts.yml does not names
+    # one of them, and where the two workflows say otherwise than this check.
+    text_scope.check(@r, present: walked)
 
     # **M-rebel-library's final check** (2026-11-19, `superseded.hero`): the
     # new sentence in its homes, the retired wordings and `core` as a package

@@ -1,0 +1,835 @@
+# THE TEXTS HAVE A WORKFLOW OF THEIR OWN, and they are held here to the code
+# that workflow does not run (the author's words of 2026-12-02: at about 16:42,
+# meant as *do it now, before the tag*, on the ask *build everything only when
+# the compiler, the examples or other code are touched, and not when the
+# documentation or the roadmap are*; at about 17:47, meant as *can you not
+# simply make two CIs, one for Heroes' code and compiler and one for the docs
+# and texts? they stand in different root folders*).
+#
+# `.github/workflows/ci.yml` ignores the texts, beside the site's three paths,
+# and `.github/workflows/texts.yml` runs on exactly them, its `paths:`: on
+# Linux, the compiler built from the seed and then from the tree, the net's
+# own tests and the suites of `LIGHT`. So a path belongs among the texts only
+# where nothing else ci.yml runs reads it, and this check refuses the texts
+# where something may:
+#
+# - a suite of the net outside `LIGHT`, or a module of the harness such a suite
+#   reaches through `use`; the dispatcher `main.hero` with them, since it runs
+#   before every suite, its own `use` of each suite apart, or every module
+#   would be one;
+# - a module of the compiler, which the compiler's own tests and every heavy
+#   suite run.
+#
+# A module no heavy suite reaches is judged by the net's own tests and by its
+# own program (`issues.hero`, `thesis_prompt.hero`, whose tests read
+# `docs/metrics/first-try.md` from the tree, read 2026-12-02), and texts.yml
+# runs the net's own tests for that reason.
+#
+# **And it refuses the two workflows where they disagree**: ci.yml's
+# `paths-ignore` without `SITE_IGNORED` and texts.yml's `paths:` are one list,
+# each line an exact path or `dir/**` under `docs/`, a `.md` file at the root
+# or texts.yml itself, matching a path the tree holds; the two `concurrency`
+# groups are two, so a push of texts never cancels a run judging code;
+# texts.yml's `texts` job runs `LIGHT` and the net's own tests; and its `guard`
+# job reads ci.yml's `paths-ignore`.
+#
+# **A name is read as the map's command reads it**, the command at the top of
+# `.claude/rules/verification.md`: the code of a module without its `test`
+# blocks and its comments, each literal of it that holds no space and no
+# quote, one trailing `/` dropped. A literal names a path of the texts where a
+# pattern covers it, or where it is a directory above a pattern's path, as
+# `"docs"` walks `docs/**`. Unlike the map, the literal need not name a tracked
+# path: a text a later push adds is the case that push would leave to
+# texts.yml alone.
+#
+# **A literal read and found to be no read of the tree is held by name**
+# (`NOT_WALKS`), with the number of times the module's code holds it, so a
+# new use is refused until it is read, and a row whose literal is gone is
+# refused as stale.
+#
+# **WHAT IT CANNOT SEE**: a path built from pieces no literal holds; a walk of
+# the whole tree from `"."`, a word too common in code to read as one; a
+# module of Rebel's library, which `rebel.yml` builds and ci.yml does not; and
+# a step of ci.yml's own jobs that reads a text, which none does (read
+# 2026-12-02). A heavy module that calls `shell.project_files`, the walk of
+# every tracked file, is refused by name.
+
+use floors
+use report
+use strings
+
+constant CODE_WORKFLOW: str
+    ".github/workflows/ci.yml"
+
+constant TEXTS_WORKFLOW: str
+    ".github/workflows/texts.yml"
+
+# The lines of ci.yml's `paths-ignore` that are the site's, which
+# `deploy-site.yml` judges; every other line there is a text.
+constant SITE_IGNORED: [str]
+    [
+        "site/**"
+        ".github/workflows/deploy-site.yml"
+        ".github/workflows/release-site.yml"
+    ]
+
+# The two jobs of texts.yml this check reads: the one that reads ci.yml's
+# `paths-ignore`, and the one whose `SUITES:` line must name `LIGHT`.
+constant GUARD_JOB: str
+    "guard"
+
+constant TEXTS_JOB: str
+    "texts"
+
+# The suites texts.yml runs, besides the net's own tests.
+constant LIGHT: [str]
+    [
+        "records"
+        "unseen"
+        "spec"
+        "latency"
+    ]
+
+# What texts.yml runs for the net's own tests, as ci.yml's `test` job writes it.
+constant OWN_TESTS: str
+    "test tests/harness/main.hero"
+
+constant HARNESS: str
+    "tests/harness/"
+
+constant COMPILER: str
+    "selfhost/"
+
+# Literals read and found to be no read of the tree, each `<module> <literal>
+# <times>`, the times its code holds it. Read 2026-12-02:
+#
+# - `suite_rebel.hero`'s `"docs"` is the name of one of its checks, in its
+#   finding and in the list of its checks' names; the suite reads Rebel's
+#   library, never this tree's `docs/`;
+# - `judged.hero`'s `"CLAUDE.md"` is `CONTRACT`, which `heroes measure` holds a
+#   path its caller gives against; the verb reads that path when the `spec`
+#   suite asks it, and the compiler's own tests give it texts of their own.
+constant NOT_WALKS: [str]
+    [
+        "tests/harness/suite_rebel.hero docs 2"
+        "selfhost/measure/judged.hero CLAUDE.md 1"
+    ]
+
+# The modules of the harness a heavy suite runs, 99 of 182, and the
+# compiler's, 951, counted 2026-12-02 by this check and by a second reading of
+# the `use` lines. Fewer is a walk that stopped reaching the tree.
+constant LEAST_HEAVY: i64
+    99
+
+constant LEAST_COMPILER: i64
+    951
+
+# What one reading of the tree found: every refusal, and how many modules of
+# each kind were read, for the floors.
+record Verdict
+    refused: [str]
+    heavy: i64
+    compiler: i64
+
+# A trigger's list of paths as a workflow writes it, and every refusal of it.
+record Listed
+    patterns: [str]
+    refused: [str]
+
+# One run over the tree: the two workflows, and every module of the harness and
+# of the compiler that `present` names, read from the working tree.
+function check(@r: report.Report, present: [str])
+    sources: {str: str} @= {}
+    unread: [str] @= []
+
+    for path in present
+        if strings.has_suffix(s: path, suffix: ".hero") && (in_harness(path) || strings.has_prefix(s: path, prefix: COMPILER))
+            got = read_file(path)
+
+            if got.is_err()
+                unread @ unread.push("  " + path + " cannot be read")
+            else
+                sources[path] @ got.must()
+
+    texts = read_file(TEXTS_WORKFLOW)
+    code = read_file(CODE_WORKFLOW)
+
+    if texts.is_err()
+        unread @ unread.push("  " + TEXTS_WORKFLOW + " cannot be read")
+
+    if code.is_err()
+        unread @ unread.push("  " + CODE_WORKFLOW + " cannot be read")
+
+    if unread.len() > 0
+        report.keep_failure(@r, label: "records/texts", detail: unread.join("\n"))
+        return
+    v = verdict(present: present, sources: sources, texts: texts.must(), code: code.must(), not_walks: NOT_WALKS)
+
+    if !floors.sound(@r, label: "records/texts", found: v.heavy, floor: LEAST_HEAVY, what: "modules of the harness a heavy suite runs")
+        return
+
+    if !floors.sound(@r, label: "records/texts", found: v.compiler, floor: LEAST_COMPILER, what: "modules of the compiler")
+        return
+
+    if v.refused.len() == 0
+        report.keep_pass(@r)
+        return
+    report.keep_failure(
+        @r,
+        label: "records/texts",
+        detail: v.refused.join("\n") + "\n  The texts are the paths a push may change and start texts.yml alone, ci.yml ignoring them. A path a heavy job reads leaves both lists, or its literal is read and, where it is no read of the tree, written into `NOT_WALKS` in tests/harness/text_scope.hero with its count and why."
+    )
+
+# Every refusal of the two workflows and the modules given, and the counts of
+# modules read.
+#
+# - `present`: the paths the tree holds, which each text must match one of
+# - `sources`: the modules of the harness and of the compiler, by path
+# - `texts`: the text of `TEXTS_WORKFLOW`
+# - `code`: the text of `CODE_WORKFLOW`
+# - `not_walks`: the literals held as no read of the tree, as `NOT_WALKS`
+function verdict(present: [str], sources: {str: str}, texts: str, code: str, not_walks: [str]) -> Verdict
+    refused: [str] @= []
+    listed = trigger_list(yaml: texts, key: "paths", file: TEXTS_WORKFLOW)
+    ignored = trigger_list(yaml: code, key: "paths-ignore", file: CODE_WORKFLOW)
+    patterns: [str] @= []
+    seen: {str: bool} @= {}
+
+    for line in listed.refused
+        refused @ refused.push(line)
+
+    for line in ignored.refused
+        refused @ refused.push(line)
+
+    for pattern in listed.patterns
+        why = shape_refusal(pattern)
+
+        if why != ""
+            refused @ refused.push("  `" + pattern + "` in " + TEXTS_WORKFLOW + "'s `paths:` " + why)
+        else if !seen[pattern].is_err()
+            refused @ refused.push("  `" + pattern + "` stands twice in " + TEXTS_WORKFLOW + "'s `paths:`")
+        else if !any_covered(pattern: pattern, present: present)
+            refused @ refused.push(
+                "  `" + pattern + "` in " + TEXTS_WORKFLOW + "'s `paths:` matches no path the tree holds, and a line that matches nothing leaves both lists"
+            )
+        else
+            patterns @ patterns.push(pattern)
+        seen[pattern] @ true
+
+    for pattern in ignored.patterns
+        if !held_in(pattern, among: SITE_IGNORED) && !held_in(pattern, among: listed.patterns)
+            refused @ refused.push(
+                "  " + CODE_WORKFLOW + " ignores `" + pattern + "` and " + TEXTS_WORKFLOW + " does not run on it, so a push changing it alone is judged by nothing: the two lists are one"
+            )
+
+    for pattern in listed.patterns
+        if !held_in(pattern, among: ignored.patterns)
+            refused @ refused.push(
+                "  " + TEXTS_WORKFLOW + " runs on `" + pattern + "` and " + CODE_WORKFLOW + " does not ignore it: the two lists are one, ci.yml's `paths-ignore` without the site's lines"
+            )
+
+    for line in workflow_refusals(texts: texts, code: code)
+        refused @ refused.push(line)
+
+    heavy = heavy_of(sources)
+    walked: {str: bool} @= {}
+    heavy_count: i64 @= 0
+    compiler_count: i64 @= 0
+
+    for path in sort(keys(sources))
+        reader: str @= ""
+
+        if strings.has_prefix(s: path, prefix: COMPILER)
+            compiler_count @ compiler_count + 1
+            reader @ "the compiler's own tests and every heavy suite run it"
+        else if !heavy[path].is_err()
+            heavy_count @ heavy_count + 1
+            reader @ "a suite texts.yml does not run reaches it"
+
+        if reader == ""
+            continue
+        walked[path] @ true
+
+        for line in module_refusals(path: path, text: sources[path].must(), reader: reader, patterns: patterns, not_walks: not_walks)
+            refused @ refused.push(line)
+
+    for row in not_walks
+        held = strings.words(row)
+
+        if held.len() != 3
+            refused @ refused.push("  the row `" + row + "` of `NOT_WALKS` is not `<module> <literal> <times>`")
+        else if walked[held[0]].is_err()
+            refused @ refused.push(
+                "  the row `" + row + "` of `NOT_WALKS` names a module no heavy job runs, or none the tree holds: a stale row leaves"
+            )
+
+    return Verdict(refused: refused, heavy: heavy_count, compiler: compiler_count)
+
+# The refusals of one heavy module: each literal of its code that names a path
+# of the texts and no row of `not_walks` holds, a row whose count is not the
+# code's, and a call of the walk of every tracked file.
+#
+# - `path`: the module's path
+# - `text`: its source
+# - `reader`: why a heavy job runs it, for the message
+# - `patterns`: the texts' patterns
+# - `not_walks`: the literals held as no read of the tree
+function module_refusals(path: str, text: str, reader: str, patterns: [str], not_walks: [str]) -> [str]
+    refused: [str] @= []
+    counts: {str: i64} @= {}
+    order: [str] @= []
+
+    for line in code_of(text)
+        if strings.contains(s: line, substr: "project_files(") && !strings.has_prefix(s: strings.trimmed(line), prefix: "function ")
+            refused @ refused.push(
+                "  " + path + " calls `shell.project_files`, the walk of every tracked file, the texts among them, and " + reader
+            )
+
+        for literal in literals_of(line)
+            if counts[literal].is_err()
+                order @ order.push(literal)
+            counts[literal] @ counts[literal].default(0) + 1
+
+    exempt: {str: bool} @= {}
+
+    for row in not_walks
+        held = strings.words(row)
+
+        if held.len() != 3 || held[0] != path
+            continue
+        times = strings.to_number(held[2])
+        found = counts[held[1]].default(0)
+
+        if times.is_err() || times.must() != found
+            refused @ refused.push(
+                "  " + path + " holds `\"" + held[1] + "\"` " + found.to_str() + " times in its code and `NOT_WALKS` holds it " + held[2] + ": a use added or gone is read again before the row's count moves"
+            )
+        exempt[held[1]] @ true
+
+    for literal in order
+        if !exempt[literal].is_err()
+            continue
+
+        for pattern in patterns
+            if names(pattern: pattern, literal: literal)
+                refused @ refused.push(
+                    "  " + path + " names `" + literal + "`, which the text `" + pattern + "` matches, and " + reader + ": a push changing it would start texts.yml alone"
+                )
+                break
+
+    return refused
+
+# A list of paths under `on:`, `push:`, `<key>:` as a workflow writes it: one
+# `- '<path>'` a line at six spaces, a comment or a blank line between them
+# read past, any other line ending it, as texts.yml's `guard` job reads it.
+#
+# - `yaml`: the workflow's text
+# - `key`: `paths` or `paths-ignore`
+# - `file`: the workflow's path, for the message
+function trigger_list(yaml: str, key: str, file: str) -> Listed
+    patterns: [str] @= []
+    refused: [str] @= []
+    lines = strings.lines(yaml)
+    at: i64 @= 0
+    state: i64 @= 0
+
+    while at < lines.len()
+        line = lines[at]
+        at @ at + 1
+
+        if state == 0 && line == "on:"
+            state @ 1
+        else if state == 1 && line.len() > 0 && line[0] != 32 && line[0] != 35
+            break
+        else if state == 1 && line == "  push:"
+            state @ 2
+        else if state == 2 && indent(line) <= 2 && !is_comment(line) && strings.trimmed(line) != ""
+            break
+        else if state == 2 && line == "    " + key + ":"
+            state @ 3
+        else if state == 3 && (is_comment(line) || strings.trimmed(line) == "")
+            continue
+        else if state == 3 && strings.has_prefix(s: line, prefix: "      - ")
+            patterns @ patterns.push(unquoted(strings.trimmed(strings.without_prefix(text: line, prefix: "      - "))))
+        else if state == 3
+            break
+
+    if state < 3
+        refused @ refused.push("  " + file + " holds no `" + key + ":` under `on:` and `push:` to read")
+    else if patterns.len() == 0
+        refused @ refused.push("  " + file + "'s `" + key + ":` lists nothing")
+    return Listed(patterns: patterns, refused: refused)
+
+# The number of spaces a line opens with.
+function indent(line: str) -> i64
+    at: i64 @= 0
+
+    while at < line.len() && line[at] == 32
+        at @ at + 1
+
+    return at
+
+# A YAML scalar without the quotes, single or double, that enclose it.
+function unquoted(text: str) -> str
+    if text.len() >= 2 && (text[0] == 39 || text[0] == 34) && text[text.len() - 1] == text[0]
+        return text.slice(from: 1, to: text.len() - 1)
+    return text
+
+function held_in(one: str, among: [str]) -> bool
+    for each in among
+        if each == one
+            return true
+
+    return false
+
+# Why one line of the texts is refused, or the empty text: an exact path or
+# `dir/**`, its parts letters, digits, `.`, `_` and `-` and never `.` or `..`
+# alone, under `docs/`, a `.md` file at the root, or texts.yml itself.
+function shape_refusal(line: str) -> str
+    body = body_of(line)
+
+    if body.len() == 0
+        return "is not an exact path or `dir/**`"
+
+    for part in strings.split_on(text: body, byte: 47)
+        if part.len() == 0 || part == "." || part == ".."
+            return "is not an exact path or `dir/**`: a part is empty, `.` or `..`"
+        at: i64 @= 0
+
+        while at < part.len()
+            if !path_byte(part[at])
+                return "holds a character outside letters, digits, `.`, `_`, `-` and `/`, or a glob other than a final `/**`"
+            at @ at + 1
+
+    if body == "docs" || strings.has_prefix(s: body, prefix: "docs/") || line == TEXTS_WORKFLOW
+        return ""
+
+    if body == line && !strings.contains(s: body, substr: "/") && strings.has_suffix(s: body, suffix: ".md")
+        return ""
+    return "stands outside `docs/`, the root's `.md` files and texts.yml itself, where a text may be"
+
+function path_byte(b: u8) -> bool
+    return b >= 97 && b <= 122 || b >= 65 && b <= 90 || b >= 48 && b <= 57 || b == 46 || b == 95 || b == 45
+
+# A pattern without its final `/**`, the directory it holds; an exact path is
+# its own.
+function body_of(pattern: str) -> str
+    return strings.without_suffix(text: pattern, suffix: "/**")
+
+# Whether `pattern` matches the path as git reads it: an exact path itself,
+# and `dir/**` everything under `dir`.
+function covers(pattern: str, path: str) -> bool
+    if strings.has_suffix(s: pattern, suffix: "/**")
+        return strings.has_prefix(s: path, prefix: body_of(pattern) + "/")
+    return path == pattern
+
+# Whether a literal names a path the pattern matches: one it covers, or the
+# directory the pattern names, or a directory above it.
+function names(pattern: str, literal: str) -> bool
+    base = body_of(pattern)
+    return covers(pattern: pattern, path: literal) || literal == base || strings.has_prefix(s: base, prefix: literal + "/")
+
+function any_covered(pattern: str, present: [str]) -> bool
+    for path in present
+        if covers(pattern: pattern, path: path)
+            return true
+
+    return false
+
+# The refusals of the two workflows' jobs: two `concurrency` groups that are
+# one, a `texts` job whose `SUITES:` are not `LIGHT` or that does not run the
+# net's own tests, and a `guard` job that does not read ci.yml.
+function workflow_refusals(texts: str, code: str) -> [str]
+    refused: [str] @= []
+    ours = group_of(texts)
+
+    if ours == ""
+        refused @ refused.push("  " + TEXTS_WORKFLOW + " names no `concurrency:` group of its own")
+    else if ours == group_of(code)
+        refused @ refused.push(
+            "  " + TEXTS_WORKFLOW + "'s `concurrency:` group is ci.yml's, `" + ours + "`, so a push of texts would cancel a run judging code"
+        )
+    guard = job_lines(workflow: texts, job: GUARD_JOB)
+
+    if guard.len() == 0
+        refused @ refused.push(
+            "  " + TEXTS_WORKFLOW + " holds no `" + GUARD_JOB + ":` job, which asks that ci.yml ran where a push changed more than texts"
+        )
+    else if !any_holds(lines: guard, part: CODE_WORKFLOW) || !any_holds(lines: guard, part: "paths-ignore")
+        refused @ refused.push(
+            "  the `" + GUARD_JOB + "` job of " + TEXTS_WORKFLOW + " does not read " + CODE_WORKFLOW + "'s `paths-ignore`"
+        )
+    light = job_lines(workflow: texts, job: TEXTS_JOB)
+
+    if light.len() == 0
+        refused @ refused.push(
+            "  " + TEXTS_WORKFLOW + " holds no `" + TEXTS_JOB + ":` job, the one this check holds the texts for"
+        )
+        return refused
+    suites: [str] @= []
+
+    for line in light
+        bare = strings.trimmed(line)
+
+        if strings.has_prefix(s: bare, prefix: "SUITES: ")
+            suites @ strings.words(strings.without_prefix(text: bare, prefix: "SUITES: "))
+
+    if sort(suites) != sort(LIGHT)
+        refused @ refused.push(
+            "  the `" + TEXTS_JOB + "` job of " + TEXTS_WORKFLOW + " runs the suites `" + suites.join(" ") + "` and this check holds the texts to `" + LIGHT.join(" ") + "`: the two change together"
+        )
+
+    if !any_holds(lines: light, part: OWN_TESTS)
+        refused @ refused.push(
+            "  the `" + TEXTS_JOB + "` job of " + TEXTS_WORKFLOW + " does not run the net's own tests, `" + OWN_TESTS + "`, which read texts no suite of `LIGHT` reads"
+        )
+    return refused
+
+# A workflow's `concurrency:` group with `${{ github.workflow }}` read as the
+# workflow's `name:`, as GitHub reads it; the empty text where none is named.
+function group_of(yaml: str) -> str
+    name: str @= ""
+    group: str @= ""
+    inside: bool @= false
+
+    for line in strings.lines(yaml)
+        if strings.has_prefix(s: line, prefix: "name: ") && name == ""
+            name @ strings.trimmed(strings.without_prefix(text: line, prefix: "name: "))
+
+        if line == "concurrency:"
+            inside @ true
+        else if inside && line.len() > 0 && line[0] != 32 && line[0] != 35
+            inside @ false
+        else if inside && strings.has_prefix(s: line, prefix: "  group: ")
+            group @ strings.trimmed(strings.without_prefix(text: line, prefix: "  group: "))
+
+    return strings.split_text(text: group, separator: "${{ github.workflow }}").join(name)
+
+# The lines of one job of a workflow, its comments left out: those after
+# `  <job>:` and before the next job or the next key at the file's top.
+function job_lines(workflow: str, job: str) -> [str]
+    out: [str] @= []
+    inside: bool @= false
+
+    for line in strings.lines(workflow)
+        if line == "  " + job + ":"
+            inside @ true
+            continue
+
+        if inside && line.len() > 0 && line[0] != 32 && line[0] != 35
+            inside @ false
+        else if inside && line.len() > 2 && line[0] == 32 && line[1] == 32 && line[2] != 32 && line[2] != 35
+            inside @ false
+
+        if inside && !is_comment(line)
+            out @ out.push(line)
+
+    return out
+
+function any_holds(lines: [str], part: str) -> bool
+    for line in lines
+        if strings.contains(s: line, substr: part)
+            return true
+
+    return false
+
+# The harness's modules a heavy suite runs: every suite outside `LIGHT`, the
+# dispatcher, and each module one of them reaches through `use`, the
+# dispatcher's own `use` of a suite apart.
+function heavy_of(sources: {str: str}) -> {str: bool}
+    uses: {str: [str]} @= {}
+    roots: [str] @= []
+
+    for path in sort(keys(sources))
+        if !in_harness(path)
+            continue
+        module = module_of(path)
+        uses[module] @ used_by(sources[path].must())
+
+        if module == "main" || strings.has_prefix(s: module, prefix: "suite_") && !held_in(strings.without_prefix(text: module, prefix: "suite_"), among: LIGHT)
+            roots @ roots.push(module)
+
+    reached: {str: bool} @= {}
+    todo: [str] @= roots
+    none: [str] = []
+
+    while todo.len() > 0
+        here = todo[todo.len() - 1]
+        todo @ todo.slice(from: 0, to: todo.len() - 1)
+
+        if !reached[here].is_err()
+            continue
+        reached[here] @ true
+
+        for used in uses[here].default(none)
+            if here != "main" || !strings.has_prefix(s: used, prefix: "suite_")
+                todo @ todo.push(used)
+
+    out: {str: bool} @= {}
+
+    for path in keys(sources)
+        if in_harness(path) && !reached[module_of(path)].is_err()
+            out[path] @ true
+
+    return out
+
+# Whether a path is a module at the harness's top.
+function in_harness(path: str) -> bool
+    rest = strings.without_prefix(text: path, prefix: HARNESS)
+    return strings.has_prefix(s: path, prefix: HARNESS) && !strings.contains(s: rest, substr: "/") && strings.has_suffix(s: rest, suffix: ".hero")
+
+function module_of(path: str) -> str
+    return strings.without_suffix(text: strings.base_name(path), suffix: ".hero")
+
+# The modules a source names in its `use` lines, the word after `use`.
+function used_by(text: str) -> [str]
+    out: [str] @= []
+
+    for line in strings.lines(text)
+        if strings.has_prefix(s: line, prefix: "use ")
+            said = strings.words(strings.without_prefix(text: line, prefix: "use "))
+
+            if said.len() > 0
+                out @ out.push(said[0])
+
+    return out
+
+# A module's code as the map's command reads it: its `test` blocks and its
+# comment lines left out, a `test` block ending at the first line that opens
+# with neither a space, a tab nor `#`.
+function code_of(text: str) -> [str]
+    out: [str] @= []
+    in_test: bool @= false
+
+    for line in strings.lines(text)
+        if strings.has_prefix(s: line, prefix: "test \"")
+            in_test @ true
+            continue
+
+        if in_test && line.len() > 0 && line[0] != 32 && line[0] != 9 && line[0] != 35
+            in_test @ false
+
+        if !in_test && !is_comment(line)
+            out @ out.push(line)
+
+    return out
+
+# Whether a line's first byte past its spaces, tabs and returns is `#`.
+function is_comment(line: str) -> bool
+    at: i64 @= 0
+
+    while at < line.len() && (line[at] == 32 || line[at] == 9 || line[at] == 13)
+        at @ at + 1
+
+    return at < line.len() && line[at] == 35
+
+# The literals of one line as `grep -oE '"[^" ]+"'` finds them, leftmost
+# first, each without its quotes and one trailing `/`.
+function literals_of(line: str) -> [str]
+    out: [str] @= []
+    at: i64 @= 0
+
+    while at < line.len()
+        if line[at] != 34
+            at @ at + 1
+            continue
+        end: i64 @= at + 1
+
+        while end < line.len() && line[end] != 34 && line[end] != 32
+            end @ end + 1
+
+        if end < line.len() && line[end] == 34 && end > at + 1
+            out @ out.push(strings.without_suffix(text: line.slice(from: at + 1, to: end), suffix: "/"))
+            at @ end + 1
+        else
+            at @ at + 1
+
+    return out
+
+## Tests
+
+# A texts.yml whose lists and jobs say what this check holds, for the tests
+# that plant a module.
+function fixture_texts() -> str
+    return "name: texts\n\non:\n  push:\n    branches: [main]\n    paths:\n      # the texts\n      - 'docs/**'\n      - 'CLAUDE.md'\n\nconcurrency:\n  group: texts-${{ github.ref }}\n\njobs:\n  guard:\n    steps:\n      - run: sed -n '/^    paths-ignore:$/p' .github/workflows/ci.yml\n  texts:\n    steps:\n      - run: ./heroes test tests/harness/main.hero\n      - env:\n          SUITES: records unseen spec latency\n"
+
+# A ci.yml that ignores the site's three lines and the same texts.
+function fixture_code() -> str
+    return "name: heroes\n\non:\n  push:\n    branches: [main]\n    paths-ignore:\n      - 'site/**'\n      - '.github/workflows/deploy-site.yml'\n      - '.github/workflows/release-site.yml'\n      - 'docs/**'\n      - 'CLAUDE.md'\n  pull_request:\n\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n\njobs:\n  test:\n    steps:\n      - run: ./heroes test tests/harness/main.hero\n"
+
+function fixture_present() -> [str]
+    return ["docs/notes.md", "docs/panel/001-x.md", "CLAUDE.md", "tests/harness/main.hero"]
+
+function fixture_verdict(sources: {str: str}, not_walks: [str]) -> Verdict
+    return verdict(
+        present: fixture_present(),
+        sources: sources,
+        texts: fixture_texts(),
+        code: fixture_code(),
+        not_walks: not_walks
+    )
+
+test "a heavy suite that names a text is refused, and the same name in a light suite, a test block or a comment is not"
+    sources: {str: str} @= {}
+    sources["tests/harness/main.hero"] @ "use suite_corpus\nuse suite_records\n"
+    sources["tests/harness/suite_corpus.hero"] @ "function walk() -> str?\n    return read_file(\"docs/notes.md\")\n"
+    sources["tests/harness/suite_records.hero"] @ "function walk() -> str?\n    return read_file(\"docs/notes.md\")\n"
+    v = fixture_verdict(sources: sources, not_walks: [])
+    assert v.refused.len() == 1
+    assert strings.contains(
+        s: v.refused[0],
+        substr: "tests/harness/suite_corpus.hero names `docs/notes.md`, which the text `docs/**`"
+    )
+    assert v.heavy == 2
+
+    sources["tests/harness/suite_corpus.hero"] @ "# read_file(\"docs/notes.md\")\nfunction walk() -> i64\n    return 1\n\ntest \"walks\"\n    assert read_file(\"docs/notes.md\").is_err()\n"
+    assert fixture_verdict(sources: sources, not_walks: []).refused.len() == 0
+
+test "a module a heavy suite reaches through use is heavy, one only a light suite reaches is not, and main's use of a suite reaches nothing"
+    sources: {str: str} @= {}
+    sources["tests/harness/main.hero"] @ "use suite_records\nuse suite_run\nuse shell\n"
+    sources["tests/harness/suite_run.hero"] @ "use cases\n"
+    sources["tests/harness/cases.hero"] @ "use paths\n"
+    sources["tests/harness/paths.hero"] @ "constant WHERE: str\n    \"CLAUDE.md\"\n"
+    sources["tests/harness/suite_records.hero"] @ "use credit\n"
+    sources["tests/harness/credit.hero"] @ "constant WHERE: str\n    \"docs/panel\"\n"
+    sources["tests/harness/shell.hero"] @ "function f() -> i64\n    return 1\n"
+    v = fixture_verdict(sources: sources, not_walks: [])
+    assert v.refused.len() == 1
+    assert strings.contains(s: v.refused[0], substr: "tests/harness/paths.hero names `CLAUDE.md`")
+    heavy = heavy_of(sources)
+    assert !heavy["tests/harness/shell.hero"].is_err()
+    assert heavy["tests/harness/credit.hero"].is_err()
+    assert heavy["tests/harness/suite_records.hero"].is_err()
+
+test "a directory above a pattern's path is a walk of it, and a word that only begins like one is not"
+    assert names(pattern: "docs/**", literal: "docs")
+    assert names(pattern: "docs/**", literal: "docs/panel")
+    assert names(pattern: "docs/panel/**", literal: "docs")
+    assert names(pattern: "docs/design.md", literal: "docs")
+    assert names(pattern: "CLAUDE.md", literal: "CLAUDE.md")
+    assert names(pattern: ".github/workflows/texts.yml", literal: ".github")
+    assert !names(pattern: "docs/**", literal: "doc")
+    assert !names(pattern: "docs/**", literal: "docsx")
+    assert !names(pattern: "docs/panel/**", literal: "docs/pan")
+    assert !names(pattern: "CLAUDE.md", literal: "CLAUDE")
+    assert covers(pattern: "docs/**", path: "docs/a/b.md")
+    assert !covers(pattern: "docs/**", path: "docs")
+    assert !covers(pattern: "README.md", path: "x/README.md")
+
+test "a module of the compiler that names a text is refused, as is a heavy call of the walk of every tracked file"
+    sources: {str: str} @= {}
+    sources["selfhost/measure/x.hero"] @ "constant C: str\n    \"CLAUDE.md\"\n"
+    sources["tests/harness/main.hero"] @ "use shell\n"
+    sources["tests/harness/shell.hero"] @ "function project_files(scratch: str) -> [str]?\n    return ok([scratch])\n\nfunction all() -> [str]?\n    return project_files(\"s\")\n"
+    v = fixture_verdict(sources: sources, not_walks: [])
+    assert v.refused.len() == 2
+    assert v.compiler == 1
+    assert strings.contains(s: v.refused[0], substr: "selfhost/measure/x.hero names `CLAUDE.md`")
+    assert strings.contains(s: v.refused[1], substr: "tests/harness/shell.hero calls `shell.project_files`")
+
+test "a row of NOT_WALKS holds its literal at its count, and a use added or a row gone stale is refused"
+    sources: {str: str} @= {}
+    sources["tests/harness/main.hero"] @ "use suite_rebel\n"
+    sources["tests/harness/suite_rebel.hero"] @ "constant CHECKS: [str]\n    [\n        \"docs\"\n    ]\n"
+    assert fixture_verdict(sources: sources, not_walks: ["tests/harness/suite_rebel.hero docs 1"]).refused.len() == 0
+    assert fixture_verdict(sources: sources, not_walks: []).refused.len() == 1
+    added = fixture_verdict(sources: sources, not_walks: ["tests/harness/suite_rebel.hero docs 2"])
+    assert added.refused.len() == 1
+    assert strings.contains(
+        s: added.refused[0],
+        substr: "holds `\"docs\"` 1 times in its code and `NOT_WALKS` holds it 2"
+    )
+    stale = fixture_verdict(
+        sources: sources,
+        not_walks: ["tests/harness/suite_rebel.hero docs 1", "tests/harness/gone.hero docs 1"]
+    )
+    assert stale.refused.len() == 1
+    assert strings.contains(s: stale.refused[0], substr: "names a module no heavy job runs")
+
+test "a line of another shape, outside the texts, stood twice or matching nothing is refused"
+    assert shape_refusal("docs/**") == ""
+    assert shape_refusal("docs/design.md") == ""
+    assert shape_refusal("CLAUDE.md") == ""
+    assert shape_refusal(".github/workflows/texts.yml") == ""
+    assert shape_refusal("docs/*") != ""
+    assert shape_refusal("*.md") != ""
+    assert shape_refusal("/docs/**") != ""
+    assert shape_refusal("docs/") != ""
+    assert shape_refusal("docs/../selfhost/**") != ""
+    assert shape_refusal("docs/**/x") != ""
+    assert shape_refusal(" docs/**") != ""
+    assert shape_refusal("selfhost/**") != ""
+    assert shape_refusal(".github/workflows/ci.yml") != ""
+    assert shape_refusal("site/README.md") != ""
+    assert shape_refusal("LICENSE") != ""
+    assert shape_refusal("x.md/**") != ""
+    sources: {str: str} @= {}
+    sources["tests/harness/main.hero"] @ "use shell\n"
+    twice = strings.split_text(text: fixture_texts(), separator: "      - 'CLAUDE.md'\n").join(
+        "      - 'docs/**'\n      - 'ROADMAP.md'\n"
+    )
+    code = strings.split_text(text: fixture_code(), separator: "      - 'CLAUDE.md'\n").join("      - 'ROADMAP.md'\n")
+    v = verdict(present: fixture_present(), sources: sources, texts: twice, code: code, not_walks: [])
+    assert v.refused.len() == 2
+    assert strings.contains(s: v.refused[0], substr: "`docs/**` stands twice")
+    assert strings.contains(
+        s: v.refused[1],
+        substr: "`ROADMAP.md` in .github/workflows/texts.yml's `paths:` matches no path"
+    )
+
+test "the two lists are one, ci.yml's paths-ignore without the site's lines and texts.yml's paths"
+    sources: {str: str} @= {}
+    sources["tests/harness/main.hero"] @ "use shell\n"
+    more = strings.split_text(text: fixture_code(), separator: "      - 'CLAUDE.md'\n").join(
+        "      - 'CLAUDE.md'\n      - 'README.md'\n"
+    )
+    ignored = verdict(present: fixture_present(), sources: sources, texts: fixture_texts(), code: more, not_walks: [])
+    assert ignored.refused.len() == 1
+    assert strings.contains(
+        s: ignored.refused[0],
+        substr: "ignores `README.md` and .github/workflows/texts.yml does not run on it"
+    )
+    fewer = strings.split_text(text: fixture_code(), separator: "      - 'CLAUDE.md'\n").join("")
+    run = verdict(present: fixture_present(), sources: sources, texts: fixture_texts(), code: fewer, not_walks: [])
+    assert run.refused.len() == 1
+    assert strings.contains(
+        s: run.refused[0],
+        substr: "runs on `CLAUDE.md` and .github/workflows/ci.yml does not ignore it"
+    )
+    assert trigger_list(yaml: "on:\n  push:\n    branches: [main]\n", key: "paths", file: "w").refused.len() == 1
+    assert trigger_list(yaml: "on:\n  push:\n    paths:\n      - \"a\"\n\n      # c\n      - 'b'\n  pull_request:\n      - 'c'\n", key: "paths", file: "w").patterns == ["a", "b"]
+
+test "the workflows disagree where the groups are one, the guard reads nothing of ci.yml, or the texts job runs other suites"
+    assert workflow_refusals(texts: fixture_texts(), code: fixture_code()).len() == 0
+    assert group_of(fixture_code()) == "heroes-${{ github.ref }}"
+    shared = strings.split_text(text: fixture_texts(), separator: "texts-${{ github.ref }}").join(
+        "heroes-${{ github.ref }}"
+    )
+    assert strings.contains(s: workflow_refusals(texts: shared, code: fixture_code())[0], substr: "group is ci.yml's")
+    blind = strings.split_text(text: fixture_texts(), separator: ".github/workflows/ci.yml").join(
+        ".github/workflows/other.yml"
+    )
+    assert strings.contains(
+        s: workflow_refusals(texts: blind, code: fixture_code())[0],
+        substr: "does not read .github/workflows/ci.yml's `paths-ignore`"
+    )
+    other = strings.split_text(text: fixture_texts(), separator: "spec latency").join("spec")
+    assert strings.contains(
+        s: workflow_refusals(texts: other, code: fixture_code())[0],
+        substr: "runs the suites `records unseen spec`"
+    )
+    alone = strings.split_text(text: fixture_texts(), separator: "      - run: ./heroes test tests/harness/main.hero\n").join(
+        ""
+    )
+    assert strings.contains(
+        s: workflow_refusals(texts: alone, code: fixture_code())[0],
+        substr: "does not run the net's own tests"
+    )
+
+test "code_of leaves out test blocks and comments, and literals_of reads what grep -oE '\"[^\" ]+\"' reads"
+    assert code_of("a\n# c\n    # d\ntest \"t\"\n    x\n\n    y\nfunction f()\n    z\n") == ["a", "function f()", "    z"]
+    assert literals_of("f(\"a\", \"b c\", \"d\")") == ["a", "d"]
+    assert literals_of("x = \"docs/\" + y") == ["docs"]
+    assert literals_of("\"\" \"x\"") == ["x"]
+    assert literals_of("no \"end") == []

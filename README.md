@@ -141,7 +141,7 @@ cmp out.c seed/heroes.c
 
 Between two refreshes the seed is an earlier day's compiler: it builds today's
 from `selfhost/`, and that one reproduces itself a stage later, which the CI
-checks on every push. That is why *Build and try it* below builds in two steps.
+checks on every push that touches code. That is why *Build and try it* below builds in two steps.
 `heroes --version` says which compiler you hold on its second line, `sources`,
 the key of the modules, the library and the runtime it was compiled from.
 
@@ -301,12 +301,14 @@ let `cargo` build the compiler had an expiry date written into it, and it
 expired the day the compiler could build itself.
 
 > [!NOTE]
-> Developed on macOS arm64. CI runs every push on four platforms: Linux x86-64,
-> Linux arm64, macOS arm64 and Windows x86-64. Windows cost the most to reach: it
-> arrived only once the last POSIX header left `seed/heroes.c`, and the first tag
-> meant to confirm it was red on all three platforms of the time, at three
-> different steps. It is green on all four now. This file said the red out loud
-> rather than letting a partial green imply otherwise.
+> Developed on macOS arm64. CI runs every push on four platforms when the push
+> touches code: Linux x86-64, Linux arm64, macOS arm64 and Windows x86-64; a
+> push of texts alone (`docs/`, the roadmap, this file) runs one Linux job of
+> its own. Windows cost the most to reach: it arrived only once the last POSIX
+> header left `seed/heroes.c`, and the first tag meant to confirm it was red on
+> all three platforms of the time, at three different steps. It is green on all
+> four now. This file said the red out loud rather than letting a partial green
+> imply otherwise.
 
 ## The thesis, and how much of it is measured
 

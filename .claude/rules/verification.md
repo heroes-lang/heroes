@@ -129,6 +129,7 @@ which pins a diagnostic's notes and excerpts (defect 289).
 | `tests/golden/generated/**` | **`generated`** (the answers the sample of generated programs is judged against) |
 | `README.md`, `site/src/html/**`, `selfhost/cli/doctor.hero`, `.claude/agents/ffi-pragmatist.md` | **`records`** (`records/sentence` and `records/retired`, `tests/harness/superseded.hero`: the homes of M-rebel-library's new sentence and the wordings it retired, since 2026-11-19), plus each path's own row |
 | `docs/**`, `.claude/**` | `records` `unseen` |
+| `docs/metrics/first-try.md`, the frozen prompt | **the net's own tests** (`tests/harness/thesis_prompt.hero`'s tests read it from the tree, a module no suite reaches, which the command above cannot print; read 2026-12-02), plus what `docs/**` gets |
 | `CLAUDE.md`, `ROADMAP.md`, `docs/measurements/010-spec-budget-ledger.md` | `records` `unseen` **`spec`** (the contract's ceiling, the headings a `§` citation names, the spec's ledger) |
 | `docs/measurements/061-the-latency-ledger.md`, `tests/harness/suite_latency.hero` | **`latency`** (the newest row and the count held to the suite's pins, no clock run; § The latency ceiling's instrument), `records` `unseen` for the ledger, plus what `tests/harness/**` gets for the suite |
 | `editors/**` | `spec` (the editor's grammar, held to the language's words), and **the site's build** for the grammar's number and character rules, which the site reads since 2026-10-24 |
@@ -629,6 +630,54 @@ What it gives up, said once: a CI red in public where a local leg would have
 seen it first (505 and 509 were found by the CI when the box's leg had been
 skipped), and a census or R2 finding reaching the trunk a batch later. Both
 had happened before this rule without a batch going back.
+
+## The texts have a workflow of their own
+
+**The author's words of 2026-12-02**: at about 16:42, meant as *do it now,
+before the tag*, on the coordinator's proposal of about 16:37, which
+answered the author's own ask, meant as *can we not build everything only when
+the compiler, the examples or other code are touched, and not when the
+documentation or the roadmap are?*; and at about 17:47, meant as *can you
+not simply make two CIs, one for Heroes' code and compiler and one for the
+docs and texts? they stand in different root folders*. Measured that day: push
+6's run of `.github/workflows/ci.yml`, 46813044611, held 55 jobs and stood
+2 h 49 min from its start to its end; and push 7's, 46893944772, was cancelled
+at 15:27:15Z by the run of push 8, a push of texts alone, by the workflow's
+`concurrency` group, which is why the texts are a second workflow and not a
+job of the first that asks which kind of push it is.
+
+**What a push of texts runs**: `.github/workflows/texts.yml`, on exactly the
+paths ci.yml's `paths-ignore` names beside the site's three, `docs/**`,
+`CLAUDE.md`, `README.md`, `ROADMAP.md` and its own file: one job on Linux
+x86-64, the compiler built from the seed and then from the tree as ci.yml's
+`test` job builds it, the net's own tests, and `records`, `unseen`, `spec` and
+`latency`; and its `guard` job, which lists the whole push with git and, where
+a path stands outside ci.yml's `paths-ignore` or the range cannot be read, is
+red unless GitHub shows a run of ci.yml for the commit, since GitHub's path
+filter reads at most 3,000 changed files. A push of texts alone starts no run
+of ci.yml, so it cancels none. **Any other path, a new tree of code among
+them, runs the whole matrix, and so does every tag**, a release's `v*`
+included, since GitHub reads no path filter on a tag's push; the `release`
+job waits on every leg.
+
+**The texts are held to the world**: `records/texts`
+(`tests/harness/text_scope.hero`) refuses them where a suite outside the four,
+a module of the harness one of them reaches through `use`, or a module of the
+compiler names a path they match, read as the map's command above reads (the
+code without its `test` blocks and comments, a literal naming a path or a
+directory above one); where ci.yml's `paths-ignore` without the site's lines
+and texts.yml's `paths:` differ; and where the two workflows' `concurrency`
+groups are one, or texts.yml's jobs run other suites or not the net's own
+tests. A literal read and found to be no read of the tree is held by name with
+its count, in that module's `NOT_WALKS`. The net's own tests run in texts.yml
+because the thesis instrument's read `docs/metrics/first-try.md` from the tree
+(the row in the map above), which no suite of the four reads.
+
+What it gives up, said once: a red the texts' job cannot see, a text read
+through a path built from pieces or by a step of ci.yml's own, reaches the
+next run of ci.yml rather than this push's; and a list `records/texts`
+refuses still governs both workflows until it is repaired, the two workflows
+held only by that check.
 
 ## The batch: repairs gated by their cases, one gate for sixteen to sixty-four
 
