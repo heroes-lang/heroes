@@ -23,22 +23,22 @@ use report
 use strings
 
 constant LEDGER_ROWS: i64
-    4
+    5
 
 constant NEWEST_TAKEN: str
-    "2026-11-09"
+    "2026-12-02"
 
 constant NEWEST_SOURCES: str
-    "7273148d6736fed6"
+    "38cb428b4fa4c110"
 
 constant CHECK_MS: i64
-    8100
+    11160
 
 constant SEED_MS: i64
-    9320
+    11150
 
 constant BUILD_MS: i64
-    44680
+    59990
 
 # THE LEVEL, decision 2282 (2026-10-31): the first row's bests, 6.81, 8.18
 # and 37.25 s, plus 10 % rounded to a tenth, about seven times the spread that
@@ -57,14 +57,25 @@ constant BUILD_MS: i64
 # `check` on that tree; and 1.4 % of `check` is the compiler's own, the
 # first commit to read slower being the merge of M-package-manager step 4
 # (b17a032da), by 0.8 %, the rest not located by the bisect.
+# **12.3, 12.3 and 66.0 s since 2026-12-02**, raised at M-rebel-library's
+# close by the same rule over that close's row, 11.16, 11.15 and 59.99 s, the
+# author's answer that day (*I accept all your recommendations*), with its
+# cause named in the decision issue that took it: the compiler's own source
+# grew 20.7 % with Rebel's milestone (205,645 lines in 786 modules at
+# m-package-manager to 248,113 in 951), the seed 32,967,237 to 40,969,191
+# bytes, so the clocks that read them grew with them; the comparison against
+# the previous tag's compiler could not run, that compiler refusing today's
+# tree (`module_cycle`: a ring of modules builds since panel 252's R1), so how
+# much of `check`'s 37.8 % is the compiler's own and how much its larger input
+# is a task for after the tag, on an input both compilers read.
 constant CHECK_CEILING_MS: i64
-    8900
+    12300
 
 constant SEED_CEILING_MS: i64
-    10300
+    12300
 
 constant BUILD_CEILING_MS: i64
-    49100
+    66000
 
 constant WRITE_THEM: str
     "\n  write the newest row's values into tests/harness/suite_latency.hero in the commit that carries the row, so the number lands where a reader can audit it"
