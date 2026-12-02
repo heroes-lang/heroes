@@ -946,7 +946,11 @@ static bool hero_cb_held_take(int sig, siginfo_t *into);
  * told; and nothing written through a pointer into the trampoline's frame,
  * whose bytes the sanitizer was never told of: the entry's serial and
  * whether the record was full come back by value. `me` is the trampoline's
- * frame. */
+ * frame. Neither takes a fake frame of the sanitizer's (the empty statement):
+ * each is entered before its hold, where a signal may land, and the fake
+ * stack's allocation, where `ASAN_OPTIONS` turns use-after-return
+ * detection on, is no code a signal may re-enter (defect d-lane-closeprep3-8,
+ * `parts/siginstall.c`'s wrapper, measured there in Linux). */
 typedef struct {
     uint64_t mine;
     bool lost;
@@ -954,6 +958,7 @@ typedef struct {
 
 __attribute__((noinline)) static HeroRebindEntered hero_rebind_entered(HeroSignalStack *own, uintptr_t me,
                                                                        void *context) {
+    __asm__ volatile("");
     HeroRebindEntered r = {0, false};
     sigset_t was;
     hero_signal_hold_all(&was);
@@ -973,6 +978,7 @@ __attribute__((noinline)) static HeroRebindEntered hero_rebind_entered(HeroSigna
 }
 
 __attribute__((noinline)) static void hero_rebind_ended(HeroSignalStack *own, uint64_t mine, bool lost) {
+    __asm__ volatile("");
     sigset_t was;
     hero_signal_hold_all(&was);
     if (mine != 0) hero_rebind_returned(own, mine);

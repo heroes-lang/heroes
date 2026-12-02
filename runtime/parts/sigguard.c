@@ -196,8 +196,13 @@ static _Noreturn void hero_signal_stop(const char *const *parts, size_t count) {
  * of its own last jump, nested on one stack until it overflowed, under Guard
  * Malloc on this Mac 3 runs of 6 at -O0 (lane r264's gate,
  * `fixedbugs-a-jump-out-of-a-handler-interrupting-a-callback-gives-its-
- * records-back`, the stack lldb read 40 frames deep in that judgement). */
+ * records-back`, the stack lldb read 40 frames deep in that judgement).
+ * No fake frame of AddressSanitizer's (the empty statement): a handler's
+ * wrapper calls it before anything is held, where a signal may land, and the
+ * sanitizer's fake-stack allocation is no code a signal may re-enter (defect
+ * d-lane-closeprep3-8, `parts/siginstall.c`'s wrapper). */
 static void hero_signal_hold_all(sigset_t *was) {
+    __asm__ volatile("");
     sigset_t every;
     sigfillset(&every);
     sigdelset(&every, SIGSEGV);
