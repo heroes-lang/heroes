@@ -27,8 +27,27 @@
  * first step, every run. A handler moving its own interrupted pc to inject a
  * call is what a runtime's preemption does (Go's `asyncPreempt`); the switch
  * then runs as if called, returning where `sw_pose`'s caller called it.
- * Shape 2's step lies inside the C library, where no program can put a pc
- * with the runtime's note standing, so it still waits for a timer.
+ *
+ * AND SHAPE 2'S STEP IS MADE BY THE C LIBRARY ITSELF (the same defect: on
+ * this Mac at -O0 its timer landed in 0 runs of 3, and under Guard Malloc
+ * once more none). Its step lies inside the C library's load, after it took
+ * the coroutine's stack and frame pointers, where no program can put a pc
+ * while the runtime's note stands; so the load is made to stop there by
+ * itself, a fault of the C library's own at an instruction of that step, and
+ * the fault's handler is the one that switches. glibc reads the context once
+ * more after taking its stack and frame pointers (aarch64: the FP block,
+ * `ldr w1, [x0, #0x1d0]` after `mov sp, x2`; x86-64: the saved R12, below the
+ * saved RSP, `movq 0x48(%rdx), %r12` after `movq 0xa0(%rdx), %rsp` and the
+ * loads of RBX and RBP; glibc 2.41, read by llvm-objdump in Linux arm64 and
+ * x86-64): the coroutine's context is laid so that word lies on a page the
+ * program protects for the one switch, and the read faults (SIGSEGV). Darwin's `_setcontext` reads nothing after taking
+ * the stack pointer, but checks the link register it took, which it does not
+ * sign itself where the context's flags say it is not signed with the B key:
+ * a word whose authentication bits do not strip to itself, that flag
+ * cleared, ends at its `brk` (SIGTRAP at `_setcontext+128`, the stack and
+ * frame pointers the coroutine's, read on this Mac). The handler puts the
+ * context back before it reads anything. Elsewhere (Darwin x86-64) shape 2
+ * still waits for its timer.
  *
  * Portable: Darwin (`_XOPEN_SOURCE`) and glibc (`_GNU_SOURCE`), arm64 and
  * x86-64.
@@ -53,8 +72,10 @@
  *     own that swaps straight back, naming no context of the interrupted
  *     switch: correct, MUST RUN.
  * Each answers how many deliveries the handler switched at, one, or -1 where
- * none landed there: shape 2's timer (every 20 microseconds) in 30 seconds,
- * the others' alarm anywhere but at the switch's first instruction. */
+ * none landed there: the alarm anywhere but at the switch's first
+ * instruction, shape 2's fault nowhere (or, where it has none, its timer,
+ * every 20 microseconds, in 30 seconds). A fault of shape 2's that lands
+ * anywhere but at the load's step ends the run at exit 6, saying so. */
 #if defined(__APPLE__)
 #define _XOPEN_SOURCE 700
 #define _DARWIN_C_SOURCE 1
@@ -69,6 +90,7 @@
 #include <sys/time.h>
 #include <time.h>
 #include <ucontext.h>
+#include <unistd.h>
 #if defined(__APPLE__)
 #include <mach-o/getsect.h>
 #include <mach-o/ldsyms.h>
@@ -77,9 +99,13 @@
 #define SW_STACK ((size_t)256 << 10)
 #define SW_SECONDS 30
 #define SW_ROUNDS 3
-static ucontext_t sw_main, sw_co, sw_h, sw_probe, sw_probe_home;
+static ucontext_t sw_main, sw_co_own, sw_h, sw_probe, sw_probe_home;
+/* The coroutine's context: its own object, or for shape 2 one laid where the
+ * C library's load reads a word of it from a page the program protects. */
+static ucontext_t *sw_cop = &sw_co_own;
+#define sw_co (*sw_cop)
 static uintptr_t sw_co_lo, sw_co_hi, sw_gate, sw_pose_at, sw_text_lo, sw_text_hi;
-static volatile int sw_shape, sw_back, sw_stop, sw_loading, sw_posed;
+static volatile int sw_shape, sw_back, sw_stop, sw_loading, sw_posed, sw_trip_armed;
 static volatile long sw_hits, sw_rounds;
 
 /* The interrupted pc, stack pointer, frame pointer and return address (the
@@ -246,6 +272,116 @@ static void sw_on_pose(int sig, siginfo_t *info, void *ctx) {
     raise(SIGALRM);
 }
 
+/* Shape 2's trip: where the C library's load of the coroutine reads a word of
+ * its context after taking its stack pointer, that word made to stop the
+ * load there, for the one switch (`sw_trip_arm`), and put back by the trip's
+ * handler before it reads anything (`sw_trip_disarm`). */
+#if defined(__linux__) && (defined(__aarch64__) || defined(__x86_64__))
+#include <sys/mman.h>
+#define SW_TRIP_SIG SIGSEGV
+#if defined(__aarch64__)
+/* The FP block, read after `mov sp, x2`: the pages from it on protected. */
+#define SW_TRIP_AT offsetof(ucontext_t, uc_mcontext.__reserved)
+#define SW_TRIP_BELOW 0
+#else
+/* The saved R12, read after the saved RSP, RBX and RBP and lying below them:
+ * the page ending with it protected, so the stack and frame pointers are the
+ * coroutine's when the read faults. */
+#define SW_TRIP_AT (offsetof(ucontext_t, uc_mcontext.gregs[REG_R12]) + sizeof(greg_t))
+#define SW_TRIP_BELOW 1
+#endif
+static char *sw_trip_lo, *sw_trip_hi;
+
+/* A context whose byte `SW_TRIP_AT` begins a page, in a mapping of its own. */
+static ucontext_t *sw_trip_place(void) {
+    size_t page = (size_t)sysconf(_SC_PAGESIZE);
+    size_t before = (SW_TRIP_AT + page - 1) / page * page;
+    size_t after = (sizeof(ucontext_t) - SW_TRIP_AT + page - 1) / page * page;
+    char *base = mmap(NULL, before + after, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (base == MAP_FAILED) return NULL;
+    char *at = base + before;
+    sw_trip_lo = SW_TRIP_BELOW ? base : at;
+    sw_trip_hi = SW_TRIP_BELOW ? at : at + after;
+    return (ucontext_t *)(void *)(at - SW_TRIP_AT);
+}
+static int sw_trip_arm(void) { return mprotect(sw_trip_lo, (size_t)(sw_trip_hi - sw_trip_lo), PROT_NONE); }
+static void sw_trip_disarm(void) { mprotect(sw_trip_lo, (size_t)(sw_trip_hi - sw_trip_lo), PROT_READ | PROT_WRITE); }
+static int sw_trip_ours(const siginfo_t *info) {
+    const char *a = (const char *)info->si_addr;
+    return a >= sw_trip_lo && a < sw_trip_hi;
+}
+#elif defined(__APPLE__) && defined(__aarch64__)
+/* The link register's word and the flags beside the stack pointer's in the
+ * context's machine state: the flag bit 1 (the link register signed with the
+ * B key) cleared and an authentication bit set in the word, so the check the
+ * load makes of it after taking the stack pointer fails (`brk`). */
+#define SW_TRIP_SIG SIGTRAP
+#define SW_TRIP_LR offsetof(struct __darwin_mcontext64, __ss.__lr)
+#define SW_TRIP_FLAGS offsetof(struct __darwin_mcontext64, __ss.__pad)
+static uintptr_t sw_trip_lr;
+static uint32_t sw_trip_flags;
+static ucontext_t *sw_trip_place(void) { return &sw_co_own; }
+static char *sw_trip_mc(void) { return (char *)SW_WORD(sw_cop, ucontext_t, uc_mcontext); }
+static int sw_trip_arm(void) {
+    char *mc = sw_trip_mc();
+    memcpy(&sw_trip_lr, mc + SW_TRIP_LR, sizeof sw_trip_lr);
+    memcpy(&sw_trip_flags, mc + SW_TRIP_FLAGS, sizeof sw_trip_flags);
+    uintptr_t lr = sw_trip_lr | ((uintptr_t)1 << 54);
+    uint32_t flags = sw_trip_flags & ~(uint32_t)2;
+    memcpy(mc + SW_TRIP_LR, &lr, sizeof lr);
+    memcpy(mc + SW_TRIP_FLAGS, &flags, sizeof flags);
+    return 0;
+}
+static void sw_trip_disarm(void) {
+    char *mc = sw_trip_mc();
+    memcpy(mc + SW_TRIP_LR, &sw_trip_lr, sizeof sw_trip_lr);
+    memcpy(mc + SW_TRIP_FLAGS, &sw_trip_flags, sizeof sw_trip_flags);
+}
+static int sw_trip_ours(const siginfo_t *info) {
+    (void)info;
+    return 1;
+}
+#endif
+
+#if defined(SW_TRIP_SIG)
+/* The trip's handler, at the load's step: the context put back first, then
+ * the coroutine loaded, the context the interrupted switch loads. A trip
+ * anywhere else ends the run, saying so, never a pass. */
+static void sw_on_trip(int sig, siginfo_t *info, void *ctx) {
+    if (!sw_trip_armed || !sw_trip_ours(info)) {
+        signal(sig, SIG_DFL);
+        return;
+    }
+    sw_trip_armed = 0;
+    sw_trip_disarm();
+    if (!sw_at_step(ctx)) {
+        static const char said[] = "sw_2: the C library's load stopped elsewhere than at its step\n";
+        write(2, said, sizeof said - 1);
+        _exit(6);
+    }
+    sw_hits += 1;
+    sw_stop = 1;
+    setcontext(&sw_co);
+}
+
+/* Shape 2: three rounds of the coroutine, then the switch whose load trips. */
+static int64_t sw_tripped_run(void) {
+    struct sigaction trip, was;
+    memset(&trip, 0, sizeof trip);
+    trip.sa_sigaction = sw_on_trip;
+    trip.sa_flags = SA_SIGINFO;
+    sigemptyset(&trip.sa_mask);
+    if (sigaction(SW_TRIP_SIG, &trip, &was) != 0) return -5;
+    for (int i = 0; i < SW_ROUNDS; i += 1) swapcontext(&sw_main, &sw_co);
+    sw_loading = 1;
+    sw_trip_armed = 1;
+    if (sw_trip_arm() != 0) return -6;
+    swapcontext(&sw_main, &sw_co);
+    sigaction(SW_TRIP_SIG, &was, NULL);
+    return sw_hits > 0 ? sw_hits : -1;
+}
+#endif
+
 static void sw_text(void) {
 #if defined(__APPLE__)
     unsigned long size = 0;
@@ -301,6 +437,10 @@ static int64_t sw_posed_run(int32_t shape) {
 static inline int64_t sw_run(int32_t shape) {
     sw_shape = shape;
     sw_text();
+#if defined(SW_TRIP_SIG)
+    if (shape == 2) sw_cop = sw_trip_place();
+    if (sw_cop == NULL) return -2;
+#endif
     if (sw_made(&sw_co, sw_co_body, NULL, &sw_co_lo, &sw_co_hi) != 0 ||
         sw_made(&sw_probe, sw_probe_body, &sw_probe_home, NULL, NULL) != 0) {
         return -2;
@@ -322,6 +462,9 @@ static inline int64_t sw_run(int32_t shape) {
     }
     if (sigaction(SIGALRM, &sa, NULL) != 0) return -4;
     if (shape != 2) return sw_posed_run(shape);
+#if defined(SW_TRIP_SIG)
+    return sw_tripped_run();
+#else
     struct itimerval it = {{0, 20}, {0, 20}};
     setitimer(ITIMER_REAL, &it, NULL);
     time_t end = time(NULL) + SW_SECONDS;
@@ -335,4 +478,5 @@ static inline int64_t sw_run(int32_t shape) {
     struct itimerval off = {{0, 0}, {0, 0}};
     setitimer(ITIMER_REAL, &off, NULL);
     return sw_hits > 0 ? sw_hits : -1;
+#endif
 }
