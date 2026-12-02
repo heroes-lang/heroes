@@ -589,3 +589,17 @@ wrong on `n4`); and R2 to R7 as written. **R2's three repairs stand on `main`**:
 `wide` by step 199h (`a0088cee2`), `so` by step 199i (`94c2266a4`); R1 lands once every program of its table re-runs on
 both arm64 platforms, in the landing lane, with what R5 says the landing owes. Decision issue 2901 closes with this
 verdict.
+
+**Invalidated in part by M-rebel-library, 2026-11-29** (noted 2026-12-02): R1's handler sentence no
+longer holds as written where C leaves a handler's frames and comes back into them. Panel 264,
+ratified by the author's reading on 2026-11-29 (decision 2929), amends R1 as it stands on `main`, the
+only ruling of this sitting it names: a jump back ends the handler only into a call the signal
+interrupted *not one a switch of C's had left*; the runtime's exception is that it *cannot tell that
+the jump landed there* (on a coroutine's stack `makecontext` was never given, among others), where R1
+said *left it*; and where C jumps back into the handler's frames by a save this runtime cannot see
+after a `longjmp`, `siglongjmp`, `_longjmp` or `setcontext` left them, *the program may abort when
+the handler returns, saying so*, where R1 said only that *C jumping back into its frames starts it
+again*. Panel 264's R1 refuses such a handler before the program's function runs wherever the landing
+can be told. The sentence on `main` is step 236c's (`54895bcb1`). Registered on 2026-12-02 in the
+register of the decisions M-rebel-library invalidates, https://github.com/heroes-lang/heroes/issues/2610;
+closed issue 2901 carries the same note.

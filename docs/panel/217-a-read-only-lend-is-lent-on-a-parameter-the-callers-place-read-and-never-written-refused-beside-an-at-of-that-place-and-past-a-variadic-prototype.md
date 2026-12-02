@@ -210,3 +210,14 @@ closed that afternoon; R3(c) for `cstr` landed in its batch (defects 2102 and 21
 and its feature issue are owed by R6 and were not entered at M-buildable-structs' close, the sitting
 then unratified; the coordinator says where they stand in the commit that records this reading.
 Recorded as a reading (CLAUDE.md § 4). The author may overturn it.
+
+**Invalidated in part by M-rebel-library, 2026-11-26** (noted 2026-12-02): R1's function-value
+clause, *a function with a `lent` parameter is not a function value*, and R2's refusal of such a
+function used as a value no longer hold for a function of the program, nor does the `@` twin the
+checker kept beside them, `error[mutable_parameter_as_value]`. Panel 261's R1, ratified by the
+author's reading on 2026-11-26 (decision 2827), makes a mark part of a function's type, so
+`(function(App lent) -> ())` and `(function(@App) -> ())` are types and every function of the
+program is a value of its signature's type; its R3 lets `lent` fit where `@` is asked. A function
+of an `extern` group whose parameter is `@`, or a record `lent`, stays no value (panel 261's R5).
+Registered on 2026-12-02 in the register of the decisions M-rebel-library invalidates,
+https://github.com/heroes-lang/heroes/issues/2610; closed issue 2105 carries the same note.
