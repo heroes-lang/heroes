@@ -642,7 +642,10 @@ function case_expr(@c: cursor.Cursor, @a: ast.Ast, text: str) -> i64
         arguments @ call_args(@c, @a, text)
     return ast.push_expr(
         @a.exprs,
-        ast.Expr(kind: .variant_case(name: name, args: arguments), span: token.Span(start: dot.start, end: cursor.previous_significant_span(@c).end))
+        ast.Expr(
+            kind: .variant_case(name: name, args: arguments),
+            span: token.Span(start: dot.start, end: cursor.previous_significant_span(@c).end)
+        )
     )
 
 ## Entry point 3 — the argument list
@@ -1108,7 +1111,10 @@ function if_expr(@c: cursor.Cursor, @a: ast.Ast, text: str) -> i64
         end @ otherwise.must().span
     return ast.push_expr(
         @a.exprs,
-        ast.Expr(kind: .if_expr(branches: branches, otherwise: otherwise), span: token.Span(start: start.start, end: end.end))
+        ast.Expr(
+            kind: .if_expr(branches: branches, otherwise: otherwise),
+            span: token.Span(start: start.start, end: end.end)
+        )
     )
 
 # `match e` + one arm per line, indented; in braces, the brace habit, said
@@ -1257,7 +1263,11 @@ function arm(@c: cursor.Cursor, @a: ast.Ast, text: str, own_block: bool) -> ast.
     if lead.must().told || missed
         return fail(code: "no_pattern", msg: "the arm's pattern or its `=>` was refused")
     return ok(
-        ast.Arm(patterns: lead.must().patterns, body: body, span: token.Span(start: start.start, end: cursor.previous_significant_span(@c).end))
+        ast.Arm(
+            patterns: lead.must().patterns,
+            body: body,
+            span: token.Span(start: start.start, end: cursor.previous_significant_span(@c).end)
+        )
     )
 
 ## Tests — the precedence table, read back off real token streams

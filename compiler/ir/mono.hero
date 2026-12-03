@@ -1,8 +1,11 @@
 # Monomorphisation: one copy of a generic function per concrete type
 # tuple (design.md §4.12; panels 029, 084).
 # Port of heroes/src/ir/{mono,mono_subst,mono_recursion}.rs in the Rust bootstrap at `m-bootstrap-archive` —
-# one module, because the driver and the recursion refusal share the
-# queue: the eighth knot.
+# one module for the driver and the recursion refusal, because they share
+# the queue: the eighth knot. What one instance is, `mono_subst.rs`, is
+# `ir/mono_subst.hero` since 2026-12-03, when defect 2881's formatter took
+# this file past its row of `tests/harness/suite_layout.hero`'s `DECIDED`:
+# it reads no record of the queue, so the cut makes no ring.
 #
 # THE ONLY SUGAR ROW ERASED BY A PASS rather than by lowering: a
 # generic type is present in the IR, the dump shows it, and this is
@@ -35,9 +38,9 @@ use check/table
 use check/thread_types
 use checker
 use diag
-use ir
 use ir/containers
 use ir/lower
+use ir/mono_subst
 use ir/verify
 use parse
 use resolve
@@ -99,7 +102,7 @@ function run(@p: containers.Program, @c: state.Checked, s: source.Source, decls:
         if template.is_err()
             at @ at + 1
             continue
-        instance = instantiate(template.must(), bound: pending.instance.bound, bound_at: pending.span, c: @c)
+        instance = mono_subst.instantiate(template.must(), bound: pending.instance.bound, bound_at: pending.span, c: @c)
 
         # THE CALLEE'S ARGUMENTS ARE THE CALLER'S, SUBSTITUTED. A
         # generic call inside a generic body records T — the template's
@@ -113,7 +116,7 @@ function run(@p: containers.Program, @c: state.Checked, s: source.Source, decls:
             substituted: [i64] @= []
 
             for t in one.instance.bound
-                substituted @ substituted.push(apply(@c, ty: t, bound: pending.instance.bound))
+                substituted @ substituted.push(mono_subst.apply(@c, ty: t, bound: pending.instance.bound))
 
             applied @ applied.push(
                 FoundCall(instance: Instance(decl: one.instance.decl, bound: substituted), span: one.span)
@@ -213,125 +216,6 @@ function instance_key(instance: Instance) -> str
 
     return instance.decl.to_str() + ":" + rendered.join(",")
 
-## What one instance IS (mono_subst.rs)
-
-# One copy of the template, with every type parameter replaced by its
-# binding. Every type in the body goes through apply, which INTERNS AS
-# IT SUBSTITUTES — so the descriptor the emitter later asks for comes
-# from the substituted id and is never carried across as a name. A
-# wrong descriptor here is invisible to clang, ASan, UBSan and the leak
-# counter alike: [-0.0] == [0.0] would print false at exit 0.
-#
-# Port note: Rust writes clone_term by hand because its Term is not
-# Copy; Heroes values copy whole, so blk.term travels as a value and
-# the hand clone has nothing to do.
-function instantiate(template: containers.Function, bound: [i64], bound_at: token.Span, @c: state.Checked) -> containers.Function
-    slots: [containers.Slot] @= []
-
-    for slot in template.slots
-        slots @ slots.push(containers.Slot(name: slot.name, ty: apply(@c, ty: slot.ty, bound: bound), kind: slot.kind))
-
-    values: [i64] @= []
-
-    for v in template.values
-        values @ values.push(apply(@c, ty: v, bound: bound))
-
-    blocks: [containers.Block] @= []
-
-    for blk in template.blocks
-        insts: [ir.Inst] @= []
-
-        for inst in blk.insts
-            insts @ insts.push(
-                ir.Inst(dest: inst.dest, op: inst.op, ty: apply(@c, ty: inst.ty, bound: bound), span: inst.span)
-            )
-
-        blocks @ blocks.push(containers.Block(preds: blk.preds, insts: insts, term: blk.term, note: blk.note))
-
-    empty_generics: [str] = []
-    return containers.Function(
-        name: template.name,
-        decl: template.decl,
-        kind: template.kind,
-        generics: empty_generics,
-        params: template.params,
-        result: apply(@c, ty: template.result, bound: bound),
-        slots: slots,
-        blocks: blocks,
-        values: values,
-        arguments: template.arguments,
-        steps: template.steps,
-        instance: bound,
-        call_instances: substituted_calls(template, bound: bound, c: @c),
-        instantiated_at: bound_at,
-        span: template.span
-    )
-
-# ty with the type parameters substituted, interning whatever is new.
-function apply(@c: state.Checked, ty: i64, bound: [i64]) -> i64
-    match table.get(c.types, ty)
-        .generic g =>
-            if g.at < bound.len()
-                return bound[g.at]
-
-            # Out of range: keep the shape; the verifier's mono phase refuses it.
-            return ty
-        .array arr =>
-            element = apply(@c, ty: arr.element, bound: bound)
-            return table.intern(@c.types, .array(element: element))
-        .fallible o =>
-            payload = apply(@c, ty: o.payload, bound: bound)
-            return table.intern(@c.types, .fallible(payload: payload))
-        .map m =>
-            key = apply(@c, ty: m.key, bound: bound)
-            value = apply(@c, ty: m.value, bound: bound)
-            return table.intern(@c.types, .map(key: key, value: value))
-        .thread_ty | .mailbox_ty =>
-            element = apply(@c, ty: thread_types.element_of(c.types, ty).must(), bound: bound)
-            return thread_types.with_element(@c.types, id: ty, element: element)
-        .function_ty fn_ty =>
-            spelled: [i64] @= []
-
-            for one in table.params_of(c.types, fn_ty.params)
-                spelled @ spelled.push(apply(@c, ty: one, bound: bound))
-
-            result = apply(@c, ty: fn_ty.result, bound: bound)
-            return table.intern_function(
-                @c.types,
-                spelled,
-                labels: table.labels_of(c.types, fn_ty.labels),
-                modes: table.modes_of(c.types, fn_ty.modes, count: spelled.len()),
-                result: result
-            )
-        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit => return ty
-        .fixed | .named | .case_ty | .failure | .error            => return ty
-
-    return ty
-
-# Every inner call's instance, substituted for ONE copy — the template
-# recorded [#0]; this copy records what #0 became. Without it the
-# emitter re-derived the answer from the span-keyed table, which holds
-# one entry for a span that now exists once per copy — and a generic
-# calling a generic went to clang as a call to hero_unreachable with
-# arguments (panel 084's filed defect).
-function substituted_calls(template: containers.Function, bound: [i64], @c: state.Checked) -> {i64: [i64]}
-    out: {i64: [i64]} @= {}
-
-    for blk in template.blocks
-        for inst in blk.insts
-            recorded = c.instantiations[inst.span.end]
-
-            if recorded.is_err()
-                continue
-            reached: [i64] @= []
-
-            for t in recorded.must()
-                reached @ reached.push(apply(@c, ty: t, bound: bound))
-
-            out[inst.span.end] @ reached
-
-    return out
-
 ## Why the walk terminates (mono_recursion.rs)
 
 # Is this instance a GROWING repeat of one on its own parent chain?
@@ -363,7 +247,11 @@ function recursive(queue: [Pending], at: i64, c: state.Checked, s: source.Source
 
             if all_contained && any_grew
                 return ok(
-                    polymorphic_recursion(from: show_list(c, s, decls, list: ancestor.instance.bound), to: show_list(c, s, decls, list: pending.instance.bound), span: pending.span)
+                    polymorphic_recursion(
+                        from: show_list(c, s, decls, list: ancestor.instance.bound),
+                        to: show_list(c, s, decls, list: pending.instance.bound),
+                        span: pending.span
+                    )
                 )
         walk @ ancestor.parent
 

@@ -1,0 +1,131 @@
+# What one instance of a generic function is: one copy of its template with
+# every type parameter replaced by its binding, interned as it substitutes
+# (design.md §4.12; panels 029, 084). Port of heroes/src/ir/mono_subst.rs in
+# the Rust bootstrap at `m-bootstrap-archive`; split out of `ir/mono.hero` on
+# 2026-12-03, whose driver calls `instantiate` once an instance and `apply`
+# on each inner call's recorded types, and which keeps the queue and the
+# recursion refusal that share it.
+
+use check/state
+use check/table
+use check/thread_types
+use ir
+use ir/containers
+use token
+
+# One copy of the template, with every type parameter replaced by its
+# binding. Every type in the body goes through apply, which INTERNS AS
+# IT SUBSTITUTES — so the descriptor the emitter later asks for comes
+# from the substituted id and is never carried across as a name. A
+# wrong descriptor here is invisible to clang, ASan, UBSan and the leak
+# counter alike: [-0.0] == [0.0] would print false at exit 0.
+#
+# Port note: Rust writes clone_term by hand because its Term is not
+# Copy; Heroes values copy whole, so blk.term travels as a value and
+# the hand clone has nothing to do.
+function instantiate(template: containers.Function, bound: [i64], bound_at: token.Span, @c: state.Checked) -> containers.Function
+    slots: [containers.Slot] @= []
+
+    for slot in template.slots
+        slots @ slots.push(containers.Slot(name: slot.name, ty: apply(@c, ty: slot.ty, bound: bound), kind: slot.kind))
+
+    values: [i64] @= []
+
+    for v in template.values
+        values @ values.push(apply(@c, ty: v, bound: bound))
+
+    blocks: [containers.Block] @= []
+
+    for blk in template.blocks
+        insts: [ir.Inst] @= []
+
+        for inst in blk.insts
+            insts @ insts.push(
+                ir.Inst(dest: inst.dest, op: inst.op, ty: apply(@c, ty: inst.ty, bound: bound), span: inst.span)
+            )
+
+        blocks @ blocks.push(containers.Block(preds: blk.preds, insts: insts, term: blk.term, note: blk.note))
+
+    empty_generics: [str] = []
+    return containers.Function(
+        name: template.name,
+        decl: template.decl,
+        kind: template.kind,
+        generics: empty_generics,
+        params: template.params,
+        result: apply(@c, ty: template.result, bound: bound),
+        slots: slots,
+        blocks: blocks,
+        values: values,
+        arguments: template.arguments,
+        steps: template.steps,
+        instance: bound,
+        call_instances: substituted_calls(template, bound: bound, c: @c),
+        instantiated_at: bound_at,
+        span: template.span
+    )
+
+# ty with the type parameters substituted, interning whatever is new.
+function apply(@c: state.Checked, ty: i64, bound: [i64]) -> i64
+    match table.get(c.types, ty)
+        .generic g =>
+            if g.at < bound.len()
+                return bound[g.at]
+
+            # Out of range: keep the shape; the verifier's mono phase refuses it.
+            return ty
+        .array arr =>
+            element = apply(@c, ty: arr.element, bound: bound)
+            return table.intern(@c.types, .array(element: element))
+        .fallible o =>
+            payload = apply(@c, ty: o.payload, bound: bound)
+            return table.intern(@c.types, .fallible(payload: payload))
+        .map m =>
+            key = apply(@c, ty: m.key, bound: bound)
+            value = apply(@c, ty: m.value, bound: bound)
+            return table.intern(@c.types, .map(key: key, value: value))
+        .thread_ty | .mailbox_ty =>
+            element = apply(@c, ty: thread_types.element_of(c.types, ty).must(), bound: bound)
+            return thread_types.with_element(@c.types, id: ty, element: element)
+        .function_ty fn_ty =>
+            spelled: [i64] @= []
+
+            for one in table.params_of(c.types, fn_ty.params)
+                spelled @ spelled.push(apply(@c, ty: one, bound: bound))
+
+            result = apply(@c, ty: fn_ty.result, bound: bound)
+            return table.intern_function(
+                @c.types,
+                spelled,
+                labels: table.labels_of(c.types, fn_ty.labels),
+                modes: table.modes_of(c.types, fn_ty.modes, count: spelled.len()),
+                result: result
+            )
+        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit => return ty
+        .fixed | .named | .case_ty | .failure | .error            => return ty
+
+    return ty
+
+# Every inner call's instance, substituted for ONE copy — the template
+# recorded [#0]; this copy records what #0 became. Without it the
+# emitter re-derived the answer from the span-keyed table, which holds
+# one entry for a span that now exists once per copy — and a generic
+# calling a generic went to clang as a call to hero_unreachable with
+# arguments (panel 084's filed defect).
+function substituted_calls(template: containers.Function, bound: [i64], @c: state.Checked) -> {i64: [i64]}
+    out: {i64: [i64]} @= {}
+
+    for blk in template.blocks
+        for inst in blk.insts
+            recorded = c.instantiations[inst.span.end]
+
+            if recorded.is_err()
+                continue
+            reached: [i64] @= []
+
+            for t in recorded.must()
+                reached @ reached.push(apply(@c, ty: t, bound: bound))
+
+            out[inst.span.end] @ reached
+
+    return out
