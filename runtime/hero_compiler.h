@@ -124,6 +124,15 @@ int64_t hero_lock_drop(hero_lock *lock, int64_t keep);
  * one it names. */
 HeroStr hero_pdb_symbolized(const char *binary, const char *addresses, int64_t *status);
 
+/* The lines an ELF build's own DWARF holds at each of `addresses`, as
+ * `hero_pdb_symbolized` says them (defect 2857, `parts/dwarf_door.c`, bound
+ * by `compiler/cli/abort_symbolized.hero`), the file named as
+ * `llvm-symbolizer --relativenames` names it and `<line>:<column>` after it.
+ * `*status` is HERO_OS_OK with the text, else HERO_OS_FAILED with "": a
+ * binary that is not an executable or shared ELF image, or whose tables are
+ * compressed, written apart or not there. */
+HeroStr hero_dwarf_symbolized(const char *binary, const char *addresses, int64_t *status);
+
 /* What a name that is neither a file, a directory nor a link is, the name
  * itself asked and no link followed, as `hero_fs_kind` asks (defect 2572,
  * `parts/replace.c`, bound by `compiler/cli/stands.hero`): HERO_FS_FIFO,

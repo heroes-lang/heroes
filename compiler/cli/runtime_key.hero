@@ -16,6 +16,7 @@
 
 use bytes
 use cli/files
+use cli/path_room
 use cli/process
 use module/reading
 
@@ -470,3 +471,40 @@ test "an edited member moves the runtime's key, and a file of the folder runtime
     assert !write_file(path: dir + "/platform/hero_x.c", text: "#include \"hero_x.h\"\nint x(void) { return 2; }\n").is_err()
     assert each_file(dir).must() != first
     assert !process.remove_tree(dir).is_err()
+
+# Defect 3032's own shape: a runtime under a folder that fits, its
+# `runtime.c` fitting, and a file it includes past the system's limit. Its
+# key is refused naming that file's path, its length and the limit, where
+# until then the system's own reason was all it said.
+test "a runtime whose files pass the system's limit is told with the length and the limit (defect 3032)"
+    root = "build/selftest-runtime-3032"
+    assert !process.remove_tree(root).is_err()
+    room = path_room.limit(folder: false) - 12
+    parts: [str] @= [root]
+
+    # Names of 200 bytes, each with its `/`, while they fit, then one name
+    # taking the folder to `room`.
+    whole = (room - root.len()) / 201
+
+    for _ in range(from: 0, to: whole)
+        parts @ parts.push("d".repeat(200))
+
+    rest = room - root.len() - whole * 201 - 1
+
+    if rest > 0
+        parts @ parts.push("e".repeat(to_u64(rest).must()))
+
+    folder = parts.join("/")
+
+    # A system that will not make so long a folder (Windows, unrun there).
+    if process.mkdir_all(folder).is_err()
+        assert !process.remove_tree(root).is_err()
+        return
+    assert !write_file(path: folder + "/runtime.c", text: "#include \"platform/hero_layer_signal.h\"\n").is_err()
+    included = folder + "/platform/hero_layer_signal.h"
+
+    match each_file(folder)
+        .ok    => assert false
+        .err e => assert e.msg == "could not read " + included + ": the system will not open that path: " + path_room.beyond(included)
+
+    assert !process.remove_tree(root).is_err()

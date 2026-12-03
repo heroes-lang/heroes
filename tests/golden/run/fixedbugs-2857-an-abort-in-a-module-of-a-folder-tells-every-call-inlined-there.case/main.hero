@@ -1,0 +1,18 @@
+# Fixed 2026-12-03, defect 2857, lane b40-cli-b (panel 253's R5): an index
+# out of range in `pick`, which `-O2` inlines with `middle` into `outer`, in
+# a module of a folder, `walk/deep`, whose `outer` the root's `main` calls.
+# Symptom: on Linux with no `llvm-symbolizer`, which Debian's `clang`
+# recommends and does not depend on, `heroes run` told `outer` and `main` by
+# their addresses and `middle` not at all (`run/abort-calls-three-deep` in
+# the Linux x86-64 image, both of its symbolizers moved aside, 2026-12-03).
+# Cause and fix: the parent read an ELF build's line tables through
+# `llvm-symbolizer` alone; it reads the DWARF inside the binary itself now
+# (`runtime/parts/dwarf.c`), before it asks `llvm-symbolizer`, so every
+# inlined call is told wherever clang is. A module of a folder is the shape a
+# root alone does not hold: the calls stand in two units and two files, one
+# of them named with its folder.
+use walk/deep
+
+function main()
+    print("before")
+    print(deep.outer())
