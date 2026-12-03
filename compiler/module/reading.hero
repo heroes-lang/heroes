@@ -49,6 +49,21 @@ record Text
     text: str
     faults: [source.Fault]
 
+# Why the file at `path` would not read where the system refused it: a path
+# past the length the system takes, told as that path, its length and the
+# limit, as `cli/input.hero` tells a source (step 212g), else what stands
+# there or the system's own reason (`cli/stands.hero`). Every reader of this
+# door asks it, the runtime's files for its key among them
+# (`cli/runtime_key.hero`): a runtime installed under a folder long enough
+# to put its files past the limit was told *the operating system's own
+# reason is 63* and no more (defect 3032).
+function refused(path: str) -> str
+    unopened = path_room.beyond(path)
+
+    if unopened.len() > 0
+        return "could not read " + path + ": the system will not open that path: " + unopened
+    return stands.refused(path)
+
 # The file at `path`, or the failure `read_file` gives where nothing is there
 # (`file_not_found`) or it would not read (`read_failed`). A file that is not
 # UTF-8 is not a failure here: what to tell about it is `not_text.hero`'s.
@@ -61,7 +76,7 @@ function source_text(path: str) -> Text?
         return fail(code: "file_not_found", msg: "no file at " + path)
 
     if status != HERO_OS_OK && status != HERO_OS_NOT_TEXT
-        return fail(code: "read_failed", msg: stands.refused(path))
+        return fail(code: "read_failed", msg: refused(path))
 
     # A file of text has no marks, and comes back as it was read, uncopied.
     if marks == 0
@@ -95,7 +110,7 @@ function text_of(path: str) -> str?
 
     if status == HERO_OS_NOT_TEXT
         return fail(code: "not_text", msg: "the bytes of " + path + " are not UTF-8")
-    return fail(code: "read_failed", msg: stands.refused(path))
+    return fail(code: "read_failed", msg: refused(path))
 
 # The file at `path` with each byte that is not text kept as one `?`, so an
 # offset in it is the file's own: what `cli/caret_bytes.hero` reads a name
@@ -107,7 +122,7 @@ function bytes_kept(path: str) -> str?
     got = hero_file_read_shown(path: path.cstr(), status: @status, marks: @marks)
 
     if status != HERO_OS_OK && status != HERO_OS_NOT_TEXT
-        return fail(code: "read_failed", msg: stands.refused(path))
+        return fail(code: "read_failed", msg: refused(path))
 
     if marks == 0
         return ok(got)
@@ -173,7 +188,7 @@ function key_of(path: str) -> str?
         return fail(code: "file_not_found", msg: "no file at " + path)
 
     if status != HERO_OS_OK && status != HERO_OS_NOT_TEXT
-        return fail(code: "read_failed", msg: stands.refused(path))
+        return fail(code: "read_failed", msg: refused(path))
     return ok(got)
 
 function keyed(path: str) -> Keyed?
@@ -188,7 +203,7 @@ function keyed(path: str) -> Keyed?
         return ok(Keyed(text: got, key: digest.digest(got)))
 
     if status != HERO_OS_NOT_TEXT
-        return fail(code: "read_failed", msg: stands.refused(path))
+        return fail(code: "read_failed", msg: refused(path))
     return ok(Keyed(text: got.slice(from: marks, to: got.len()), key: "n" + digest.digest(got).slice(from: 1, to: 16)))
 
 # The files whose `use` lines discovery reads next, and this one with them
@@ -704,3 +719,43 @@ test "every module of the compiler reads a file through its door, never through 
             unread @ unread.push(row[1])
 
     assert unread == []
+
+# Defect 3032: every reader of the door tells a path the system will not
+# open for its length with that length and the limit. A path built past the
+# limit from parts the system takes, nothing at it: the system judges the
+# length before it looks.
+test "a file whose path passes the system's limit is told with its length and the limit (defect 3032)"
+    base = "build/selftest-reading-3032"
+    parts: [str] @= [base]
+
+    # Enough names of 200 bytes, each with its `/`, to pass the limit.
+    for _ in range(from: 0, to: (path_room.limit(folder: false) - base.len()) / 201 + 1)
+        parts @ parts.push("x".repeat(200))
+
+    long = parts.push("f.h").join("/")
+    told = "could not read " + long + ": the system will not open that path: " + path_room.beyond(long)
+    assert path_room.beyond(long).len() > 0
+
+    # Windows may answer such a path as one not found (unrun there).
+    match key_of(long)
+        .ok => assert false
+        .err e =>
+            if e.code == "file_not_found"
+                return
+            assert e.code == "read_failed" && e.msg == told
+
+    match keyed(long)
+        .ok    => assert false
+        .err e => assert e.code == "read_failed" && e.msg == told
+
+    match text_of(long)
+        .ok    => assert false
+        .err e => assert e.code == "read_failed" && e.msg == told
+
+    match source_text(long)
+        .ok    => assert false
+        .err e => assert e.code == "read_failed" && e.msg == told
+
+    match bytes_kept(long)
+        .ok    => assert false
+        .err e => assert e.code == "read_failed" && e.msg == told
