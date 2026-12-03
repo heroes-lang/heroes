@@ -1,0 +1,100 @@
+# One tag, one KIND: a tag names at most one handle and at most one record with
+# fields, and never two of either (design.md §4.19; panels 145, 153 and 170,
+# defects 042 and 072). Moved out of `check/decls.hero` unchanged with defect
+# 2881, whose reformat took that module past §11's 300: the rule reads the
+# declarations whole, before any body is walked, and calls nothing of the walk.
+#
+# Refused rather than allowed, on the author's decision of 2026-09-13 narrowing
+# panel 145's form. Two records over one tag were two Heroes types and one C
+# type, so this compiler refused handing one where the other belongs and clang
+# accepted it — the mutant survives every instrument the language has, for good.
+#
+# **NARROWED 2026-09-15, panel 153, because that premise is true of two handles
+# and FALSE of a handle beside a fielded record.** Measured in C alone under
+# `-Wall -Wextra`: two handles over one struct are `struct s *` and `struct s *`,
+# so the swap is a type handed where its own type belongs and clang is **silent**;
+# a handle beside a value is `struct s *` and `struct s`, and the swap in either
+# direction is **two clang errors**, *passing 'struct addrinfo' to parameter of
+# incompatible type 'struct addrinfo *'*. Heroes refuses it too, with
+# `type_mismatch`. So the pair this rule was written to catch is still caught,
+# and the pair it was catching by accident is not a hole.
+#
+# **What it buys is the shape C uses most** (defect 042).
+# `getaddrinfo` hands back `struct addrinfo **`, which is a handle, and takes
+# `const struct addrinfo *hints`, which is a record with fields; `netdb.h`
+# declares 19 struct-pointer-returning entry points and no typedef for any of
+# them, so before this narrowing the binding had no spelling at all. Measured
+# after: the whole binding builds and runs against `netdb.h` alone, with no shim
+# header and no new syntax.
+#
+# The walk is over the declarations rather than the groups because a group is
+# flattened in the parser and no later pass knows the word: two records in two
+# groups over one header are the same mistake, and the header is not compared
+# for the same reason — `sqlite3.h` included twice is one type.
+#
+# **NARROWED AGAIN 2026-09-20, panel 170, at `tag void` ONLY — defect 072.**
+# The ground above is that one tag is one C type, so two Heroes types over it
+# put the checker and clang on opposite sides and the mutant lives. **At
+# `tag void` the rule PRODUCES that shape instead of preventing it.** Two C
+# allocator families that both hand back `void *` — `malloc`/`free` beside
+# `sqlite3_malloc`/`sqlite3_free`, SQLite's own pair — have no tag to differ by,
+# so this rule collapses them onto ONE Heroes type and the crossed free becomes
+# an ordinary call: `check` 0, `build` 0, `run` 0, the arena destroyed, the heap
+# block leaked, **and the live set silent because the count balances**.
+#
+# Admitting a second record over `tag void` gives them two Heroes TYPES, both
+# still `void *` in C, and the crossed call is `error[type_mismatch]` at check —
+# measured by panel 170's completeness critic. So the narrowing does not weaken
+# the rule, **it stops the rule from defeating itself on the one tag where no
+# author can spell the difference.**
+#
+# `void` and no other word, because every other tag is a name the author can
+# vary: `record Arena tag arena_t` beside `record Heap tag heap_t` already works
+# where the header declares both, and the census that opened this found the pair
+# only where the header declares neither.
+
+use ast
+use check/state
+use handles
+use source
+
+function one_tag_one_type(@c: state.Checker, s: source.Source, decls: [ast.Decl])
+    seen: {str: str} @= {}
+
+    for decl in decls
+        match decl.kind
+            .record_decl rec =>
+                if !rec.header.is_err() && !rec.tag.is_err() && source.span_text(s, rec.tag.must()) != "void"
+                    tag = source.span_text(s, rec.tag.must())
+                    name = source.span_text(s, decl.name)
+                    first = seen[tag_kind(decl, tag: tag)]
+
+                    if first.is_err()
+                        seen[tag_kind(decl, tag: tag)] @ name
+                    else
+                        state.push_diagnostic(
+                            @c,
+                            handles.duplicate_tag(
+                                tag: tag,
+                                first: first.must(),
+                                second: name,
+                                kind: kind_word(decl),
+                                span: decl.name
+                            )
+                        )
+            .constant_decl | .function_decl | .variant_decl | .test_decl => seen @ seen
+
+# The key: the C type's name and which of the two kinds of record names it. A
+# handle is `struct s *` and a fielded record is `struct s`, and those are two C
+# types, which is the whole reason one tag may carry one of each.
+function tag_kind(decl: ast.Decl, tag: str) -> str
+    if handles.is_handle(decl)
+        return tag + " *"
+    return tag
+
+# What the diagnostic calls the kind the two records share, so the message says
+# which of the two rules was broken rather than restating the rule.
+function kind_word(decl: ast.Decl) -> str
+    if handles.is_handle(decl)
+        return "handles"
+    return "records with fields"
