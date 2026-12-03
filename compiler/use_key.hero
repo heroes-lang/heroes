@@ -2,7 +2,7 @@
 # design.md §4.15). It is the order `heroes fmt` writes the block in
 # (`print/use_order.hero`) and the order the compiler follows the lines in:
 # the module walk (`modules.load_edited`) and the binding of names
-# (`resolve/top.read_uses`); the cycle walk, `modules.cycles`, left with
+# (`resolve/use_lines.read_uses`); the cycle walk, `modules.cycles`, left with
 # the refusal it served (panel 252's R1, 2026-11-19). One key in one place,
 # so the formatter and the compiler cannot disagree, and a formatted file and
 # its source are one program by construction: the order an author writes
@@ -165,7 +165,12 @@ test "the alias breaks a tie, a line with none first, then the order given"
 
 test "a compilation's lines are ordered file by file, and never across files"
     files: [source.InputFile] = [
-        source.InputFile(name: "main.hero", module: "main", text: "use zeta\nuse lib/beta as zeta\nuse <rebel>/x\n", is_library: false)
+        source.InputFile(
+            name: "main.hero",
+            module: "main",
+            text: "use zeta\nuse lib/beta as zeta\nuse <rebel>/x\n",
+            is_library: false
+        )
         source.InputFile(name: "zeta.hero", module: "zeta", text: "use b\nuse a\n", is_library: false)
     ]
     s = source.from_files(files)

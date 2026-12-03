@@ -34,8 +34,8 @@ use lex/describe
 use lex/open_line
 use operators
 use parse/line_end_readings
+use parse/moved_up
 use report_marks
-use text_lines
 use token
 
 ## What the parser is reading
@@ -243,12 +243,24 @@ function refused(@c: cursor.Cursor, text: str, before: i64, other: line_end_read
     message = "a line end stands before `" + written + "`: the line above ends with " + named(text, ender) + ", which keeps its line end, and inside brackets a line end may stand only before a closing bracket or a `,`" + words.tail
     d: diag.Diagnostic @= diag.new_diagnostic(code: "line_end_before_continuation", message: message, span: found)
     d.fixes @ d.fixes.push(
-        moved_up(text: text, ender: ender.span, found: found, tight: is_tight(kind), title: words.title, certainty: words.certainty)
+        moved_up.moved_up(
+            text: text,
+            ender: ender.span,
+            found: found,
+            tight: moved_up.is_tight(kind),
+            title: words.title,
+            certainty: words.certainty
+        )
     )
 
     if other == .argument
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "a new argument: write the `,`", replacement: ",", span: token.Span(start: ender.span.end, end: ender.span.end), certainty: .guess)
+            diag.Fix(
+                title: "a new argument: write the `,`",
+                replacement: ",",
+                span: token.Span(start: ender.span.end, end: ender.span.end),
+                certainty: .guess
+            )
         )
     cursor.say(@c, d)
 
@@ -264,48 +276,12 @@ function stands_alone(c: cursor.Cursor, text: str, kind: token.TokenKind) -> boo
         return false
     return !line_end_readings.closed_below(c, text)
 
-# The tokens written against what they follow, as `fmt` prints them: `xs.len`,
-# `Point::x`, `f()?`, `f(1)`, `xs[0]`, `a: 1`. Every other one moved up is
-# written after a space.
-function is_tight(kind: token.TokenKind) -> bool
-    return kind == .dot || kind == .colon_colon || kind == .question || kind == .lparen || kind == .lbracket || kind == .colon
-
 # How a token is named in a message, the way `cursor.found` names the one it
 # found: its kind, and its text where the text says more.
 function named(text: str, t: token.Token) -> str
     if describe.carries_text(t.kind)
         return describe.describe(t.kind) + " (`" + cursor.slice_of(text, t.span) + "`)"
     return describe.describe(t.kind)
-
-## What both fixes share
-
-# The token moved to the end of the line above, which is the program written
-# on one line. Everything between the line above's last token and this one
-# stays where it was, a comment trailing the line above included; the spaces
-# after the token go, and so does its line end when nothing followed it there,
-# and so do the spaces that trailed the line above before its line end.
-function moved_up(text: str, ender: token.Span, found: token.Span, tight: bool, title: str, certainty: diag.Certainty) -> diag.Fix
-    lead: str @= " "
-
-    if tight
-        lead @ ""
-    end: i64 @= text_lines.past_spaces(text, at: found.end)
-
-    if end + 1 < text.len() && text[end] == '\r' && text[end + 1] == '\n'
-        end @ text_lines.past_spaces(text, at: end + 2)
-    else if end < text.len() && text[end] == '\n'
-        end @ text_lines.past_spaces(text, at: end + 1)
-    kept: i64 @= text_lines.past_spaces(text, at: ender.end)
-
-    if kept >= text.len() || text[kept] != '\n' && text[kept] != '\r'
-        kept @ ender.end
-    replacement = lead + cursor.slice_of(text, found) + text.slice(from: kept, to: found.start)
-    return diag.Fix(
-        title: title,
-        replacement: replacement,
-        span: token.Span(start: ender.end, end: end),
-        certainty: certainty
-    )
 
 function has_a_line_end(text: str) -> bool
     for i in range(from: 0, to: text.len())

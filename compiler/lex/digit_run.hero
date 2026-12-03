@@ -1,0 +1,85 @@
+# A run of digits in one base, with `_` between two of them and nowhere else
+# (design.md §4.3, §4.15; panel 041): what `number.hero` reads at every
+# place a literal holds digits, the integer's, the fraction's and a based
+# literal's body. It consumes what it refuses too, so lexing continues past a
+# bad literal, and tells each run's first mistake once (`Run.faulted`); what
+# the digits make of the literal, a prefix, a leading zero, a fraction or an
+# exponent, is `number.hero`'s to say. Moved out of `number.hero` on
+# 2026-12-03 (defect 2881, batch 40), when the formatter that opens a line
+# past 120 columns took that module past §11's 300.
+
+use bytes
+use diag
+use digits
+use lex/state
+use token
+
+# `faulted` exists so a run that has already reported one mistake does not
+# report a second one about the same characters — two diagnostics for one
+# mistake is a defect this compiler has fixed three times.
+record Run
+    count: i64
+    faulted: bool
+
+# Consume digits of `base`, allowing `_` BETWEEN two digits and nothing else.
+# Advances past everything it consumed, including the characters it refused,
+# so lexing continues past a bad literal (this module's contract).
+#
+# A character that is alphanumeric but not a digit of `base` is a diagnostic
+# only for a prefixed base. In decimal it must fall through untouched, because
+# `1e300` belongs to the exponent refusal above and `1.str()` belongs to UFCS.
+function digit_run(@l: state.LexState, text: str, base: digits.Base) -> Run
+    run: Run @= Run(count: 0, faulted: false)
+
+    while true
+        b = bytes.byte_at(text, l.pos)
+
+        if digits.admits(base, b)
+            l.pos @ l.pos + 1
+            run.count @ run.count + 1
+        else if b == '_'
+            after_digit = run.count > 0 && digits.admits(base, bytes.byte_at(text, l.pos - 1))
+            before_digit = digits.admits(base, bytes.byte_at(text, l.pos + 1))
+
+            if after_digit && before_digit
+                l.pos @ l.pos + 1
+                continue
+            bad_start = l.pos
+
+            while bytes.byte_at(text, l.pos) == '_'
+                l.pos @ l.pos + 1
+
+            span = token.Span(start: bad_start, end: l.pos)
+
+            if !run.faulted
+                d: diag.Diagnostic @= diag.new_diagnostic(
+                    code: "misplaced_separator",
+                    message: "`_` groups digits, so it goes between two of them",
+                    span: span
+                )
+                d.notes @ d.notes.push(
+                    "`1_000_000` and `0xff_ff` are the shape; a separator that leads, trails or doubles is a typo rather than a grouping"
+                )
+                state.push_diagnostic(@l.diagnostics, d)
+            run.faulted @ true
+        else if base != .decimal && bytes.is_alnum(b)
+            bad_start = l.pos
+
+            while bytes.is_alnum(bytes.byte_at(text, l.pos)) || bytes.byte_at(text, l.pos) == '_'
+                l.pos @ l.pos + 1
+
+            span = token.Span(start: bad_start, end: l.pos)
+
+            if !run.faulted
+                d: diag.Diagnostic @= diag.new_diagnostic(
+                    code: "digit_not_in_base",
+                    message: "`" + text.slice(from: bad_start, to: l.pos) + "` is not " + digits.a_name(base) + " digit",
+                    span: span
+                )
+                d.notes @ d.notes.push(digits.a_name(base) + " literal admits " + digits.base_digits(base))
+                state.push_diagnostic(@l.diagnostics, d)
+            run.faulted @ true
+        else
+            return run
+
+    return run

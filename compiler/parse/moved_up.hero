@@ -1,0 +1,49 @@
+# The fix that moves a token to the end of the line above it, which is the
+# program written on one line (design.md §4.15, §4.17; panel 180's R2 and
+# R3): what both refusals of a line end inside brackets share. R3's,
+# `line_end.refused`, moves up the token that would have gone on with the
+# line above; R2's, `spaced_minus.set_apart`, the `-` of a subtraction broken
+# before its operator. `is_tight` says which tokens it writes against what
+# they follow, as `fmt` prints them. It reads the text and two spans, never
+# the cursor's position. Moved out of `line_end.hero` on 2026-12-03 (defect
+# 2881, batch 40), when the formatter that opens a line past 120 columns took
+# that module past §11's 300.
+
+use cursor
+use diag
+use text_lines
+use token
+
+# The tokens written against what they follow, as `fmt` prints them: `xs.len`,
+# `Point::x`, `f()?`, `f(1)`, `xs[0]`, `a: 1`. Every other one moved up is
+# written after a space.
+function is_tight(kind: token.TokenKind) -> bool
+    return kind == .dot || kind == .colon_colon || kind == .question || kind == .lparen || kind == .lbracket || kind == .colon
+
+# The token moved to the end of the line above, which is the program written
+# on one line. Everything between the line above's last token and this one
+# stays where it was, a comment trailing the line above included; the spaces
+# after the token go, and so does its line end when nothing followed it there,
+# and so do the spaces that trailed the line above before its line end.
+function moved_up(text: str, ender: token.Span, found: token.Span, tight: bool, title: str, certainty: diag.Certainty) -> diag.Fix
+    lead: str @= " "
+
+    if tight
+        lead @ ""
+    end: i64 @= text_lines.past_spaces(text, at: found.end)
+
+    if end + 1 < text.len() && text[end] == '\r' && text[end + 1] == '\n'
+        end @ text_lines.past_spaces(text, at: end + 2)
+    else if end < text.len() && text[end] == '\n'
+        end @ text_lines.past_spaces(text, at: end + 1)
+    kept: i64 @= text_lines.past_spaces(text, at: ender.end)
+
+    if kept >= text.len() || text[kept] != '\n' && text[kept] != '\r'
+        kept @ ender.end
+    replacement = lead + cursor.slice_of(text, found) + text.slice(from: kept, to: found.start)
+    return diag.Fix(
+        title: title,
+        replacement: replacement,
+        span: token.Span(start: ender.end, end: end),
+        certainty: certainty
+    )

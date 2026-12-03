@@ -1,0 +1,145 @@
+# A file's `use` lines, read and bound before any body is looked at (design.md
+# §4.2; spec § Files and layout; panels 031 R3, 100 R3 and 238): `top.collect`
+# enters the declarations and then calls `read_uses`, which reads the lines
+# in `use_key.hero`'s one order, in three passes so that of two lines binding
+# one name the one told is the one its author can repair (defect 2367), and
+# `read_use` binds each line or refuses it once: a module using itself, a
+# module used twice, a binding another line took, a binding that shadows a
+# declaration of its file, and a built-in's name (feature 2299), the last
+# told and still bound. What no expression reads is `top.unused_uses`'s, after
+# every body. Moved out of `top.hero` on 2026-12-03 (defect 2881, batch 40),
+# when the formatter that opens a line past 120 columns took that module past
+# §11's 300; the tests of the order stay there, judging it through `collect`.
+
+use ast
+use module/binding_taken
+use module/diagnostics
+use module/placed
+use resolve/builtin_names
+use resolve/state
+use resolved
+use source
+use token
+use use_key
+
+# Every `use` line, and the two things that make one wrong on its own.
+#
+# **`use` binds** (panel 031 R3), so a module name is an ordinary name in
+# its file: declaring something with that name is the shadowing error the
+# spec already has, and never reading it is the unused error it already
+# has. Neither needed a word of specification; both need a table.
+#
+# **In the one order of `use_key.hero`, never as written** (panel 238): a
+# formatter that reorders the block must not move which of two lines is told.
+#
+# **And of two lines that bind one name, the one told is the one its author
+# can repair** (defect 2367). The lines are read in three passes, each in the
+# key's order: first a line naming a module by its own name alone, on which
+# no `as` could differ from the name it takes, so a clash told there offers
+# no fix; then a line whose path has a part to close up, which the fix's `as`
+# names; and a line with an `as` last, its alias being the author's own word
+# and the one the fix renames. A line read later finds the name taken, so it
+# is the one told, and the key decides only between two alike. Until then the
+# second line read was told: `use zeta` beside `use lib/beta as zeta` blamed
+# `use zeta` in one order, with no fix and a second error after it, and the
+# key would have read every such file that way.
+function read_uses(@r: state.Resolver, s: source.Source, decls: [ast.Decl], uses: [ast.Use])
+    ordered = use_key.ordered_uses(s, uses)
+    passes: [i64] @= []
+
+    for used in ordered
+        passes @ passes.push(binding_taken.repair_pass(s, used: used, library: r.library))
+
+    for pass in range(from: 0, to: 3)
+        for at in range(from: 0, to: ordered.len())
+            if passes[at] == pass
+                read_use(@r, s, decls, used: ordered[at])
+
+# One `use` line read: refused where it uses its own module, uses a module a
+# second time, takes a name a line read before it took, or shadows a
+# declaration of its file; else bound, and told where it binds a built-in's
+# name.
+function read_use(@r: state.Resolver, s: source.Source, decls: [ast.Decl], used: ast.Use)
+    from = source.module_at(s, used.span.start)
+    named = placed.identity(s.reached.aliases, from: from, named: source.span_text(s, used.name))
+
+    if from == named
+        # A module using itself. The module graph calls it a cycle,
+        # which it is; a second message would be a second diagnostic
+        # for one mistake.
+        return
+
+    # What the line writes, which every message about the line quotes: the
+    # module's identity is the compilation's name for it, and in a
+    # package's own file it is a path no line there holds (defect 2373).
+    written = source.span_text(s, used.name)
+
+    if resolved.is_used_module(r.out, from: from, module: named)
+        state.push_diagnostic(@r, diagnostics.used_twice(written, span: used.name))
+        return
+
+    # What a `use` introduces into this file is its BINDING — the name
+    # after `as`, or the path's last part where there is no `as`. The
+    # PARSER decides it and puts it in the node (`ast.Use.binding`), so
+    # nothing here derives a name or has to know the rule (panel 100 R8).
+    binding = source.span_text(s, used.binding)
+
+    # **THE PER-FILE UNIQUENESS RULE, and it lives here because this is
+    # where the `use` lines are** (panel 100 R3, replacing the program-wide
+    # `paths.last_parts_collide`). `use check/state` beside
+    # `use ir/state` binds `state` twice in one file, so the line read
+    # later is refused (`read_uses` says which) — with the caret on
+    # the name the author can fix, which the deleted check could not do:
+    # it pointed at a module's own first line, in a file the author may
+    # never have opened.
+    taken = resolved.used_module_named(r.out, from: from, binding: binding)
+
+    if !taken.is_err()
+        state.push_diagnostic(
+            @r,
+            binding_taken.module_binding_taken(
+                binding: binding,
+                first: taken.must(),
+                second: named,
+                written: written,
+                has_alias: used.binding.end != used.name.end,
+                library: r.library,
+                path: used.name,
+                span: used.binding
+            )
+        )
+        return
+    already = resolved.top_in(r.out, module: from, name: binding)
+
+    if !already.is_err()
+        at = source.elsewhere(s, here: used.binding.start, there: decls[already.must()].name.start)
+        state.push_diagnostic(
+            @r,
+            diagnostics.use_shadows_a_declaration(
+                line: source.span_text(s, token.Span(start: used.name.start, end: used.binding.end)),
+                binding: binding,
+                declared_at: at,
+                span: used.binding
+            )
+        )
+        return
+
+    # **A built-in's name is taken everywhere, a module's binding too**
+    # (feature 2299; `top.enter` refuses the declarations). The line is still
+    # bound, as `enter` keeps the library's entry, so every `join.<x>` and
+    # `join(xs, sep)` of the file reads as it did and the one mistake has one
+    # message. A line nothing reads is told that as well: deleting it is then
+    # the repair, which an alias alone would leave to a second build to say.
+    if builtin_names.taken(r.library, binding)
+        state.push_diagnostic(
+            @r,
+            binding_taken.builtin_binding(
+                binding: binding,
+                written: written,
+                has_alias: used.binding.end != used.name.end,
+                library: r.library,
+                path: used.name,
+                span: used.binding
+            )
+        )
+    resolved.declare_use(@r.out, from: from, binding: binding, module: named)
