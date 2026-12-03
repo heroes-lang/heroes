@@ -26,6 +26,23 @@
 
 #if !defined(_WIN32) && !defined(__APPLE__)
 
+/* A MACHINE THAT CANNOT MAKE THE SAVE POINTS' TAIL CALL IS TOLD SO HERE
+ * (defect 2849). Each save point reaches the C library's own through a
+ * pointer by a tail call that must be one (`musttail`, `parts/sigjump.c`), so
+ * the C library saves the save point's caller. 64-bit POWER's ABI makes no
+ * such call: the callee may set the TOC pointer, r2, which its caller would
+ * have to restore after the call, and clang 20's backend refuses it, *'musttail'
+ * attribute for this call is impossible because indirect calls cannot be tail
+ * called on PPC* (`zig cc` 0.15.2, `-target powerpc64le-linux-gnu`, measured
+ * 2026-11-25 and again 2026-12-03). No assembly of the runtime makes it there,
+ * and no leg of the project runs POWER. MIPS64's backend refuses the same
+ * call, *failed to perform tail call elimination on a call site marked
+ * musttail* (`mips64el-linux-gnuabi64`, the same run of 2026-12-03), and
+ * `parts/siglookup.c` refuses that machine by name before any code is made. */
+#if defined(__powerpc64__)
+#error "the Heroes runtime does not build for 64-bit POWER: a save point (setjmp, getcontext) reaches the C library's own by a tail call through a pointer, which POWER's ABI cannot make (the callee's TOC pointer), and the runtime holds no assembly that makes it there (defect 2849)"
+#endif
+
 /* `parts/cbstack.c`, included later: what a jump abandons of route (b''),
  * and a save point made while a callback's own frames are the innermost. */
 static void hero_cb_jumped(uintptr_t target, uintptr_t here);
