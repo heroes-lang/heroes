@@ -1,0 +1,12 @@
+# The module that aborts: at `-O2` `pick` and `middle` are inlined into
+# `outer`, so the frame the abort is raised in is `outer`'s.
+
+function pick(xs: [i64], at: i64) -> i64
+    return xs[at]
+
+function middle(xs: [i64]) -> i64
+    return pick(xs: xs, at: 7)
+
+function outer() -> i64
+    xs: [i64] = [1, 2, 3]
+    return middle(xs)

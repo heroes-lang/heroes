@@ -379,6 +379,11 @@
  * aborted (panel 253's R5): after `os.c`, whose `hero_file_bytes` it reads
  * through, `calls.c`, whose digits it writes, and `pdb.c`. */
 #include "parts/pdb_door.c"
+/* The lines of an ELF build, for the same parent (defect 2857): the reader of
+ * its DWARF over bytes, which needs nothing but `hero_alloc`, then its door,
+ * after `os.c`, whose `hero_file_bytes` it reads through. */
+#include "parts/dwarf.c"
+#include "parts/dwarf_door.c"
 
 /* What an `f32` literal holds, read once (defect 2276): the compiler's door,
  * after `hero_compiler.h` declares it and after `f64.c`, whose locale window

@@ -1,0 +1,6 @@
+before
+!called: deep.middle
+!called: deep.outer
+!called: main.main
+!at: walk/deep.hero:5:12
+!panic: array index out of range

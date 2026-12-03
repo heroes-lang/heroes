@@ -21,6 +21,17 @@
 #   `middle` at `-O0`, `.hero` line 18 by the PDB's own table, answered as
 #   the generated C's line 42), and it answers for nothing but a PE binary
 #   whose PDB is the one it names;
+# - the DWARF inside an ELF binary, read by the runtime's own reader
+#   (`runtime/parts/dwarf_door.c`, `hero_dwarf_symbolized`), in
+#   `llvm-symbolizer`'s words below and to its rules, held to its answers
+#   over real builds on Linux arm64 and x86-64 (`runtime/parts/dwarf.c` says
+#   which builds and what they read; defect 2857). Asked before it, so the
+#   tables are read on a machine with clang and no symbolizer, which
+#   Debian's packages make: with both of the Linux x86-64 image's
+#   `llvm-symbolizer`s moved aside, `run/abort-calls-three-deep` at `-O2`
+#   told `outer` and `main` by address, `middle` missing. It answers for
+#   nothing but an executable or shared ELF image whose tables it reads,
+#   and a level it cannot place says `??`, so the next reader is asked;
 # - `llvm-symbolizer --inlines --relativenames`, the file as the `#line`
 #   named it, relative to the compile's folder; per address a function line
 #   and a `<file>:<line>:<column>` line per level, and a blank line. **The one
@@ -67,6 +78,7 @@ use module/reading
 # `lent`: the call reads both while it runs and keeps neither.
 extern "hero_compiler.h"
     function hero_pdb_symbolized(binary: cstr lent, addresses: cstr lent, @status: i64) -> str
+    function hero_dwarf_symbolized(binary: cstr lent, addresses: cstr lent, @status: i64) -> str
 
 extern "hero_os.h"
     constant HERO_OS_OK: i64
@@ -94,6 +106,14 @@ function resolved(binary: str, addresses: [str], scratch: str) -> [[Level]]?
 
     if status == HERO_OS_OK
         read = llvm_levels(pdb)
+
+        if complete(read, count: addresses.len())
+            return ok(read)
+    elf: i64 @= 0
+    dwarf = hero_dwarf_symbolized(binary: binary.cstr(), addresses: addresses.join(" ").cstr(), status: @elf)
+
+    if elf == HERO_OS_OK
+        read = llvm_levels(dwarf)
 
         if complete(read, count: addresses.len())
             return ok(read)
@@ -316,6 +336,19 @@ test "the PDB's reader answers for no binary but a PE one with its PDB, and asks
     assert said == ""
     absent: i64 @= 0
     _ = hero_pdb_symbolized(binary: "build/no-such-binary.exe".cstr(), addresses: "0x1000".cstr(), status: @absent)
+    assert absent != HERO_OS_OK
+
+test "the DWARF reader answers for no file but an ELF image, and asks nothing of this one's"
+    status: i64 @= 0
+    said = hero_dwarf_symbolized(
+        binary: "compiler/cli/abort_symbolized.hero".cstr(),
+        addresses: "0x1000".cstr(),
+        status: @status
+    )
+    assert status != HERO_OS_OK
+    assert said == ""
+    absent: i64 @= 0
+    _ = hero_dwarf_symbolized(binary: "build/no-such-binary".cstr(), addresses: "0x1000".cstr(), status: @absent)
     assert absent != HERO_OS_OK
 
 test "a count is read from its decimal digits alone"
