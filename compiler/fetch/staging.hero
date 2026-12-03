@@ -508,6 +508,29 @@ test "a file or a link to nothing where heroes.packages goes refuses the run and
 
     assert !process.remove_tree(program).is_err()
 
+# Defect 2574: a link to a folder where the placed trees go refuses the run
+# too, told why, whether it leads inside the program or beside it, and the
+# link stays, where this machine makes links.
+test "a link to a folder where heroes.packages goes refuses the run and nothing is made where it leads (defect 2574)"
+    program = "build/selftest-fetch-home-link/"
+    assert !process.remove_tree(program).is_err()
+    assert !process.mkdir_all(program + "inside").is_err()
+    assert !process.mkdir_all("build/selftest-fetch-home-beside").is_err()
+
+    for target in ["inside", "../selftest-fetch-home-beside"]
+        if !files.symbolic_link(target: target, name: program + PLACED).is_err()
+            match begun(program)
+                .ok _ => assert false
+                .err e =>
+                    assert e.code == "sum_mismatch"
+                    assert e.msg == "the program's packages would be placed in `" + program + PLACED + "`, where a link to a folder stands, and the packages are placed only in a folder of the program's own, never through a link; it is yours, so nothing was placed there: move it out of the program's folder to keep it, or remove it to have the packages placed"
+
+            assert files.entry(program + PLACED) == .link
+            assert !process.remove_file(program + PLACED).is_err()
+
+    assert !process.remove_tree(program).is_err()
+    assert !process.remove_tree("build/selftest-fetch-home-beside").is_err()
+
 # Defect 2576: a program's folder in a placed package's tree is no place to
 # stage, and nothing is made there, a folder, a lock or `heroes.packages/`;
 # the program that placed the tree stages beside it as before.

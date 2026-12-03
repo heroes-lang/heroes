@@ -46,6 +46,8 @@ function folder_shown(program: str) -> str
 # tree's key does (defect 2506's words and code, `fetch/edited.hero`), and
 # nothing is placed (defect 2538). Until then `mkdir` failed on it and the
 # run was the tool's, `cannot_place` at exit 2 with the system's number 17.
+# **A link to a folder there as well** (defect 2574), told with why: the
+# trees went where it led, outside the program's folder.
 function placeable(home: str) -> ()?
     blocked = standing.home_blocked(home)
 
@@ -53,5 +55,5 @@ function placeable(home: str) -> ()?
         return ok()
     return fail(
         code: "sum_mismatch",
-        msg: "the program's packages would be placed in `" + home + "`, where " + standing.said(blocked, path: home) + " stands; it is yours, so nothing was placed there: move it out of the program's folder to keep it, or remove it to have the packages placed"
+        msg: "the program's packages would be placed in `" + home + "`, where " + standing.said(blocked, path: home) + " stands" + standing.home_reason(blocked, before: ", and ") + "; it is yours, so nothing was placed there: move it out of the program's folder to keep it, or remove it to have the packages placed"
     )

@@ -242,14 +242,15 @@ function placed_said(package: reached.Package, e: catalogue.Entry, index: str) -
 # under, told before any key under it is asked (defect 2538), "" where a tree
 # can be: through a file every key read as a name of no kind, and through a
 # link to nothing as a tree not placed, which `heroes fetch` then refused to
-# place. The verbs refuse the same name in their own words
-# (`fetch/staging.hero`).
+# place; and a link to a folder, read through until defect 2574 although
+# the verbs placed the trees outside the program through it. The verbs refuse
+# the same name in their own words (`fetch/stage_home.hero`).
 function home_said(opened: str, named: str) -> str
     blocked = standing.home_blocked(opened + PLACED)
 
     if blocked == .nothing
         return ""
-    return standing.said(blocked, path: opened + PLACED) + " stands at `" + named + PLACED + "`, where the program's packages are placed, and `heroes fetch` places nothing there — move it out of the program's folder to keep it, or remove it, and `heroes fetch` places the packages"
+    return standing.said(blocked, path: opened + PLACED) + " stands at `" + named + PLACED + "`, where the program's packages are placed, and `heroes fetch` places nothing there" + standing.home_reason(blocked, before: ": ") + " — move it out of the program's folder to keep it, or remove it, and `heroes fetch` places the packages"
 
 # What to do with a name that stands where a package's tree is placed and is
 # not that tree, in `heroes fetch`'s own words (`fetch/edited.hero`).

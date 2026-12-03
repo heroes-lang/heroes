@@ -1,0 +1,8 @@
+# Defect 2574, 2026-12-03: `app/heroes.packages` a link to `local/`, a folder
+# beside the program. `heroes fetch` placed the tree where the link led, outside
+# the program, at exit 0, and the build read it there; both verbs refuse it now
+# as they refuse a file there (defect 2538), and the build tells it.
+use <json>/parse
+
+function main()
+    print(parse.x().to_str())

@@ -37,6 +37,7 @@ use fetch/stage_home
 use fetch/staging
 use module/fingerprint
 use module/reading
+use module/standing
 
 # `lent`: each call reads the path while it runs and keeps nothing of it.
 extern "hero_os.h"
@@ -56,7 +57,10 @@ constant PREFIX: str
 function recovered(program: str)
     home = program + staging.PLACED
 
-    if !process.is_directory(home)
+    # Only a folder of the program's own, never through a link there (defect
+    # 2574): no verb places through one, and the folder a link names may be
+    # another program's, whose runs are that program's to undo.
+    if standing.at(home) != .tree
         return
 
     # Never inside a placed package's tree (defect 2576): no writer writes
@@ -323,3 +327,23 @@ test "nothing is undone inside a placed package's tree (defect 2576)"
     assert process.path_exists(dead + run_lock.SUFFIX)
     assert read_file(dead + "/" + staging.LEDGER).must() == "found 0\n"
     assert !process.remove_tree(program).is_err()
+
+# Defect 2574: through a link at `heroes.packages`, which the verbs refuse,
+# nothing is undone: the folder it names may be another program's, whose
+# dead runs are that program's next run to undo.
+test "nothing is undone through a link where heroes.packages goes (defect 2574)"
+    program = SCRATCH + "linked/"
+    shared = SCRATCH + "shared"
+    dead = shared + "/.fetching-1-1"
+    assert !process.remove_tree(program).is_err()
+    assert !process.remove_tree(shared).is_err()
+    assert !process.mkdir_all(program).is_err()
+    planted(folder: dead, ledger: "found 1\n")
+
+    if !files.symbolic_link(target: "../shared", name: program + staging.PLACED).is_err()
+        recovered(program)
+        assert process.is_directory(dead)
+        assert process.path_exists(dead + run_lock.SUFFIX)
+
+    assert !process.remove_tree(program).is_err()
+    assert !process.remove_tree(shared).is_err()
