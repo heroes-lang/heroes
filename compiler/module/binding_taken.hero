@@ -7,7 +7,7 @@
 # built from the line's own path, and that repair grew a rule of its own, the
 # alias of a package's module, past the ceiling of the file it lived in
 # (CLAUDE.md §11). The alias itself is `module/use_alias.hero`'s since
-# defect 2549, so the parse stage can offer it. `resolve/top.hero` asks this
+# defect 2549, so the parse stage can offer it. `resolve/use_lines.hero` asks this
 # three times: `repair_pass`, to
 # read first a line no fix could repair (defect 2367), `module_binding_taken`,
 # to tell the line read later, and `builtin_binding`, to tell a line binding a
@@ -50,7 +50,14 @@ function module_binding_taken(binding: str, first: str, second: str, written: st
 
     if suggested != ""
         d.fixes @ d.fixes.push(
-            alias_fix(written: written, binding: binding, suggested: suggested, has_alias: has_alias, path: path, span: span)
+            alias_fix(
+                written: written,
+                binding: binding,
+                suggested: suggested,
+                has_alias: has_alias,
+                path: path,
+                span: span
+            )
         )
     d.notes @ d.notes.push(
         "the two modules may both exist and both be used — `as` says what THIS file calls each one, and two files may name the same module differently"
@@ -83,7 +90,14 @@ function builtin_binding(binding: str, written: str, has_alias: bool, library: {
 
     if suggested != ""
         d.fixes @ d.fixes.push(
-            alias_fix(written: written, binding: binding, suggested: suggested, has_alias: has_alias, path: path, span: span)
+            alias_fix(
+                written: written,
+                binding: binding,
+                suggested: suggested,
+                has_alias: has_alias,
+                path: path,
+                span: span
+            )
         )
     d.notes @ d.notes.push(
         "`as` says what THIS file calls the module: its file keeps its name, and a built-in is never named by a module"
@@ -133,7 +147,7 @@ function repaired(written: str, alias: str, has_alias: bool) -> str
         return "use " + written
     return "use " + written + " as " + alias
 
-# Which pass of `resolve/top.hero`'s `read_uses` reads a `use` line: 0 where
+# Which pass of `resolve/use_lines.hero`'s `read_uses` reads a `use` line: 0 where
 # a clash told on it could offer no repair, a path of one part and no `as`
 # (`module_binding_taken`'s own rule: a fix only where it changes something);
 # 1 where the fix would write an `as`; 2 where the line has one.
