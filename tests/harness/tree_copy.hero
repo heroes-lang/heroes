@@ -1,0 +1,279 @@
+# THE COPIES OF THE TREE A LIVING DOCUMENT TELLS SOMEBODY TO MAKE (defect
+# 2862, 2026-12-03). `docs/platforms/linux/LINUX-MACHINE.md` copied the tree
+# into a container with `tar -C /src --exclude=.git --exclude=build ... .`, and
+# GNU tar matches a pattern with no slash against every part of a member's
+# name: meant for the root's cache, `build` left out every tracked folder so
+# named, Rebel's `rebel/library/0.1.0/files/sql/build/` and
+# `rebel/examples/build/` among them, and a Rebel program measured in the copy
+# failed to build. Nothing read the line until then.
+#
+# So every `tar` command a fenced block of a living Markdown file holds, its
+# lines joined where one ends in a backslash, is held to three rules:
+#
+# - each pattern it leaves out opens `./`, which in a copy of `.` names one path
+#   at the root and nothing beneath another folder (measured that day with GNU
+#   tar 1.35 on a planted tree);
+# - none names a path git lists, or a folder above one, so the copy holds every
+#   file the tree does;
+# - a copy of `.` leaves out `./.claude/worktrees`, since a copy of the tree
+#   never carries the lanes (`.claude/rules/records.md` § Working in lanes),
+#   and the line of 2026-09-03 shipped every lane's sources from a checkout
+#   holding them.
+#
+# A pattern holding a wildcard is refused, since this check cannot say what it
+# matches: the copy names each path.
+#
+# **WHAT IT CANNOT SEE**: a copy written outside a fence, or in a script or a
+# program; a copy made by another tool than `tar`; and the patterns of
+# `--exclude-from`, a file this check does not open.
+
+use floors
+use report
+use strings
+
+constant LABEL: str
+    "records/copies"
+
+# The folder of the lanes, which every copy of the tree's root leaves out.
+constant WORKTREES: str
+    "./.claude/worktrees"
+
+# The copies of the tree the living documents held when this check was written,
+# one, `docs/platforms/linux/LINUX-MACHINE.md`'s (2026-12-03): a walk finding
+# fewer is not reaching them.
+constant LEAST_COPIES: i64
+    1
+
+# One `tar` command of a document.
+record Copy
+    # The file and the line its command opens on, `path:line`.
+    at: str
+    # What it leaves out, each pattern as written after `--exclude`.
+    patterns: [str]
+    # Whether it names `.`, the root of the folder it reads, as a member.
+    root: bool
+
+# One pass over the living Markdown files, one failure naming every refusal.
+function check(@r: report.Report, living: [str], present: [str])
+    found: [Copy] @= []
+    unread: [str] @= []
+
+    for path in living
+        if strings.has_suffix(s: path, suffix: ".md")
+            got = read_file(path)
+
+            if got.is_err()
+                unread @ unread.push("  " + path + " cannot be read")
+            else
+                for one in copies(path: path, text: got.must())
+                    found @ found.push(one)
+
+    if unread.len() > 0
+        report.keep_failure(@r, label: LABEL, detail: unread.join("\n"))
+        return
+
+    if !floors.sound(@r, label: LABEL, found: found.len(), floor: LEAST_COPIES, what: "copies of the tree by `tar` in a living document's fenced blocks")
+        return
+    refused: [str] @= []
+
+    for one in found
+        for why in refusals(copy: one, present: present)
+            refused @ refused.push(why)
+
+    if refused.len() == 0
+        report.keep_pass(@r)
+        return
+    report.keep_failure(
+        @r,
+        label: LABEL,
+        detail: refused.join("\n") + "\n  a copy of the tree leaves out each path by a pattern opening `./`, names no path git lists, and leaves out `" + WORKTREES + "` (`docs/platforms/linux/LINUX-MACHINE.md`, defect 2862)"
+    )
+
+# The `tar` commands of one Markdown file's fenced blocks, each where its first
+# line stands; a line ending in a backslash goes on in the next.
+function copies(path: str, text: str) -> [Copy]
+    found: [Copy] @= []
+    fenced: bool @= false
+    joined: str @= ""
+    first: i64 @= 0
+    number: i64 @= 0
+
+    for line in strings.lines(text)
+        number @ number + 1
+
+        if strings.has_prefix(s: strings.trimmed(line), prefix: "```")
+            fenced @ !fenced
+            joined @ ""
+            continue
+
+        if !fenced
+            continue
+
+        if joined.len() == 0
+            first @ number
+
+        if strings.has_suffix(s: line, suffix: "\\")
+            joined @ joined + line.slice(from: 0, to: line.len() - 1) + " "
+            continue
+        whole = joined + line
+        joined @ ""
+
+        for one in commands(at: path + ":" + first.to_str(), line: whole)
+            found @ found.push(one)
+
+    return found
+
+# The `tar` commands of one shell line, each ending at the next `|`, `||`,
+# `&&` or `;`, kept where it leaves something out or names `.` as a member.
+function commands(at: str, line: str) -> [Copy]
+    found: [Copy] @= []
+    words = strings.words(line)
+    i: i64 @= 0
+
+    while i < words.len()
+        if bare(words[i]) != "tar"
+            i @ i + 1
+            continue
+        patterns: [str] @= []
+        root: bool @= false
+        i @ i + 1
+
+        while i < words.len() && !ends_command(words[i])
+            word = bare(words[i])
+
+            if strings.has_prefix(s: word, prefix: "--exclude=")
+                patterns @ patterns.push(bare(strings.without_prefix(text: word, prefix: "--exclude=")))
+            else if (word == "--exclude" || word == "-C" || word == "--directory") && i + 1 < words.len()
+                i @ i + 1
+
+                if word == "--exclude"
+                    patterns @ patterns.push(bare(words[i]))
+            else if word == "."
+                root @ true
+            i @ i + 1
+
+        if patterns.len() > 0 || root
+            found @ found.push(Copy(at: at, patterns: patterns, root: root))
+
+    return found
+
+# Whether a word of a shell line ends the command before it.
+function ends_command(word: str) -> bool
+    return word == "|" || word == "||" || word == "&&" || word == ";"
+
+# A word without the quotes around it, as `bash -c '...'` opens and closes one.
+function bare(word: str) -> str
+    head: i64 @= 0
+    tail: i64 @= word.len()
+
+    while head < tail && (word[head] == 39 || word[head] == 34)
+        head @ head + 1
+
+    while tail > head && (word[tail - 1] == 39 || word[tail - 1] == 34)
+        tail @ tail - 1
+
+    return word.slice(from: head, to: tail)
+
+# Every refusal of one copy, each naming where it stands.
+function refusals(copy: Copy, present: [str]) -> [str]
+    out: [str] @= []
+    worktrees: bool @= false
+
+    for pattern in copy.patterns
+        why = refusal(pattern: pattern, present: present)
+
+        if why.len() > 0
+            out @ out.push("  " + copy.at + ": " + why)
+
+        if strings.without_suffix(text: pattern, suffix: "/") == WORKTREES
+            worktrees @ true
+
+    if copy.root && !worktrees
+        out @ out.push(
+            "  " + copy.at + ": a copy of `.` that does not leave out `" + WORKTREES + "` carries, from a checkout holding lanes, every lane under it"
+        )
+    return out
+
+# Why one pattern is refused, or the empty text when it stands.
+function refusal(pattern: str, present: [str]) -> str
+    if !strings.has_prefix(s: pattern, prefix: "./")
+        return "`--exclude=" + pattern + "` does not open `./`, so GNU tar matches it against every part of a member's name and leaves out whatever is so named at any depth; write `--exclude=./" + pattern + "`"
+
+    if wildcard(pattern)
+        return "`--exclude=" + pattern + "` holds a wildcard, whose matches this check cannot read; name each path"
+    name = strings.without_suffix(text: pattern.slice(from: 2, to: pattern.len()), suffix: "/")
+
+    if name.len() == 0
+        return "`--exclude=" + pattern + "` leaves out the whole tree"
+
+    for path in present
+        if path == name || strings.has_prefix(s: path, prefix: name + "/")
+            return "`--exclude=" + pattern + "` leaves out `" + path + "`, which git lists"
+
+    return ""
+
+# Whether a pattern holds one of the characters GNU tar reads as a wildcard.
+function wildcard(pattern: str) -> bool
+    at: i64 @= 0
+
+    while at < pattern.len()
+        b = pattern[at]
+
+        if b == 42 || b == 63 || b == 91
+            return true
+        at @ at + 1
+
+    return false
+
+## Tests
+
+test "the line of 2026-09-03 is refused for both its patterns and for the lanes it carries"
+    text = "Run:\n\n```\ndocker run --rm -v \"$PWD\":/src:ro heroes-linux bash -c '\n  tar -C /src --exclude=.git --exclude=build -cf - . | tar -xf -\n  clang -I runtime seed/heroes.c runtime/runtime.c -o heroes'\n```\n"
+    found = copies(path: "docs/x.md", text: text)
+    assert found.len() == 1
+    assert found[0].at == "docs/x.md:5"
+    assert found[0].patterns == [".git", "build"]
+    assert found[0].root
+    why = refusals(copy: found[0], present: ["rebel/examples/build/main.hero"])
+    assert why.len() == 3
+    assert strings.contains(s: why[0], substr: "`--exclude=.git` does not open `./`")
+    assert strings.contains(s: why[1], substr: "`--exclude=build` does not open `./`")
+    assert strings.contains(s: why[2], substr: "does not leave out `./.claude/worktrees`")
+
+test "anchored patterns over paths git does not list stand, a command's lines joined at a backslash"
+    text = "```\n  tar -C /src --exclude=./.git --exclude=./build --exclude=./.claude/worktrees \\\n    --exclude=./heroes -cf - . | tar -xf -\n```\n"
+    found = copies(path: "docs/x.md", text: text)
+    assert found.len() == 1
+    assert found[0].at == "docs/x.md:2"
+    assert found[0].patterns == ["./.git", "./build", "./.claude/worktrees", "./heroes"]
+    present = [
+        "rebel/examples/build/main.hero"
+        "rebel/library/0.1.0/files/sql/build/clauses.hero"
+        "tests/heroes/main.hero"
+        ".claude/hooks/run.sh"
+    ]
+    assert refusals(copy: found[0], present: present).len() == 0
+
+test "an anchored pattern naming a path git lists, or a folder above one, is refused"
+    present = ["rebel/examples/build/main.hero", "seed/heroes.c"]
+    assert strings.contains(
+        s: refusal(pattern: "./rebel/examples/build", present: present),
+        substr: "leaves out `rebel/examples/build/main.hero`"
+    )
+    assert strings.contains(s: refusal(pattern: "./rebel/", present: present), substr: "which git lists")
+    assert strings.contains(s: refusal(pattern: "./seed/heroes.c", present: present), substr: "which git lists")
+    assert refusal(pattern: "./seed/heroes", present: present).len() == 0
+    assert refusal(pattern: "./rebel/examples/buil", present: present).len() == 0
+
+test "a wildcard, the whole tree and a pattern given as the next word are read"
+    assert strings.contains(s: refusal(pattern: "./*.o", present: []), substr: "holds a wildcard")
+    assert strings.contains(s: refusal(pattern: "./", present: []), substr: "the whole tree")
+    found = commands(at: "a.md:1", line: "tar --exclude build --exclude './.claude/worktrees/' -C . -cf - x")
+    assert found.len() == 1
+    assert found[0].patterns == ["build", "./.claude/worktrees/"]
+    assert !found[0].root
+    assert refusals(copy: found[0], present: []).len() == 1
+
+test "a command outside a fence is prose, and a fence's other commands are not copies"
+    text = "GNU tar matches an `--exclude=build` pattern; `tar -C /src --exclude=build -cf - .` was the line.\n\n```\ntar -xf - && ls build | tar -tf -\n```\n"
+    assert copies(path: "docs/x.md", text: text).len() == 0

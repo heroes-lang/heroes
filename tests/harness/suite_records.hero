@@ -27,6 +27,7 @@ use shell
 use strings
 use superseded
 use text_scope
+use tree_copy
 
 # Dated records: a panel, a journal, a measurement, a defect report, a
 # story beat, a golden fixture, the design log. They KEEP the identifiers
@@ -1184,6 +1185,11 @@ function run_all(scratch: str, only: str) -> report.Report?
     # ignores are refused where code ci.yml runs and texts.yml does not names
     # one of them, and where the two workflows say otherwise than this check.
     text_scope.check(@r, present: walked)
+
+    # **The copies of the tree a living document tells somebody to make**
+    # (defect 2862, `tree_copy.hero`): each pattern of a `tar` copy anchored
+    # at the root, none leaving out a path git lists, the lanes left out.
+    tree_copy.check(@r, living: living, present: walked)
 
     # **M-rebel-library's final check** (2026-11-19, `superseded.hero`): the
     # new sentence in its homes, the retired wordings and `core` as a package
