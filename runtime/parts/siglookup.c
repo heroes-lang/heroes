@@ -107,19 +107,28 @@ static _Atomic(hero_dl_sym_fn) hero_dl_real_sym = NULL;
 static _Atomic(hero_dl_vsym_fn) hero_dl_real_vsym = NULL;
 
 /* The version glibc gave `dlsym` at its first release on this architecture,
- * tried after 2.34's. */
+ * tried after 2.34's. A machine not named here is refused by name (defect
+ * 2849): until then every other one was given GLIBC_2.0, a version no port
+ * younger than glibc 2.0 holds, and a port younger than 2.34 holds 2.34's
+ * neither: loongarch64's `dlsym` is GLIBC_2.36, linked against its first
+ * glibc and against 2.40 alike, where x86-64's is 2.2.5 and then 2.34 (`zig
+ * cc` 0.15.2's glibc, read by `objdump -T` on 2026-12-03). Its first call of
+ * `dlsym` would have ended the program with *the C library's own dlsym was
+ * not found*. A machine is added here with the version read for it. 64-bit
+ * POWER, named here until then, is refused first by `parts/sigjump_save.c`,
+ * and 32-bit x86 by `heroes_runtime.h`'s refcount. */
 #if defined(__x86_64__)
 #define HERO_DL_FIRST_VERSION "GLIBC_2.2.5"
-#elif defined(__aarch64__) || defined(__powerpc64__)
+#elif defined(__aarch64__)
 #define HERO_DL_FIRST_VERSION "GLIBC_2.17"
-#elif defined(__riscv)
+#elif defined(__riscv) && __riscv_xlen == 64
 #define HERO_DL_FIRST_VERSION "GLIBC_2.27"
 #elif defined(__arm__)
 #define HERO_DL_FIRST_VERSION "GLIBC_2.4"
 #elif defined(__s390x__)
 #define HERO_DL_FIRST_VERSION "GLIBC_2.2"
 #else
-#define HERO_DL_FIRST_VERSION "GLIBC_2.0"
+#error "the Heroes runtime names no first glibc version of dlsym for this machine (parts/siglookup.c, HERO_DL_FIRST_VERSION): add the version glibc's port gave it, as `objdump -T libc.so.6` names dlsym's oldest, once the machine runs the runtime's cases (defect 2849)"
 #endif
 
 /* Whether two names are the same bytes; compared here, since the sanitizer

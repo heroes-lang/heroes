@@ -340,8 +340,11 @@ function path_of(name: str, scope: Scope) -> str?
 # Fails `invalid` where a field is out of its range; `exists` where a unit, a
 # job or a service of that name is installed or loaded already; `permission`
 # where the system refuses (a system service asks an administrator);
-# `unsupported` where `manager` does, for a user's service, a working folder,
-# a variable or a restart at every exit on Windows, and for a restart at every
+# `unsupported` where `manager` does, for a user's service on systemd where
+# the user's own manager is not there to reach (neither
+# `DBUS_SESSION_BUS_ADDRESS` nor `XDG_RUNTIME_DIR` names it, as in a shell `su`
+# opened, or it does not run), for a user's service, a working folder, a
+# variable or a restart at every exit on Windows, and for a restart at every
 # exit not started at boot on launchd; `failed` with the system's words
 # otherwise. See also `remove`, `format_unit`, `format_job`.
 function install(d: Definition) -> ()?

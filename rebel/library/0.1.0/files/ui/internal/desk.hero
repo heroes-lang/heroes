@@ -13,6 +13,7 @@
 
 use bytes
 use image
+use os
 use time
 use ui
 use ui/hero_ui
@@ -899,6 +900,27 @@ test "notify: on the native side shown by the system, or refused by its words wh
     if refusal != ""
         skip_test(reason: refusal)
     shown.must()
+
+test "notify: on the native side of GTK 4 with no session bus named, refused by its own words before GIO is asked, which would launch a bus that outlives the program (defect 2717)"
+    if hero_ui.native_here() == 0
+        skip_test(reason: NO_NATIVE)
+
+    if os.system() == .darwin || os.system() == .windows
+        skip_test(reason: "a notification here needs no D-Bus session bus")
+
+    # Neither variable set, so `hero_ui_gtk_bus_named` answers no whatever
+    # the file system holds; Rebel's CI runs its Linux drivers inside
+    # `dbus-run-session` (`.github/workflows/rebel.yml`), which names one.
+    if !os.env("DBUS_SESSION_BUS_ADDRESS").is_err() || !os.env("XDG_RUNTIME_DIR").is_err()
+        skip_test(reason: "a session bus may be named here, by DBUS_SESSION_BUS_ADDRESS or XDG_RUNTIME_DIR's bus")
+    app @= ui.open(.native).must()
+    shown = ui.notify(@app, title: "Heroes", text: "a notification with no session bus named")
+    ui.close(@app).must()
+    assert fixture.code_of(shown) == ui.UNSUPPORTED
+    assert bytes.contains(
+        s: bytes.from_text(fixture.unsupported_words(shown)),
+        substr: bytes.from_text("no D-Bus session bus is named")
+    )
 
 test "appearance_of: light on the headless side until an input turns it dark, told once a turn and not for a turn to what it is (catalogue SY13)"
     app @= fixture.test_app()

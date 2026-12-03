@@ -744,7 +744,15 @@ typedef _Atomic int64_t HeroRefcount;
  * this file — the one every generated translation unit reads — at the three
  * includes it already had. */
 _Static_assert(sizeof(HeroRefcount) == sizeof(int64_t), "the refcount changed width");
-_Static_assert(_Alignof(HeroRefcount) == _Alignof(int64_t), "the refcount changed alignment");
+/* A machine whose atomic 64-bit integer is aligned otherwise than its
+ * `int64_t` is refused by its own words rather than built with another
+ * layout: 32-bit x86, whose `_Alignof(int64_t)` is 4 and whose
+ * `_Alignof(_Atomic(int64_t))` is 8 (`zig cc` 0.15.2, `-target
+ * x86-linux-gnu`, measured 2026-11-25 and 2026-12-03; defect 2849).
+ * Whether a 32-bit machine is one Heroes builds for is
+ * M-microcontroller-verdict's to rule
+ * (`docs/measurements/026-the-two-facts-a-32-bit-target-refuses.md`). */
+_Static_assert(_Alignof(HeroRefcount) == _Alignof(int64_t), "the Heroes runtime does not build for this machine: its refcount, an atomic 64-bit integer, must be laid out as int64_t is, and here the two are aligned differently (32-bit x86 aligns int64_t to 4 bytes and its atomic to 8)");
 _Static_assert(__atomic_always_lock_free(sizeof(HeroRefcount), 0),
                "a 64-bit atomic needs a lock here, and a str literal's block is read-only");
 

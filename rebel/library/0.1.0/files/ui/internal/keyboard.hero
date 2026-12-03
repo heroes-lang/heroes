@@ -10,6 +10,7 @@
 # nothing else.
 
 use bytes
+use os
 use time
 use ui
 use ui/hero_ui
@@ -476,4 +477,85 @@ test "set_focus and press_key: on the native side an editable combo box and a sp
     ui.press_key(@app, widget: count, shortcut: keyed("9", primary: false, shift: false)).must()
     ui.press_key(@app, widget: count, shortcut: keyed("Enter", primary: false, shift: false)).must()
     assert ui.value_of(app, widget: count).must() == 9
+    ui.close(@app).must()
+
+test "set_focus and press_key: on the native side Tab and Shift+Tab walk a text field, an editable combo box and a spin one stop each, as the headless side does (catalogue KB02, defect 2790)"
+    if hero_ui.native_here() == 0
+        skip_test(
+            reason: "no native user interface for this session: no window server, no window station that shows, or no display named"
+        )
+    app @= ui.open(.native).must()
+    w = ui.window(@app, title: "Keys", width: 300, height: 240).must()
+    field = ui.text_field(@app, into: w, text: "").must()
+    combo = ui.editable_combo(@app, into: w, items: ["red", "green"], text: "").must()
+    count = ui.spin(@app, into: w, least: 0, most: 100, value: 5).must()
+    refusal = fixture.unsupported_words(ui.set_focus(@app, widget: field))
+
+    if refusal != ""
+        ui.close(@app).must()
+        skip_test(reason: refusal)
+    tab = keyed("Tab", primary: false, shift: false)
+    back = keyed("Tab", primary: false, shift: true)
+
+    match ui.press_key(@app, widget: w, shortcut: tab)
+        .ok _ => _ = 0
+        .err e =>
+            assert e.code == ui.FAILED || e.code == ui.UNSUPPORTED
+            ui.close(@app).must()
+            skip_test(reason: e.msg)
+
+    # On GTK the combo's drop-down button took a second stop of its own,
+    # and the second Tab gave the combo again (defect 2790).
+    assert ui.focus_of(app, widget: w).must() == combo
+    ui.press_key(@app, widget: w, shortcut: tab).must()
+    assert ui.focus_of(app, widget: w).must() == count
+    ui.press_key(@app, widget: w, shortcut: back).must()
+    assert ui.focus_of(app, widget: w).must() == combo
+    ui.press_key(@app, widget: w, shortcut: back).must()
+    assert ui.focus_of(app, widget: w).must() == field
+    ui.close(@app).must()
+
+test "press_key: on the native side of GTK 4 an editable combo box's list opened by Alt+Down, an item chosen by the arrows and Return, the list closed by Escape, and the keys back in its entry each time (defect 2790)"
+    if hero_ui.native_here() == 0
+        skip_test(
+            reason: "no native user interface for this session: no window server, no window station that shows, or no display named"
+        )
+
+    if os.system() == .darwin || os.system() == .windows
+        skip_test(
+            reason: "Alt+Down is the GTK arm's own way into an editable combo box's list, which it took from the list's button"
+        )
+    app @= ui.open(.native).must()
+    w = ui.window(@app, title: "Keys", width: 300, height: 240).must()
+    combo = ui.editable_combo(@app, into: w, items: ["red", "green"], text: "").must()
+    count = ui.spin(@app, into: w, least: 0, most: 100, value: 5).must()
+    refusal = fixture.unsupported_words(ui.set_focus(@app, widget: combo))
+
+    if refusal != ""
+        ui.close(@app).must()
+        skip_test(reason: refusal)
+    opening = ui.Shortcut(key: "Down", primary: false, shift: false, alt: true)
+
+    match ui.press_key(@app, widget: combo, shortcut: opening)
+        .ok _ => _ = 0
+        .err e =>
+            assert e.code == ui.FAILED || e.code == ui.UNSUPPORTED
+            ui.close(@app).must()
+            skip_test(reason: e.msg)
+
+    ui.press_key(@app, widget: w, shortcut: keyed("Enter", primary: false, shift: false)).must()
+    assert ui.text_of(app, widget: combo).must() == "red"
+    assert ui.focus_of(app, widget: w).must() == combo
+    ui.press_key(@app, widget: combo, shortcut: opening).must()
+    ui.press_key(@app, widget: w, shortcut: keyed("Down", primary: false, shift: false)).must()
+    ui.press_key(@app, widget: w, shortcut: keyed("Escape", primary: false, shift: false)).must()
+    assert ui.text_of(app, widget: combo).must() == "red"
+    assert ui.focus_of(app, widget: w).must() == combo
+    ui.press_key(@app, widget: combo, shortcut: opening).must()
+    ui.press_key(@app, widget: w, shortcut: keyed("Down", primary: false, shift: false)).must()
+    ui.press_key(@app, widget: w, shortcut: keyed("Enter", primary: false, shift: false)).must()
+    assert ui.text_of(app, widget: combo).must() == "green"
+    assert ui.focus_of(app, widget: w).must() == combo
+    ui.press_key(@app, widget: w, shortcut: keyed("Tab", primary: false, shift: false)).must()
+    assert ui.focus_of(app, widget: w).must() == count
     ui.close(@app).must()

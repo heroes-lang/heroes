@@ -213,6 +213,7 @@ typedef union hero_ui_gtk_iter {
 #define HERO_GTK_SORT_ASCENDING 0
 #define HERO_GTK_SORT_DESCENDING 1
 #define HERO_GTK_ALIGN_START 1
+#define HERO_GTK_PHASE_CAPTURE 1
 #define HERO_GTK_PHASE_BUBBLE 2
 #define HERO_GTK_EVENT_SEQUENCE_CLAIMED 1
 #define HERO_GTK_SHORTCUT_SCOPE_GLOBAL 2
@@ -243,6 +244,8 @@ typedef union hero_ui_gtk_iter {
 #define HERO_GDK_KEY_SHIFT_L 0xFFE1u
 #define HERO_GDK_KEY_CONTROL_L 0xFFE3u
 #define HERO_GDK_KEY_ALT_L 0xFFE9u
+#define HERO_GDK_KEY_DOWN 0xFF54u
+#define HERO_GDK_KEY_KP_DOWN 0xFF99u
 /* Xlib's numbers, read from libX11 1.8.12's headers (Debian 13, arm64). */
 #define HERO_X_CLIENT_MESSAGE 33
 #define HERO_X_CONFIGURE_NOTIFY 22
@@ -364,6 +367,9 @@ typedef struct hero_ui_gtk_functions {
     void *(*menu_button_new)(void);
     void (*menu_button_set_popover)(void *button, void *popover);
     void (*menu_button_popdown)(void *button);
+    void (*menu_button_popup)(void *button);
+    void (*widget_set_focusable)(void *widget, int focusable);
+    int (*widget_is_ancestor)(void *widget, void *ancestor);
     void (*scrolled_window_set_max_content_height)(void *scrolled, int height);
     void (*scrolled_window_set_propagate_natural_height)(void *scrolled, int propagate);
     void (*list_box_append)(void *box, void *child);
@@ -894,6 +900,9 @@ static void hero_ui_gtk_load(void) {
     HERO_UI_GTK_NEED(menu_button_new, "gtk_menu_button_new");
     HERO_UI_GTK_NEED(menu_button_set_popover, "gtk_menu_button_set_popover");
     HERO_UI_GTK_NEED(menu_button_popdown, "gtk_menu_button_popdown");
+    HERO_UI_GTK_NEED(menu_button_popup, "gtk_menu_button_popup");
+    HERO_UI_GTK_NEED(widget_set_focusable, "gtk_widget_set_focusable");
+    HERO_UI_GTK_NEED(widget_is_ancestor, "gtk_widget_is_ancestor");
     HERO_UI_GTK_NEED(scrolled_window_set_max_content_height, "gtk_scrolled_window_set_max_content_height");
     HERO_UI_GTK_NEED(scrolled_window_set_propagate_natural_height, "gtk_scrolled_window_set_propagate_natural_height");
     HERO_UI_GTK_NEED(frame_new, "gtk_frame_new");
@@ -1571,6 +1580,7 @@ static hero_ui_native *hero_ui_gtk_tray_of_node(const hero_ui_native *node);
 static int64_t hero_ui_gtk_tray_click(hero_ui_native *tray, const hero_ui_native *item);
 static void hero_ui_gtk_session_watch(void);
 static void hero_ui_gtk_session_unwatch(void);
+static bool hero_ui_gtk_bus_named(void);
 
 /* Above 0 while `inject` acts, so a slider moved to where it stands is told. */
 static _Thread_local int64_t hero_ui_gtk_injecting;
@@ -2251,14 +2261,61 @@ static int64_t hero_ui_gtk_combo_text_choice(const hero_ui_native *combo) {
     return -1;
 }
 
+/* Alt+Down in editable combo box `data`'s entry: its list opened, the keys
+ * given to its first item, as GTK 3's combo box with an entry opened it. */
+static int hero_ui_gtk_combo_keyed(void *widget, void *arguments, void *data) {
+    hero_ui_native *combo = hero_ui_find((int64_t)(intptr_t)data);
+
+    (void)widget;
+    (void)arguments;
+    if (combo == NULL || combo->kind != HERO_UI_EDITABLE_COMBO || combo->drop == NULL || !combo->enabled) {
+        return 0;
+    }
+    hero_ui_gtk.menu_button_popup(combo->drop);
+    return 1;
+}
+
+/* Editable combo box `data`'s list closed: where the keys were in the list,
+ * or nowhere, they go back to its entry. GTK gives them to the drop-down
+ * button, which takes none here, and would otherwise move them on to the
+ * next widget once the list is gone. */
+static void hero_ui_gtk_combo_closed(void *popover, void *data) {
+    hero_ui_native *combo = hero_ui_find((int64_t)(intptr_t)data);
+    hero_ui_native *window = combo != NULL ? hero_ui_find(combo->window) : NULL;
+    void *focus;
+
+    if (combo == NULL || combo->kind != HERO_UI_EDITABLE_COMBO || combo->drop == NULL || hero_ui_gtk.widget_get_parent(popover) != combo->drop || window == NULL || window->widget == NULL) {
+        return;
+    }
+    focus = hero_ui_gtk.root_get_focus(window->widget);
+    if (focus == NULL || focus == popover || hero_ui_gtk.widget_is_ancestor(focus, popover)) {
+        (void)hero_ui_gtk.widget_grab_focus(combo->inner);
+    }
+}
+
 /* Makes editable combo box `made`: a `GtkBox` of a `GtkEntry` and a
  * `GtkMenuButton`, whose popover holds the items as a `GtkListBox` of
  * labels; GTK 4 has no widget that is both (`GtkDropDown` only searches its
  * items, and `GtkComboBox` with an entry and `GtkEntryCompletion` are
- * deprecated since 4.10). Its items' texts stand in a `GtkStringList`. */
+ * deprecated since 4.10). Its items' texts stand in a `GtkStringList`.
+ *
+ * ONE STOP OF THE TAB ORDER, its entry's, as an editable combo box is on
+ * macOS, on Windows and on the headless side (defect 2790): the menu
+ * button's own button, its first child (`menubutton` holds `button.toggle`,
+ * its documented nodes), takes no keys, while the list it opens does, so a
+ * person on the keyboard opens it by Alt+Down in the entry, moves through
+ * the items by the arrows and chooses one by Return, and Escape closes it;
+ * the keys go back to the entry when the list closes. `can-focus` false on
+ * the menu button would shut the list out too: GTK asks it of every
+ * ancestor of the widget given the keys (`gtk/gtkwidget.c`,
+ * `get_effective_can_focus`, 4.18.6), and the popover's parent is the menu
+ * button. */
 static bool hero_ui_gtk_make_combo(hero_ui_native *made) {
+    static const unsigned opening[] = {HERO_GDK_KEY_DOWN, HERO_GDK_KEY_KP_DOWN};
     void *popover = hero_ui_gtk.popover_new();
     void *scroll = hero_ui_gtk.scrolled_window_new();
+    void *button;
+    void *keys;
 
     made->widget = hero_ui_gtk.box_new(HERO_GTK_ORIENTATION_HORIZONTAL, 0);
     made->inner = hero_ui_gtk.entry_new();
@@ -2268,6 +2325,27 @@ static bool hero_ui_gtk_make_combo(hero_ui_native *made) {
     if (popover == NULL || scroll == NULL || made->widget == NULL || made->inner == NULL || made->drop == NULL || made->choices == NULL || made->strings == NULL) {
         return false;
     }
+    button = hero_ui_gtk.widget_get_first_child(made->drop);
+    keys = button != NULL ? hero_ui_gtk.shortcut_controller_new() : NULL;
+    if (keys == NULL) {
+        return false;
+    }
+    hero_ui_gtk.widget_set_focusable(button, 0);
+    /* Ahead of the entry's own keys, which see them first otherwise; the
+     * box owns the controller from here on. */
+    hero_ui_gtk.event_controller_set_propagation_phase(keys, HERO_GTK_PHASE_CAPTURE);
+    hero_ui_gtk.widget_add_controller(made->widget, keys);
+    for (size_t i = 0; i < sizeof opening / sizeof opening[0]; i += 1) {
+        void *trigger = hero_ui_gtk.keyval_trigger_new(opening[i], HERO_GDK_ALT_MASK);
+        void *action = hero_ui_gtk.callback_action_new((hero_ui_gtk_callback)hero_ui_gtk_combo_keyed, (void *)(intptr_t)made->id, NULL);
+        void *shortcut = trigger != NULL && action != NULL ? hero_ui_gtk.shortcut_new(trigger, action) : NULL;
+
+        if (shortcut == NULL) {
+            return false;
+        }
+        hero_ui_gtk.shortcut_controller_add_shortcut(keys, shortcut);
+    }
+    hero_ui_gtk_connect(popover, "closed", (hero_ui_gtk_callback)hero_ui_gtk_combo_closed, made->id);
     hero_ui_gtk.widget_set_hexpand(made->inner, 1);
     hero_ui_gtk.list_box_set_selection_mode(made->choices, 0);
     hero_ui_gtk.scrolled_window_set_policy(scroll, HERO_GTK_POLICY_NEVER, HERO_GTK_POLICY_AUTOMATIC);
@@ -9401,7 +9479,8 @@ int64_t hero_ui_arm_print_words(char *words, int64_t count) {
  * window and each new one as it maps. A notification goes to the desktop's
  * notification server, `org.freedesktop.Notifications` on the session bus,
  * as libnotify hands it, so no application id is needed (GTK's
- * `GNotification` asks one). The appearance is GTK's: 4.20's
+ * `GNotification` asks one), and only where a session bus is named, so none
+ * is launched (`hero_ui_gtk_bus_named`). The appearance is GTK's: 4.20's
  * `gtk-interface-color-scheme` where GTK has it, else the dark variant GTK
  * draws (`gtk-application-prefer-dark-theme`, or a theme named dark);
  * turning it sets `gtk-application-prefer-dark-theme`, and its turns are told
@@ -9491,6 +9570,13 @@ int64_t hero_ui_arm_notify(const uint8_t *title, int64_t title_count, const uint
         hero_layer_free(heading);
         hero_layer_free(said);
         return HERO_UI_LIMIT;
+    }
+    /* Asked before GIO is, which would launch a bus of its own that outlives
+     * the program (defect 2717). */
+    if (!hero_ui_gtk_bus_named()) {
+        hero_layer_free(heading);
+        hero_layer_free(said);
+        return hero_ui_refused(HERO_UI_UNSUPPORTED, "no D-Bus session bus is named (neither DBUS_SESSION_BUS_ADDRESS nor XDG_RUNTIME_DIR's bus), and a notification reaches the desktop through org.freedesktop.Notifications on one");
     }
     bus = hero_ui_gtk.bus_get_sync(HERO_G_BUS_TYPE_SESSION, NULL, &error);
     if (bus == NULL) {
@@ -9751,9 +9837,8 @@ int64_t hero_ui_arm_set_label_for(int64_t id, int64_t label) {
  * GTK 4.8), so a case runs the handler a person's drop runs; a drag by the
  * person's mouse is unrun under Xvfb. */
 
-/* GDK's `GDK_ACTION_COPY`, and GTK's `GTK_PHASE_CAPTURE`. */
+/* GDK's `GDK_ACTION_COPY`. */
 #define HERO_GDK_ACTION_COPY 1
-#define HERO_GTK_PHASE_CAPTURE 1
 
 /* The window of number `data` while `target` is still its drop target. */
 static hero_ui_native *hero_ui_gtk_drop_window(void *target, void *data) {
@@ -10576,7 +10661,32 @@ static void hero_ui_gtk_tray_hide(hero_ui_native *tray) {
 
 /* Whether a D-Bus session bus is named, so that GIO finds it without
  * launching one of its own (`dbus-launch`'s autolaunch): a bus it launched
- * would hold no watcher and no session manager. */
+ * would hold no watcher, no session manager and no notification server, and
+ * it outlives the program, one `dbus-daemon` left per process under Xvfb
+ * (defect 2717, measured 2026-11-23). Every lookup of the arm's own asks this
+ * first: the tray's, the session's end's, the documents' and the
+ * notification's.
+ *
+ * GTK'S OWN LOOKUPS DO NOT, and the arm cannot keep them from launching one.
+ * Read in GTK 4.18.6's and GLib 2.84.4's sources, 2026-12-03: on X11 GTK asks
+ * the session bus for the accessibility bus's address before X11's
+ * `AT_SPI_BUS` property, at the first accessible a widget makes
+ * (`gtk/a11y/gtkatspicontext.c`, `get_bus_address`), and GDK asks it for the
+ * file transfer portal at a drop (`gdk/filetransferportal.c`) and for each
+ * portal it weighs (`gdk/gdk.c`, `check_portal_interface`); GIO finds the bus
+ * in the environment alone, `DBUS_SESSION_BUS_ADDRESS` read at every lookup
+ * and a launch where it is unset and XDG_RUNTIME_DIR holds no `bus`
+ * (`gio/gdbusaddress.c`, `g_dbus_address_get_for_bus_sync`). So the one lever
+ * is that variable set before `gtk_init_check`, for the program's life, a
+ * write of the process's environment, which the runtime's doors refuse
+ * (`hero_os.h`, `hero_sys.h`): in C a write beside another thread's read is
+ * undefined, and design.md §1.12 puts that before a daemon left behind, which
+ * corrupts nothing of the program's. GTK's switches are
+ * the environment's too (`GTK_A11Y`, `GDK_DEBUG=no-portals`), and 4.18's
+ * `gtk_disable_portals` is for portal implementations alone, its documentation
+ * says, and leaves the accessibility bus's lookup. A program run on X11 with
+ * no session bus named meets the launch every GTK 4 program meets there;
+ * `dbus-run-session` names one for it, as the CI's Linux legs do. */
 static bool hero_ui_gtk_bus_named(void) {
     const char *runtime = getenv("XDG_RUNTIME_DIR");
     char path[4096];
