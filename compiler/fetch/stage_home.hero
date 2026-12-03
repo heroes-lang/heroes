@@ -43,17 +43,19 @@ function folder_shown(program: str) -> str
 # Whether a tree can be placed under `home`, the program's `heroes.packages`:
 # a name of the author's standing there, a file or a link to one or to
 # nothing, refuses the run at exit 1 with what stands named, as a name at a
-# tree's key does (defect 2506's words and code, `fetch/edited.hero`), and
-# nothing is placed (defect 2538). Until then `mkdir` failed on it and the
-# run was the tool's, `cannot_place` at exit 2 with the system's number 17.
-# **A link to a folder there as well** (defect 2574), told with why: the
-# trees went where it led, outside the program's folder.
+# tree's key does (defect 2506's words, `fetch/edited.hero`), and nothing is
+# placed (defect 2538). Until then `mkdir` failed on it and the run was the
+# tool's, `cannot_place` at exit 2 with the system's number 17. **A link to a
+# folder there as well** (defect 2574), told with why: the trees went where
+# it led, outside the program's folder. Its code is `place_taken`, a name in
+# the way (defect 2859); `sum_mismatch` until then, which names a tree that
+# sums to another, and no tree was asked here.
 function placeable(home: str) -> ()?
     blocked = standing.home_blocked(home)
 
     if blocked == .nothing
         return ok()
     return fail(
-        code: "sum_mismatch",
+        code: "place_taken",
         msg: "the program's packages would be placed in `" + home + "`, where " + standing.said(blocked, path: home) + " stands" + standing.home_reason(blocked, before: ", and ") + "; it is yours, so nothing was placed there: move it out of the program's folder to keep it, or remove it to have the packages placed"
     )
