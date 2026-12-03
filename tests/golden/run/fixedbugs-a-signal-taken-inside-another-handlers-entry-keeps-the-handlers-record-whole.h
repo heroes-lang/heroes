@@ -13,7 +13,21 @@
  * under the sanitizer; at `-O2` the rounds are three times as many, since
  * there each is short. POSIX's signals and
  * threads, which a platform without them lacks: such a platform is told the
- * header is missing and skips the case. Nothing here allocates or prints. */
+ * header is missing and skips the case. Nothing here allocates or prints.
+ *
+ * Added 2026-12-03, defect 3043: the pace above bet on the host. Where a
+ * host takes longer than the gap to handle one send, the sends nest without
+ * bound and the case's own C runs off its stack: this header driven by a C
+ * `main` with no Heroes runtime died so 10 runs of 10 in an x86-64
+ * container this Mac emulates, exit 139 with nothing said, the signature
+ * of the case's one red at `-O0` on the CI's Linux x86-64 leg, whose host
+ * was not measured. So the sender now holds one
+ * send in flight, waiting until it is counted before the gap, and holds
+ * while the handler last ran more than `TKR_DEEP` below `tkr_run`'s frame,
+ * which it notes at every count: a host of any speed nests a bounded depth.
+ * The case keeps its power: on this Mac at `-O0`, the same sender in a copy
+ * that reports the depth ran the handler 15 KiB deep at most, and the
+ * runtime before step 265d was refused by this case as by its first sender. */
 #if defined(__APPLE__)
 #define _DARWIN_C_SOURCE 1
 #elif !defined(_GNU_SOURCE)
@@ -28,6 +42,7 @@
 #include <time.h>
 #define TKR_LEFT 8
 #define TKR_BELOW 64
+#define TKR_DEEP ((uintptr_t)256 << 10)
 #if defined(__has_feature)
 #if __has_feature(address_sanitizer)
 #define TKR_GAP_NS 20000
@@ -52,6 +67,10 @@ static sigjmp_buf tkr_env;
 static atomic_long tkr_prof = 0;
 static atomic_int tkr_done = 0;
 static pthread_t tkr_target;
+/* Where the SIGPROF handler last ran, and `tkr_run`'s frame, which the
+ * sender reads the depth against. */
+static _Atomic uintptr_t tkr_at = 0;
+static uintptr_t tkr_top = 0;
 
 static void tkr_alarm(int sig) {
     (void)sig;
@@ -60,6 +79,8 @@ static void tkr_alarm(int sig) {
 
 static void tkr_count(int sig) {
     (void)sig;
+    volatile char here = 0;
+    atomic_store(&tkr_at, (uintptr_t)&here);
     atomic_fetch_add(&tkr_prof, 1);
 }
 
@@ -72,7 +93,13 @@ static int64_t tkr_now(void) {
 static void *tkr_send(void *unused) {
     (void)unused;
     while (!atomic_load(&tkr_done)) {
+        for (uintptr_t at = atomic_load(&tkr_at); at < tkr_top && tkr_top - at > TKR_DEEP && !atomic_load(&tkr_done);
+             at = atomic_load(&tkr_at)) {
+        }
+        long seen = atomic_load(&tkr_prof);
         if (pthread_kill(tkr_target, SIGPROF) != 0) break;
+        while (atomic_load(&tkr_prof) == seen && !atomic_load(&tkr_done)) {
+        }
         if (TKR_GAP_NS > 0) {
             int64_t until = tkr_now() + TKR_GAP_NS;
             while (tkr_now() < until) {
@@ -104,6 +131,9 @@ static inline int64_t tkr_run(int64_t rounds) {
     sa.sa_flags = SA_NODEFER;
     if (sigaction(SIGPROF, &sa, NULL) != 0) return -1;
     tkr_target = pthread_self();
+    volatile char top = 0;
+    tkr_top = (uintptr_t)&top;
+    atomic_store(&tkr_at, tkr_top);
     sigset_t prof, was;
     sigemptyset(&prof);
     sigaddset(&prof, SIGPROF);
