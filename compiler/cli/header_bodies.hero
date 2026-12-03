@@ -74,7 +74,16 @@ function of_dump(dumped: str) -> [Body]
 
                 if top.kind == "FunctionDecl" && !top.implicit && top.name.len() > 0
                     found @ found.push(
-                        Body(name: top.name, file: place.file, line: place.line, inline: dump_tops.holds(top.flags, word: "inline"), calls: [], objects: [], reads: [], writes: [])
+                        Body(
+                            name: top.name,
+                            file: place.file,
+                            line: place.line,
+                            inline: dump_tops.holds(top.flags, word: "inline"),
+                            calls: [],
+                            objects: [],
+                            reads: [],
+                            writes: []
+                        )
                     )
                     bodied @ bodied.push(false)
                     current @ found.len() - 1
@@ -133,6 +142,32 @@ function refers(body: Body, name: str) -> bool
             return true
 
     return false
+
+# The body `from` reaches through the bodies the header list defines, itself
+# first, that names `name`, breadth first; absent where none does. Asked by
+# `cli/header_needs.hero` and `cli/layer_route.hero` of a binding's start.
+function reaching(bodies: [Body], from: str, name: str) -> Body?
+    queue: [str] @= [from]
+    seen: {str: bool} @= {}
+    seen[from] @ true
+    at: i64 @= 0
+
+    while at < queue.len()
+        body = body_of(bodies, name: queue[at])
+        at @ at + 1
+
+        if body.is_err()
+            continue
+
+        if refers(body.must(), name: name)
+            return body
+
+        for callee in body.must().calls
+            if seen[callee].is_err()
+                seen[callee] @ true
+                queue @ queue.push(callee)
+
+    return fail(code: "none", msg: "no body it reaches names it")
 
 function is_top(row: str) -> bool
     return row.len() >= 2 && (row[0] == '|' || row[0] == '`') && row[1] == '-'

@@ -20,14 +20,11 @@
 # every file they reach, the platform's own headers among them, since one of
 # those can name a file a folder of the program's holds.
 #
-# **Each name is found as clang finds it**: a quoted one from its includer's
-# folder first, then, as an angled one is, through the search clang prints
-# for the unit's own words (`clang -E -v` over an empty file, which opens no
-# header; `package_reads.toolchain_own`); an absolute one where it stands; an
-# `#include_next` from the folder after the one that found its includer. A
-# folder or a link to nothing at a name is passed over, as clang's search
-# passes over it. A file found is read once; one `#embed` names is data and
-# is not read; a FIFO, a socket, a device or a link to one is refused.
+# **Each name is found as clang finds it** (`cli/include_place.hero`),
+# through the search clang prints for the unit's own words (`clang -E -v`
+# over an empty file, which opens no header; `package_reads.toolchain_own`).
+# A file found is read once; one `#embed` names is data and is not read; a
+# FIFO, a socket, a device or a link to one is refused.
 #
 # **Who is told**: a name the walk reached from a group's header is refused
 # on that group, `ffi_header_refused`, as its header is; one only the
@@ -42,10 +39,10 @@
 use ast
 use cli/compile
 use cli/compiling
-use cli/given_path
 use cli/group_file
 use cli/header_stands
 use cli/include_lines
+use cli/include_place
 use cli/include_told
 use cli/layer_bound
 use cli/layer_declared
@@ -72,12 +69,6 @@ record Visit
     at: i64
     group: i64
     depth: i64
-
-# A name's first place in clang's order, `path` "" where it has none.
-record Place
-    path: str
-    at: i64
-    special: bool
 
 # What the walk holds while it reads; and, for what a group binds of the
 # platform layer (panel 260, `cli/layer_bound.hero`), every file each file
@@ -196,11 +187,19 @@ function told(t: toolchain.Toolchain, under: compiling.Compiling, headers: [str]
 
             if !group.is_err()
                 out @ out.push(
-                    diag.new_diagnostic(code: "ffi_header_refused", message: include_told.of_group(one, header: headers[one.group], includer: includer), span: group.must().span)
+                    diag.new_diagnostic(
+                        code: "ffi_header_refused",
+                        message: include_told.of_group(one, header: headers[one.group], includer: includer),
+                        span: group.must().span
+                    )
                 )
         else if include_told.within(place: one.place, folders: folders)
             out @ out.push(
-                diag.new_diagnostic(code: "shadowed_header", message: include_told.of_opening(one, where: ", in a folder this build names,", includer: includer), span: token.Span(start: 0, end: 0))
+                diag.new_diagnostic(
+                    code: "shadowed_header",
+                    message: include_told.of_opening(one, where: ", in a folder this build names,", includer: includer),
+                    span: token.Span(start: 0, end: 0)
+                )
             )
         else
             return fail(
@@ -271,7 +270,7 @@ function read(@w: Walk, visit: Visit)
 # `asked` found from `from`: refused where it stands as no file, read later
 # where it is a file not read yet and no `#embed`'s data.
 function entered(@w: Walk, asked: include_lines.Asked, from: Visit)
-    place = found(asked, from: from, search: w.search)
+    place = include_place.found(asked, includer: from.path, at: from.at, search: w.search)
 
     if place.path.len() == 0
         return
@@ -281,7 +280,13 @@ function entered(@w: Walk, asked: include_lines.Asked, from: Visit)
         if w.seen["!" + key].is_err()
             w.seen["!" + key] @ true
             w.out @ w.out.push(
-                include_told.Stop(asked: asked, place: place.path, includer: from.path, depth: from.depth, group: from.group)
+                include_told.Stop(
+                    asked: asked,
+                    place: place.path,
+                    includer: from.path,
+                    depth: from.depth,
+                    group: from.group
+                )
             )
         return
 
@@ -297,38 +302,6 @@ function entered(@w: Walk, asked: include_lines.Asked, from: Visit)
     w.seen[key] @ true
     w.pending @ w.pending.push(Visit(path: place.path, at: place.at, group: from.group, depth: from.depth + 1))
 
-# The first place clang's search meets for `asked` from `from`.
-function found(asked: include_lines.Asked, from: Visit, search: [str]) -> Place
-    if given_path.rooted(asked.name)
-        return place_at(asked.name, at: -1)
-    start: i64 @= 0
-
-    if asked.next && from.at >= 0
-        start @ from.at + 1
-    else if !asked.angled && from.path.len() > 0
-        here = place_at(joined(folder: folder_of(from.path), name: asked.name), at: -1)
-
-        if here.path.len() > 0
-            return here
-
-    for at in range(from: start, to: search.len())
-        one = place_at(joined(folder: search[at], name: asked.name), at: at)
-
-        if one.path.len() > 0
-            return one
-
-    return Place(path: "", at: -1, special: false)
-
-# What stands at `path` as a place the search stops at: a file, or no file
-# clang can read; neither where nothing, a folder or a link to nothing is.
-function place_at(path: str, at: i64) -> Place
-    if stands.is_special(path)
-        return Place(path: path, at: at, special: true)
-
-    if stands.is_file(path)
-        return Place(path: path, at: at, special: false)
-    return Place(path: "", at: -1, special: false)
-
 function index_of(list: [str], name: str) -> i64
     for at in range(from: 0, to: list.len())
         if list[at] == name
@@ -336,39 +309,22 @@ function index_of(list: [str], name: str) -> i64
 
     return -1
 
-function folder_of(path: str) -> str
-    at: i64 @= path.len()
-
-    while at > 0 && path[at - 1] != '/' && path[at - 1] != '\\'
-        at @ at - 1
-
-    if at == 0
-        return "."
-
-    if at == 1
-        return "/"
-    return path.slice(from: 0, to: at - 1)
-
-function joined(folder: str, name: str) -> str
-    if folder.len() > 0 && (folder[folder.len() - 1] == '/' || folder[folder.len() - 1] == '\\')
-        return folder + name
-    return folder + "/" + name
-
 ## Tests
 
 test "a name is found where clang's search meets it first, its includer's folder before the search for a quoted one (defect d-lane-blocking-small-2)"
     dir = "build/selftest-include-stands"
-    assert folder_of("app/x.h") == "app" && folder_of("x.h") == "." && folder_of("/x.h") == "/"
-    assert joined(folder: "app/", name: "y.h") == "app/y.h" && joined(folder: "app", name: "y.h") == "app/y.h"
+    assert include_place.folder_of("app/x.h") == "app" && include_place.folder_of("x.h") == "." && include_place.folder_of("/x.h") == "/"
+    assert include_place.joined(folder: "app/", name: "y.h") == "app/y.h" && include_place.joined(folder: "app", name: "y.h") == "app/y.h"
     assert include_told.within(place: "app/sub/../y.h", folders: ["app"]) && !include_told.within(place: "apple/y.h", folders: ["app"])
     assert include_told.within(place: "y.h", folders: ["."]) && !include_told.within(place: "../y.h", folders: ["."])
     assert include_told.file_said(path: "/r/runtime/heroes_runtime.h", runtime: "/r/runtime/", named: [], search: []) == "the runtime's `heroes_runtime.h`"
     assert include_told.file_said(path: "/sdk/usr/include/sys/types.h", runtime: "rt", named: [], search: ["/sdk", "/sdk/usr/include"]) == "`<sys/types.h>`"
     assert include_told.file_said(path: "/opt/inc/x.h", runtime: "rt", named: ["/opt/inc"], search: ["/opt/inc"]) == "`/opt/inc/x.h`"
     assert include_told.file_said(path: "app/x.h", runtime: "rt", named: ["app"], search: ["app"]) == "`app/x.h`"
-    none = found(
+    none = include_place.found(
         include_lines.Asked(name: "none.h", angled: false, next: false, embed: false, question: false),
-        from: Visit(path: "", at: -1, group: -1, depth: 0),
+        includer: "",
+        at: -1,
         search: [dir]
     )
     assert none.path == ""
