@@ -512,6 +512,41 @@ test "what stands where a file is read is told as what it is, and the door waits
 
     assert !process.remove_tree(dir).is_err()
 
+# Defect 2586: a reader of the compiler that reads a file it does not
+# compile tells a file the system refused with that read's own reason, read
+# on the line after it, never *could not read* and the path alone; the key's
+# door and the source's alike. A mode of 000 refuses an ordinary user on this
+# Mac and on Linux; as root, and on Windows, the file reads, and nothing is
+# refused to be told. The mode is given back before anything is asserted.
+test "a file the system refuses to read is told with the read's own reason (defect 2586)"
+    dir = "build/selftest-reading-refused-2586"
+    path = dir + "/afile"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    assert !write_file(path: path, text: "a file\n").is_err()
+    assert !files.set_mode(path: path, mode: 0).is_err()
+    told = text_of(path)
+    keyed_told = key_of(path)
+    shown = source_text(path)
+    assert !files.set_mode(path: path, mode: 420).is_err()
+    assert !process.remove_tree(dir).is_err()
+
+    if !told.is_err()
+        return
+    refusal = "could not read " + path + ": the operating system's own reason is 13 (13 is a file this user may not read, on Linux and macOS)"
+
+    match told
+        .ok _  => assert false
+        .err e => assert e.code == "read_failed" && e.msg == refusal
+
+    match keyed_told
+        .ok _  => assert false
+        .err e => assert e.code == "read_failed" && e.msg == refusal
+
+    match shown
+        .ok _  => assert false
+        .err e => assert e.code == "read_failed" && e.msg == refusal
+
 # Defect d-windows-ci-4-1: a chain of links that ends at nothing is *a link
 # to nothing* however it gets there, and one that loops is told as a loop, on
 # every platform. Windows' open follows a chain and answered no landing for
