@@ -1,0 +1,72 @@
+# The value probe's text of a program's unit: the unit as the build compiled
+# it, with every root of the compiler's own C that reaches past the runtime
+# defused and the shim's `main` renamed, so dead-stripping drops whatever
+# reaches another module or a C library and the driver's `main` is the one
+# that runs (design.md §4.19, §1.12; panel 216's R1; defects 2146 and 3047).
+# `emit/value_probe.hero`'s `unit_text` applies the four rewrites in turn,
+# and says why each is needed; `emit/probe_roots.hero` holds every root a
+# unit can carry, with its answer.
+#
+# Split out of `emit/value_probe.hero` on 2026-12-03, when defect 2881's
+# formatter took that file past §11's 300 lines.
+
+use bytes
+use emit/bound_value
+use emit/c_main
+use emit/extern_refs
+use emit/thunk_text
+
+# What `main` is called in the probe's copy of a unit, so the driver's is the
+# one that runs.
+constant HIDDEN_MAIN: str
+    "hero_probe_hidden_main"
+
+function unused_refs(tu_text: str) -> str
+    head = extern_refs.HEAD
+    at = bytes.locate(text: tu_text, needle: head, from: 0)
+
+    if at.is_err()
+        return tu_text
+    rest = tu_text.slice(from: at.must() + head.len(), to: tu_text.len())
+    return tu_text.slice(from: 0, to: at.must()) + extern_refs.UNUSED_HEAD + rest
+
+# Every whole line of `text` that opens a shim, written to open `HIDDEN_MAIN`
+# instead: a root unit holds one, any other unit none.
+function main_hidden(text: str) -> str
+    return replaced(
+        text: text,
+        needle: "\n" + c_main.opening("main") + "\n",
+        with: "\n" + c_main.opening(HIDDEN_MAIN) + "\n"
+    )
+
+# Every line of `text` that opens a callback's door (`emit/thunk_text.hero`),
+# written to open the probe's: a unit holds one per function it hands C. Asked
+# at a line's start, where the thunk's text writes it, so no string the
+# program holds is rewritten: a literal stands inside `HERO_STR_STATIC`, and a
+# line end inside one is the escape `\n`.
+function doors_probed(text: str) -> str
+    return replaced(text: text, needle: "\n" + thunk_text.DOOR, with: "\n" + thunk_text.PROBED_DOOR)
+
+# The whole line that opens the list of bound functions' values
+# (`emit/bound_value.hero`), written to open a function nothing calls: a unit
+# of a program that hands C a function holds one where it takes a bound
+# function as a value.
+function values_unlisted(text: str) -> str
+    return replaced(text: text, needle: "\n" + bound_value.ADDING + "\n", with: "\n" + bound_value.PROBED_ADDING + "\n")
+
+# `text` with every `needle` written `with`, left to right, none overlapping.
+function replaced(text: str, needle: str, with: str) -> str
+    pieces: [str] @= []
+    from: i64 @= 0
+
+    while true
+        found = bytes.locate(text: text, needle: needle, from: from)
+
+        if found.is_err()
+            break
+        pieces @ pieces.push(text.slice(from: from, to: found.must()))
+        pieces @ pieces.push(with)
+        from @ found.must() + needle.len()
+
+    pieces @ pieces.push(text.slice(from: from, to: text.len()))
+    return pieces.join("")

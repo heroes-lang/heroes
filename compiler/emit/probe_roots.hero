@@ -38,11 +38,13 @@
 # with the `_` C reserves (`.init_array`, `__mod_init_func`), so this file's
 # own list is no root. No literal of this file spells an attribute's word,
 # so the emitter's reserved names stay those it writes (`emit/macro_guard.hero`,
-# defect 2333).
+# defect 2333). The C text is cut into those words by `emit/c_scan.hero`,
+# split out of this file on 2026-12-03 (defect 2881's formatter).
 
 use bytes
 use cli/process
 use cli/strings
+use emit/c_scan
 use emit/c_words
 use module/reading
 
@@ -68,13 +70,6 @@ constant SECTIONS: [str]
         "no_dead_strip"
     ]
 
-# An identifier of C, where it opens in its text, and whether it is spelled
-# as a section's or a directive's word: after a `.`, or opening with `_`.
-record Word
-    text: str
-    at: i64
-    marked: bool
-
 # What an attribute's brackets hold: from the byte after they open to the one
 # that closes them.
 record Span
@@ -94,18 +89,78 @@ record Site
 # what the root reaches, read in the code that writes it.
 function sites() -> [Site]
     return [
-        Site(path: "runtime/heroes_runtime.h", word: "used", count: 1, answer: "defused: `HERO_CB_DOOR_IN`'s descriptor where a switch is written, which the probe writes as `HERO_CB_DOOR_PROBED` (`thunk_text.PROBED_DOOR`, defect 3047)")
-        Site(path: "compiler/emit/extern_refs.hero", word: "used", count: 1, answer: "defused: `hero_extern_refs`, `HEAD`, which the probe writes as `UNUSED_HEAD` (panel 216's R1)")
-        Site(path: "compiler/emit/bound_value.hero", word: "constructor", count: 1, answer: "defused: `hero_cbv_add`, `ADDING`, which names each bound function a unit takes as a value and its adapter, and which the probe writes as `PROBED_ADDING` (defect 3047)")
-        Site(path: "compiler/emit/typeorder.hero", word: "used", count: 1, answer: "reaches nothing: `hero_tu_type_order` holds one cast and one pointer step for each struct, and calls nothing and names no object")
-        Site(path: "compiler/emit/tu_local.hero", word: "used", count: 2, answer: "reaches the runtime and the unit's own `static`s: `HERO_TU_LOCAL` marks the per-type functions and the bodies of a thread's crossing, `static` in every unit, which call the runtime's `hero_` functions, each other and a function value through its pointer")
-        Site(path: "compiler/emit/padding_tables.hero", word: "constructor", count: 1, answer: "reaches the runtime and the unit's own `static`s: `hero_pad_init` calls `hero_pad_gaps`, `hero_pad_bits`, `hero_pad_object` and `hero_pad_object_give` on the unit's own tables")
-        Site(path: "runtime/heroes_reserved_open.h", word: "constructor", count: 1, answer: "no attribute: `__constructor__` as a name the unit saves before a group's header (`push_macro`, defect 2333)")
-        Site(path: "runtime/heroes_reserved_open.h", word: "used", count: 1, answer: "no attribute: `__used__` as a name the unit saves before a group's header (`push_macro`, defect 2333)")
-        Site(path: "runtime/heroes_reserved_close.h", word: "constructor", count: 1, answer: "no attribute: `__constructor__` as a name the unit gives back after a group's header (`pop_macro`, defect 2333)")
-        Site(path: "runtime/heroes_reserved_close.h", word: "used", count: 1, answer: "no attribute: `__used__` as a name the unit gives back after a group's header (`pop_macro`, defect 2333)")
-        Site(path: "compiler/emit/guarded_names.hero", word: "constructor", count: 1, answer: "no attribute: `__constructor__` in the reserved list the two headers above are held to (defect 2333)")
-        Site(path: "compiler/emit/guarded_names.hero", word: "used", count: 1, answer: "no attribute: `__used__` in the reserved list the two headers above are held to (defect 2333)")
+        Site(
+            path: "runtime/heroes_runtime.h",
+            word: "used",
+            count: 1,
+            answer: "defused: `HERO_CB_DOOR_IN`'s descriptor where a switch is written, which the probe writes as `HERO_CB_DOOR_PROBED` (`thunk_text.PROBED_DOOR`, defect 3047)"
+        )
+        Site(
+            path: "compiler/emit/extern_refs.hero",
+            word: "used",
+            count: 1,
+            answer: "defused: `hero_extern_refs`, `HEAD`, which the probe writes as `UNUSED_HEAD` (panel 216's R1)"
+        )
+        Site(
+            path: "compiler/emit/bound_value.hero",
+            word: "constructor",
+            count: 1,
+            answer: "defused: `hero_cbv_add`, `ADDING`, which names each bound function a unit takes as a value and its adapter, and which the probe writes as `PROBED_ADDING` (defect 3047)"
+        )
+        Site(
+            path: "compiler/emit/typeorder.hero",
+            word: "used",
+            count: 1,
+            answer: "reaches nothing: `hero_tu_type_order` holds one cast and one pointer step for each struct, and calls nothing and names no object"
+        )
+        Site(
+            path: "compiler/emit/tu_local.hero",
+            word: "used",
+            count: 2,
+            answer: "reaches the runtime and the unit's own `static`s: `HERO_TU_LOCAL` marks the per-type functions and the bodies of a thread's crossing, `static` in every unit, which call the runtime's `hero_` functions, each other and a function value through its pointer"
+        )
+        Site(
+            path: "compiler/emit/padding_tables.hero",
+            word: "constructor",
+            count: 1,
+            answer: "reaches the runtime and the unit's own `static`s: `hero_pad_init` calls `hero_pad_gaps`, `hero_pad_bits`, `hero_pad_object` and `hero_pad_object_give` on the unit's own tables"
+        )
+        Site(
+            path: "runtime/heroes_reserved_open.h",
+            word: "constructor",
+            count: 1,
+            answer: "no attribute: `__constructor__` as a name the unit saves before a group's header (`push_macro`, defect 2333)"
+        )
+        Site(
+            path: "runtime/heroes_reserved_open.h",
+            word: "used",
+            count: 1,
+            answer: "no attribute: `__used__` as a name the unit saves before a group's header (`push_macro`, defect 2333)"
+        )
+        Site(
+            path: "runtime/heroes_reserved_close.h",
+            word: "constructor",
+            count: 1,
+            answer: "no attribute: `__constructor__` as a name the unit gives back after a group's header (`pop_macro`, defect 2333)"
+        )
+        Site(
+            path: "runtime/heroes_reserved_close.h",
+            word: "used",
+            count: 1,
+            answer: "no attribute: `__used__` as a name the unit gives back after a group's header (`pop_macro`, defect 2333)"
+        )
+        Site(
+            path: "compiler/emit/guarded_names.hero",
+            word: "constructor",
+            count: 1,
+            answer: "no attribute: `__constructor__` in the reserved list the two headers above are held to (defect 2333)"
+        )
+        Site(
+            path: "compiler/emit/guarded_names.hero",
+            word: "used",
+            count: 1,
+            answer: "no attribute: `__used__` in the reserved list the two headers above are held to (defect 2333)"
+        )
     ]
 
 # Every root `text` writes, by its word: each of `ROOTS` inside an attribute's
@@ -113,7 +168,7 @@ function sites() -> [Site]
 # anywhere it is spelled as one.
 function roots_in(text: str) -> {str: i64}
     found: {str: i64} @= {}
-    words = identifiers(text)
+    words = c_scan.identifiers(text)
     spans = bracketed(text: text, words: words)
 
     for word in words
@@ -128,15 +183,15 @@ function roots_in(text: str) -> {str: i64}
 # What every attribute's brackets in `text` hold: those the word opens,
 # `__attribute__` or `__attribute`, past any space or line end, and each
 # `[[`'s.
-function bracketed(text: str, words: [Word]) -> [Span]
+function bracketed(text: str, words: [c_scan.Word]) -> [Span]
     out: [Span] @= []
 
     for word in words
         if word.text[0] == '_' && unreserved(word.text) == "attribute"
-            open = past_spaces(text: text, at: word.at + word.text.len())
+            open = c_scan.past_spaces(text: text, at: word.at + word.text.len())
 
             if open < text.len() && text[open] == '('
-                out @ out.push(Span(from: open + 1, to: closing(text: text, at: open + 1)))
+                out @ out.push(Span(from: open + 1, to: c_scan.closing(text: text, at: open + 1)))
 
     from: i64 @= 0
 
@@ -146,7 +201,7 @@ function bracketed(text: str, words: [Word]) -> [Span]
         if at.is_err()
             break
         start = at.must() + 2
-        out @ out.push(Span(from: start, to: closing(text: text, at: start)))
+        out @ out.push(Span(from: start, to: c_scan.closing(text: text, at: start)))
         from @ start
 
     return out
@@ -163,56 +218,6 @@ function within(spans: [Span], at: i64) -> bool
             return true
 
     return false
-
-# The first byte at or past `at` that is no space, tab or line end.
-function past_spaces(text: str, at: i64) -> i64
-    i: i64 @= at
-
-    while i < text.len() && (text[i] == ' ' || text[i] == 9 || text[i] == 10 || text[i] == 13)
-        i @ i + 1
-
-    return i
-
-# Where the brackets an attribute opened at `at` close: the first `)` or `]`
-# that closes more than `at` opened, or the end of `text`.
-function closing(text: str, at: i64) -> i64
-    depth: i64 @= 0
-    i: i64 @= at
-
-    while i < text.len()
-        b = text[i]
-
-        if b == '(' || b == '['
-            depth @ depth + 1
-        else if b == ')' || b == ']'
-            if depth == 0
-                return i
-            depth @ depth - 1
-        i @ i + 1
-
-    return text.len()
-
-# Each identifier of `text`, in order, a number's letters passed over.
-function identifiers(text: str) -> [Word]
-    out: [Word] @= []
-    i: i64 @= 0
-
-    while i < text.len()
-        if c_words.starts_word(text[i])
-            start = i
-
-            while i < text.len() && c_words.in_word(text[i])
-                i @ i + 1
-
-            marked = text[start] == '_' || start > 0 && text[start - 1] == '.'
-            out @ out.push(Word(text: text.slice(from: start, to: i), at: start, marked: marked))
-        else if text[i] >= '0' && text[i] <= '9'
-            while i < text.len() && c_words.in_word(text[i])
-                i @ i + 1
-        else
-            i @ i + 1
-
-    return out
 
 # A word without the underscores C reserves around it or before it:
 # `__used__` is `used`, `__mod_init_func` is `mod_init_func`.
@@ -233,53 +238,6 @@ function counted(@found: {str: i64}, word: str, among: [str])
         if one == word
             found[word] @ found[word].default(0) + 1
 
-# `text` with every C comment written as one space, its string and character
-# literals kept whole.
-function without_comments(text: str) -> str
-    pieces: [str] @= []
-    from: i64 @= 0
-    i: i64 @= 0
-
-    while i < text.len()
-        b = text[i]
-
-        if b == '"' || b == '\''
-            i @ past_literal(text: text, at: i)
-        else if b == '/' && i + 1 < text.len() && text[i + 1] == '*'
-            pieces @ pieces.push(text.slice(from: from, to: i))
-            pieces @ pieces.push(" ")
-            end = bytes.locate(text: text, needle: "*/", from: i + 2)
-            i @ text.len()
-
-            if !end.is_err()
-                i @ end.must() + 2
-            from @ i
-        else if b == '/' && i + 1 < text.len() && text[i + 1] == '/'
-            pieces @ pieces.push(text.slice(from: from, to: i))
-
-            while i < text.len() && text[i] != 10
-                i @ i + 1
-
-            from @ i
-        else
-            i @ i + 1
-
-    pieces @ pieces.push(text.slice(from: from, to: text.len()))
-    return pieces.join("")
-
-# Past the literal that opens at `at`: its closing quote, a `\` escaping the
-# byte after it, or its line's end.
-function past_literal(text: str, at: i64) -> i64
-    quote = text[at]
-    i: i64 @= at + 1
-
-    while i < text.len() && text[i] != quote && text[i] != 10
-        if text[i] == '\\'
-            i @ i + 1
-        i @ i + 1
-
-    return i + 1
-
 # Every root the tree writes, keyed `<path> <word>`: the runtime's headers'
 # code and the compiler's literals, read as this file's head says.
 function in_tree() -> {str: i64}
@@ -287,7 +245,7 @@ function in_tree() -> {str: i64}
 
     for path in sort(process.files_under("runtime").must())
         if strings.ends_with(text: path, suffix: ".h")
-            kept(found: @found, path: path, roots: roots_in(without_comments(reading.text_of(path).must())))
+            kept(found: @found, path: path, roots: roots_in(c_scan.without_comments(reading.text_of(path).must())))
 
     for path in sort(process.files_under("compiler").must())
         if strings.ends_with(text: path, suffix: ".hero")
@@ -354,7 +312,3 @@ test "a root is a word inside an attribute's brackets or spelled as C reserves i
     assert roots_in("__attribute__((__unused__)) static int hero_failure_retain;")["retain"].is_err()
     assert roots_in("__attribute__((section(\".init_array\"))) void (*q)(void);")["init_array"].must() == 1
     assert roots_in("int init_array; int no_dead_strip;").len() == 0
-
-test "a header's comments are no code, and its literals are kept (defect 3047)"
-    text = "/* __attribute__((used)) */ int a; // __attribute__((used))\nconst char *s = \"/* not a comment */\";\n"
-    assert without_comments(text) == "  int a; \nconst char *s = \"/* not a comment */\";\n"
