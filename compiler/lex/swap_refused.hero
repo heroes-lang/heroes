@@ -1,0 +1,130 @@
+# What a foreign word is told where the swap its table gives is not right in
+# the place it stands (defect 133's second round, design.md §4.17): what is
+# right there instead, and the repair that goes with it, a `guess` or none.
+#
+# `foreign_at.placed` decides whether the swap is right where the word stands
+# (`foreign_at.right_at`), and hands every word whose swap is not to this
+# module: an `int` where a type goes in an `extern` group (`in_a_group`), the
+# message that names what is right in the word's place (`misplaced`, with
+# `declares` and `declared_example`), the words that say where a block goes
+# after a `{` (`in_braces`), and the repair (`repair_there`). Each reads the
+# text, the word and its place, never the outline, which `foreign_at` holds.
+# Moved out of `foreign_at.hero` on 2026-12-03 (defect 2881, batch 40), when
+# the formatter that opens a line past 120 columns took that module past §11's
+# 300; the tests that judge these messages read them through the repair, and
+# stay there.
+
+use foreign_words
+use lex/word_place
+use token
+
+# `int` where a type goes in an `extern` group: what is right there is the
+# header's type, which the text does not hold, so the repair is a guess in
+# every place, shown and never applied (defect 172, 2026-10-03). It was a
+# certain `i32` from defect 135's L6 (`ef281340`) until then, and that is
+# right only where the header says `int`: measured over every place, a
+# result, a field, a callback's parameter, an out-parameter, a fixed array
+# and a constant the header gives 64 bits each took `i32`, checked clean and
+# was refused anew by `build`, and a parameter took a width C narrows to in
+# silence. A result and a constant may be wider than the header's (spec
+# § 13), so there `i64` is right wherever `i32` is and more, as the spec's
+# own `constant SQLITE_OK: i64` writes it; everywhere else the type is the
+# header's own width, `i32` where it says `int`.
+function in_a_group(text: str, span: token.Span, word: str) -> foreign_words.ForeignWord
+    lead = "`" + word + "` is not a word in this language — in an `extern` group "
+
+    if word_place.may_be_wider(text, span)
+        return foreign_words.ForeignWord(
+            message: lead + "a result or a constant may be wider than the header's type: `i64` holds every C integer but an unsigned 64-bit one, which is `u64`",
+            repair: .hint(
+                word: "i64",
+                title: "replace `" + word + "` with `i64`, unless the header's type is unsigned and 64 bits wide"
+            )
+        )
+    return foreign_words.ForeignWord(
+        message: lead + "a type is the header's own width and sign: `i32` where the header says `int`, `i64` where it says `int64_t`",
+        repair: .hint(word: "i32", title: "replace `" + word + "` with `i32`, where the header says `int`")
+    )
+
+# Where a `{` follows a declaring word with no name after it, `struct {`, the
+# words that say where the declaration's block goes, as the parser's own
+# report says them for `record {` (`parse/heads.in_braces`; ruling 2 of the
+# recovery batches, 2026-10-01); nothing elsewhere.
+function in_braces(text: str, span: token.Span, writes: str, place: word_place.Place) -> str
+    i: i64 @= span.end
+
+    while i < text.len() && text[i] == ' '
+        i @ i + 1
+
+    named_there = place == .top && declares(writes) || place == .member && (writes == "record" || writes == "function" || writes == "constant")
+
+    if i >= text.len() || text[i] != '{' || !named_there || writes == "use"
+        return ""
+    held: str @= "its cases on the lines below it"
+
+    if writes == "record"
+        held @ "its fields on the lines below it"
+    else if writes == "function"
+        held @ "its body on the lines below it"
+    else if writes == "constant"
+        held @ "its value on the line below it"
+    return ", " + held + ", one level deeper, and never in braces"
+
+# What is right where the word stands, when the swap is not.
+function misplaced(word: str, writes: str, place: word_place.Place) -> str
+    lead = "`" + word + "` is not a word in this language"
+
+    if place == .named
+        return lead + ", and a name cannot be one: choose another name"
+
+    if writes == "use" && place == .top
+        return lead + " — use `use`, followed by the module it names: `use geom`"
+
+    if place == .top && declares(writes) || place == .member && (writes == "record" || writes == "function" || writes == "constant")
+        return lead + " — use `" + writes + "`, followed by the name it declares: `" + declared_example(writes) + "`"
+
+    if writes == "constant" && place == .statement
+        return lead + " — inside a body a value is bound with `=`: `x = 5`, and a `constant` is declared at the top level of a file"
+
+    if (writes == "function" || writes == "record" || writes == "variant" || writes == "constant") && place == .statement
+        return lead + " — a `" + writes + "` is declared at the top level of a file, never inside a body or another declaration"
+
+    if writes == "variant" && place == .member
+        return lead + " — an `extern` group holds no `variant`: a C enumeration's values are the group's `constant`s, one per line: `constant MODE_A: i32`"
+
+    if writes == "use"
+        return lead + " — a module is named by `use`, on a line of its own at the top level of a file: `use geom`"
+
+    if writes == "function" && place == .typed
+        return lead + " — a function type is `function`, written in parentheses: `(function(i64) -> i64)`"
+
+    if (writes == "record" || writes == "variant") && place == .typed
+        return lead + " — a type names the `" + writes + "` itself: `p: Point`"
+
+    if writes == "i64"
+        return lead + " — an integer type says its width, `i64`, and a type is written where a type goes: after a name and `:`, or after `->`"
+
+    if writes == "match"
+        return lead + " — `match` is an expression, written inside a body over the value it matches, with its arms below: `y = match x`"
+
+    if writes == "else if"
+        return lead + " — `else if` continues an `if` at the same margin above it, and there is none here"
+    return lead + " — and `" + writes + "` cannot stand here either: nothing of the word belongs on this line"
+
+function declares(writes: str) -> bool
+    return writes == "record" || writes == "variant" || writes == "function" || writes == "constant" || writes == "use"
+
+function declared_example(writes: str) -> str
+    return match writes
+        "record"   => "record Point"
+        "variant"  => "variant Token"
+        "function" => "function f(x: i64) -> i64"
+        "constant" => "constant MAX: i64"
+        _          => "use geom"
+
+# The repair where the swap is not right: `const x = 5` in a body loses its
+# word, a guess; everything else is the message's to say.
+function repair_there(writes: str, place: word_place.Place) -> foreign_words.Repair
+    if writes == "constant" && place == .statement
+        return .drop
+    return .guidance

@@ -1,0 +1,124 @@
+# What a group head's string holds, read byte by byte from its value or its
+# spelling (design.md §4.19; spec § 13; panels 055 and 188): each reader
+# names what it found, or answers "" or `false`, and says nothing about what
+# it means. `head_names.hero` asks them and writes the messages, in the order
+# its own doc gives; these readers are the half that asks the value alone.
+# Moved out of `head_names.hero` on 2026-12-03 (defect 2881, batch 40), when
+# the formatter that opens a line past 120 columns took that module past
+# §11's 300.
+#
+# **Every slice in this file is cut beside an ASCII byte it has just read**,
+# since a slice that splits a character aborts (spec § 10): until stage D of
+# panel 188's build, `extern "é.h"` stopped `check` at 134.
+
+use shown_char
+
+# The spelling between the quotes, as the author wrote it.
+function inside(spelled: str) -> str
+    if spelled.len() < 2 || spelled[0] != '"' || spelled[spelled.len() - 1] != '"'
+        return spelled
+    return spelled.slice(from: 1, to: spelled.len() - 1)
+
+# What no group head's string may hold, named, or "" (panel 188, measured
+# with the value carried): a NUL, and a line end.
+function unwritable_byte(value: str) -> str
+    i: i64 @= 0
+
+    while i < value.len()
+        if value[i] == 0
+            return "a NUL byte"
+
+        if value[i] == '\n' || value[i] == '\r'
+            return "a line end"
+        i @ i + 1
+
+    return ""
+
+# The first character in a name no message can show, named by its code point,
+# or "": a control character, by the compiler's own line (`shown_char.named`),
+# past the NUL and the line ends told above; and one Unicode calls
+# Default_Ignorable_Code_Point (`shown_char.default_ignorable`), which a
+# message shows as nothing or, for a bidirectional override, shows the rest of
+# its line reordered, so a missing header's message read as another name
+# (the completeness critic's third pass). The tools carry each one, so this is
+# a thesis rule. A control byte below U+0020 is told before it, since no NTFS
+# name holds one (defect 445), and what reaches this rule is DEL, a C1
+# control or an invisible character, which NTFS holds.
+function unshowable_character(value: str) -> str
+    for ch in value.chars()
+        code = shown_char.code_point(ch)
+
+        if code < 32 || code >= 127 && code < 160
+            return shown_char.named(ch)
+
+        # And U+2028 and U+2029, Unicode's line and paragraph separators
+        # (General_Category Zl and Zp), which clang's own message prints as
+        # `<U+2028>`, so a missing header named with one was an exit 2.
+        if shown_char.default_ignorable(code) || code == 8232 || code == 8233
+            return "the invisible character " + shown_char.u_plus(code)
+
+    return ""
+
+# **A string in a group head may not name an absolute path** (panel 055):
+# a leading root, a Windows drive letter, or GNU `ld`'s `-l:filename` form,
+# which is how a `link` string names a FILE rather than a library. Only the
+# absolute form is refused: `extern "sub/bar.h"` resolves against the
+# `.hero` file's own directory (panel 036's `-I <source dir>`). *"This string
+# begins with a filesystem root"* is a fact about the value; *"nobody needs a
+# relative path"* would be a premise about the world (CLAUDE.md §11). The
+# repair is not text, so there is no fix: the answer is `CPATH` or a `.pc`
+# on `PKG_CONFIG_PATH`, and a certain fix that rewrote the string would lie.
+function rooted(value: str) -> bool
+    if value.len() == 0
+        return false
+    first = value[0]
+
+    if first == '/' || first == '\\' || first == ':'
+        return true
+    return value.len() > 1 && value[1] == ':'
+
+# Which of C's two spellings the value carries whole, `brackets` or
+# `quotes`, or "": the name between them is not empty and holds neither.
+function c_spelling(value: str) -> str
+    if value.len() < 3
+        return ""
+    first = value[0]
+    last = value[value.len() - 1]
+
+    if first == '<' && last == '>' && !between(value).contains_byte('<') && !between(value).contains_byte('>')
+        return "brackets"
+
+    if first == '"' && last == '"' && !between(value).contains_byte('"')
+        return "quotes"
+    return ""
+
+# The value without its first and last bytes, asked only where both are ASCII.
+function between(value: str) -> str
+    return value.slice(from: 1, to: value.len() - 1)
+
+# The first of C11 6.4.7's undefined marks in a header's name, or "", but the
+# `\`, which `head_names.header_unwritable` refuses apart.
+function undefined_mark(value: str) -> str
+    i: i64 @= 0
+
+    while i < value.len()
+        b = value[i]
+
+        if b == '\'' || b == '"'
+            return value.slice(from: i, to: i + 1)
+
+        if b == '/' && i + 1 < value.len() && (value[i + 1] == '/' || value[i + 1] == '*')
+            return value.slice(from: i, to: i + 2)
+        i @ i + 1
+
+    return ""
+
+function contains_byte(s: str, b: u8) -> bool
+    i: i64 @= 0
+
+    while i < s.len()
+        if s[i] == b
+            return true
+        i @ i + 1
+
+    return false

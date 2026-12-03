@@ -13,10 +13,13 @@
 #
 # A leaf that reads a string and nothing of the parser, which is why it
 # stands outside `parse/` (panel 187's R9: a move pays for lines along a
-# seam that reads no parse); `parse/group_head` reports what it says.
+# seam that reads no parse); `parse/group_head` reports what it says. What
+# the value holds, byte by byte, is asked of `head_value.hero`, whose doc
+# gives the rule every slice here keeps too: cut beside an ASCII byte just read.
 
 use diag
 use escape
+use lex/head_value
 use lex/head_windows
 use lex/pkgconfig_head
 use shown_char
@@ -34,7 +37,7 @@ function judged(spelled: str, span: token.Span, what: str) -> diag.Diagnostic?
 
 # What no tool can be handed as one name, each `unwritable_name`.
 function cannot_carry(spelled: str, value: str, span: token.Span, what: str) -> diag.Diagnostic?
-    held = unwritable_byte(value)
+    held = head_value.unwritable_byte(value)
 
     if value.len() == 0 || held.len() > 0
         return ok(diag.new_diagnostic(code: "unwritable_name", message: unwritable(what: what, held: held), span: span))
@@ -49,7 +52,11 @@ function cannot_carry(spelled: str, value: str, span: token.Span, what: str) -> 
     # and `link "-out:x"` wrote a file of the author's naming (panel 188, § 22.5).
     if what == "link" && value[0] == '-'
         return ok(
-            diag.new_diagnostic(code: "option_like_name", message: "this library's name begins with `-`, which is how an option to a linker begins, and `lld-link` on Windows reads it as one of its own: name the library, as `link \"m\"`", span: span)
+            diag.new_diagnostic(
+                code: "option_like_name",
+                message: "this library's name begins with `-`, which is how an option to a linker begins, and `lld-link` on Windows reads it as one of its own: name the library, as `link \"m\"`",
+                span: span
+            )
         )
 
     if what == "header"
@@ -64,7 +71,11 @@ function cannot_carry(spelled: str, value: str, span: token.Span, what: str) -> 
 
     if control >= 0
         return ok(
-            diag.new_diagnostic(code: "unwritable_name", message: "this " + noun(what) + "'s name holds the control character " + shown_char.u_plus(control) + ", which no file's name on Windows can hold and no message can show: write the name without it, as " + example(what), span: span)
+            diag.new_diagnostic(
+                code: "unwritable_name",
+                message: "this " + noun(what) + "'s name holds the control character " + shown_char.u_plus(control) + ", which no file's name on Windows can hold and no message can show: write the name without it, as " + example(what),
+                span: span
+            )
         )
     windows = head_windows.unwritable(value: value, suffixed: what != "header")
 
@@ -76,11 +87,15 @@ function cannot_carry(spelled: str, value: str, span: token.Span, what: str) -> 
     # rooted value holding one is a path too, told with panel 055's route, as
     # a rooted header's `\` is (defect 446).
     if what != "header"
-        library = head_windows.library_unwritable(value: value, what: what, rooted: rooted(value))
+        library = head_windows.library_unwritable(value: value, what: what, rooted: head_value.rooted(value))
 
-        if library.len() > 0 && rooted(value)
+        if library.len() > 0 && head_value.rooted(value)
             return ok(
-                diag.new_diagnostic(code: "unwritable_name", message: "this " + noun(what) + "'s name " + library + ", and `" + inside(spelled) + "` names a path from a root, where this machine keeps the " + noun(what) + " rather than what the machine has\n  " + route(what), span: span)
+                diag.new_diagnostic(
+                    code: "unwritable_name",
+                    message: "this " + noun(what) + "'s name " + library + ", and `" + head_value.inside(spelled) + "` names a path from a root, where this machine keeps the " + noun(what) + " rather than what the machine has\n  " + route(what),
+                    span: span
+                )
             )
 
         if library.len() > 0
@@ -89,16 +104,24 @@ function cannot_carry(spelled: str, value: str, span: token.Span, what: str) -> 
 
 # What the tool carries and the language still refuses, each a thesis rule.
 function thesis(spelled: str, value: str, span: token.Span, what: str) -> diag.Diagnostic?
-    control = unshowable_character(value)
+    control = head_value.unshowable_character(value)
 
     if control.len() > 0
         return ok(
-            diag.new_diagnostic(code: "unshowable_name", message: "this " + noun(what) + "'s name holds " + control + ", which no message can show: write the name without it, as " + example(what), span: span)
+            diag.new_diagnostic(
+                code: "unshowable_name",
+                message: "this " + noun(what) + "'s name holds " + control + ", which no message can show: write the name without it, as " + example(what),
+                span: span
+            )
         )
 
-    if rooted(value)
+    if head_value.rooted(value)
         return ok(
-            diag.new_diagnostic(code: "machine_locked_path", message: locked(written: inside(spelled), what: what), span: span)
+            diag.new_diagnostic(
+                code: "machine_locked_path",
+                message: locked(written: head_value.inside(spelled), what: what),
+                span: span
+            )
         )
     machine = head_windows.locked(value)
 
@@ -106,7 +129,7 @@ function thesis(spelled: str, value: str, span: token.Span, what: str) -> diag.D
         return windows_said(code: "machine_locked_path", reason: machine, spelled: spelled, span: span, what: what)
 
     if what == "pkgconfig"
-        return pkgconfig_head.thesis(written: inside(spelled), value: value, span: span)
+        return pkgconfig_head.thesis(written: head_value.inside(spelled), value: value, span: span)
 
     if what == "header"
         return header_undefined(spelled: spelled, value: value, span: span)
@@ -116,7 +139,11 @@ function thesis(spelled: str, value: str, span: token.Span, what: str) -> diag.D
 # shape whichever reason and code.
 function windows_said(code: str, reason: str, spelled: str, span: token.Span, what: str) -> diag.Diagnostic?
     return ok(
-        diag.new_diagnostic(code: code, message: "this " + noun(what) + "'s name " + reason + ", so `" + inside(spelled) + "` does not name one file on every machine: write the name without it, as " + example(what), span: span)
+        diag.new_diagnostic(
+            code: code,
+            message: "this " + noun(what) + "'s name " + reason + ", so `" + head_value.inside(spelled) + "` does not name one file on every machine: write the name without it, as " + example(what),
+            span: span
+        )
     )
 
 function noun(what: str) -> str
@@ -132,30 +159,6 @@ function example(what: str) -> str
         return "`pkgconfig \"raylib\"`"
     return "`extern \"math.h\"`"
 
-# The spelling between the quotes, as the author wrote it. **Every slice in
-# this file is cut beside an ASCII byte it has just read**, since a slice that
-# splits a character aborts (spec § 10): until stage D of panel 188's build,
-# `extern "é.h"` stopped `check` at 134.
-function inside(spelled: str) -> str
-    if spelled.len() < 2 || spelled[0] != '"' || spelled[spelled.len() - 1] != '"'
-        return spelled
-    return spelled.slice(from: 1, to: spelled.len() - 1)
-
-# What no group head's string may hold, named, or "" (panel 188, measured
-# with the value carried): a NUL, and a line end.
-function unwritable_byte(value: str) -> str
-    i: i64 @= 0
-
-    while i < value.len()
-        if value[i] == 0
-            return "a NUL byte"
-
-        if value[i] == '\n' || value[i] == '\r'
-            return "a line end"
-        i @ i + 1
-
-    return ""
-
 function unwritable(what: str, held: str) -> str
     reason: str @= "C's `#include <...>` ends at the line's end, before the name does"
 
@@ -170,49 +173,6 @@ function unwritable(what: str, held: str) -> str
     if held.len() == 0
         return "this " + noun(what) + "'s name is empty, so it names nothing C can look for: the string holds the name, as " + example(what)
     return "this " + noun(what) + "'s name holds " + held + ", and " + reason + ": write the name without it, as " + example(what)
-
-# The first character in a name no message can show, named by its code point,
-# or "": a control character, by the compiler's own line (`shown_char.named`),
-# past the NUL and the line ends told above; and one Unicode calls
-# Default_Ignorable_Code_Point (`shown_char.default_ignorable`), which a
-# message shows as nothing or, for a bidirectional override, shows the rest of
-# its line reordered, so a missing header's message read as another name
-# (the completeness critic's third pass). The tools carry each one, so this is
-# a thesis rule. A control byte below U+0020 is told before it, since no NTFS
-# name holds one (defect 445), and what reaches this rule is DEL, a C1
-# control or an invisible character, which NTFS holds.
-function unshowable_character(value: str) -> str
-    for ch in value.chars()
-        code = shown_char.code_point(ch)
-
-        if code < 32 || code >= 127 && code < 160
-            return shown_char.named(ch)
-
-        # And U+2028 and U+2029, Unicode's line and paragraph separators
-        # (General_Category Zl and Zp), which clang's own message prints as
-        # `<U+2028>`, so a missing header named with one was an exit 2.
-        if shown_char.default_ignorable(code) || code == 8232 || code == 8233
-            return "the invisible character " + shown_char.u_plus(code)
-
-    return ""
-
-# **A string in a group head may not name an absolute path** (panel 055):
-# a leading root, a Windows drive letter, or GNU `ld`'s `-l:filename` form,
-# which is how a `link` string names a FILE rather than a library. Only the
-# absolute form is refused: `extern "sub/bar.h"` resolves against the
-# `.hero` file's own directory (panel 036's `-I <source dir>`). *"This string
-# begins with a filesystem root"* is a fact about the value; *"nobody needs a
-# relative path"* would be a premise about the world (CLAUDE.md §11). The
-# repair is not text, so there is no fix: the answer is `CPATH` or a `.pc`
-# on `PKG_CONFIG_PATH`, and a certain fix that rewrote the string would lie.
-function rooted(value: str) -> bool
-    if value.len() == 0
-        return false
-    first = value[0]
-
-    if first == '/' || first == '\\' || first == ':'
-        return true
-    return value.len() > 1 && value[1] == ':'
 
 function locked(written: str, what: str) -> str
     return "`" + written + "` names a path, and a " + noun(what) + " in a group head says what the machine has, not where this machine keeps it — the next machine keeps it elsewhere\n  " + route(what)
@@ -235,26 +195,38 @@ function route(what: str) -> str
 # not a thesis rule, since in the middle of a name clang does carry it and
 # `unwritable_name` says nothing carries one.
 function header_unwritable(spelled: str, value: str, span: token.Span) -> diag.Diagnostic?
-    if c_spelling(value).len() > 0
+    if head_value.c_spelling(value).len() > 0
         return ok(carried(spelled: spelled, value: value, span: span))
 
-    if value.contains_byte('>')
+    if head_value.contains_byte(value, b: '>')
         return ok(
-            diag.new_diagnostic(code: "unwritable_name", message: "this header's name holds `>`, which ends a header's name in C's `#include <...>`, so `" + inside(spelled) + "` cannot be written there: rename the header without it", span: span)
+            diag.new_diagnostic(
+                code: "unwritable_name",
+                message: "this header's name holds `>`, which ends a header's name in C's `#include <...>`, so `" + head_value.inside(spelled) + "` cannot be written there: rename the header without it",
+                span: span
+            )
         )
 
-    if value.contains_byte('\\')
+    if head_value.contains_byte(value, b: '\\')
         escaped = "this header's name holds `\\`, which C leaves undefined in a header's name (C11 6.4.7) and clang does not read alike on every platform, so the name does not say one file on every machine"
 
         # A rooted name with a `\`, `\\b.h` or `C:\\x.h`, is a path too: the
         # advice to write `/` would lead to `/b.h`, which the panel 055 check
         # refuses next, so the message tells both and routes past both.
-        if rooted(value)
+        if head_value.rooted(value)
             return ok(
-                diag.new_diagnostic(code: "escape_in_header_name", message: escaped + ", and it names a path from a root, where this machine keeps the header rather than what the machine has\n  " + route("header"), span: span)
+                diag.new_diagnostic(
+                    code: "escape_in_header_name",
+                    message: escaped + ", and it names a path from a root, where this machine keeps the header rather than what the machine has\n  " + route("header"),
+                    span: span
+                )
             )
         return ok(
-            diag.new_diagnostic(code: "escape_in_header_name", message: escaped + ": write `/` between directories, or rename the header without it", span: span)
+            diag.new_diagnostic(
+                code: "escape_in_header_name",
+                message: escaped + ": write `/` between directories, or rename the header without it",
+                span: span
+            )
         )
     return fail(code: "none", msg: "a header's name C carries")
 
@@ -264,7 +236,7 @@ function header_unwritable(spelled: str, value: str, span: token.Span) -> diag.D
 # Windows, so `cannot_carry` tells them first (defects 235 and 445), and
 # what reaches this rule is a `'` or a `//`.
 function header_undefined(spelled: str, value: str, span: token.Span) -> diag.Diagnostic?
-    mark = undefined_mark(value)
+    mark = head_value.undefined_mark(value)
 
     if mark.len() == 0
         return fail(code: "none", msg: "a header's name C reads as itself")
@@ -273,7 +245,11 @@ function header_undefined(spelled: str, value: str, span: token.Span) -> diag.Di
     if mark == "//"
         advice @ "write one `/`"
     return ok(
-        diag.new_diagnostic(code: "undefined_header_name", message: "this header's name holds `" + mark + "`, which C leaves undefined in a header's name (C11 6.4.7): one compiler reads it as itself and the next need not, so `" + inside(spelled) + "` means what one compiler says\n  " + advice, span: span)
+        diag.new_diagnostic(
+            code: "undefined_header_name",
+            message: "this header's name holds `" + mark + "`, which C leaves undefined in a header's name (C11 6.4.7): one compiler reads it as itself and the next need not, so `" + head_value.inside(spelled) + "` means what one compiler says\n  " + advice,
+            span: span
+        )
     )
 
 # C's own spelling carried into the string, told as that, with the fix that
@@ -282,8 +258,8 @@ function header_undefined(spelled: str, value: str, span: token.Span) -> diag.Di
 # `"` stands in no file's name on Windows (defect 445; until then the quotes
 # were panel 188's thesis rule, which `check --permissive` drops).
 function carried(spelled: str, value: str, span: token.Span) -> diag.Diagnostic
-    written = inside(spelled)
-    what = c_spelling(value)
+    written = head_value.inside(spelled)
+    what = head_value.c_spelling(value)
     cut: i64 @= 1
     why: str @= "the `>` would end the name C reads"
 
@@ -304,52 +280,6 @@ function carried(spelled: str, value: str, span: token.Span) -> diag.Diagnostic
         diag.Fix(title: "drop C's " + what, replacement: "\"" + bare + "\"", span: span, certainty: sure)
     )
     return d
-
-# Which of C's two spellings the value carries whole, `brackets` or
-# `quotes`, or "": the name between them is not empty and holds neither.
-function c_spelling(value: str) -> str
-    if value.len() < 3
-        return ""
-    first = value[0]
-    last = value[value.len() - 1]
-
-    if first == '<' && last == '>' && !between(value).contains_byte('<') && !between(value).contains_byte('>')
-        return "brackets"
-
-    if first == '"' && last == '"' && !between(value).contains_byte('"')
-        return "quotes"
-    return ""
-
-# The value without its first and last bytes, asked only where both are ASCII.
-function between(value: str) -> str
-    return value.slice(from: 1, to: value.len() - 1)
-
-# The first of C11 6.4.7's undefined marks in a header's name, or "", but the
-# `\`, which `header_unwritable` refuses apart.
-function undefined_mark(value: str) -> str
-    i: i64 @= 0
-
-    while i < value.len()
-        b = value[i]
-
-        if b == '\'' || b == '"'
-            return value.slice(from: i, to: i + 1)
-
-        if b == '/' && i + 1 < value.len() && (value[i + 1] == '/' || value[i + 1] == '*')
-            return value.slice(from: i, to: i + 2)
-        i @ i + 1
-
-    return ""
-
-function contains_byte(s: str, b: u8) -> bool
-    i: i64 @= 0
-
-    while i < s.len()
-        if s[i] == b
-            return true
-        i @ i + 1
-
-    return false
 
 ## Tests
 
@@ -387,8 +317,8 @@ test "a control character is named by its code, told before a thesis rule where 
     assert said(spelled: "\"é\"", what: "link") == ""
     assert said(spelled: "\"aé.pc\"", what: "pkgconfig") == "machine_locked_path"
     assert said(spelled: "\"é\"", what: "pkgconfig") == ""
-    assert unshowable_character("a\tb") == "the control character U+0009"
-    assert unshowable_character("ab") == ""
+    assert head_value.unshowable_character("a\tb") == "the control character U+0009"
+    assert head_value.unshowable_character("ab") == ""
     tab = judged(spelled: "\"a\\tb>c.h\"", span: token.Span(start: 0, end: 11), what: "header").must()
     assert tab.code == "unwritable_name"
     rooted_gt = judged(spelled: "\"/a>b.h\"", span: token.Span(start: 0, end: 8), what: "header").must()
