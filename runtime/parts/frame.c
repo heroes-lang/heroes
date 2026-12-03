@@ -82,6 +82,68 @@
 
 static _Atomic size_t hero_frame_held = 0;
 
+/* WHAT HOLDS THE ROOM, PART BY PART (defect 3056), so its abort names each
+ * part holding bytes: the large values standing and their bytes, written
+ * under `hero_frame_lock` below, and the regions lent to C and their mapped
+ * bytes, written under `parts/lend_aside.c`'s lock; the stacks given
+ * callbacks are `parts/cbstack.c`'s own count. Each is written only by its
+ * lock's holder, so a load and a store of its own, which cost what a plain
+ * variable does, and read with no lock by the abort, which may run while a
+ * holder writes: a count a write behind is all it can then say. Until this
+ * defect the abort read the stacks' count alone, and a program whose lends
+ * filled the room was told *the room large values take off the stack is
+ * full*, a cause it did not have (design.md §4.17). */
+static _Atomic size_t hero_frame_values_bytes = 0;
+static _Atomic int64_t hero_frame_values_count = 0;
+static _Atomic size_t hero_frame_lent_bytes = 0;
+static _Atomic int64_t hero_frame_lent_count = 0;
+
+/* `by` added to `*at`, by the one thread holding the lock that guards it. */
+static void hero_frame_part_add(_Atomic size_t *at, _Atomic int64_t *count, size_t by, int64_t regions) {
+    atomic_store_explicit(at, atomic_load_explicit(at, memory_order_relaxed) + by, memory_order_relaxed);
+    atomic_store_explicit(count, atomic_load_explicit(count, memory_order_relaxed) + regions, memory_order_relaxed);
+}
+
+static void hero_frame_part_take(_Atomic size_t *at, _Atomic int64_t *count, size_t by, int64_t regions) {
+    atomic_store_explicit(at, atomic_load_explicit(at, memory_order_relaxed) - by, memory_order_relaxed);
+    atomic_store_explicit(count, atomic_load_explicit(count, memory_order_relaxed) - regions, memory_order_relaxed);
+}
+
+/* What asked the room when it was full: a large value's prologue, a buffer or
+ * a local lent to C, a stack for a callback C called (`parts/cbstack.c`). */
+#define HERO_ROOM_ASK_VALUE 0
+#define HERO_ROOM_ASK_BUFFER 1
+#define HERO_ROOM_ASK_LOCAL 2
+#define HERO_ROOM_ASK_STACK 3
+
+/* The lends' and the large values' parts of the room where each holds bytes,
+ * then what asked and how many bytes, into `out`, each `, ...`. The stacks'
+ * part is said before these by each abort itself, in the words panel 263's
+ * R13 item 5 gave it. */
+static void hero_frame_room_parts(char *out, size_t size, int asker, size_t asked) {
+    size_t lent = atomic_load_explicit(&hero_frame_lent_bytes, memory_order_relaxed);
+    int64_t lends = atomic_load_explicit(&hero_frame_lent_count, memory_order_relaxed);
+    size_t values = atomic_load_explicit(&hero_frame_values_bytes, memory_order_relaxed);
+    int64_t standing = atomic_load_explicit(&hero_frame_values_count, memory_order_relaxed);
+    size_t at = 0;
+    out[0] = '\0';
+    if (lent > 0 && lends > 0) {
+        int put = snprintf(out, size, ", %lld buffer%s lent to C holding %llu bytes of it", (long long)lends,
+                           lends == 1 ? "" : "s", (unsigned long long)lent);
+        if (put > 0) at = (size_t)put < size ? (size_t)put : size - 1;
+    }
+    if (values > 0 && standing > 0) {
+        int put = snprintf(out + at, size - at, ", %lld large value%s holding %llu bytes of it", (long long)standing,
+                           standing == 1 ? "" : "s", (unsigned long long)values);
+        if (put > 0) at += (size_t)put < size - at ? (size_t)put : size - at - 1;
+    }
+    const char *who = asker == HERO_ROOM_ASK_BUFFER ? "a buffer lent to C"
+                      : asker == HERO_ROOM_ASK_LOCAL ? "a local lent to C"
+                      : asker == HERO_ROOM_ASK_STACK ? "a stack for a callback C called"
+                                                     : "a large value";
+    snprintf(out + at, size - at, ", and %s asked for %llu bytes of it", who, (unsigned long long)asked);
+}
+
 /* THE MESSAGE OPENS AS THE STACK GUARD'S DOES AND SAYS WHICH ROOM RAN OUT:
  * `panic: stack exhausted in <module.function>`, the function whose prologue
  * asked or that lent, named as the guard names one where the platform's guard
@@ -118,21 +180,37 @@ static int64_t hero_cb_room_stacks(void);
  * third finding): wherever a stack this runtime gives callbacks holds bytes of
  * the room, the abort says so and says how many, since those stacks held up to
  * 43.8% of the room in one of the signal guard's cases while the words named
- * large values alone, a cause the program did not have (design.md §4.17). */
-static _Noreturn void hero_frame_exhausted(void *caller) {
+ * large values alone, a cause the program did not have (design.md §4.17).
+ *
+ * AND WHEREVER ANYTHING BUT A LARGE VALUE HOLDS IT OR ASKS IT (defect 3056):
+ * the room's whole name, then each part holding bytes, the stacks first in
+ * R13's words, then the buffers lent to C and the large values, and last what
+ * asked and how much (`hero_frame_room_parts`). Until then a lend that filled
+ * the room, one lend of 1,100,000,000 bytes or many of several threads, was
+ * told *the room large values take off the stack is full*, wherever no stack
+ * held any of it. The short words stay where large values alone hold the room
+ * and one asks it: then they name the one cause there is. `asker` is a
+ * `HERO_ROOM_ASK_*`, `asked` its bytes. */
+static _Noreturn void hero_frame_exhausted(void *caller, int asker, size_t asked) {
     int64_t left = hero_callbacks_unreturned();
     size_t stacks_held = hero_cb_room_held();
     int64_t stacks = hero_cb_room_stacks();
+    int whole = stacks_held > 0 || asker != HERO_ROOM_ASK_VALUE ||
+                atomic_load_explicit(&hero_frame_lent_bytes, memory_order_relaxed) > 0;
     /* The callbacks first, then the stacks' bytes, which a page's size moves
-     * from one platform to another. */
-    const char *what = stacks_held > 0 ? "the room large values, buffers lent to C and the stacks this runtime gives "
-                                         "callbacks C calls take is full, 1 GiB for the whole program"
-                                       : "the room large values take off the stack is full, 1 GiB for the whole program";
-    char held[120];
+     * from one platform to another, then the lends' and the values'. */
+    const char *what = whole ? "the room large values, buffers lent to C and the stacks this runtime gives "
+                               "callbacks C calls take is full, 1 GiB for the whole program"
+                             : "the room large values take off the stack is full, 1 GiB for the whole program";
+    char held[384];
     held[0] = '\0';
     if (stacks_held > 0) {
         snprintf(held, sizeof held, ", %lld stack%s this runtime gave callbacks holding %llu bytes of it",
                  (long long)stacks, stacks == 1 ? "" : "s", (unsigned long long)stacks_held);
+    }
+    if (whole) {
+        size_t at = strlen(held);
+        hero_frame_room_parts(held + at, sizeof held - at, asker, asked);
     }
     char tail[128];
     if (left > 0) {
@@ -158,20 +236,21 @@ static _Noreturn void hero_frame_exhausted(void *caller) {
     hero_abort();
 #else
     (void)caller;
-    char msg[400];
+    char msg[768];
     snprintf(msg, sizeof msg, "stack exhausted: %s%s%s", what, tail, held);
     hero_panic(msg);
 #endif
 }
 
 /* `bytes` more held against the bound, or the abort, `caller` naming the
- * function that asked; and `bytes` given back. */
-static void hero_frame_room_hold(size_t bytes, void *caller) {
-    if (bytes > HERO_FRAME_ROOM) hero_frame_exhausted(caller);
+ * function that asked and `asker` what it asked for (a `HERO_ROOM_ASK_*`);
+ * and `bytes` given back. */
+static void hero_frame_room_hold(size_t bytes, void *caller, int asker) {
+    if (bytes > HERO_FRAME_ROOM) hero_frame_exhausted(caller, asker, bytes);
     size_t before = atomic_fetch_add(&hero_frame_held, bytes);
     if (before > HERO_FRAME_ROOM - bytes) {
         atomic_fetch_sub(&hero_frame_held, bytes);
-        hero_frame_exhausted(caller);
+        hero_frame_exhausted(caller, asker, bytes);
     }
 }
 
@@ -215,9 +294,9 @@ static _Noreturn void hero_frame_unknown(void) {
  * where this was called, so this is never inlined. */
 __attribute__((noinline)) void *hero_frame_take(size_t bytes) {
     void *caller = __builtin_return_address(0);
-    if (bytes > HERO_FRAME_ROOM) hero_frame_exhausted(caller);
+    if (bytes > HERO_FRAME_ROOM) hero_frame_exhausted(caller, HERO_ROOM_ASK_VALUE, bytes);
     size_t need = (bytes + 15) & ~(size_t)15;
-    hero_frame_room_hold(need, caller);
+    hero_frame_room_hold(need, caller, HERO_ROOM_ASK_VALUE);
     HeroFrameBlock *b = (HeroFrameBlock *)hero_malloc_raw(HERO_FRAME_HEADER + need);
     b->need = need;
     b->newer = NULL;
@@ -225,6 +304,7 @@ __attribute__((noinline)) void *hero_frame_take(size_t bytes) {
     b->older = hero_frame_newest;
     if (b->older != NULL) b->older->newer = b;
     hero_frame_newest = b;
+    hero_frame_part_add(&hero_frame_values_bytes, &hero_frame_values_count, need, 1);
     hero_aside_drop(&hero_frame_lock);
     return (char *)b + HERO_FRAME_HEADER;
 }
@@ -246,6 +326,7 @@ void hero_frame_give(void *p) {
     if (b->newer != NULL) b->newer->older = b->older;
     else hero_frame_newest = b->older;
     if (b->older != NULL) b->older->newer = b->newer;
+    hero_frame_part_take(&hero_frame_values_bytes, &hero_frame_values_count, b->need, 1);
     hero_aside_drop(&hero_frame_lock);
     hero_frame_room_free(b->need);
     hero_free_raw(b);

@@ -80,8 +80,10 @@ static HeroLendAside *hero_lend_aside_slab(void) {
 }
 
 /* Under the lock: a lent region given back and watched, its bytes no longer
- * held against the bound. */
+ * held against the bound, nor counted as the lends' part of the room
+ * (`parts/frame.c`'s WHAT HOLDS THE ROOM, PART BY PART). */
 static void hero_lend_aside_retire(HeroLendAside *a) {
+    hero_frame_part_take(&hero_frame_lent_bytes, &hero_frame_lent_count, a->held, 1);
     hero_frame_room_free(a->held);
     a->held = 0;
     hero_lend_retire(&a->r);
@@ -114,7 +116,8 @@ static HeroLendRegion *hero_lend_aside_push(size_t bytes, const char *callee, co
     hero_lend_ready(&a->r, bytes, callee, param, extent, where, "found when the next lend took its memory");
     a->state = HERO_LEND_ASIDE_LENT;
     a->held = a->r.room + a->r.guard;
-    hero_frame_room_hold(a->held, caller);
+    hero_frame_room_hold(a->held, caller, local ? HERO_ROOM_ASK_LOCAL : HERO_ROOM_ASK_BUFFER);
+    hero_frame_part_add(&hero_frame_lent_bytes, &hero_frame_lent_count, a->held, 1);
     if (local) hero_lend_label_local(&a->r, callee, param);
     hero_aside_drop(&hero_lend_aside_lock);
     return &a->r;
