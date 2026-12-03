@@ -377,8 +377,25 @@ function insisted(ran: Run, program: str) -> Run?
 
     return fail(
         code: "not_started",
-        msg: program + " could not be started, so it has no exit code; the operating system's own reason is " + ran.why.to_str()
+        msg: program + " could not be started, so it has no exit code; " + reason_told(ran.why)
     )
+
+# A run's reason, as the compiler's `cli/os_reason` tells it (defect 2860):
+# the system's own number where it gave one, the runtime's own refusal where
+# it refused before the system was asked, its reason negated as the
+# filesystem's are since defect 346 (a start with no word, `-EINVAL`; a launch
+# while this process ends on a signal, `-EINTR`), and none where 0 is all
+# that was kept. Until then the net said *the operating system's own reason
+# is* and the number, negative or 0 alike. The harness builds no module of
+# the compiler, so this is its own copy, held to the compiler's three
+# sentences by its test.
+function reason_told(why: i64) -> str
+    if why < 0
+        return "the runtime refused it before the system was asked, for the reason the system numbers " + (0 - why).to_str()
+
+    if why == 0
+        return "no reason was kept"
+    return "the operating system's own reason is " + why.to_str()
 
 function spawned(scratch: str, program: str, words: [str], in_path: str, write_limit: i64, seconds: i64, given: [Variable], folder: str) -> Run?
     # **The scratch directory is this function's to make, not its caller's.**
@@ -473,7 +490,7 @@ function spawned(scratch: str, program: str, words: [str], in_path: str, write_l
         if status == HERO_OS_NO_FOLDER
             return fail(
                 code: "no_folder",
-                msg: program + " could not be started in the folder " + folder + ", which the operating system could not enter; its own reason is " + why.to_str()
+                msg: program + " could not be started in the folder " + folder + ", which the operating system could not enter; " + reason_told(why)
             )
 
         # And a file a stream was handed that could not be opened is that
@@ -486,7 +503,7 @@ function spawned(scratch: str, program: str, words: [str], in_path: str, write_l
             goes = ["its input is read from", "its output goes to", "its errors go to"][stream]
             return fail(
                 code: "no_stream",
-                msg: program + " was not started: the file " + goes + ", " + file + ", could not be opened; its own reason is " + why.to_str()
+                msg: program + " was not started: the file " + goes + ", " + file + ", could not be opened; " + reason_told(why)
             )
         return ok(Run(code: -1, out: "", err: "", started: false, why: why))
     out = captured(path: out_path, stream: "stdout")
@@ -1287,7 +1304,10 @@ function unstartable(scratch: str, path: str) -> str
     match attempted(scratch: scratch, program: program, words: [program, "--version"])
         .ok ran =>
             if !ran.started
-                said @ "this machine refuses to start it, the operating system's own reason being " + ran.why.to_str() + " (13 is a file it may not run, on Linux and macOS)"
+                said @ "this machine refuses to start it, " + reason_told(ran.why)
+
+                if ran.why > 0
+                    said @ said + " (13 is a file it may not run, on Linux and macOS)"
         .err e =>
             # It ran and wrote what is not text (defect 317), which is a start;
             # anything else kept the question from being asked.
@@ -1483,7 +1503,28 @@ test "fixedbugs: a stream's file that cannot be opened is named, never told as a
         .ok _ => assert false
         .err e =>
             assert e.code == "no_stream"
-            assert e.msg == "/bin/sh was not started: the file its input is read from, " + absent + ", could not be opened; its own reason is 2"
+            assert e.msg == "/bin/sh was not started: the file its input is read from, " + absent + ", could not be opened; the operating system's own reason is 2"
+
+    assert captures_left(scratch) == 0
+    assert !remove_tree(scratch).is_err()
+
+# Defect 2860: a run the runtime refused before it asked the system carries
+# its reason negated, as the compiler's `cli/os_reason` reads it, and the net
+# told it as the system's number. A start with no word is refused so on every
+# system, before any process is asked, so no script is needed.
+test "fixedbugs: a run the runtime refused itself is told as the runtime's, never as the system's number (defect 2860)"
+    scratch = own_scratch()
+    assert !mkdir_all(scratch).is_err()
+
+    match run(scratch: scratch, program: "/bin/sh", words: [])
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "not_started"
+            assert e.msg == "/bin/sh could not be started, so it has no exit code; the runtime refused it before the system was asked, for the reason the system numbers 22"
+
+    assert reason_told(13) == "the operating system's own reason is 13"
+    assert reason_told(-22) == "the runtime refused it before the system was asked, for the reason the system numbers 22"
+    assert reason_told(0) == "no reason was kept"
 
     assert captures_left(scratch) == 0
     assert !remove_tree(scratch).is_err()
@@ -1851,7 +1892,7 @@ test "fixedbugs: a compiler path that names a directory, a file that will not st
     assert !linked.is_err()
     assert linked.must().code == 0
     assert unstartable(scratch: scratch, path: folder) == "it is a directory"
-    assert unstartable(scratch: scratch, path: plain) == "this machine refuses to start it, the operating system's own reason being 13 (13 is a file it may not run, on Linux and macOS)"
+    assert unstartable(scratch: scratch, path: plain) == "this machine refuses to start it, the operating system's own reason is 13 (13 is a file it may not run, on Linux and macOS)"
     assert unstartable(scratch: scratch, path: link) == "it is a link to `" + scratch + "/nothing-332`, and no file is there"
     assert unstartable(scratch: scratch, path: scratch + "/nothing-332") == "no file is there"
     assert unstartable(scratch: scratch, path: "") == "it is an empty word, which names no file"
