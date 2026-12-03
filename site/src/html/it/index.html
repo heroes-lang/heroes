@@ -24,19 +24,18 @@
     <div class="in">
       <p class="clock"><span><span class="t" aria-hidden="true">01<i>:</i>00<span class="dot"> &middot; </span></span><span class="label">Cos&rsquo;è</span></span></p>
       <div class="prose">
-        <p class="lede">In Heroes il C lo scrive il compilatore. Tu segui i
-        rientri, come in Python, e dalla prima riga di una funzione puoi già
-        leggere <mark>che cosa entra e che cosa esce</mark>.</p>
-        <p>In <code>name_of</code> entra un simbolo e ne esce il nome.
-        Dopo la freccia trovi <code>str</code>, cioè testo. La funzione che
-        legge un file restituisce invece <code>str?</code>. Basta quel punto
-        interrogativo per sapere che il file potrebbe mancare.</p>
-        <p>Prova ad aggiungere <code>minus</code> accanto a <code>plus</code>.
-        Il compilatore ti indica dove manca ancora il nome da dare al segno meno.
-        Puoi lasciare <code>???</code> al posto del nome e il compilatore
-        controlla il resto del programma. Se affidi quella riga a un agente,
-        anche lui può leggere la risposta del compilatore. Lì serve del testo
-        e <code>t</code> contiene il simbolo da descrivere.</p>
+        <p>Heroes <mark>si legge come Python e compila in C</mark>. È pensato
+        per chi scrive codice insieme a un agente di AI. Se il modello
+        dimentica di gestire un caso, il compilatore gli dice quale manca
+        prima che il programma parta.</p>
+        <p>Dalla prima riga di una funzione sai quali dati può cambiare e se
+        può restituire un errore. Quando due argomenti hanno lo stesso tipo,
+        li passi per nome. Così, anche nella chiamata che ha scritto qualcun
+        altro, distingui la larghezza di una finestra dalla sua altezza.</p>
+        <p>Puoi usare direttamente le librerie C che conosci già. Per
+        interrogare un database con SQLite o lavorare sui colori con raylib,
+        dichiari le funzioni che ti servono e le chiami dal tuo programma
+        come chiameresti una funzione scritta in Heroes.</p>
       </div>
       <div class="side">
         <div class="demo">
