@@ -1,0 +1,77 @@
+# One phase of a recovery plan's cut (`mutate/cut.hero`, defect 448), run
+# on the workers of `mutate/cut_workers.hero`: its tasks written one a
+# line, `cut_workers.JOBS` threads spawned on `cut_workers.work` and each
+# joined, and the `<task>\t<record>` lines the workers wrote read back in
+# task order. A worker that answers 0, a line that is no task's, a task
+# read twice or a task with no record stops the cut, naming what the
+# workers said: a plan cut over a hole is not the plan of its tree.
+
+use module/reading
+use mutate/cut_workers
+use mutate/json_fields
+use mutate/judged
+
+extern "hero_os.h"
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+    function hero_thread_join(handle: i64) -> i64
+
+# One phase over `tasks` on `cut_workers.JOBS` threads; its records in
+# task order.
+function run(out: str, which: i64, tasks: [str]) -> [str]?
+    cut_workers.written(cut_workers.tasks_path(out, phase: which), lines: tasks)?
+    handles: [i64] @= []
+
+    for index in range(from: 0, to: cut_workers.JOBS)
+        handles @ handles.push(hero_thread_spawn(body: cut_workers.work, arg: index * 8 + which))
+
+    done: i64 @= 0
+
+    for h in handles
+        done @ done + hero_thread_join(handle: h)
+
+    if done != cut_workers.JOBS
+        return fail(code: "worker_failed", msg: failures(out, which: which))
+    rows: [str] @= []
+    filled: [bool] @= []
+
+    for _ in tasks
+        rows @ rows.push("")
+        filled @ filled.push(false)
+
+    for index in range(from: 0, to: cut_workers.JOBS)
+        path = cut_workers.records_path(out, phase: which, index: index)
+
+        for line in judged.told_lines(reading.text_of(path)?)
+            tab = first_tab(line)
+            task = json_fields.whole_of(.number(written: line.slice(from: 0, to: tab.default(0))))
+
+            if tab.is_err() || task.is_err() || task.must() < 0 || task.must() >= tasks.len() || filled[task.must()]
+                return fail(code: "worker_failed", msg: path + " holds a line that is no task's")
+            rows[task.must()] @ line.slice(from: tab.must() + 1, to: line.len())
+            filled[task.must()] @ true
+
+    for one in filled
+        if !one
+            return fail(code: "worker_failed", msg: "a task of phase " + which.to_str() + " has no record")
+
+    return ok(rows)
+
+function first_tab(line: str) -> i64?
+    for at in range(from: 0, to: line.len())
+        if line[at] == 9
+            return ok(at)
+
+    return fail(code: "no_tab", msg: "no tab")
+
+function failures(out: str, which: i64) -> str
+    said: [str] @= []
+
+    for index in range(from: 0, to: cut_workers.JOBS)
+        got = reading.text_of(cut_workers.failure_path(out, phase: which, index: index))
+
+        if !got.is_err()
+            said @ said.push("worker " + index.to_str() + ": " + got.must())
+
+    if said.len() == 0
+        return "a worker of phase " + which.to_str() + " could not read its job"
+    return said.join("")

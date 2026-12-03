@@ -1,0 +1,149 @@
+# The recovery plan's operators of the broken line: a line broken after
+# its last operator, before it or with a backslash, and an operand left
+# out after an operator, in a line or inside brackets (defect 448; the
+# Python instrument's `ops.py`, its section *line breaks*, rule for rule,
+# each appending its mutants in the order the Python's generator yielded
+# them). Split out of `op_layout.hero` on 2026-12-03, whose `run` is the
+# layout sections' one dispatch and calls `broken`, `missing_operand` and
+# `missing_operand_in_brackets` here.
+
+use mutate/model
+use mutate/mutant
+use mutate/op_base
+use mutate/tokens
+
+# The last binary operator at depth 0 with a token after it, or -1.
+function last_binary(s: model.Statement) -> i64
+    best: i64 @= -1
+
+    for i in range(from: 0, to: s.toks.len())
+        if s.toks[i].depth == 0 && op_base.binary_at(s.toks, i: i) && i + 1 < s.toks.len()
+            best @ i
+
+    return best
+
+# The statements a line may break in, each with its operator: one line,
+# simple or an arm whose operator lies after its `=>`.
+record Break
+    sid: i64
+    at: i64
+
+function break_sites(p: model.Program) -> [Break]
+    out: [Break] @= []
+
+    for s in p.stmts
+        if s.head || !op_base.one_of(s.kind, set: ["bind", "declare", "mutate", "return", "expr", "assert", "arm"]) || !op_base.single_line(s)
+            continue
+        i = last_binary(s)
+
+        if i < 0
+            continue
+
+        if s.kind == "arm"
+            fa = first_of(s.toks, kind: "fat_arrow")
+
+            if fa < 0 || i < fa
+                continue
+        out @ out.push(Break(sid: s.sid, at: i))
+
+    return out
+
+function first_of(toks: [tokens.Tok], kind: str) -> i64
+    for i in range(from: 0, to: toks.len())
+        if toks[i].kind == kind
+            return i
+
+    return -1
+
+# `style` is `trailing-operator`, `leading-operator` or `backslash`.
+function broken(style: str, p: model.Program, @out: [mutant.Mutant])
+    for b in break_sites(p)
+        s = p.stmts[b.sid]
+        op_t = s.toks[b.at]
+        next = s.toks[b.at + 1]
+        prev = s.toks[b.at - 1]
+        text = model.line(p, no: s.first).text
+        pad = op_base.spaces(model.indent(model.line(p, no: s.first)) + 4)
+        l1: str @= op_base.cut(text, from: 0, to: op_t.c1)
+        l2: str @= pad + op_base.cut(text, from: next.c0, to: text.len())
+
+        if style == "leading-operator"
+            l1 @ op_base.cut(text, from: 0, to: prev.c1)
+            l2 @ pad + op_base.cut(text, from: op_t.c0, to: text.len())
+        else if style == "backslash"
+            l1 @ l1 + " \\"
+        out @ out.push(
+            op_base.mk(
+                op: style,
+                p,
+                anchor: tokens.anchor(op_t),
+                hunks: [mutant.hunk(start: s.first - 1, end: s.first, lines: [l1, l2])],
+                context: s.kind + ":" + op_t.text,
+                stmts: [s.sid]
+            )
+        )
+
+function missing_operand(p: model.Program, @out: [mutant.Mutant])
+    for b in break_sites(p)
+        out @ out.push(cut_after(p, s: p.stmts[b.sid], at: b.at))
+
+    for s in p.stmts
+        if !op_base.one_of(s.kind, set: ["if", "else-if", "while"]) || !op_base.single_line(s)
+            continue
+        i = last_binary(s)
+
+        if i >= 0
+            out @ out.push(cut_after(p, s: s, at: i))
+
+# The statement's line with everything after operator `at` taken off but
+# what follows its last token.
+function cut_after(p: model.Program, s: model.Statement, at: i64) -> mutant.Mutant
+    op_t = s.toks[at]
+    text = model.line(p, no: s.first).text
+    tail = op_base.cut(text, from: s.toks[s.toks.len() - 1].c1, to: text.len())
+    new = op_base.cut(text, from: 0, to: op_t.c1) + tail
+    return op_base.mk(
+        op: "missing-operand",
+        p,
+        anchor: tokens.anchor(op_t),
+        hunks: [op_base.line_edit(no: s.first, text: new)],
+        context: s.kind + ":" + op_t.text,
+        stmts: [s.sid]
+    )
+
+function missing_operand_in_brackets(p: model.Program, @out: [mutant.Mutant])
+    for s in p.stmts
+        toks = s.toks
+
+        for i in range(from: 1, to: toks.len() - 2)
+            t = toks[i]
+
+            if t.depth == 0 || !op_base.binary_at(toks, i: i)
+                continue
+            j: i64 @= i + 1
+
+            while j < toks.len() && !(toks[j].depth == t.depth && ends_operand(toks[j].kind))
+                if toks[j].depth < t.depth
+                    break
+                j @ j + 1
+
+            if j >= toks.len() || toks[j].depth != t.depth || !ends_operand(toks[j].kind)
+                continue
+
+            if toks[i + 1].line != t.line || toks[j].line != t.line
+                continue
+            text = model.line(p, no: t.line).text
+            new = op_base.cut(text, from: 0, to: t.c1) + op_base.cut(text, from: toks[j].c0, to: text.len())
+            out @ out.push(
+                op_base.mk(
+                    op: "missing-operand-in-brackets",
+                    p,
+                    anchor: tokens.anchor(t),
+                    hunks: [op_base.line_edit(no: t.line, text: new)],
+                    context: s.kind + ":" + t.text,
+                    stmts: [s.sid]
+                )
+            )
+
+function ends_operand(kind: str) -> bool
+    return kind == "comma" || kind == "rparen" || kind == "rbracket" || kind == "rbrace"

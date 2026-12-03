@@ -4,8 +4,8 @@
 # measurement is that the operators are DATA, not code: they live in
 # `docs/metrics/operators.md` with the plausible-mistake class each
 # imitates and the §-rule that should kill it. This file is that list plus the
-# dispatch that turns an id into an edit; `mutate_edits` and `mutate_typo` are
-# the code.
+# dispatch that turns an id into an edit; `edits.hero`, `edits_bindings.hero`
+# and `typo.hero` are the code.
 #
 # One consequence is worth stating because it looks like an omission: an
 # operator whose row names **no** rule that kills it is legal here. `typo-code`
@@ -13,6 +13,7 @@
 # and an instrument that could only report success would not be one.
 
 use mutate/edits
+use mutate/edits_bindings
 use mutate/handles
 use mutate/typo
 use parse
@@ -85,10 +86,10 @@ function apply(id: str, name: str, text: str) -> [str]
         return edits.drop_case(a, s)
 
     if id == "forget-at-decl"
-        return edits.forget_at_decl(a, s)
+        return edits_bindings.forget_at_decl(a, s)
 
     if id == "mutate-undeclared"
-        return edits.mutate_undeclared(a, s)
+        return edits_bindings.mutate_undeclared(a, s)
 
     if id == "typo-ident"
         return typo.typo_ident(a, s)
@@ -109,7 +110,7 @@ function apply(id: str, name: str, text: str) -> [str]
         return edits.mix_int_float(a, s)
 
     if id == "shadow"
-        return edits.shadow(a, s)
+        return edits_bindings.shadow(a, s)
 
     if id == "drop-question"
         return edits.drop_question(a, s)
@@ -121,16 +122,16 @@ function apply(id: str, name: str, text: str) -> [str]
         return edits.boolean_twin(a, s)
 
     if id == "local-takes-a-module"
-        return edits.local_takes_a_module(a: a, s: s, uses: parsed.uses)
+        return edits_bindings.local_takes_a_module(a: a, s: s, uses: parsed.uses)
 
     if id == "swap-ptr"
         return handles.swap_ptr(a: a, s: s, decls: parsed.decls)
 
     if id == "inverse-at"
-        return edits.inverse_at(a, s)
+        return edits_bindings.inverse_at(a, s)
 
     if id == "bind-as-cell"
-        return edits.bind_as_cell(a, s)
+        return edits_bindings.bind_as_cell(a, s)
     return none
 
 test "the table is the list, and the count is read off it"
