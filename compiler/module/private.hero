@@ -5,9 +5,9 @@
 # place, asked of every `use` line by the graph (`modules.errors`), and of
 # every line a message offers: what a missing `use` is offered
 # (`module/answering.hero`, `resolve/qualified.hero`), the lines a bare
-# `use` of a package's entry is offered (`module/package_told.hero`), and
+# `use` of a package's entry is offered (`module/bare_entry.hero`), and
 # the line a `use` with its brackets forgotten is offered
-# (`package_told.unmarked`, defect 2452, through `offered_said`).
+# (`bare_entry.unmarked`, defect 2452, through `offered_said`).
 #
 # It stood in `package_told.hero`, what a `use` reaching a package is told,
 # until defect 2431's repair took that file past CLAUDE.md §11's ceiling; the
