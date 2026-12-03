@@ -977,6 +977,16 @@ __attribute__((noinline)) static HeroRebindEntered hero_rebind_entered(HeroSigna
     return r;
 }
 
+/* AND ITS HOLD IS GIVEN BACK BY `__sigreturn`, which the trampoline makes
+ * next and which sets the mask the signal interrupted from the context, never
+ * here (defect 3044, `parts/siginstall.c`'s wrapper says why and what it
+ * costs): given back here, a signal sent meanwhile was taken inside the
+ * trampoline's frame, and a sender paced by its handler nested `SA_NODEFER`
+ * handlers until the kernel could not write the next frame, SIGILL, exit 132,
+ * 3 runs of 3 on this Mac, where C alone ran right 3 of 3; held to the
+ * return, 3 runs of 3 ran right, the deepest handler 16 to 19 KiB below the
+ * program's frame (C alone 13). The trampoline is entered by the kernel alone
+ * and always leaves by `__sigreturn`, so no caller is left holding it. */
 __attribute__((noinline)) static void hero_rebind_ended(HeroSignalStack *own, uint64_t mine, bool lost) {
     __asm__ volatile("");
     sigset_t was;
@@ -990,7 +1000,6 @@ __attribute__((noinline)) static void hero_rebind_ended(HeroSignalStack *own, ui
         }
     }
     if (lost && own->lost > 0) own->lost -= 1;
-    pthread_sigmask(SIG_SETMASK, &was, NULL);
 }
 
 /* The kernel's call of the catcher, made here in its place, so its C type is

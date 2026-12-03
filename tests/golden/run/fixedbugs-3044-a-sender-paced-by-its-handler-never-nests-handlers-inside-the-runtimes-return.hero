@@ -1,0 +1,25 @@
+# fixedbugs, defect 3044, 2026-12-04: a thread of the program's own C sends
+# SIGPROF to `main`'s thread 100,000 times, each send as soon as the handler,
+# installed with `SA_NODEFER`, has counted the last (the case's header).
+# Symptom: on this Mac at `-O0`, the process ended by SIGILL, exit 132,
+# nothing said, 3 runs of 3 of the reproducer, where the same header driven by
+# a C `main` ran right 3 of 3, its handler 13 KiB deep at most.
+# Cause: the runtime's bookkeeping after the handler returns holds every
+# signal but a fault's (defect d-lane-ci17triage-4) and gave the hold back
+# inside its own frame (`runtime/parts/rebind_entries.c`,
+# `hero_rebind_ended`; Linux's wrapper the same, `parts/siginstall.c`), so
+# the send the sender made as soon as it saw the count arrived during the
+# bookkeeping and was taken there, the wrapper's frame and the kernel's below
+# it still standing, one level a send, until the kernel could not write the
+# next frame.
+# Fix: the hold is given back by the kernel's own return from the handler,
+# which sets the mask the signal interrupted in one step with the frame's
+# going, so a send made meanwhile is taken where the signal interrupted the
+# program, as C alone takes it; the handler stands 64 KiB deep at the most,
+# far below a nest's thousands.
+# MUST RUN, every send counted and no handler nested inside another's return.
+extern "fixedbugs-3044-a-sender-paced-by-its-handler-never-nests-handlers-inside-the-runtimes-return.h"
+    function pc_run() -> i64
+
+function main()
+    print("every send counted, no handler nested: ", pc_run())
