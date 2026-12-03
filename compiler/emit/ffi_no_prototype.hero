@@ -1,0 +1,79 @@
+# A function the header declares with NO PROTOTYPE, refused on its
+# declaration (design.md §1.12, §4.19; spec § 13; defect 426). `int32_t
+# kr_write();` names no parameter, so clang converts nothing a call hands it
+# and no question of the pointee check or the probe has a type to ask of.
+# `emit/ffi_read_only.hero` asks this question among its own, through
+# `prototype_assertion`, and `emit/ffi.hero` reads the answer with
+# `no_prototype`.
+#
+# Split out of `emit/ffi_read_only.hero` on 2026-12-03, when defect 2881's
+# formatter took that file past §11's 300 lines, at the heading that file
+# already carried, *A header that gives no prototype*.
+
+use ast
+use cli/pointee_ask
+use diag
+use emit/ffi_lookup
+use emit/ffi_pointee
+use emit/ffi_site
+use ir/containers
+use source
+
+# The contract between the check unit's prototype question and its reader.
+constant PROTOTYPE_MARKER: str
+    "heroes-ffi-no-prototype "
+
+# **A function the header declares with no prototype is refused** (defect 426,
+# 2026-10-07). `int32_t kr_write();` names no parameter, so clang converts
+# nothing a call hands it and no question in this file or the probe has a type
+# to ask of: `kr_write(p: cstr lent)` built at exit 0 and C wrote the `str` a
+# copy shared. The dump reads such a function with no parameter, as it reads
+# `int f(void)`, and C11 tells the two apart: a function declared with no
+# prototype is compatible with `R (void *)`, as with any prototype whose
+# parameters promotion leaves alone, and `R (void)` is compatible with no type
+# that takes a parameter. `(name)()` names `R`, a call either declaration
+# takes, and `*name` reads a function pointer the header declares as what it
+# points at, as the dump does.
+function prototype_assertion(asked: pointee_ask.Pointee) -> str
+    name = asked.name
+    return "_Static_assert(!__builtin_types_compatible_p(__typeof__(*" + name + "), __typeof__((" + name + ")()) (void *)), \"" + PROTOTYPE_MARKER + name + " " + asked.index.to_str() + "\");"
+
+# `heroes-ffi-no-prototype <name> <count>` failed, at the author's declaration.
+# It is `ffi_parameter_type`'s class: a parameter held to the header's own
+# type, where the header gives none.
+function no_prototype(s: source.Source, decls: [ast.Decl], p: containers.Program, line: str) -> diag.Diagnostic?
+    if !ffi_lookup.has(text: line, needle: ffi_lookup.FAILED)
+        return fail(code: "none", msg: "not an assertion failure")
+    rest = ffi_lookup.after(text: line, marker: PROTOTYPE_MARKER)
+
+    if rest.is_err()
+        return fail(code: "none", msg: "not a prototype assertion")
+    parts = ffi_lookup.words(text: rest.must())
+    at = ffi_site.location(s, line: line)
+
+    if parts.len() < 2 || at.is_err()
+        return fail(code: "none", msg: "the marker's tail or its place is not ours")
+    found = ffi_site.extern_at_line(p, s, decls, file: at.must().file, at_line: at.must().line)
+    declared = ffi_lookup.declaration(s, decls, name: parts[0])
+
+    if found.is_err() || found.must().name != parts[0] || declared.is_err()
+        return fail(code: "none", msg: "no extern of that name is declared at that line")
+    count = ffi_pointee.trim_quote(parts[1])
+    words: str @= count + " parameters"
+
+    if count == "1"
+        words @ "1 parameter"
+    name = parts[0]
+    header = declared.must().header
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_parameter_type",
+        message: "`" + name + "` is declared with " + words + ", and `" + header + "` declares it with no prototype — clang read the header, and a call converts nothing it hands C, so no parameter can be held to the header's own type",
+        span: decls[found.must().f.decl].span
+    )
+    d.notes @ d.notes.push(
+        "spec § 13: every parameter of an `extern` is held to the header's own type, and a declaration such as `int " + name + "();` names none: C takes whatever a call hands it, and may write through any pointer among it"
+    )
+    d.notes @ d.notes.push(
+        "write a header of your own that includes `" + header + "` and declares the prototype the library's documentation gives, `<result> " + name + "(<its parameters>);`, and name that header in this group"
+    )
+    return ok(d)
