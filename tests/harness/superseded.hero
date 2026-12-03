@@ -35,6 +35,13 @@
 # their pages stayed, each the record of what it held, and `records/homes`
 # accepts such a page by the line `retired_into` reads.
 #
+# And the page no milestone encloses: on 2026-12-03, by the author's
+# instruction, M-qbe-backend and M-journey-book left the chain with nothing
+# taking their work, the first refused for good and the second written by the
+# author outside the chain. Such a page says `into none`, a card's own word for
+# no milestone, and `records/homes` accepts it by the line `retired_alone`
+# reads.
+#
 # design.md §1.11 is the section these sentences rewrite.
 
 use cards
@@ -656,6 +663,24 @@ function retired_into(text: str) -> str?
 
     return fail(code: "none", msg: "no line opens `**Retired YYYY-MM-DD into M-<name>**`")
 
+# Whether a retired page says that no milestone encloses it: a line of the
+# shape `**Retired YYYY-MM-DD into none**`, read as `retired_into` reads its
+# own, bold and at the start of a line. `none` is the word a card writes for
+# no milestone (`.claude/rules/records.md` § The issues).
+function retired_alone(text: str) -> bool
+    for row in strings.lines(text)
+        if !strings.has_prefix(s: row, prefix: RETIRED)
+            continue
+        rest = strings.without_prefix(text: row, prefix: RETIRED)
+
+        if cards.day_of(rest).is_err()
+            continue
+
+        if strings.has_prefix(s: rest.slice(from: 10, to: rest.len()), prefix: " into none**")
+            return true
+
+    return false
+
 ## Tests
 
 test "a retired page names the milestone that encloses it, on a dated line of its own"
@@ -671,6 +696,20 @@ test "a line that only resembles the retirement names nothing"
     assert retired_into("**Retired 2026-11-15 into M-Rebel**\n").is_err()
     assert retired_into("**Retired 2026-11-15 into M-rebel-library\n").is_err()
     assert retired_into("**Retired 2026-11-15 into rebel**\n").is_err()
+
+test "a page no milestone encloses says `into none`, on a dated line of its own"
+    page = "# M-qbe-backend\n\nWhat it held.\n\n**Retired 2026-12-03 into none**, by the author's instruction.\n"
+    assert retired_alone(page)
+    assert retired_into(page).is_err()
+
+test "a line that only resembles a retirement into none says nothing"
+    assert !retired_alone("# M-journey-book\n\nNothing retired here.\n")
+    assert !retired_alone("**Retired 2026-12-03 into M-rebel-library**\n")
+    assert !retired_alone("  **Retired 2026-12-03 into none**\n")
+    assert !retired_alone("**Retired 2026-13-03 into none**\n")
+    assert !retired_alone("**Retired 2026-12-03 to none**\n")
+    assert !retired_alone("**Retired 2026-12-03 into none\n")
+    assert !retired_alone("**Retired 2026-12-03 into nothing**\n")
 
 test "a text is folded: case, white space, a line's marks, emphasis, entities and curly quotes"
     assert folded("  There  is\n> **no**\tstandard\n# library ") == "there is no standard library"

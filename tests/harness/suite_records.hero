@@ -490,6 +490,14 @@ constant REFUSED: [str]
         "M-central-index"
         "M-lexer-directory"
         "M-compiler-rename"
+        "M-emptied-defects"
+        "M-zero-issues"
+        "M-index-service"
+        "M-package-publishing"
+        "M-frozen-surface"
+        "M-release-readiness"
+        "M-language-server"
+        "M-editor-support"
     ]
 
 # Measured 2026-08-25: 40 rows in the ROADMAP's alias table (39 until
@@ -792,8 +800,19 @@ constant REFUSED: [str]
 # rule of the top, and `selfhost/` renamed `compiler/`. `REFUSED` gains its two
 # runners-up, each refused in its `docs/roadmap/names.md` row:
 # `M-lexer-directory` and `M-compiler-rename`.
+# **100 -> 104 on 2026-12-03**, the chain's re-ordering, by the author's
+# instruction of that day: `M-homed-issues`, entered and opened at row 79,
+# `M-published-packages` at 82, split from `M-package-index`,
+# `M-promised-surface` at 85, split from `M-publication-gate`, and
+# `M-served-editors` at 88, enclosing `M-lsp-server` and `M-vscode-extension`,
+# which keep their rows here, retired into it (`superseded.retired_into`), as
+# `M-qbe-backend` and `M-journey-book` keep theirs, retired into none
+# (`superseded.retired_alone`). `REFUSED` gains eight runners-up, each refused
+# in its `docs/roadmap/names.md` row: `M-emptied-defects` and `M-zero-issues`;
+# `M-index-service` and `M-package-publishing`; `M-frozen-surface` and
+# `M-release-readiness`; `M-language-server` and `M-editor-support`.
 constant ROWS: i64
-    100
+    104
 
 # **`WATCHED` stood here until 2026-09-07 and nothing had read it since
 # 2026-08-19.** It listed `design.md` and `CLAUDE.md` as *"the two documents whose
@@ -5129,17 +5148,31 @@ function homed(@r: report.Report, present: [str], held: github_issues.Listing)
     # its line names the day and the milestone that encloses it, and that
     # milestone has a row. A page that says it was retired while its row
     # stands is one of the two wrong.
+    #
+    # **And a page whose row left the chain with no milestone taking its
+    # work says `into none`** (the re-ordering of 2026-12-03, M-qbe-backend
+    # and M-journey-book): it owes no row, and it too is wrong while its row
+    # stands.
     for path in files
         own = strings.without_suffix(text: strings.base_name(path), suffix: ".md")
-        into = superseded.retired_into(read_file(path).default(""))
+        page = read_file(path).default("")
+        into = superseded.retired_into(page)
+        alone = superseded.retired_alone(page)
 
         if is_open[own].is_err()
+            if alone
+                continue
+
             if into.is_err()
                 offenders @ offenders.push("    " + own + ": a page and no row in § The chain")
             else if is_open[into.must()].is_err()
                 offenders @ offenders.push(
                     "    " + own + ": retired into " + into.must() + ", which has no row in § The chain"
                 )
+        else if alone
+            offenders @ offenders.push(
+                "    " + own + ": a row in § The chain, and a page that says it was retired into none"
+            )
         else if !into.is_err()
             offenders @ offenders.push(
                 "    " + own + ": a row in § The chain, and a page that says it was retired into " + into.must()

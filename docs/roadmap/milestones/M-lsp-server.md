@@ -39,3 +39,14 @@ and a `--probe` tells a compiler with the verb from one without; (4)
 cancellation polled at each declaration and statement; (5) the tests as
 expectation lines inside the fixtures, `#~ lsp:` here, and a sweep of random
 one-character edits with a latency bound, which found two defects there.
+
+## Retired into M-served-editors, 2026-12-03
+
+**Retired 2026-12-03 into M-served-editors**, by the author's instruction of that day
+(`docs/roadmap/scheduling.md`), which left the two editor rows to the coordinator's thought and
+then kept the result before the gate: this row and M-vscode-extension are one,
+`docs/roadmap/milestones/M-served-editors.md`, since the server has one client and is tested
+only through it. What this page ruled goes with it and is read there: the requests of its first
+paragraph, the incremental frontend's leaving on 2026-10-14 for M-latency-ceiling's return
+condition, and the five things read in Goose's server on 2026-10-25, the in-process re-check's
+number first. The *~250 lines* of the first paragraph was an estimate of 2026-09 and stays one.
