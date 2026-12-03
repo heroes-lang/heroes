@@ -1,0 +1,34 @@
+# The words a reading of a file's lines apart leaves out of its stream
+# (defect 132; design.md §4.15): read apart, a head that could only go on
+# the line above, the break itself, is recorded where it begins
+# (`open_line.goes_on_below`, `LexState.heads`), and the stream the lexer
+# hands `parse/apart` is the one without those words.
+#
+# Out of `compiler/lexer.hero` since 2026-12-03, when defect 2881's
+# formatter took the lexical door past §11's 300 lines: it reads tokens and
+# offsets alone, never the door's `LexOutput`, so it stands in `lex/` with
+# the modules the door drives.
+
+use token
+
+# The stream without the words that begin at `heads`, which ascend: the heads
+# a reading apart leaves out. Only a word goes, since a dedent begins where
+# its margin does, which at margin zero is the head's own first byte.
+function without_heads(tokens: [token.Token], heads: [i64]) -> [token.Token]
+    out: [token.Token] @= []
+    next: i64 @= 0
+
+    for t in tokens
+        if !is_layout(t.kind)
+            while next < heads.len() && heads[next] < t.span.start
+                next @ next + 1
+
+            if next < heads.len() && heads[next] == t.span.start
+                next @ next + 1
+                continue
+        out @ out.push(t)
+
+    return out
+
+function is_layout(kind: token.TokenKind) -> bool
+    return kind == .terminator || kind == .indent || kind == .dedent || kind == .comment || kind == .eof
