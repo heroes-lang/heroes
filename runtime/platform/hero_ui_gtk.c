@@ -213,6 +213,7 @@ typedef union hero_ui_gtk_iter {
 #define HERO_GTK_SORT_ASCENDING 0
 #define HERO_GTK_SORT_DESCENDING 1
 #define HERO_GTK_ALIGN_START 1
+#define HERO_GTK_PHASE_CAPTURE 1
 #define HERO_GTK_PHASE_BUBBLE 2
 #define HERO_GTK_EVENT_SEQUENCE_CLAIMED 1
 #define HERO_GTK_SHORTCUT_SCOPE_GLOBAL 2
@@ -243,6 +244,8 @@ typedef union hero_ui_gtk_iter {
 #define HERO_GDK_KEY_SHIFT_L 0xFFE1u
 #define HERO_GDK_KEY_CONTROL_L 0xFFE3u
 #define HERO_GDK_KEY_ALT_L 0xFFE9u
+#define HERO_GDK_KEY_DOWN 0xFF54u
+#define HERO_GDK_KEY_KP_DOWN 0xFF99u
 /* Xlib's numbers, read from libX11 1.8.12's headers (Debian 13, arm64). */
 #define HERO_X_CLIENT_MESSAGE 33
 #define HERO_X_CONFIGURE_NOTIFY 22
@@ -364,6 +367,9 @@ typedef struct hero_ui_gtk_functions {
     void *(*menu_button_new)(void);
     void (*menu_button_set_popover)(void *button, void *popover);
     void (*menu_button_popdown)(void *button);
+    void (*menu_button_popup)(void *button);
+    void (*widget_set_focusable)(void *widget, int focusable);
+    int (*widget_is_ancestor)(void *widget, void *ancestor);
     void (*scrolled_window_set_max_content_height)(void *scrolled, int height);
     void (*scrolled_window_set_propagate_natural_height)(void *scrolled, int propagate);
     void (*list_box_append)(void *box, void *child);
@@ -894,6 +900,9 @@ static void hero_ui_gtk_load(void) {
     HERO_UI_GTK_NEED(menu_button_new, "gtk_menu_button_new");
     HERO_UI_GTK_NEED(menu_button_set_popover, "gtk_menu_button_set_popover");
     HERO_UI_GTK_NEED(menu_button_popdown, "gtk_menu_button_popdown");
+    HERO_UI_GTK_NEED(menu_button_popup, "gtk_menu_button_popup");
+    HERO_UI_GTK_NEED(widget_set_focusable, "gtk_widget_set_focusable");
+    HERO_UI_GTK_NEED(widget_is_ancestor, "gtk_widget_is_ancestor");
     HERO_UI_GTK_NEED(scrolled_window_set_max_content_height, "gtk_scrolled_window_set_max_content_height");
     HERO_UI_GTK_NEED(scrolled_window_set_propagate_natural_height, "gtk_scrolled_window_set_propagate_natural_height");
     HERO_UI_GTK_NEED(frame_new, "gtk_frame_new");
@@ -2252,14 +2261,61 @@ static int64_t hero_ui_gtk_combo_text_choice(const hero_ui_native *combo) {
     return -1;
 }
 
+/* Alt+Down in editable combo box `data`'s entry: its list opened, the keys
+ * given to its first item, as GTK 3's combo box with an entry opened it. */
+static int hero_ui_gtk_combo_keyed(void *widget, void *arguments, void *data) {
+    hero_ui_native *combo = hero_ui_find((int64_t)(intptr_t)data);
+
+    (void)widget;
+    (void)arguments;
+    if (combo == NULL || combo->kind != HERO_UI_EDITABLE_COMBO || combo->drop == NULL || !combo->enabled) {
+        return 0;
+    }
+    hero_ui_gtk.menu_button_popup(combo->drop);
+    return 1;
+}
+
+/* Editable combo box `data`'s list closed: where the keys were in the list,
+ * or nowhere, they go back to its entry. GTK gives them to the drop-down
+ * button, which takes none here, and would otherwise move them on to the
+ * next widget once the list is gone. */
+static void hero_ui_gtk_combo_closed(void *popover, void *data) {
+    hero_ui_native *combo = hero_ui_find((int64_t)(intptr_t)data);
+    hero_ui_native *window = combo != NULL ? hero_ui_find(combo->window) : NULL;
+    void *focus;
+
+    if (combo == NULL || combo->kind != HERO_UI_EDITABLE_COMBO || combo->drop == NULL || hero_ui_gtk.widget_get_parent(popover) != combo->drop || window == NULL || window->widget == NULL) {
+        return;
+    }
+    focus = hero_ui_gtk.root_get_focus(window->widget);
+    if (focus == NULL || focus == popover || hero_ui_gtk.widget_is_ancestor(focus, popover)) {
+        (void)hero_ui_gtk.widget_grab_focus(combo->inner);
+    }
+}
+
 /* Makes editable combo box `made`: a `GtkBox` of a `GtkEntry` and a
  * `GtkMenuButton`, whose popover holds the items as a `GtkListBox` of
  * labels; GTK 4 has no widget that is both (`GtkDropDown` only searches its
  * items, and `GtkComboBox` with an entry and `GtkEntryCompletion` are
- * deprecated since 4.10). Its items' texts stand in a `GtkStringList`. */
+ * deprecated since 4.10). Its items' texts stand in a `GtkStringList`.
+ *
+ * ONE STOP OF THE TAB ORDER, its entry's, as an editable combo box is on
+ * macOS, on Windows and on the headless side (defect 2790): the menu
+ * button's own button, its first child (`menubutton` holds `button.toggle`,
+ * its documented nodes), takes no keys, while the list it opens does, so a
+ * person on the keyboard opens it by Alt+Down in the entry, moves through
+ * the items by the arrows and chooses one by Return, and Escape closes it;
+ * the keys go back to the entry when the list closes. `can-focus` false on
+ * the menu button would shut the list out too: GTK asks it of every
+ * ancestor of the widget given the keys (`gtk/gtkwidget.c`,
+ * `get_effective_can_focus`, 4.18.6), and the popover's parent is the menu
+ * button. */
 static bool hero_ui_gtk_make_combo(hero_ui_native *made) {
+    static const unsigned opening[] = {HERO_GDK_KEY_DOWN, HERO_GDK_KEY_KP_DOWN};
     void *popover = hero_ui_gtk.popover_new();
     void *scroll = hero_ui_gtk.scrolled_window_new();
+    void *button;
+    void *keys;
 
     made->widget = hero_ui_gtk.box_new(HERO_GTK_ORIENTATION_HORIZONTAL, 0);
     made->inner = hero_ui_gtk.entry_new();
@@ -2269,6 +2325,27 @@ static bool hero_ui_gtk_make_combo(hero_ui_native *made) {
     if (popover == NULL || scroll == NULL || made->widget == NULL || made->inner == NULL || made->drop == NULL || made->choices == NULL || made->strings == NULL) {
         return false;
     }
+    button = hero_ui_gtk.widget_get_first_child(made->drop);
+    keys = button != NULL ? hero_ui_gtk.shortcut_controller_new() : NULL;
+    if (keys == NULL) {
+        return false;
+    }
+    hero_ui_gtk.widget_set_focusable(button, 0);
+    /* Ahead of the entry's own keys, which see them first otherwise; the
+     * box owns the controller from here on. */
+    hero_ui_gtk.event_controller_set_propagation_phase(keys, HERO_GTK_PHASE_CAPTURE);
+    hero_ui_gtk.widget_add_controller(made->widget, keys);
+    for (size_t i = 0; i < sizeof opening / sizeof opening[0]; i += 1) {
+        void *trigger = hero_ui_gtk.keyval_trigger_new(opening[i], HERO_GDK_ALT_MASK);
+        void *action = hero_ui_gtk.callback_action_new((hero_ui_gtk_callback)hero_ui_gtk_combo_keyed, (void *)(intptr_t)made->id, NULL);
+        void *shortcut = trigger != NULL && action != NULL ? hero_ui_gtk.shortcut_new(trigger, action) : NULL;
+
+        if (shortcut == NULL) {
+            return false;
+        }
+        hero_ui_gtk.shortcut_controller_add_shortcut(keys, shortcut);
+    }
+    hero_ui_gtk_connect(popover, "closed", (hero_ui_gtk_callback)hero_ui_gtk_combo_closed, made->id);
     hero_ui_gtk.widget_set_hexpand(made->inner, 1);
     hero_ui_gtk.list_box_set_selection_mode(made->choices, 0);
     hero_ui_gtk.scrolled_window_set_policy(scroll, HERO_GTK_POLICY_NEVER, HERO_GTK_POLICY_AUTOMATIC);
@@ -9756,9 +9833,8 @@ int64_t hero_ui_arm_set_label_for(int64_t id, int64_t label) {
  * GTK 4.8), so a case runs the handler a person's drop runs; a drag by the
  * person's mouse is unrun under Xvfb. */
 
-/* GDK's `GDK_ACTION_COPY`, and GTK's `GTK_PHASE_CAPTURE`. */
+/* GDK's `GDK_ACTION_COPY`. */
 #define HERO_GDK_ACTION_COPY 1
-#define HERO_GTK_PHASE_CAPTURE 1
 
 /* The window of number `data` while `target` is still its drop target. */
 static hero_ui_native *hero_ui_gtk_drop_window(void *target, void *data) {
