@@ -73,8 +73,8 @@ function judged(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.S
 
     told: {str: bool} @= {}
 
-    # A break already told where its type is written is not told again (defect 2715).
-    written = written_refusals.of(c.out, a, decls)
+    # A break told already, at a written type or a spawn, is not told again (defects 2715 and 3053).
+    written = written_refusals.of(c.out, a, r, decls, breaks: made.breaks.len())
 
     for b in made.breaks
         need = made.needs[b.need]

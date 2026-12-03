@@ -16,8 +16,14 @@
 # the two limits, which `cli/process.run` does not take: a group is this
 # module's own because an extern is never callable across a module boundary
 # (panel 033 R5), and the runtime keeps each of these per thread, so the
-# arm's workers each hold their own words and limits.
+# arm's workers each hold their own words and limits. What the launch
+# answered is read through `cli/process.ran_of`, which asks the runtime the
+# rest of it, so a launch that failed is told by its reason (defect 3058).
 
+use cli/os_reason
+use cli/process
+use cli/stream_refused
+use cli/strings
 use module/reading
 
 extern "hero_os.h"
@@ -49,7 +55,10 @@ record Answer
 # Run `program` with `words`, argv[0] among them, its two streams captured
 # in `capture` + `.out` and `.err`, files the caller's alone, written over
 # by each run. A program that never started, or captures that cannot be
-# read, is a failure: the arm cannot judge what it could not run.
+# read, is a failure: the arm cannot judge what it could not run. **It says
+# why** (defect 3058): a capture's file that could not be opened by that
+# file and its refusal (`cli/stream_refused`), every other launch by the
+# system's reason, where every one was *could not start* and no more.
 #
 # **The watchdog's 124 is read as the watchdog**, a premise about the child
 # written down (`.claude/rules/module-shape.md`): the runtime answers 124
@@ -76,13 +85,21 @@ function bounded(program: str, words: [str], capture: str) -> Answer?
     )
     hero_run_reset()
     hero_run_limit(seconds: 0)
+    ran = process.ran_of(code: code, status: status, input: "", out: out_path, err: err_path)
 
-    if status != 0
-        return fail(code: "not_started", msg: "could not start " + program)
+    if !ran.started
+        return fail(code: "not_started", msg: unstarted(ran: ran, program: program))
 
     if code == 124
         return ok(Answer(exit: -9, out: "", err: "timeout"))
     return ok(Answer(exit: code, out: captured(out_path)?, err: captured(err_path)?))
+
+# The words for a launch that did not start: the stream's file it could not
+# open, or the system's reason.
+function unstarted(ran: process.Ran, program: str) -> str
+    if ran.stream >= 0
+        return stream_refused.said(ran: ran, program: program)
+    return "could not start " + program + ": " + os_reason.told(ran.why)
 
 # A capture's text. Bytes that are not UTF-8 are read as the compiler reads
 # a source holding them, each shown and none fatal: the Python instrument
@@ -102,3 +119,36 @@ test "a child's two streams and its exit come back, and a program that is not th
     assert ran.exit != 0
     assert ran.err.len() > 0
     assert bounded(program: "heroes-no-such-program", words: ["heroes-no-such-program"], capture: dir + "-n").is_err()
+
+# Defect 3058: a launch that did not start is told why. A program that is
+# not there by the system's reason, and a capture whose folder this user may
+# not write by that file and its refusal, never as *could not start* alone.
+# Mode 555 is no refusal to root, and Windows keeps no such mode, so the
+# second is asked only where the folder refused a file of its own.
+test "a child that did not start is told by its file or the system's reason (defect 3058)"
+    gone = bounded(
+        program: "heroes-no-such-program",
+        words: ["heroes-no-such-program"],
+        capture: "build/selftest-child-3058-n"
+    )
+
+    match gone
+        .ok    => assert false
+        .err e => assert e.code == "not_started" && strings.starts_with(text: e.msg, prefix: "could not start heroes-no-such-program: the operating system's own reason is ")
+
+    if process.exe_suffix() == ".exe"
+        return
+    dir = "build/selftest-child-3058"
+    _ = process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    closed = process.run(program: "chmod", words: ["chmod", "555", dir], out: process.discard(), err: process.discard())
+    assert closed.started && closed.code == 0
+    refused = bounded(program: "clang", words: ["clang", "--version"], capture: dir + "/c")
+    opened = process.run(program: "chmod", words: ["chmod", "755", dir], out: process.discard(), err: process.discard())
+    assert opened.started && opened.code == 0
+
+    match refused
+        .ok    => return
+        .err e => assert e.code == "not_started" && e.msg == "clang was not started: the file its output goes to, `" + dir + "/c.out`, could not be opened; the operating system's own reason is 13 (13 is a file this user may not write, or a folder it may not write in, on Linux and macOS)"
+
+    assert !process.remove_tree(dir).is_err()

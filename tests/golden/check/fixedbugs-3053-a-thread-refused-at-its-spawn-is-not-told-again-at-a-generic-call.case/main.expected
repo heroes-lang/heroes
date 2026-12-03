@@ -1,0 +1,4 @@
+tests/golden/check/fixedbugs-3053-a-thread-refused-at-its-spawn-is-not-told-again-at-a-generic-call.case/main.hero:27:15: error[thread_crossing]: `(function(i64) -> kinds.Pointed)` crosses between threads and reaches `ptr`, which never crosses
+tests/golden/check/fixedbugs-3053-a-thread-refused-at-its-spawn-is-not-told-again-at-a-generic-call.case/main.hero:29:25: error[thread_crossing]: `(function(i64) -> kinds.Pointed)` crosses between threads and reaches `ptr`, which never crosses
+tests/golden/check/fixedbugs-3053-a-thread-refused-at-its-spawn-is-not-told-again-at-a-generic-call.case/main.hero:31:20: error[thread_crossing]: `(function(i64) -> kinds.Pointed)` crosses between threads and reaches `ptr`, which never crosses
+tests/golden/check/fixedbugs-3053-a-thread-refused-at-its-spawn-is-not-told-again-at-a-generic-call.case/main.hero:33:19: error[thread_crossing]: `(function(kinds.Pointed) -> i64)` crosses between threads and reaches `ptr`, which never crosses

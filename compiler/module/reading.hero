@@ -24,6 +24,7 @@ use cli/stands
 use cli/strings
 use diag
 use lex/byte_evidence
+use module/spelling
 use not_text
 use source
 
@@ -64,6 +65,25 @@ function refused(path: str) -> str
         return "could not read " + path + ": the system will not open that path: " + unopened
     return stands.refused(path)
 
+# What a read the system did not answer with the file tells, `status` its
+# answer: `file_not_found`, *no file at*, where it answered *not found* and
+# nothing is there; else `read_failed` and why (`refused`). Windows answers a
+# path it will not open for its length as one not found (step 212g, measured
+# of a source on the box), which says nothing of a file there, so such an
+# answer is told as the length and the limit unless the folder's listing,
+# shorter, shows no file of the name, as `standing.catalogue_text` asks it.
+# A runtime installed under a folder long enough to put its files past
+# MAX_PATH was told *no file at* a file standing there (defect 3052); this
+# Mac answers such a path ENAMETOOLONG, never *not found*.
+record Unread
+    code: str
+    msg: str
+
+function told_unread(path: str, status: i64) -> Unread
+    if status == HERO_OS_NOT_FOUND && (path_room.beyond(path).len() == 0 || spelling.unlisted_file(path))
+        return Unread(code: "file_not_found", msg: "no file at " + path)
+    return Unread(code: "read_failed", msg: refused(path))
+
 # The file at `path`, or the failure `read_file` gives where nothing is there
 # (`file_not_found`) or it would not read (`read_failed`). A file that is not
 # UTF-8 is not a failure here: what to tell about it is `not_text.hero`'s.
@@ -72,11 +92,9 @@ function source_text(path: str) -> Text?
     marks: i64 @= 0
     got = hero_file_read_shown(path: path.cstr(), status: @status, marks: @marks)
 
-    if status == HERO_OS_NOT_FOUND
-        return fail(code: "file_not_found", msg: "no file at " + path)
-
     if status != HERO_OS_OK && status != HERO_OS_NOT_TEXT
-        return fail(code: "read_failed", msg: refused(path))
+        u = told_unread(path: path, status: status)
+        return fail(code: u.code, msg: u.msg)
 
     # A file of text has no marks, and comes back as it was read, uncopied.
     if marks == 0
@@ -105,12 +123,10 @@ function text_of(path: str) -> str?
     if status == HERO_OS_OK
         return ok(got)
 
-    if status == HERO_OS_NOT_FOUND
-        return fail(code: "file_not_found", msg: "no file at " + path)
-
     if status == HERO_OS_NOT_TEXT
         return fail(code: "not_text", msg: "the bytes of " + path + " are not UTF-8")
-    return fail(code: "read_failed", msg: refused(path))
+    u = told_unread(path: path, status: status)
+    return fail(code: u.code, msg: u.msg)
 
 # The file at `path` with each byte that is not text kept as one `?`, so an
 # offset in it is the file's own: what `cli/caret_bytes.hero` reads a name
@@ -184,11 +200,9 @@ function key_of(path: str) -> str?
     status: i64 @= 0
     got = hero_file_key(path: path.cstr(), status: @status)
 
-    if status == HERO_OS_NOT_FOUND
-        return fail(code: "file_not_found", msg: "no file at " + path)
-
     if status != HERO_OS_OK && status != HERO_OS_NOT_TEXT
-        return fail(code: "read_failed", msg: refused(path))
+        u = told_unread(path: path, status: status)
+        return fail(code: u.code, msg: u.msg)
     return ok(got)
 
 function keyed(path: str) -> Keyed?
@@ -196,14 +210,12 @@ function keyed(path: str) -> Keyed?
     marks: i64 @= 0
     got = hero_file_read_shown(path: path.cstr(), status: @status, marks: @marks)
 
-    if status == HERO_OS_NOT_FOUND
-        return fail(code: "file_not_found", msg: "no file at " + path)
-
     if status == HERO_OS_OK
         return ok(Keyed(text: got, key: digest.digest(got)))
 
     if status != HERO_OS_NOT_TEXT
-        return fail(code: "read_failed", msg: refused(path))
+        u = told_unread(path: path, status: status)
+        return fail(code: u.code, msg: u.msg)
     return ok(Keyed(text: got.slice(from: marks, to: got.len()), key: "n" + digest.digest(got).slice(from: 1, to: 16)))
 
 # The files whose `use` lines discovery reads next, and this one with them
@@ -771,13 +783,11 @@ test "a file whose path passes the system's limit is told with its length and th
     told = "could not read " + long + ": the system will not open that path: " + path_room.beyond(long)
     assert path_room.beyond(long).len() > 0
 
-    # Windows may answer such a path as one not found (unrun there).
+    # Windows answers such a path as one not found, told as this Mac's
+    # refusal since defect 3052: its folder cannot be listed either.
     match key_of(long)
-        .ok => assert false
-        .err e =>
-            if e.code == "file_not_found"
-                return
-            assert e.code == "read_failed" && e.msg == told
+        .ok    => assert false
+        .err e => assert e.code == "read_failed" && e.msg == told
 
     match keyed(long)
         .ok    => assert false
@@ -794,3 +804,84 @@ test "a file whose path passes the system's limit is told with its length and th
     match bytes_kept(long)
         .ok    => assert false
         .err e => assert e.code == "read_failed" && e.msg == told
+
+# Defect 3052: a file standing at a path the system will not open for its
+# length is told with the length and the limit by every reader of the door,
+# never *no file at*, which Windows' answer, not found, was told as; and a
+# *not found* is told as nothing there only where the folder's listing says
+# so, or where the path fits. The system makes no path past its limit, so
+# the file is put there by moving its short folder into a deep one, and
+# moved back before the tree is removed.
+test "a file standing past the system's limit is never told as no file there (defect 3052)"
+    root = "build/selftest-reading-3052"
+    most = path_room.limit(folder: true)
+
+    # The deep folder's parts, of 200 at most, taking it to three short of
+    # a folder's limit in the system's measure: room for `/s/`, the folder
+    # the listing is asked of, with its separator.
+    parts: [str] @= [root]
+    left: i64 @= most - 3 - path_room.judged(root).units
+
+    while left > 0
+        take = if left > 201
+            200
+        else
+            left - 1
+
+        parts @ parts.push("d".repeat(to_u64(take).must()))
+        left @ left - take - 1
+
+    deep = parts.join("/")
+
+    # What a run stopped half way left there, moved back where it goes.
+    if process.path_exists(deep + "/s")
+        assert !process.rename_over(from: deep + "/s", to: root + "-back").is_err()
+    assert !process.remove_tree(root + "-back").is_err()
+    assert !process.remove_tree(root).is_err()
+    assert !process.mkdir_all(root + "/short").is_err()
+    name = "f".repeat(40) + ".h"
+    assert !write_file(path: root + "/short/" + name, text: "int x;\n").is_err()
+    assert !process.mkdir_all(deep).is_err()
+    assert !process.rename_over(from: root + "/short", to: deep + "/s").is_err()
+    file = deep + "/s/" + name
+    told = "could not read " + file + ": the system will not open that path: " + path_room.beyond(file)
+    assert path_room.beyond(file).len() > 0
+    assert spelling.listing_of(folder: deep + "/s/", kind: 0).must() == [name]
+    assert !spelling.unlisted_file(file)
+
+    match key_of(file)
+        .ok    => assert false
+        .err e => assert e.code == "read_failed" && e.msg == told
+
+    match keyed(file)
+        .ok    => assert false
+        .err e => assert e.code == "read_failed" && e.msg == told
+
+    match text_of(file)
+        .ok    => assert false
+        .err e => assert e.code == "read_failed" && e.msg == told
+
+    match source_text(file)
+        .ok    => assert false
+        .err e => assert e.code == "read_failed" && e.msg == told
+
+    match bytes_kept(file)
+        .ok    => assert false
+        .err e => assert e.code == "read_failed" && e.msg == told
+
+    # Windows' answer, asked of this file as Windows gives it.
+    assert told_unread(path: file, status: HERO_OS_NOT_FOUND) == Unread(code: "read_failed", msg: told)
+
+    # A name the listed folder does not hold is nothing there, whatever the
+    # length; one in a folder nobody can list is not called absent; and a
+    # path that fits is nothing there.
+    gone = deep + "/s/" + "g".repeat(40) + ".h"
+    assert told_unread(path: gone, status: HERO_OS_NOT_FOUND) == Unread(code: "file_not_found", msg: "no file at " + gone)
+    nowhere = deep + "/none/" + name
+    assert told_unread(path: nowhere, status: HERO_OS_NOT_FOUND).code == "read_failed"
+    near = root + "/none.h"
+    assert told_unread(path: near, status: HERO_OS_NOT_FOUND) == Unread(code: "file_not_found", msg: "no file at " + near)
+
+    assert !process.rename_over(from: deep + "/s", to: root + "-back").is_err()
+    assert !process.remove_tree(root + "-back").is_err()
+    assert !process.remove_tree(root).is_err()
