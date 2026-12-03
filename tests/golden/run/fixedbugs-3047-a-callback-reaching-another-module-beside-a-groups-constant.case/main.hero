@@ -1,0 +1,28 @@
+# Fixed 2026-12-03, defect 3047, lane r3047: on Darwin a program that hands C
+# a function and reads a C group's constant in one module's unit was refused,
+# `ffi_constant_type` at the constant, another module's function undefined.
+# The constants' probe links the unit with the runtime alone and leaves to
+# `-dead_strip` every function that reaches past it, and since M-rebel-library
+# step 221a (999f10bc2) the callback's descriptor is `__used__`, which Mach-O
+# never strips: the descriptor kept its runner, the runner the function C is
+# handed, and that function its call into another module. The probe now
+# writes the descriptor without `used` (`HERO_CB_DOOR_PROBED`,
+# `emit/value_probe.hero`), and the program's own unit is as it was. Here
+# `step`, handed to C, calls `steps.twice`, and `main` reads the header's
+# `FIXEDBUGS_3047_START`. Twenty of Rebel's programs were refused so on Darwin
+# arm64; eight of them ran on the CI's Linux legs, and on Windows the probe
+# links with `/FORCE:UNRESOLVED` (the defect's issue). Refused on this Mac at
+# `9f9b90525`, `h_steps_twice` undefined; the shape beside it, a constructor,
+# is `fixedbugs-3047-a-library-function-taken-as-a-value-...`.
+# MUST RUN, C calling `step` back with the constant C computes.
+use steps
+
+extern "fixedbugs-3047-callback.h"
+    constant FIXEDBUGS_3047_START: i64
+    function fixedbugs_3047_apply(cb: (function(i64) -> i64), n: i64) -> i64
+
+function step(n: i64) -> i64
+    return steps.twice(n) + 1
+
+function main()
+    print(fixedbugs_3047_apply(cb: step, n: FIXEDBUGS_3047_START))

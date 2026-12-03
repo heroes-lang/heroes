@@ -46,6 +46,21 @@ use source
 constant HEAD: str
     "hero_value_"
 
+# The line that opens the unit's list of pairs (`given_list`), a constructor,
+# and the line the constants' probe writes in its place (`emit/value_probe.hero`,
+# defect 3047, the shape beside its descriptor): a constructor is never
+# stripped, on Darwin or by `--gc-sections`, and this one names each bound
+# function and its adapter, which calls it, so the probe's unit, linked with
+# the runtime alone, found the library's function nowhere and a correct program
+# was refused. The probe's run hands C no function, so nothing there needs the
+# list. One home for both spellings, as `extern_refs` holds `HEAD` and
+# `UNUSED_HEAD`.
+constant ADDING: str
+    "__attribute__((__constructor__)) static void hero_cbv_add(void) {"
+
+constant PROBED_ADDING: str
+    "__attribute__((__unused__)) static void hero_cbv_add(void) {"
+
 # The adapter's name: `hero_value_<name>`, widened by `hero_` for as long as a
 # group binds it too, as an accessor is (`emit/shadowed.hero`).
 function adapter(name: str, s: source.Source, decls: [ast.Decl]) -> str
@@ -157,7 +172,7 @@ function given_list(@w: writer.Writer, p: containers.Program, c: state.Checked, 
         return
     writer.line(@w, text: "static void (*hero_cbv_pairs[" + (2 * rows.len()).to_str() + "])(void);")
     writer.line(@w, text: "static HeroCbValues hero_cbv_list;")
-    writer.line(@w, text: "__attribute__((__constructor__)) static void hero_cbv_add(void) {")
+    writer.line(@w, text: ADDING)
     at: i64 @= 0
 
     for name in rows

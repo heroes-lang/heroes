@@ -499,6 +499,17 @@ typedef struct HeroCbDesc {
  * thunk's text defines it; a global of the program, so a table in another
  * unit reads whether C is handed the trampoline (`HERO_CB_HANDED`). */
 #define HERO_CB_DESC(desc) extern const HeroCbDesc desc
+/* And the door as the constants' probe writes it, `HERO_CB_DOOR_PROBED`
+ * (`compiler/emit/value_probe.hero`, defect 3047): the same trampoline and
+ * descriptor, the descriptor without `__used__`. The probe links a module's
+ * own unit with the runtime alone and leaves to the platform's stripping every
+ * function that reaches past it, and on Darwin a `used` object is never
+ * stripped: the descriptor kept its runner, the runner the function C is
+ * handed, and that function its calls into another module, so the link failed
+ * and a correct program was refused. Nothing the probe runs calls back, so
+ * nothing there needs the descriptor kept; the program's own unit writes
+ * `HERO_CB_DOOR_IN` as before. Defined where no switch is written too, as that
+ * branch's `HERO_CB_DOOR_IN`, so the probe's text compiles on every target. */
 #if defined(HERO_CB_SWITCHED)
 #define HERO_CB_UP 2
 #define HERO_CB_IN(trampoline, runner) trampoline
@@ -507,11 +518,17 @@ typedef struct HeroCbDesc {
     void trampoline(void);                                                                                            \
     __attribute__((__used__)) const HeroCbDesc desc = {(void (*)(void))runner, who, HERO_CB_COPIED(n, hero_params),             \
                                                        HERO_CB_DIRECT(hero_params)}
+#define HERO_CB_DOOR_PROBED(trampoline, desc, runner, who, n, hero_params)                                            \
+    HERO_CB_TRAMPOLINE(trampoline, desc);                                                                             \
+    void trampoline(void);                                                                                            \
+    const HeroCbDesc desc = {(void (*)(void))runner, who, HERO_CB_COPIED(n, hero_params), HERO_CB_DIRECT(hero_params)}
 #endif
 #if !defined(HERO_CB_SWITCHED)
 #define HERO_CB_UP 1
 #define HERO_CB_IN(trampoline, runner) runner
 #define HERO_CB_DOOR_IN(trampoline, desc, runner, who, n, hero_params) \
+    const HeroCbDesc desc = {(void (*)(void))runner, who, HERO_CB_ARGS(n), 0}
+#define HERO_CB_DOOR_PROBED(trampoline, desc, runner, who, n, hero_params) \
     const HeroCbDesc desc = {(void (*)(void))runner, who, HERO_CB_ARGS(n), 0}
 #endif
 /* WHAT C IS HANDED FOR A FUNCTION (every table's `hero_callback_of`): the

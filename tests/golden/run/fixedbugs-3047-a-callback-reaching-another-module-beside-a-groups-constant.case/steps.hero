@@ -1,0 +1,5 @@
+# Defect 3047's second module: the function the callback calls, which the
+# unit of `main` does not define, so the constants' probe of that unit, linked
+# with the runtime alone, finds it nowhere once anything keeps the callback.
+function twice(n: i64) -> i64
+    return n * 2

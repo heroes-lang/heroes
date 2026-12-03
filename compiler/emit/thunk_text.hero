@@ -53,6 +53,18 @@ constant OWN_FRAME: str
 constant BARE_FRAME: str
     "__attribute__((__no_sanitize__(\"address\"))) "
 
+# The callback's door, which opens the line that defines its trampoline and
+# its descriptor, and the door the constants' probe writes in its place
+# (`emit/value_probe.hero`, defect 3047): `HERO_CB_DOOR_PROBED` is
+# `HERO_CB_DOOR_IN` with no `__used__` on the descriptor (`heroes_runtime.h`),
+# so the probe's link may strip a descriptor nothing calls. One home for both
+# spellings, as `extern_refs` holds `HEAD` and `UNUSED_HEAD`.
+constant DOOR: str
+    "HERO_CB_DOOR_IN("
+
+constant PROBED_DOOR: str
+    "HERO_CB_DOOR_PROBED("
+
 # One thunk's text under `head`, each argument and the result handed on with
 # a variant's cast (`casts`, `back`; `emit/callback_variant.hero`), none for
 # the thunk itself.
@@ -173,7 +185,7 @@ function written(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: sou
 
     writer.line(
         @w,
-        text: "HERO_CB_DOOR_IN(hero_cbt_" + tag + ", hero_cbd_" + tag + ", " + runner + ", \"" + who + "\", " + f.params.len().to_str() + ", " + callback_fold.final_named(tag: tag, words: words, codes: codes, aggregates: aggregates) + ");"
+        text: DOOR + "hero_cbt_" + tag + ", hero_cbd_" + tag + ", " + runner + ", \"" + who + "\", " + f.params.len().to_str() + ", " + callback_fold.final_named(tag: tag, words: words, codes: codes, aggregates: aggregates) + ");"
     )
     writer.line(@w, text: OWN_FRAME + BARE_FRAME + head + " {")
     through = "((" + typed + "(*)" + listed + ")HERO_CB_IN(hero_cbt_" + tag + ", " + runner + "))(" + handed.join(", ") + ")"

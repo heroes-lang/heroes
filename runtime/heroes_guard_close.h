@@ -60,6 +60,7 @@
 #pragma pop_macro("HERO_CB_DESC")
 #pragma pop_macro("HERO_CB_DIRECT")
 #pragma pop_macro("HERO_CB_DOOR_IN")
+#pragma pop_macro("HERO_CB_DOOR_PROBED")
 #pragma pop_macro("HERO_CB_EITHER")
 #pragma pop_macro("HERO_CB_ENTERED")
 #pragma pop_macro("HERO_CB_EVEN")
