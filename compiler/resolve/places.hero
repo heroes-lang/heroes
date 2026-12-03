@@ -1,0 +1,55 @@
+# The left of `@`, resolved (design.md §4.4 the three line shapes, §4.8;
+# panels 015 and 031): `places.rs` in the Rust bootstrap at
+# `m-bootstrap-archive`, one arc of the resolver's walk. A mutation's place
+# is not read: its root is WRITTEN (`writes.write_root`), and an index on the
+# way to it is read, so "a read is a use and a write is not" holds in one walk.
+#
+# **A ring of two modules** (panel 252's R1): `walk.statement` calls `place`
+# for a `.mutate`'s left, and `place` calls `walk.expr` back for every index
+# it reads and for an expression that is no place at all, which the parser
+# already refused (`not_a_place`). `walk.hero`'s map names the ring. Cut out
+# of `walk.hero` on 2026-12-03 (defect 2881, batch 40), when the formatter
+# that opens a line past 120 columns took that knot past §11's 300.
+
+use ast
+use resolve/errors
+use resolve/qualified
+use resolve/state
+use resolve/walk
+use resolve/writes
+use source
+
+# Resolving a place is not the same as reading it: the root is WRITTEN,
+# and any index on the way (`xs[i] @ …`) is read. Keeping the two rules in
+# one walk is what makes "a read is a use and a write is not"
+# implementable at all.
+function place(@r: state.Resolver, a: ast.Ast, s: source.Source, decls: [ast.Decl], id: i64)
+    match a.exprs[id].kind
+        .name => writes.write_root(@r, a, s, decls, id, callee: fail(code: "none", msg: "a statement"))
+        # `grid.WALL @ 1` — a qualified constant, which is a top-level
+        # declaration and so not a place at all (§4.2: there are no mutable
+        # globals). Descending to the base would report `grid` as a name
+        # that is not in scope, which is wrong twice: the module IS in
+        # scope, and the mistake the author made was about `WALL`.
+
+        .field f =>
+            if !qualified.module_at(r, a, s, f.base).is_err()
+                state.push_diagnostic(
+                    @r,
+                    errors.no_mutable_globals(
+                        name: source.span_text(s, f.name),
+                        what: "top-level declaration",
+                        span: f.name
+                    )
+                )
+                return
+            place(@r, a, s, decls, f.base)
+        .index i =>
+            walk.expr(@r, a, s, decls, i.index)
+            place(@r, a, s, decls, i.base)
+        # Not a place at all — the parser already said so (`not_a_place`).
+
+        .int_lit | .float_lit | .str_lit | .interp | .char_lit | .bool_lit => walk.expr(@r, a, s, decls, id)
+        .null_ptr | .hole | .unary | .binary | .call                       => walk.expr(@r, a, s, decls, id)
+        .field_name | .method | .variant_case | .array | .map | .try_expr  => walk.expr(@r, a, s, decls, id)
+        .if_expr | .match_expr | .error                                    => walk.expr(@r, a, s, decls, id)

@@ -2,7 +2,7 @@
 # the first of them a new one may reach (design.md §4.8; panels 010, 110;
 # defect 260).
 #
-# `resolve/writes.refuse_aliased_places` asked `overlaps` of each `@`
+# `resolve/aliased_arguments.refuse_aliased_places` asked `overlaps` of each `@`
 # argument against every earlier one, so a call of `n` of them made
 # `n (n - 1) / 2` comparisons, each a walk of two lists of steps: 319,600 on
 # one call of 800, and at 3,200 fields the comparisons were six tenths of the
@@ -24,7 +24,7 @@
 # answer is the earliest overlapping place, the one `overlaps` met first.
 # So a call costs the steps of its places, each a lookup by name.
 
-# The step this pass cannot decide (`resolve/writes.index_step`). Two of
+# The step this pass cannot decide (`resolve/aliased_arguments.index_step`). Two of
 # them never prove two places apart, not even against each other: `xs[i]`
 # and `xs[j]` may be one element, and `ast.hero:109` keeps a literal's TEXT
 # rather than its value, decoding being the checker's job, so `xs[0x0]` is a
@@ -121,7 +121,7 @@ function least(a: i64, b: i64) -> i64
 ## Tests
 
 # Whether two places may reach one value, read off the two alone: the rule
-# `writes.refuse_aliased_places` asked of every pair until defect 260. False
+# `aliased_arguments.refuse_aliased_places` asked of every pair until defect 260. False
 # only where a step proves them apart; a prefix (`@p` against `@p.x`) is an
 # overlap, and so is any pair whose difference is undecided.
 function overlaps(x: [str], y: [str]) -> bool

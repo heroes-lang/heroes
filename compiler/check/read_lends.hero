@@ -8,7 +8,7 @@
 # measured, `1` by value and `2` lent from one call's text. Both readings
 # are defined and the call does not say which, so every `@` written inside
 # the call's text is held against each value it lends in place, with the
-# resolver's steps (`resolve/writes.hero`): a prefix overlaps, two field
+# resolver's steps (`resolve/aliased_arguments.hero`): a prefix overlaps, two field
 # names or two plain indices are apart.
 #
 # A sweep after the types rather than a question in the resolver's walk,
@@ -22,8 +22,8 @@ use check/table
 use data_errors
 use diag
 use read_lend
+use resolve/aliased_arguments
 use resolve/aliased_places
-use resolve/writes
 use resolved
 use source
 use token
@@ -138,7 +138,11 @@ function declared(@c: state.Checker, s: source.Source, decls: [ast.Decl])
                         if p.lent && p.mutable
                             state.push_diagnostic(
                                 @c,
-                                data_errors.lent_beside_at(parameter: source.span_text(s, p.name), function_name: source.span_text(s, d.name), span: p.name)
+                                data_errors.lent_beside_at(
+                                    parameter: source.span_text(s, p.name),
+                                    function_name: source.span_text(s, d.name),
+                                    span: p.name
+                                )
                             )
             .constant_decl | .record_decl | .variant_decl | .test_decl => continue
 
@@ -235,7 +239,11 @@ function one_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source
         if clash >= 0
             state.push_diagnostic(
                 @c,
-                beside(name: source.span_text(s, a.exprs[arg.value].span), other: labels[clash], span: a.exprs[arg.value].span)
+                beside(
+                    name: source.span_text(s, a.exprs[arg.value].span),
+                    other: labels[clash],
+                    span: a.exprs[arg.value].span
+                )
             )
 
 function label(s: source.Source, arg: ast.Arg, value: token.Span, direct: bool) -> str
@@ -256,7 +264,7 @@ function is_given(given: [ast.Arg], value: i64) -> bool
     return false
 
 # A place as steps from its root, root first, as the resolver's own rule
-# reads it (`writes.place_path`), from the resolver's answers.
+# reads it (`aliased_arguments.place_path`), from the resolver's answers.
 function path_of(a: ast.Ast, r: resolved.Resolved, s: source.Source, id: i64) -> [str]?
     match a.exprs[id].kind
         .name =>
@@ -268,7 +276,7 @@ function path_of(a: ast.Ast, r: resolved.Resolved, s: source.Source, id: i64) ->
             return ok(base.push("." + source.span_text(s, f.name)))
         .index i =>
             base = path_of(a, r, s, i.base)?
-            return ok(base.push(writes.index_step(a, s, i.index)))
+            return ok(base.push(aliased_arguments.index_step(a, s, i.index)))
         .call | .method | .int_lit | .char_lit | .float_lit | .str_lit | .interp | .bool_lit => return fail(
             code: "not_a_place",
             msg: "not a place"
@@ -296,14 +304,19 @@ function beside(name: str, other: str, span: token.Span) -> diag.Diagnostic
         "a value lent with `lent` is the caller's own place, not a copy, so a write through an `@` argument of the same call is seen by the read; no aliasing exists among the values this language owns (panel 010)"
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "read what the call needs before it, `n = " + name + "`, and pass that; or make the two places different, distinct fields or distinct literal indices", replacement: "", span: span, certainty: .guess)
+        diag.Fix(
+            title: "read what the call needs before it, `n = " + name + "`, and pass that; or make the two places different, distinct fields or distinct literal indices",
+            replacement: "",
+            span: span,
+            certainty: .guess
+        )
     )
     return d
 
 # Panel 010 through a VALUE (panel 261): the resolver sets aside the marks of
 # a call through a value, whose type it cannot read, so two `@` arguments the
 # type takes that reach one place are refused here, by the resolver's own
-# steps and message (`resolve/writes.refuse_aliased_places`). `from` is the
+# steps and message (`resolve/aliased_arguments.refuse_aliased_places`). `from` is the
 # position of the first written argument.
 function aliased_through_a_value(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, given: [ast.Arg], modes: [str], from: i64)
     kept: aliased_places.Places @= aliased_places.new_places()
@@ -319,10 +332,14 @@ function aliased_through_a_value(@c: state.Checker, a: ast.Ast, r: resolved.Reso
 
                 if clash < 0
                     aliased_places.keep(@kept, path.must(), index: labels.len())
-                    labels @ labels.push(writes.label_of(s, arg))
+                    labels @ labels.push(aliased_arguments.label_of(s, arg))
                 else
                     state.push_diagnostic(
                         @c,
-                        writes.aliased_mutable_arguments(name: source.span_text(s, a.exprs[arg.value].span), first: labels[clash], span: a.exprs[arg.value].span)
+                        aliased_arguments.aliased_mutable_arguments(
+                            name: source.span_text(s, a.exprs[arg.value].span),
+                            first: labels[clash],
+                            span: a.exprs[arg.value].span
+                        )
                     )
         position @ position + 1

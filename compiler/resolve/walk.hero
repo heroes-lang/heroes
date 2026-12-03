@@ -1,18 +1,21 @@
 # The resolver's walk: statements, expressions, patterns, and the left of
-# `@` (design.md §4.4 the three line shapes, §4.7 loops and match, §4.9
-# calls, §4.11 UFCS, §4.16 holes; panels 015, 031).
+# `@` through `resolve/places` (design.md §4.4 the three line shapes, §4.7
+# loops and match, §4.9 calls, §4.11 UFCS, §4.16 holes; panels 015, 031).
 # Port of heroes/src/resolve/{stmts,exprs,places}.rs in the Rust bootstrap at `m-bootstrap-archive` — three files,
 # 434 lines, one module here.
 #
 # ## The map this file owes its reader (CLAUDE.md §11)
 #
-# **This is one module because the language leaves no choice.** The three
-# Rust files call each other in a ring: a statement holds expressions
-# (`x = e`), an expression holds blocks of statements (`if`, `match`), and
-# a mutation's place holds index expressions read on the way to the root —
-# `statement` → `expr` → `block`/`arm` → `statement`, with `place` →
-# `expr` closing the third arc. The edges that LEAVE the knot and stay
-# other modules: `resolve_state` (the stack and the counters),
+# **A knot, and the ring one arc of it became.** The three Rust files call
+# each other in a ring: a statement holds expressions (`x = e`), an
+# expression holds blocks of statements (`if`, `match`), and a mutation's
+# place holds index expressions read on the way to the root — `statement` →
+# `expr` → `block`/`arm` → `statement`, with `place` → `expr` closing the
+# third arc. Heroes refused a cycle of modules, so the three were one module
+# here until panel 252's R1 (2026-11-19) let a ring build; since 2026-12-03
+# (defect 2881) the third arc is `resolve/places`, `statement` calling
+# `places.place` and `place` calling `expr` back. The edges that LEAVE the
+# knot and stay other modules: `resolve_state` (the stack and the counters),
 # `resolve_qualified` (the module-vs-UFCS decision), `resolve_names` (how
 # a bare or dotted mention finds its declaration — split out at
 # M-separate-compilation step 5, when the extern gates took this file
@@ -25,7 +28,7 @@
 #
 # **The entry points**: `block` for a body in its own scope, `statements`
 # for a body in a scope the caller opened (a loop's, an arm's), `expr` for
-# one expression, `place` for the left of `@`. `resolve_decls` will drive
+# one expression, `places.place` for the left of `@`. `resolve_decls` will drive
 # all four; nothing here reads a declaration.
 #
 # ## The two rules that decide every branch
@@ -39,11 +42,13 @@
 
 use ast
 use parse
+use resolve/aliased_arguments
 use resolve/binding as resolve_binding
 use resolve/built_marks
 use resolve/errors
 use resolve/meant
 use resolve/names
+use resolve/places
 use resolve/plain_literal
 use resolve/qualified
 use resolve/rest_zero
@@ -102,7 +107,7 @@ function statement(@r: state.Resolver, a: ast.Ast, s: source.Source, decls: [ast
 
         .mutate m =>
             expr(@r, a, s, decls, m.value)
-            place(@r, a, s, decls, m.place)
+            places.place(@r, a, s, decls, m.place)
         .return_stmt rv =>
             if !rv.value.is_err()
                 expr(@r, a, s, decls, rv.value.must())
@@ -247,7 +252,7 @@ function arguments(@r: state.Resolver, a: ast.Ast, s: source.Source, decls: [ast
 
     # Panel 010: two `@` arguments of one call may not share a root. Asked
     # after the loop, because it compares the roots the loop just resolved.
-    writes.refuse_aliased_places(@r, a, s, given)
+    aliased_arguments.refuse_aliased_places(@r, a, s, given)
 
 # A payload binding. Two patterns of one arm may not bind the same name:
 # under `|` the two cases carry different payloads, so one name would mean
@@ -259,39 +264,6 @@ function bind_payload(@r: state.Resolver, s: source.Source, decls: [ast.Decl], b
         state.push_diagnostic(@r, errors.duplicate_pattern_binding(text, span: binding))
         return
     _ = state.declare(@r, s, decls, binding, resolve_binding.payload_binding()).is_err()
-
-## The left of `@`
-
-# Resolving a place is not the same as reading it: the root is WRITTEN,
-# and any index on the way (`xs[i] @ …`) is read. Keeping the two rules in
-# one walk is what makes "a read is a use and a write is not"
-# implementable at all.
-function place(@r: state.Resolver, a: ast.Ast, s: source.Source, decls: [ast.Decl], id: i64)
-    match a.exprs[id].kind
-        .name => writes.write_root(@r, a, s, decls, id, callee: fail(code: "none", msg: "a statement"))
-        # `grid.WALL @ 1` — a qualified constant, which is a top-level
-        # declaration and so not a place at all (§4.2: there are no mutable
-        # globals). Descending to the base would report `grid` as a name
-        # that is not in scope, which is wrong twice: the module IS in
-        # scope, and the mistake the author made was about `WALL`.
-
-        .field f =>
-            if !qualified.module_at(r, a, s, f.base).is_err()
-                state.push_diagnostic(
-                    @r,
-                    errors.no_mutable_globals(name: source.span_text(s, f.name), what: "top-level declaration", span: f.name)
-                )
-                return
-            place(@r, a, s, decls, f.base)
-        .index i =>
-            expr(@r, a, s, decls, i.index)
-            place(@r, a, s, decls, i.base)
-        # Not a place at all — the parser already said so (`not_a_place`).
-
-        .int_lit | .float_lit | .str_lit | .interp | .char_lit | .bool_lit => expr(@r, a, s, decls, id)
-        .null_ptr | .hole | .unary | .binary | .call                       => expr(@r, a, s, decls, id)
-        .field_name | .method | .variant_case | .array | .map | .try_expr  => expr(@r, a, s, decls, id)
-        .if_expr | .match_expr | .error                                    => expr(@r, a, s, decls, id)
 
 ## Tests
 
