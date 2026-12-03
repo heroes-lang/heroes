@@ -1,0 +1,55 @@
+# Fixed 2026-12-03, defect 3034, lane b40-rt-stack (batch 40): C jumps by
+# `longjmp` out of a callback, from a C function the callback called through
+# its door, 200 times; then out of a callback nested inside another's C call,
+# landing back in that call, 200 times. Each jump clears, under the
+# sanitizer, the shadow of the stack it left from that stack's lowest byte,
+# so no redzone of a frame it abandoned outlives it there; the case asks that
+# this still holds, of a redzone C left 4 KiB below the callback's frames,
+# and that the shadow far below what the frames used is not written whole.
+# Symptom: in Linux arm64 under `--sanitize` with `ulimit -s 16384`, a jump
+# out of a callback on the thread's own stack took 33.1 to 35.0 microseconds
+# where C alone takes 0.8, and a watchdog every 60 microseconds spun 24 runs
+# of 24 where C alone ran right (the defect's reading); on this Mac, at
+# `--sanitize`, every page of the shadow of the window 1 to 2 MiB below the
+# frames resident after the rounds, in both shapes.
+# Cause: the jump's hook cleared each range by
+# `__asan_unpoison_memory_region`, which writes every byte of its shadow, an
+# eighth of a stack sized as C's room: 2 MiB a jump of a 16 MiB room.
+# Fix: the same range cleared by `__asan_unpoison_stack_memory`, which past
+# the sanitizer's own threshold gives a large shadow's interior back to the
+# system rather than writing it (`runtime/parts/cbstack.c`,
+# `hero_cb_unpoison`); Windows, whose sanitizer writes every range, as
+# before, reads nothing here.
+# MUST RUN, the readings printed.
+extern "fixedbugs-3034-a-jump-out-of-callbacks-clears-their-stacks-shadow-without-writing-it-whole.h"
+    function shc_run(cb: (function(i64) -> i64), rounds: i64, nested: i64) -> i64
+    function shc_out(n: i64) -> i64
+    function shc_nest(inner: (function(i64) -> i64), n: i64) -> i64
+    function shc_found() -> i64
+    function shc_cleared() -> i64
+    function shc_written() -> i64
+
+function alone(n: i64) -> i64
+    return shc_out(n: n) + 1
+
+function outer(n: i64) -> i64
+    return shc_nest(inner: inner, n: n)
+
+function inner(n: i64) -> i64
+    return shc_out(n: n) + 1
+
+function tell(what: str, jumped: i64)
+    print(
+        what,
+        jumped,
+        " times: its stack found ",
+        shc_found() == 1,
+        ", a redzone left there cleared ",
+        shc_cleared() == 1,
+        ", the shadow below its frames written whole ",
+        shc_written() == 1
+    )
+
+function main()
+    tell(what: "C jumped out of a callback ", jumped: shc_run(cb: alone, rounds: 200, nested: 0))
+    tell(what: "C jumped out of a nested callback ", jumped: shc_run(cb: outer, rounds: 200, nested: 1))
