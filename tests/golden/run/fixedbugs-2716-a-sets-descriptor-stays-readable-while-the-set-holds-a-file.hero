@@ -1,0 +1,39 @@
+# A set's descriptor, which a user interface's loop waits on beside its own
+# events (panel 256's R9, provisional), stays readable while the set holds a
+# regular file, which is ready at every wait, as `hero_poll.h` says under
+# `hero_poll_descriptor` (defect 2716). Until the repair a wait on Darwin
+# and Linux rang the set's doorbell again only for a mailbox that may still
+# hold a value, so the file was told by the first wait and the descriptor
+# then went quiet: a loop on readability alone was told the file once and
+# never again. The two lines that printed 0 are marked. The C is in the
+# header beside this file; each line prints 1 where the step held. On
+# Windows the descriptor is the handle of an event the set owns, and
+# `readable` is that event being set.
+extern "hero_os.h"
+    function hero_os_pid() -> i64
+    function hero_fs_remove(path: cstr lent) -> i64
+
+extern "fixedbugs-2716-filed.h" layer
+    function filed_made(path: cstr lent) -> i64
+    function filed_readable(want: i64) -> i64
+    function filed_told(want: i64) -> i64
+    function filed_taken_out() -> i64
+    function filed_closed() -> i64
+
+function main()
+    path = "build/heroes-golden-2716-" + hero_os_pid().to_str() + ".txt"
+    write_file(path: path, text: "a regular file is ready at every wait\n").must()
+    print(f"the file in a set, its descriptor handed: {filed_made(path: path.cstr())}")
+    print(f"readable at once: {filed_readable(1)}")
+    print(f"a wait tells the file: {filed_told(1)}")
+
+    # 0 until the repair: the wait rang nothing again for the file.
+    print(f"readable after that wait: {filed_readable(1)}")
+    print(f"a wait tells it again: {filed_told(1)}")
+
+    # 0 until the repair.
+    print(f"readable still: {filed_readable(1)}")
+    print(f"the file taken out, a wait tells nothing: {filed_taken_out()}")
+    print(f"then not readable: {filed_readable(0)}")
+    print(f"the set closed and the file: {filed_closed()}")
+    _ = hero_fs_remove(path: path.cstr())
