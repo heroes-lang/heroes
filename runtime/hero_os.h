@@ -330,7 +330,9 @@ int64_t hero_fs_set_flag(const char *path);
  * the return value is its exit code (or 128 + the signal that killed it);
  * HERO_OS_NOT_FOUND means it never started, which `system()` could not
  * distinguish from a program that legitimately exits 127; HERO_OS_NO_FOLDER
- * that the folder `hero_run_dir` staged for it could not be entered. */
+ * that the folder `hero_run_dir` staged for it could not be entered; and
+ * HERO_OS_NO_STREAM that the file one of its streams was handed could not be
+ * opened, `hero_run_stream` saying which (defect 2858). */
 HeroStr hero_run_discard_path(void);
 
 /* `.exe` on Windows, "" elsewhere. A binary built without it is created fine
@@ -413,6 +415,11 @@ void hero_run_dir(HeroStr folder);
  * `hero_compiler.h`'s HERO_LOCK_HELD, beside these answers. */
 #define HERO_OS_NO_FOLDER 7
 
+/* The answer of a launch the file of whose input, output or errors could not
+ * be opened (defect 2858): the program never started, and the refusal is the
+ * file's, `hero_run_stream` naming the stream and `hero_run_why` the reason. */
+#define HERO_OS_NO_STREAM 8
+
 /* Seconds after which the next `hero_run_go` kills its child and answers 124 —
  * coreutils' `timeout` code, on purpose, so a caller that used to read that
  * program's answer reads the same number. 0 is no limit and is the default.
@@ -445,6 +452,11 @@ int64_t hero_run_why(void);
  * crashed child exited with; 0 where the child ended itself (defect 170).
  * `parts/run.c` carries why. */
 int64_t hero_run_signal(void);
+
+/* Which stream's file the last `hero_run_go` could not open where it answered
+ * HERO_OS_NO_STREAM: 0 its input, 1 its output, 2 its errors; -1 otherwise
+ * (defect 2858). `parts/run.c` carries why. */
+int64_t hero_run_stream(void);
 
 /* A number this process has not answered before, so a caller can name a file
  * that no earlier call can still be holding open. `parts/run.c` carries why it

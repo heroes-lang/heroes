@@ -18,6 +18,7 @@ use cli/os_reason
 use cli/process
 use cli/publish
 use cli/read_back
+use cli/stream_refused
 use cli/strings
 
 # One program's line, its first word the program's own name as a line's is
@@ -107,6 +108,15 @@ function answered(program: str, words: [str], what: str, err_path: str, out_path
     # **Its own code, too** (defect 134): it said `clang`, the code of a
     # refusal, so the caller worded a clang that never ran as clang refusing
     # the generated C. `clang` below means clang ran and exited non-zero.
+    # **And a file a stream goes to that could not be opened is that file's**
+    # (defect 2858): a `build/` this user may not write was told as clang not
+    # starting, its note naming the PATH and never the folder.
+    if !ran.started && ran.stream >= 0
+        return fail(
+            code: "not_started",
+            msg: stream_refused.said(ran: ran, program: "clang") + ", so " + what + " did not run"
+        )
+
     if !ran.started
         return fail(
             code: "not_started",
@@ -206,3 +216,33 @@ test "a clang that refused and said nothing is told so, never as an empty line (
     assert refusal(what: "linking", code: 1, noise: "") == "linking failed: clang exited 1 and said nothing"
     assert refusal(what: "linking", code: 1, noise: "\n\n") == "linking failed: clang exited 1 and said nothing"
     assert refusal(what: "linking", code: 1, noise: "ld: symbol(s) not found\n") == "linking failed:\nld: symbol(s) not found\n"
+
+# Defect 2858's reproducer at the door every clang run goes through: a folder
+# this user may not write, the file clang's output goes to under it, told by
+# that file, its stream and the folder's refusal, never as clang not starting
+# with a note about the PATH. Mode 555 refuses nothing to root, and Windows
+# keeps no such mode, so it is asked only where the folder refused the file.
+test "clang whose output's file cannot be made is told by that file, never as clang not starting (defect 2858)"
+    if process.exe_suffix() == ".exe"
+        return
+    dir = "build/selftest-clang-asked-2858"
+    _ = process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    locked = process.run(program: "chmod", words: ["chmod", "555", dir], out: process.discard(), err: process.discard())
+    assert locked.started && locked.code == 0
+    told = asked(
+        program: "clang",
+        words: ["clang", "--version"],
+        what: "compiling the runtime",
+        err_path: dir + "/err.txt",
+        out_path: dir + "/out.txt"
+    )
+    opened = process.run(program: "chmod", words: ["chmod", "755", dir], out: process.discard(), err: process.discard())
+    assert opened.started && opened.code == 0
+    assert !process.remove_tree(dir).is_err()
+
+    match told
+        .ok => return
+        .err e =>
+            assert e.code == "not_started"
+            assert e.msg == "clang was not started: the file its output goes to, `" + dir + "/out.txt`, could not be opened; the operating system's own reason is 13 (13 is a file this user may not write, or a folder it may not write in, on Linux and macOS), so compiling the runtime did not run"

@@ -56,6 +56,7 @@ extern "hero_os.h"
     # compiler.
     function hero_run_go(program: cstr lent, in_path: cstr lent, out_path: cstr lent, err_path: cstr lent, @status: i64) -> i64
     function hero_run_why() -> i64
+    function hero_run_stream() -> i64
     function hero_run_serial() -> i64
     function hero_run_discard_path() -> str
     function hero_fs_exists(path: cstr lent) -> i64
@@ -88,6 +89,7 @@ extern "hero_os.h"
     constant HERO_OS_NOT_FOUND: i64
     constant HERO_OS_NOT_TEXT: i64
     constant HERO_OS_NO_FOLDER: i64
+    constant HERO_OS_NO_STREAM: i64
 
 # `own_scratch` gives its directory back as the process ends (defect 2305).
 extern "stdlib.h"
@@ -472,6 +474,19 @@ function spawned(scratch: str, program: str, words: [str], in_path: str, write_l
             return fail(
                 code: "no_folder",
                 msg: program + " could not be started in the folder " + folder + ", which the operating system could not enter; its own reason is " + why.to_str()
+            )
+
+        # And a file a stream was handed that could not be opened is that
+        # file's (defect 2858): the runtime answered a missing program's
+        # status for it until then, told here as a program that could not
+        # be started, its file never named.
+        if status == HERO_OS_NO_STREAM
+            stream = hero_run_stream()
+            file = [in_path, out_path, err_path][stream]
+            goes = ["its input is read from", "its output goes to", "its errors go to"][stream]
+            return fail(
+                code: "no_stream",
+                msg: program + " was not started: the file " + goes + ", " + file + ", could not be opened; its own reason is " + why.to_str()
             )
         return ok(Run(code: -1, out: "", err: "", started: false, why: why))
     out = captured(path: out_path, stream: "stdout")
@@ -1452,6 +1467,25 @@ test "a command's two streams come back apart, with its status"
 
     assert said.must().err == "to err"
     assert said.must().code == 3
+    assert !remove_tree(scratch).is_err()
+
+# Defect 2858's shape in the net: a case's input that is not there is that
+# file's refusal, named with its stream, never a program that could not be
+# started. POSIX's `/bin/sh` is the program, as in the case above.
+test "fixedbugs: a stream's file that cannot be opened is named, never told as a program that could not start (defect 2858)"
+    if !can_run_scripts()
+        return
+    scratch = own_scratch()
+    assert !mkdir_all(scratch).is_err()
+    absent = scratch + "/no-such-input"
+
+    match run_fed(scratch: scratch, program: "/bin/sh", words: ["/bin/sh", "-c", "exit 0"], stdin_path: absent)
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "no_stream"
+            assert e.msg == "/bin/sh was not started: the file its input is read from, " + absent + ", could not be opened; its own reason is 2"
+
+    assert captures_left(scratch) == 0
     assert !remove_tree(scratch).is_err()
 
 # **THE CAPTURES DO NOT PILE UP, and this is the instrument that says so.**

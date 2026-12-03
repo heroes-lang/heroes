@@ -290,17 +290,17 @@ function bounded(program: str, words: [str], out: str) -> process.Ran
         hero_run_arg(word: word)
 
     status: i64 @= 0
+    discarded = hero_run_discard_path()
     code = hero_run_go(
         program: program.cstr(),
-        in_path: hero_run_discard_path().cstr(),
+        in_path: discarded.cstr(),
         out_path: out.cstr(),
-        err_path: hero_run_discard_path().cstr(),
+        err_path: discarded.cstr(),
         @status
     )
-    signal = hero_run_signal()
     hero_run_reset()
     hero_run_limit(seconds: 0)
-    return process.Ran(code: code, started: status == process.RUN_OK, why: 0, signal: signal)
+    return process.ran_of(code: code, status: status, input: discarded, out: out, err: discarded)
 
 ## Tests
 

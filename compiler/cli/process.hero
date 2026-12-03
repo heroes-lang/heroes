@@ -53,6 +53,7 @@ extern "hero_os.h"
     function hero_run_go(program: cstr lent, in_path: cstr lent, out_path: cstr lent, err_path: cstr lent, @status: i64) -> i64
     function hero_run_why() -> i64
     function hero_run_signal() -> i64
+    function hero_run_stream() -> i64
     function hero_fs_exists(path: cstr lent) -> i64
     function hero_fs_is_directory(path: cstr lent) -> i64
     function hero_fs_mkdir_all(path: cstr lent) -> i64
@@ -64,6 +65,7 @@ extern "hero_os.h"
     function hero_dir_at_shown(index: i64, @status: i64, @marks: i64) -> str
     constant HERO_OS_OK: i64
     constant HERO_OS_NOT_FOUND: i64
+    constant HERO_OS_NO_STREAM: i64
     function hero_dir_scan(root: cstr lent, want: i64, recursive: i64) -> i64
     function hero_dir_at(index: i64) -> str
     function hero_dir_release()
@@ -83,6 +85,10 @@ record Ran
     # (defect 170). A code of 128 plus a signal is also an exit a program may
     # choose, and this is what tells the two apart.
     signal: i64
+    # The stream the launch could not open, 0 to 2, and its file (defect
+    # 2858; `cli/stream_refused`); -1 and "" where none was refused.
+    stream: i64
+    unopened: str
 
 # The runtime's status words. `0` is OK; `1` is "could not be started".
 constant RUN_OK: i64
@@ -144,8 +150,25 @@ function run_given(program: str, words: [str], out: str, err: str, given: [Varia
         @status
     )
     hero_run_reset()
+    return ran_of(code: code, status: status, input: "", out: out, err: err)
 
-    return Ran(code: code, started: status == RUN_OK, why: hero_run_why(), signal: hero_run_signal())
+# The `Ran` of the launch just made, from its answers and the paths it was
+# handed, the rest asked of the runtime, which keeps it until the next.
+function ran_of(code: i64, status: i64, input: str, out: str, err: str) -> Ran
+    stream: i64 @= -1
+    unopened: str @= ""
+
+    if status == HERO_OS_NO_STREAM
+        stream @ hero_run_stream()
+        unopened @ [input, out, err][stream]
+    return Ran(
+        code: code,
+        started: status == RUN_OK,
+        why: hero_run_why(),
+        signal: hero_run_signal(),
+        stream: stream,
+        unopened: unopened
+    )
 
 # Where a stream goes to be thrown away, spelled the way this machine
 # spells it. Asked of the runtime rather than written here, because

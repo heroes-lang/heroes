@@ -1,0 +1,80 @@
+# What a launch is told whose stream could not be opened (design.md §4.17;
+# defect 2858, 2026-12-03): the program by name, the stream and its file,
+# and the file's refusal, never the program's.
+#
+# **The runtime tells the two apart, and until then it did not.** A child
+# that could not open the file its output or its errors go to reported the
+# same stage as an `exec` that failed, so `hero_run_go` answered a missing
+# program's HERO_OS_NOT_FOUND and every caller said the program could not be
+# started: `heroes build` under a `build/` this user may not write said
+# *clang could not be started, so compiling the runtime did not run; the
+# operating system's own reason is 13*, its note naming the PATH and never
+# the folder. It answers HERO_OS_NO_STREAM now, `hero_run_stream` names the
+# stream, and `process.Ran` carries it with its file (`process.ran_of`).
+#
+# Its own module, beside `cli/process`, whose `Ran` it reads, because that
+# one stands at its ceiling; it asks nothing of the machine.
+
+use cli/os_reason
+use cli/process
+
+# The words for `ran`, a launch whose stream was refused, `program` named as
+# its caller names it; "" where every stream opened.
+function said(ran: process.Ran, program: str) -> str
+    if ran.stream < 0
+        return ""
+    goes = ["its input is read from", "its output goes to", "its errors go to"][ran.stream]
+    return program + " was not started: the file " + goes + ", `" + ran.unopened + "`, could not be opened; " + os_reason.told(ran.why) + meaning(ran.why)
+
+# What the system's number means for a stream's file where an author meets
+# it every day: a file or folder this user may not write, and a folder that
+# is not there. Numbered by Linux and macOS alike; Windows numbers its own.
+function meaning(why: i64) -> str
+    if why == 13
+        return " (13 is a file this user may not write, or a folder it may not write in, on Linux and macOS)"
+
+    if why == 2
+        return " (2 is a folder on its path that is not there, on Linux and macOS)"
+    return ""
+
+## Tests
+
+# The reproducer of the defect, its folder made unwritable: the run is told
+# by its errors' file and the folder's refusal, never as a program that could
+# not be started. Mode 555 is no refusal to root, and Windows keeps no such
+# mode, so the run is asked only where the folder refused a file of its own.
+test "a stream whose file cannot be made is told by the file, never as a program that could not start (defect 2858)"
+    if process.exe_suffix() == ".exe"
+        return
+    dir = "build/stream-refused-2858"
+    _ = process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    chmod = process.run(program: "chmod", words: ["chmod", "555", dir], out: process.discard(), err: process.discard())
+    assert chmod.started && chmod.code == 0
+    err = dir + "/clang-stderr.txt"
+    ran = process.run(program: "clang", words: ["clang", "--version"], out: process.discard(), err: err)
+    restored = process.run(
+        program: "chmod",
+        words: ["chmod", "755", dir],
+        out: process.discard(),
+        err: process.discard()
+    )
+    assert restored.started && restored.code == 0
+
+    if ran.started
+        return
+    assert ran.stream == 2 && ran.unopened == err && ran.why == 13
+    told = said(ran: ran, program: "clang")
+    assert told == "clang was not started: the file its errors go to, `" + err + "`, could not be opened; the operating system's own reason is 13 (13 is a file this user may not write, or a folder it may not write in, on Linux and macOS)"
+
+# A launch whose streams all opened says nothing here, and one whose program
+# is not there is not this module's: its stream is -1.
+test "a launch whose streams opened, or whose program is missing, has no stream refused (defect 2858)"
+    absent = process.run(
+        program: "heroes-no-such-program",
+        words: ["heroes-no-such-program"],
+        out: process.discard(),
+        err: process.discard()
+    )
+    assert !absent.started && absent.stream == -1 && absent.unopened == ""
+    assert said(ran: absent, program: "heroes-no-such-program") == ""
