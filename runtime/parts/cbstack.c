@@ -375,6 +375,11 @@ __attribute__((no_sanitize("address"))) static bool hero_cb_held_take(int sig, s
 void __sanitizer_start_switch_fiber(void **fake_stack_save, const void *bottom, size_t size);
 void __sanitizer_finish_switch_fiber(void *fake_stack_save, const void **bottom_old, size_t *size_old);
 void __asan_unpoison_memory_region(void const volatile *addr, size_t size);
+#if !defined(_WIN32)
+/* The sanitizer's own clearing of a range, which maps a large one's shadow
+ * anew rather than writing it (`hero_cb_unpoison`, defect 3034). */
+void __asan_unpoison_stack_memory(uintptr_t addr, uintptr_t size);
+#endif
 /* A SWITCH OF STACKS TOLD TO THE SANITIZER WHOLE, BEFORE IT IS MADE, from the
  * stack being left: its start (the stack left, its fake frames kept in
  * `keep` or dropped where NULL, and the next one's range) and its finish (the
@@ -1947,9 +1952,40 @@ static void hero_cb_unlink(HeroCbDoor *d) {
  * frame's check (`asan_thread.cpp:369`, `fixedbugs-2704`'s and
  * `fixedbugs-2756`'s cases at `--sanitize -O0`, lane bpp's first run of the
  * signal guard's cases). As the runtime's own jump hooks clear the shadow of
- * the frames a jump leaves (steps 199e to 199o). */
+ * the frames a jump leaves (steps 199e to 199o).
+ *
+ * THE WHOLE RANGE, CLEARED AS THE SANITIZER CLEARS A LARGE ONE (defect 3034).
+ * Each caller clears from the stack's lowest byte, so no redzone below what a
+ * jump abandons outlives it, whatever left it there; and a stack is sized as
+ * C's room, 8 MiB on this Mac and 16 MiB under Linux's `ulimit -s 16384`, its
+ * shadow an eighth of that. `__asan_unpoison_memory_region` writes every byte
+ * of that shadow: 2 MiB a jump in Linux arm64 (clang 22.1.8), where a jump
+ * out of a callback on the thread's own stack took 33.1 to 35.0 microseconds
+ * against C's 0.8 and a watchdog every 60 microseconds spun (the defect's
+ * reading). `__asan_unpoison_stack_memory` clears the same bytes, and past the
+ * sanitizer's own `clear_shadow_mmap_threshold` gives the shadow's interior
+ * back to the system rather than writing it. Measured on this Mac (Apple clang
+ * 21), an 8 MiB region poisoned near its top and 4 KiB above its bottom,
+ * cleared whole each round: by the first, 10.5 and 8.3 microseconds a clear
+ * and every page of its shadow resident after (65 of 65, 64 of 64); by the
+ * second, 1.5 and 2.2 microseconds and 2 pages resident; neither left a byte
+ * poisoned in 7,000 rounds; and with the threshold raised past the range, the
+ * second wrote it whole as the first does (8.2 microseconds, 65 of 65). It
+ * takes an 8-aligned start and whole granules, so an unaligned edge, which no
+ * caller has today (a stack's page, an entry, a frame record), is cleared by
+ * the first as before. Windows keeps the first, unmeasured there. */
 static void hero_cb_unpoison(uintptr_t lo, uintptr_t hi) {
-#if defined(HERO_CB_ASAN)
+#if defined(HERO_CB_ASAN) && !defined(_WIN32)
+    if (hi <= lo) return;
+    uintptr_t from = (lo + 7) & ~(uintptr_t)7, to = hi & ~(uintptr_t)7;
+    if (to <= from) {
+        __asan_unpoison_memory_region((const void *)lo, (size_t)(hi - lo));
+        return;
+    }
+    if (from > lo) __asan_unpoison_memory_region((const void *)lo, (size_t)(from - lo));
+    __asan_unpoison_stack_memory(from, to - from);
+    if (hi > to) __asan_unpoison_memory_region((const void *)to, (size_t)(hi - to));
+#elif defined(HERO_CB_ASAN)
     if (hi > lo) __asan_unpoison_memory_region((const void *)lo, (size_t)(hi - lo));
 #else
     (void)lo;
