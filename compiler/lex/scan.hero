@@ -20,6 +20,7 @@ use lex/arrow_inside
 use lex/backslash
 use lex/brace_layout
 use lex/bracket_reach
+use lex/char_literal
 use lex/closers
 use lex/comment_habit
 use lex/comment_refusal
@@ -64,11 +65,15 @@ function line_body(@l: state.LexState, text: str)
             # A carriage return is tolerated ONLY as part of `\r\n`: a lone
             # one merged two statements onto one reported line, and a terminal
             # eats the CR too (2026-08-12, sweep 001 audit S6).
-            if number.byte_at(text, l.pos + 1) != '\n'
+            if bytes.byte_at(text, l.pos + 1) != '\n'
                 span = token.Span(start: l.pos, end: l.pos + 1)
                 state.push_diagnostic(
                     @l.diagnostics,
-                    diag.new_diagnostic(code: "stray_carriage_return", message: "a carriage return that is not part of a line ending — delete it, or end the line", span: span)
+                    diag.new_diagnostic(
+                        code: "stray_carriage_return",
+                        message: "a carriage return that is not part of a line ending — delete it, or end the line",
+                        span: span
+                    )
                 )
             l.pos @ l.pos + 1
         else if b == '\n'
@@ -81,12 +86,12 @@ function line_body(@l: state.LexState, text: str)
             comment_refusal.comment(@l, text)
         else if b == '"'
             literals.string(@l, text)
-        else if b == 'f' && number.byte_at(text, l.pos + 1) == '"'
+        else if b == 'f' && bytes.byte_at(text, l.pos + 1) == '"'
             # `f"…"` — an interpolated literal, lexed as pieces with the holes'
             # own tokens between them (panel 121; `lex_interp.hero`).
             lex_interp.head(@l, text)
         else if b == '\''
-            literals.char_lit(@l, text)
+            char_literal.char_lit(@l, text)
         else if bytes.is_digit(b)
             number.number(@l, text)
         else if bytes.is_alpha(b) || b == '_'
@@ -128,7 +133,12 @@ function foreign_comment(@l: state.LexState, text: str)
             span: token.Span(start: start, end: start + 2)
         )
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "divide with `/`", replacement: "/", span: token.Span(start: start, end: start + 2), certainty: .guess)
+            diag.Fix(
+                title: "divide with `/`",
+                replacement: "/",
+                span: token.Span(start: start, end: start + 2),
+                certainty: .guess
+            )
         )
         state.push_diagnostic(@l.diagnostics, d)
         finish(@l, text, .slash, start: start, width: 2)
@@ -149,7 +159,12 @@ function foreign_comment(@l: state.LexState, text: str)
 
         if comment_habit.holds_the_line(text, at: start)
             d.fixes @ d.fixes.push(
-                diag.Fix(title: "write the comment with `#`", replacement: comment_habit.written_with_hashes(text, at: start, end: end), span: token.Span(start: start, end: end), certainty: .certain)
+                diag.Fix(
+                    title: "write the comment with `#`",
+                    replacement: comment_habit.written_with_hashes(text, at: start, end: end),
+                    span: token.Span(start: start, end: end),
+                    certainty: .certain
+                )
             )
         state.push_diagnostic(@l.diagnostics, d)
         comment_refusal.comment_token(@l, start: start, end: end)
@@ -168,7 +183,12 @@ function foreign_comment(@l: state.LexState, text: str)
         span: token.Span(start: start, end: start + width)
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "begin the comment with `#`", replacement: "#", span: token.Span(start: start, end: start + width), certainty: certainty)
+        diag.Fix(
+            title: "begin the comment with `#`",
+            replacement: "#",
+            span: token.Span(start: start, end: start + width),
+            certainty: certainty
+        )
     )
     state.push_diagnostic(@l.diagnostics, d)
     comment_refusal.comment(@l, text)
@@ -223,7 +243,11 @@ function punct(@l: state.LexState, text: str)
     # only the second is the error.
     state.error_token(
         @l,
-        diag.new_diagnostic(code: "unexpected_character", message: shown_char.named(ch) + " is not part of the language's syntax", span: span)
+        diag.new_diagnostic(
+            code: "unexpected_character",
+            message: shown_char.named(ch) + " is not part of the language's syntax",
+            span: span
+        )
     )
 
 function finish(@l: state.LexState, text: str, kind: token.TokenKind, start: i64, width: i64)

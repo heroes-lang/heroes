@@ -14,28 +14,10 @@
 use bytes
 use diag
 use digits
+use lex/digit_run
 use lex/leading_zeros
 use lex/state
 use token
-
-## What a run of digits turned out to be
-
-# `faulted` exists so a run that has already reported one mistake does not
-# report a second one about the same characters — two diagnostics for one
-# mistake is a defect this compiler has fixed three times.
-record Run
-    count: i64
-    faulted: bool
-
-## The byte in hand
-
-# Rust's `text.get(pos)` is an Option; 0 is the port's "past the end", and it
-# is safe for exactly the reason it is safe in C string handling: no token
-# byte is NUL, so 0 matches no marker, no digit and no class.
-function byte_at(text: str, i: i64) -> u8
-    if i >= text.len() || i < 0
-        return 0
-    return text[i]
 
 ## The scanner
 
@@ -47,8 +29,8 @@ function byte_at(text: str, i: i64) -> u8
 function number(@l: state.LexState, text: str)
     start = l.pos
 
-    if byte_at(text, l.pos) == '0'
-        marker = byte_at(text, l.pos + 1)
+    if bytes.byte_at(text, l.pos) == '0'
+        marker = bytes.byte_at(text, l.pos + 1)
         lowered_marker = digits.from_marker(bytes.lower(marker))
 
         if !lowered_marker.is_err()
@@ -65,7 +47,7 @@ function number(@l: state.LexState, text: str)
             # THAT would defeat the reason the notation exists.
             base = lowered_marker.must()
             l.pos @ l.pos + 2
-            run = digit_run(@l, text, base)
+            run = digit_run.digit_run(@l, text, base)
             faulted = fraction(@l, text, base, start: start, told: run.faulted) || run.faulted
             span = token.Span(start: start, end: l.pos)
             written = text.slice(from: start, to: l.pos)
@@ -96,7 +78,12 @@ function number(@l: state.LexState, text: str)
                     "there is exactly one way to write any program. The " + digits.base_name(base) + " digits themselves may be either case, so `" + lowered + "` " + same
                 )
                 d.fixes @ d.fixes.push(
-                    diag.Fix(title: "write the prefix as `" + digits.prefix(base) + "`", replacement: lowered, span: span, certainty: .certain)
+                    diag.Fix(
+                        title: "write the prefix as `" + digits.prefix(base) + "`",
+                        replacement: lowered,
+                        span: span,
+                        certainty: .certain
+                    )
                 )
             else
                 d.message @ "`" + written + "` writes the base in uppercase and then stops — this language spells it `" + digits.prefix(base) + "`, and a number needs digits"
@@ -105,7 +92,7 @@ function number(@l: state.LexState, text: str)
                 )
             state.error_token(@l, d)
             return
-    run = digit_run(@l, text, .decimal)
+    run = digit_run.digit_run(@l, text, .decimal)
     kind: token.TokenKind @= .int_lit
 
     # A leading zero is NOT octal here, and the whole reason this diagnostic
@@ -121,7 +108,7 @@ function number(@l: state.LexState, text: str)
     # 700, at exit 0, the decimal reading this refusal exists for, and `07.`
     # and `07..9` were told only of their dots. It is now the float's own test,
     # a `.` and a digit, so the integers it refuses are every one a zero opens.
-    fraction_follows = byte_at(text, l.pos) == '.' && bytes.is_digit(byte_at(text, l.pos + 1))
+    fraction_follows = bytes.byte_at(text, l.pos) == '.' && bytes.is_digit(bytes.byte_at(text, l.pos + 1))
     leading_zero = run.count > 1 && !run.faulted && text[start] == '0' && !fraction_follows
 
     if leading_zero
@@ -140,7 +127,7 @@ function number(@l: state.LexState, text: str)
 
     if fraction_follows
         l.pos @ l.pos + 1
-        _ = digit_run(@l, text, .decimal)
+        _ = digit_run.digit_run(@l, text, .decimal)
         kind @ .float_lit
 
     # An exponent is refused, and it is refused where it is written (panel
@@ -148,26 +135,30 @@ function number(@l: state.LexState, text: str)
     # reader was told about a parenthesis, for a number. The test is on the
     # characters in hand — a digit, then e/E, then an optional sign, then a
     # digit — never on what the parser is expecting.
-    e = byte_at(text, l.pos)
-    after = byte_at(text, l.pos + 1)
-    exponent = (e == 'e' || e == 'E') && (bytes.is_digit(after) || (after == '+' || after == '-') && bytes.is_digit(byte_at(text, l.pos + 2)))
+    e = bytes.byte_at(text, l.pos)
+    after = bytes.byte_at(text, l.pos + 1)
+    exponent = (e == 'e' || e == 'E') && (bytes.is_digit(after) || (after == '+' || after == '-') && bytes.is_digit(bytes.byte_at(text, l.pos + 2)))
 
     if exponent
         digits_written = text.slice(from: start, to: l.pos)
         l.pos @ l.pos + 1
-        sign = byte_at(text, l.pos)
+        sign = bytes.byte_at(text, l.pos)
 
         if sign == '+' || sign == '-'
             l.pos @ l.pos + 1
 
-        while bytes.is_digit(byte_at(text, l.pos))
+        while bytes.is_digit(bytes.byte_at(text, l.pos))
             l.pos @ l.pos + 1
 
         span = token.Span(start: start, end: l.pos)
         written = text.slice(from: start, to: l.pos)
         state.error_token(
             @l,
-            diag.new_diagnostic(code: "exponent_literal", message: "`" + written + "` is not a number in this language — there are no exponents. Write the digits out, or compute it: `" + digits_written + " * pow(base: 10.0, exponent: …)` through the FFI (spec § 13)", span: span)
+            diag.new_diagnostic(
+                code: "exponent_literal",
+                message: "`" + written + "` is not a number in this language — there are no exponents. Write the digits out, or compute it: `" + digits_written + " * pow(base: 10.0, exponent: …)` through the FFI (spec § 13)",
+                span: span
+            )
         )
         return
 
@@ -183,7 +174,7 @@ function number(@l: state.LexState, text: str)
 
 # The body of a 0x / 0o / 0b literal: the prefix is already consumed.
 function based(@l: state.LexState, text: str, base: digits.Base, start: i64)
-    run = digit_run(@l, text, base)
+    run = digit_run.digit_run(@l, text, base)
 
     if fraction(@l, text, base, start: start, told: run.faulted)
         state.error_token_at(@l, start)
@@ -230,20 +221,20 @@ function based(@l: state.LexState, text: str, base: digits.Base, start: i64)
 # stray point, three numbers, so the note names the repairs and none is
 # offered. `told` is a run that already faulted, whose mistake was said.
 function fraction(@l: state.LexState, text: str, base: digits.Base, start: i64, told: bool) -> bool
-    if byte_at(text, l.pos) != '.' || !bytes.is_digit(byte_at(text, l.pos + 1))
+    if bytes.byte_at(text, l.pos) != '.' || !bytes.is_digit(bytes.byte_at(text, l.pos + 1))
         return false
     point = l.pos
     going: bool @= true
 
     while going
-        b = byte_at(text, l.pos)
-        before = byte_at(text, l.pos - 1)
+        b = bytes.byte_at(text, l.pos)
+        before = bytes.byte_at(text, l.pos - 1)
 
-        if b == '.' && bytes.is_digit(byte_at(text, l.pos + 1))
+        if b == '.' && bytes.is_digit(bytes.byte_at(text, l.pos + 1))
             l.pos @ l.pos + 1
         else if bytes.is_alnum(b) || b == '_'
             l.pos @ l.pos + 1
-        else if (b == '+' || b == '-') && (before == 'p' || before == 'P') && bytes.is_digit(byte_at(text, l.pos + 1))
+        else if (b == '+' || b == '-') && (before == 'p' || before == 'P') && bytes.is_digit(bytes.byte_at(text, l.pos + 1))
             l.pos @ l.pos + 1
         else
             going @ false
@@ -261,71 +252,6 @@ function fraction(@l: state.LexState, text: str, base: digits.Base, start: i64, 
     )
     state.push_diagnostic(@l.diagnostics, d)
     return true
-
-## The digit run
-
-# Consume digits of `base`, allowing `_` BETWEEN two digits and nothing else.
-# Advances past everything it consumed, including the characters it refused,
-# so lexing continues past a bad literal (this module's contract).
-#
-# A character that is alphanumeric but not a digit of `base` is a diagnostic
-# only for a prefixed base. In decimal it must fall through untouched, because
-# `1e300` belongs to the exponent refusal above and `1.str()` belongs to UFCS.
-function digit_run(@l: state.LexState, text: str, base: digits.Base) -> Run
-    run: Run @= Run(count: 0, faulted: false)
-
-    while true
-        b = byte_at(text, l.pos)
-
-        if digits.admits(base, b)
-            l.pos @ l.pos + 1
-            run.count @ run.count + 1
-        else if b == '_'
-            after_digit = run.count > 0 && digits.admits(base, byte_at(text, l.pos - 1))
-            before_digit = digits.admits(base, byte_at(text, l.pos + 1))
-
-            if after_digit && before_digit
-                l.pos @ l.pos + 1
-                continue
-            bad_start = l.pos
-
-            while byte_at(text, l.pos) == '_'
-                l.pos @ l.pos + 1
-
-            span = token.Span(start: bad_start, end: l.pos)
-
-            if !run.faulted
-                d: diag.Diagnostic @= diag.new_diagnostic(
-                    code: "misplaced_separator",
-                    message: "`_` groups digits, so it goes between two of them",
-                    span: span
-                )
-                d.notes @ d.notes.push(
-                    "`1_000_000` and `0xff_ff` are the shape; a separator that leads, trails or doubles is a typo rather than a grouping"
-                )
-                state.push_diagnostic(@l.diagnostics, d)
-            run.faulted @ true
-        else if base != .decimal && bytes.is_alnum(b)
-            bad_start = l.pos
-
-            while bytes.is_alnum(byte_at(text, l.pos)) || byte_at(text, l.pos) == '_'
-                l.pos @ l.pos + 1
-
-            span = token.Span(start: bad_start, end: l.pos)
-
-            if !run.faulted
-                d: diag.Diagnostic @= diag.new_diagnostic(
-                    code: "digit_not_in_base",
-                    message: "`" + text.slice(from: bad_start, to: l.pos) + "` is not " + digits.a_name(base) + " digit",
-                    span: span
-                )
-                d.notes @ d.notes.push(digits.a_name(base) + " literal admits " + digits.base_digits(base))
-                state.push_diagnostic(@l.diagnostics, d)
-            run.faulted @ true
-        else
-            return run
-
-    return run
 
 test "one token for a float, and the dot stays for UFCS"
     l: state.LexState @= state.new_state()
