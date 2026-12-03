@@ -356,6 +356,10 @@ CL-060.
   platforms are the CI's legs after the push, a red one filing a defect
   (author instruction 2026-10-09, the optimistic chain):
   `.claude/rules/platforms.md` (CL-048, CL-049, CL-050, CL-055, CL-079).
+  **Never ask the author for the Windows box or a Docker image**: the
+  session that needs one starts the box, `python3 -I
+  docs/platforms/windows/power-on.py`, again to press Connect, or pulls the
+  image (author, 2026-11-20 and 2026-12-03).
 
 ## Commands
 ```
