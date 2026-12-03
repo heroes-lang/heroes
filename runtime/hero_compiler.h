@@ -9,7 +9,7 @@
  *
  * A HEADER OF ITS OWN, AND NOT LINES OF `hero_os.h`: every unit a program is
  * compiled into reads `hero_os.h` and saves every word it writes around its
- * groups' headers (`heroes_guard_open.h`, held to `selfhost/emit/
+ * groups' headers (`heroes_guard_open.h`, held to `compiler/emit/
  * guarded_names.hero`), and these are the compiler's alone, bound in its own
  * groups, so no program's unit pays for them. Adding a function moves no ABI
  * stamp (panel 089's reading): an older runtime is an undefined symbol at the
@@ -37,7 +37,7 @@
 int64_t hero_env_put(const char *name, const char *value);
 
 /* The key of a file's bytes, as the compiler's build cache takes it (defect
- * 484, `parts/key.c`, bound by `selfhost/module/reading.hero`): the sixteen
+ * 484, `parts/key.c`, bound by `compiler/module/reading.hero`): the sixteen
  * characters `reading.keyed` makes in Heroes, byte for byte, without building
  * the text it hashed. For a file of UTF-8, `digest` of its bytes; for one that
  * is not, `n` and the last fifteen characters of `digest` of the shown read's
@@ -48,13 +48,13 @@ HeroStr hero_file_key(const char *path, int64_t *status);
 
 /* The key of a text in hand, `cli/digest.hero`'s over its bytes, as
  * `hero_file_key` keys a file of UTF-8 (`parts/key.c`, bound by
- * `selfhost/emit/provenance.hero`): each module's text as the compilation
+ * `compiler/emit/provenance.hero`): each module's text as the compilation
  * holds it, keyed where it is rather than read from the disk again. */
 HeroStr hero_text_key(HeroStr text);
 
 /* The SHA-256 of the bytes of the file at `path`, whatever they are, as 64
  * lower-case hexadecimal digits (panel 235's R6, `parts/sha256.c`, bound by
- * `selfhost/module/fingerprint.hero`): a package's fingerprint covers every
+ * `compiler/module/fingerprint.hero`): a package's fingerprint covers every
  * file of its tree, a header or an image as well as a module, and a file that
  * is not UTF-8 is no `str` to hash in Heroes. `*status` is HERO_OS_OK, or the
  * read's HERO_OS_NOT_FOUND or HERO_OS_FAILED with "". */
@@ -67,24 +67,24 @@ HeroStr hero_text_sha256(HeroStr text);
 /* 1 where this machine's clang probes a frame larger than a page only when a
  * compile asks it to, with `-fstack-clash-protection`, and 0 where its
  * prologue probes unasked (defect 2253, `parts/run.c`, bound by
- * `selfhost/cli/flags.hero`). */
+ * `compiler/cli/flags.hero`). */
 int64_t hero_frame_probes_asked(void);
 
 /* 1 where this runtime's abort reads the frame records up the stack to tell
  * the calls that led to it (`parts/calls.c`, panel 253's R5), so every unit
  * keeps one, `-fno-omit-frame-pointer`; 0 where it walks nothing (Windows).
- * Bound by `selfhost/cli/flags.hero`. */
+ * Bound by `compiler/cli/flags.hero`. */
 int64_t hero_frame_records_asked(void);
 
 /* The binary32 nearest a decimal's value, read once in the C locale
- * (`parts/f32-literal.c`, bound by `selfhost/emit/literal.hero`, defect 2276): what an
+ * (`parts/f32-literal.c`, bound by `compiler/emit/literal.hero`, defect 2276): what an
  * `f32` literal holds. A double narrowed to a float rounds twice, and at a
  * decimal just off a binary32 midpoint the second rounding takes the far
  * neighbour. */
 float hero_f32_of_decimal(const char *text);
 
 /* A lock one run of the compiler holds on a file beside a folder it works in
- * (defect 2453, `parts/lock.c`, bound by `selfhost/fetch/run_lock.hero`;
+ * (defect 2453, `parts/lock.c`, bound by `compiler/fetch/run_lock.hero`;
  * panel 246's R1): a group declares it as a handle, `record Lock tag
  * hero_lock`, which `hero_lock_take` acquires and `hero_lock_drop` consumes. */
 typedef struct hero_lock hero_lock;
@@ -115,7 +115,7 @@ int64_t hero_lock_drop(hero_lock *lock, int64_t keep);
 /* The lines a Windows build's PDB holds at each of `addresses`, hexadecimal
  * addresses of the binary at `binary` as its file gives them, between spaces
  * (panel 253's R5, `parts/pdb_door.c`, bound by
- * `selfhost/cli/abort_symbolized.hero`): per address, per inlined level from
+ * `compiler/cli/abort_symbolized.hero`): per address, per inlined level from
  * the innermost, the function's name on a line and `<file>:<line>:0` on the
  * next, `??` and `??:0:0` where nothing is known, and a blank line after each,
  * `llvm-symbolizer --inlines`'s words, the file named from this process's
@@ -126,7 +126,7 @@ HeroStr hero_pdb_symbolized(const char *binary, const char *addresses, int64_t *
 
 /* What a name that is neither a file, a directory nor a link is, the name
  * itself asked and no link followed, as `hero_fs_kind` asks (defect 2572,
- * `parts/replace.c`, bound by `selfhost/cli/stands.hero`): HERO_FS_FIFO,
+ * `parts/replace.c`, bound by `compiler/cli/stands.hero`): HERO_FS_FIFO,
  * HERO_FS_SOCKET, HERO_FS_DEVICE for a character or a block device, Windows'
  * `NUL` and `CON` among them, and HERO_FS_OTHER for anything else, a name that
  * is none of these or that the question failed on included. Nothing is opened
@@ -138,7 +138,7 @@ int64_t hero_fs_special(const char *path);
 
 /* The path the system holds to its limit when `path` is handed to it, and in
  * `*units` how much of that limit it takes (M-rebel-library step 212a,
- * `parts/fs.c`, bound by `selfhost/cli/path_room.hero`). Windows reads a path
+ * `parts/fs.c`, bound by `compiler/cli/path_room.hero`). Windows reads a path
  * into this process's folder and judges it whole, at most MAX_PATH UTF-16
  * units with its NUL: the answer is `GetFullPathNameW`'s whole path and its
  * units. A POSIX kernel judges a path as it is handed over, at most PATH_MAX

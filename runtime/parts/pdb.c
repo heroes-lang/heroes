@@ -823,7 +823,7 @@ static int hero_pe_section_of(const HeroPe *pe, uint32_t rva, uint16_t *seg, uin
 
 /* The PDB the image names in its CodeView record (`RSDS`, its GUID, its age
  * and the path the link wrote, here the PDB's own last part, `/PDBALTPATH`,
- * `selfhost/cli/link_output.hero`): the GUID and the path into `path`, cut
+ * `compiler/cli/link_output.hero`): the GUID and the path into `path`, cut
  * where it ends: 1, or 0 where the image names none. */
 static int hero_pe_pdb(const HeroPe *pe, unsigned char guid[16], char *path, size_t room) {
     const unsigned char *dir = hero_pe_at(pe, pe->debug_rva, pe->debug_size);

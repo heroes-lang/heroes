@@ -6,7 +6,7 @@
  *
  * platform/hero_ui_web_win32.c: the web view on Windows, WebView2, one
  * member of the archive the compiler puts on every program's link line
- * (`selfhost/cli/layer.hero`). Its header, `hero_ui_web_win32.h`, says what
+ * (`compiler/cli/layer.hero`). Its header, `hero_ui_web_win32.h`, says what
  * each function answers and who calls it; this file says how.
  *
  * ITS OWN HEADER FIRST (held by the net's `runtime` suite), so a definition

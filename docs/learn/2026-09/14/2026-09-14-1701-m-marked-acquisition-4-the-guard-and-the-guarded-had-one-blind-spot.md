@@ -1,6 +1,6 @@
-- [ ] **M-marked-acquisition 4** | Open `selfhost/print/dump.hero` and find `owned_suffix`. Read the comment directly above it — the one about `heroes fmt` comparing its own output against this dump. Then look at what the function next to it printed for a parameter, as it stood on 2026-09-13. **Before reading further: say what that comment predicts, and then say whether the file it is written in was obeying it.**
+- [ ] **M-marked-acquisition 4** | Open `compiler/print/dump.hero` and find `owned_suffix`. Read the comment directly above it — the one about `heroes fmt` comparing its own output against this dump. Then look at what the function next to it printed for a parameter, as it stood on 2026-09-13. **Before reading further: say what that comment predicts, and then say whether the file it is written in was obeying it.**
 
-    **Where to look:** `selfhost/print/dump.hero`, the `owned_suffix` comment and
+    **Where to look:** `compiler/print/dump.hero`, the `owned_suffix` comment and
     the `signature` renderer above it; `git show bd3238cd:selfhost/print/dump.hero`
     for the state it describes;
     https://github.com/heroes-lang/heroes/issues/1194.

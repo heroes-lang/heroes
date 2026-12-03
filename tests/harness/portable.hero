@@ -122,7 +122,7 @@ test "a name that only begins like a device name is allowed"
     assert refusal("tests/golden/surface-fixtures/notext357/one-nul.txt").len() == 0
     assert refusal("a/console.hero").len() == 0
     assert refusal("a/com10.txt").len() == 0
-    assert refusal("selfhost/cli/null.hero").len() == 0
+    assert refusal("compiler/cli/null.hero").len() == 0
 
 test "a part ending in a space or a dot, or holding a refused character, is refused"
     assert refusal("a/name.").len() > 0

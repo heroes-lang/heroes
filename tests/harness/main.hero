@@ -4,7 +4,7 @@
 # WHY THIS EXISTS. Everything that asks whether the compiler is right
 # lived in heroes-cli/tests/*.rs of the Rust bootstrap then, and all of it died with
 # it, archived at `m-bootstrap-archive`. Panel 085 measured what would be left: nothing runs
-# `selfhost/`'s own tests, no selfhost test touches a golden, and 208
+# `compiler/`'s own tests, no selfhost test touches a golden, and 208
 # golden cases go dark. This program is the replacement, and it is a
 # PROGRAM rather than a subcommand because §10's stopping rule refuses the
 # flag — two existing invocations (`heroes run`, and the compiler under
@@ -79,8 +79,8 @@
 #   grammar       what `heroes grammar` prints against what the
 #                 compiler's own source says: the keyword match and
 #                 the precedence table, read as text, in order
-#   layout        §11's per-file ceiling over selfhost/, tests excluded
-#   order         §4.9's `# ORDER:` mark on every map walk in selfhost/
+#   layout        §11's per-file ceiling over compiler/, tests excluded
+#   order         §4.9's `# ORDER:` mark on every map walk in compiler/
 #   runtime       Part 7.13's two v1 invariants over runtime/: one
 #                 allocation point, and a refcount boundary clang
 #                 cannot inline away
@@ -640,7 +640,7 @@ function main()
     # Part 7.13's two invariants over the runtime's own C. Reads files and
     # runs no compiler, like `layout` and `order` above it — and unlike
     # every other suite here, its subject is `runtime/` rather than
-    # `selfhost/`, the goldens or the corpus.
+    # `compiler/`, the goldens or the corpus.
     if only == "" || only == "runtime"
         got = suite_runtime.run_all(scratch)
 
@@ -1035,7 +1035,7 @@ function unexplained(ran: shell.Run) -> str
     return "`heroes test` ended at exit " + ran.code.to_str() + " and named no failing test, and wrote nothing on stderr; its output:\n" + ran.out
 
 # Whether a line's words are the runner's count, `<n> tests, ...`, or `1 test,
-# ...` (`selfhost/cli/verbs.hero`'s `run_test`).
+# ...` (`compiler/cli/verbs.hero`'s `run_test`).
 function counts(words: [str]) -> bool
     return words.len() > 1 && (words[1] == "tests," || words[1] == "test,") && !strings.to_number(words[0]).is_err()
 

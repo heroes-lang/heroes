@@ -7,7 +7,7 @@
  * heroes_guard_open.h: the names a unit keeps, saved before its groups' headers.
  *
  * A GROUP'S HEADER NEVER REDEFINES A NAME THE UNIT'S OWN C TAKES FROM ITS OWN
- * HEADERS (defect 361, 2026-10-06; selfhost/emit/macro_guard.hero). A
+ * HEADERS (defect 361, 2026-10-06; compiler/emit/macro_guard.hero). A
  * generated unit includes this runtime and `hero_os.h`, then the headers its
  * program's `extern` groups name, then `heroes_standard.h`, then the C the
  * compiler wrote.
@@ -26,7 +26,7 @@
  * `main`. A name the program binds
  * is pushed again by the unit just before the close, so it keeps the
  * header's meaning. The compiler holds the same list
- * (selfhost/emit/guarded_names.hero), and its test holds the two files and
+ * (compiler/emit/guarded_names.hero), and its test holds the two files and
  * the runtime's headers to it.
  *
  * `runtime.c` includes both, which compiles them with the runtime and puts

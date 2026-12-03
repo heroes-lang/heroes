@@ -6,7 +6,7 @@
  *
  * platform/hero_term.c — the platform layer's terminal, one member of the
  * archive the compiler puts on every program's link line
- * (`selfhost/cli/layer.hero` builds, keys and links it). Its header,
+ * (`compiler/cli/layer.hero` builds, keys and links it). Its header,
  * `hero_term.h`, says what each function answers; this file says how each
  * platform gets there. Written from the systems' own pages (`termios(4)`,
  * `tcsetattr(3)`, `poll(2)`, `select(2)`, `sigaction(2)`, Microsoft's

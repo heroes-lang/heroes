@@ -1,7 +1,7 @@
 /* parts/fs.c — the filesystem operations, and the one place that knows what
  * machine it is on.
  *
- * WHY THESE ARE HERE AND NOT IN `selfhost/`. The compiler used to create a
+ * WHY THESE ARE HERE AND NOT IN `compiler/`. The compiler used to create a
  * directory by writing `mkdir -p 'build/x'` and handing it to `system()`. On
  * `cmd.exe` that creates a directory called `-p`, which is how the Windows CI
  * leg died at `heroes doctor` from 2026-08-24 until this file existed. The
@@ -439,7 +439,7 @@ int64_t hero_fs_rename(const char *from, const char *to) {
     if (MoveFileExA(from, to, MOVEFILE_REPLACE_EXISTING)) return HERO_OS_OK;
     /* The one this compiler meets: ERROR_ACCESS_DENIED (5) or
      * ERROR_SHARING_VIOLATION (32) where another process holds `to` open or is
-     * running it, which POSIX never refuses. `selfhost/cli/publish.hero` is
+     * running it, which POSIX never refuses. `compiler/cli/publish.hero` is
      * what decides whether that is another build's copy of the same file. */
     hero_fs_why_code = (int64_t)GetLastError();
     return HERO_OS_FAILED;
@@ -508,7 +508,7 @@ HeroStr hero_exe_path_shown(int64_t *status, int64_t *marks) {
 }
 
 /* WHAT A PATH TAKES OF THE SYSTEM'S LIMIT (M-rebel-library step 212a,
- * `hero_compiler.h`, bound by `selfhost/cli/path_room.hero`). A build names
+ * `hero_compiler.h`, bound by `compiler/cli/path_room.hero`). A build names
  * files the program's name is part of, and the system refuses a path past its
  * limit in words that never say so: on the Windows box (2026-11-26, Windows
  * 10.0.26100, `LongPathsEnabled` 0) MSVC's `link.exe` 14.44.35207 wrote an

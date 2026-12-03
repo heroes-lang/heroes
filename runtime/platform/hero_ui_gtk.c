@@ -7,7 +7,7 @@
  * platform/hero_ui_gtk.c: the native user interface's arm on every system
  * that is neither Apple's nor Windows, GTK 4's own widgets, one member of the
  * archive the compiler puts on every program's link line
- * (`selfhost/cli/layer.hero`), compiled to nothing on macOS and Windows.
+ * (`compiler/cli/layer.hero`), compiled to nothing on macOS and Windows.
  * `hero_ui.c` calls its functions, THE ARM of `platform/hero_ui_arm.h`, on
  * the UI thread with every argument checked; it calls back what `hero_ui.c`
  * keeps for both C arms, through the same header.

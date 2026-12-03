@@ -18,7 +18,7 @@
  * never with a `static` one: a `static` symbol is not exported by
  * construction. And the compiler writes functions `static`: a generic
  * function's instance and the per-type functions are copied into every unit
- * that uses them under `HERO_TU_LOCAL` (`selfhost/emit/unit.hero`, panel 093's
+ * that uses them under `HERO_TU_LOCAL` (`compiler/emit/unit.hero`, panel 093's
  * R2), so on Linux the guard could not see them. Measured in the Linux arm64
  * container: `make_one<Held>`, whose frame held a 128 MiB result, was told
  * as `main`, the global function under it, at `-O0` and `-O2`; a generic
@@ -55,7 +55,7 @@
  * still reading: no answer, and no name is told.
  *
  * A BINARY STRIPPED OF `.symtab` keeps `.dynsym`, which `-rdynamic` fills with
- * every global function (`selfhost/cli/link_flags.hero`), and it is read from
+ * every global function (`compiler/cli/link_flags.hero`), and it is read from
  * the same file where `.symtab` is gone: the names `dladdr` gave such a binary
  * before defect 2622, read without the loader.
  */

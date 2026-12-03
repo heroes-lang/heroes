@@ -1,7 +1,7 @@
 - [ ] **M-handle-verdict 8** | Read `tests/golden/run/fixedbugs-a-handle-in-a-record-field.hero` and its `.h` beside it, then build it with a compiler from before the fix: `git show HEAD~1:seed/heroes.c > /tmp/old.c && clang -I runtime /tmp/old.c runtime/runtime.c -o /tmp/old && /tmp/old build tests/golden/run/fixedbugs-a-handle-in-a-record-field.hero -o /tmp/x`. Read the warning it prints. Then build it with `./heroes` and read the silence. Before looking at the fix, say **which of the record's three fields the compiler was getting wrong and why the other two were right.**
 
     **Where to look:** the comment block above the change in
-    `selfhost/emit/extern_record.hero`; the test `a handle field is a scalar in
+    `compiler/emit/extern_record.hero`; the test `a handle field is a scalar in
     the probe, and the record beside it is not`, in the same file;
     `docs/panel/146-the-name-survives-and-the-sitting-convened-over-it-found-a-cast.md` § 1d.
 

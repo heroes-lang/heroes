@@ -60,7 +60,7 @@ function expected_of(path: str) -> str
     return strings.without_suffix(text: path, suffix: ".hero") + ".expected"
 
 # Whether `check`'s answer is the report of a program with holes: exit 0, its
-# artifact on stdout opening with the first hole (`selfhost/check/holes.hero`
+# artifact on stdout opening with the first hole (`compiler/check/holes.hero`
 # writes `hole at <file>:<line>:<col>` first). A clean program's artifact is
 # no bytes at all, and a refused one exits 1, so neither reads as unfinished.
 function unfinished(said: shell.Run) -> bool

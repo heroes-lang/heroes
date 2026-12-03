@@ -213,7 +213,7 @@ row number, because a reorder moves a number and never a name (CLAUDE.md §14).
   are at the C boundary and one is depth**, which is why the author named those
   two conditions and not others: 010, 013 and both 014s are FFI, and 007 —
   `heroes check` at exit **139** with nothing on either stream — was a valid
-  program nesting deeper than the compiler's own recursive descent. `selfhost/`
+  program nesting deeper than the compiler's own recursive descent. `compiler/`
   holds **63** points where the compiler declares a case impossible
   (`hero_unreachable`/`unreachable()`, `emit/structural.hero` alone 12), and
   defect 006 is one of them reached by a program `heroes check` had just accepted.
@@ -427,7 +427,7 @@ not yet run again, a measured rehearsal of a history rewrite (measurement
   comparison is run again.
 - **M-thesis-harness** moves from 73 to 69, ahead of the packages: the
   dependency its page states, M-core-packages' HTTP client, does not hold
-  (`selfhost/cli/refresh.hero` already reaches an HTTPS API through `curl`,
+  (`compiler/cli/refresh.hero` already reaches an HTTPS API through `curl`,
   and `examples/curl` binds libcurl); the site states the claim with no
   instrument behind it; and the author's held-out tasks are the slow part, so
   they start first.
@@ -540,6 +540,23 @@ blocking may be active*. So no row enters for R6's `fetch` placing a
 route of the system's cryptography on macOS: each is a step of M-rebel-library,
 in that order (its page), and the row closes over zero open `blocking` and
 `systemic` defects (CLAUDE.md § Verification).
+
+**2026-11-29, M-compiler-layout entered at row 78, by the author's answers** to
+the plan for the compiler's tree, given in conversation and meant as: *yes,
+`compiler/` after `lex/`*, *its own milestone*, and *no line budget for `lex/`
+for now*, after the answers of 2026-11-13 (*the move, with its issue*; *split
+`pkgconfig_head` first*; *a rule and its check*; *the rehearsal at once*). It
+goes at 78, before M-rebel-packages-manager, the row being worked in the lane
+`lane-layout` while no other row was open; the fifteen scheduled rows from
+M-rebel-packages-manager on each move one down, their order kept. Written into
+§ The chain on 2026-12-03, in its lane, after the release coordinator's push 8
+had written ROADMAP.md's status and with the coordinator's agreement that the
+row, its page and its journal travel in the lane. No sitting for the
+scheduling: a scheduling changes no language
+(https://github.com/heroes-lang/heroes/issues/820), and the milestone changes
+none either, a module's directory being no part of what a program means (spec
+§ 1: a `use` starts at the directory of the file compiled). § The chain holds
+93 rows with no gap, by a count over the table.
 
 ---
 

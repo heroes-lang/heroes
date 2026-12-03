@@ -6,7 +6,7 @@
  *
  * platform/hero_stream_net.c — a socket as a stream, one member of the
  * archive the compiler puts on every program's link line (M-rebel-library;
- * `selfhost/cli/layer.hero` builds, keys and links it). Its header,
+ * `compiler/cli/layer.hero` builds, keys and links it). Its header,
  * `hero_stream_net.h`, says what the function answers; this file says how.
  *
  * ITS OWN HEADER FIRST (held by the net's `runtime` suite), so a definition

@@ -1,0 +1,159 @@
+# What a `pkgconfig` string may hold past what every group head's string
+# shares (design.md §4.19; spec § 13; panel 188's R6 and R7). `head_names`
+# judges every string and asks this leaf the mark's own questions: where
+# `pkg-config` splits its argument, a name read as an option, a version's
+# comparison, and a `.pc` file named instead of a library. And the mark's
+# old word, `package`, told where it is still written (panel 240). Moved out of
+# `head_names.hero` on 2026-10-03 when that file stood at its 300 lines and
+# defect 234's rules needed room there (panel 188's R12), word for word but a
+# guard against an empty value, which `head_names` never hands it.
+#
+# It reads tokens and text and never the parser's cursor: the two readers
+# that moved the cursor, the misspelled mark's and what a head's junk is told
+# where the mark stands, are `parse/group_head.hero`'s `misspelled_mark` and
+# `parse/members_below.hero`'s `unmarked` since M-compiler-layout step 1
+# (2026-12-02), so this leaf belongs to the lexical layer `lexer.hero` reaches.
+
+use bytes
+use diag
+use shown_char
+use token
+
+# The word the mark was spelled with until panel 240 (2026-11-09), when
+# *package* became only the code others publish (spec § 1) and the mark took
+# the name of the tool it asks. Read in the mark's one position and nowhere
+# else, never a word of `keywords.contextual()`, and told there once.
+constant RETIRED: str
+    "package"
+
+# The old word told once, at the word, with the certain fix that writes
+# `pkgconfig`, the head then read as the `pkgconfig` group it is, so the rest
+# of the file is judged (`parse/group_head.one_library`). Said by the parser,
+# so `fmt` refuses the line and never rewrites the word; `check --apply`
+# writes the fix.
+function retired(at: token.Span) -> diag.Diagnostic
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "old_package_word",
+        message: "`package` named what `pkg-config` is asked about until panel 240; a package is now only code others publish, reached by `use <name>/module`, and a group names its library for `pkg-config` with `pkgconfig`, as `pkgconfig \"raylib\"` — write `pkgconfig`",
+        span: at
+    )
+    d.fixes @ d.fixes.push(
+        diag.Fix(title: "write `pkgconfig`", replacement: "pkgconfig", span: at, certainty: .certain)
+    )
+    return d
+
+# The tool's own name and the spellings beside it, written where the mark
+# stands (panel 240): `pkg-config`, which the lexer reads as three tokens
+# touching, and `pkg_config`, `pkgConfig` and `PkgConfig`, one name each, in
+# any case (`PKGCONFIG`, `Pkgconfig`, `PKG-CONFIG`: the critic's C1, the
+# shapes beside the four). Told once with the certain fix that writes
+# `pkgconfig`, the head then read as the mark, as the retired word is.
+function near(written: str, at: token.Span) -> diag.Diagnostic
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "pkgconfig_spelled",
+        message: "`" + written + "` is not the mark: a group names its library for `pkg-config` with the one word `pkgconfig`, in lower case and no `-` or `_` inside it, as `pkgconfig \"raylib\"` — write `pkgconfig`",
+        span: at
+    )
+    d.fixes @ d.fixes.push(
+        diag.Fix(title: "write `pkgconfig`", replacement: "pkgconfig", span: at, certainty: .certain)
+    )
+    return d
+
+# How many tokens a near spelling of the mark takes from `tokens[at]`, 0
+# where none stands there.
+function near_width(tokens: [token.Token], at: i64, text: str) -> i64
+    t = tokens[at]
+    word = text.slice(from: t.span.start, to: t.span.end)
+
+    if word != "pkgconfig" && (lower_is(word: word, want: "pkgconfig") || lower_is(word: word, want: "pkg_config"))
+        return 1
+
+    if !lower_is(word: word, want: "pkg") || at + 2 >= tokens.len()
+        return 0
+    dash = tokens[at + 1]
+    tail = tokens[at + 2]
+
+    if dash.kind == .minus && tail.kind == .ident && dash.span.start == t.span.end && tail.span.start == dash.span.end && lower_is(word: text.slice(from: tail.span.start, to: tail.span.end), want: "config")
+        return 3
+    return 0
+
+# Whether `word` is `want`, a lower-case ASCII word, in any case.
+function lower_is(word: str, want: str) -> bool
+    if word.len() != want.len()
+        return false
+    i: i64 @= 0
+
+    while i < word.len()
+        if bytes.lower(word[i]) != want[i]
+            return false
+        i @ i + 1
+
+    return true
+
+# What `pkg-config` cannot be handed as one library's name: `unwritable_name`
+# where it splits its argument, `option_like_name` where it would read an
+# option; none otherwise.
+function cannot_carry(value: str, span: token.Span) -> diag.Diagnostic?
+    split = pkgconfig_split(value)
+
+    if split.len() > 0
+        return ok(
+            diag.new_diagnostic(code: "unwritable_name", message: "this library's name holds " + split + ", where `pkg-config` splits its argument into names and versions: a group names one library, as `pkgconfig \"raylib\"`", span: span)
+        )
+
+    # Go's `SafeArg` refuses the same (panel 188's historian): the `--`
+    # `cli/libraries.hero` writes before the name is read as the end of
+    # options by pkgconf 3.0.7 and 1.8.1 and is unrun elsewhere, so this
+    # rests on no tool, and is no thesis rule.
+    if value.len() > 0 && value[0] == '-'
+        return ok(
+            diag.new_diagnostic(code: "option_like_name", message: "this library's name begins with `-`, which is how an option to `pkg-config` begins, and this compiler does not rest on every `pkg-config` reading the `--` it writes before the name: name the library, as `pkgconfig \"raylib\"`", span: span)
+        )
+    return fail(code: "none", msg: "one name to `pkg-config`")
+
+# The first byte where `pkg-config` splits its argument, named, or "":
+# whitespace and `,`, the seven bytes of 126 its argument does not carry
+# inside one name (pkgconf 3.0.7 and 1.8.1, panel 188's sweep), the two
+# line ends among them and told above.
+function pkgconfig_split(value: str) -> str
+    i: i64 @= 0
+
+    while i < value.len()
+        b = value[i]
+
+        if b == ' '
+            return "a space"
+
+        if b == '\t' || b == 11 || b == 12 || b == ','
+            return shown_char.named(value.slice(from: i, to: i + 1))
+        i @ i + 1
+
+    return ""
+
+# A `pkgconfig` name past what every string shares. `<`, `>`, `=` and `!` are
+# carried inside one name (panel 188's sweep), and between spaces they are
+# how `pkg-config` writes a version's comparison, which a group cannot say.
+# And a name ending in `.pc` is read as a FILE, from the directory `heroes`
+# runs in, not the program's: where the machine keeps it (panel 055).
+# `written` is the spelling between the quotes, which the message quotes.
+function thesis(written: str, value: str, span: token.Span) -> diag.Diagnostic?
+    last = value.len() - 1
+
+    # In any case, and bare: `pkg-config` 3.0.7 and pkgconf 1.8.1 read
+    # `seven.PC`, `seven.pC` and `.pc` as files too (the critic's third pass).
+    if last >= 2 && value[last - 2] == '.' && (value[last - 1] == 'p' || value[last - 1] == 'P') && (value[last] == 'c' || value[last] == 'C')
+        return ok(
+            diag.new_diagnostic(code: "machine_locked_path", message: "`" + written + "` names a `.pc` file, which `pkg-config` reads from the directory `heroes` runs in, not the program's\n  name the library, as `pkgconfig \"raylib\"`, and say where its `.pc` is with `PKG_CONFIG_PATH`", span: span)
+        )
+    i: i64 @= 0
+
+    while i < value.len()
+        b = value[i]
+
+        if b == '<' || b == '>' || b == '=' || b == '!'
+            return ok(
+                diag.new_diagnostic(code: "pkgconfig_comparison", message: "this library's name holds `" + value.slice(from: i, to: i + 1) + "`, which is how `pkg-config` writes a version's comparison, and a group names a library and no version: write the library's name alone, as `pkgconfig \"raylib\"`", span: span)
+            )
+        i @ i + 1
+
+    return fail(code: "none", msg: "one package's name")

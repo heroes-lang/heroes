@@ -7,7 +7,7 @@
  * platform/hero_ui_appkit_windows.swift: the macOS arm of `hero_ui.c`'s calls
  * on a window as the system shows it, by AppKit: a key pressed as the
  * person's keyboard presses it. A Swift member of its own, compiled as a
- * module of its own (`selfhost/cli/layer_swift.hero`), so it reads none of
+ * module of its own (`compiler/cli/layer_swift.hero`), so it reads none of
  * `hero_ui_appkit.swift`'s widgets: `hero_ui.c` asks that member for the
  * AppKit object a call acts on (`hero_ui_appkit_object`) and hands it here
  * within the same call, on the main thread, while the widget stands.

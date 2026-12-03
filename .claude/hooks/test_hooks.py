@@ -12,14 +12,14 @@ the settings do, `fmt_check.py` as a process given its event on stdin and
 `guard_bash.verdict` on a command line, over trees built for the test.
 
 A TREE here is what `trees.py` recognises: `seed/heroes.c`, a `.git` entry,
-`selfhost/main.hero`, `runtime/runtime.c`, and a stand-in compiler, `heroes`, a
+`compiler/main.hero`, `runtime/runtime.c`, and a stand-in compiler, `heroes`, a
 shell script that answers `fmt`, `check` and the harness's `run` as the test
 arranges and writes every call it receives into `calls.log` beside it, so a
 test asks WHICH compiler judged and with what; `fmt /dev/stdin` reads its text
 as the real one does, kept beside it as `stdin.<pid>`. Its words: a file holding
 `BROKEN` does not parse, one holding `UNCANONICAL` is not canonical, one
 holding `SPLIT` is not canonical and its canonical form holds that line twice,
-a `selfhost/` holding `UNCHECKED` does not check; `run ... -- <c> <suite> <pick>`
+a `compiler/` holding `UNCHECKED` does not check; `run ... -- <c> <suite> <pick>`
 prints `answer-<suite>` and exits with `answer-<suite>.code`, or exits 2 when
 the test wrote none, as the harness does for a filter that selects nothing.
 
@@ -71,8 +71,8 @@ fmt)
     if grep -q SPLIT "$src"; then awk '/SPLIT/ { print "split"; print "split"; next } { print }' "$src"; exit 0; fi
     cat "$src"; exit 0 ;;
 check)
-    if [ "$2" = selfhost/main.hero ]; then
-        if grep -rq UNCHECKED selfhost; then echo "error[unchecked]: selfhost holds UNCHECKED" >&2; exit 1; fi
+    if [ "$2" = compiler/main.hero ]; then
+        if grep -rq UNCHECKED compiler; then echo "error[unchecked]: compiler holds UNCHECKED" >&2; exit 1; fi
     elif grep -q UNCHECKED "$2"; then echo "error[unchecked]: $2 holds UNCHECKED" >&2; exit 1; fi
     exit 0 ;;
 run)
@@ -96,7 +96,7 @@ GIT_ENV = dict(
 # A day the sources are dated to, so a test sets a compiler before or after it.
 T0 = 1_800_000_000
 
-# A tree's library, as `selfhost/library_source.hero` holds it: the shape the
+# A tree's library, as `compiler/library_source.hero` holds it: the shape the
 # digest's mirror reads.
 LIBRARY = 'constant LINES: [str]\n    [\n        "# the library"\n        "function x()"\n    ]\n'
 
@@ -123,13 +123,13 @@ def make_tree(root, compiler=True, built=T0 + 100, repo=False):
     `repo` makes `.git` a repository with the sources committed; otherwise it
     is a worktree's `.git` file, which is all a tree's recognition reads."""
     write(os.path.join(root, "seed", "heroes.c"), "/* seed */\n", T0)
-    write(os.path.join(root, "selfhost", "main.hero"), "function main()\n    return\n", T0)
+    write(os.path.join(root, "compiler", "main.hero"), "function main()\n    return\n", T0)
     write(os.path.join(root, "runtime", "runtime.c"), "/* runtime */\n", T0)
-    write(os.path.join(root, "selfhost", "library_source.hero"), LIBRARY, T0)
+    write(os.path.join(root, "compiler", "library_source.hero"), LIBRARY, T0)
     if repo:
         git(root, "init", "-q", "-b", "main", ".")
-        git(root, "add", "seed", "selfhost", "runtime")
-        git(root, "commit", "-q", "-m", "base", "--", "seed", "selfhost", "runtime")
+        git(root, "add", "seed", "compiler", "runtime")
+        git(root, "commit", "-q", "-m", "base", "--", "seed", "compiler", "runtime")
     else:
         write(os.path.join(root, ".git"), "gitdir: /nowhere\n")
     if compiler:
@@ -158,7 +158,7 @@ def make_lane(trunk, name, built=T0 + 100):
     as a lane is made, with a compiler of its own built at `built`."""
     lane = os.path.join(trunk, ".claude", "worktrees", name)
     git(trunk, "worktree", "add", "-q", "-b", "lane-" + name, lane)
-    for part in ("seed/heroes.c", "selfhost/main.hero", "runtime/runtime.c"):
+    for part in ("seed/heroes.c", "compiler/main.hero", "runtime/runtime.c"):
         date(os.path.join(lane, part), T0)
     heroes = write(os.path.join(lane, "heroes"), FAKE)
     os.chmod(heroes, 0o755)
@@ -225,31 +225,31 @@ class Place(unittest.TestCase):
         self.lane = make_tree(os.path.join(self.trunk, ".claude", "worktrees", "lane"))
 
     def test_a_lane_file_written_by_a_trunk_session_is_judged_by_the_lane(self):
-        module = write(os.path.join(self.lane, "selfhost", "parse", "x.hero"), "UNCHECKED\n")
+        module = write(os.path.join(self.lane, "compiler", "parse", "x.hero"), "UNCHECKED\n")
         code, said = written(self.trunk, module)
         self.assertEqual(code, 2, said)
         self.assertIn("does not check", said)
-        self.assertIn(self.lane + "|check selfhost/main.hero", calls(self.lane))
+        self.assertIn(self.lane + "|check compiler/main.hero", calls(self.lane))
         self.assertEqual(calls(self.trunk), [])
 
     def test_a_lane_file_over_its_ceiling_is_told_so(self):
-        module = write(os.path.join(self.lane, "selfhost", "big.hero"), "x\n" * 301)
+        module = write(os.path.join(self.lane, "compiler", "big.hero"), "x\n" * 301)
         code, said = written(self.trunk, module)
         self.assertEqual(code, 2, said)
-        self.assertIn("selfhost/big.hero: 301 lines of code", said)
+        self.assertIn("compiler/big.hero: 301 lines of code", said)
 
     def test_a_trunk_file_written_by_a_lane_session_is_judged_by_the_trunk(self):
-        module = write(os.path.join(self.trunk, "selfhost", "y.hero"), "UNCHECKED\n")
+        module = write(os.path.join(self.trunk, "compiler", "y.hero"), "UNCHECKED\n")
         code, said = written(self.lane, module)
         self.assertEqual(code, 2, said)
-        self.assertIn(self.trunk + "|check selfhost/main.hero", calls(self.trunk))
+        self.assertIn(self.trunk + "|check compiler/main.hero", calls(self.trunk))
         self.assertEqual(calls(self.lane), [])
 
     def test_a_trunk_file_written_by_a_trunk_session_is_named_as_the_tree_reads_it(self):
-        module = write(os.path.join(self.trunk, "selfhost", "z.hero"), "BROKEN\n")
+        module = write(os.path.join(self.trunk, "compiler", "z.hero"), "BROKEN\n")
         code, said = written(self.trunk, module)
         self.assertEqual(code, 2, said)
-        self.assertTrue(said.startswith("selfhost/z.hero does not parse"), said)
+        self.assertTrue(said.startswith("compiler/z.hero does not parse"), said)
 
     def test_a_file_outside_every_tree_is_formatted_by_the_session_tree(self):
         loose = write(os.path.join(self.top, "scratch", "probe.hero"), "BROKEN\n")
@@ -260,7 +260,7 @@ class Place(unittest.TestCase):
 
     def test_a_lane_with_no_compiler_says_the_file_was_not_judged(self):
         bare = make_tree(os.path.join(self.trunk, ".claude", "worktrees", "bare"), compiler=False)
-        module = write(os.path.join(bare, "selfhost", "w.hero"), "BROKEN\n")
+        module = write(os.path.join(bare, "compiler", "w.hero"), "BROKEN\n")
         code, said = written(self.trunk, module)
         self.assertEqual(code, 2, said)
         self.assertIn("not judged", said)
@@ -270,7 +270,7 @@ class Place(unittest.TestCase):
     def test_a_directory_with_a_seed_and_no_git_is_not_a_tree(self):
         loose = os.path.join(self.top, "copy")
         write(os.path.join(loose, "seed", "heroes.c"), "/* a copy */\n")
-        module = write(os.path.join(loose, "selfhost", "v.hero"), "UNCHECKED\n")
+        module = write(os.path.join(loose, "compiler", "v.hero"), "UNCHECKED\n")
         code, said = written(self.trunk, module)
         self.assertEqual(code, 0, said)
         self.assertEqual([c.split("|")[1] for c in calls(self.trunk)], ["fmt " + module])
@@ -283,7 +283,7 @@ class Age(unittest.TestCase):
     def setUp(self):
         self.top = fresh("hooks-384-")
 
-    def stale(self, newer="selfhost/lexer.hero"):
+    def stale(self, newer="compiler/lexer.hero"):
         """A tree whose compiler was built before `newer` was written."""
         tree = make_tree(os.path.join(self.top, "tree"))
         write(os.path.join(tree, newer), "# moved\n", T0 + 200)
@@ -296,8 +296,8 @@ class Age(unittest.TestCase):
         self.assertEqual(code, 2, said)
         self.assertNotIn("does not parse", said)
         self.assertIn("older than its tree", said)
-        self.assertIn("selfhost/lexer.hero", said)
-        self.assertIn("./heroes build selfhost/main.hero -o heroes", said)
+        self.assertIn("compiler/lexer.hero", said)
+        self.assertIn("./heroes build compiler/main.hero -o heroes", said)
         self.assertIn("holds BROKEN", said)
 
     def test_a_seed_newer_than_the_compiler_names_the_seed_and_the_build_from_it(self):
@@ -318,7 +318,7 @@ class Age(unittest.TestCase):
 
     def test_an_older_compiler_failing_the_whole_check_is_told_as_its_age(self):
         tree = self.stale()
-        module = write(os.path.join(tree, "selfhost", "y.hero"), "UNCHECKED\n")
+        module = write(os.path.join(tree, "compiler", "y.hero"), "UNCHECKED\n")
         code, said = written(tree, module)
         self.assertEqual(code, 2, said)
         self.assertNotIn("does not check", said)
@@ -326,14 +326,14 @@ class Age(unittest.TestCase):
 
     def test_the_file_written_is_not_the_age_it_is_the_subject(self):
         tree = make_tree(os.path.join(self.top, "tree"))
-        module = write(os.path.join(tree, "selfhost", "y.hero"), "BROKEN\n", T0 + 200)
+        module = write(os.path.join(tree, "compiler", "y.hero"), "BROKEN\n", T0 + 200)
         code, said = written(tree, module)
         self.assertEqual(code, 2, said)
-        self.assertTrue(said.startswith("selfhost/y.hero does not parse"), said)
+        self.assertTrue(said.startswith("compiler/y.hero does not parse"), said)
 
     def test_a_compiler_newer_than_its_tree_is_read_as_its_verdict(self):
         tree = make_tree(os.path.join(self.top, "tree"), built=T0 + 900)
-        write(os.path.join(tree, "selfhost", "lexer.hero"), "# moved\n", T0 + 200)
+        write(os.path.join(tree, "compiler", "lexer.hero"), "# moved\n", T0 + 200)
         case = write(os.path.join(tree, "examples", "e.hero"), "BROKEN\n")
         code, said = written(tree, case)
         self.assertEqual(code, 2, said)
@@ -360,7 +360,7 @@ class HarnessTree(unittest.TestCase):
     def age(self, tree):
         """`tree`'s compiler made one built from other sources than the tree's:
         its root moved after it was built (panel 222's digest)."""
-        write(os.path.join(tree, "selfhost", "main.hero"), "function main()\n    return\n# moved\n", T0 + 200)
+        write(os.path.join(tree, "compiler", "main.hero"), "function main()\n    return\n# moved\n", T0 + 200)
 
     def test_a_lane_run_from_a_trunk_session_is_judged_by_the_lane(self):
         self.age(self.trunk)
@@ -416,14 +416,14 @@ class Provenance(unittest.TestCase):
         self.run = "./heroes run tests/harness/main.hero -- ./heroes records"
 
     def test_a_copy_built_before_an_edit_is_refused_whatever_its_date(self):
-        write(os.path.join(self.tree, "selfhost", "main.hero"), "function main()\n    print(1)\n", T0 + 50)
+        write(os.path.join(self.tree, "compiler", "main.hero"), "function main()\n    print(1)\n", T0 + 50)
         date(os.path.join(self.tree, "heroes"), T0 + 10_000)
         said = guard_bash.verdict(self.run, self.tree)
         self.assertIsNotNone(said)
         self.assertIn("keys " + provenance.tree_sources(self.tree), said)
 
     def test_sources_rewritten_with_the_same_bytes_pass(self):
-        main = os.path.join(self.tree, "selfhost", "main.hero")
+        main = os.path.join(self.tree, "compiler", "main.hero")
         with open(main, encoding="utf-8") as handle:
             same = handle.read()
         write(main, same, T0 + 10_000)
@@ -448,35 +448,35 @@ class Provenance(unittest.TestCase):
         self.assertIsNotNone(guard_bash.verdict(self.run, self.tree))
 
     def test_a_library_edit_is_refused(self):
-        write(os.path.join(self.tree, "selfhost", "library_source.hero"), LIBRARY.replace("function x()", "function y()"))
+        write(os.path.join(self.tree, "compiler", "library_source.hero"), LIBRARY.replace("function x()", "function y()"))
         self.assertIsNotNone(guard_bash.verdict(self.run, self.tree))
 
     def test_a_module_the_root_reaches_is_covered_and_one_it_does_not_is_not(self):
-        write(os.path.join(self.tree, "selfhost", "unused.hero"), "function u()\n    return\n")
+        write(os.path.join(self.tree, "compiler", "unused.hero"), "function u()\n    return\n")
         self.assertIsNone(guard_bash.verdict(self.run, self.tree))
-        write(os.path.join(self.tree, "selfhost", "main.hero"), "use sub/used  # the one it reaches\n\nfunction main()\n    return\n")
-        write(os.path.join(self.tree, "selfhost", "sub", "used.hero"), "function v()\n    return\n")
+        write(os.path.join(self.tree, "compiler", "main.hero"), "use sub/used  # the one it reaches\n\nfunction main()\n    return\n")
+        write(os.path.join(self.tree, "compiler", "sub", "used.hero"), "function v()\n    return\n")
         built_from(self.tree)
         self.assertIsNone(guard_bash.verdict(self.run, self.tree))
-        write(os.path.join(self.tree, "selfhost", "sub", "used.hero"), "function w()\n    return\n")
+        write(os.path.join(self.tree, "compiler", "sub", "used.hero"), "function w()\n    return\n")
         self.assertIsNotNone(guard_bash.verdict(self.run, self.tree))
 
     def test_the_refusal_names_both_keys_the_stages_and_the_arbiter(self):
         said_before = provenance.compiler_said(os.path.join(self.tree, "heroes"), self.tree)[0]
-        write(os.path.join(self.tree, "selfhost", "main.hero"), "function main()\n    print(2)\n")
+        write(os.path.join(self.tree, "compiler", "main.hero"), "function main()\n    print(2)\n")
         said = guard_bash.verdict(self.run, self.tree)
         self.assertIn("compiled from sources " + said_before, said)
         self.assertIn("keys " + provenance.tree_sources(self.tree), said)
-        self.assertIn("./heroes build selfhost/main.hero -o heroes-next", said)
-        self.assertIn("build selfhost/main.hero --emit-c", said)
+        self.assertIn("./heroes build compiler/main.hero -o heroes-next", said)
+        self.assertIn("build compiler/main.hero --emit-c", said)
         self.assertIn("the mirror is the one that is wrong", said)
 
     def test_a_tree_the_mirror_cannot_key_is_refused_with_the_arbiter(self):
-        with open(os.path.join(self.tree, "selfhost", "main.hero"), "wb") as handle:
+        with open(os.path.join(self.tree, "compiler", "main.hero"), "wb") as handle:
             handle.write(b"function main()\n    print(\"\xff\")\n")
         said = guard_bash.verdict(self.run, self.tree)
         self.assertIn("is not UTF-8", said)
-        self.assertIn("build selfhost/main.hero --emit-c", said)
+        self.assertIn("build compiler/main.hero --emit-c", said)
 
 
 class Digest(unittest.TestCase):
@@ -538,7 +538,7 @@ class MirrorHeldToCompiler(unittest.TestCase):
         written = done.stdout[at + len(head):at + len(head) + 16]
         mirrored = provenance.sources_key(
             os.path.join(top, "main.hero"),
-            os.path.join(tree, "selfhost", "library_source.hero"),
+            os.path.join(tree, provenance.trees.compiler_dir(tree), "library_source.hero"),
             os.path.join(tree, "runtime"),
         )
         self.assertEqual(
@@ -577,21 +577,21 @@ class CommitTree(unittest.TestCase):
         self.assertIsNone(said)
 
     def test_a_commit_from_a_subdirectory_reads_the_whole_index(self):
-        staged(self.lane, "selfhost/x.hero", "BROKEN\n")
+        staged(self.lane, "compiler/x.hero", "BROKEN\n")
         staged(self.lane, "examples/z.hero", "BROKEN\n")
-        said = guard_bash.verdict("cd " + os.path.join(self.lane, "selfhost") + " && git commit -F m -- x.hero", self.trunk)
+        said = guard_bash.verdict("cd " + os.path.join(self.lane, "compiler") + " && git commit -F m -- x.hero", self.trunk)
         self.assertIsNotNone(said)
-        self.assertIn("selfhost/x.hero does not parse", said)
+        self.assertIn("compiler/x.hero does not parse", said)
         self.assertIn("examples/z.hero does not parse", said)
 
     def test_an_older_compiler_refusing_a_staged_file_is_told_as_its_age(self):
-        write(os.path.join(self.lane, "selfhost", "lexer.hero"), "# moved\n", T0 + 200)
+        write(os.path.join(self.lane, "compiler", "lexer.hero"), "# moved\n", T0 + 200)
         staged(self.lane, "examples/x.hero", "BROKEN\n")
         said = guard_bash.verdict("cd " + self.lane + " && git commit -F m -- examples/x.hero", self.trunk)
         self.assertIsNotNone(said)
         self.assertNotIn("does not parse", said)
         self.assertIn("older than", said)
-        self.assertIn("selfhost/lexer.hero", said)
+        self.assertIn("compiler/lexer.hero", said)
 
     def test_a_canonical_staged_file_passes(self):
         staged(self.lane, "examples/x.hero", "fine\n")
@@ -609,8 +609,8 @@ class Carried(unittest.TestCase):
         self.top = fresh("hooks-515-")
         self.tree = make_tree(os.path.join(self.top, "tree"), repo=True)
         staged(self.tree, "examples/x.hero", "fine\n")
-        staged(self.tree, "selfhost/big.hero", "x\n" * 10)
-        git(self.tree, "commit", "-q", "-m", "x", "--", "examples/x.hero", "selfhost/big.hero")
+        staged(self.tree, "compiler/big.hero", "x\n" * 10)
+        git(self.tree, "commit", "-q", "-m", "x", "--", "examples/x.hero", "compiler/big.hero")
 
     def said(self, command, cwd=None):
         return guard_bash.verdict(command, cwd or self.tree)
@@ -624,14 +624,14 @@ class Carried(unittest.TestCase):
             self.assertIsNotNone(said, command)
             self.assertIn("examples/x.hero does not parse", said)
             self.assertNotIn("as the index holds it", said)
-        self.assertIsNone(self.said("git commit -F m -- selfhost"))
+        self.assertIsNone(self.said("git commit -F m -- compiler"))
 
     def test_a_module_over_its_ceiling_and_never_staged_is_told_so(self):
-        write(os.path.join(self.tree, "selfhost", "big.hero"), "x\n" * 301)
-        said = self.said("git commit -F m -- selfhost/big.hero")
+        write(os.path.join(self.tree, "compiler", "big.hero"), "x\n" * 301)
+        said = self.said("git commit -F m -- compiler/big.hero")
         self.assertIsNotNone(said)
-        self.assertIn("selfhost/big.hero: 301 lines of code", said)
-        self.assertIsNotNone(self.said("cd selfhost && git commit -F m -- big.hero"))
+        self.assertIn("compiler/big.hero: 301 lines of code", said)
+        self.assertIsNotNone(self.said("cd compiler && git commit -F m -- big.hero"))
 
     def test_a_path_committed_is_judged_as_the_working_tree_holds_it(self):
         staged(self.tree, "examples/x.hero", "BROKEN\n")
@@ -643,13 +643,13 @@ class Carried(unittest.TestCase):
     def test_a_staged_file_beside_the_paths_is_judged_as_the_index_holds_it(self):
         staged(self.tree, "examples/y.hero", "UNCANONICAL\n")
         write(os.path.join(self.tree, "examples", "y.hero"), "fine\n")
-        said = self.said("git commit -i -F m -- selfhost/big.hero")
+        said = self.said("git commit -i -F m -- compiler/big.hero")
         self.assertIsNotNone(said)
         self.assertIn("examples/y.hero is not canonical as the index holds it", said)
-        staged(self.tree, "selfhost/big.hero", "x\n" * 301)
-        write(os.path.join(self.tree, "selfhost", "big.hero"), "x\n")
+        staged(self.tree, "compiler/big.hero", "x\n" * 301)
+        write(os.path.join(self.tree, "compiler", "big.hero"), "x\n")
         said = self.said("git commit -i -F m -- examples/x.hero")
-        self.assertIn("selfhost/big.hero: 301 lines of code in the version the index holds", said)
+        self.assertIn("compiler/big.hero: 301 lines of code in the version the index holds", said)
 
     def test_a_merge_concluded_takes_the_index_and_is_judged_by_it(self):
         write(os.path.join(self.tree, "a.txt"), "a\n")
@@ -687,7 +687,7 @@ class Carried(unittest.TestCase):
 
     def test_a_first_commit_reads_what_git_knows_under_the_paths(self):
         fresh_tree = os.path.join(self.top, "first")
-        for part, text in (("seed/heroes.c", "/* seed */\n"), ("selfhost/main.hero", "function main()\n    return\n"), ("runtime/runtime.c", "/* runtime */\n")):
+        for part, text in (("seed/heroes.c", "/* seed */\n"), ("compiler/main.hero", "function main()\n    return\n"), ("runtime/runtime.c", "/* runtime */\n")):
             write(os.path.join(fresh_tree, part), text, T0)
         heroes = write(os.path.join(fresh_tree, "heroes"), FAKE)
         os.chmod(heroes, 0o755)
@@ -935,8 +935,8 @@ class Pathspec(unittest.TestCase):
         self.assertIn("whole tree", self.refused("git commit -m x -- ."))
         self.refused("git commit -m x -- :/")
         self.refused("git commit -m x -- " + self.tree)
-        self.refused("cd selfhost && git commit -m x -- ..")
-        self.passed("git commit -m x -- selfhost/")
+        self.refused("cd compiler && git commit -m x -- ..")
+        self.passed("git commit -m x -- compiler/")
 
     def test_a_merge_concluded_with_a_file_it_did_not_bring_is_refused(self):
         conflicted(self.tree, "merge", extra="c.txt")
@@ -1963,7 +1963,7 @@ constant RUN_ROOTS: [str]
 
 CANONICAL = '''constant SOURCE_DIRS: [str]
     [
-        "selfhost"
+        "compiler"
         "tests/harness"
         "examples"
         "tests/golden/run"
@@ -2392,14 +2392,14 @@ class ProbeFixtures(unittest.TestCase):
         self.assertIn("is not canonical", self.commit("tests/golden/surface-fixtures/comments101/pieces.hero"))
 
     def test_canonical_reads_places_a_file_by_the_suites_own_list(self):
-        self.assertTrue(marks.canonical_reads(self.tree, "selfhost/x.hero"))
+        self.assertTrue(marks.canonical_reads(self.tree, "compiler/x.hero"))
         self.assertTrue(marks.canonical_reads(self.tree, "tests/golden/run/p.hero"))
         self.assertFalse(marks.canonical_reads(self.tree, "tests/golden/surface-fixtures/a/b.hero"))
         self.assertFalse(marks.canonical_reads(self.tree, "tests/golden/check/c.hero"))
 
 
 class Growth(unittest.TestCase):
-    """Defect 215: a written `selfhost/` module that might grow a text by `+`
+    """Defect 215: a written `compiler/` module that might grow a text by `+`
     is asked of `layout` narrowed to it; one that cannot asks nothing."""
 
     GROWN = 'function f(xs: [str]) -> str\n    beside: str @ ""\n\n    for ch in xs\n        beside @ beside + ch\n\n    return beside\n'
@@ -2409,22 +2409,22 @@ class Growth(unittest.TestCase):
         self.tree = make_tree(os.path.join(self.top, "tree"))
 
     def test_a_module_growing_a_text_is_refused_with_the_suite_words(self):
-        answer(self.tree, "layout", 1, "FAIL layout/concat\n  a text is grown by pushing\n    selfhost/g.hero:5: beside @ beside + ch\n")
-        module = write(os.path.join(self.tree, "selfhost", "g.hero"), self.GROWN)
+        answer(self.tree, "layout", 1, "FAIL layout/concat\n  a text is grown by pushing\n    compiler/g.hero:5: beside @ beside + ch\n")
+        module = write(os.path.join(self.tree, "compiler", "g.hero"), self.GROWN)
         code, said = written(self.tree, module)
         self.assertEqual(code, 2, said)
         self.assertIn("FAIL layout/concat", said)
-        self.assertIn("selfhost/g.hero:5: beside @ beside + ch", said)
-        self.assertEqual(runs(self.tree), ["layout selfhost/g.hero"])
+        self.assertIn("compiler/g.hero:5: beside @ beside + ch", said)
+        self.assertEqual(runs(self.tree), ["layout compiler/g.hero"])
 
     def test_a_module_the_suite_passes_is_quiet(self):
-        answer(self.tree, "layout", 0, "  layout (only selfhost/g.hero): 3 passed, 0 failed\n")
-        module = write(os.path.join(self.tree, "selfhost", "g.hero"), self.GROWN)
+        answer(self.tree, "layout", 0, "  layout (only compiler/g.hero): 3 passed, 0 failed\n")
+        module = write(os.path.join(self.tree, "compiler", "g.hero"), self.GROWN)
         code, said = written(self.tree, module)
         self.assertEqual(code, 0, said)
 
     def test_a_module_that_cannot_grow_a_text_asks_no_run(self):
-        module = write(os.path.join(self.tree, "selfhost", "n.hero"), "function f(n: i64) -> i64\n    at: i64 @ 0\n    at @ at + 1\n    return at\n")
+        module = write(os.path.join(self.tree, "compiler", "n.hero"), "function f(n: i64) -> i64\n    at: i64 @ 0\n    at @ at + 1\n    return at\n")
         code, said = written(self.tree, module)
         self.assertEqual(code, 0, said)
         self.assertEqual(runs(self.tree), [])
@@ -2466,14 +2466,14 @@ class EveryAnswer(unittest.TestCase):
         self.tree = make_tree(os.path.join(self.top, "tree"))
 
     def module(self, name, last, lines=300):
-        """A `selfhost/` module of `lines` lines of code then `last`."""
-        return write(os.path.join(self.tree, "selfhost", name), "x\n" * lines + last + "\n")
+        """A `compiler/` module of `lines` lines of code then `last`."""
+        return write(os.path.join(self.tree, "compiler", name), "x\n" * lines + last + "\n")
 
     def test_a_module_not_canonical_is_told_its_ceiling_too(self):
         code, said = written(self.tree, self.module("big.hero", "UNCANONICAL"))
         self.assertEqual(code, 2, said)
         self.assertIn("is not canonical", said)
-        self.assertIn("selfhost/big.hero: 301 lines of code in its canonical form", said)
+        self.assertIn("compiler/big.hero: 301 lines of code in its canonical form", said)
 
     def test_the_canonical_form_is_counted_not_the_text_as_written(self):
         code, said = written(self.tree, self.module("split.hero", "SPLIT", lines=299))
@@ -2485,32 +2485,32 @@ class EveryAnswer(unittest.TestCase):
         code, said = written(self.tree, self.module("big.hero", "UNCHECKED"))
         self.assertEqual(code, 2, said)
         self.assertIn("does not check", said)
-        self.assertIn("selfhost/big.hero: 301 lines of code", said)
+        self.assertIn("compiler/big.hero: 301 lines of code", said)
 
     def test_a_module_that_does_not_parse_is_told_its_ceiling_as_written(self):
         code, said = written(self.tree, self.module("big.hero", "BROKEN"))
         self.assertEqual(code, 2, said)
         self.assertIn("does not parse", said)
         self.assertIn("301 lines of code in the text as written", said)
-        self.assertNotIn("check selfhost/main.hero", " ".join(calls(self.tree)))
+        self.assertNotIn("check compiler/main.hero", " ".join(calls(self.tree)))
 
     def test_a_module_refused_by_an_older_compiler_is_told_its_ceiling_too(self):
-        write(os.path.join(self.tree, "selfhost", "lexer.hero"), "# moved\n", T0 + 200)
+        write(os.path.join(self.tree, "compiler", "lexer.hero"), "# moved\n", T0 + 200)
         code, said = written(self.tree, self.module("big.hero", "UNCANONICAL"))
         self.assertEqual(code, 2, said)
         self.assertIn("older than its tree", said)
-        self.assertIn("selfhost/big.hero: 301 lines of code", said)
+        self.assertIn("compiler/big.hero: 301 lines of code", said)
 
     def test_a_module_not_canonical_is_still_checked(self):
         code, said = written(self.tree, self.module("small.hero", "UNCANONICAL UNCHECKED", lines=3))
         self.assertEqual(code, 2, said)
         self.assertIn("is not canonical", said)
         self.assertIn("does not check", said)
-        self.assertIn(self.tree + "|check selfhost/main.hero", calls(self.tree))
+        self.assertIn(self.tree + "|check compiler/main.hero", calls(self.tree))
 
     def test_a_module_not_canonical_is_still_asked_its_growth(self):
         answer(self.tree, "layout", 1, "FAIL layout/concat\n  a text is grown by pushing\n")
-        module = write(os.path.join(self.tree, "selfhost", "g.hero"), Growth.GROWN + "# UNCANONICAL\n")
+        module = write(os.path.join(self.tree, "compiler", "g.hero"), Growth.GROWN + "# UNCANONICAL\n")
         code, said = written(self.tree, module)
         self.assertEqual(code, 2, said)
         self.assertIn("is not canonical", said)
@@ -2965,7 +2965,7 @@ def sweep_scenario(prefix):
     sweep_lane(root, "lane-new")
     for name in ("lane-done", "lane-dirty", "lane-ahead", "lane-locked"):
         sweep_lane(root, name)
-    write(os.path.join(folder, "lane-dirty", "selfhost", "main.hero"), "function main()\n    return 1\n")
+    write(os.path.join(folder, "lane-dirty", "compiler", "main.hero"), "function main()\n    return 1\n")
     commit_in(os.path.join(folder, "lane-ahead"), "a.txt", "1\n")
     git(root, "worktree", "lock", os.path.join(folder, "lane-locked"))
     sweep_lane(root, "lane-gone")
@@ -3035,7 +3035,7 @@ class Sweep(unittest.TestCase):
         quiet_branch(self.root, "lane-built")
         write(os.path.join(lane, "build", "x.o"), "object\n")
         self.assertIn("would remove worktree lane-built", self.run_sweep(dry=True))
-        write(os.path.join(lane, "selfhost", "notes.txt"), "fresh\n")
+        write(os.path.join(lane, "compiler", "notes.txt"), "fresh\n")
         git(lane, "update-index", "--refresh", check=False)
         said = self.run_sweep(dry=True)
         self.assertNotIn("would remove worktree lane-built", said)
@@ -3043,7 +3043,7 @@ class Sweep(unittest.TestCase):
     def test_a_process_working_inside_keeps_it(self):
         lane = aged(sweep_lane(self.root, "lane-busy"))
         quiet_branch(self.root, "lane-busy")
-        inside = subprocess.Popen(["sleep", "60"], cwd=os.path.join(lane, "selfhost"))
+        inside = subprocess.Popen(["sleep", "60"], cwd=os.path.join(lane, "compiler"))
         try:
             said = self.run_sweep()
         finally:
@@ -3065,13 +3065,13 @@ class Sweep(unittest.TestCase):
 
     def test_a_dirty_worktree_is_kept_and_says_what_it_holds(self):
         lane = sweep_lane(self.root, "lane-dirty")
-        write(os.path.join(lane, "selfhost", "main.hero"), "function main()\n    return 1\n")
+        write(os.path.join(lane, "compiler", "main.hero"), "function main()\n    return 1\n")
         write(os.path.join(lane, "new.txt"), "untracked\n")
         aged(lane)
         quiet_branch(self.root, "lane-dirty")
         said = self.run_sweep()
         self.assertTrue(os.path.isdir(lane))
-        self.assertIn("worktree lane-dirty: uncommitted work in 2 paths (selfhost/main.hero, new.txt)", said)
+        self.assertIn("worktree lane-dirty: uncommitted work in 2 paths (compiler/main.hero, new.txt)", said)
         self.assertIn("lane-dirty", branch_names(self.root))
 
     def test_a_worktree_with_commits_of_its_own_is_kept_and_counts_them(self):
@@ -3240,9 +3240,9 @@ class Sweep(unittest.TestCase):
     def test_a_session_in_a_lane_sweeps_the_main_checkouts_folder(self):
         lane = sweep_lane(self.root, "lane-here")
         self.assertEqual(sweep.repository_root(lane), self.root)
-        self.assertEqual(sweep.repository_root(os.path.join(lane, "selfhost")), self.root)
+        self.assertEqual(sweep.repository_root(os.path.join(lane, "compiler")), self.root)
         self.assertEqual(sweep.repository_root(self.root), self.root)
-        said = sweep.sweep(os.path.join(lane, "selfhost"), dry=True)
+        said = sweep.sweep(os.path.join(lane, "compiler"), dry=True)
         self.assertTrue(said.startswith("sweep, dry run, of " + self.folder + ":"), said)
 
 
@@ -3482,6 +3482,147 @@ class SweepStopsALoop(unittest.TestCase):
             said = sweep.sweep(self.root, dry=False)
         self.assertNotIn("wait loop " + str(far), said)
         self.assertTrue(alive(far))
+
+
+
+class TheTop(unittest.TestCase):
+    """M-compiler-layout step 3 (`.claude/rules/module-shape.md` § The top of
+    the compiler's tree): a module written at the top of `compiler/` with no
+    row in `TOP`, and a module of `compiler/lex/` whose `use` lines reach the
+    parser, are told at the write, `ceiling.top_verdict` reading the judge's
+    tables from `tests/harness/layout_top.hero`; the `layout` suite judges."""
+
+    TABLES = (
+        'constant TOP: [str]\n    [\n        "main door"\n        "library_source foundation"\n'
+        '        "token foundation"\n        "cursor awaiting"\n    ]\n\n'
+        'constant PARSER: [str]\n    ["cursor", "ast", "parse", "grammar_expr", "parse/"]\n'
+    )
+
+    def setUp(self):
+        self.top = fresh("hooks-top-")
+        self.tree = make_tree(os.path.join(self.top, "tree"))
+        write(os.path.join(self.tree, "tests", "harness", "layout_top.hero"), self.TABLES)
+        write(os.path.join(self.tree, "compiler", "token.hero"), "record Span\n    start: i64\n")
+        write(os.path.join(self.tree, "compiler", "cursor.hero"), "use token\n\nrecord Cursor\n    pos: i64\n")
+
+    def module(self, rel, text):
+        return write(os.path.join(self.tree, *rel.split("/")), text)
+
+    def test_a_module_at_the_top_with_no_row_is_told(self):
+        code, said = written(self.tree, self.module("compiler/stray.hero", "function f()\n    return\n"))
+        self.assertEqual(code, 2, said)
+        self.assertIn("compiler/stray.hero stands at the top of the compiler's tree", said)
+        self.assertIn("has no row for it", said)
+
+    def test_a_module_at_the_top_with_its_row_is_quiet(self):
+        code, said = written(self.tree, os.path.join(self.tree, "compiler", "token.hero"))
+        self.assertEqual((code, said), (0, ""))
+
+    def test_a_lex_module_reaching_the_cursor_through_another_is_told_its_chain(self):
+        self.module("compiler/lex/words.hero", "use cursor\n\nfunction w()\n    return\n")
+        code, said = written(self.tree, self.module("compiler/lex/head.hero", "use lex/words\n\nfunction h()\n    return\n"))
+        self.assertEqual(code, 2, said)
+        self.assertIn("compiler/lex/head.hero reaches the parser's cursor: lex/head uses lex/words uses cursor", said)
+
+    def test_a_lex_module_naming_a_module_under_parse_is_told(self):
+        self.module("compiler/parse/group.hero", "function g()\n    return\n")
+        code, said = written(self.tree, self.module("compiler/lex/mark.hero", "use parse/group\n\nfunction m()\n    return\n"))
+        self.assertEqual(code, 2, said)
+        self.assertIn("reaches the parser's parse/group", said)
+
+    def test_a_lex_module_reading_tokens_is_quiet(self):
+        code, said = written(self.tree, self.module("compiler/lex/scan.hero", "use token\n\nfunction s()\n    return\n"))
+        self.assertEqual((code, said), (0, ""))
+
+    def test_a_module_the_layer_does_not_reach_may_use_the_cursor(self):
+        code, said = written(self.tree, self.module("compiler/check/x.hero", "use cursor\n\nfunction x()\n    return\n"))
+        self.assertEqual((code, said), (0, ""))
+
+    def test_a_foundation_the_layer_uses_taking_the_cursor_is_told_the_chain_through_it(self):
+        self.module("compiler/lex/scan.hero", "use token\n\nfunction s()\n    return\n")
+        code, said = written(self.tree, self.module("compiler/token.hero", "use cursor\n\nrecord Span\n    start: i64\n"))
+        self.assertEqual(code, 2, said)
+        self.assertIn("compiler/token.hero lets the lexical layer reach the parser's cursor: lex/scan uses token uses cursor", said)
+
+    def test_a_tree_without_the_judge_says_nothing(self):
+        os.remove(os.path.join(self.tree, "tests", "harness", "layout_top.hero"))
+        code, said = written(self.tree, self.module("compiler/stray.hero", "function f()\n    return\n"))
+        self.assertEqual((code, said), (0, ""))
+
+    def test_the_mirror_reads_the_tables_the_judge_holds(self):
+        import ceiling
+
+        top, parser = ceiling.top_tables(os.path.dirname(os.path.dirname(HOOKS)))
+        self.assertIn("lexer", top)
+        self.assertIn("foreign_words", top)
+        self.assertNotIn("scan", top)
+        self.assertEqual(parser, ["cursor", "ast", "parse", "grammar_expr", "parse/"])
+
+
+class TheCompilerDirectory(unittest.TestCase):
+    """M-compiler-layout step 5 (2026-12-03): the compiler's directory is
+    asked of the tree in hand, `compiler/` or, in a tree older than the
+    rename, `selfhost/`, since these hooks run from the main checkout over a
+    lane on either side of it. Measured that day: the main checkout's guard
+    refused a harness run in the renamed lane, its mirror unable to read the
+    lane's `selfhost/main.hero`."""
+
+    def setUp(self):
+        import ceiling
+        import trees
+        self.ceiling = ceiling
+        self.trees = trees
+        self.top = fresh("hooks-layout-")
+        self.trunk = make_tree(os.path.join(self.top, "trunk"))
+        self.lane = make_tree(os.path.join(self.trunk, ".claude", "worktrees", "lane"))
+
+    def renamed(self, tree, to):
+        """`tree` with its compiler's directory renamed `to`, and its compiler
+        made one built from the sources as they then stand."""
+        os.rename(os.path.join(tree, self.trees.compiler_dir(tree)), os.path.join(tree, to))
+        built_from(tree)
+        return tree
+
+    def test_each_tree_answers_for_itself_and_a_fresh_one_takes_the_new_name(self):
+        self.renamed(self.lane, "compiler")
+        self.assertEqual(self.trees.compiler_dir(self.lane), "compiler")
+        if self.trees.compiler_dir(self.trunk) != "selfhost":
+            self.renamed(self.trunk, "selfhost")
+        self.assertEqual(self.trees.compiler_dir(self.trunk), "selfhost")
+        self.assertEqual(self.trees.compiler_dir(os.path.join(self.top, "nothing")), "compiler")
+        self.assertEqual(self.trees.compiler_dir(None), "compiler")
+
+    def test_the_directory_s_name_reaches_no_key(self):
+        before = provenance.tree_sources(self.lane)
+        self.renamed(self.lane, "compiler" if self.trees.compiler_dir(self.lane) == "selfhost" else "selfhost")
+        self.assertEqual(provenance.tree_sources(self.lane), before)
+
+    def test_a_harness_run_in_a_lane_on_the_other_side_of_the_rename_is_judged_by_it(self):
+        other = "compiler" if self.trees.compiler_dir(self.trunk) == "selfhost" else "selfhost"
+        self.renamed(self.lane, other)
+        said = guard_bash.verdict("cd " + self.lane + " && ./heroes run tests/harness/main.hero -- ./heroes records", self.trunk)
+        self.assertIsNone(said)
+        write(os.path.join(self.lane, other, "main.hero"), "function main()\n    return\n# moved\n", T0 + 200)
+        said = guard_bash.verdict("cd " + self.lane + " && ./heroes run tests/harness/main.hero -- ./heroes records", self.trunk)
+        self.assertIsNotNone(said)
+        self.assertIn(provenance.tree_sources(self.lane), said)
+        self.assertIn("build " + other + "/main.hero", said)
+
+    def test_the_ceiling_judges_the_module_of_the_tree_s_own_directory(self):
+        over = "function f()\n" + "    x = 1\n" * 320
+        for name in ("compiler", "selfhost"):
+            if self.trees.compiler_dir(self.lane) != name:
+                self.renamed(self.lane, name)
+            other = "selfhost" if name == "compiler" else "compiler"
+            self.assertIsNotNone(self.ceiling.verdict(self.lane, name + "/big.hero", text=over), name)
+            self.assertIsNone(self.ceiling.verdict(self.lane, other + "/big.hero", text=over), other)
+
+    def test_the_rebuild_names_the_tree_s_own_directory(self):
+        for name in ("compiler", "selfhost"):
+            if self.trees.compiler_dir(self.lane) != name:
+                self.renamed(self.lane, name)
+            self.assertIn("build " + name + "/main.hero", self.trees.rebuild_hint("seed/heroes.c", self.lane))
+            self.assertTrue(self.trees.rebuild_hint(name + "/x.hero", self.lane).startswith("`./heroes build " + name))
 
 
 if __name__ == "__main__":

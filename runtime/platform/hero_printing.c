@@ -6,7 +6,7 @@
  *
  * platform/hero_printing.c — the system's printers, one member of the
  * archive the compiler puts on every program's link line (M-rebel-library,
- * 2026-11-22; `selfhost/cli/layer.hero` builds, keys and links it). Its
+ * 2026-11-22; `compiler/cli/layer.hero` builds, keys and links it). Its
  * header, `hero_printing.h`, says what each function answers; this file says
  * how.
  *

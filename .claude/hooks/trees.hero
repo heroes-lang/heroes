@@ -76,6 +76,24 @@ function tree_of(path: str) -> str
 function compiler_of(tree: str) -> str
     return pypath.join_two(a: tree, b: "heroes")
 
+# The directories a tree may keep its compiler in, the new name first:
+# `trees.COMPILER_DIRS`, asked of the tree since 2026-12-03, when
+# M-compiler-layout step 5 renamed `selfhost/` to `compiler/` and these hooks
+# judged lanes on either side of the rename.
+constant COMPILER_DIRS: [str]
+    ["compiler", "selfhost"]
+
+# The directory `tree` keeps its compiler in, relative to it: the first of
+# `COMPILER_DIRS` the tree holds as a folder, else the first, as
+# `trees.compiler_dir` answers; "" stands for Python's `None`.
+function compiler_dir(tree: str) -> str
+    if tree.len() > 0
+        for name in COMPILER_DIRS
+            if is_dir(pypath.join_two(a: tree, b: name))
+                return name
+
+    return COMPILER_DIRS[0]
+
 # Whether `path` is a file that can be run: a regular file with an execute
 # bit, where Python asks `os.access(path, X_OK)` of the process's own user;
 # the two differ only for a file whose owner bits deny it what the group's or
@@ -94,7 +112,8 @@ test "trees: the lane this file stands in is a tree, and its compiler is its own
     tree = tree_of(here)
     assert tree.len() > 0 && is_file(tree + "/seed/heroes.c") && lexists(tree + "/.git")
     assert compiler_of(tree) == tree + "/heroes"
-    assert tree_of(tree + "/selfhost/main.hero") == tree
+    assert tree_of(tree + "/compiler/main.hero") == tree
+    assert compiler_dir(tree) == "compiler" && compiler_dir("") == "compiler" && compiler_dir(tree + "/seed") == "compiler"
 
 test "trees: a path with a zero byte, an empty one and an absent one answer false"
     assert !is_file("") && !is_dir("") && !lexists("") && tree_of("") == ""

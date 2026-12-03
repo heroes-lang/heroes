@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="The fixpoint: seed/heroes.c is compiled by clang into the heroes binary, which compiles selfhost/ back into a C file identical to seed/heroes.c">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="The fixpoint: seed/heroes.c is compiled by clang into the heroes binary, which compiles compiler/ back into a C file identical to seed/heroes.c">
   <!-- The fixpoint, drawn as the loop it is: C makes the compiler, the compiler
        makes the C, and the two C files are the same bytes. Same art direction as
        the banner (site/README.md § The visual system): the site's ground and its
@@ -59,13 +59,13 @@
 
   <path class="arrow" d="M 728 152 H 880"/>
   <polygon class="head" points="888,152 876,146 876,158"/>
-  <text class="mono step dim" x="808" y="126" text-anchor="middle">build selfhost/</text>
+  <text class="mono step dim" x="808" y="126" text-anchor="middle">build compiler/</text>
   <text class="mono step dim" x="808" y="142" text-anchor="middle">every module</text>
 
   <!-- 3: what it emits for its own source. -->
   <rect class="box" x="896" y="84" width="240" height="104" rx="8"/>
   <text class="mono name code" x="1016" y="126" text-anchor="middle">the C it emits</text>
-  <text class="mono sub dim" x="1016" y="152" text-anchor="middle">for selfhost/main.hero</text>
+  <text class="mono sub dim" x="1016" y="152" text-anchor="middle">for compiler/main.hero</text>
 
   <!-- the loop closes: the emitted C is the seed, to the byte -->
   <path class="loop" d="M 1016 188 V 250 Q 1016 270 996 270 H 204 Q 184 270 184 250 V 200"/>

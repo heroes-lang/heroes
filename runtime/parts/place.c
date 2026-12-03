@@ -18,7 +18,7 @@
  * The file as the program's modules name it, the line, the column of the
  * expression whose evaluation stopped the program, and the function as a
  * caller names it, `<module>.<name>`, or `test "<title>"`. The emitter writes
- * the four as literals on the failing branch alone (`selfhost/emit/stop_place.hero`),
+ * the four as literals on the failing branch alone (`compiler/emit/stop_place.hero`),
  * so the path that does not abort computes nothing and holds no record.
  *
  * NEW NAMES, never new parameters of an old one (the ffi-pragmatist's veto,
@@ -252,7 +252,7 @@ _Noreturn void hero_panic_must_at(HeroFailure f, const char *file, const char *f
  * sent the reader to a `.must()` that stands in the library, in no file of
  * theirs; this one is the failure's message, which names the library's function,
  * then the place of the program's call, which the library was handed
- * (`selfhost/emit/stop_place.hero`). The code is the library's own word and
+ * (`compiler/emit/stop_place.hero`). The code is the library's own word and
  * stays off the line. */
 _Noreturn void hero_panic_library_at(HeroFailure f, const char *file, const char *function, int64_t line,
                                      int64_t column) {

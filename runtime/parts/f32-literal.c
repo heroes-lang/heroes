@@ -19,7 +19,7 @@
  * held 0x15ae43fe where 0x15ae43fd is nearest; over every decimal of at most
  * eight significant digits in binary32's range, nine are read so.
  *
- * Bound by `selfhost/emit/literal.hero` through `hero_compiler.h`, which
+ * Bound by `compiler/emit/literal.hero` through `hero_compiler.h`, which
  * `runtime.c` includes before this file, so clang checks it against its
  * declaration. In the C locale for the reason the render is: a library that
  * sets another would move a literal. After `parts/f64.c`, whose locale window

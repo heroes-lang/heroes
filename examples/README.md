@@ -155,7 +155,7 @@ examples/gallery` is a row of `tests/harness/suite_surface.hero` at exit 0, and
 form** byte for byte, so no example teaches a layout `heroes fmt` would undo:
 `tests/harness/suite_canonical.hero` walks `examples/` whole. And formatting
 **preserves the tree**, a guard inside `heroes fmt` itself, tested where it lives
-(`selfhost/cli/syntax_cmds.hero`). The site's code blocks are slices of these
+(`compiler/cli/syntax_cmds.hero`). The site's code blocks are slices of these
 files by `data-src` and `data-lines`, which is why they are not renumbered.
 
 What no suite asserts today: that a gallery file **builds** in the three

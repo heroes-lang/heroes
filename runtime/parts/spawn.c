@@ -19,7 +19,7 @@
  *
  * The arm therefore lives here, in C, which is where every other platform
  * difference in this project already lives — `dir.c`, `fs.c`, `run.c`,
- * `stack.c`, `os.c`, `f64.c`, `alloc.c` — and which `selfhost/cli/io.hero:22`
+ * `stack.c`, `os.c`, `f64.c`, `alloc.c` — and which `compiler/cli/io.hero:22`
  * states as doctrine in the repository's own words: *"The route out is not a
  * platform arm — this language has no `#if`, by design — but ... the platform
  * question lives in the runtime's C, the one file in this project that is
@@ -36,7 +36,7 @@
  *
  * WHAT CROSSES IS ONE `int64_t` EACH WAY. The body is `int64_t (*)(int64_t)`,
  * and spec section 13 says so since panel 246's R3 (2026-11-13). A Heroes
- * program binds it through `hero_os.h`: `selfhost/check/ffi.hero`'s
+ * program binds it through `hero_os.h`: `compiler/check/ffi.hero`'s
  * `crosses_the_boundary` judges the callback's own parameters and result
  * (since defect 014), so a `[T]` or a `{K: V}` in that signature is
  * `error[ffi_type]` on the author's line, and any other type, a `str` or a
@@ -126,7 +126,7 @@ _Static_assert(HERO_CALLBACK_THREADS == 1 + HERO_SPAWN_SLOTS,
  * WHY A FLOOR AND NOT A NUMBER. The sitting was convened on "the same size
  * everywhere, 8 MiB" and every seat that looked found the number indefensible:
  * it is glibc's default imported (spec-warden), it CUTS Windows eightfold from
- * the 64 MiB `selfhost/cli/flags.hero` links for a measured reason (compiler and
+ * the 64 MiB `compiler/cli/flags.hero` links for a measured reason (compiler and
  * ffi seats, historian), and the Windows call that would deliver it sets the
  * COMMIT and not the reserve without `STACK_SIZE_PARAM_IS_A_RESERVATION` — a
  * defect libuv ships to this day (historian, Mozilla bug 958796). A floor needs
@@ -634,7 +634,7 @@ static int64_t hero_spawn_start(HeroThreadBody body, int64_t arg, size_t bytes, 
     /* A named size is a RESERVATION: without the flag `CreateThread` takes it
      * as the commit and keeps the executable's reserve, the defect panel
      * 115's historian found in libuv. Unsized, the executable's own reserve
-     * (`/STACK:67108864`, `selfhost/cli/flags.hero`) is every thread's, as
+     * (`/STACK:67108864`, `compiler/cli/flags.hero`) is every thread's, as
      * the head of this file says. Unrun on Windows on the day it was written
      * (2026-10-03): the box was offline.
      *

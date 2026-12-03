@@ -1086,7 +1086,7 @@ HeroStr hero_file_read(const char *path, int64_t *status) {
  * of the result; `hero_bytes_shown` above says why each choice was made.
  *
  * Never handed to a writer: what the compiler builds of it is a diagnostic
- * (selfhost/not_text.hero), and the text is never lexed. */
+ * (compiler/not_text.hero), and the text is never lexed. */
 HeroStr hero_file_read_shown(const char *path, int64_t *status, int64_t *marks) {
     *marks = 0;
     int64_t got = 0;
@@ -1209,7 +1209,7 @@ HeroStr hero_file_read_str(HeroStr path, int64_t *status) {
 /* The error stream, written whole. No status, and that absence is the point.
  *
  * WHY IT IS HERE RATHER THAN A POSIX BINDING IN THE COMPILER (author decision
- * 2026-08-24). `selfhost/cli_io.hero` reached `write(2)` through
+ * 2026-08-24). `compiler/cli_io.hero` reached `write(2)` through
  * `extern "unistd.h"`, so `seed/heroes.c` `#include`d that header and the
  * self-hosted compiler could not be built on a platform without POSIX headers —
  * measured on the archive's own CI leg, which had been green while testing a

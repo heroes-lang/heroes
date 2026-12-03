@@ -658,7 +658,7 @@ const char *hero_str_held(HeroStr s) { return hero_str_held_at(s, NULL); }
  * release cannot be told from a never-held pointer by any such read, because
  * the block is gone. So the discriminator is not in the runtime at all. The
  * COMPILER admits `end_lease` only on a cell whose initialiser is a `.lease()`
- * call and refuses every other write to it (`selfhost/check/lending.hero`),
+ * call and refuses every other write to it (`compiler/check/lending.hero`),
  * and this function nulls the cell on the way out. In an accepted program the
  * pointer here is therefore either NULL, which is the second release and is
  * caught before any read, or a live block this runtime made — in-bounds by

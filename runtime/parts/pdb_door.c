@@ -8,7 +8,7 @@
  * SPDX's own registry and this one is not in it. */
 
 /* parts/pdb_door.c — the compiler's door to a Windows build's lines (panel
- * 253's R5; `hero_compiler.h`, bound by `selfhost/cli/abort_symbolized.hero`).
+ * 253's R5; `hero_compiler.h`, bound by `compiler/cli/abort_symbolized.hero`).
  *
  * `heroes run` and `heroes test` turn the addresses an aborted program told
  * (`parts/calls.c`) into the calls the build's line tables hold there, every

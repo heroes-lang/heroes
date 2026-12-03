@@ -16,7 +16,7 @@
  * spells its integer types from clang's builtins and reads no header of the
  * library where the unit says it reads them after its groups
  * (`heroes_unit.h`), and the unit includes this header after its groups'
- * guard (`selfhost/emit/decls.hero`), or after the compiler's own headers
+ * guard (`compiler/emit/decls.hero`), or after the compiler's own headers
  * where it binds no group.
  *
  * WHAT THE GUARD GAVE BACK IS DEFINED HERE AGAIN. The guard saves before the
@@ -24,7 +24,7 @@
  * unit's own C writes, `INT64_C`, `UINT64_C`, `INT64_MIN` and `HUGE_VAL`,
  * and the six defect 567's division guard writes at an operand's own width,
  * `INT8_MIN`, `INT16_MIN`, `INT32_MIN` and `INT8_C`, `INT16_C`, `INT32_C`
- * (`selfhost/emit/guarded_names.hero`, defect 361): a group's
+ * (`compiler/emit/guarded_names.hero`, defect 361): a group's
  * `#define INT64_C(c) 0` must not reach a literal of the program. Undefined
  * before the groups, each is undefined after them, whatever a group or the
  * library defined, and the library's include guard keeps the two lines below
@@ -39,7 +39,7 @@
  * makes clang refuse every later expansion of the builtin
  * `__FLT_EVAL_METHOD__`, which `<math.h>` expands to choose `float_t`, on
  * Darwin and in glibc alike; the floating-point state the guard gives back
- * (`selfhost/emit/header_state.hero`) leaves the program's own arithmetic
+ * (`compiler/emit/header_state.hero`) leaves the program's own arithmetic
  * evaluated as the build says, and clang keeps the pragma's place in its
  * preprocessor for the rest of the unit all the same. So `<math.h>` reads
  * here the unit's own method, as `heroes_runtime.h` read it before the

@@ -10,7 +10,7 @@
  * person would (`hero_ui.h`'s DIALOGS ANSWERED THROUGH THE QUEUE). A header
  * of the member's own, as `hero_ui_appkit.h` is, held to the header
  * `swiftc` writes at every compile of the layer
- * (`selfhost/cli/layer_swift.hero`).
+ * (`compiler/cli/layer_swift.hero`).
  *
  * Each is called on the main thread alone, with the arguments `hero_ui.c`
  * has checked, the window's `NSWindow` handed as `void *` by

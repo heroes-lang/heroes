@@ -12,7 +12,7 @@
 # parameter's own name, labelled exactly where the compiler requires a label:
 # at a parameter whose type another parameter of the signature shares (spec
 # § 9), the types compared alone, an `@` or a `lent` mark aside, as
-# `selfhost/check/type_fit.hero`'s `shared` compares them (measured
+# `compiler/check/type_fit.hero`'s `shared` compares them (measured
 # 2026-11-06: `bump(@x: Pair, y: Pair)`, `peek(x: Pair lent, y: Pair)` and
 # `pick<A>(first: A, second: A, take: bool)` each refused without the labels,
 # and `take` needed none). Whether each call compiles as written is asked of

@@ -1,6 +1,6 @@
 # A JSON READER FOR WHAT GITHUB ANSWERS `issues.hero`'s `plan` and `push`.
 #
-# The compiler has one, `selfhost/mutate/json_read.hero`, and the harness
+# The compiler has one, `compiler/mutate/json_read.hero`, and the harness
 # cannot reach it: a `use` starts at the directory of the file compiled and
 # names no parent (spec § 1), so a root under `tests/harness/` sees only its
 # own directory. This is that reader ported, its reading unchanged: RFC 8259

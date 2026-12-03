@@ -3,7 +3,7 @@
 #
 # The transports are values of `issue_wire.Transport`, so the logic that asks
 # a model is tested with `issue_wire.scripted()` and no network, as the issue
-# program's is. The real ones spawn `curl`, as `selfhost/cli/refresh.hero` does
+# program's is. The real ones spawn `curl`, as `compiler/cli/refresh.hero` does
 # for the token count: `--variable %NAME` reads the key from the environment
 # and `--expand-header` writes the header inside curl, so the key stands in no
 # process list and no file; `--include` puts the status line and the headers

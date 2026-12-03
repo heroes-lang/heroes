@@ -57,6 +57,13 @@ record's shape changes, the citations into it that a living file holds are
 rewritten to the new shape in the same change, and no file is kept only so an
 old citation still resolves.
 
+**The compiler's directory was `selfhost/` until 2026-12-03**
+(M-compiler-layout step 5, the author's answer of 2026-11-29): a dated record
+naming a path under it reads it against `3b2a6a916`, the last commit that
+holds it, and `MOVED` in `tests/harness/suite_records.hero` follows the old
+spelling to `compiler/` wherever the file still stands there. The milestone
+ids that say `selfhost` keep it, an id never being renamed.
+
 ## The top of `docs/`: one document, then collections
 
 Author's answers of 2026-10-05, on the coordinator's reading of `docs/`. **A
@@ -170,7 +177,7 @@ carries the map):
 Milestone tags are `m-*` and widen the CI matrix. The site's are `site-v*`. A
 release of the language is `vX.Y.Z`, and nothing else starts with `v`. **A
 release is a commit, never a milestone**, and it is the author's act on a clean
-`main`. The number is one constant, `VERSION` in `selfhost/main.hero`, and it
+`main`. The number is one constant, `VERSION` in `compiler/main.hero`, and it
 moves only in the commit that carries the tag. While `X` is 0, `Y` moves when
 `git diff vA vB -- spec/heroes-spec.md` is not empty and `Z` when it is; from
 `1.0.0` the same holds for `Y` and `Z`, and `X` moves only with a release that
@@ -207,7 +214,7 @@ Those are the account an issue links to.
 
 **The labels**: `kind:<kind>` on every issue; `class:<class>` on a defect;
 `area:<area>` where the area is not `none`, an area being a directory of
-`selfhost/`, `compiler` for a module at its top, or a top-level area of the
+`compiler/`, `compiler` for a module at its top, or a top-level area of the
 tree (`AREAS` in `tests/harness/cards.hero`); and the GitHub milestone
 `M-<name>` where the issue names one with a row in the chain, an open
 `feature` or `task` naming an open one.
@@ -568,7 +575,7 @@ for the coordinator to decide.
 
 **And one thing measured NOT to help, 2026-09-29**: copying the trunk's
 `build/` cache into a fresh lane (`cp -c -R`, 0.27 s for 316 entries) bought
-nothing, `heroes build selfhost/main.hero` reading 41.6 s of CPU cold and 43.2 s
+nothing, `heroes build compiler/main.hero` reading 41.6 s of CPU cold and 43.2 s
 after the copy. A fresh lane pays one cold build of under a minute; the cache
 is the lane's own from then on.
 
@@ -580,7 +587,7 @@ Five things a lane needs that this tree has and a fresh worktree does not:
   the trunk — `. /path/to/trunk/.env` — and print `${#ANTHROPIC_API_KEY}` if you
   need to know it loaded, never the value. Without it `measure --refresh` exits 2
   and a spec change cannot be priced on the instrument that judges it.
-- **the seed regenerated in the lane** when it touches `selfhost/`, with the
+- **the seed regenerated in the lane** when it touches `compiler/`, with the
   fixpoint verified there, because the seed is what the merge carries.
 - **its own suite runs.** A green suite on the trunk says nothing about a lane.
 - **removal when it is done**: `git worktree remove` and `git branch -d`, in the

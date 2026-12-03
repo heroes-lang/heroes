@@ -1,7 +1,7 @@
-- [ ] **M-marked-acquisition walkthrough** | Read `selfhost/check/acquiring.hero` end to end — it is 126 lines. Then answer, from the code and not from the comments: **what question does this rule NOT ask, and what would it have cost to ask it?**
+- [ ] **M-marked-acquisition walkthrough** | Read `compiler/check/acquiring.hero` end to end — it is 126 lines. Then answer, from the code and not from the comments: **what question does this rule NOT ask, and what would it have cost to ask it?**
 
-    **Where to look:** `selfhost/check/acquiring.hero`; then
-    `selfhost/check/leasing.hero:29` and `selfhost/check/consuming.hero:22`,
+    **Where to look:** `compiler/check/acquiring.hero`; then
+    `compiler/check/leasing.hero:29` and `compiler/check/consuming.hero:22`,
     which both state the same thing about the checker; then
     `runtime/parts/alloc.c`'s fourth exit check.
 

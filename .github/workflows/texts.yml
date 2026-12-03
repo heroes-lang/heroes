@@ -182,7 +182,7 @@ jobs:
       - name: Stage 2, the compiler this commit's source builds
         shell: bash
         run: |
-          ./heroes-from-seed build selfhost/main.hero -o heroes
+          ./heroes-from-seed build compiler/main.hero -o heroes
           ./heroes --version
 
       - name: Bubblewrap, the sandbox a model's program runs in on Linux

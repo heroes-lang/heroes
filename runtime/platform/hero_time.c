@@ -6,7 +6,7 @@
  *
  * platform/hero_time.c — the platform layer's clock, one member of the archive
  * the compiler puts on every program's link line (panel 234's R6; feature
- * 2295; `selfhost/cli/layer.hero` builds, keys and links it).
+ * 2295; `compiler/cli/layer.hero` builds, keys and links it).
  *
  * ITS OWN HEADER FIRST, before anything else (the ffi-pragmatist's condition
  * (2) on panel 234's P2, held by the net's `runtime` suite): the prototype in

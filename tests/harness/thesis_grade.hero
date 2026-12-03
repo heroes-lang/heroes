@@ -204,7 +204,7 @@ function graded(scratch: str, compiler: str, arm: str, answer: str, task: thesis
     )
 
 # The codes a `check --json` answer names, sorted, read from stderr's first
-# `{` as `selfhost/mutate/judged.hero` reads it.
+# `{` as `compiler/mutate/judged.hero` reads it.
 function codes_of(err: str) -> [str]
     at = strings.index_of(text: err, needle: "{")
 
@@ -485,7 +485,7 @@ function fenced(program: str) -> str
 # A package tree under `dir` as `heroes add` would leave one: a catalogue
 # whose one entry, `rebel` 0.1.0, carries the sum of the four files placed
 # under `heroes.packages/`, in the folder whose key the compiler takes over
-# the entry (`selfhost/module/placed.hero`). `strings.fields` gives the words
+# the entry (`compiler/module/placed.hero`). `strings.fields` gives the words
 # of a text, and `net/hero_net` binds the platform layer's header, a
 # package's own `extern`; each has its card beside it, the face's and the
 # floor's, which the package arm's context reads (`thesis_cards.hero`). The

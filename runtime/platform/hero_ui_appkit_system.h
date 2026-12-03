@@ -10,7 +10,7 @@
  * the system's ask to end the app.
  * A header of the member's own, as `hero_ui_appkit.h` is, held to the
  * header `swiftc` writes at every compile of the layer
- * (`selfhost/cli/layer_swift.hero`).
+ * (`compiler/cli/layer_swift.hero`).
  *
  * Each is called on the main thread alone, with the arguments `hero_ui.c`
  * has checked; each answers a kind of `hero_ui.h`, and `words` the bytes of

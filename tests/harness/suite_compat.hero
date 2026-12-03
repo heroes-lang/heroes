@@ -86,7 +86,7 @@ record Version
     patch: i64
 
 # A change `0.x` made on purpose, by the code a program it refuses is told,
-# the module of `selfhost/` that writes that code, and what made it.
+# the module of `compiler/` that writes that code, and what made it.
 record Known
     code: str
     written: str
@@ -124,12 +124,12 @@ record Corpus
 
 function known() -> [Known]
     return [
-        Known(code: "old_cell_symbol", written: "selfhost/cell_errors.hero", change: "a cell declared by its own symbol, `@=` (panel 209, M-inferred-cell, fcec76d8d)")
-        Known(code: "needs_label", written: "selfhost/label_errors.hero", change: "the same-typed-argument rule reaching `fail` and the other built-in it had missed (9ec1392bb)")
-        Known(code: "lend_kept", written: "selfhost/lend_errors.hero", change: "a C parameter without `lent` keeps what it is handed (M-declared-extents step 24, e71d57ff9)")
-        Known(code: "callback_name", written: "selfhost/value_errors.hero", change: "a function standing for a type names a pair of one type as the type does (debd83a12)")
-        Known(code: "discarded_failure", written: "selfhost/discard_errors.hero", change: "`_ =` no longer drops a failure (M-discard-refusal step 3, 560f4b633)")
-        Known(code: "old_package_word", written: "selfhost/pkgconfig_head.hero", change: "a group names its library for `pkg-config` with `pkgconfig`, a package being only code others publish (panel 240)")
+        Known(code: "old_cell_symbol", written: "compiler/cell_errors.hero", change: "a cell declared by its own symbol, `@=` (panel 209, M-inferred-cell, fcec76d8d)")
+        Known(code: "needs_label", written: "compiler/label_errors.hero", change: "the same-typed-argument rule reaching `fail` and the other built-in it had missed (9ec1392bb)")
+        Known(code: "lend_kept", written: "compiler/lend_errors.hero", change: "a C parameter without `lent` keeps what it is handed (M-declared-extents step 24, e71d57ff9)")
+        Known(code: "callback_name", written: "compiler/value_errors.hero", change: "a function standing for a type names a pair of one type as the type does (debd83a12)")
+        Known(code: "discarded_failure", written: "compiler/discard_errors.hero", change: "`_ =` no longer drops a failure (M-discard-refusal step 3, 560f4b633)")
+        Known(code: "old_package_word", written: "compiler/lex/pkgconfig_head.hero", change: "a group names its library for `pkg-config` with `pkgconfig`, a package being only code others publish (panel 240)")
     ]
 
 function run_all(scratch: str, compiler: str) -> report.Report?
@@ -764,11 +764,11 @@ test "a release whose refusals are all known reads all ok, and one that is not i
 
 # The premises the suite rests on, where they can die: the corpus is a
 # directory of the tree's own, the compiler's number is X.Y.Z as the release
-# rule writes it in `selfhost/main.hero`, and each known change's code is
+# rule writes it in `compiler/main.hero`, and each known change's code is
 # still written by the module it names, so a code renamed or retired turns
 # this red rather than leaving the list to explain nothing.
 test "the corpus, VERSION and every known change's code are the tree's"
-    main = read_file("selfhost/main.hero").must()
+    main = read_file("compiler/main.hero").must()
     at = strings.index_of(text: main, needle: "constant VERSION: str\n    \"").must()
     rest = main.slice(from: at + 27, to: main.len())
     close = strings.index_of(text: rest, needle: "\"").must()

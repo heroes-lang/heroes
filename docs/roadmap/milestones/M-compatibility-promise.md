@@ -50,8 +50,8 @@ the promise is unchanged.
 specification** (the author's *4a* of 2026-10-25). The specification says
 nothing of the order in which a call's arguments and an operator's operands
 are evaluated, while the compiler lowers them left to right
-(`selfhost/ir/flatten.hero:190`, `:619` and `:639`, `selfhost/ir/inout.hero:30`,
-and a record's fields in source order, `selfhost/ir/containers.hero:223`); a
+(`compiler/ir/flatten.hero:190`, `:619` and `:639`, `compiler/ir/inout.hero:30`,
+and a record's fields in source order, `compiler/ir/containers.hero:223`); a
 program whose output depends on the order means one thing today and is
 promised nothing. Panel 010 found the word ambiguous once named arguments may
 be written in any order, left to right of the call or of the signature
@@ -95,7 +95,7 @@ carries the measurement
   `function main(`: 67 at `v0.1.0` and `v0.2.0`, 69 at `v0.3.0` to `v0.5.0` and
   on `main` (`git grep -l`). Each tag's, extracted with `git archive`, asked
   `heroes check` by today's compiler (`0.5.0`, the tree at `de2353e17`, whose
-  `selfhost/`, `runtime/` and `seed/` are unchanged since): **60 of 67 refused**
+  `compiler/`, `runtime/` and `seed/` are unchanged since): **60 of 67 refused**
   at `v0.1.0` and at `v0.2.0`, 58 of them first on `old_cell_symbol` (panel
   209's `@=`, whose fix is `certain`), one `lend_kept` (`curl`) and one
   `callback_name` (`readings`); **1 of 69** at each of `v0.3.0`, `v0.4.0` and

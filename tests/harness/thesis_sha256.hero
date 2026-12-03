@@ -1,4 +1,4 @@
-# SHA-256 FOR THE THESIS INSTRUMENT, a port of `selfhost/cli/sha256.hero`.
+# SHA-256 FOR THE THESIS INSTRUMENT, a port of `compiler/cli/sha256.hero`.
 #
 # The compiler has one and the harness cannot reach it: a `use` starts at the
 # directory of the file compiled and names no parent (spec § 1), so a root

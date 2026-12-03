@@ -1,0 +1,409 @@
+# A bracket the lexer found never closed (design.md §4.17; defect 131's
+# class, 2026-09-29).
+#
+# The lexer keeps every opener on one stack, any closer popping the last one,
+# and at a file's end names each opener still on it: `unclosed_bracket`, `[`
+# opened here is never closed. The parser, reading the same brackets, then
+# met the place where the closer was owed and named it too: `n: [i64 @= [3]`
+# cost `unclosed_bracket` and `expected_array_close`, one missing `]` and two
+# messages, and `x = [1, 2` over `print(x)` read the lines below as elements
+# and refused them, since past an opener that never closes the lexer reads
+# every line inside it. So the parser asks the tokens the lexer's own
+# question, by the lexer's own stack, and where no closer closes the opener it
+# names no closer, recovers past none, and a literal ends at the line end
+# where no `,` asks for more: the lexer's report is the mistake's one message.
+# The lexer also names what is open where a declaration opens its line at
+# column 0 (defect 130's class, 2026-09-30), and the parser asks the offsets
+# it did so at, since a stray closer further down pops the same stack.
+#
+# A leaf: it reads the tokens and nothing that reads the parser.
+#
+# | entry | called by |
+# |---|---|
+# | `never_closed` | `grammar_expr.array_literal`, `grammar_expr.map_literal` |
+# | `head_opener`, `in_reach` | `parse/swallowed` |
+# | `recover_past_pair` | the `end_` functions here, `parse/members.params`, `parse/type`'s function types |
+# | `end_literal` | the same two |
+# | `end_group`, `end_arguments`, `end_index` | `grammar_expr.group`, `grammar_expr.call_args`, `grammar_expr.postfix` |
+# | `swallows_the_body`, `past_what_was_swallowed` | `parse/opening.body_follows`, `parse/braces.body_or_block` |
+# | `inside_an_open_bracket` | `swallows_the_body`, `grammar_expr.statement_kind` for an `else` |
+# | `withdrawn` | `parse.parse_source`, `parse.parse_bounded` |
+# | `type_closer` | `parse/type`'s array, map and function types |
+
+use cursor
+use diag
+use laid_braces
+use lex/next_line
+use lexer
+use pairing
+use parse/line_end
+use text_lines
+use token
+
+# Whether no closer closes the opener at token `open` (`paired_closer`): one
+# asked as never closed, which the parser names none of. A body's `{` the
+# lexer laid out is no opener, and owes no closer.
+function never_closed(c: cursor.Cursor, text: str, open: i64) -> bool
+    return !laid_braces.laid_out_by_lexer(c, open: open) && pairing.paired_closer(c, text, open: open) < 0
+
+# Past the closer the lexer's stack pairs with the opener at `open`, whatever
+# its kind, where a construct's own closer was not met. Brackets are the one
+# place where recovery has a landmark it cannot misread, and using it is what
+# keeps a single misplaced separator in a signature from turning the rest of
+# the line into declarations, four diagnostics for one mistake. The landmark
+# is the lexer's: `print(2]`'s `]` is the one that closed its `(`, and a
+# search for a `)` of the opener's own kind (`cursor.recover_past_closer`,
+# gone with this) took the lines below into the bracket, the next statement
+# and the next declaration, their own mistakes unsaid (defect 130's class,
+# lane recovery-b3). Where none pairs with it, nothing is passed.
+function recover_past_pair(@c: cursor.Cursor, text: str, open: i64)
+    pair = pairing.paired_closer(c, text, open: open)
+
+    while pair >= 0 && c.pos <= pair && !cursor.at(c, .eof)
+        _ = cursor.bump(@c)
+
+## Where a construct the lexer named ends
+
+# The index of the first token past the line ends and comments at the cursor.
+function past_line_ends(c: cursor.Cursor) -> i64
+    i: i64 @= c.pos
+
+    while c.tokens[i].kind == .terminator || c.tokens[i].kind == .comment
+        i @ i + 1
+
+    return i
+
+# Whether a list the lexer named never closed ends at the line end the cursor
+# stands on: no `,` goes on from it, a line end and the `,` after it being one
+# separator in any list (panel 180 R1). The line end is left where it stands.
+function ends_at_the_line(c: cursor.Cursor) -> bool
+    return cursor.at(c, .terminator) && c.tokens[past_line_ends(c)].kind != .comma
+
+# Where the lexer named the opener never closed, a construct ends at its line
+# end, which it leaves for the statement, so nothing on the lines below glues
+# to it; but a line below that begins with what would have gone on with it,
+# `(total` over `+ fee`, is inside the same brackets, and that line end is
+# refused as it is above a closer (`line_end.continued`, panel 180 R3), its
+# line passed over. `holds` is the list the construct is, as
+# `line_end.expect_closer` asks it. A line that holds an arm's `=>` goes on
+# with nothing: no line inside brackets holds one in a program that compiles,
+# so it is a `match`'s arm the reach took in, its arms' reader's (defect 177).
+function past_what_goes_on(@c: cursor.Cursor, text: str, holds: line_end.Holds)
+    while cursor.at(c, .terminator)
+        before = line_end.significant_before(c, at: c.pos)
+        below: cursor.Cursor @= c
+        below.pos @ past_line_ends(c)
+
+        if !line_end.goes_on(below, text: text, holds: holds, before: before) || next_line.holds_an_arrow(text, from: cursor.current_span(below).start)
+            return
+        cursor.skip_terminators(@c)
+        other = holds == .arguments && line_end.begins_a_value(cursor.current_kind(c))
+        line_end.continued(@c, text: text, before: before, other: other)
+
+        while !cursor.at(c, .terminator) && !cursor.at(c, .eof) && !cursor.at(c, .dedent) && !named_here(c)
+            _ = cursor.bump(@c)
+
+# Whether the token under the cursor is a closer the lexer met as one of
+# another kind, which closed an opener of its own kind outside the construct
+# and named this one's never closed there (`closers.hero`): the line going on
+# ends before it, the outer construct's to take.
+function named_here(c: cursor.Cursor) -> bool
+    at = cursor.current_span(c).start
+    return token.is_closer(cursor.current_kind(c)) && pairing.close_after(c, at: at - 1) == at
+
+# Whether a head's line, from token `from` to the cursor, holds an opener the
+# lexer named never closed, and the cursor stands on a line below still in
+# that opener's reach: the lines the head's body would be, read inside the
+# bracket and laid out as none, so their absence as a body is the opener's,
+# which the lexer named (lane recovery-b2, U5). Where nothing is left in the
+# reach, the body is missing as any is. So is a head that stands inside the
+# reach of such an opener on a line above it (`inside_an_open_bracket`), where
+# the line below begins deeper in the text than the head's: a body written at
+# the head's own margin or shallower is missing as any is, and is told.
+function swallows_the_body(c: cursor.Cursor, text: str, from: i64) -> bool
+    open = head_opener(c, text, from: from)
+
+    if open >= 0 && in_reach(c, open: open)
+        return true
+    below = text_lines.line_margin(text, at: cursor.current_span(c).start)
+    return below > text_lines.line_margin(text, at: c.tokens[from].span.start) && inside_an_open_bracket(c, text, from: from)
+
+# Whether the head at token `from` stands inside the reach of an opener before
+# it that the lexer named never closed, the cursor still in that reach: every
+# line there was read inside the bracket and laid out as none, so no head in it
+# has a block below it however its body is written, and the absence is the
+# opener's (defect 131's class, lane recovery-b4). Since `6b6d490a` the parser
+# resumes where the lexer paired a closer, and a `[` left out inside `ok(`
+# left the `(` open over every `if` below, each named without the body it has;
+# before, a search for a `]` passed over those lines, their mistakes unsaid.
+# The walk back stops at a line that opens a declaration at column 0, where
+# the lexer names every opener still open and empties its stack.
+function inside_an_open_bracket(c: cursor.Cursor, text: str, from: i64) -> bool
+    i: i64 @= from - 1
+
+    while i >= 0 && !opens_a_declaration(c, text, at: i)
+        k = c.tokens[i].kind
+
+        if (k == .lparen || k == .lbracket || k == .lbrace) && never_closed(c, text, open: i)
+            return in_reach(c, open: i)
+        i @ i - 1
+
+    return false
+
+# Whether the token at `at` begins a line at column 0 that opens a declaration,
+# as the lexer asks it where it names what is open (`next_line`).
+function opens_a_declaration(c: cursor.Cursor, text: str, at: i64) -> bool
+    s = c.tokens[at].span.start
+    return (s == 0 || text[s - 1] == '\n') && next_line.opens_a_declaration(text, at: s)
+
+# The lines a declaration's head swallowed so (`swallows_the_body`), passed
+# over to where the lexer named the opener, the next declaration's line or
+# the file's end: they are no body, and read as the top level they would be
+# each a declaration it is not.
+function past_what_was_swallowed(@c: cursor.Cursor, text: str, from: i64)
+    open = head_opener(c, text, from: from)
+
+    if open < 0
+        return
+
+    while in_reach(c, open: open)
+        _ = cursor.bump(@c)
+
+# The first opener on a head's line, from token `from` to the cursor, that
+# the lexer named never closed, or -1.
+function head_opener(c: cursor.Cursor, text: str, from: i64) -> i64
+    i: i64 @= from
+
+    while i < c.pos
+        k = c.tokens[i].kind
+
+        if (k == .lparen || k == .lbracket || k == .lbrace) && never_closed(c, text, open: i)
+            return i
+        i @ i + 1
+
+    return -1
+
+# Whether the cursor stands inside the reach of the opener at `open`: before
+# where the lexer named it, and inside the author's text.
+function in_reach(c: cursor.Cursor, open: i64) -> bool
+    ends = pairing.close_after(c, at: c.tokens[open].span.start)
+    here = cursor.current_span(c).start
+    return !cursor.at(c, .eof) && (ends < 0 || here < ends) && (c.root_end < 0 || here < c.root_end)
+
+# The rest of the reach of the opener at `open`, which the lexer named never
+# closed, passed over: a line below it that a list it opened cannot read as
+# an item, a binding or a mutation, is a statement its reach took in, and the
+# lexer's report is that mistake's one message (the recovery batches' C3).
+function past_the_reach(@c: cursor.Cursor, open: i64)
+    while in_reach(c, open: open)
+        _ = cursor.bump(@c)
+
+# Whether a line ends between the opener at `open` and the token at `at`.
+function a_line_below(c: cursor.Cursor, text: str, open: i64, at: i64) -> bool
+    i: i64 @= c.tokens[open].span.end
+
+    while i < c.tokens[at].span.start
+        if text[i] == '\n'
+            return true
+        i @ i + 1
+
+    return false
+
+## Where a closer is owed
+
+# A literal's closer at the cursor, the one its opener at `open` owes: taken,
+# or named missing and the rest of the literal passed over to it; and nothing
+# at all where the opener is never closed, whose closer the lexer named and
+# which has none.
+function end_literal(@c: cursor.Cursor, text: str, open: i64)
+    if never_closed(c, text, open: open)
+        past_what_goes_on(@c, text: text, holds: .elements)
+        return
+    what: str @= "`}` to close the map"
+    code: str @= "expected_map_close"
+
+    if c.tokens[open].kind == .lbracket
+        what @ "`]` to close the list"
+        code @ "expected_array_close"
+    closer = token.closer_of(c.tokens[open].kind)
+
+    if line_end.said_here(c) || !cursor.expect(@c, text: text, kind: closer, code: code, what: what)
+        recover_past_pair(@c, text, open: open)
+
+# A group's `)` at the cursor, after the line ends before it: taken, or named
+# missing and recovered past; and where the lexer found its `(` never closed
+# and named it, none is sought, and the group ends where its expression does.
+function end_group(@c: cursor.Cursor, text: str, open: i64)
+    if never_closed(c, text, open: open)
+        past_what_goes_on(@c, text: text, holds: .one_value)
+        return
+    cursor.skip_terminators(@c)
+
+    if !line_end.expect_closer(@c, text: text, holds: .one_value, kind: .rparen, code: "expected_group_close", what: "`)` to close the group")
+        recover_past_pair(@c, text, open: open)
+
+# The same for an argument list's `)`, which ends where the lexer named its
+# `(` at the line end no `,` goes on from (`ends_at_the_line`), as a literal.
+function end_arguments(@c: cursor.Cursor, text: str, open: i64)
+    if never_closed(c, text, open: open)
+        past_what_goes_on(@c, text: text, holds: .arguments)
+        return
+    cursor.skip_terminators(@c)
+
+    if !line_end.expect_closer(@c, text: text, holds: .arguments, kind: .rparen, code: "expected_args_close", what: "`)`, or `,` and another argument")
+        recover_past_pair(@c, text, open: open)
+
+# The same for an index's `]`; the span the index ends at is returned, its
+# last token's where the `[` is never closed.
+function end_index(@c: cursor.Cursor, text: str, open: i64) -> token.Span
+    if never_closed(c, text, open: open)
+        close = cursor.previous_significant_span(@c)
+        past_what_goes_on(@c, text: text, holds: .one_value)
+        return close
+    cursor.skip_terminators(@c)
+    close = cursor.current_span(c)
+    _ = line_end.expect_closer(
+        @c,
+        text: text,
+        holds: .one_value,
+        kind: .rbracket,
+        code: "expected_index_close",
+        what: "`]` to close the index"
+    )
+    return close
+
+# A type's closer at the cursor, after the line ends before it, the one its
+# opener at `open` owes, taken as `line_end.expect_closer` takes it; the span
+# the type ends at is returned. Where the opener is never closed nothing is
+# named and no line end is crossed: the type ends at its last token.
+function type_closer(@c: cursor.Cursor, text: str, open: i64) -> token.Span
+    if never_closed(c, text, open: open)
+        return cursor.previous_significant_span(@c)
+    kind = token.closer_of(c.tokens[open].kind)
+    what: str @= "`)` to close the function type"
+    code: str @= "expected_function_type_close"
+
+    if kind == .rbracket
+        what @ "`]` to close the array type"
+        code @ "expected_array_close"
+    else if kind == .rbrace
+        what @ "`}` to close the map type"
+        code @ "expected_map_close"
+    cursor.skip_terminators(@c)
+    close = cursor.current_span(c)
+    _ = line_end.expect_closer(@c, text: text, holds: .one_type, kind: kind, code: code, what: what)
+    return close
+
+## Two reports at one `{`
+
+# The lexer's reports without each `unclosed_bracket` at a `{` that a parser
+# diagnostic in `said` stands on. The language writes a `{` only to open a map
+# or a map type, so a `{` the parser speaks at is the brace habit,
+# `record P {` or `function main() {`, whose one message says the braces go,
+# and the `}` they are owed is no second mistake: `record P {` over its
+# fields and nothing more cost `unclosed_bracket` and the habit's message at
+# one token (defect 131's class, 2026-09-30). At a `(` or a `[` the parser's
+# message may be another mistake, `function (a: i64` missing its name, and
+# both stand.
+#
+# And a `(` the parser told C's `for` header at, whose `)` left out is that
+# header's, which the report says to rewrite whole (defect 302).
+#
+# And an opener a report of `said` carries, the one edit it names closing it
+# too (defect 459, `diag.carried`).
+function withdrawn(lexed: [diag.Diagnostic], said: [diag.Diagnostic], text: str) -> [diag.Diagnostic]
+    out: [diag.Diagnostic] @= []
+    carried = diag.carried(said)
+
+    for d in lexed
+        opener = cursor.slice_of(text, d.span)
+        brace = opener == "{" && spoken_at(said, at: d.span.start, code: "")
+        header = opener == "(" && spoken_at(said, at: d.span.start, code: "for_missing_in")
+
+        if !(d.code == "unclosed_bracket" && (brace || header || !carried[d.span.start].is_err()))
+            out @ out.push(d)
+
+    return out
+
+# Whether a report of `said`, of `code` where it names one, begins at `at`.
+function spoken_at(said: [diag.Diagnostic], at: i64, code: str) -> bool
+    for d in said
+        if d.span.start == at && (code == "" || d.code == code)
+            return true
+
+    return false
+
+## Tests
+
+test "an opener is never closed where the lexer's stack leaves it open"
+    text = "n: [i64 @= [3]\nm = (1 + [2, 3])\n"
+
+    # `[` at 2 is left open, the one at 5 is closed by the `]` at 7, and the
+    # `(` at 11 by its `)`, a `[` and its `]` between them.
+    c = cursor.new_cursor(lexer.lex_one(text).tokens)
+    assert never_closed(c, text, open: 2)
+    assert !never_closed(c, text, open: 5)
+    assert !never_closed(c, text, open: 11)
+
+    # A stray closer of another kind pops the opener, as the lexer's does.
+    stray = "x = [1, 2)\n"
+    d = cursor.new_cursor(lexer.lex_one(stray).tokens)
+    assert !never_closed(d, stray, open: 2)
+
+test "an opener is never closed past the declaration the lexer named it at"
+    text = "function f()\n    x = [1, 2\n\nfunction main()\n    print(1) )\n"
+    out = lexer.lex_one(text)
+    assert out.closes == [28]
+
+    # The `[` at 8, and the stray `)` of `print(1) )` that the stack pairs
+    # with it: past the close at 28 it closes nothing before it.
+    told = cursor.lexed_cursor(tokens: out.tokens, root_end: -1, closes: out.closes, swaps: out.swaps)
+    assert never_closed(told, text, open: 8)
+    untold = cursor.new_cursor(out.tokens)
+    assert !never_closed(untold, text, open: 8)
+
+# Lane recovery-b2, U3: a literal that never closed took the closers on the
+# rest of its line, and the lexer popped what they close; so does this, and
+# a stray closer on the next line pairs with nothing before the literal.
+test "an opener whose closer a literal that never closed took has no closer to take"
+    text = "x = f(\"abc)\nprint(1) )\n"
+    out = lexer.lex_one(text)
+    assert out.diagnostics.len() == 1
+    assert out.diagnostics[0].code == "unterminated_string"
+    c = cursor.new_cursor(out.tokens)
+    assert never_closed(c, text, open: 3)
+    kept = "x = f(\"abc\n, 2)\n"
+    k = cursor.new_cursor(lexer.lex_one(kept).tokens)
+    assert !never_closed(k, kept, open: 3)
+
+# Lane recovery-b3: the opener is recovered past the closer the lexer popped
+# it at, `]` for `f(a b]`, and not past a `)` further down.
+test "a closer of another kind is the one an opener is recovered past"
+    text = "f(a b]\ny = 3 )\n"
+    c: cursor.Cursor @= cursor.new_cursor(lexer.lex_one(text).tokens)
+    assert pairing.paired_closer(c, text, open: 1) == 4
+    c.pos @ 3
+    recover_past_pair(@c, text, open: 1)
+    assert c.tokens[c.pos].kind == .terminator
+    assert c.pos == 5
+
+# Defect 459: the lexer's report of an opener is withdrawn where a report the
+# parser says carries it, and stands where none does, or where the one that
+# carries it was not said.
+test "a report that carries an opener withdraws the lexer's report of it, and only then"
+    text = "x = [[1, 2\nprint(x)\ny = 3 )\n"
+    outer = diag.new_diagnostic(code: "unclosed_bracket", message: "m", span: token.Span(start: 4, end: 5))
+    binding: diag.Diagnostic @= diag.new_diagnostic(
+        code: "expected_separator",
+        message: "m",
+        span: token.Span(start: 22, end: 23)
+    )
+    assert withdrawn(lexed: [outer], said: [binding], text: text).len() == 1
+    binding.carries @ [token.Span(start: 4, end: 5)]
+    assert withdrawn(lexed: [outer], said: [binding], text: text).len() == 0
+    none: [diag.Diagnostic] = []
+    assert withdrawn(lexed: [outer], said: none, text: text).len() == 1
+
+    # Another report at the same opener is never withdrawn by it.
+    other = diag.new_diagnostic(code: "unterminated_string", message: "m", span: token.Span(start: 4, end: 5))
+    assert withdrawn(lexed: [other], said: [binding], text: text).len() == 1

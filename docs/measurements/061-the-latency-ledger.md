@@ -38,6 +38,12 @@ its name, so a column entering after `note` moves nothing: the one for
 `heroes check` on a program that uses packages enters when such a program
 exists (row 76 of the chain).
 
+**Since 2026-12-03 the compiler's directory is `compiler/`**
+(M-compiler-layout step 5), so the two clocks above time `heroes check
+compiler/main.hero` and `heroes build compiler/main.hero`, as
+`tests/harness/latency_runs.hero` spells them; every row before that day
+timed the same compiler under its old name, `selfhost/main.hero`.
+
 | taken | tree | sources | check | check spread | check kept | seed | seed spread | seed kept | build | build spread | build kept | load | toolchain | note |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-10-30 | ccdf13f53 | 23825438285ee301 | 6.81 | 0.14 | 4/5 | 8.18 | 0.05 | 4/5 | 37.25 | 0.22 | 4/5 | 3.13 then 3.55 | Apple clang version 21.0.0 (clang-2100.3.34.2), macOS 27.0.1, Mac15,13 | the opening, by the instrument |

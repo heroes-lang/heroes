@@ -22,14 +22,14 @@ in one of four ways: closed with the commit that settled it; closed with the
 reason it no longer applies, the reason a comment and never an edit; repaired
 here when it is small (issues 1075 and 1077, the hole report inside
 `heroes check --json`, and `non_exhaustive`, which design.md Part 11 counts
-in the control arm and `selfhost/diag.hero`'s `is_thesis_rule` does not); or
+in the control arm and `compiler/diag.hero`'s `is_thesis_rule` does not); or
 re-homed on a row still to come (issue 1001 to M-panic-location, issue 1234
 to M-generated-programs). Beside the issues: design.md Part 7's return
 conditions and Part 8's warts 8, 15 and 16 run again with their own commands;
 the formatter's probe M-inferred-cell's changes still owe; the false sentences
 the re-ordering found, corrected underneath (`editors/README.md`, the
-`heroes_lldb.py` module doc, `selfhost/cli/help.hero`'s footer, the site's
-log, `docs/roadmap/production-ready.md`, and `selfhost/emit/header_region.hero`'s
+`heroes_lldb.py` module doc, `compiler/cli/help.hero`'s footer, the site's
+log, `docs/roadmap/production-ready.md`, and `compiler/emit/header_region.hero`'s
 citation of `2067ec875`, a commit GitHub does not hold);
 `tools/spike/` out of the tree (2026-10-25); and one line in `/step`'s close
 checklist so the pile does not grow back: a feature or a task that two

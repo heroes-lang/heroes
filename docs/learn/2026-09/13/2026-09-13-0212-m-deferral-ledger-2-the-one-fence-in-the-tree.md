@@ -1,6 +1,6 @@
-- [ ] **M-deferral-ledger 2** | The whole repository contains exactly one markdown fence inside a comment, at `selfhost/parse/group.hero:33-36`. Open it and say why it could never be a doctest, using two different rules: one from the specification's grammar, and one from the module it sits in. Then say what that single instance tells you about what fences in THIS project are for, and check the claim against the fences in the specification itself.
+- [ ] **M-deferral-ledger 2** | The whole repository contains exactly one markdown fence inside a comment, at `compiler/parse/group.hero:33-36`. Open it and say why it could never be a doctest, using two different rules: one from the specification's grammar, and one from the module it sits in. Then say what that single instance tells you about what fences in THIS project are for, and check the claim against the fences in the specification itself.
 
-    **Where to look:** `selfhost/parse/group.hero:33-36` and the declaration it
+    **Where to look:** `compiler/parse/group.hero:33-36` and the declaration it
     documents at `:52`; `spec/heroes-spec.md` § 4's `Declaration` production and
     § 5's `Statement` production; the first line of every fenced block in
     `spec/heroes-spec.md`; and design.md §4.19's own illustration.

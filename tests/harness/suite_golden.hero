@@ -286,8 +286,8 @@ function shape_full() -> Shape
 
 # `permissive/` is `check/` asked of Part 11's control arm: the same verb and
 # the same brief form, with `--permissive`, which drops the diagnostics that
-# exist for the thesis (`selfhost/diag.hero`'s `is_thesis_rule`) at every stage
-# and reads the parse as a language without them does (`selfhost/parse.hero`'s
+# exist for the thesis (`compiler/diag.hero`'s `is_thesis_rule`) at every stage
+# and reads the parse as a language without them does (`compiler/parse.hero`'s
 # `control`). A case's `#~` marks there are the control arm's diagnostics, where
 # in `check/` they are the normal arm's, which is why the arm has a directory of
 # its own.

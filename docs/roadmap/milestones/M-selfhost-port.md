@@ -1,7 +1,7 @@
 # M-selfhost-port — the port *(closed 2026-08-17)*
 
 
-Rust → Heroes into `selfhost/` (the directory was born here), file by file, **the
+Rust → Heroes into `compiler/` (the directory was born here), file by file, **the
 goldens and M-program-corpus's corpus as the net**, the `PORT-DEBT` count as the
 map. Every ordering-sensitive map walk becomes an explicit `sort` (panel 006), or
 the fixpoint diff breaks.

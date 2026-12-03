@@ -26,7 +26,7 @@ specification less its grammar, and nothing else:
 
 - every line indented four spaces outside a fence, which is what a production
   is by the one extractor that exists, `heroes grammar`'s
-  (`selfhost/cli/grammar.hero`, `production_block`): 65 lines holding 44
+  (`compiler/cli/grammar.hero`, `production_block`): 65 lines holding 44
   productions, each opening with a name, spaces and `=` (R6 wrote 46 of the
   specification of 2026-10-20);
 - the opening paragraph's two sentences that define the notation, from *A

@@ -2,9 +2,9 @@
 paths:
   - "runtime/**"
   - "examples/**"
-  - "selfhost/emit/ffi*"
-  - "selfhost/parse/group.hero"
-  - "selfhost/cli/**"
+  - "compiler/emit/ffi*"
+  - "compiler/parse/group.hero"
+  - "compiler/cli/**"
 ---
 
 # The C boundary
@@ -35,7 +35,7 @@ clean abort in the runtime.
 **The function's name was wrong here until 2026-09-15**, and it is corrected
 rather than annotated because a rule file is read for its citations: this line
 said `guard_cstr_arguments` and the function is `guard_arguments`,
-`selfhost/emit/ops.hero:244`, called at `:121`. Panel 154's compiler-engineer
+`compiler/emit/ops.hero:244`, called at `:121`. Panel 154's compiler-engineer
 found it while pricing a symmetric guard for handles, and the stale name had
 already been copied out of here into that sitting's own briefs and into defect
 045's entry — which is what a citation nobody greps costs.
@@ -70,7 +70,7 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   lane b17-emit, 2026-10-14). The first moved who is blamed, from `internal
   error` at exit 2; the second moved the line between accepted and refused,
   on robustness's rank: a shift past its width built at exit 0 and read what
-  the machine held (`selfhost/emit/value_check.hero`, which also names the
+  the machine held (`compiler/emit/value_check.hero`, which also names the
   two undefined values it does not reach);
 - a `constant` that is not one;
 - a name the header does not have;
@@ -368,7 +368,7 @@ ASan's leak detector does not exist on Darwin arm64. **And `-fno-sanitize=functi
 since 2026-11-25**: clang's function check, inside `undefined` on x86-64 and AArch64
 Linux, read the eight bytes below a callee before each call through a pointer, so a
 null one was told as a read inside the caller and a function at a page's first byte
-faulted (`selfhost/cli/flags.hero`, `sanitizers`).
+faulted (`compiler/cli/flags.hero`, `sanitizers`).
 
 **Since 2026-10-07 the `run` suite also sanitises at `-O0`, gives both
 sanitised runs ASan's free fill, and runs the `-O0` binary under Guard Malloc

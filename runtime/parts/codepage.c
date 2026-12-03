@@ -22,7 +22,7 @@
  * resource. Both linkers refuse a second, by name (`LNK1241`, lld-link's
  * *more than one resource obj file*), never in silence, and `heroes build`
  * has no way to bring one today: a package's words are `-D -U -I -L -l -F`
- * (`selfhost/cli/libraries.hero`) and a `link` name is a library. The day a
+ * (`compiler/cli/libraries.hero`) and a `link` name is a library. The day a
  * program needs an icon, this object stops being the place.
  *
  * Elsewhere this file is empty: POSIX names are bytes, and no code page reads

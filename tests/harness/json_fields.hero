@@ -2,7 +2,7 @@
 # answers `issues.hero`'s `plan` and `push`.
 #
 # The compiler keeps its reader and its field readers apart
-# (`selfhost/mutate/json_read.hero` and `json_fields.hero`), and so does the
+# (`compiler/mutate/json_read.hero` and `json_fields.hero`), and so does the
 # harness. Each reader names what is missing or of another kind, so an answer
 # GitHub changed the shape of fails with its reason rather than reading as an
 # empty value; a `null` reads as no text, which is how GitHub writes a field

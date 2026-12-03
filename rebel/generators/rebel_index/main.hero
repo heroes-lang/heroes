@@ -19,7 +19,7 @@
 # `files/`: an entry with a `packages` line, which `heroes add rebel/<face>`
 # writes and every program of `rebel/examples/` has, placed 80 of the
 # version's 1,714 files for `csv`, its modules alone and no Markdown file
-# (`selfhost/fetch/closure.hero`: a placed part carries `.hero` files only);
+# (`compiler/fetch/closure.hero`: a placed part carries `.hero` files only);
 # only an entry with no `packages` line placed the whole version and the
 # file with it. So a file in Rebel's tree would travel with few programs.
 #

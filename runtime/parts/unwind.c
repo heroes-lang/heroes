@@ -24,7 +24,7 @@
  * COLLECTED at the jump and RELEASED at that return.
  *
  * THE COLLECTOR. Where a program hands a function to a C library's own group
- * (`selfhost/emit/callback_guard.hero`, the scope), every counted slot of a
+ * (`compiler/emit/callback_guard.hero`, the scope), every counted slot of a
  * function C may call back, and of every function it reaches, carries a
  * cleanup (`hero_unwind_str` and its siblings in `heroes_runtime.h`, or a
  * type's own `_unwound`), and its unit is built `-fexceptions`, so the
@@ -79,7 +79,7 @@
  * ends, counted against the bound, and the room's abort still says how many
  * callbacks have not returned, an unwound one among them (it did not
  * return). A function holding one of them, or a reference across a call
- * (`selfhost/ir/held.hero`), carries `hero_unwind_residue`, and an unwind over
+ * (`compiler/ir/held.hero`), carries `hero_unwind_residue`, and an unwind over
  * it keeps the exit audit forgiving, as it was; and so does a frame with
  * cleanups none of which ran, which the stop finds by the frame's language
  * table and its mark (`hero_unwind_stop`): clang compiles a call to a function
@@ -131,7 +131,7 @@ static _Atomic int64_t hero_unwind_running = 0;
 static _Atomic int64_t hero_unwind_waiting = 0;
 
 /* Whether a thunk of a program that unwinds was entered: set by its mark's
- * initialiser, which `selfhost/emit/unwind_scope.hero` writes in such a
+ * initialiser, which `compiler/emit/unwind_scope.hero` writes in such a
  * program alone, so no other program ever walks a stack here. */
 static _Atomic int64_t hero_unwind_scoped = 0;
 

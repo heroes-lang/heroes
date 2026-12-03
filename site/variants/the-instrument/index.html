@@ -350,7 +350,7 @@
   <div class="sec-figs">
     <figure class="plate term">
       <div class="strip"><b>Fig. 4</b><span class="kind">Terminal</span><span class="src">five commands</span></div>
-<pre class="numbered"><code><span class="ln"><span class="p">$</span> <span class="cmd">git clone https://github.com/heroes-lang/heroes</span></span><span class="ln"><span class="p">$</span> <span class="cmd">cd heroes</span></span><span class="ln"><span class="p">$</span> <span class="cmd">clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-seed</span></span><span class="ln"><span class="p">$</span> <span class="cmd">./heroes-seed build selfhost/main.hero -o heroes</span></span><span class="ln"><span class="p">$</span> <span class="cmd">./heroes run examples/gallery/03-fallible.hero</span></span><span class="ln o">read 42</span><span class="ln o">failed: not_a_digit (expected 0-9)</span><span class="ln o">20</span></code></pre>
+<pre class="numbered"><code><span class="ln"><span class="p">$</span> <span class="cmd">git clone https://github.com/heroes-lang/heroes</span></span><span class="ln"><span class="p">$</span> <span class="cmd">cd heroes</span></span><span class="ln"><span class="p">$</span> <span class="cmd">clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-seed</span></span><span class="ln"><span class="p">$</span> <span class="cmd">./heroes-seed build compiler/main.hero -o heroes</span></span><span class="ln"><span class="p">$</span> <span class="cmd">./heroes run examples/gallery/03-fallible.hero</span></span><span class="ln o">read 42</span><span class="ln o">failed: not_a_digit (expected 0-9)</span><span class="ln o">20</span></code></pre>
     </figure>
   </div>
 </section>
@@ -382,7 +382,7 @@
   <div class="sec-figs">
     <figure class="plate term">
       <div class="strip"><b>Fig. 5</b><span class="kind">Terminal</span><span class="src">on a release</span></div>
-<pre class="numbered"><code><span class="ln"><span class="p">$</span> <span class="cmd">git checkout v0.6.0</span></span><span class="ln"><span class="p">$</span> <span class="cmd">clang -I runtime seed/heroes.c runtime/runtime.c -o heroes</span></span><span class="ln"><span class="p">$</span> <span class="cmd">./heroes build selfhost/main.hero --emit-c -o out.c</span></span><span class="ln"><span class="p">$</span> <span class="cmd">cmp out.c seed/heroes.c</span></span></code></pre>
+<pre class="numbered"><code><span class="ln"><span class="p">$</span> <span class="cmd">git checkout v0.6.0</span></span><span class="ln"><span class="p">$</span> <span class="cmd">clang -I runtime seed/heroes.c runtime/runtime.c -o heroes</span></span><span class="ln"><span class="p">$</span> <span class="cmd">./heroes build compiler/main.hero --emit-c -o out.c</span></span><span class="ln"><span class="p">$</span> <span class="cmd">cmp out.c seed/heroes.c</span></span></code></pre>
       <div class="void" aria-label="The output of cmp: empty">
         <span class="label">Output of line 4</span>
         <div class="void-box"></div>

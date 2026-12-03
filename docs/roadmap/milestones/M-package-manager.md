@@ -120,9 +120,9 @@ more; and a survey of the precedents first, read by the author, then the
 sitting.
 
 **Why the first version needs no core package**, read in the compiler on
-2026-11-06: `git` can be run by `process.run` (`selfhost/cli/process.hero`),
+2026-11-06: `git` can be run by `process.run` (`compiler/cli/process.hero`),
 which already runs `pkg-config`, `uname` and `curl`; SHA-256 exists in Heroes
-(`selfhost/cli/sha256.hero`) on text only, so how a file of a fetched tree
+(`compiler/cli/sha256.hero`) on text only, so how a file of a fetched tree
 that is not text is read, copied and fingerprinted is a question for the
 sitting and not a fact; and the one network access is `heroes measure
 --refresh`, which runs `curl`. The second version meets no bootstrap paradox:

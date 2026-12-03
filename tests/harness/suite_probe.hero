@@ -17,7 +17,7 @@
 # the gate's is (2026-09-28, the load between 2 and 8), past the 60 s panel
 # 179 set for an unstrided row, so the row takes `--stride 2`, which judges
 # the same variants every run; every one of them is judged by hand before a
-# push that touches `selfhost/print/` (`.claude/rules/verification.md`). Its
+# push that touches `compiler/print/` (`.claude/rules/verification.md`). Its
 # directories are the ones a `fmt` row of `suite_surface.hero` reads, and
 # the row checks that the report names each, so a formatter fixture added
 # there and not to the probe's default is red here. It stays ONE
@@ -105,7 +105,7 @@ constant CENSUS_STRIDE: str
     "9999998"
 
 # The probe's own words when the one file it is given does not parse
-# (`selfhost/cli/probe.hero`, at exit 1): such a file is no seed, as it is
+# (`compiler/cli/probe.hero`, at exit 1): such a file is no seed, as it is
 # under a directory, where the probe names it on a `note:` line.
 constant REFUSING: str
     "error: refusing to probe a file with diagnostics"
@@ -187,7 +187,7 @@ function trees() -> [Tree]
     # the 34 copies of its files that fourteen programs carry.
     # The selfhost row raised 2026-11-08 at batch 25's gate, to what the suite
     # asked: 758 seeds and 6822 variants, past 599 and 5391 by more than a
-    # quarter, the 159 files added under `selfhost/` since batch 18 raised it,
+    # quarter, the 159 files added under `compiler/` since batch 18 raised it,
     # the floor having passed every one of them in silence until then.
     # The packages row joined 2026-11-08 (panel 238's R10), when the index left
     # `examples/` for the repository's root, its four `.hero` files with it:
@@ -265,7 +265,7 @@ function trees() -> [Tree]
     # the package it walked before.
     none: [str] = []
     return [
-        Tree(name: "selfhost, multi", root: "selfhost", seeds: 951, floor: Floor(family: "multi", generated: 8559, parsing: 8559), known: none)
+        Tree(name: "compiler, multi", root: "compiler", seeds: 951, floor: Floor(family: "multi", generated: 8559, parsing: 8559), known: none)
         Tree(name: "tests, multi", root: "tests", seeds: 3775, floor: Floor(family: "multi", generated: 33975, parsing: 33975), known: none)
         Tree(name: "examples, multi", root: "examples", seeds: 144, floor: Floor(family: "multi", generated: 1296, parsing: 1296), known: none)
         Tree(name: package_rules.LIBRARY + ", multi", root: package_rules.LIBRARY, seeds: 1923, floor: Floor(family: "multi", generated: 17307, parsing: 17307), known: none)
@@ -288,7 +288,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
             report.keep_failure(
                 @r,
                 label: "probe/fixtures",
-                detail: "  `heroes probe`'s default does not read " + dir + ", which a `fmt` row of the surface suite reads: add it to `selfhost/cli/probe.hero`'s FIXTURES"
+                detail: "  `heroes probe`'s default does not read " + dir + ", which a `fmt` row of the surface suite reads: add it to `compiler/cli/probe.hero`'s FIXTURES"
             )
 
     for tree in trees()

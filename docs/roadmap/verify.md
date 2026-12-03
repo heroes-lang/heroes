@@ -4,12 +4,12 @@
 
 ```sh
 clang -I runtime seed/heroes.c runtime/runtime.c -o heroes   # stage 1: the compiler, from C alone (~3.5 s)
-./heroes build selfhost/main.hero -o heroes-next             # stage 2: this tree's compiler
+./heroes build compiler/main.hero -o heroes-next             # stage 2: this tree's compiler
 mv heroes-next heroes
 ./heroes --version                                           # its second line: what it was compiled from
 ./heroes run tests/harness/main.hero -- ./heroes             # the net
 ./heroes test tests/harness/main.hero                        # the net's own tests (121, 2026-09-07)
-./heroes test selfhost/main.hero                             # the compiler's own tests
+./heroes test compiler/main.hero                             # the compiler's own tests
 ./heroes doctor                                              # the toolchain
 ```
 
@@ -47,15 +47,15 @@ heroes test examples/maze/main.hero            # M-program-corpus: one program (
                                                #   all, in three configurations — a directory
                                                #   argument is §10's question, not a given)
 heroes mutate                                  # M-program-corpus: the rate over the enlarged corpus
-heroes test selfhost/lexer.hero                # M-selfhost-probe: the ported lexer's own tests
+heroes test compiler/lexer.hero                # M-selfhost-probe: the ported lexer's own tests
 # M-selfhost-fixpoint — the fixpoint, on generated C (the first line was
 # `cargo run --` until the archive; `seed/README.md` is the live ritual):
-heroes build selfhost/main.hero -o A
-./A build selfhost/main.hero --emit-c -o B.c && clang … B.c -o B
-./B build selfhost/main.hero --emit-c -o C.c && diff B.c C.c
+heroes build compiler/main.hero -o A
+./A build compiler/main.hero --emit-c -o B.c && clang … B.c -o B
+./B build compiler/main.hero --emit-c -o C.c && diff B.c C.c
 heroes run tests/harness/main.hero -- ./heroes # the net (`cargo build && cargo test` until 2026-08-19)
 clang -I runtime seed/heroes.c runtime/runtime.c -o heroes    # M-bootstrap-archive: the way in
-heroes test selfhost/main.hero                 # the compiler's own tests
+heroes test compiler/main.hero                 # the compiler's own tests
 ```
 
 ---

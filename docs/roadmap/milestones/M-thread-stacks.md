@@ -7,7 +7,7 @@ has to honour is here, and nothing else.
 **Panel 115 refused three things permanently, each with the measurement that
 produced it and a return condition that is its only amendment path.** One stack
 size on all three platforms is refused: 8 MiB is glibc's default imported, and on
-Windows it is an eightfold **cut** from the 64 MiB `selfhost/cli/flags.hero`
+Windows it is an eightfold **cut** from the 64 MiB `compiler/cli/flags.hero`
 links for a measured reason. A Windows arm passing `dwStackSize` is refused while
 `STACK_SIZE_PARAM_IS_A_RESERVATION` is absent, because without it the number sets
 the **commit** and not the reserve — libuv ships that defect today, and
@@ -29,7 +29,7 @@ arms and no third, deliberately: a new platform is a compile error at that line
 until somebody decides its answer, which is §11's loud-fallback rule rather than
 an oversight. And `runtime/parts/thread.c`'s isolation refusal — not this
 milestone's guard — is what stops a Heroes callback on a thread a C library made;
-narrowing `selfhost/emit/callback_guard.hero`'s set reopens a silent exit 132.
+narrowing `compiler/emit/callback_guard.hero`'s set reopens a silent exit 132.
 
 **Still open and re-homed to M-core-packages**: `cow.c`'s `if (refcount == 1)` is
 a test and then a mutate, and two sittings have now failed to race it.

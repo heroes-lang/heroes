@@ -5,7 +5,7 @@
  * `heroes_runtime.h`.
  *
  * platform/hero_ui_canvas_win32.c: THE WIN32 ARM'S DRAWING AREA, one member
- * of the platform layer's archive (`selfhost/cli/layer.hero`), compiled to
+ * of the platform layer's archive (`compiler/cli/layer.hero`), compiled to
  * nothing on every other system. `hero_ui_win32.c` makes the area's window
  * and hands this member its messages; the display list's reading, the path,
  * the transform and the pixels' arithmetic are the pure half,

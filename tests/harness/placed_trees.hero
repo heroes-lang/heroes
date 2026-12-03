@@ -20,7 +20,7 @@
 
 use strings
 
-# The folder's name: the compiler's `PLACED` (`selfhost/module/packages.hero`),
+# The folder's name: the compiler's `PLACED` (`compiler/module/packages.hero`),
 # a part holding a `.`, which no `use` can spell.
 constant FOLDER: str
     "heroes.packages"
@@ -73,6 +73,6 @@ test "the paths outside every placed tree keep their order"
 # constant: a rename there that left this mirror behind would exempt a folder
 # no fetch writes and walk every tree one does.
 test "the folder's name is the compiler's PLACED"
-    source = read_file("selfhost/module/packages.hero")
+    source = read_file("compiler/module/packages.hero")
     assert !source.is_err()
     assert strings.contains(s: source.must(), substr: "constant PLACED: str\n    \"" + FOLDER + "\"\n")

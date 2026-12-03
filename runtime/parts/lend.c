@@ -15,7 +15,7 @@
  * `@md: [u8] counted_by 32 lent`, and the emitter hands C a buffer of exactly
  * that extent: the array's first `min(len, extent)` elements copied in, zeros
  * after, and the array replaced by the buffer's `extent` elements after the
- * call (`selfhost/emit/lend_buffer.hero`). The extent is still the binding's
+ * call (`compiler/emit/lend_buffer.hero`). The extent is still the binding's
  * word, and a wrong word is what this file exists for.
  *
  * WHY OFF THE STACK, AND WHY A PAGE NOTHING MAY TOUCH. The sitting measured

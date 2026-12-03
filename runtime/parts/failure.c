@@ -117,7 +117,7 @@ HeroFailure hero_failure_not_text(void) {
  * - **a program's message**, a `.must()`'s code and message or an `assert`'s
  *   source text: every character a line cannot show written by its code between
  *   angle brackets, `<U+001B>`, the form the compiler's diagnostics write program
- *   text in (`selfhost/shown_char.hero`, `visible`). **The line feed and the tab
+ *   text in (`compiler/shown_char.hero`, `visible`). **The line feed and the tab
  *   included since panel 230's R3**: panel 192's R7 left both as themselves, and
  *   a line feed is the one character that lets a program's text impersonate a
  *   line of the report, a second `panic:` or a forged `right:` (defect 2225);

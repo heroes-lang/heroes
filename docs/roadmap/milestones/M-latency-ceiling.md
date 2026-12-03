@@ -4,7 +4,7 @@
 core packages. Its warrant is CLAUDE.md § Verification's *never slow the
 compiler down*, a rule with no instrument that holds it over months.
 
-**What was measured.** `heroes check selfhost/main.hero` takes 5.8 s and the
+**What was measured.** `heroes check compiler/main.hero` takes 5.8 s and the
 write-time hook pays it on every write of a compiler module; one module checks
 in 0.18 s (`.claude/rules/verification.md`, 2026-09-29). Clang compiled the
 seed in 3.4 s in August (`seed/README.md`), 17.98 s at `5876e9153` and 7.86 s
@@ -58,14 +58,14 @@ Mac offline. Step 0, as rows 73 and 74 opened.
 on this Mac with the machine still (load 1.81 before and 2.27 after,
 Amphetamine holding it awake): `Mac15,13`, Apple silicon, four performance and four efficiency cores, macOS 27.0.1,
 Apple clang 21.0.0; the compiler `0.5.0`, `sources 23825438285ee301`, the one
-`m-compatibility-promise` placed today, `selfhost/`, `runtime/` and `seed/`
+`m-compatibility-promise` placed today, `compiler/`, `runtime/` and `seed/`
 unchanged since by `git diff --stat`, the tree at 739781f5f, 698 modules and
 181,690 lines of Heroes, the seed 276,991 lines and 28,876,131 bytes. Each
 clock is `/usr/bin/time -p`, N stated, the first run discarded, `real` read
 beside `user` plus `sys` on every run and a run more than 0.1 s above them
 discarded as waiting (CLAUDE.md § Verification; decision 2218):
 
-- **`heroes check selfhost/main.hero`**, seven runs: the six kept read 6.90,
+- **`heroes check compiler/main.hero`**, seven runs: the six kept read 6.90,
   7.04, 6.99, 7.03, 7.05 and 7.02 s, every one within 0.1 s of `user` plus
   `sys`; **best 6.90 s**, spread 0.15 s. The discarded first read 6.86, the
   fastest of the seven. The history above says 5.8 s on 2026-09-29, when
@@ -74,7 +74,7 @@ discarded as waiting (CLAUDE.md § Verification; decision 2218):
   seven runs: of the six kept, 8.52 s against `user` plus `sys` 8.32 was
   waiting and is discarded; the five read 8.30, 8.35, 8.29, 8.31 and 8.35 s,
   **best 8.29 s**, spread 0.06 s.
-- **`heroes build selfhost/main.hero -o`** with the cache warm, four runs
+- **`heroes build compiler/main.hero -o`** with the cache warm, four runs
   stated, the number issue 715 is about and the clocks above do not see: the
   three kept read 37.73, 37.71 and 37.79 s, **best 37.71 s**, spread 0.08 s;
   the first, 88.60 s with `user` plus `sys` 83.16, worked on a cache partly
@@ -123,7 +123,7 @@ ceiling.
 
 What a later milestone owes this row is decision 2282 and the bullet of `/step`'s close checklist
 that carries it: at every close, `record` on a still machine, the ledger's newest row held under
-the level (7.50 s for `heroes check selfhost/main.hero`, 9.00 s for clang on the seed, 41.00 s for
+the level (7.50 s for `heroes check compiler/main.hero`, 9.00 s for clang on the seed, 41.00 s for
 the warm build) by the `latency` suite, and `compare --clock all` against the previous tag's
 compiler, a loss past the floor of effect (0.5 %) paid before the tag. The level moves only by a
 decision issue that names its cause. The incremental frontend is built the day either layer gives

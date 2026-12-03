@@ -115,7 +115,7 @@ on the platform alone.
 **`curl` is the seventh since 2026-12-01**, in both files and in a layer of
 its own after the packages' layer: the program, beside the library the fifth
 installs. The compiler's own tests and the `fetch` suite read a package index
-through it (`selfhost/fetch/`), and at push 6's gate on `eb2fcd4cc` 14 of the
+through it (`compiler/fetch/`), and at push 6's gate on `eb2fcd4cc` 14 of the
 compiler's 2,412 tests and 52 of `fetch`'s 109 cases failed here for want of
 it, the same 14 lane sig-family-3's gate had met on 2026-11-28, while this
 Mac's runs of the same commit read 2,412 and 0 and 109 and 0. With `curl` in
@@ -209,8 +209,8 @@ Everything below was run on 2026-09-03, inside the image as built that day.
 | Seed build, `clang -I runtime seed/heroes.c runtime/runtime.c` | 6.1 s | 3.5 s |
 | `heroes doctor` | all five rows `ok`, `arch x86_64` | |
 | `heroes test examples/ctime/main.hero` | 6 of 6, also under `-O0` and `--sanitize` | 6 of 6 |
-| `heroes test selfhost/main.hero`, 536 tests | 97.9 s | 53.6 s |
-| `heroes build selfhost/main.hero -o heroes-next` | 176.9 s, 17,633,024 bytes | 43.9 s |
+| `heroes test compiler/main.hero`, 536 tests | 97.9 s | 53.6 s |
+| `heroes build compiler/main.hero -o heroes-next` | 176.9 s, 17,633,024 bytes | 43.9 s |
 
 The compiler's own tests run at 1.8× the Mac's time and the self-build at 4.0×;
 those ratios are Rosetta's, not the code's, and a timing taken here is not
@@ -237,7 +237,7 @@ warnings and no error** from Apple clang 21.0.0, both under default flags, both
 under the same name, `-Wincompatible-pointer-types`; with
 `-Wno-error=incompatible-pointer-types` clang 22 falls back to zero errors.
 clang 22 made that diagnostic an error by default, as GCC 14 did before it.
-Heroes' own flag list (`selfhost/cli/flags.hero`) names the sibling,
+Heroes' own flag list (`compiler/cli/flags.hero`) names the sibling,
 `-Werror=incompatible-pointer-types-discards-qualifiers`, and not this one, so
 on a clang that only warns the program passes and on a clang that errors the
 `ffi_narrowed` class reads the error and reports the `.hero` line. An `@`
@@ -262,7 +262,7 @@ Everything below was run on 2026-09-17, inside the image as built that day.
 **The machine works, and says so in its own words.** The seed built from C
 alone; `heroes --version` printed `heroes 0.2.0`; `heroes doctor` reported six
 rows `ok` with `arch aarch64`, the clang floor among them (clang 22 against a
-floor of 18); and `heroes test selfhost/main.hero` read **654 tests, all
+floor of 18); and `heroes test compiler/main.hero` read **654 tests, all
 passed** — the same count this tree reads on the Mac.
 
 **And then it refused something the other three accept.** Plain `char` is the
@@ -289,7 +289,7 @@ on the third, every shape inverting), so
 `tests/golden/run/ffi-a-char-array-member.hero` is accepted on x86-64 and
 refused here; and on this machine the `ffi_parameter_type` note tells the author
 to *"Declare it `i8`"* about the `i8` it has just refused, because
-`selfhost/emit/c_spellings.hero:59` tables the answer instead of asking the
+`compiler/emit/c_spellings.hero:59` tables the answer instead of asking the
 target.
 
 **The sign check itself is correct on both machines**, and that is the part

@@ -38,7 +38,7 @@ formatter M-typed-inspection wrote. It touches spec § 12, so it is a sitting.
 Facts above that have moved: `hero_panic` is at `runtime/parts/panic.c:39-43`;
 M-isolated-threads closed on 2026-09-06; and the premise that `__FILE__` and
 `__LINE__` already resolve to the `.hero` line at every abort is false for
-`.must()` and `assert`, which `selfhost/emit/abort.hero` points at the
+`.must()` and `assert`, which `compiler/emit/abort.hero` points at the
 generated file on purpose.
 
 **Opened 2026-10-26, at row 72, in the lane `panic-location`**, by `/step`
@@ -63,7 +63,7 @@ lane's stage 2 (`sources 413da33e7969760a`), so that the steps start from it:
   the author's `#line`; `.must()` and `assert` under the generated file's, on
   purpose; the rest inside the runtime, which is told no position: 145 calls of
   `hero_panic*` or `hero_abort()` in 19 files of `runtime/` (`grep -cE`), and
-  29 lines in 9 modules of `selfhost/emit/` that write a panic's call.
+  29 lines in 9 modules of `compiler/emit/` that write a panic's call.
 - **The author's three answers of 2026-10-26**, each the recommended one: the
   full panel, sitting 230; issue 1001 in the same sitting with a resolution of
   its own, so either can be ratified without the other; and the blind seat run

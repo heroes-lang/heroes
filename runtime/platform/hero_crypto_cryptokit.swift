@@ -18,7 +18,7 @@
  * two to each other at every compile: it compiles a C unit that includes the
  * header `swiftc` generated from this file beside that one, so a parameter of
  * another type is clang's `conflicting types`, a refusal of the compiler's own
- * (`selfhost/cli/layer_swift.hero`). The layer compiles it on an Apple target
+ * (`compiler/cli/layer_swift.hero`). The layer compiles it on an Apple target
  * alone, archives it beside the C members, and the linker takes it only into a
  * program that takes `hero_crypto.c`; CryptoKit, Foundation and the Swift
  * runtime are linked by the object's own entries.

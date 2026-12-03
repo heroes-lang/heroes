@@ -17,9 +17,9 @@ opening.
 - `heroes` runs the program `clang` from `PATH` by argument list
   (`runtime/parts/run.c:1061` on POSIX, `:1337` on Windows): one unit per
   module, the runtime, the link, and `clang -###` for its identity, held to a
-  floor of 18 (`selfhost/cli/clang_floor.hero`).
+  floor of 18 (`compiler/cli/clang_floor.hero`).
 - clang is also the FFI's oracle. The word `"clang"` stands **78** times in the
-  code of **31** modules of `selfhost/`, `test` blocks and comments left out.
+  code of **31** modules of `compiler/`, `test` blocks and comments left out.
   Eleven of those calls ask what only clang's front end prints: `-Xclang
   -ast-dump` 8 times in 6 modules, `-fdump-record-layouts` twice and `-Xclang
   -ast-list` once. Beside them, `-fsyntax-only` 21 times, the preprocessor's
@@ -34,7 +34,7 @@ opening.
   `_Static_assert` (`:193`). The 638 units of `tests/emission/` hold **1,200**
   `__builtin_classify_type` and **20,414** `#pragma clang diagnostic` lines, the
   regime under which the FFI's probes turn a warning into an error whose clang
-  wording `selfhost/emit/ffi_answer.hero` reads back.
+  wording `compiler/emit/ffi_answer.hero` reads back.
 - `--sanitize` is clang's AddressSanitizer and UndefinedBehaviorSanitizer, and
   LeakSanitizer judges every program with an `extern` on the CI's Linux leg
   (CL-055).

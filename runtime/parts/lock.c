@@ -4,14 +4,14 @@
  * WHAT IT ANSWERS THAT A PROCESS NUMBER CANNOT: whether the run that made a
  * folder is still running. `heroes add`, `heroes fetch` and every build that
  * asks git where the program stands work in folders of their own,
- * `heroes.packages/.fetching-<pid>-<n>/` (`selfhost/fetch/staging.hero`). A
+ * `heroes.packages/.fetching-<pid>-<n>/` (`compiler/fetch/staging.hero`). A
  * run killed with `kill -9` leaves its folder, and the number in its name may
  * since name another process, the system giving a dead run's number to a
  * later one: measured by the sitting, a later run of that number removed the
  * dead run's folder and the only copy of the author's edit in it, at exit 0.
  * A lock the system releases when its holder dies, however it dies, says what
  * the number cannot: a later run that takes a folder's lock knows its run is
- * dead (`selfhost/fetch/leftover.hero`), and one that cannot leaves it.
+ * dead (`compiler/fetch/leftover.hero`), and one that cannot leaves it.
  *
  * THE FILE STANDS BESIDE THE FOLDER, `<folder>.lock`, taken before the folder
  * is made and given back after it is removed: the one layout the sitting

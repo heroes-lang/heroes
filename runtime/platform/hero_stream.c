@@ -6,7 +6,7 @@
  *
  * platform/hero_stream.c — the platform layer's streams, one member of the
  * archive the compiler puts on every program's link line (M-rebel-library;
- * `selfhost/cli/layer.hero` builds, keys and links it). Its header,
+ * `compiler/cli/layer.hero` builds, keys and links it). Its header,
  * `hero_stream.h`, says what each function answers; this file says how each
  * platform gets there.
  *

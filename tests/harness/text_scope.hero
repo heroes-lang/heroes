@@ -98,7 +98,7 @@ constant HARNESS: str
     "tests/harness/"
 
 constant COMPILER: str
-    "selfhost/"
+    "compiler/"
 
 # Literals read and found to be no read of the tree, each `<module> <literal>
 # <times>`, the times its code holds it. Read 2026-12-02:
@@ -112,7 +112,7 @@ constant COMPILER: str
 constant NOT_WALKS: [str]
     [
         "tests/harness/suite_rebel.hero docs 2"
-        "selfhost/measure/judged.hero CLAUDE.md 1"
+        "compiler/measure/judged.hero CLAUDE.md 1"
     ]
 
 # The modules of the harness a heavy suite runs, 99 of 182, and the
@@ -719,13 +719,13 @@ test "a directory above a pattern's path is a walk of it, and a word that only b
 
 test "a module of the compiler that names a text is refused, as is a heavy call of the walk of every tracked file"
     sources: {str: str} @= {}
-    sources["selfhost/measure/x.hero"] @ "constant C: str\n    \"CLAUDE.md\"\n"
+    sources["compiler/measure/x.hero"] @ "constant C: str\n    \"CLAUDE.md\"\n"
     sources["tests/harness/main.hero"] @ "use shell\n"
     sources["tests/harness/shell.hero"] @ "function project_files(scratch: str) -> [str]?\n    return ok([scratch])\n\nfunction all() -> [str]?\n    return project_files(\"s\")\n"
     v = fixture_verdict(sources: sources, not_walks: [])
     assert v.refused.len() == 2
     assert v.compiler == 1
-    assert strings.contains(s: v.refused[0], substr: "selfhost/measure/x.hero names `CLAUDE.md`")
+    assert strings.contains(s: v.refused[0], substr: "compiler/measure/x.hero names `CLAUDE.md`")
     assert strings.contains(s: v.refused[1], substr: "tests/harness/shell.hero calls `shell.project_files`")
 
 test "a row of NOT_WALKS holds its literal at its count, and a use added or a row gone stale is refused"
@@ -756,10 +756,10 @@ test "a line of another shape, outside the texts, stood twice or matching nothin
     assert shape_refusal("*.md") != ""
     assert shape_refusal("/docs/**") != ""
     assert shape_refusal("docs/") != ""
-    assert shape_refusal("docs/../selfhost/**") != ""
+    assert shape_refusal("docs/../compiler/**") != ""
     assert shape_refusal("docs/**/x") != ""
     assert shape_refusal(" docs/**") != ""
-    assert shape_refusal("selfhost/**") != ""
+    assert shape_refusal("compiler/**") != ""
     assert shape_refusal(".github/workflows/ci.yml") != ""
     assert shape_refusal("site/README.md") != ""
     assert shape_refusal("LICENSE") != ""

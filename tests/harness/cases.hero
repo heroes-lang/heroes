@@ -367,7 +367,7 @@ test "a shard is <i>/<n>, and a word in that shape out of range is no shard and 
 
     # What is not a shard stays the filter it always was: a name, a path a
     # filter of `layout` names, and the shapes beside a shard's.
-    for word in ["", "fixedbugs-133", "selfhost/g.hero", "2/", "/6", "2/6/1", "-1/4", "1/-4", "a/4", "1234567/2"]
+    for word in ["", "fixedbugs-133", "compiler/g.hero", "2/", "/6", "2/6/1", "-1/4", "1/-4", "a/4", "1234567/2"]
         assert !shard_shaped(word)
         assert !is_shard(word)
         assert code_of(shard_of(word)) == "not_a_shard"

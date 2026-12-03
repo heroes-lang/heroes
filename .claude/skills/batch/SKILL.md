@@ -40,7 +40,7 @@ What the program below does, in the rules' own order:
   day it was classed (its `**Class: <name>**, YYYY-MM-DD` line, else the day it
   was opened) and **the files its *Where to look* section names**: every token
   that is a tracked file's path, or the tail of exactly one (`check/marks.hero`
-  for `selfhost/check/marks.hero`), a `:NNN` line suffix taken off. A directory is not a file, since a word like
+  for `compiler/check/marks.hero`), a `:NNN` line suffix taken off. A directory is not a file, since a word like
   `spec` or `runtime` would join every defect that writes it; a body with no
   such section, an issue of an older shape, is read whole for them;
 - **an `adjacent` defect two `m-*` tags old counts as `blocking`**, the tags

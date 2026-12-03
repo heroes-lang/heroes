@@ -24,7 +24,7 @@
 import { directoriesIn, filesIn, readText } from './repo.ts';
 import { number, t, type Lang } from './i18n.ts';
 
-const COMPILER_DIR = 'selfhost';
+const COMPILER_DIR = 'compiler';
 const PANEL_DIR = 'docs/panel';
 
 /** Far below today's counts, far above what a broken walk would find. */

@@ -6,7 +6,7 @@
  *
  * platform/hero_keyring.c — secrets kept by the system's own keyring, one
  * member of the archive the compiler puts on every program's link line
- * (M-rebel-library, 2026-11-18; `selfhost/cli/layer.hero` builds, keys and
+ * (M-rebel-library, 2026-11-18; `compiler/cli/layer.hero` builds, keys and
  * links it). Its header, `hero_keyring.h`, says what each function answers;
  * this file says how.
  *

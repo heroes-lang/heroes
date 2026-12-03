@@ -6,7 +6,7 @@
  *
  * platform/hero_net.c — the platform layer's TCP sockets, one member of the
  * archive the compiler puts on every program's link line (panel 234's R6;
- * feature 2295; `selfhost/cli/layer.hero` builds, keys and links it). Its
+ * feature 2295; `compiler/cli/layer.hero` builds, keys and links it). Its
  * header, `hero_net.h`, says what each function answers; this file says how
  * each platform gets there.
  *

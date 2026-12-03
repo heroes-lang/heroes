@@ -3,7 +3,7 @@ paths:
   - "rebel/library/**"
   - "rebel/examples/**"
   - "examples/**"
-  - "selfhost/**"
+  - "compiler/**"
 ---
 
 # Rebel, the compiler and the two groups of examples
@@ -16,13 +16,13 @@ is written is `rebel/examples/README.md`.
 
 ## The compiler does not use the library to write itself
 
-`selfhost/` takes nothing of Rebel: no `use <rebel>/…`, no catalogue, no copy
+`compiler/` takes nothing of Rebel: no `use <rebel>/…`, no catalogue, no copy
 of a Rebel function under another name. What the compiler needs it writes
 itself, in its own tree, and design.md §1.11 says why: the language must be
 whole without a library, and the compiler is the program that proves it.
 Decision 6 names the one exception it foresees, **the package manager written
 with Rebel**, on its own row of the chain, M-rebel-packages-manager; until that
-row lands nothing under `selfhost/` reaches the library, and when it lands
+row lands nothing under `compiler/` reaches the library, and when it lands
 panel 242's ruler binds what it takes (design.md §1.11).
 
 ## The examples are two groups

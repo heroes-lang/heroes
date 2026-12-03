@@ -10,7 +10,7 @@
 
     The compiler refused `i8` and its own note told the author to write `i8`.
 
-    **Where to look after answering:** `selfhost/emit/c_spellings.hero`'s header
+    **Where to look after answering:** `compiler/emit/c_spellings.hero`'s header
     comment, which records having learned this exact lesson one type over: *"A
     width is not a constant to be tabled; it is a question about the target."*
 

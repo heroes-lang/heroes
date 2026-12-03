@@ -10,7 +10,7 @@
  * and watched (`NSApplication.effectiveAppearance`, observed for its change
  * from the app's open to its close), and the system's ask to end the app,
  * held for the program's answer. A Swift member of its own, compiled as
- * a module of its own (`selfhost/cli/layer_swift.hero`), reading none of
+ * a module of its own (`compiler/cli/layer_swift.hero`), reading none of
  * `hero_ui_appkit.swift`'s widgets.
  *
  * A NOTIFICATION NEEDS AN APPLICATION BUNDLE. `UNUserNotificationCenter`

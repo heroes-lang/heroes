@@ -19,7 +19,7 @@ finding that warranted M-reflection-verdict.
 `lease`/`end_lease` on 2026-09-09, both putting a release obligation on **every
 path**, while `?` makes an early return implicit and `spec:246` aborts when
 `main` returns on a lease nobody ended. There are no destructors by design
-(`selfhost/emit/types.hero:6`), which is where the sitting starts rather than
+(`compiler/emit/types.hero:6`), which is where the sitting starts rather than
 something it discovers.
 
 **Why here.** With the other rulings and before M-core-packages, on the

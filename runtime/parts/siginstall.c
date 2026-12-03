@@ -166,7 +166,7 @@ static void hero_jmp_observe(HeroSignalStack *own);
  * `--sanitize`, the CI's Linux x86-64 leg, push 6: `hero_sig_wrapper`,
  * `__asan_stack_malloc_4`, `__asan::FakeStack::GC`, repeating down the report).
  * A function holding inline assembly takes no fake frame (LLVM's
- * AddressSanitizer, as `selfhost/emit/callback_door.hero`'s door; `clang -S
+ * AddressSanitizer, as `compiler/emit/callback_door.hero`'s door; `clang -S
  * -fsanitize=address` at -O0 and -O2 for Linux x86-64 and arm64 and Darwin
  * arm64 and x86-64, run: no `__asan_stack_malloc` where the empty statement
  * stands), and keeps every check and redzone of its frame on the thread's

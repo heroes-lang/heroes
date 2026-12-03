@@ -22,7 +22,7 @@ so under CLAUDE.md §14 it is a different milestone rather than an area annexed 
 one that already exists.
 
 **What it delivers.** Today a module name is one word and nesting is refused by
-name: `selfhost/parse/use_line.hero:47`, `error[module_path_has_no_parts]` — *"there
+name: `compiler/parse/use_line.hero:47`, `error[module_path_has_no_parts]` — *"there
 is no nesting: every `.hero` a program reads sits beside the file that names
 it"*. This milestone decides what replaces that refusal — the spelling of a
 `use` that names a path, **the qualifier it binds** (from `use shapes/geom`, is
@@ -65,7 +65,7 @@ re-deriving them:
 **Two of 032's own numbers have moved, measured 2026-08-25, and the sitting
 should open with them rather than with the 2026-08-12 ones.** The spec-warden's
 killer argument was renames — *"D renames ≥40 of 119 files to satisfy last-part
-uniqueness"* — and on today's tree **zero of `selfhost/`'s 158 module names
+uniqueness"* — and on today's tree **zero of `compiler/`'s 158 module names
 collide**, so last-part uniqueness costs nothing there (repo-wide, over 451
 `.hero` files, 9 stems collide). And the compiler-engineer predicted
 `find selfhost -name '*.hero'` **≤ 45** at M-selfhost-port's close: measured at

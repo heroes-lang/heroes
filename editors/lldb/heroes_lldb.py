@@ -188,7 +188,7 @@ BASIC = {
 }
 
 # A type the emitter made: `h_<module>_<name>` with the module alphanumeric
-# (selfhost/emit/mangle.hero), or a `T?`, `h_0opt_<hash>`. The other `h_0`
+# (compiler/emit/mangle.hero), or a `T?`, `h_0opt_<hash>`. The other `h_0`
 # names, a function type `h_0fn_` and a thunk `h_0cb_`, are left to lldb.
 EMITTED = r"^h_(0opt_[0-9a-f]+|[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+)$"
 EMITTED_RE = re.compile(EMITTED)
@@ -197,11 +197,11 @@ FUNCTION_TYPE_RE = re.compile(r"^h_0fn_[0-9a-f]+$")
 MODULE_RE = re.compile(r"^h_([A-Za-z][A-Za-z0-9]*)_(.+)$")
 # A name the compiler invented beside a declared type, its descriptor, its
 # variant's tag and payloads: a digit after the module, where an author's name
-# never has one (selfhost/emit/mangle.hero's `invented`, defect 2234).
+# never has one (compiler/emit/mangle.hero's `invented`, defect 2234).
 COMPANION_RE = re.compile(r"^h_([A-Za-z][A-Za-z0-9]*)_0(.+)$")
 FUNCTION_RE = re.compile(r"^h_([A-Za-z][A-Za-z0-9]*)_([A-Za-z_][A-Za-z0-9_]*)$")
 
-# The characters a string writes by their code (selfhost/raw_chars.hero): the
+# The characters a string writes by their code (compiler/lex/raw_chars.hero): the
 # control characters, the twelve bidirectional controls, U+2028 and U+2029.
 ESCAPES = {"\n": "\\n", "\t": "\\t", "\r": "\\r", "\\": "\\\\", '"': '\\"'}
 BIDI = frozenset([1564, 8206, 8207, 8234, 8235, 8236, 8237, 8238, 8294, 8295, 8296, 8297])

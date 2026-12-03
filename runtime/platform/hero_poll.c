@@ -6,7 +6,7 @@
  *
  * platform/hero_poll.c — the platform layer's readiness sets, one member of
  * the archive the compiler puts on every program's link line
- * (`selfhost/cli/layer.hero` builds, keys and links it). Its header,
+ * (`compiler/cli/layer.hero` builds, keys and links it). Its header,
  * `hero_poll.h`, says what each function answers; this file says how each
  * platform gets there. Written from the systems' own pages (`kqueue(2)`,
  * `epoll(7)`, `poll(2)`, Microsoft's `WSAPoll`), never from another

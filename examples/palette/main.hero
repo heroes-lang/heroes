@@ -6,7 +6,7 @@
 # rather than guessed. Over every `.hero` in `examples/`:
 # `0x`, `0o` and `0b` appeared exactly **once between them, inside a comment**
 # — `examples/raylib/main.hero:134` explaining a colour it then wrote in
-# decimal. `selfhost/` has 57 hex, 6 octal and 7 binary literals; `examples/`
+# decimal. `compiler/` has 57 hex, 6 octal and 7 binary literals; `examples/`
 # had none, so the three bases the spec gives at `spec:72` had no program.
 #
 # The program is the ordinary reason anybody writes them: a colour is four

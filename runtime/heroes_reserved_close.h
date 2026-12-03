@@ -9,7 +9,7 @@
  *
  * NO HEADER REDEFINES A BUILTIN, A KEYWORD OR A PREDEFINED MACRO THE
  * COMPILER'S OWN C WRITES (defect 2333, 2026-11-08;
- * selfhost/emit/guarded_names.hero). `__builtin_add_overflow` defined to
+ * compiler/emit/guarded_names.hero). `__builtin_add_overflow` defined to
  * report nothing, in the header a group names or in a `stdint.h` a program's
  * folder held, turned an `i64` sum past the top into `-9223372036854775808`
  * at exit 0; `_Static_assert` defined to nothing let a binding of the wrong

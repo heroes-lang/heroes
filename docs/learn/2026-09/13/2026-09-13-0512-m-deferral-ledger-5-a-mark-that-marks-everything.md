@@ -2,8 +2,8 @@
 
     **Where to look:** the counts in
     `docs/panel/140-the-document-had-already-ruled-against-part-9-and-nobody-told-part-9.md`
-    § The other three facts; `selfhost/ffi_errors.hero:281` and
-    `selfhost/emit/gate.hero:255`; and
+    § The other three facts; `compiler/ffi_errors.hero:281` and
+    `compiler/emit/gate.hero:255`; and
     `tests/golden/surface-fixtures/qualifyptr/window.hero:9`, which is a pointer in
     a signature in a file with no `extern` group anywhere in it.
 

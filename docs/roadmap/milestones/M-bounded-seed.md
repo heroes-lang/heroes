@@ -10,10 +10,10 @@ what it buys is measured below and in
 history: 1,222 versions of `seed/heroes.c`, 478 of the 677 MiB of blobs in the
 pack, and a fresh clone of 580 MiB where the tree alone compresses to about 36.
 It is regenerated at every batch's close and on every lane that touches
-`selfhost/`: 62 regenerations in the two weeks to 2026-10-14, and 39 of the
+`compiler/`: 62 regenerations in the two weeks to 2026-10-14, and 39 of the
 356 merges of the four weeks before carried a seed settled by rebuilding. At
 `612e686d8` it is 51,688,146 bytes and 1,400,548 lines, and 48% of its bytes
-are `#line` directives naming a `.hero` file (`selfhost/emit/c_text.hero`'s
+are `#line` directives naming a `.hero` file (`compiler/emit/c_text.hero`'s
 `line_directive`); between `v0.3.0` and `v0.4.0` 62% of the lines that changed
 were `#line` lines. Nobody reads a seed diff, and the commit that brought the
 seed in said so (*152 commits is 152 seed reviews*, `d86aa5d8c`). Clang took
@@ -33,10 +33,10 @@ waiting), against the 3.4 s `seed/README.md` measured in August.
    profile is a question about the C the compiler writes (design.md §3.1;
    panels 020 and 200). The target is a number: a seed under 10 MB.
 2. **The rhythm.** The compiler is always built in two stages, clang on the
-   seed and then `heroes build selfhost/main.hero` with what clang made, which
+   seed and then `heroes build compiler/main.hero` with what clang made, which
    every lane already does; the fixpoint is checked one generation further.
    The seed is refreshed only when that two-stage build goes red, and at each
-   release, whose `VERSION` it carries. A new form enters `selfhost/` only
+   release, whose `VERSION` it carries. A new form enters `compiler/` only
    after the refresh whose seed knows it. The rules this moves change in the
    same commit as the policy: `.claude/rules/verification.md` § The batch,
    `.github/workflows/ci.yml`, the hook that judges a compiler older than the

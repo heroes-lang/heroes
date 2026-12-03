@@ -1,6 +1,6 @@
 - [ ] **M-declared-thresholds exit quiz** | `heroes measure CLAUDE.md` printed "Headroom: 9" about a document that was 1806 tokens over its ceiling. Both numbers were computed correctly. Say what each one was measuring, and name the earlier occasion on which this project made the identical mistake.
 
-    **Where to look:** `selfhost/cli/measure.hero`'s `CONTRACT_CEILING` comment,
+    **Where to look:** `compiler/cli/measure.hero`'s `CONTRACT_CEILING` comment,
     `docs/measurements/023-the-instrument-was-not-the-readers.md`, and
     design.md §1.6's paragraph beginning *"What the 4096 was"*.
 

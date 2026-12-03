@@ -13,7 +13,7 @@
  * header its `@c` functions mean, and the layer compiles a C unit including
  * that header and this one, so a declaration here that differs from the Swift
  * is `conflicting types` and the layer does not build
- * (`selfhost/cli/layer_swift.hero`). Swift's `Int64` is `int64_t`, a typed
+ * (`compiler/cli/layer_swift.hero`). Swift's `Int64` is `int64_t`, a typed
  * pointer `uint8_t *`, `UnsafeMutablePointer<CChar>` `char *`.
  *
  * `kind` is `HERO_CRYPTO_AES_128_GCM`, `_AES_256_GCM` or

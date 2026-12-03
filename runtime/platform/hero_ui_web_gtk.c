@@ -6,7 +6,7 @@
  *
  * platform/hero_ui_web_gtk.c: the web view on Linux, WebKitGTK 6.0, one
  * member of the archive the compiler puts on every program's link line
- * (`selfhost/cli/layer.hero`). Its header, `hero_ui_web_gtk.h`, says what
+ * (`compiler/cli/layer.hero`). Its header, `hero_ui_web_gtk.h`, says what
  * each function answers and who calls it; this file says how.
  *
  * ITS OWN HEADER FIRST (held by the net's `runtime` suite), so a definition

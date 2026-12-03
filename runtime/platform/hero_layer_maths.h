@@ -13,7 +13,7 @@
  * includes it holds its own copy and no member of the archive defines it.
  *
  * WHY NOT <math.h>'s. A program's link carries the C library and the
- * libraries the program names, nothing else (`selfhost/cli/link.hero`), and
+ * libraries the program names, nothing else (`compiler/cli/link.hero`), and
  * on a Linux target C's maths are a library of their own, libm, which a
  * program names with `link "m"`. A member cannot name it: libm on every link
  * line would build a program that binds `sqrt` without `link "m"`, which is
@@ -25,7 +25,7 @@
  * held against what the link's default libraries define). `floor` and `ceil`,
  * which arm64 compiles to one instruction each, are calls of libm on
  * x86-64's baseline. A test of the compiler links every member whole with
- * the runtime at every level (`selfhost/cli/layer.hero`), so a member calling
+ * the runtime at every level (`compiler/cli/layer.hero`), so a member calling
  * a name the link cannot find is red on the CI leg whose link lacks it.
  *
  * C'S ANSWER, BIT FOR BIT, where C's answer is exact: `hero_layer_floor`,

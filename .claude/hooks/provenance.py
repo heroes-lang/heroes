@@ -4,7 +4,7 @@ mirrored (panel 222's R1 and R2, ratified 2026-10-17).
 
 Every program carries sixteen characters beside its `main`, the key of the
 modules its root reaches, the library compiled into it and the runtime it
-links (`selfhost/emit/provenance.hero`), and `heroes --version` prints the
+links (`compiler/emit/provenance.hero`), and `heroes --version` prints the
 compiler's own on its second line, `sources <key>`. A compiler is the tree's
 when that line is the key of the tree's sources: a modification time asks
 about the file, never about what the binary was built from, and the panel
@@ -12,7 +12,7 @@ measured both of its errors (a copy built before an edit passed, a compiler
 whose sources were rewritten with the same bytes was refused).
 
 THIS FILE IS A MIRROR, AND THE COMPILER IS THE ARBITER. What the tree's key
-is, is the judged compiler's own answer, `<compiler> build selfhost/main.hero
+is, is the judged compiler's own answer, `<compiler> build compiler/main.hero
 --emit-c`, whose `hero_program_sources` line holds it; this reads the same
 rows the emitter reads, faster, and `test_hooks.py`'s `MirrorHeldToCompiler`
 holds it to a real compiler over every spelling of a `use` line. Where the
@@ -25,7 +25,7 @@ with one after the last, and keyed again:
     (`module/paths.hero`'s `uses_of`, a token `use` and a path of names
     joined by adjacent `/`), `<name>` that path and the root its stem;
   - `library library <key>` for the library text, `LINES` of
-    `selfhost/library_source.hero` joined by a newline with one after the
+    `compiler/library_source.hero` joined by a newline with one after the
     last: the compiler compiles in its own, so this is the tree's where the
     compiler is the tree's, and a compiler built by one older than its
     library reads one stage behind, as it is;
@@ -43,11 +43,10 @@ import re
 import subprocess
 from operator import mul
 
+import trees
+
 M = 2147483647
 CHUNK = 1 << 16
-SOURCE_DIR = "selfhost"
-ROOT = os.path.join(SOURCE_DIR, "main.hero")
-LIBRARY = os.path.join(SOURCE_DIR, "library_source.hero")
 USE = re.compile(r"^[ \t]*use[ \t]+([A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)")
 ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "\\": "\\", '"': '"', "'": "'"}
 
@@ -212,8 +211,15 @@ def sources_key(root, library, runtime):
 
 
 def tree_sources(tree):
-    """The key of the compiler `tree` builds from its own sources."""
-    return sources_key(os.path.join(tree, ROOT), os.path.join(tree, LIBRARY), runtime_of(tree))
+    """The key of the compiler `tree` builds from its own sources, its root and
+    its library read from the directory the tree keeps its compiler in
+    (`trees.compiler_dir`), whose own name reaches no row of the key."""
+    directory = os.path.join(tree, trees.compiler_dir(tree))
+    return sources_key(
+        os.path.join(directory, "main.hero"),
+        os.path.join(directory, "library_source.hero"),
+        runtime_of(tree),
+    )
 
 
 def compiler_said(compiler, cwd):

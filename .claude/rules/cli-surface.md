@@ -1,7 +1,7 @@
 ---
 paths:
-  - "selfhost/cli/**"
-  - "selfhost/main.hero"
+  - "compiler/cli/**"
+  - "compiler/main.hero"
 ---
 
 # The tool surface

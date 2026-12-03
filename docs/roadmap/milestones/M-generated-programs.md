@@ -47,7 +47,7 @@ is how the guard rails get checked rather than assumed.
 **The five oracles**, all of them, by author decision 2026-09-06 against the two
 narrower options offered: (1) the compiler does not fall over — no 139, no 134, no
 `internal error`, no silent exit, and every `hero_unreachable` reached is a defect,
-of which `selfhost/` holds **63**; (2) the answer is the computed one, in the three
+of which `compiler/` holds **63**; (2) the answer is the computed one, in the three
 configurations the net already runs — `-O0`, `-O2`, `--sanitize`
 (`tests/harness/suite_corpus.hero::configurations()`) — whose disagreement is the
 only differential arm there is while there is one backend; (3) `heroes fmt`
@@ -72,7 +72,7 @@ untouched and no verb is proposed. The long hunt stays **outside** the net: a
 suite that generates at random goes red at random, and this project has already
 paid for an instrument nobody trusts. What enters the net is the committed,
 reduced corpus, deterministic under a seed. The reducer starts from
-`selfhost/mutate/sites.hero`, split out as *the primitives every mutation operator
+`compiler/mutate/sites.hero`, split out as *the primitives every mutation operator
 is built out of: a text edit, a span, and the four questions about a tree node*.
 A seed is an integer, and `examples/montecarlo/main.hero` already carries a
 deterministic stream with a test saying why — so a defect is reported by its
@@ -138,7 +138,7 @@ steps start from it:
   instrument subtracts a program's own: `examples/interpreter/main.hero:63`,
   `type_mismatch` in both arms, `exit(code:)` taking a `u8` since panel 230's
   R4, the live example converting and the frozen copy not;
-  `selfhost/cli/io.hero:123`, `wrong_label` in the normal arm alone,
+  `compiler/cli/io.hero:123`, `wrong_label` in the normal arm alone,
   `repeat(count: 512)` where a built-in's unnamed position takes no label
   since defect 2184 (`be9009cac`, M-thesis-harness step 12, the round journal
   069 did not read); and the two ledger programs told `never_rebound` at
@@ -153,13 +153,13 @@ steps start from it:
   541 in `check/`, 396 in `run/`, 329 in `unsupported/`, 39 in `full/`, 19 in
   `permissive/`, 5 in `ir/`, 5 in `emit/`, 3 in `lldb/`, 3 in `fixedbugs/`
   and 1 in `control/`, with `tests/golden/fixedbugs/` holding 40 `.hero` files
-  in all; 649 distinct `defect NNN` citations in `selfhost/`, `runtime/` and
+  in all; 649 distinct `defect NNN` citations in `compiler/`, `runtime/` and
   `tests/`; and on GitHub, where the defects live since 2026-10-12, 789
   defects, 785 closed and 4 open (2 `adjacent`, 2 `improvement`, no
   `blocking`, no `systemic`), of 2,240 issues (`gh api search/issues`, read
   this morning).
 - **The places the compiler declares impossible, counted by `grep -rn` over
-  `selfhost/**/*.hero`, lines rather than sites**: `hero_unreachable` 94,
+  `compiler/**/*.hero`, lines rather than sites**: `hero_unreachable` 94,
   `unreachable` 207 (the 94 among them), `internal error` 94, `impossible` 11,
   `cannot happen` 5; task 929's re-verification of 2026-09-10 read 119, 27, 9
   and 4, and its warning stands: the catalogue's first act is to define what
@@ -169,7 +169,7 @@ steps start from it:
   (`tests/harness/suite_corpus.hero`, `configurations()`), and no fourth
   `-O0 --sanitize` arm exists (task 972); the seeded stream is still
   `examples/montecarlo/main.hero`'s `inside_for(seed:)`;
-  `selfhost/mutate/sites.hero` is 149 lines, as on 2026-09-10, with
+  `compiler/mutate/sites.hero` is 149 lines, as on 2026-09-10, with
   41 modules beside it, the recovery arm's workers and its child
   bounded in time and bytes among them, parts a generator's runner and a
   reducer can reuse; the net selects 26 suites by name and six golden forms,
@@ -189,7 +189,7 @@ its C, told in the compiler's words, and exit 134 with `stack exhausted in` past
 which this milestone finishes stating. Oracle 1 is read in five since the sitting
 (`docs/panel/231-programs-nobody-wrote-the-generator-its-oracles-its-reducer-and-what-it-leaves-in-the-net.md`,
 R5), and the reducer works over the generator's own tree rather than from
-`selfhost/mutate/sites.hero`, which no program of the harness can `use` (R6).
+`compiler/mutate/sites.hero`, which no program of the harness can `use` (R6).
 
 **Ratified 2026-10-29** by the author's reading, panel 231 as it landed
 (https://github.com/heroes-lang/heroes/issues/2243). **Closed the same morning**,

@@ -6,7 +6,7 @@ judged by the `layout` suite, and until 2026-09-29 the first thing that told a
 session a file had crossed it was that suite, minutes after the write. The
 author's rule of that day (CL-079, `.claude/rules/verification.md` § A suite is
 the last judge): what a hook can see on the touched file never waits for a
-suite. So this asks the question at every write of a `selfhost/` module.
+suite. So this asks the question at every write of a `compiler/` module.
 
 **This is a NOTICE by a mirror, and the suite stays the judge.** `code_lines`
 below counts the way `tests/harness/suite_layout.hero`'s `code_lines` counts,
@@ -17,7 +17,7 @@ suite itself here was measured at 24 s a write with the cache warm on
 the suite's is the one that binds, and this message says so in its last line.
 
 **The growths and the appends are asked of the suite itself, since 2026-10-07**
-(defect 215): a text grown by `+` in a loop of `selfhost/cli/compiling.hero`
+(defect 215): a text grown by `+` in a loop of `compiler/cli/compiling.hero`
 was first seen by the whole `layout` at a gate, since this hook did not ask it
 and `layout` narrowed to a file could not. What `growth.hero` reads is a walk
 of a module's loops and declarations, too much to mirror without a second copy
@@ -35,10 +35,13 @@ import os
 import re
 
 import marks
+import trees
 
 CEILING = 300
 LAYOUT = os.path.join("tests", "harness", "suite_layout.hero")
-DECIDED_ROW = re.compile(r'^\s*"(selfhost/\S+\.hero) (\d+)"\s*$')
+# A row of the DECIDED table, under whichever directory the tree keeps its
+# compiler in (`trees.compiler_dir`), since the table names its modules by it.
+DECIDED_ROW = re.compile(r'^\s*"((?:' + "|".join(trees.COMPILER_DIRS) + r')/\S+\.hero) (\d+)"\s*$')
 
 
 def code_lines(text):
@@ -171,12 +174,12 @@ def layout_rows(compiler, root, rel, limit):
 
 
 def verdict(root, rel, text=None, counted=None):
-    """A refusal for a `selfhost/` module over its ceiling, or None: `text`
+    """A refusal for a `compiler/` module over its ceiling, or None: `text`
     counted where it is given, the file on disk where it is not, and
     `counted`, where given, naming what was counted (defect 493: the write
     hook counts a module's canonical form, which `heroes fmt --in-place` will
     write, since that command runs no hook)."""
-    if not rel.startswith("selfhost/") or not rel.endswith(".hero"):
+    if not rel.startswith(trees.compiler_dir(root) + "/") or not rel.endswith(".hero"):
         return None
     if text is None:
         try:
@@ -198,3 +201,160 @@ def verdict(root, rel, text=None, counted=None):
         "that suite is the judge: `heroes run tests/harness/main.hero -- <compiler> layout " + rel + "` "
         "(`.claude/rules/verification.md` § A suite is the last judge, CL-079)."
     )
+
+
+# **What stands at the top of `compiler/`, and what `lex/` may reach, since
+# 2026-12-02** (M-compiler-layout step 3, `.claude/rules/module-shape.md`
+# § The top of the compiler's tree). The judge is `tests/harness/layout_top.hero`,
+# which `layout` asks of the whole tree; this mirror asks the written file at
+# the moment of writing, reading `TOP` and `PARSER` from that module on disk so
+# the two cannot drift, and says nothing where it cannot read them.
+TOP_MODULE = os.path.join("tests", "harness", "layout_top.hero")
+TOP_ROW = re.compile(r'^\s*"([A-Za-z0-9_]+) ([a-z]+)"\s*$')
+PARSER_LINE = re.compile(r'^\s*\[(.*)\]\s*$')
+USE_LINE = re.compile(r"^use ([A-Za-z0-9_/]+)")
+
+
+def top_tables(root):
+    """`TOP`'s module names and `PARSER`'s entries, read from the judge's
+    file in `root`: (set, list), or (None, None) where it cannot be read."""
+    try:
+        with open(os.path.join(root, TOP_MODULE), encoding="utf-8") as handle:
+            lines = handle.read().split("\n")
+    except OSError:
+        return None, None
+    top, parser, inside = set(), None, None
+    for row in lines:
+        if row.startswith("constant TOP"):
+            inside = "top"
+            continue
+        if row.startswith("constant PARSER"):
+            inside = "parser"
+            continue
+        if inside == "top":
+            if row.strip() == "]":
+                inside = None
+                continue
+            match = TOP_ROW.match(row)
+            if match:
+                top.add(match.group(1))
+        elif inside == "parser":
+            match = PARSER_LINE.match(row)
+            if match:
+                parser = [part.strip().strip('"') for part in match.group(1).split(",") if part.strip()]
+            inside = None
+    if not top or parser is None:
+        return None, None
+    return top, parser
+
+
+def uses_in(text):
+    """The modules a module's text names in its `use` lines."""
+    return [match.group(1) for match in map(USE_LINE.match, text.split("\n")) if match]
+
+
+def is_parser(name, parser):
+    return any(name.startswith(entry) if entry.endswith("/") else name == entry for entry in parser)
+
+
+def chain_to_parser(start, uses, parser):
+    """The shortest chain of `use` lines from `start` to a module of
+    `parser`, as `layout_top.chain_to_parser` walks it, or []."""
+    before, queue, at = {start: ""}, [start], 0
+    while at < len(queue):
+        here = queue[at]
+        at += 1
+        if here != start and is_parser(here, parser):
+            chain = [here]
+            while before[chain[-1]]:
+                chain.append(before[chain[-1]])
+            return list(reversed(chain))
+        for target in uses.get(here, []):
+            if target not in before and target in uses:
+                before[target] = here
+                queue.append(target)
+    return []
+
+
+def chain_between(start, goal, uses):
+    """The shortest chain of `use` lines from `start` to `goal`, as
+    `layout_top.chain_between` walks it, or []."""
+    before, queue, at = {start: ""}, [start], 0
+    while at < len(queue):
+        here = queue[at]
+        at += 1
+        if here == goal:
+            chain = [here]
+            while before[chain[-1]]:
+                chain.append(before[chain[-1]])
+            return list(reversed(chain))
+        for target in uses.get(here, []):
+            if target not in before and target in uses:
+                before[target] = here
+                queue.append(target)
+    return []
+
+
+def through_lexical(name, uses, parser):
+    """The chain from a module of `lex/` through `name` to a module of
+    `parser`, as `layout_top.reaching_through` finds it, or []: `name` itself
+    where it is of `lex/`, else the shortest chain a module of `lex/` reaches
+    it by."""
+    head = [name] if name.startswith("lex/") else []
+    if not head:
+        for start in sorted(uses):
+            if start.startswith("lex/"):
+                chain = chain_between(start, name, uses)
+                if chain and (not head or len(chain) < len(head)):
+                    head = chain
+    if not head:
+        return []
+    tail = [name] if is_parser(name, parser) else chain_to_parser(name, uses, parser)
+    if not tail:
+        return []
+    return head + tail[1:]
+
+
+def top_verdict(root, rel, text):
+    """A refusal for a module written at the top of `compiler/` that `TOP`
+    has no row for, and for a module through which a module of `lex/` reaches
+    the parser, of `lex/` or outside it (a foundation the layer uses taking
+    `use cursor` is the shape `pkgconfig_head.hero` had), `text` read for the
+    written file and the disk for the rest; None otherwise, and wherever the
+    judge's tables cannot be read."""
+    if not rel.startswith("compiler/") or not rel.endswith(".hero"):
+        return None
+    name = rel[len("compiler/"):-len(".hero")]
+    top, parser = top_tables(root)
+    if top is None:
+        return None
+    told = []
+    if "/" not in name and name not in top:
+        told.append(
+            rel + " stands at the top of the compiler's tree, and `TOP` in " + TOP_MODULE + " has no row for it: "
+            "a new module is born in the directory of the phase it serves, and one that belongs at the top "
+            "takes a row with its reason (`.claude/rules/module-shape.md` § The top of the compiler's tree; "
+            "the `layout` suite is the judge)."
+        )
+    uses = {}
+    base = os.path.join(root, "compiler")
+    for folder, _, files in os.walk(base):
+        for one in files:
+            if one.endswith(".hero"):
+                path = os.path.join(folder, one)
+                module = os.path.relpath(path, base)[: -len(".hero")].replace(os.sep, "/")
+                try:
+                    with open(path, encoding="utf-8", errors="replace") as handle:
+                        uses[module] = uses_in(handle.read())
+                except OSError:
+                    continue
+    uses[name] = uses_in(text)
+    chain = through_lexical(name, uses, parser)
+    if chain:
+        said = " reaches the parser's " if name.startswith("lex/") else " lets the lexical layer reach the parser's "
+        told.append(
+            rel + said + chain[-1] + ": " + " uses ".join(chain) + ". "
+            "The lexical layer reads text and tokens; what reads the parser's cursor or its tree stands in `parse/` "
+            "(`.claude/rules/module-shape.md` § The top of the compiler's tree; the `layout` suite is the judge)."
+        )
+    return "\n".join(told) if told else None

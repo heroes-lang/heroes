@@ -1,5 +1,5 @@
 # The names a module's translation unit takes under `build/`, as the
-# compiler gives them (`selfhost/cli/unit_names.hero`; defect 2877,
+# compiler gives them (`compiler/cli/unit_names.hero`; defect 2877,
 # 2026-11-27), for the two suites that ask a build's files by their module:
 # `units` finds a module's `.c` and `cache` says whose object moved.
 #
@@ -7,7 +7,7 @@
 # that fires when it dies** (`.claude/rules/module-shape.md`): the compiler
 # names every file of a module's unit by `unit-` and the sixteen hexadecimal
 # digits of its digest of the module's C component, two polynomial hashes,
-# bases 131 and 137, modulo 2^31 - 1 (`selfhost/cli/digest.hero`). Until that
+# bases 131 and 137, modulo 2^31 - 1 (`compiler/cli/digest.hero`). Until that
 # defect each file was named by the module itself, and a module named in 180
 # characters passed the 259 a Windows path takes. The test below holds this
 # file to the stems the compiler's own test holds `unit_names.stem_of` to, the
@@ -53,7 +53,7 @@ function hexadecimal(text: str) -> bool
 
     return true
 
-# `selfhost/cli/digest.hero`'s digest, byte for byte.
+# `compiler/cli/digest.hero`'s digest, byte for byte.
 function digest(text: str) -> str
     m = 2147483647
     a: i64 @= 0
@@ -84,7 +84,7 @@ function hex8(number: i64) -> str
 
 ## Tests
 
-# The same literals as `selfhost/cli/unit_names.hero`'s test: a change to
+# The same literals as `compiler/cli/unit_names.hero`'s test: a change to
 # either side's naming fails one of the two.
 test "a unit's stem is the compiler's, for the modules the suites build (defect 2877)"
     assert stem_of("unitprog") == "unit-6503b22872040a4f"

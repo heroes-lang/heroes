@@ -8,7 +8,7 @@
 # **Why a release and not the system alone**, measured on this Mac the day it
 # was written: `examples/sqlite/main.hero`'s emission saves around the C
 # library the availability version macros the SDK's `sqlite3.h` defines
-# (`selfhost/cli/library_saved.hero`), 308 lines naming them under the
+# (`compiler/cli/library_saved.hero`), 308 lines naming them under the
 # macosx26.5 SDK and 329 under macosx27.2, and seven of the nineteen programs
 # whose emission is the platform's own read otherwise under the two, every one
 # binding `sqlite3.h`; the CI's Darwin leg reads Xcode 26.6 (run 46093483186).

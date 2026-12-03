@@ -43,7 +43,7 @@ tree that grew by 3,626 lines. **What did not survive is the sentence that reads
 them**: *"this compiler's own diagnostics being assembled by hand, and it is the
 largest single body of evidence in the repository"* is false. The nine modules
 that carry diagnostics hold **286** of the **2536** holes, 11.3%, while
-`selfhost/emit`, `selfhost/print` and `selfhost/ir` hold **1241**, 48.9%. The
+`compiler/emit`, `compiler/print` and `compiler/ir` hold **1241**, 48.9%. The
 largest body of hand assembly is the code generator and the two program
 printers, and the densest is `tests/harness/`, which these counts never read.
 The sitting inherits the corrected reading: the thesis is its only available
@@ -53,7 +53,7 @@ compiler's own emitter.
 **What its absence costs today, every number measured 2026-09-02** (and
 re-measured 2026-09-08 in 021, which is the current answer).
 
-- **945** lines of `selfhost/` hold the sequence `" + ` — a string literal
+- **945** lines of `compiler/` hold the sequence `" + ` — a string literal
   concatenated to something — and **146** hold a `to_str()` call. That is this
   compiler's own diagnostics being assembled by hand, and it is the largest single
   body of evidence in the repository.

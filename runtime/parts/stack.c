@@ -51,7 +51,7 @@
  *   the stack range and monotone, until a frame is a Heroes function
  *   (`h_<module>_<name>`, which the mangler makes deterministic, CLAUDE.md §7).
  *   On Linux `dladdr` reads only `.dynsym`, so the link line carries
- *   `-rdynamic` (`selfhost/cli/flags.hero`); without it the message loses the
+ *   `-rdynamic` (`compiler/cli/flags.hero`); without it the message loses the
  *   name and nothing else. And `-rdynamic` exports no `static` function, which
  *   a generic function's instance is, so since defect 2371 Linux reads the
  *   executable's own symbol table first (`parts/symbols.c`,
@@ -87,7 +87,7 @@
  * (see the handler). Linux's clang probed nothing at all: the prologue moved
  * `sp` past the guard page in one instruction and the frame's first store
  * landed in whatever lay below. A Linux target now compiles with
- * `-fstack-clash-protection` (`selfhost/cli/flags.hero`), whose probes move
+ * `-fstack-clash-protection` (`compiler/cli/flags.hero`), whose probes move
  * `sp` down a page at a time, the shape `sp_low` already reads.
  *
  * WHAT DEFECT 2558 ADDED (2026-11-15, panel 249's ffi-pragmatist and

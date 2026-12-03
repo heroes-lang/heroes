@@ -488,6 +488,8 @@ constant REFUSED: [str]
         "M-package-registry"
         "M-heroes-index"
         "M-central-index"
+        "M-lexer-directory"
+        "M-compiler-rename"
     ]
 
 # Measured 2026-08-25: 40 rows in the ROADMAP's alias table (39 until
@@ -785,8 +787,13 @@ constant REFUSED: [str]
 # both by the author's decision 4 of 2026-11-15, at M-rebel-library's
 # landing. `M-core-packages`, `M-doc-generator` and `M-web-framework` keep
 # their rows here, retired into the first (`superseded.retired_into`).
+# **99 -> 100 on 2026-12-02**, `M-compiler-layout`, the author's answer of
+# 2026-11-29 (*its own milestone*): the lexical layer in `compiler/lex/`, the
+# rule of the top, and `selfhost/` renamed `compiler/`. `REFUSED` gains its two
+# runners-up, each refused in its `docs/roadmap/names.md` row:
+# `M-lexer-directory` and `M-compiler-rename`.
 constant ROWS: i64
-    99
+    100
 
 # **`WATCHED` stood here until 2026-09-07 and nothing had read it since
 # 2026-08-19.** It listed `design.md` and `CLAUDE.md` as *"the two documents whose
@@ -1104,7 +1111,7 @@ function run_all(scratch: str, only: str) -> report.Report?
         if !credit.under_roots(only)
             return fail(
                 code: "no_case",
-                msg: "`" + only + "` stands under none of selfhost/, runtime/, seed/ or tests/, so a run narrowed to it would test nothing"
+                msg: "`" + only + "` stands under none of compiler/, runtime/, seed/ or tests/, so a run narrowed to it would test nothing"
             )
         narrowed(@r, scratch: scratch, only: only)
         return ok(r)
@@ -1203,7 +1210,7 @@ function run_all(scratch: str, only: str) -> report.Report?
     superseded.check(@r, present: walked, open_text: open_text, github: answered)
     return ok(r)
 
-# EVERY DIRECTORY OF `selfhost/` IS AN AREA A CARD MAY NAME (`cards.AREAS`,
+# EVERY DIRECTORY OF `compiler/` IS AN AREA A CARD MAY NAME (`cards.AREAS`,
 # enumerated from the tree on 2026-10-04 and a premise about the world, so held
 # to the tree each run): a directory the list does not name is a failure, since
 # no issue about it could say where it is. Part of `records/cards` until the
@@ -1212,8 +1219,8 @@ function areas(@r: report.Report, present: [str])
     unnamed: [str] @= []
 
     for path in present
-        if strings.has_prefix(s: path, prefix: "selfhost/") && cards.area_of_path(path) == ""
-            directory = strings.split_on(text: strings.without_prefix(text: path, prefix: "selfhost/"), byte: 47)[0]
+        if strings.has_prefix(s: path, prefix: "compiler/") && cards.area_of_path(path) == ""
+            directory = strings.split_on(text: strings.without_prefix(text: path, prefix: "compiler/"), byte: 47)[0]
 
             if !is_among(directory, seen: unnamed)
                 unnamed @ unnamed.push(directory)
@@ -1222,12 +1229,12 @@ function areas(@r: report.Report, present: [str])
         told: [str] @= []
 
         for one in unnamed
-            told @ told.push("    selfhost/" + one + "/")
+            told @ told.push("    compiler/" + one + "/")
 
         report.keep_failure(
             @r,
             label: "records/areas",
-            detail: "  a directory of selfhost/ that `cards.AREAS` does not name, so no issue about it can say where it is:\n" + told.join("\n") + "\n  Add it to the list in tests/harness/cards.hero (.claude/rules/records.md § The issues, the labels)."
+            detail: "  a directory of compiler/ that `cards.AREAS` does not name, so no issue about it can say where it is:\n" + told.join("\n") + "\n  Add it to the list in tests/harness/cards.hero (.claude/rules/records.md § The issues, the labels)."
         )
     else
         report.keep_pass(@r)
@@ -1547,7 +1554,7 @@ function github_route(@r: report.Report, scratch: str, held: github_issues.Listi
 
 # The word that narrows this suite to `tagged` alone, the push guard's
 # question (defect 2198): the check's own label, which no tracked path can be,
-# since every path the other narrowing takes stands under `selfhost/`,
+# since every path the other narrowing takes stands under `compiler/`,
 # `runtime/`, `seed/` or `tests/`. `.claude/hooks/tagged.py` holds the same
 # word and the hooks' own tests read it from here.
 constant TAG_CHECK: str
@@ -2278,8 +2285,8 @@ function selects_suffix(entry: str, present: [str]) -> bool
 # one level up, about the rules instead of the lists.
 #
 # The matcher is the prefix up to the first `*`, which is enough for every shape
-# these files use: `docs/**` asks for `docs`, `selfhost/emit/ffi*` asks for
-# `selfhost/emit/ffi` and is a partial FILE name, so the test is a plain prefix
+# these files use: `docs/**` asks for `docs`, `compiler/emit/ffi*` asks for
+# `compiler/emit/ffi` and is a partial FILE name, so the test is a plain prefix
 # and not a tree.
 function rules(@r: report.Report, present: [str])
     dead: [str] @= []
@@ -2332,7 +2339,7 @@ function rules(@r: report.Report, present: [str])
         report.keep_pass(@r)
 
 # The part of a glob before its first `*`: `docs/**` gives `docs`, and
-# `selfhost/emit/ffi*` gives `selfhost/emit/ffi`.
+# `compiler/emit/ffi*` gives `compiler/emit/ffi`.
 function prefix_of(glob: str) -> str
     at = strings.index_of(text: glob, needle: "*")
 
@@ -3141,12 +3148,15 @@ constant MOVED: [str]
         "packages/rebel -> rebel/library"
         "examples-rebel -> rebel/examples"
         "generators -> rebel/generators"
+        "selfhost -> compiler"
     ]
 
 # The floor. A table that has emptied out is a table nobody is maintaining, and
-# an empty loop passes.
+# an empty loop passes. 31 -> 36 on 2026-12-03, M-compiler-layout step 5: the
+# table held 35 rows when `selfhost -> compiler` joined it, the compiler's
+# directory renamed, and the floor is raised to what it holds.
 constant LEAST_MOVED: i64
-    31
+    36
 
 constant RETIRED_ROOTS: [str]
     [
@@ -3166,14 +3176,14 @@ constant RETIRED_ROOTS: [str]
     ]
 
 # Where this repository's prose puts a module when it writes the SHORT name.
-# `ir/lower.hero` means `selfhost/ir/lower.hero`, and every document in the tree
+# `ir/lower.hero` means `compiler/ir/lower.hero`, and every document in the tree
 # writes it that way; so does `parts/thread.c` for `runtime/parts/thread.c`. A
 # checker that does not know the house shorthand shouts at correct prose, which
 # is the 52%-false-positive rule panel 086 measured and refused.
 constant HOMES: [str]
     [
         ""
-        "selfhost/"
+        "compiler/"
         "tests/"
         "tests/harness/"
         "runtime/"
@@ -3269,7 +3279,7 @@ function unedged(token: str) -> str
 
 # `syntax/{decl,data}.rs` is TWO claims, and until 2026-09-06 it was none: the
 # brace form is one of the two shapes panel 086 measured this check cannot read,
-# and it is 26 citations in `selfhost/` alone. Expanding it is not a heuristic —
+# and it is 26 citations in `compiler/` alone. Expanding it is not a heuristic —
 # it is the shell's own semantics, exactly.
 function expanded(token: str) -> [str]
     open_at = strings.index_of(text: token, needle: "{")
@@ -3479,7 +3489,7 @@ function issue_redirect(part: str, known: {str: bool}) -> str
 # so that no shorter prefix names a day's every file. Measured 2026-10-12, the
 # day an issue path's own day stopped excusing it: four such citations stood in
 # living files, in `docs/design.md`, `docs/learn/`, a milestone's page and
-# `selfhost/indent_runs.hero`, every one of a file of the old log.
+# `compiler/lex/indent_runs.hero`, every one of a file of the old log.
 function shortened_issue(part: str, known: {str: bool}) -> bool
     cut = strings.without_suffix(text: part, suffix: "…")
     rest: str @= ""
@@ -3633,7 +3643,7 @@ function slashes(token: str) -> i64
 #
 # **IT READ TWO DOCUMENTS UNTIL 2026-09-06 AND WAS GREEN OVER 164 DEAD
 # POINTERS.** Measured 2026-09-06: `crates/` appeared 179 times in 145 files under
-# `selfhost/` and 19 under `tests/`, eighteen days after that tree became
+# `compiler/` and 19 under `tests/`, eighteen days after that tree became
 # `archive/bootstrap-rs/` on 2026-08-19, and one of the 164 was THIS FILE. Three reasons, and
 # each one is a line of code above: it read `design.md` and `CLAUDE.md` only;
 # it read backticked tokens only, while the compiler's own citations are bare;
@@ -4262,7 +4272,7 @@ function latin_words(line: str) -> [str]
 
     return out
 
-# A citation may name what is IN the file — `selfhost/cli/flags.hero::flags()` —
+# A citation may name what is IN the file — `compiler/cli/flags.hero::flags()` —
 # and the path claim is the half before the `::`. Cutting it is not cosmetic:
 # **it is what would have caught the citation that provoked this** (panel 092).
 # `CLAUDE.md` cited `commands/flags.rs::FLAGS` for months and this check never
@@ -4318,7 +4328,7 @@ function has_extension(token: str) -> bool
 # `docs/design`, and reading the slash away had resolved the one through the
 # other. Without its slash the prefix stays the string's, measured that day:
 # holding it to the dash a slug opens with turned 16 living lines red, and
-# every one was a real name, a module by its path (`selfhost/emit/ffi`), a case
+# every one was a real name, a module by its path (`compiler/emit/ffi`), a case
 # without its extension, a family of cases (`tests/golden/run/dead-`) or of
 # modules, or a sitting's number written with its dash.
 function exists_or_prefixes(token: str, known: {str: bool}) -> bool
@@ -5620,11 +5630,11 @@ test "a dead link is told with its line, and a live one, a directory and a place
 test "a dead citation is caught, and the anchored rule ignores what it must"
     roots: {str: bool} @= {}
     roots["docs"] @ true
-    roots["selfhost"] @ true
+    roots["compiler"] @ true
     known: {str: bool} @= {}
     known["docs/ROADMAP.md"] @ true
     known["docs/panel/086-the-ledger-that-outlives-its-file.md"] @ true
-    known["selfhost/main.hero"] @ true
+    known["compiler/main.hero"] @ true
 
     # A path claim that holds, one that does not.
     assert exists_or_prefixes(token: "docs/ROADMAP.md", known: known)
@@ -5635,14 +5645,14 @@ test "a dead citation is caught, and the anchored rule ignores what it must"
     assert exists_or_prefixes(token: "docs/panel/086", known: known)
 
     # A directory, with and without its slash.
-    assert exists_or_prefixes(token: "selfhost/", known: known)
+    assert exists_or_prefixes(token: "compiler/", known: known)
 
     # A file beside a directory, its name beginning with the directory's, is not
     # inside it; without the slash the prefix is the string's, which is how a
     # module is cited by its path.
     known["docs/design.md"] @ true
     assert !exists_or_prefixes(token: "docs/design/", known: known)
-    assert exists_or_prefixes(token: "selfhost/main", known: known)
+    assert exists_or_prefixes(token: "compiler/main", known: known)
 
     # What the rule must NOT read as a path claim: a glob, a bare word, an
     # absolute path and a URL. **A brace form IS one now**, where the old rule
@@ -5657,7 +5667,7 @@ test "a dead citation is caught, and the anchored rule ignores what it must"
     # And what it must read: an ordinary citation, and one whose root has DIED,
     # which is the case panel 086 measured this check going green over.
     assert is_claim(token: "docs/ROADMAP.md", roots: roots)
-    assert is_claim(token: "selfhost/main.hero", roots: roots)
+    assert is_claim(token: "compiler/main.hero", roots: roots)
     assert is_claim(token: "crates/heroes/src/emit/gate.rs", roots: roots)
 
     # Under the root that shares the name of Rebel's entry, a path where its
@@ -5676,10 +5686,10 @@ test "a dead citation is caught, and the anchored rule ignores what it must"
     # repair: the compiler's own citations carry none, which is how 164 files
     # pointed at a moved tree while this check stayed green.
     bare = claims_on(
-        row: "# Port of selfhost/main.hero, and `docs/ROADMAP.md` beside it, and plain is not a path",
+        row: "# Port of compiler/main.hero, and `docs/ROADMAP.md` beside it, and plain is not a path",
         roots: roots
     )
-    assert bare == ["selfhost/main.hero", "docs/ROADMAP.md"]
+    assert bare == ["compiler/main.hero", "docs/ROADMAP.md"]
 
     # A line that carries its own evidence: a date, or a path that resolves.
     assert is_dated("# it was `docs/debrief/QUEUE.md` until 2026-08-26")
@@ -5830,7 +5840,7 @@ test "an Italian line is caught, and the English ones around it are not"
     assert !italian_by_design("CLAUDE.md")
 
     assert reads_as_prose("CLAUDE.md")
-    assert reads_as_prose("selfhost/grammar_expr.hero")
+    assert reads_as_prose("compiler/grammar_expr.hero")
     assert !reads_as_prose("site/package-lock.json")
 
     assert latin_words("due, tre cose").len() == 3
@@ -6008,17 +6018,17 @@ test "a citation that names a member is checked at its file, and that is the hol
     # this check never looked, because neither half of `anchored` fired — the
     # first component is not a repo directory and `::FLAGS` is not an extension.
     assert without_member("commands/flags.rs::FLAGS") == "commands/flags.rs"
-    assert without_member("selfhost/cli/flags.hero::flags()") == "selfhost/cli/flags.hero"
-    assert without_member("selfhost/cli/flags.hero") == "selfhost/cli/flags.hero"
+    assert without_member("compiler/cli/flags.hero::flags()") == "compiler/cli/flags.hero"
+    assert without_member("compiler/cli/flags.hero") == "compiler/cli/flags.hero"
     assert without_member("no colons here") == "no colons here"
 
     # And with the member cut, the dead one anchors on its extension — which is
     # the whole repair: it becomes visible to the check rather than skipped.
     roots: {str: bool} @= {}
-    roots["selfhost"] @ true
+    roots["compiler"] @ true
     assert is_claim(token: without_member("commands/flags.rs::FLAGS"), roots: roots)
     assert !is_claim(token: "commands/flags.rs::FLAGS", roots: roots)
-    assert is_claim(token: without_member("selfhost/cli/flags.hero::flags()"), roots: roots)
+    assert is_claim(token: without_member("compiler/cli/flags.hero::flags()"), roots: roots)
 
 # **A SECOND ASSERT STOOD IN THE CASE BELOW UNTIL 2026-09-12.** It read
 # `assert WHERE_CEILING == 15`, under the words *"the ceiling is a number this
@@ -6122,11 +6132,11 @@ test "an entry file carries its day and its place in that day, and six names tha
 
 test "a paths glob is asked for the part before its star"
     assert prefix_of("docs/**") == "docs"
-    assert prefix_of("selfhost/emit/ffi*") == "selfhost/emit/ffi"
+    assert prefix_of("compiler/emit/ffi*") == "compiler/emit/ffi"
     assert prefix_of("CLAUDE.md") == "CLAUDE.md"
 
     # A partial file name is a PREFIX and not a tree, which is why the matcher
-    # beside it is not `selects_tree`: `selfhost/emit/ffi` names no directory and
+    # beside it is not `selects_tree`: `compiler/emit/ffi` names no directory and
     # reaches twelve files.
     present = ["one/ffi_gate.hero", "one/other.hero"]
     assert selects_prefix(entry: "one/ffi", present: present)
@@ -6479,7 +6489,7 @@ test "once the Rust bootstrap leaves the tree a citation of its files is followe
     assert lands_in_bootstrap("archive/")
     assert lands_in_bootstrap("archive")
     assert !lands_in_bootstrap("arch/")
-    assert !lands_in_bootstrap("selfhost/emit/ffi.hero")
+    assert !lands_in_bootstrap("compiler/emit/ffi.hero")
     _ = shell.remove_tree(scratch).is_err()
 
 test "a redirect that lands in the issue files is asked of their archive once they are gone"
@@ -6644,12 +6654,12 @@ test "a question is a file of a year-and-month folder of the learning list, and 
     assert !is_question("docs/learn/glossary/README.md")
     assert !is_question("issues/2026-08/03/2026-08-03-0000-first-ir.md")
 
-test "a directory of selfhost/ the areas do not name is refused, and one they name is not"
+test "a directory of compiler/ the areas do not name is refused, and one they name is not"
     listed: report.Report @= report.empty()
-    areas(@listed, present: ["selfhost/ir/lower.hero", "selfhost/lexer.hero", "docs/x.md"])
+    areas(@listed, present: ["compiler/ir/lower.hero", "compiler/lexer.hero", "docs/x.md"])
     assert listed.passed == 1
     assert listed.failed == 0
     stray: report.Report @= report.empty()
-    areas(@stray, present: ["selfhost/nowhere/a.hero", "selfhost/nowhere/b.hero"])
+    areas(@stray, present: ["compiler/nowhere/a.hero", "compiler/nowhere/b.hero"])
     assert stray.failed == 1
-    assert strings.contains(s: stray.failures[0], substr: "    selfhost/nowhere/\n  Add it")
+    assert strings.contains(s: stray.failures[0], substr: "    compiler/nowhere/\n  Add it")

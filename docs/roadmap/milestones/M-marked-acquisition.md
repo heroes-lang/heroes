@@ -17,12 +17,12 @@ an argument — and panel 147 had no price, because Route A did not even parse
 (`error[expected_extern_signature]`), so nothing at that sitting was built.
 
 - **A `consumes`-shaped mark on the acquiring call.** Nearest shipped
-  neighbour: `selfhost/check/consuming.hero`, **114 code lines**, landed
+  neighbour: `compiler/check/consuming.hero`, **114 code lines**, landed
   2026-09-13 at panel 145. It already expresses *this call ends that value's
   life*; the mirror is *this call begins one*.
 - **Escape refusal.** Its machinery ships **twice already** — `cstr_escapes`
-  (`selfhost/check/lending.hero:242`) and `lease_escapes`
-  (`selfhost/check/leasing.hero:109`) — and panel 147's completeness critic
+  (`compiler/check/lending.hero:242`) and `lease_escapes`
+  (`compiler/check/leasing.hero:109`) — and panel 147's completeness critic
   found that **panel 122 refused an INFERRED release and not escape refusal**,
   so the precedent usually cited against it is for another form. Five shipped
   relatives measure **93 to 241 code lines** (`ffi_sweep` 93, `consuming` 114,

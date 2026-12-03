@@ -82,7 +82,7 @@ record Home
 function homes() -> [Home]
     out: [Home] @= []
     out @ out.push(Home(path: "docs/design.md", within: "### 1.11", says: [SENTENCE]))
-    out @ out.push(Home(path: "selfhost/cli/doctor.hero", within: "", says: [LAW_18]))
+    out @ out.push(Home(path: "compiler/cli/doctor.hero", within: "", says: [LAW_18]))
     out @ out.push(Home(path: "README.md", within: "", says: [SENTENCE]))
     out @ out.push(Home(path: "CLAUDE.md", within: "## 13.", says: [CONTRACT_13]))
     out @ out.push(Home(path: ".claude/agents/ffi-pragmatist.md", within: "", says: [SENTENCE]))
@@ -684,7 +684,7 @@ test "part 1 fires on a home that lacks the sentence, and passes one that wraps 
     home = Home(path: "README.md", within: "", says: [SENTENCE])
     assert missing_in(text: "Heroes imposes no\nstandard library, and offers Rebel.", home: home).len() == 0
     assert missing_in(text: "There is no standard library.", home: home).len() == 1
-    law = Home(path: "selfhost/cli/doctor.hero", within: "", says: [LAW_18])
+    law = Home(path: "compiler/cli/doctor.hero", within: "", says: [LAW_18])
     assert missing_in(text: "18. There is no standard library to obey; there is a Rebel to call, or not.\\n", home: law).len() == 0
     assert missing_in(text: "18. There is no standard library; C is the man who sold the world.\\n", home: law).len() == 1
 

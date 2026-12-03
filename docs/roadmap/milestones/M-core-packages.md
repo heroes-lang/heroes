@@ -3,7 +3,7 @@
 
 **Scheduled, no warrant** (author instruction 2026-09-03; § Who scheduled what
 has the words). It adds **no language form and no built-in**: panel 097
-condition 5 keeps `selfhost/library_source.hero` closed, and panel 057 refused
+condition 5 keeps `compiler/library_source.hero` closed, and panel 057 refused
 `path_join` there on Principle 0. So Principle 0 binds nothing in this milestone;
 what binds it is §1.11, and where its line falls for a package written in Heroes
 alone is the first thing the opening sitting rules.
@@ -23,7 +23,7 @@ not measured:
 | `strconv` — **joined 2026-09-10**: `to_i64` does not take a `str`, so six corpus programs build numbers digit by digit, and width and precision have no route either. The count and the return condition are its `docs/work/SCHEDULED.md` item's | Heroes alone | writable |
 | `encoding/json` | Heroes alone — `examples/json/`, 671 lines, already parses and renders | writable |
 | `html/template` | Heroes alone — `examples/template/main.hero`, 235 lines, plus escaping | writable |
-| `os` | `hero_os.h` and `getenv` — `selfhost/cli/process.hero:37-56` lifted out of the compiler | writable |
+| `os` | `hero_os.h` and `getenv` — `compiler/cli/process.hero:37-56` lifted out of the compiler | writable |
 | `io`, `bufio` | `stdio.h` (`FILE*`); bulk text through `hero_str_from_bytes(p: ptr, n: i64)`, exported by panel 035 | writable, POSIX |
 | `bytes` | Heroes plus `fmemopen`/`fgetc`, one C call per byte, until the sitting picks a route | writable, slow, POSIX |
 | `time` | `time.h`: `time`, `timespec_get`, `strftime`, `gmtime_r`, `nanosleep` | writable, POSIX; `tv_nsec: i64` unmeasured on Windows |
@@ -43,7 +43,7 @@ change — `socket`, `bind`, `listen` and `accept` as `extern`s, the address as
 record changed (`sa_len` does not exist there, `sa_family` is `u16`). None of the
 three gaps the brief expected was needed: not a byte buffer, not `htons`, not
 `sockaddr_in`. And the callback boundary — a function value cannot cross the FFI,
-`selfhost/check/ffi.hero:45` — is needed by **nothing on the list**: `sqlite3_exec`
+`compiler/check/ffi.hero:45` — is needed by **nothing on the list**: `sqlite3_exec`
 is avoided by prepare/step, libcurl writes into `CURLOPT_WRITEDATA` with no
 `CURLOPT_WRITEFUNCTION` (measured: a Heroes client fetched from the Heroes server),
 `qsort` is the built-in `sort`. It is needed by threads and by event-driven server
@@ -87,7 +87,7 @@ homed apart because `docs/work/SCHEDULED.md (retired 2026-09-12)`'s second-conte
 sits here, moved from M-declared-freer on 2026-09-07). The language has six words
 a program writes after the thing they modify and the compiler reads — `owned`,
 `tag`, `partial`, `link`, `package` (`pkgconfig` since panel 240), `as` — every one a contextual word matched by
-its text in `selfhost/parse/` and none in `selfhost/keywords.hero`'s table of 21,
+its text in `compiler/parse/` and none in `compiler/keywords.hero`'s table of 21,
 every one gated to one position, every one carrying a check: `owned` types the
 probe `char *` and refuses the program's own call of the freer, `partial` refuses
 `==` and the map key, `tag` is matched against the header's struct. The rule that
@@ -107,11 +107,11 @@ eighteen groups over real headers.
 
 **(viii) Is a group's header the authority for its own declarations, or is the
 module's header set?** `spec:224-227` reads per group. The compiler answers per
-**module**, and its own source is the witness: `selfhost/cli/process.hero:49-53`
+**module**, and its own source is the witness: `compiler/cli/process.hero:49-53`
 declares three `hero_os.h` functions inside `extern "stdlib.h"` and compiles,
 because a translation unit includes every group's header
-(`selfhost/emit/unit.hero:32`) and clang sees the union. **It is not a defect** —
-a wrong header alone is refused, and `selfhost/emit/ffi_declared.hero:100-137`
+(`compiler/emit/unit.hero:32`) and clang sees the union. **It is not a defect** —
+a wrong header alone is refused, and `compiler/emit/ffi_declared.hero:100-137`
 has translated clang's three spellings of *undeclared* since 2026-08-25 — but it
 is a refusal the spec promises per group and the compiler makes per module, whose
 cost is that deleting an unrelated group breaks a binding at a distance. Either
@@ -141,7 +141,7 @@ half of that bill is paid and the naming half is not.
 the three platforms or skipped by the missing-header rule: **0** three repairs
 the probes found, each a `fixedbugs` case — `xs @ xs.push(c.to_u8().must())`
 copies the whole array per push (100,000 pushes in 14.78 s against 0.00 s with
-the value bound first, this Mac, 2026-09-03; `selfhost/ir/place_store.hero:100`
+the value bound first, this Mac, 2026-09-03; `compiler/ir/place_store.hero:100`
 chooses `.push_owned` for a bound value and not for an inline `.must()`),
 `@value: i32` against a `const void *` pointee is `internal error` at exit 2
 (`setsockopt`; panel 103's pointee assertion writes `sizeof(const void)`), and
@@ -191,7 +191,7 @@ a model in a new language most often invents an API: (x) an interface card per
 package, its signatures and one line each, measured with `heroes measure`
 under a total budget, which is also what would admit `heroes doc` under
 CLAUDE.md § 10's rule; (xi) Go's package and function names as an advantage
-and a trap, with the "did you mean" of `selfhost/resolve/near_names.hero`
+and a trap, with the "did you mean" of `compiler/resolve/near_names.hero`
 measured on qualified names; (xii) question (ix), thin or thick, settled by a
 paid reader test rather than by opinion; (xiii) the effect measured, the
 thesis harness's tasks run before and after this milestone. **One more
@@ -203,7 +203,7 @@ in Heroes over these packages, a program somebody uses every day.
 reaches a C callback parameter since M-c-callbacks; question (vi) is answered
 by panel 114's R1, *no conditional-compilation form enters the language*;
 panel 036's `compile "shim.c"` was a deferral read as a veto (issue 927); the
-contextual words are sixteen, not six (`selfhost/keywords.hero`); and step 0's
+contextual words are sixteen, not six (`compiler/keywords.hero`); and step 0's
 three repairs landed as defects 381, 010 and 143 while issue 860 stayed open.
 This row moves from 67 to 75.
 
@@ -437,7 +437,7 @@ things the steps after it inherit:
 
 Task 2401 landed in the same round (`dcfbe86af`): the compiler's `pkg-config` modules renamed after
 the mark, which refreshed the seed (`8bf61be46`, and `40326b8b8` over a dated citation), since a
-module of `selfhost/` renamed or deleted now does (`seed/README.md`). The slow exact route
+module of `compiler/` renamed or deleted now does (`seed/README.md`). The slow exact route
 `json.parse` takes for a number far from one is an improvement filed beside it (defect 2405).
 
 **And `path` waits for its program** (decision 2404, taken with its recommendation for the author to
@@ -468,7 +468,7 @@ condition from a step into a sequence:
   byte-identical loops, deleted 0 functions, and cost every check 0.285 % of its
   instructions and every `core` version a seed refresh. No package of 0.2.0
   covers a C group of the package manager, and the copy that 2315's notes name
-  (under `selfhost/core/`, built and refused on 2026-11-10, never committed)
+  (under `compiler/core/`, built and refused on 2026-11-10, never committed)
   does not compile as written (exit 1). So the step waits
   for the packages it would actually replace something with: `path/filepath`
   (decision 2404's reading above), `os`, `crypto/sha256` and a transport, each

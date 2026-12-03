@@ -8,7 +8,7 @@
 
 # The compiler itself. Both names are in CLAUDE.md § Commands: `heroes` is what
 # the one clang line over `seed/heroes.c` produces, and `heroes-next` is what
-# that binary builds from `selfhost/main.hero`. Every checkout that follows the
+# that binary builds from `compiler/main.hero`. Every checkout that follows the
 # README makes one, and a parallel session staging with `git add -A` would
 # commit a multi-megabyte binary that nothing in this repository reads.
 /heroes

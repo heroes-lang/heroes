@@ -51,7 +51,7 @@ use strings
 constant RUN_DIR: str
     "tests/golden/run"
 
-# What the emitter calls the library in a `#line` (`selfhost/source.hero`'s
+# What the emitter calls the library in a `#line` (`compiler/source.hero`'s
 # `LIBRARY_FILE`): a name with no file behind it, so no line of it is asked.
 constant LIBRARY_FILE: str
     "<heroes library>"
@@ -648,7 +648,7 @@ function shown(wrong: [str]) -> str
     return wrong.slice(from: 0, to: 3).join("\n") + "\n    … and " + (wrong.len() - 3).to_str() + " more"
 
 # `"file.hero"` as `file.hero`, each escape the emitter writes in a `#line`
-# name undone: `\"`, `\\`, `\n`, `\r` and `\?` (`selfhost/emit/c_text.hero`'s
+# name undone: `\"`, `\\`, `\n`, `\r` and `\?` (`compiler/emit/c_text.hero`'s
 # `line_name`). Any other escape, and a backslash that ends the name, is no
 # name this walk can read, and says so.
 #

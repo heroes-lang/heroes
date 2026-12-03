@@ -153,7 +153,7 @@ after-number, which must read **7 of 7** on the class `docs/measurements/029`
 measured at 0 of 7. **The handle predicate is written ONCE** and called from the
 parser, the checker, the emitter and `mutate`: the scouts proposed four
 definitions in four homes, which is the contract's opening rule broken four ways
-inside one step. **And `selfhost/cli/pointee.hero:116` is the file nobody
+inside one step. **And `compiler/cli/pointee.hero:116` is the file nobody
 named**: `.named` answers *not numeric*, so `@out: Db` gets no pointee width
 assertion and the out-parameter story rests on the `_Static_assert` probe alone.
 
@@ -165,7 +165,7 @@ unchanged example prints `rows: 3` byte-identical. **The measurement**:
 before; **15 of 15** and **7 of 7** after, with the denominator unmoved because
 the operator learned the form in the same commit. **The form is ~170 lines**
 against the scouts' ~203 and with both ceilings untouched: the predicate written
-once in `selfhost/handles.hero`, the form in `parse/tails.hero`, the spelling in
+once in `compiler/handles.hero`, the form in `parse/tails.hero`, the spelling in
 `emit/ctype.hero`, `nullptr` adopting a handle in `check/contextual.hero`, and
 `const_pointer` at the five sites where `const T *` qualified the pointee.
 **Zero new `Ty` cases, `check/table.hero` untouched** — the engineer's own

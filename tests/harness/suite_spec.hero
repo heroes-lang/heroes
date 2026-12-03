@@ -31,7 +31,7 @@
 #               `main`, or the part is listed with the reason it cannot compile
 #               alone (`fragments`, 2026-10-29, defect 2211);
 #   inventory   the spec's characters above ASCII are punctuation, which is
-#               the premise `selfhost/measure/pieces.hero` is written on;
+#               the premise `compiler/measure/pieces.hero` is written on;
 #   colouring   the editor's grammar admits the escapes the compiler accepts
 #               and calls the words it calls keywords, because that file is a
 #               copy of the language that reads from nothing (added 2026-09-13,
@@ -53,7 +53,7 @@
 #               and the other rows run (`registered`, 2026-10-12).
 #
 # WHERE THE COMPILER'S SIDE COMES FROM. The two lists — what it reserves and
-# what it refuses — are read out of `selfhost/`'s own source, not copied
+# what it refuses — are read out of `compiler/`'s own source, not copied
 # here: `builtins.hero`'s table and `keywords.hero`'s match arms. A copy
 # would be a second place for the truth to live, and both extractions carry
 # a FLOOR, because an extractor that silently reads nothing turns two checks
@@ -121,8 +121,12 @@ constant SPEC_TOKENS: i64
 # one). It gets a number anyway, because it grew +85 across eight milestones
 # with no commit ever naming a delta, for the plain reason that `measure`
 # defaults to the other file. 1139 -> 1141 on 2026-10-14: the registry names
-# `selfhost/foreign_words.hero` as the home of `declared_word`, which was
-# `selfhost/keywords.hero` until the foreign words left it that day.
+# `compiler/foreign_words.hero` as the home of `declared_word`, which was
+# `compiler/keywords.hero` until the foreign words left it that day.
+# 1141 -> 1143 on 2026-12-02: the registry names `compiler/lex/foreign_at.hero`,
+# which moved into the lexical layer at M-compiler-layout step 2.
+# 1143 -> 1141 on 2026-12-03: its two paths say `compiler/` where they said
+# `selfhost/`, the directory renamed at M-compiler-layout step 5.
 constant REGISTRY_TOKENS: i64
     1141
 
@@ -164,7 +168,7 @@ constant CEILING: i64
     16384
 
 # THE RECORD: the reader's own count, and the same four constants
-# `selfhost/measure/pinned.hero` holds — for the reason `CEILING` is in two
+# `compiler/measure/pinned.hero` holds — for the reason `CEILING` is in two
 # places, one printed and one checked, with `recorded` below as what stops
 # them drifting (defect 017's class). **This is the number the ceiling is
 # judged against**, and `SPEC_TOKENS` above is not: that one is vendored and
@@ -184,7 +188,7 @@ constant REAL_TAKEN: str
     "2026-11-30"
 
 # The contract's own record, pinned here the way the spec's is, and cross-checked
-# against `selfhost/measure/pinned.hero` by `recorded` below. **It carries a
+# against `compiler/measure/pinned.hero` by `recorded` below. **It carries a
 # vendored count where the spec carries a digest**, and the reason is measured:
 # `CLAUDE.md` takes about 34 commits a week against the spec's 17, so a digest
 # would withhold the verdict about that often, clearable only by a network
@@ -193,33 +197,33 @@ constant REAL_TAKEN: str
 # staleness detector, the delta gate's previous level, and the movement detector
 # the contract never had.
 constant CONTRACT_REAL_TOKENS: i64
-    8882
+    8878
 
 # **The contract's date is its own, and this constant is why.** `REAL_TAKEN`
 # above judged BOTH documents until 2026-09-13, and it worked for exactly as
 # long as the two were refreshed on the same day. The moment panel 139's § 3
 # amendment landed, the spec's count was re-taken and the contract's was not —
 # and `real` went red saying `measure CLAUDE.md` fails to print a date the
-# contract had never claimed. `selfhost/measure/pinned.hero` has carried
+# contract had never claimed. `compiler/measure/pinned.hero` has carried
 # `SPEC_REAL_TAKEN` and `CONTRACT_REAL_TAKEN` separately all along, so this is
 # the harness catching up with the compiler's own record rather than a check
 # being loosened: two independent documents, two independent refreshes, two
 # dates. A shared constant between them was a coupling nothing had stated.
 constant CONTRACT_REAL_TAKEN: str
-    "2026-12-01"
+    "2026-12-03"
 
 constant CONTRACT_TOKENS: i64
-    6729
+    6725
 
 # The width of one commit's allowed growth, in VENDORED tokens, on both judged
 # documents. §1.6 queued this figure and panel 134 landed it; the reasoning and
-# what it does NOT buy are on `DELTA_GATE` in `selfhost/cli/measure.hero`, which
+# what it does NOT buy are on `DELTA_GATE` in `compiler/cli/measure.hero`, which
 # `recorded` holds this to.
 constant DELTA_GATE: i64
     50
 
 # The spec this count is OF, content-addressed, so a stale number is loud
-# rather than reassuring. `selfhost/cli/digest.hero` computes it; `measure`
+# rather than reassuring. `compiler/cli/digest.hero` computes it; `measure`
 # refuses to give a verdict when the spec's digest is not the one its record
 # carries (`RECORD`, below), and `recorded` refuses this copy when it is not
 # that record, so a refresh pasted into one file and not the other is red.
@@ -232,7 +236,7 @@ constant SPEC_DIGEST: str
 # from and holds the spec to: the four constants of the spec's `real` row live
 # there as they live here.
 constant RECORD: str
-    "selfhost/measure/pinned.hero"
+    "compiler/measure/pinned.hero"
 
 # The operating contract, weighed on the same scale as the language.
 #
@@ -304,22 +308,22 @@ constant FFI_FLOOR: i64
     60
 
 constant BUILTIN_SOURCE: str
-    "selfhost/inventory.hero"
+    "compiler/inventory.hero"
 
 constant KEYWORD_SOURCE: str
-    "selfhost/keywords.hero"
+    "compiler/keywords.hero"
 
 # The foreign words' table, `declared_word`, which was half of KEYWORD_SOURCE
 # until 2026-10-14 (M-buildable-structs: `rest` and `zero` joined the
 # contextual words, and the file's two tables were its seam).
 constant FOREIGN_SOURCE: str
-    "selfhost/foreign_words.hero"
+    "compiler/foreign_words.hero"
 
 # The editor's grammar, and the table it must agree with.
 #
 # **This file is a FOURTH copy of what the language is** — after the compiler,
 # the spec and the site — and it is the only one that is a copy at all.
-# `site/src/lib/tables.ts` reads its keywords out of `selfhost/keywords.hero`
+# `site/src/lib/tables.ts` reads its keywords out of `compiler/keywords.hero`
 # and its types out of § 3's table, each behind a floor, and
 # `site/src/lib/highlight.ts` did not colour escapes at all until 2026-10-24,
 # when it began to, by the compiler's own rule, and to read this grammar's
@@ -340,7 +344,7 @@ constant GRAMMAR: str
     "editors/vscode/syntaxes/heroes.tmLanguage.json"
 
 constant ESCAPE_SOURCE: str
-    "selfhost/escape.hero"
+    "compiler/escape.hero"
 
 # Measured 2026-09-14: `escape_text` has **six** arms — `n` `t` `r` `\` `"` `'`
 # — and `keyword()` has 21. The floor said 3 for one day, because only the
@@ -869,7 +873,7 @@ function inventory(@r: report.Report, spec: str)
     report.keep_failure(
         @r,
         label: "spec/inventory",
-        detail: "  the spec now holds " + got.join(" ") + " above ASCII, and the record says " + ABOVE_ASCII.join(" ") + ".\n  `selfhost/measure/pieces.hero` reads a letter as A-Z a-z and a digit as 0-9\n  where the Rust it ports asks Unicode. Ask of the new character: is it a\n  letter or a digit in any language? If it is, that claim is dead and the\n  token count has quietly drifted. If it is punctuation, add it here."
+        detail: "  the spec now holds " + got.join(" ") + " above ASCII, and the record says " + ABOVE_ASCII.join(" ") + ".\n  `compiler/measure/pieces.hero` reads a letter as A-Z a-z and a digit as 0-9\n  where the Rust it ports asks Unicode. Ask of the new character: is it a\n  letter or a digit in any language? If it is, that claim is dead and the\n  token count has quietly drifted. If it is punctuation, add it here."
     )
 
 # The headings are the thirteen `SECTIONS` names, numbered from 1, in order,
@@ -922,7 +926,7 @@ function anchors(@r: report.Report)
     offenders: [str] @= []
     other = other_headings()
 
-    for dir in ["selfhost", "tests"]
+    for dir in ["compiler", "tests"]
         files = shell.found_under(dir: dir, suffix: ".hero", reference: "")
 
         if files.is_err()
@@ -1279,7 +1283,7 @@ function recorded(@r: report.Report, scratch: str, compiler: str)
         report.keep_failure(
             @r,
             label: "spec/real",
-            detail: "  `measure " + SPEC + "` does not print \"" + row + "\".\n  The record is in two places, this file and `selfhost/measure/pinned.hero`, for\n  the reason CEILING is: one printed and one checked. Whichever moved, the\n  other moves with it (defect 017's class), and the model id and the date\n  travel WITH the number because a count without them is not a measurement."
+            detail: "  `measure " + SPEC + "` does not print \"" + row + "\".\n  The record is in two places, this file and `compiler/measure/pinned.hero`, for\n  the reason CEILING is: one printed and one checked. Whichever moved, the\n  other moves with it (defect 017's class), and the model id and the date\n  travel WITH the number because a count without them is not a measurement."
         )
         return
 
@@ -1329,7 +1333,7 @@ function recorded(@r: report.Report, scratch: str, compiler: str)
         report.keep_failure(
             @r,
             label: "spec/real",
-            detail: "  `measure " + CONTRACT + "` does not print \"" + contract_row + "\".\n  The contract's record lives in this file and in\n  `selfhost/measure/pinned.hero`, the way the spec's does, and whichever moved\n  the other moves with it. Take a new one with\n  `heroes measure " + CONTRACT + " --refresh` and paste what it prints."
+            detail: "  `measure " + CONTRACT + "` does not print \"" + contract_row + "\".\n  The contract's record lives in this file and in\n  `compiler/measure/pinned.hero`, the way the spec's does, and whichever moved\n  the other moves with it. Take a new one with\n  `heroes measure " + CONTRACT + " --refresh` and paste what it prints."
         )
         return
     report.keep_pass(@r)
@@ -1439,7 +1443,7 @@ constant LEAST_FENCES: i64
 # the reason measured on 2026-10-29 by building it alone and inside a `main`.
 function fragments() -> [Fragment]
     return [
-        Fragment(section: 1, text: "[dependencies.json]\nversion = \"1.4.2\"\nsum = \"sha256-14a856d668dbbf1a29152de3db55b276e1c29cd5599823335de861c4b97da124\"\n\n[dependencies.yaml]\ngit = \"https://git.example.org/ana/yaml\"\ntag = \"v0.3.1\"\ncommit = \"9fceb02d0ae598e95dc970b74767f19372d61af8\"\nsum = \"sha256-cdde804c15d59f1c85f133e063479ca5ecaa27304bbfadbff981caa339274ee9\"\n\n[dependencies.kit]\nversion = \"0.1.0\"\nsum = \"sha256-b0edd05953914a1ba4d3be24c2770ae4206b5edf52ed34843bf7323f16405ccb\"\npackages = [\"csv\", \"json\"]\n", why: "the catalogue `heroes.toml` (panel 235's R5 and R13), a TOML file `selfhost/module/catalogue.hero` reads, and no program")
+        Fragment(section: 1, text: "[dependencies.json]\nversion = \"1.4.2\"\nsum = \"sha256-14a856d668dbbf1a29152de3db55b276e1c29cd5599823335de861c4b97da124\"\n\n[dependencies.yaml]\ngit = \"https://git.example.org/ana/yaml\"\ntag = \"v0.3.1\"\ncommit = \"9fceb02d0ae598e95dc970b74767f19372d61af8\"\nsum = \"sha256-cdde804c15d59f1c85f133e063479ca5ecaa27304bbfadbff981caa339274ee9\"\n\n[dependencies.kit]\nversion = \"0.1.0\"\nsum = \"sha256-b0edd05953914a1ba4d3be24c2770ae4206b5edf52ed34843bf7323f16405ccb\"\npackages = [\"csv\", \"json\"]\n", why: "the catalogue `heroes.toml` (panel 235's R5 and R13), a TOML file `compiler/module/catalogue.hero` reads, and no program")
         Fragment(section: 5, text: "x = 5              # immutable binding, type inferred\nv @= 0             # mutable cell, type inferred too\nv @ v + 1          # re-binding\n", why: "statements, and inside a `main` `x` is bound and never read, which spec § 5 refuses (`unused_binding`)")
         Fragment(section: 6, text: "match head(names)\n    .ok n  => print(n)\n    .err e => print(e.code)\n", why: "a statement naming `names`, which nothing declares (`unknown_name`); the `head` above it is built")
         Fragment(section: 7, text: "arithmetic   + - * / %          (both sides one numeric type — never mixed)\n             +                  (str with str: concatenation)\ncomparison   == != < <= > >=    (`< <= > >=`: a number only)\nboolean      && || !            (bool only; && and || short-circuit)\nbitwise      & | ^ ~ << >>      (i64 only; shift count 0..63 or it aborts)\n", why: "the table of the operators, words in columns and not a program; the `rejected` check reads its words")
@@ -3383,7 +3387,7 @@ constant VSIX_MANIFEST: str
     "editors/vsix/extension.vsixmanifest"
 
 constant VERSION_SOURCE: str
-    "selfhost/main.hero"
+    "compiler/main.hero"
 
 # The plugin's version is the language's (author decision 2026-10-12), and the
 # package's two manifests say one version, one engine, one description and one
@@ -4287,10 +4291,10 @@ test "each registry row is held to the compiler's arm, and a word, a grouping or
 
 test "a placed tree's citations, and this file's own, are no citations the anchors judge (feature 2425)"
     walked = [
-        "selfhost/main.hero"
+        "compiler/main.hero"
         "tests/harness/heroes.packages/rebel@0.5.0-f58b55a0517ed0eb/strings/internal/scan.hero"
         "tests/harness/suite_spec.hero"
         "tests/golden/check/package-a.case/heroes.packages/k@1.0.0-0123456789abcdef/k.hero"
         "tests/harness/shell.hero"
     ]
-    assert cited_in(walked) == ["selfhost/main.hero", "tests/harness/shell.hero"]
+    assert cited_in(walked) == ["compiler/main.hero", "tests/harness/shell.hero"]

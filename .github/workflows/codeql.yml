@@ -27,7 +27,7 @@
 # BEFORE CodeQL starts tracing, so the seed is compiled and never extracted;
 # then one `heroes build` is traced, and the clang it runs over
 # `runtime/runtime.c` (one translation unit, its 25 parts `#include`d) is what
-# CodeQL reads, with the compiler's own words from `selfhost/cli/flags.hero`
+# CodeQL reads, with the compiler's own words from `compiler/cli/flags.hero`
 # rather than a copy of them here that could drift from it. Measured on the
 # author's Mac 2026-10-12 with the CLI of the runner's release, 2.27.2, in a
 # copy of the tree with a cold cache: the traced build 10.48 s, the

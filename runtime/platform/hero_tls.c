@@ -6,7 +6,7 @@
  *
  * platform/hero_tls.c — TLS by the system's own library, one member of the
  * archive the compiler puts on every program's link line (M-rebel-library;
- * `selfhost/cli/layer.hero` builds, keys and links it). Its header,
+ * `compiler/cli/layer.hero` builds, keys and links it). Its header,
  * `hero_tls.h`, says what each function answers; this file says how.
  *
  * ITS OWN HEADER FIRST (held by the net's `runtime` suite), so a definition

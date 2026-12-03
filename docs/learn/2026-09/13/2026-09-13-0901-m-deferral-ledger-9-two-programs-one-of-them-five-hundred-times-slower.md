@@ -2,7 +2,7 @@
 
     **Where to look:** the three programs are in the sitting,
     `docs/panel/144-the-cost-is-in-the-spelling-and-nobody-had-written-the-cheap-one.md`
-    § What was measured; `selfhost/ir/place_store.hero:27-31`, which states its own
+    § What was measured; `compiler/ir/place_store.hero:27-31`, which states its own
     limit in one sentence; and https://github.com/heroes-lang/heroes/issues/716, where this
     repository did exactly this repair to itself.
 

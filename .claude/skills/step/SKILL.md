@@ -87,7 +87,7 @@ in this shape and says why (`.claude/rules/records.md` § The issues).
   `-- <compiler> records`. The three suites since **M-bootstrap-archive**
   (2026-08-19), with their counts in `ROADMAP.md` § Where we are and
   nowhere else:
-  - `heroes test selfhost/main.hero` — the compiler's own;
+  - `heroes test compiler/main.hero` — the compiler's own;
   - `heroes run tests/harness/main.hero -- <compiler>` — the net, which carries
     the double-emit determinism diff, the ASan `run/` goldens, the blessed
     emissions and the file ceiling inside it;
@@ -115,7 +115,7 @@ in this shape and says why (`.claude/rules/records.md` § The issues).
 
 ## 3. On failure
 **A red batch gate is bisected, not re-run**: `git bisect` over the batch's
-linear commits, the compiler rebuilt from `selfhost/` at each step, the one red
+linear commits, the compiler rebuilt from `compiler/` at each step, the one red
 suite; the culprit alone is redone (`.claude/rules/verification.md` § The
 batch). Diagnose and fix autonomously. Record symptom → cause → fix in the milestone
 journal, and queue the **raw symptom only** (golden diff, clang error, panic)
