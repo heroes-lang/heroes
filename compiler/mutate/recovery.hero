@@ -56,8 +56,11 @@ function replay(compiler: str, plan_dir: str, out: str) -> Made?
     process.mkdir_all(out + "/work")?
     version = child.bounded(program: compiler, words: [compiler, "--version"], capture: out + "/work/version")
 
-    if version.is_err()
-        return fail(code: "no_compiler", msg: "cannot start the compiler " + compiler)
+    # Told in the child's words, which name the compiler and the reason
+    # (defect 3058): *cannot start the compiler* was all this said.
+    match version
+        .ok _  => _ = 0
+        .err e => return fail(code: "no_compiler", msg: e.msg)
 
     if version.must().exit != 0
         return fail(code: "no_compiler", msg: "`" + compiler + " --version` exited " + version.must().exit.to_str())
@@ -72,7 +75,17 @@ function replay(compiler: str, plan_dir: str, out: str) -> Made?
     told = json_fields.strings(lines_of(version.must().out))
     run: json_read.Json = .fields(
         names: ["compiler", "version", "plan", "plan_digests", "jobs", "limit", "programs", "singles", "pairs"],
-        values: [json_fields.string(compiler), told, json_fields.string(plan_dir), json_fields.strings(plan.digests(plan_dir)?), json_fields.whole(workers.JOBS), json_fields.whole(child.LIMIT), json_fields.whole(files.len()), json_fields.whole(p.singles.len()), json_fields.whole(p.pairs.len())]
+        values: [
+            json_fields.string(compiler)
+            told
+            json_fields.string(plan_dir)
+            json_fields.strings(plan.digests(plan_dir)?)
+            json_fields.whole(workers.JOBS)
+            json_fields.whole(child.LIMIT)
+            json_fields.whole(files.len())
+            json_fields.whole(p.singles.len())
+            json_fields.whole(p.pairs.len())
+        ]
     )
     written(out + "/run.json", lines: [json_fields.written(run)])?
     process.remove_file(workers.job_path())?
