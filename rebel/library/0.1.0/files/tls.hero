@@ -600,6 +600,29 @@ test "client_over: the loopback server over a connection of net"
         if !io.is_closed(inner)
             io.close(@inner).must()
 
+# A handshake begun and failed over a connection of `net`: the peer writes
+# what is no TLS record and closes its writing side, so the client's first
+# read finds no record. The connection stays the caller's, open, and its
+# close must succeed, where a layer that had closed it would fail `closed`;
+# on macOS `client_over` fails `unsupported` before beginning (defect 2635).
+test "client_over: a peer that speaks no TLS fails the handshake and leaves inner the caller's, open (defect 2635)"
+    if is_available()
+        two @= net.pair(deadline_ms: 10_000).must()
+        io.write_text(two.second.stream, text: "no TLS record here\r\n").must()
+        net.close_write(two.second).must()
+        secured = client_over(@two.first.stream, host: "localhost", client: Client(roots: fixture.ROOT, protocols: []))
+
+        match secured
+            .ok s =>
+                stream @= s
+                io.close(@stream).must()
+                assert false
+            .err e => assert e.code != INVALID
+
+        assert !io.is_closed(two.first.stream)
+        io.close(@two.first.stream).must()
+        io.close(@two.second.stream).must()
+
 # A server presenting a certificate for `localhost` on a port the system
 # chooses, and a client of this process on a thread of its own reaching it.
 test "listen: on the loopback address, a port the system chooses"
