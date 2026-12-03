@@ -196,7 +196,7 @@ function name_of(t: Token) -&gt; str
           Rebel is the library this project writes for Heroes, from scratch and in Heroes: {{rebelPackages}} packages, among them text, time zones, the network, databases and cryptography. It is optional. The compiler is written without it, and a program that does not take it carries none of it.
         </p>
         <p>
-          With Rebel the project has written {{rebelApplications}} applications, more than {{rebelApplicationLinesK}}k lines of Heroes in all. Many do the same kind of work as a well-known program: SQLite, Redis, git, etcd, Keycloak, Envoy, Kafka, Meilisearch. <mark>They are written in Heroes, not wrapped around the original.</mark> Each has a recorded demo session, which a check runs again and compares with the recording whenever Rebel or the program changes.
+          With Rebel the project has written {{rebelApplications}} applications, more than {{rebelApplicationLinesK}}k lines of Heroes in all. Those modelled on familiar programs <mark>implement the features they borrow in Heroes</mark>. Each application has a recorded demo. Whenever Rebel or the application changes, a test reruns the demo and checks its output against the recording.
         </p>
         <p class="more">
           <a href="/rebel/apps/">All {{rebelApplications}} applications&nbsp;&rarr;</a><span class="sep">&nbsp;&middot;</span> <a href="/rebel/packages/">the packages, layer by layer&nbsp;&rarr;</a>
