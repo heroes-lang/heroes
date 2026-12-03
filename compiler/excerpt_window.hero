@@ -27,7 +27,7 @@ use shown_char
 use source
 use token
 
-# The widest line an excerpt prints whole, in columns: `print/fmt`'s
+# The widest line an excerpt prints whole, in columns: `print/around`'s
 # `WIDTH`, the width of every line the formatter writes where it can break.
 constant SHOWN: i64
     120

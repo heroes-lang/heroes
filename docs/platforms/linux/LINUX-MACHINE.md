@@ -154,12 +154,34 @@ name is the only thing that changes between the two machines:
 
 ```
 docker run --rm -v "$PWD":/src:ro heroes-linux bash -c '
-  tar -C /src --exclude=.git --exclude=build -cf - . | tar -xf -
+  tar -C /src --exclude=./.git --exclude=./build --exclude=./.claude/worktrees \
+    --exclude=./heroes --exclude=./heroes-next --exclude=./heroes-from-seed \
+    --exclude=./site/node_modules -cf - . | tar -xf -
   clang -I runtime seed/heroes.c runtime/runtime.c -o heroes
   ./heroes test examples/ctime/main.hero'
 
 docker run --rm -v "$PWD":/src:ro heroes-linux-arm64 bash -c '…the same body…'
 ```
+
+**Every pattern of the copy opens `./`**, since 2026-12-03 (defect 2862).
+GNU tar matches an `--exclude` pattern with no slash against every part of a
+member's name, so the line's `--exclude=build` of 2026-09-03, meant for the
+root's cache, dropped every tracked folder named `build` as well, Rebel's
+`rebel/library/0.1.0/files/sql/build/` and `rebel/examples/build/` among them,
+and a Rebel program measured here failed to build (`error[unknown_package_module]`).
+With `tar -C /src … .` every member's name opens `./`, so an anchored pattern
+names the one folder or file at the root and nothing beneath another folder
+(measured that day with GNU tar 1.35 in `heroes-linux` on a planted tree: its
+nested `build` folders and a nested `heroes` folder kept, the root's left out).
+The patterns are what the root's `.gitignore` keeps on the Mac and a run here
+rebuilds or never reads: the cache, the three compilers, the site's npm
+packages, and the lanes under `.claude/worktrees/`, which a copy of the tree
+leaves out by name (`.claude/rules/records.md` § Working in lanes). The old
+line, run on the same planted tree, shipped a lane's sources, the three
+compilers and the site's packages, and dropped the nested `build` folders.
+`records/copies` holds every `tar` line of a living document to it: each
+pattern anchored, none naming a path git tracks, and a copy of `.` leaving out
+`./.claude/worktrees`.
 
 **The copy is also what frees the tree**, and that is worth stating because it
 is not obvious: the `tar` finishes in seconds and everything after it reads the
@@ -173,7 +195,7 @@ The copy is **3.8 s for 273 MB**; the seed build is **6.1 s** (3.5 s on the Mac,
 7.7 s on the Windows box). `--rm` discards the copy with the container, which
 is the point: nothing this machine builds survives into the Mac's tree.
 
-**Drop `--exclude=.git` when the run is the net's own tests or the `records`
+**Drop `--exclude=./.git` when the run is the net's own tests or the `records`
 suite.** Both ask git: the citation test for its ignore rules, `records` for
 the commits and tags. Without `.git` the net prints *the record checks could
 not run* and the own tests carry one red case, and neither is a defect of the

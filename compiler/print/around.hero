@@ -32,6 +32,35 @@ record Place
     all: bool
     enclosed: bool
 
+# Where a line stops being one line. Not a language rule — one
+# constant, and the only thing that decides single- versus multi-line
+# literals (§4.9 leaves the choice to the formatter on purpose).
+# `print/fmt.hero`'s until 2026-12-03, when an element of an opened
+# bracket began to ask it too (`placed`, defect 2881).
+#
+# 88 until 2026-08-28, then 120 by author instruction. The 88 was never
+# adjudicated either — https://github.com/heroes-lang/heroes/issues/47 fixed it with `—` in the panel
+# column, and panel 007 ruled on WHERE a line may break (inside brackets
+# only), never on how wide. What the number buys is measured in the
+# commit that moved it: at 88 the canonical form of `compiler/` was
+# +19.7% longer than the source, and the breaking is what made a run of
+# match arms stop being a run — every non-fixpoint in defect 004
+# began with a line this constant decided to break.
+constant WIDTH: i64
+    120
+
+# The place of an element on a line of its own in an opened bracket,
+# `head` before it at `indent` and `after` it: opened as the outermost
+# bracket is where that line would pass WIDTH, never on the author's line
+# breaks, so the same tree prints one way. Until 2026-12-03 (defect 2881)
+# only a comment opened it, and `count({...})` with six entries an author
+# wrote one a line came out as one line of 185 columns, where the same map
+# bound to a name kept one a line.
+function placed(c: elements.Code, item: elements.Element, head: str, indent: i64, taken: i64, keeps: bool, after: str) -> Place
+    text = head + parens.wrapped(c.tree, c.s, id: item.value, needed: item.needed) + after
+    long = indent + text.chars().len() > WIDTH
+    return Place(needed: item.needed, open: long, taken: taken, all: keeps, enclosed: true)
+
 # Where a value's statement ends: the author's outermost `)` around it, or
 # its own end. A comment before that is inside the value.
 function reach(f: page.Fmt, tree: ast.Ast, value: i64) -> i64

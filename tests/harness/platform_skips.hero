@@ -137,6 +137,9 @@ constant RAW_SYSCALL_ON_WINDOWS: str
 constant SYS_WAIT_ON_WINDOWS: str
     "`sys/wait.h` is POSIX's, and the Windows target's C library has none (the box's `sys/` holds `locking.h`, `stat.h`, `timeb.h`, `types.h` and `utime.h`, `.claude/rules/platforms.md`), so the case's header, which waits for the child its signal is sent to, is refused at its `#include <sys/wait.h>` (`zig cc` 0.15.2 for x86_64-windows-gnu and aarch64-windows-gnu on this Mac, 2026-11-25, each case's unit as the compiler emits it, under `-I runtime` and the case's folder; MSVC's headers, the CI's Windows target, unrun), and it is built nowhere there (defect 2583; defect 2811)"
 
+constant PTHREAD_ORDER_ON_WINDOWS: str
+    "the case orders its thread against `main`'s return through its own header, `fixedbugs-2863-a-thread-ordered-by-what-it-waits-on.h`, which waits with POSIX's mutex and condition and joins the thread by `pthread_join` (`pthread.h`), so the end it waits for is the system's own; the Windows target's C is MSVC's, whose library has no `pthread.h` (unrun there, and `zig cc` 0.15.2 answered `FileNotFound` for every file on this Mac that day, `stdint.h` alone included, so neither Windows target was read), and until 2026-12-03 every one of these cases bound `unistd.h` for its `usleep` and was skipped there as a header the machine lacks; it is built nowhere there (defect 2863)"
+
 constant PIPE_ON_WINDOWS: str
     "`pipe` is POSIX's (`unistd.h`), and the Windows target's C declares none, its C library's being `_pipe` in `io.h` (mingw-w64's `io.h:217`, as zig carries it), so the case's header, which blocks a thread printing into a pipe nobody reads, is refused at `pipe`, a call to an undeclared function (`zig cc` 0.15.2 for x86_64-windows-gnu and aarch64-windows-gnu on this Mac, 2026-11-25, each case's unit as the compiler emits it, under `-I runtime` and the case's folder; MSVC's headers, the CI's Windows target, unrun), and it is built nowhere there (defects 2552, 2587, 2600 and 2606; defect 2811)"
 
@@ -511,6 +514,18 @@ function unbuildable_on_windows() -> [Skip]
         Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-swapping-other-contexts-at-a-swapcontexts-first-instructions-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-a-signal-taken-inside-another-handlers-entry-keeps-the-handlers-record-whole.hero", why: SIGJMP_BUF_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-3043-handlers-nested-past-the-runtimes-record-each-return-whole.hero", why: SIGJMP_BUF_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2552-a-finished-thread-a-library-started-as-a-handles-life-is-told-as-a-thread.case/main.hero", why: PTHREAD_ORDER_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.hero", why: PTHREAD_ORDER_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-a-library-starts-as-a-handles-life-is-told-as-a-thread.case/main.hero", why: PTHREAD_ORDER_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-finished-and-never-joined-is-told-as-finished.hero", why: PTHREAD_ORDER_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.hero", why: PTHREAD_ORDER_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-holding-no-block-when-main-returns-is-told-never-passed-in-silence.hero", why: PTHREAD_ORDER_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-still-running-holding-a-str-when-main-returns-is-the-programs-mistake.hero", why: PTHREAD_ORDER_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-that-has-not-built-its-str-yet-when-main-returns-is-told.hero", why: PTHREAD_ORDER_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero", why: PTHREAD_ORDER_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.hero", why: PTHREAD_ORDER_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2863-a-thread-held-is-told-still-running-however-late-main-returns.hero", why: PTHREAD_ORDER_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2863-a-thread-that-ends-late-is-told-finished-once-main-has-waited-for-its-end.hero", why: PTHREAD_ORDER_ON_WINDOWS)
     ]
 
 # Why the program at `source` is not built on this machine: one of
@@ -980,7 +995,11 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # on the CI's Windows x86-64 leg, run 47080587469 at `f4b5f93e7`, the tag
     # `v0.7.0`, 2026-12-03; the repair did not list it (`SIGJMP_BUF_ON_WINDOWS`;
     # defect 3048).
-    assert unbuildable_on_windows().len() == 303
+    # Then the 12 of lane b40-misc (defect 2863), defect 2552's cases ordered
+    # against `main`'s return by a header of their own, which waits with
+    # `pthread.h`, MSVC's library having none (unrun on either Windows target,
+    # `PTHREAD_ORDER_ON_WINDOWS` says why).
+    assert unbuildable_on_windows().len() == 315
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

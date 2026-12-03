@@ -27,6 +27,7 @@ use shell
 use strings
 use superseded
 use text_scope
+use tree_copy
 
 # Dated records: a panel, a journal, a measurement, a defect report, a
 # story beat, a golden fixture, the design log. They KEEP the identifiers
@@ -1184,6 +1185,11 @@ function run_all(scratch: str, only: str) -> report.Report?
     # ignores are refused where code ci.yml runs and texts.yml does not names
     # one of them, and where the two workflows say otherwise than this check.
     text_scope.check(@r, present: walked)
+
+    # **The copies of the tree a living document tells somebody to make**
+    # (defect 2862, `tree_copy.hero`): each pattern of a `tar` copy anchored
+    # at the root, none leaving out a path git lists, the lanes left out.
+    tree_copy.check(@r, living: living, present: walked)
 
     # **M-rebel-library's final check** (2026-11-19, `superseded.hero`): the
     # new sentence in its homes, the retired wordings and `core` as a package
@@ -2820,6 +2826,7 @@ function named(@r: report.Report, living: [str])
     for name in REFUSED
         known[name] @ true
 
+    opening = openers(table: table, refused: REFUSED)
     unknown: [str] @= []
 
     for path in living
@@ -2830,7 +2837,7 @@ function named(@r: report.Report, living: [str])
         if text.is_err()
             continue
 
-        for name in names_used(text.must())
+        for name in names_used(text: text.must(), opening: opening)
             if known[name].is_err()
                 unknown @ unknown.push("    " + path + ": " + name)
 
@@ -4435,6 +4442,7 @@ function expectations(@r: report.Report, scratch: str)
     if listing.is_err()
         report.keep_failure(@r, label: "records/expected", detail: "  cannot walk tests/golden")
         return
+    opening = openers(table: alias_table(), refused: REFUSED)
     offenders: [str] @= []
 
     for path in listing.must()
@@ -4449,7 +4457,7 @@ function expectations(@r: report.Report, scratch: str)
         if !found.is_err()
             offenders @ offenders.push("    " + path + ": " + found.must())
 
-        for name in names_used(text.must())
+        for name in names_used(text: text.must(), opening: opening)
             offenders @ offenders.push("    " + path + ": " + name)
 
     if offenders.len() > 0
@@ -5541,8 +5549,20 @@ function numbered_in(text: str) -> str?
 
     return fail(code: "none", msg: "no numbered milestone")
 
-# Every `M-<name>` in the text, with a trailing hyphen left to the prose.
-function names_used(text: str) -> [str]
+# Every `M-<name>` in the text that may be a milestone's, with a trailing
+# hyphen left to the prose.
+#
+# **Two words or more after the `M-` are read whatever word opens them**, the
+# shape `.claude/rules/records.md` § Milestone identifiers gives every id, so
+# a new milestone written with no row is told. **One word is read only where
+# it opens a name `openers` holds**, a row of the alias table or a refused
+# name: `M-harness` cut short of `M-harness-port` is told, and `M-language` is
+# read and known, while another standard's word is prose. Since 2026-12-03
+# (defect 2880): an emulator's message quoted the RISC-V privileged
+# specification, `environment call from M-mode` (its modes are `M-mode`,
+# `S-mode` and `U-mode`), and `records/names` read `M-mode` as an id with no
+# row, as it read every `M-` before a lower-case letter in any file.
+function names_used(text: str, opening: {str: bool}) -> [str]
     found: [str] @= []
     i: i64 @= 0
 
@@ -5556,12 +5576,41 @@ function names_used(text: str) -> [str]
             while last > i + 2 && text[last - 1] == 45
                 last @ last - 1
 
-            found @ found.push(text.slice(from: i, to: last))
+            name = text.slice(from: i, to: last)
+
+            # Longer than its first word is two words or more, since the
+            # trailing hyphens are left to the prose above.
+            if opening_word(name) != name || !opening[name].is_err()
+                found @ found.push(name)
             i @ last
         else
             i @ i + 1
 
     return found
+
+# The one-word forms `names_used` reads as a milestone's: the `M-` and first
+# word of every row of the alias table and of every refused name.
+function openers(table: [str], refused: [str]) -> {str: bool}
+    out: {str: bool} @= {}
+
+    for name in table
+        out[opening_word(name)] @ true
+
+    for name in refused
+        out[opening_word(name)] @ true
+
+    return out
+
+# `M-` and the first word of a name: `M-harness` of `M-harness-port`, and a
+# name of one word itself.
+function opening_word(name: str) -> str
+    if name.len() < 3
+        return name
+    at = strings.index_of(text: name.slice(from: 2, to: name.len()), needle: "-")
+
+    if at.is_err()
+        return name
+    return name.slice(from: 0, to: at.must() + 2)
 
 # Whether this file is one that quotes the retired spelling on purpose.
 function quoting(path: str) -> bool
@@ -5961,13 +6010,38 @@ function italian_line(line: str) -> bool
     return marked >= 4 && marked * 100 >= 25 * words.len()
 
 test "names_used reads a name and leaves the prose alone"
-    assert names_used("M-harness-port is next") == ["M-harness-port"]
-    assert names_used("see M-selfhost-fixpoint — and M-bootstrap-archive").len() == 2
+    none: {str: bool} = {}
+    assert names_used(text: "M-harness-port is next", opening: none) == ["M-harness-port"]
+    assert names_used(text: "see M-selfhost-fixpoint — and M-bootstrap-archive", opening: none).len() == 2
 
     # A trailing hyphen belongs to the prose, not to the name.
-    assert names_used("the M-harness-port- dash")[0] == "M-harness-port"
-    assert names_used("ARM-based").len() == 0
-    assert names_used("no names here").len() == 0
+    assert names_used(text: "the M-harness-port- dash", opening: none)[0] == "M-harness-port"
+    assert names_used(text: "ARM-based", opening: none).len() == 0
+    assert names_used(text: "no names here", opening: none).len() == 0
+
+# Defect 2880, 2026-12-03: `rebel/examples/rv32/cpu/trap.hero` told `mcause` 11
+# in the RISC-V privileged specification's words, `environment call from
+# M-mode`, and `records/names` refused the file for `M-mode`, a name with no
+# row. The table and the refusals below are this test's own, so it holds the
+# rule whatever rows the real table gains.
+test "fixedbugs: one word after M- is read as a milestone only where it opens a name of the table or the refusals (defect 2880)"
+    opening = openers(table: ["M-rebel-library", "M-harness-port"], refused: ["M-language", "M-language-shootout"])
+
+    # Another standard's word: RISC-V's modes, an editor's key, CLDR's skeleton.
+    assert names_used(text: "environment call from M-mode", opening: opening).len() == 0
+    assert names_used(text: "S-mode, U-mode and M-mode; press M-x; the skeleton `M-d`", opening: opening).len() == 0
+
+    # A word that opens a name is read, so a name cut short is still told, and
+    # a refused name of one word is read to be known.
+    assert names_used(text: "see M-rebel for the rest", opening: opening) == ["M-rebel"]
+    assert names_used(text: "the M-harness- dash", opening: opening) == ["M-harness"]
+    assert names_used(text: "M-language, refused", opening: opening) == ["M-language"]
+
+    # Two words or more are a name's shape, read whatever word opens them.
+    assert names_used(text: "an M-mode-only trap, M-harness-port", opening: opening) == ["M-mode-only", "M-harness-port"]
+    assert opening_word("M-rebel-packages-manager") == "M-rebel"
+    assert opening_word("M-debugger") == "M-debugger"
+    assert opening_word("M-") == "M-"
 
 test "the alias table is read out of the ROADMAP"
     table = alias_table()

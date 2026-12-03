@@ -6,15 +6,24 @@
 # missed a wait, and was told of a handle it never wrote.
 # Cause: the handle balance was read while a slot waited unjoined. The thread
 # table is asked first, so the finished thread is told as one nobody joined.
+# Ordered since 2026-12-03 (defect 2863): `main` slept 200 ms and the thread
+# was trusted to have finished by then, a race a loaded leg could lose. The
+# thread now says it is done (`worker_reached`) and `main` waits for its END
+# (`wait_ended`, the system's join of it, which follows the runtime's mark),
+# so it is finished when `main` returns, on every leg and at every level.
 use waited
 
-extern "unistd.h"
-    function usleep(useconds: u32) -> i32
+extern "fixedbugs-2863-a-thread-ordered-by-what-it-waits-on.h"
+    function worker_reached() -> i64
+    function wait_ended() -> i64
 
 function quick(n: i64) -> i64
+    _ = worker_reached()
     return n + 1
 
 function main()
     t = waited.start(body: quick, arg: 7)
-    _ = usleep(useconds: 200000)
+
+    if wait_ended() != 0
+        print("the system refused to wait for the thread's end")
     print("started ", t.handle, ", finished, never waited for")

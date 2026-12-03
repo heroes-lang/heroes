@@ -1,0 +1,31 @@
+# Fixed 2026-12-03, defect 2863: a thread held where it stands, and a `main`
+# that returns LATE, as a loaded leg runs one.
+# Symptom: defect 2552's cases of a thread still running slept it 1 to 2 s
+# against `main`'s 200 to 300 ms; with `main` 2.5 s late, as here, the end of
+# `main` read `0 of them still running` where they say 1 (the lane's
+# reproduction, `main` delayed by the `usleep` below).
+# Cause: a sleep orders nothing. The thread says where it stands
+# (`worker_reached`) and is held there on what nothing ever gives it (`hold`),
+# so however late `main` returns, the thread still runs, holding its `str`.
+extern "unistd.h"
+    function usleep(useconds: u32) -> i32
+
+extern "fixedbugs-2863-a-thread-ordered-by-what-it-waits-on.h"
+    function worker_reached() -> i64
+    function wait_reached() -> i64
+    function hold() -> i64
+
+extern "hero_os.h"
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+
+function busy(n: i64) -> i64
+    word = "held by a thread " + n.to_str()
+    _ = worker_reached()
+    _ = hold()
+    return word.len()
+
+function main()
+    handle = hero_thread_spawn(body: busy, arg: 7)
+    _ = wait_reached()
+    _ = usleep(useconds: 2500000)
+    print("started ", handle, ", held, main late")

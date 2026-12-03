@@ -5,19 +5,29 @@
 # depended on what the worker held at that instant, nothing yet.
 # Cause: a balance was asked where a thread was the question. The thread is
 # told as running, whatever it has built so far.
-extern "unistd.h"
-    function usleep(useconds: u32) -> i32
+# Ordered since 2026-12-03 (defect 2863): the thread slept 500 ms before its
+# `str` and 1 s after it, and `main` returned at once, so whether it had built
+# its `str`, and whether it still ran, when `main` returned were races a
+# loaded leg could lose. The thread now says it has started (`worker_reached`)
+# and is held there, before its `str`, on what nothing ever gives it (`hold`),
+# and `main` waits until it has started (`wait_reached`): still running, no
+# `str` built, on every leg and at every level.
+extern "fixedbugs-2863-a-thread-ordered-by-what-it-waits-on.h"
+    function worker_reached() -> i64
+    function wait_reached() -> i64
+    function hold() -> i64
 
 extern "hero_os.h"
     function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
     function hero_thread_join(handle: i64) -> i64
 
 function busy(n: i64) -> i64
-    _ = usleep(useconds: 500000)
+    _ = worker_reached()
+    _ = hold()
     word = "held by a thread " + n.to_str()
-    _ = usleep(useconds: 1000000)
     return word.len()
 
 function main()
     handle = hero_thread_spawn(body: busy, arg: 7)
+    _ = wait_reached()
     print("started ", handle, ", never joined, still running")
