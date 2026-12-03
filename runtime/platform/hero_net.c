@@ -2026,7 +2026,7 @@ static hero_net_fd hero_net_try_listen(const struct addrinfo *at, int64_t *code)
 #define HERO_NET_SELF_TRIES 3
 
 /* The platform's number for a refused connection, which a connection made to
- * itself is answered with (`hero_net_connect_once`). */
+ * itself is answered with (`hero_net_begin`, `hero_net_settle`). */
 #if defined(_WIN32)
 #define HERO_NET_REFUSED_CODE WSAECONNREFUSED
 #else
@@ -2068,154 +2068,399 @@ static bool hero_net_to_itself(hero_net_fd fd, const struct addrinfo *at) {
     return false;
 }
 
-/* One socket's try of `hero_net_try_connect`, `*itself` set where the system
- * gave the socket the port it connects to (`hero_net_to_itself`): that
- * failure's own kind and number then, and a connection made to itself given
- * back, never handed on, `HERO_NET_REFUSED`. A stop and a deadline end the
- * connect and are never tried again. The connection is asked for on a
- * non-blocking socket, which takes a slot of its own at once, a slot no
- * handle of the program names yet, so its wait is every call's wait and no
- * close can end it; it ends writable or failed, the system's own answer read
- * each time (`hero_net_pending_error`), and always after the look at its
- * writability, never before (below). On Windows the wait looks every
- * slice whatever stands, for the refusal its `WSAPoll` did not report before
- * version 2004. */
-static hero_net_socket *hero_net_connect_once(const struct addrinfo *at, int64_t deadline, int64_t *kind, int64_t *code, bool *itself) {
-    hero_net_fd fd = hero_net_made(at, code);
+/* -- A CONNECTION RACED OVER THE NAME'S ADDRESSES (defect 2603) -----------
+ *
+ * A name may have several addresses, `localhost` both `::1` and `127.0.0.1`,
+ * and one of them may answer slowly: on Windows a connect refused takes about
+ * two seconds (2,046 ms, measured on the box by a C probe, 2026-11-19), and
+ * on any system an address no packet comes back from takes as long as the
+ * system allows. Asked one after another within one time, the slow first
+ * address spent the time and the next was never asked: Rebel's `nats` test,
+ * dialling `localhost` within under two seconds a server listening on IPv4
+ * alone, waited at steps 35 and 53. So the addresses are raced, RFC 8305's
+ * Happy Eyeballs (read 2026-12-03): the resolver's first address is asked at
+ * once, and each next one `HERO_NET_STAGGER_NS` after the one before, the
+ * two families taking turns, each in the resolver's order (§ 4's
+ * interleaving, `hero_net_order`); every attempt in flight is waited for
+ * together, and the first connection made is kept, the others closed. Where
+ * an attempt fails, the next address is asked at once, as it was where they
+ * were asked one after another: § 5's 10 ms between two attempts is kept
+ * between two in flight together, and a failed one is in flight no more.
+ * The time is one for the whole race. Where every address fails, the failure
+ * kept is the one of the address asked last, as it was where they were asked
+ * one after another. */
 
-    if (fd == HERO_NET_NO_FD) {
-        *kind = hero_net_kind_of(*code);
-        return NULL;
-    }
-    bool at_once = connect(fd, at->ai_addr, (hero_net_len)at->ai_addrlen) == 0;
+/* How long an attempt has alone before the next address is asked beside it:
+ * RFC 8305's Connection Attempt Delay at its recommended default, 250 ms
+ * (§ 5). */
+#define HERO_NET_STAGGER_NS INT64_C(250000000)
 
-    if (!at_once) {
-        *code = hero_net_os_code();
-        if (!hero_net_connecting(*code)) {
-            *itself = hero_net_to_itself(fd, at);
-            (void)hero_net_close_fd(fd);
+/* The most attempts in flight at once: a name with more addresses asks the
+ * next one as an attempt ends. */
+#define HERO_NET_RACE_MOST 8
+
+/* One address's attempt: the socket its connection is being made on, the
+ * address, the sockets it has had (`HERO_NET_SELF_TRIES` at the most), and
+ * its place in the resolver's answer. */
+typedef struct {
+    hero_net_fd fd;
+    const struct addrinfo *at;
+    int tries;
+    int rank;
+} hero_net_attempt;
+
+/* How an attempt stands after a look. */
+typedef enum {
+    /* Its connection is still being made, its socket in `fd`. */
+    HERO_NET_ATTEMPT_PENDING,
+    /* Its connection is made, its socket in `fd`. */
+    HERO_NET_ATTEMPT_MADE,
+    /* It failed, its kind and number given, its socket closed. */
+    HERO_NET_ATTEMPT_FAILED
+} hero_net_standing;
+
+/* A new socket for `a`'s address asking for the connection, non-blocking:
+ * pending, made at once, or failed with its kind in `kind` and the
+ * platform's number in `code`, its socket closed. A socket the system gave
+ * the very port it connects to is no answer about that port
+ * (`hero_net_to_itself`): it is closed and another socket asks again, given
+ * another port, up to `HERO_NET_SELF_TRIES` sockets for the address, the
+ * last one's answer kept, a connection made to itself told
+ * `HERO_NET_REFUSED`. Until then, on Darwin, a connect to a TLS listener's
+ * port just closed was `failed` ("the system failed, its error 22") in 7
+ * rounds of 80,000, eight programs at once on a Mac, and one steered onto
+ * its own port in 500 of 500 (defect 2623). */
+static hero_net_standing hero_net_begin(hero_net_attempt *a, int64_t *kind, int64_t *code) {
+    while (a->tries < HERO_NET_SELF_TRIES) {
+        hero_net_fd fd = hero_net_made(a->at, code);
+
+        a->tries += 1;
+        if (fd == HERO_NET_NO_FD) {
             *kind = hero_net_kind_of(*code);
-            return NULL;
+            return HERO_NET_ATTEMPT_FAILED;
+        }
+        if (connect(fd, a->at->ai_addr, (hero_net_len)a->at->ai_addrlen) == 0) {
+            if (!hero_net_to_itself(fd, a->at)) {
+                a->fd = fd;
+                return HERO_NET_ATTEMPT_MADE;
+            }
+            (void)hero_net_close_fd(fd);
+            *kind = HERO_NET_REFUSED;
+            *code = HERO_NET_REFUSED_CODE;
+            continue;
+        }
+        *code = hero_net_os_code();
+        if (hero_net_connecting(*code)) {
+            a->fd = fd;
+            return HERO_NET_ATTEMPT_PENDING;
+        }
+        bool itself = hero_net_to_itself(fd, a->at);
+
+        (void)hero_net_close_fd(fd);
+        *kind = hero_net_kind_of(*code);
+        if (!itself) {
+            return HERO_NET_ATTEMPT_FAILED;
         }
     }
-    hero_net_socket *handle = hero_net_keep(fd);
+    return HERO_NET_ATTEMPT_FAILED;
+}
 
-    if (handle != NULL && at_once && hero_net_to_itself(fd, at)) {
-        *itself = true;
-        (void)hero_net_close(handle);
+/* How `a`'s connection stands at a look, asked with no wait: made where its
+ * socket is writable with no failure pending, failed where one is pending,
+ * its socket closed, else still pending. Writable first, then its pending
+ * error: a wake may come with nothing behind it, and the error read then is
+ * 0 while the connection is still being made; one that fails before a look
+ * at its writability after that read is writable to `poll` too, POLLHUP on
+ * Darwin, and was taken for one made, its first send told RESET (measured on
+ * Darwin and Linux arm64, M-rebel-library step 87b). Writable before the
+ * error is read means the connection ended, made or failed, by then, so the
+ * error read after it is the one it ended with. The error is read whatever
+ * the wait said, for the refusal Windows' `WSAPoll` did not report before
+ * version 2004. A connection that ended on the very port it asked for is
+ * asked again on a new socket, as `hero_net_begin` asks. */
+static hero_net_standing hero_net_settle(hero_net_attempt *a, int64_t *kind, int64_t *code) {
+    bool ended = hero_net_writable_now(a->fd);
+    int64_t said = hero_net_pending_error(a->fd);
+
+    if (said == 0 && !ended) {
+        return HERO_NET_ATTEMPT_PENDING;
+    }
+    bool itself = hero_net_to_itself(a->fd, a->at);
+
+    if (said == 0 && !itself) {
+        return HERO_NET_ATTEMPT_MADE;
+    }
+    (void)hero_net_close_fd(a->fd);
+    a->fd = HERO_NET_NO_FD;
+    if (said != 0) {
+        *code = said;
+        *kind = hero_net_kind_of(said);
+    } else {
         *kind = HERO_NET_REFUSED;
         *code = HERO_NET_REFUSED_CODE;
+    }
+    if (itself && a->tries < HERO_NET_SELF_TRIES) {
+        return hero_net_begin(a, kind, code);
+    }
+    return HERO_NET_ATTEMPT_FAILED;
+}
+
+/* One slice of a wait on the `count` attempts in flight, for the first whose
+ * connection ends, made or failed, beside the stop's pipe where it is armed:
+ * the wait in slices `hero_net_wait_slice` waits on one socket, held to
+ * `HERO_NET_SLICE_MS` so the stop is looked at between slices on Windows,
+ * and cut short at `until` on the clock `hero_net_now` reads (0 for none),
+ * the deadline or the next address's turn, whichever is sooner; a time
+ * already passed looks without waiting. The sockets are no slot's while the
+ * connection is being made, so no call of the program reaches them. */
+static hero_net_waited hero_net_wait_flight(const hero_net_attempt *flight, int count, int64_t until, int64_t *code) {
+    int timeout = HERO_NET_SLICE_MS;
+
+    if (until != 0) {
+        int64_t left = hero_net_left(until);
+
+        if (left == 0) {
+            timeout = 0;
+        } else if (left / 1000000 + 1 < HERO_NET_SLICE_MS) {
+            timeout = (int)(left / 1000000 + 1);
+        }
+    }
+#if defined(_WIN32)
+    WSAPOLLFD all[HERO_NET_RACE_MOST];
+
+    for (int i = 0; i < count; i += 1) {
+        all[i].fd = flight[i].fd;
+        all[i].events = POLLWRNORM;
+        all[i].revents = 0;
+    }
+    int ready = WSAPoll(all, (ULONG)count, timeout);
+#else
+    struct pollfd all[HERO_NET_RACE_MOST + 1];
+
+    for (int i = 0; i < count; i += 1) {
+        all[i].fd = flight[i].fd;
+        all[i].events = POLLOUT;
+        all[i].revents = 0;
+    }
+    /* A negative descriptor, the stop unarmed, is one `poll` passes over. */
+    all[count].fd = atomic_load(&hero_net_stop_in);
+    all[count].events = POLLIN;
+    all[count].revents = 0;
+    int ready = poll(all, (nfds_t)count + 1, timeout);
+#endif
+
+    if (ready < 0) {
+        int64_t failed = hero_net_os_code();
+
+        if (hero_net_interrupted(failed)) {
+            return HERO_NET_WAIT_PASSED;
+        }
+        *code = failed;
+        return HERO_NET_WAIT_FAILED;
+    }
+    if (hero_net_stopping()) {
+        return HERO_NET_WAIT_STOPPED;
+    }
+    return ready > 0 ? HERO_NET_WAIT_READY : HERO_NET_WAIT_PASSED;
+}
+
+/* Takes the attempt at `i` out of the `*count` in flight, keeping the
+ * others in the order they were asked. */
+static void hero_net_landed(hero_net_attempt *flight, int *count, int i) {
+    for (int j = i + 1; j < *count; j += 1) {
+        flight[j - 1] = flight[j];
+    }
+    *count -= 1;
+}
+
+/* The order the race asks the addresses in: the resolver's first, then the
+ * two families taking turns, each in the resolver's order (RFC 8305 § 4).
+ * `mine` is the next address of the first one's family, `other` the next of
+ * any other family, and `theirs` says whose turn it is. */
+typedef struct {
+    const struct addrinfo *mine;
+    const struct addrinfo *other;
+    int family;
+    bool theirs;
+} hero_net_order;
+
+/* The first address from `at` on whose family is `family` where `same`, or
+ * is not where not; NULL where none is. */
+static const struct addrinfo *hero_net_of_family(const struct addrinfo *at, int family, bool same) {
+    while (at != NULL && (at->ai_family == family) != same) {
+        at = at->ai_next;
+    }
+    return at;
+}
+
+/* The order of `found`'s addresses, its first one asked first. */
+static hero_net_order hero_net_order_of(const struct addrinfo *found) {
+    hero_net_order order = { found, NULL, 0, false };
+
+    if (found != NULL) {
+        order.family = found->ai_family;
+        order.other = hero_net_of_family(found, order.family, false);
+    }
+    return order;
+}
+
+/* The next address to ask, NULL once every one has been asked. */
+static const struct addrinfo *hero_net_order_next(hero_net_order *order) {
+    bool theirs = (order->theirs && order->other != NULL) || order->mine == NULL;
+    const struct addrinfo *at = theirs ? order->other : order->mine;
+
+    if (at == NULL) {
         return NULL;
     }
-    if (handle == NULL || at_once) {
-        *kind = hero_net_kind;
-        *code = hero_net_os;
-        return handle;
+    if (theirs) {
+        order->other = hero_net_of_family(at->ai_next, order->family, false);
+    } else {
+        order->mine = hero_net_of_family(at->ai_next, order->family, true);
     }
-    hero_net_fd same = HERO_NET_NO_FD;
-    hero_net_slot *slot = hero_net_take(handle, &same);
-    bool made = false;
+    order->theirs = !theirs;
+    return at;
+}
 
-    /* The time the connection must be made by (`hero_net_connect_within`,
-     * round 3), 0 for none: the slot's deadline while it is being made,
-     * which every wait below reads, taken away again once it is made. */
-    if (deadline != 0) {
-        hero_net_enter();
-        slot->deadline = deadline;
-        hero_net_leave();
-    }
-    *kind = HERO_NET_OK;
+/* Whether an address is left to ask. */
+static bool hero_net_order_left(const hero_net_order *order) {
+    return order->mine != NULL || order->other != NULL;
+}
+
+/* RFC 8305 § 5's least time between the starts of two attempts in flight
+ * together, 10 ms, kept where an attempt failed and the next is asked at
+ * once beside another still in flight. */
+#define HERO_NET_APART_NS INT64_C(10000000)
+
+/* A connection to one of the addresses `found` lists, raced as this
+ * section's opening says and made by `deadline` on the clock `hero_net_now`
+ * reads (0 for none), kept in a slot; or NULL with the kind in `kind` and the
+ * platform's number in `code`: `HERO_NET_STOPPED` where the stop was asked
+ * while it was being made, `HERO_NET_TIMED_OUT` where the deadline passed
+ * first, else the failure of the address asked last. A connection the
+ * system has made by the deadline is made, the time passed or not, as a
+ * call that need not wait is spared a deadline: what a time of 0 asks
+ * (`hero_net_connect_within`), which therefore asks no address after the
+ * first unless that one failed at once. */
+static hero_net_socket *hero_net_race(const struct addrinfo *found, int64_t deadline, int64_t *kind, int64_t *code) {
+    hero_net_attempt flight[HERO_NET_RACE_MOST];
+    hero_net_order order = hero_net_order_of(found);
+    int count = 0;
+    int rank = 0;
+    int kept = -1;
+    int64_t started = 0;
+    bool at_once = true;
+    hero_net_fd won = HERO_NET_NO_FD;
+    int64_t why = HERO_NET_OTHER;
+    int64_t number = 0;
+
+    *kind = HERO_NET_OTHER;
+    *code = 0;
     for (;;) {
-#if defined(_WIN32)
-        hero_net_waited waited = hero_net_stopping() ? HERO_NET_WAIT_STOPPED : hero_net_wait_slice(fd, true, deadline, code);
-#else
-        hero_net_waited waited = hero_net_stopping() ? HERO_NET_WAIT_STOPPED : hero_net_wait(slot, fd, true, code);
-#endif
+        if (hero_net_stopping()) {
+            *kind = HERO_NET_STOPPED;
+            *code = 0;
+            break;
+        }
+        int64_t now = hero_net_now();
+        int64_t gap = at_once ? HERO_NET_APART_NS : HERO_NET_STAGGER_NS;
+
+        /* The next address is asked where nothing is in flight, and else
+         * where its turn has come: the stagger after the attempt asked last,
+         * or 10 ms after it where an attempt has just failed. A clock that
+         * cannot be read gives every turn at once. */
+        if (hero_net_order_left(&order) && count < HERO_NET_RACE_MOST && (count == 0 || now < 0 || now - started >= gap)) {
+            hero_net_attempt a = { HERO_NET_NO_FD, hero_net_order_next(&order), 0, rank };
+            hero_net_standing standing = hero_net_begin(&a, &why, &number);
+
+            rank += 1;
+            if (standing == HERO_NET_ATTEMPT_MADE) {
+                won = a.fd;
+                break;
+            }
+            if (standing == HERO_NET_ATTEMPT_FAILED) {
+                if (a.rank > kept) {
+                    kept = a.rank;
+                    *kind = why;
+                    *code = number;
+                }
+                at_once = true;
+                if (count == 0 && !hero_net_order_left(&order)) {
+                    break;
+                }
+                continue;
+            }
+            flight[count] = a;
+            count += 1;
+            started = now;
+            at_once = false;
+            gap = HERO_NET_STAGGER_NS;
+        }
+        if (count == 0) {
+            if (!hero_net_order_left(&order)) {
+                break;
+            }
+            continue;
+        }
+
+        int64_t until = deadline;
+
+        if (hero_net_order_left(&order) && count < HERO_NET_RACE_MOST && now >= 0 && (until == 0 || started + gap < until)) {
+            until = started + gap;
+        }
+        hero_net_waited waited = hero_net_wait_flight(flight, count, until, &number);
 
         if (waited == HERO_NET_WAIT_STOPPED) {
             *kind = HERO_NET_STOPPED;
             *code = 0;
             break;
         }
-        if (waited == HERO_NET_WAIT_TIMED_OUT) {
-            /* A connection the system has made by the time is made, the
-             * time passed or not, as a call that need not wait is spared a
-             * deadline: what a time of 0 asks (`hero_net_connect_within`).
-             * Writable first, then its pending error, so a connection that
-             * failed between the two looks is never taken for one made. */
-            if (hero_net_writable_now(fd) && hero_net_pending_error(fd) == 0) {
-                made = true;
-                break;
+        if (waited == HERO_NET_WAIT_FAILED) {
+            *kind = hero_net_kind_of(number);
+            *code = number;
+            break;
+        }
+        /* Every attempt in flight looked at, whatever the wait said. */
+        for (int i = 0; i < count && won == HERO_NET_NO_FD;) {
+            hero_net_standing standing = hero_net_settle(&flight[i], &why, &number);
+
+            if (standing == HERO_NET_ATTEMPT_PENDING) {
+                i += 1;
+            } else if (standing == HERO_NET_ATTEMPT_MADE) {
+                won = flight[i].fd;
+                hero_net_landed(flight, &count, i);
+            } else {
+                if (flight[i].rank > kept) {
+                    kept = flight[i].rank;
+                    *kind = why;
+                    *code = number;
+                }
+                at_once = true;
+                hero_net_landed(flight, &count, i);
             }
+        }
+        if (won != HERO_NET_NO_FD) {
+            break;
+        }
+        if (deadline != 0 && hero_net_left(deadline) == 0) {
             *kind = HERO_NET_TIMED_OUT;
             *code = 0;
             break;
         }
-        if (waited == HERO_NET_WAIT_FAILED && !hero_net_interrupted(*code)) {
-            *kind = hero_net_kind_of(*code);
-            break;
-        }
-        /* Writable first, then its pending error, as at the deadline above. A
-         * wake may come with nothing behind it (the poller's, for a slot given
-         * back and issued again), and the error read then is 0 while the
-         * connection is still being made; one that fails before a look at its
-         * writability after that read is writable to `poll` too, POLLHUP on
-         * Darwin, and was taken for one made, its first send told RESET
-         * (measured on Darwin and Linux arm64, M-rebel-library step 87b).
-         * Writable before the error is read means the connection ended, made
-         * or failed, by then, so the error read after it is the one it ended
-         * with. The error is read whatever the wait said, for the refusal
-         * Windows' `WSAPoll` did not report before version 2004. */
-        bool ended = waited == HERO_NET_WAIT_READY && hero_net_writable_now(fd);
-        int64_t said = hero_net_pending_error(fd);
-
-        if (said != 0) {
-            *code = said;
-            *kind = hero_net_kind_of(said);
-            break;
-        }
-        if (ended) {
-            made = true;
+        if (count == 0 && !hero_net_order_left(&order)) {
             break;
         }
     }
-    if (*kind != HERO_NET_STOPPED && *kind != HERO_NET_TIMED_OUT && hero_net_to_itself(fd, at)) {
-        *itself = true;
-        if (made) {
-            made = false;
-            *kind = HERO_NET_REFUSED;
-            *code = HERO_NET_REFUSED_CODE;
-        }
+    for (int i = 0; i < count; i += 1) {
+        (void)hero_net_close_fd(flight[i].fd);
     }
-    if (made && deadline != 0) {
-        hero_net_enter();
-        slot->deadline = 0;
-        hero_net_leave();
-    }
-    (void)hero_net_done(slot);
-    if (!made) {
-        (void)hero_net_close(handle);
+    if (won == HERO_NET_NO_FD) {
         return NULL;
     }
-    return handle;
-}
+    hero_net_socket *handle = hero_net_keep(won);
 
-/* A connection to the address, kept in a slot, or NULL with the kind in
- * `kind` and the platform's number in `code`, `HERO_NET_STOPPED` where the
- * stop was asked while it was being made. A socket the system gave the port
- * it connects to is no answer about that port: it is closed and another
- * socket asks again, given another port, up to `HERO_NET_SELF_TRIES`
- * sockets in all, the last one's answer kept. Until then, on Darwin, a
- * connect to a TLS listener's port just closed was `failed` ("the system
- * failed, its error 22") in 7 rounds of 80,000, eight programs at once on a
- * Mac, and one steered onto its own port in 500 of 500 (defect 2623). */
-static hero_net_socket *hero_net_try_connect(const struct addrinfo *at, int64_t deadline, int64_t *kind, int64_t *code) {
-    hero_net_socket *handle = NULL;
-    bool itself = true;
-
-    for (int tries = 0; itself && tries < HERO_NET_SELF_TRIES; tries += 1) {
-        itself = false;
-        handle = hero_net_connect_once(at, deadline, kind, code, &itself);
+    if (handle == NULL) {
+        *kind = hero_net_kind;
+        *code = hero_net_os;
     }
     return handle;
 }
@@ -2259,11 +2504,10 @@ static hero_net_socket *hero_net_open(const char *address, int64_t port, bool li
     int64_t kind = HERO_NET_OTHER;
     int64_t code = 0;
 
-    /* A connection's time is one for every address: past it, no other is
-     * tried. */
-    for (const struct addrinfo *at = found; at != NULL && handle == NULL && kind != HERO_NET_STOPPED && !(deadline != 0 && kind == HERO_NET_TIMED_OUT);
-         at = at->ai_next) {
-        if (listening) {
+    if (listening) {
+        /* The first address a listener can stand on, in the resolver's
+         * order. */
+        for (const struct addrinfo *at = found; at != NULL && handle == NULL; at = at->ai_next) {
             hero_net_fd fd = hero_net_try_listen(at, &code);
 
             kind = fd == HERO_NET_NO_FD ? hero_net_kind_of(code) : HERO_NET_OK;
@@ -2272,9 +2516,11 @@ static hero_net_socket *hero_net_open(const char *address, int64_t port, bool li
                 kind = hero_net_kind;
                 code = hero_net_os;
             }
-        } else {
-            handle = hero_net_try_connect(at, deadline, &kind, &code);
         }
+    } else {
+        /* A connection's time is one for the whole race over the addresses
+         * (`hero_net_race`, defect 2603). */
+        handle = hero_net_race(found, deadline, &kind, &code);
     }
     freeaddrinfo(found);
 
