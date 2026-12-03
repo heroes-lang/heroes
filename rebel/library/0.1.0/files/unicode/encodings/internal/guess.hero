@@ -16,9 +16,15 @@
 # Chinese or Japanese, Japanese with no kana, Hangul words longer than words
 # are, and Chinese characters spaced as words are. Its plausibility is
 # `exp(-6 * mess / weight)`, the weight its characters above ASCII and a tenth
-# of the others, and its confidence its share of the plausibility of every
-# reading. A reading of UTF-8 with no error and a character above ASCII is
-# worth as much as the best, and comes first, being first in the order.
+# of the others, which orders the readings. Its confidence is its share of
+# the plausibility of every reading, each raised to `sharpness_of` the
+# sample, the weight of a single-byte reading over the bytes above ASCII: so
+# a reading's mess is counted against the bytes above ASCII, which tell the
+# readings apart, and not thinned out by the ASCII around them, which every
+# reading but UTF-16's reads alike (defect 2678). The letters' proportions
+# are still read over every letter, ASCII ones included (`judge.uncovered`).
+# A reading of UTF-8 with no error and a character above ASCII is worth as
+# much as the best, and comes first, being first in the order.
 
 use unicode/encodings/internal/judge
 use unicode/encodings/internal/machine
@@ -95,7 +101,7 @@ function ranked(data: [u8]) -> [Candidate]
         return [Candidate(number: registry.UTF_8, confidence: 1.0)]
     numbers: [i64] @= []
     texts: [str] @= []
-    worths: [f64] @= []
+    exponents: [f64] @= []
 
     for n in CANDIDATES
         if n != registry.ISO_2022_JP || has_escape(sample)
@@ -104,17 +110,41 @@ function ranked(data: [u8]) -> [Candidate]
             if read.failed_at < 0 && !holds_text(texts: texts, text: read.text)
                 numbers @ numbers.push(named(n: n, text: read.text))
                 texts @ texts.push(read.text)
-                worths @ worths.push(judge.plausibility(text: read.text, n: n))
+                exponents @ exponents.push(judge.exponent(text: read.text, n: n))
 
     if numbers.len() > 0 && numbers[0] == registry.UTF_8 && !is_ascii(sample)
-        best: f64 @= 0.0
+        exponents[0] @ highest(exponents)
+    return in_order(numbers: numbers, exponents: exponents, sharpness: sharpness_of(sample))
 
-        for w in worths
-            if w > best
-                best @ w
+# The highest of `values`, which holds one at least.
+function highest(values: [f64]) -> f64
+    best: f64 @= values[0]
 
-        worths[0] @ best
-    return in_order(numbers: numbers, worths: worths)
+    for v in values
+        if v > best
+            best @ v
+
+    return best
+
+# How much sharper the shares are than the plausibilities: the weight a
+# single-byte reading of `sample` gives it, its bytes above ASCII and a tenth
+# of the others, over its bytes above ASCII. A share raised to it measures a
+# reading's mess against the bytes above ASCII alone, as though no ASCII
+# stood around them: those bytes are what one reading reads otherwise than
+# another, and the ASCII every reading but UTF-16's reads as itself, so a
+# hundred lines of it beside the same bytes no longer thin a mess out to
+# nothing (defect 2678). 1 where no byte is above ASCII.
+function sharpness_of(sample: [u8]) -> f64
+    above: i64 @= 0
+
+    for b in sample
+        if b >= 0x80
+            above @ above + 1
+
+    if above == 0
+        return 1.0
+    weight = to_f64(above) + 0.1 * to_f64(sample.len() - above)
+    return weight / to_f64(above)
 
 # The first `SAMPLE` bytes of `data`, or all of them.
 function sample_of(data: [u8]) -> [u8]
@@ -168,31 +198,34 @@ function named(n: i64, text: str) -> i64
     return n
 
 # The candidates by plausibility, the highest first, a tie in `numbers`'s
-# order, each with its share of the whole.
-function in_order(numbers: [i64], worths: [f64]) -> [Candidate]
-    total: f64 @= 0.0
-
-    for w in worths
-        total @ total + w
-
+# order, each with its share of the whole: `exponents` the power of e each
+# plausibility is, every share taken of them raised to `sharpness`, which
+# leaves the order as it is. Each is counted from the highest, which counts
+# 1, so no share is lost to a plausibility too small for a float.
+function in_order(numbers: [i64], exponents: [f64], sharpness: f64) -> [Candidate]
     order: [i64] @= []
 
     for k in range(from: 0, to: numbers.len())
         at: i64 @= order.len()
 
-        while at > 0 && worths[order[at - 1]] < worths[k]
+        while at > 0 && exponents[order[at - 1]] < exponents[k]
             at @ at - 1
 
         order @ inserted(xs: order, at: at, value: k)
 
     out: [Candidate] @= []
 
-    for k in order
-        share: f64 @= 1.0
+    if order.len() > 0
+        top = exponents[order[0]]
+        total: f64 @= 0.0
 
-        if total > 0.0
-            share @ worths[k] / total
-        out @ out.push(Candidate(number: numbers[k], confidence: share))
+        for k in order
+            total @ total + judge.exp_of((exponents[k] - top) * sharpness)
+
+        for k in order
+            out @ out.push(
+                Candidate(number: numbers[k], confidence: judge.exp_of((exponents[k] - top) * sharpness) / total)
+            )
 
     if out.len() == 0
         out @ out.push(Candidate(number: registry.WINDOWS_1252, confidence: 1.0))
@@ -224,11 +257,61 @@ test "ranked: nothing, a mark, plain ASCII, and the sample's helpers"
     assert holds_text(texts: ["a", "b"], text: "b") && !holds_text(texts: [], text: "b")
     assert sample_of([1, 2]) == [1, 2]
 
+# Defect 2678: German in windows-1252 was told 0.89 sure alone and 0.11 sure
+# after eighty ASCII lines, the guess right each time, though every reading
+# but UTF-16's reads those lines as the same text.
+test "ranked: ASCII lines after the bytes above ASCII, or before them, leave the share where those bytes put it (defect 2678)"
+    core = spelled(
+        text: "Bestellung best#tigt; Lieferung f#r Bestellungen #ber; B#cher und M#bel",
+        high: [0xe4, 0xfc, 0xfc, 0xfc, 0xf6]
+    )
+    line = spelled(text: "\r\nthe quick brown fox jumps over the lazy dog; one;two;three;four", high: [])
+    after: [u8] @= core
+    before: [u8] @= []
+
+    for _ in range(from: 0, to: 80)
+        for b in line
+            after @ after.push(b)
+            before @ before.push(b)
+
+    for b in core
+        before @ before.push(b)
+
+    alone = ranked(core)
+    assert alone[0].number == registry.WINDOWS_1252
+
+    for diluted in [ranked(after), ranked(before)]
+        assert diluted[0].number == registry.WINDOWS_1252
+        assert judge.diff_of(a: diluted[0].confidence, b: alone[0].confidence) < 0.001
+
+# `text`'s bytes, each `#` in it written as the next byte of `high`.
+function spelled(text: str, high: [u8]) -> [u8]
+    out: [u8] @= []
+    next: i64 @= 0
+
+    for at in range(from: 0, to: text.len())
+        if text[at] == '#'
+            out @ out.push(high[next])
+            next @ next + 1
+        else
+            out @ out.push(text[at])
+
+    return out
+
 test "named, in_order and inserted: GBK for a text it writes, the order of ties, a list grown"
     assert named(n: registry.GB18030, text: "中文") == registry.GBK
     assert named(n: registry.GB18030, text: "😀") == registry.GB18030
     assert named(n: registry.BIG5, text: "中文") == registry.BIG5
-    order = in_order(numbers: [5, 6, 7], worths: [1.0, 3.0, 1.0])
-    assert order == [Candidate(number: 6, confidence: 0.6), Candidate(number: 5, confidence: 0.2), Candidate(number: 7, confidence: 0.2)]
-    assert in_order(numbers: [], worths: []) == [Candidate(number: registry.WINDOWS_1252, confidence: 1.0)]
+    order = in_order(numbers: [5, 6, 7], exponents: [-1.0, 0.0, -1.0], sharpness: 1.0)
+    assert order.len() == 3 && order[0].number == 6 && order[1].number == 5 && order[2].number == 7
+    assert judge.diff_of(a: order[0].confidence, b: 1.0 / (1.0 + 2.0 * judge.exp_of(-1.0))) < 0.000000000001
+    assert order[1].confidence == order[2].confidence
+    sharper = in_order(numbers: [5, 6, 7], exponents: [-1.0, 0.0, -1.0], sharpness: 2.0)
+    assert sharper[0].number == 6 && sharper[0].confidence > order[0].confidence
+    assert in_order(numbers: [], exponents: [], sharpness: 1.0) == [Candidate(number: registry.WINDOWS_1252, confidence: 1.0)]
+    far = in_order(numbers: [5, 6], exponents: [-900.0, -1000.0], sharpness: 1.0)
+    assert far == [Candidate(number: 5, confidence: 1.0), Candidate(number: 6, confidence: 0.0)]
+    assert highest([-3.0, -1.0, -2.0]) == -1.0
+    assert sharpness_of([0x61, 0x62]) == 1.0
+    assert sharpness_of([0xe4, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61]) == 2.0
     assert inserted(xs: [1, 3], at: 1, value: 2) == [1, 2, 3] && inserted(xs: [], at: 0, value: 9) == [9]

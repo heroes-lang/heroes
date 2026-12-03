@@ -128,8 +128,18 @@ function is_word_punctuation(n: i64) -> bool
     return n == 0x2019 || n == 0x2018 || n == 0x2010 || n == 0x2011 || n == 0x5be || n == 0x5f3 || n == 0x5f4
 
 # What a reading of the encoding numbered `n` gives, `text`, is worth: 1 for
-# a text with nothing against it, towards 0 as its mess grows.
+# a text with nothing against it, towards 0 as its mess grows; e raised to
+# `exponent`.
 function plausibility(text: str, n: i64) -> f64
+    return exp_of(exponent(text: text, n: n))
+
+# The power of e that `plausibility` is for `text`, read in the encoding
+# numbered `n`: 0 for a text with nothing against it, lower as its mess
+# grows, `-6 * mess / weight`, the weight its characters above ASCII and a
+# tenth of the others, `-6 * mess` where that weight is below 1. Never
+# rounded to nothing, as e raised to it is below -60, so readings that are
+# all far from text are still told apart.
+function exponent(text: str, n: i64) -> f64
     mess: f64 @= 0.0
     above: i64 @= 0
     characters: i64 @= 0
@@ -268,8 +278,8 @@ function plausibility(text: str, n: i64) -> f64
     weight = to_f64(above) + 0.1 * to_f64(characters - above)
 
     if weight < 1.0
-        return exp_of(-6.0 * mess)
-    return exp_of(-6.0 * mess / weight)
+        return -6.0 * mess
+    return -6.0 * mess / weight
 
 # The mess of the letters counted in `letters`, each a lower-case code point
 # and how often it stands, against the language of `alphabets_table` they fit
