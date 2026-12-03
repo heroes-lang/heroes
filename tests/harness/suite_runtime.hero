@@ -448,6 +448,11 @@ constant SHARED_BY_DECISION: [str]
         "runtime/parts/lend.c said | the words of the stop `hero_lend_reentered` says, a function's own: an array of `const` pointers to `const` text, written by its initialiser and by nothing after it, so no thread can write it and there is nothing for this project to make safe. This sweep reads a `T *const` as mutable on purpose, the loud direction, so it is named here rather than passed in silence; its initialiser runs over several rows, which the sweep first read at defect 2632"
         "runtime/parts/sigguard.c said | the words of the stop `hero_signal_jump_checked` says, a function's own: an array of `const` pointers to `const` text, written by its initialiser and by nothing after it, so no thread can write it and there is nothing for this project to make safe. This sweep reads a `T *const` as mutable on purpose, the loud direction, so it is named here rather than passed in silence; its initialiser runs over several rows, which the sweep first read at defect 2632"
         "runtime/platform/hero_volumes.c hero_volumes_network_kinds | Linux's arm alone: the file systems systemd counts as stored on another machine, an array of `const` pointers to `const` text, written by its initialiser and by nothing after it, so no thread can write it and there is nothing for this project to make safe. This sweep reads a `T *const` as mutable on purpose, the loud direction, so it is named here rather than passed in silence; its initialiser runs over several rows, which the sweep first read at defect 2632"
+        "runtime/parts/cbstack.c hero_cb_every_signal | the mask a callback's door holds every signal by but a fault's five, written ONCE before `main`, by the constructor `hero_cb_every_learned`, and only read after, by every thread's hold (`hero_cb_hold_slot`) and by the stubs' words, which name it by its symbol and are why it is `used`: the C library's one answer for the process, the same on every thread. Its attribute, written before its `static`, hid it from this sweep until defect 3033 (lane route-sig2's reading of 2026-11-29)"
+        "runtime/parts/rebind_decode.c stack | Darwin arm64's: the stack of the one context `hero_rebind_learn_start` makes, called only from `hero_rebind_calibrate`, which only the constructor `hero_rebind_start` calls, before `main`; the context is made and read, never run, so nothing reads the stack after that call. Its `_Alignas(16)` hid it from this sweep until defect 3033"
+        "runtime/parts/rebind_decode.c made | the buffer that one context is made in, before `main`, on `stack`'s reason"
+        "runtime/parts/sigguard.c hero_signal_probe_stack | the alternate stack the two probes of `hero_signal_learn` run on, used ONCE per process by the one thread that moves `hero_signal_state` from 0 to 1, every other thread waiting for 2 before it reads what the probes learned, and zeroed after them: 64 KiB that a `_Thread_local` would give every thread. Its cast and its attribute hid it from this sweep until defect 3033"
+        "runtime/parts/siglookup.c hero_dl_arm_early | the sanitizer's build on Linux alone: the function the loader calls from `.preinit_array` before `main`, written by its initialiser and by nothing after it, and read by the loader once; a function pointer, which this sweep reads as an object. Its attribute, written before its `static`, hid it until defect 3033"
     ]
 
 # A floor rather than an equality, on `LEAST_FILES`' reason: what would
@@ -734,10 +739,164 @@ function declarations(rows: [str]) -> [Found]
 # Does this row open a declaration with `static`, the word and not a longer
 # one that begins with its letters?
 function opens_static(row: str) -> bool
-    if !strings.has_prefix(s: row, prefix: "static")
+    # The letters first, which most rows lack, so few rows are walked.
+    if !strings.contains(s: row, substr: "static")
         return false
 
-    return row.len() == 6 || !word_byte(row[6])
+    return static_at(row.chars()) >= 0
+
+# WHERE THE WORD `static` STANDS IN A ROW THAT OPENS A DECLARATION WITH IT,
+# counted in characters, or -1, since defect 3033 (2026-12-03). C lets a
+# storage class stand after other specifiers, and the runtime writes its
+# attributes first: `__attribute__((used)) static uint64_t
+# hero_cb_every_signal =` was never read, a mutable object every thread reads,
+# and lane route-sig2 respelled `hero_cb_dkey` where the sweep would see it
+# (2026-11-29). So the word may stand after words, each with a group in
+# parentheses of its own (an attribute's, `_Alignas`'s, a macro's), and after
+# C23's `[[...]]`; anything else before it, a `;`, a `=`, a label's `:`, a
+# bracket opened alone, says the row opens no declaration, and the word inside
+# a parameter's `[static 4]` is never reached.
+function static_at(cs: [str]) -> i64
+    at: i64 @= 0
+
+    while at < cs.len()
+        c = cs[at]
+
+        if c == " " || c == "\t"
+            at @ at + 1
+            continue
+
+        if c == "[" && char_at(cs, at: at + 1) == "["
+            at @ closing(cs, from: at)
+
+            if at < 0
+                return -1
+            continue
+
+        if !word_byte(c[0])
+            return -1
+        from = at
+
+        while at < cs.len() && word_byte(cs[at][0])
+            at @ at + 1
+
+        if cs.slice(from: from, to: at).join("") == "static"
+            return from
+
+        while at < cs.len() && (cs[at] == " " || cs[at] == "\t")
+            at @ at + 1
+
+        if at < cs.len() && cs[at] == "("
+            at @ closing(cs, from: at)
+
+            if at < 0
+                return -1
+
+    return -1
+
+# The index just past the bracket that closes the one opening at `from`, `(`
+# and `[` counted alike, or -1 where `cs` ends first.
+function closing(cs: [str], from: i64) -> i64
+    depth: i64 @= 0
+    at: i64 @= from
+
+    while at < cs.len()
+        c = cs[at]
+
+        if c == "(" || c == "["
+            depth @ depth + 1
+        else if c == ")" || c == "]"
+            depth @ depth - 1
+
+            if depth == 0
+                return at + 1
+        at @ at + 1
+
+    return -1
+
+# The row with its `static` written first, the same declaration, which is how
+# `declares_object` reads one: `__attribute__((used)) static uint64_t x` is
+# `static __attribute__((used)) uint64_t x`.
+function lead(row: str) -> str
+    cs = row.chars()
+    at = static_at(cs)
+
+    if at <= 0
+        return row
+
+    return "static " + strings.trimmed(cs.slice(from: 0, to: at).join("")) + cs.slice(from: at + 6, to: cs.len()).join("")
+
+# THE WORDS THAT SAY NOTHING OF WHAT A DECLARATION DECLARES and carry a group
+# in parentheses of their own, which the sweep would read as a function's
+# parameters: an attribute, GNU's and Microsoft's; an alignment; the name an
+# assembler gives the object.
+constant UNDECLARING: [str]
+    ["__attribute__", "__attribute", "__declspec", "_Alignas", "alignas", "__asm__", "__asm", "asm"]
+
+function undeclaring(word: str) -> bool
+    for each in UNDECLARING
+        if each == word
+            return true
+
+    return false
+
+# `text` without its attributes, alignments and assembler names, each taken
+# out with its group (defect 3033), and without C23's `[[...]]`:
+# `static _Alignas(16) unsigned char stack[4096];` is
+# `static unsigned char stack[4096];`. Each run of spaces left is one.
+function plain(text: str) -> str
+    cs = text.chars()
+    out: [str] @= []
+    at: i64 @= 0
+
+    while at < cs.len()
+        c = cs[at]
+
+        if c == "[" && char_at(cs, at: at + 1) == "["
+            end = closing(cs, from: at)
+
+            if end > 0
+                at @ end
+                spaced(@out)
+                continue
+
+        if word_byte(c[0]) && (at == 0 || !word_byte(cs[at - 1][0]))
+            from = at
+
+            while at < cs.len() && word_byte(cs[at][0])
+                at @ at + 1
+
+            word = cs.slice(from: from, to: at).join("")
+
+            if !undeclaring(word)
+                out @ out.push(word)
+                continue
+            after: i64 @= at
+
+            while after < cs.len() && cs[after] == " "
+                after @ after + 1
+
+            if after < cs.len() && cs[after] == "("
+                end = closing(cs, from: after)
+
+                if end > 0
+                    at @ end
+            spaced(@out)
+            continue
+
+        if c == " "
+            spaced(@out)
+        else
+            out @ out.push(c)
+        at @ at + 1
+
+    return out.join("")
+
+# One space at the end of `out`, where it holds something and does not end
+# with a space already.
+function spaced(@out: [str])
+    if out.len() > 0 && out[out.len() - 1] != " "
+        out @ out.push(" ")
 
 # The declaration that opens on `rows[from]`, its rows joined by one space.
 function declaration(rows: [str], from: i64) -> Found
@@ -748,7 +907,10 @@ function declaration(rows: [str], from: i64) -> Found
     at: i64 @= from
 
     while at < rows.len()
-        row = strings.trimmed(rows[at])
+        row = if at == from
+            lead(strings.trimmed(rows[at]))
+        else
+            strings.trimmed(rows[at])
         at @ at + 1
 
         if strings.has_prefix(s: row, prefix: "#")
@@ -828,7 +990,18 @@ function last_visible(cs: [str]) -> str
 # which is a constant) — none of either shape on that day, measured, and the
 # same hole as the pointer. A declarator holding a `(` is still a function
 # unless it opens a function pointer, `pointed_function_name`.
-function declares_object(row: str) -> bool
+#
+# **And it was asked of the declarator as written until defect 3033**
+# (2026-12-03): an attribute's group, `_Alignas(16)`, an assembler's name and
+# a cast in an array's bound each put there a `(` that opens no parameter list,
+# and each made an object a function: `sigguard.c`'s 64 KiB
+# `hero_signal_probe_stack[(size_t)64 << 10] __attribute__((aligned(16)))` and
+# `rebind_decode.c`'s two `static _Alignas(16)` buffers were never read. So
+# the declaration is read `plain`, without them, and its declarator
+# `unbounded`, every array's bound emptied.
+function declares_object(text: str) -> bool
+    row = plain(text)
+
     if !strings.has_prefix(s: row, prefix: "static")
         return false
 
@@ -852,7 +1025,7 @@ function declares_object(row: str) -> bool
     # The narrowing now asks the row in hand rather than the word: a declaration
     # with no `*` at all cannot be a pointer, so its `const` is the object's.
     # A `T *const p` is caught instead of skipped, which is the loud direction.
-    decl = declarator(row)
+    decl = unbounded(declarator(row))
 
     if names_word(code: decl, name: "const") && !strings.contains(s: decl, substr: "*")
         return false
@@ -871,6 +1044,27 @@ function declarator(row: str) -> str
         return row
 
     return row.slice(from: 0, to: eq.must())
+
+# `decl` with every array's bound emptied, `[]`: how many an array holds says
+# nothing of whether it is an object, and a cast in its bound,
+# `[(size_t)64 << 10]`, is no function's parameter list (defect 3033).
+function unbounded(decl: str) -> str
+    cs = decl.chars()
+    out: [str] @= []
+    at: i64 @= 0
+
+    while at < cs.len()
+        if cs[at] == "["
+            end = closing(cs, from: at)
+
+            if end > 0
+                out @ out.push("[]")
+                at @ end
+                continue
+        out @ out.push(cs[at])
+        at @ at + 1
+
+    return out.join("")
 
 # The name a function-POINTER declarator declares, or "" when the row is not
 # one. The declarator is `(`, any calling-convention words, one or more `*` with
@@ -946,7 +1140,8 @@ function pointed_function_name(row: str) -> str
 # declarator — `=`, `[` or the `;` itself. Walking back from there is
 # what gets `hero_dir_names` out of `static char **hero_dir_names` and
 # `hero_run_words` out of an array declaration.
-function object_name(row: str) -> str
+function object_name(text: str) -> str
+    row = plain(text)
     pointed = pointed_function_name(row)
 
     if pointed != ""
@@ -1484,6 +1679,74 @@ test "fixedbugs: a declaration its file ends inside is told, never read past (de
     cut = declarations(code_lines("static int64_t hero_cut =\n"))
     assert cut.len() == 1
     assert !cut[0].ended
+
+# Defect 3033's object as it stands in the tree, its attribute first and its
+# initialiser over two rows, and `hero_cb_dkey` as lane route-sig2 first
+# wrote it; and the shapes beside them: a specifier before the `static`, a
+# function whose attribute comes first, and rows the word stands in that open
+# no declaration.
+test "fixedbugs: a declaration whose attribute comes before its static is read (defect 3033)"
+    every = declarations(
+        code_lines("__attribute__((used)) static uint64_t hero_cb_every_signal =\n    ~(HERO_CB_SIG_BIT(SIGSEGV) | HERO_CB_SIG_BIT(SIGBUS));\n")
+    )
+    assert every.len() == 1
+    assert every[0].ended
+    assert declares_object(every[0].text)
+    assert object_name(every[0].text) == "hero_cb_every_signal"
+
+    key = declarations(code_lines("__attribute__((used)) static pthread_key_t hero_cb_dkey = 0;\n"))
+    assert key.len() == 1
+    assert declares_object(key[0].text)
+    assert object_name(key[0].text) == "hero_cb_dkey"
+
+    # A thread's own, whatever stands before its `static`, is decided by its
+    # spelling, which the reader keeps.
+    own = declarations(code_lines("_Thread_local static int hero_own = 0;\n"))
+    assert strings.has_prefix(s: own[0].text, prefix: "static ")
+    assert names_word(code: own[0].text, name: "_Thread_local")
+    assert declares_object(own[0].text)
+
+    # A function whose attribute comes first stays a function, and its body's
+    # statics are read after it.
+    body = declarations(
+        code_lines("__attribute__((noinline)) static void hero_f(void) {\n    static int done = 0;\n}\n")
+    )
+    assert body.len() == 2
+    assert !declares_object(body[0].text)
+    assert declares_object(body[1].text)
+
+    assert opens_static("[[maybe_unused]] static int hero_kept = 0;")
+    assert !opens_static("x = 1; static int y;")
+    assert !opens_static("int a[static 4]) {")
+    assert !opens_static("static_assert(1, \"one\");")
+
+# The shapes beside it with the same cause: a `(` in the declarator that opens
+# no parameter list, an alignment's, a cast's in an array's bound, an
+# attribute's after the declarator or after the `static`, an assembler's name.
+# Three of them stood in the tree unread (`stack`, `made` and
+# `hero_signal_probe_stack`), and `hero_dl_arm_early` behind its attribute.
+test "fixedbugs: parentheses that open no parameter list never make an object a function (defect 3033)"
+    aligned = "static _Alignas(16) unsigned char stack[4096];"
+    assert declares_object(aligned)
+    assert object_name(aligned) == "stack"
+
+    probe = "static char hero_signal_probe_stack[(size_t)64 << 10] __attribute__((aligned(16)));"
+    assert declares_object(probe)
+    assert object_name(probe) == "hero_signal_probe_stack"
+
+    early = "static __attribute__((section(\".preinit_array\"), used)) void (*hero_dl_arm_early)(void) = hero_dl_arm;"
+    assert declares_object(early)
+    assert object_name(early) == "hero_dl_arm_early"
+
+    named = "static int hero_named __asm__(\"hero_named\") = 0;"
+    assert declares_object(named)
+    assert object_name(named) == "hero_named"
+
+    # And what stays as it was: a constant with an assembler's name, a
+    # constant whose bound holds a `*`, a prototype with an attribute after it.
+    assert !declares_object("static const char hero_manifest[] __asm__(\"hero_manifest\") = \"x\";")
+    assert !declares_object("static const int64_t HERO_ROOM[2 * 8];")
+    assert !declares_object("static void hero_report_printf(const char *format, ...) __attribute__((format(printf, 1, 2)));")
 
 test "the name is the last identifier before what ends the declarator"
     assert object_name("static int64_t hero_live_blocks = 0;") == "hero_live_blocks"
