@@ -1108,9 +1108,13 @@ function set_link_owner(path: str, user: i64, group: i64) -> ()?
 #   one, which other shared locks stand beside.
 #
 # Fails `closed` where `s` is closed, `unsupported` where it stands on no
-# file (a connection's stream). The wait has no deadline and the stop does
-# not end it: a program that cannot wait asks `try_lock`. Every other stream
-# on the file is kept out, of this process as of another. On POSIX a lock
+# file (a connection's stream), and on Windows `permission` for a stream
+# opened `.append` on a file this program may not read, or one another
+# program holds open keeping readers out: Windows locks through a handle
+# that may read or write the file's bytes, and such a stream may only append
+# (defect 3031). The wait has no deadline and the stop does not end it: a
+# program that cannot wait asks `try_lock`. Every other stream on the file
+# is kept out, of this process as of another. On POSIX a lock
 # keeps out other locks and never a read or a write; on Windows it is
 # enforced: another stream's read fails beside an exclusive lock, and a write
 # fails through every stream but the one holding an exclusive lock, so a
@@ -1795,6 +1799,21 @@ test "lock, try_lock and unlock: shared beside shared, exclusive refused at once
         .err e => assert e.code == CLOSED
 
     assert !io.close(@a).is_err()
+    assert fixture.cleared(dir)
+
+test "try_lock: streams opened to append are locked as any stream on a file, the holder's write landing at the end (defect 3031)"
+    dir = fixture.folder("face-lock-append")
+    a @= open_with(dir + "/log", access: .append, permission: 0o644).must()
+    b @= open_with(dir + "/log", access: .append, permission: 0o644).must()
+    assert try_lock(a, exclusive: true).must()
+    assert !try_lock(b, exclusive: true).must()
+    assert !io.write_text(a, "abc").is_err()
+    assert !unlock(a).is_err()
+    assert try_lock(b, exclusive: true).must()
+    assert !io.write_text(b, "de").is_err()
+    assert !io.close(@a).is_err()
+    assert !io.close(@b).is_err()
+    assert read_file(dir + "/log").must() == "abcde"
     assert fixture.cleared(dir)
 
 ## Examples

@@ -102,7 +102,9 @@
  * attributes as it keeps its permissions on POSIX, where `CREATE_ALWAYS`
  * would replace them and refuse a hidden file; `HERO_STREAM_ACCESS_APPEND`
  * as the right to append without the right to write data, which makes every
- * write go to the end (Microsoft's File Access Rights page); `ReadFile` and
+ * write go to the end (Microsoft's File Access Rights page), with the right
+ * to read data beside it so the stream may be locked (defect 3031,
+ * `HERO_STREAM_APPEND_RIGHTS`); `ReadFile` and
  * `WriteFile` raw, a console's bytes included.
  */
 
@@ -675,6 +677,24 @@ static bool hero_stream_is_file(const hero_stream_use *use, int64_t otherwise) {
 /* The file at `path` opened for `access` into `out`, what it is in `kind`;
  * false with the failure named, nothing left open. */
 #if defined(_WIN32)
+/* The rights a stream to append is opened with: the right to append and not
+ * the right to write data, so every write goes to the end (Microsoft's File
+ * Access Rights page), and beside them the right to read data and the
+ * file's attributes (defect 3031). `LockFileEx` locks through a handle that
+ * may read or write data, and a handle that may only append was refused
+ * `ERROR_ACCESS_DENIED`, so `fs.try_lock` on an append stream failed
+ * `permission` on Windows and locked on POSIX, where `flock` asks no right.
+ * The right to read data reads nothing through the stream, which refuses a
+ * read itself (`reads`, `hero_stream_read`); the attributes are what
+ * Microsoft's page for `GetFileSizeEx` asks (`hero_stream_size`). What it
+ * costs: the handle counts as a reader where another program opens the file
+ * sharing writers and not readers. Where the file grants this program no
+ * reading, or a program holding it open keeps readers out, the stream is
+ * opened with `HERO_STREAM_APPEND_ALONE`, the rights it had before, and a
+ * lock on it is refused as it was. */
+#define HERO_STREAM_APPEND_ALONE (FILE_GENERIC_WRITE & ~(DWORD)FILE_WRITE_DATA)
+#define HERO_STREAM_APPEND_RIGHTS (HERO_STREAM_APPEND_ALONE | FILE_READ_DATA | FILE_READ_ATTRIBUTES)
+
 static bool hero_stream_open_fd(const char *path, int64_t access, int64_t perm, hero_stream_fd *out, int64_t *kind) {
     wchar_t wide[HERO_STREAM_PATH_MOST];
     DWORD rights = 0;
@@ -710,7 +730,7 @@ static bool hero_stream_open_fd(const char *path, int64_t access, int64_t perm, 
         creation = CREATE_NEW;
         break;
     case HERO_STREAM_ACCESS_APPEND:
-        rights = FILE_GENERIC_WRITE & ~(DWORD)FILE_WRITE_DATA;
+        rights = HERO_STREAM_APPEND_RIGHTS;
         creation = OPEN_ALWAYS;
         break;
     default:
@@ -720,6 +740,15 @@ static bool hero_stream_open_fd(const char *path, int64_t access, int64_t perm, 
     }
     HANDLE h = CreateFileW(wide, rights, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, creation, FILE_ATTRIBUTE_NORMAL, NULL);
     DWORD code = GetLastError();
+
+    /* A file this program may not read, or one another program holds open
+     * keeping readers out, is appended to with the right to append alone,
+     * as before defect 3031: the stream works, and a lock on it is refused
+     * (`HERO_STREAM_APPEND_RIGHTS`). */
+    if (h == INVALID_HANDLE_VALUE && access == HERO_STREAM_ACCESS_APPEND && (code == ERROR_ACCESS_DENIED || code == ERROR_SHARING_VIOLATION)) {
+        h = CreateFileW(wide, HERO_STREAM_APPEND_ALONE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, creation, FILE_ATTRIBUTE_NORMAL, NULL);
+        code = GetLastError();
+    }
 
     if (h == INVALID_HANDLE_VALUE) {
         /* A folder is refused as access denied; the path is asked what it

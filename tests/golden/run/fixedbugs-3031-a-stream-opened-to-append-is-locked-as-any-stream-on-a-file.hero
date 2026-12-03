@@ -1,0 +1,74 @@
+# Defect 3031 (2026-11-27, lane ci-windows, read in the code): on Windows a
+# stream opened to append held the right to append and no right to read or
+# write data, so every write went to the end, and `LockFileEx`, which asks a
+# handle one of the two, refused it: `fs.try_lock` on an `.append` stream
+# failed `permission` there and locked on macOS and Linux. The append handle
+# asks the right to read data and the file's attributes beside the right to
+# append since (`runtime/platform/hero_stream.c`), never the right to write
+# data, so its writes still go to the end; the stream itself still refuses a
+# read.
+#
+# Two streams open the file to append: the first locks it alone, the second
+# is kept out, a write through the holder lands, the second locks it once the
+# first lets go, and the file's size is asked through the first, a question
+# the same handle answers. The lines are the same on every platform; on macOS
+# and Linux they held before the repair too, and on Windows, where the first
+# line read `refused`, they are unrun on the box the day they were written.
+extern "hero_stream.h" layer
+    record Stream tag hero_stream
+    constant HERO_STREAM_ACCESS_APPEND: i64
+    function hero_stream_open(path: cstr lent, access: i64, perm: i64) -> Stream acquires hero_stream_close
+    function hero_stream_write(s: Stream, @data: [u8] counted_by n lent, n: u64) -> i64
+    function hero_stream_size(s: Stream) -> i64
+    function hero_stream_close(s: Stream consumes) -> i64
+    function hero_stream_last_error() -> i64
+
+extern "hero_disk.h" layer
+    constant HERO_DISK_LOCK_EXCLUSIVE: i64
+    constant HERO_DISK_BUSY: i64
+    function hero_disk_lock(s: Stream, how: i64, wait: i64) -> i64
+    function hero_disk_unlock(s: Stream) -> i64
+    function hero_disk_last_error() -> i64
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+    function hero_fs_mkdir_all(path: cstr lent) -> i64
+    function hero_dir_remove_tree(path: cstr lent) -> i64
+    function hero_os_pid() -> i64
+
+function main()
+    folder = f"build/heroes-golden-3031-{hero_os_pid()}"
+    _ = hero_fs_mkdir_all(folder.cstr())
+    path = folder + "/log.txt"
+    first = hero_stream_open(path: path.cstr(), access: HERO_STREAM_ACCESS_APPEND, perm: 0o644)
+
+    if first == nullptr
+        print(f"the first stream did not open, kind {hero_stream_last_error()}")
+        return
+    second = hero_stream_open(path: path.cstr(), access: HERO_STREAM_ACCESS_APPEND, perm: 0o644)
+
+    if second == nullptr
+        print(f"the second stream did not open, kind {hero_stream_last_error()}")
+        _ = hero_stream_close(first)
+        return
+    print("the first stream to append, locked alone: " + tried(first))
+    print("the second beside it: " + tried(second))
+    data: [u8] @= [0x61, 0x62, 0x63]
+    print("bytes written through the first, which holds the lock: ", hero_stream_write(first, @data, n: 3))
+    print("the first let go: ", hero_disk_unlock(first))
+    print("the second then: " + tried(second))
+    print("the file's size asked through the first: ", hero_stream_size(first))
+    _ = hero_stream_close(first)
+    _ = hero_stream_close(second)
+    print("the folder removed: ", hero_dir_remove_tree(folder.cstr()) == HERO_OS_OK)
+
+# What an exclusive lock asked without a wait did: "locked", "busy" where
+# another stream holds one, or the kind it failed with.
+function tried(s: Stream) -> str
+    if hero_disk_lock(s, how: HERO_DISK_LOCK_EXCLUSIVE, wait: 0) == 0
+        return "locked"
+    kind = hero_disk_last_error()
+
+    if kind == HERO_DISK_BUSY
+        return "busy"
+    return f"refused, kind {kind}"

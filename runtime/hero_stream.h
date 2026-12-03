@@ -133,7 +133,11 @@ typedef struct hero_stream hero_stream;
 #define HERO_STREAM_ACCESS_CREATE 3
 /* To write at the end: the file is created where absent, and every write
  * goes after the last byte the file holds at that moment, wherever a seek
- * left the position. */
+ * left the position. On Windows the handle may also read the file's bytes,
+ * which `hero_disk_lock` needs, and the stream still refuses a read; where
+ * the file grants this program no reading, or a program holding it open
+ * keeps readers out, it is opened to append alone, and a lock on it fails
+ * `HERO_DISK_DENIED` (defect 3031). */
 #define HERO_STREAM_ACCESS_APPEND 4
 /* To read and to write; the file must be there and is not emptied. */
 #define HERO_STREAM_ACCESS_READ_WRITE 5
