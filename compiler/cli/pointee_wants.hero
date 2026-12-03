@@ -13,6 +13,7 @@ use check/state
 use check/table
 use checker
 use cli/pointee_ask
+use cli/pointee_out
 use emit/externs as emit_externs
 use handles
 use ir/containers
@@ -21,7 +22,6 @@ use parse
 use read_lend
 use resolve
 use source
-use widths
 
 # Every extern function of the program with a numeric `@` parameter. The
 # narrowing is a fact about the declaration in hand: mutable, and an
@@ -40,48 +40,112 @@ function pointees(p: containers.Program, c: state.Checked, s: source.Source, dec
 
         for slot_id in f.params
             slot = f.slots[slot_id]
-            declared = numeric_out(c, slot)
+            declared = pointee_out.numeric_out(c, slot)
 
             if !declared.is_err()
                 out @ out.push(
-                    pointee_ask.Pointee(name: name, param: slot.name, index: index, declared: declared.must(), file: found.file, line: found.line, depth: false)
+                    pointee_ask.Pointee(
+                        name: name,
+                        param: slot.name,
+                        index: index,
+                        declared: declared.must(),
+                        file: found.file,
+                        line: found.line,
+                        depth: false
+                    )
                 )
-            opaque = opaque_out(c, slot, decls)
+            opaque = pointee_out.opaque_out(c, slot, decls)
 
             if !opaque.is_err()
                 out @ out.push(
-                    pointee_ask.Pointee(name: name, param: slot.name, index: index, declared: opaque.must(), file: found.file, line: found.line, depth: true)
+                    pointee_ask.Pointee(
+                        name: name,
+                        param: slot.name,
+                        index: index,
+                        declared: opaque.must(),
+                        file: found.file,
+                        line: found.line,
+                        depth: true
+                    )
                 )
             lent = lend_ask(c, slot, decls, f: f, index: index)
 
             if !lent.is_err()
                 out @ out.push(
-                    pointee_ask.Pointee(name: name, param: slot.name, index: index, declared: lent.must(), file: found.file, line: found.line, depth: false)
+                    pointee_ask.Pointee(
+                        name: name,
+                        param: slot.name,
+                        index: index,
+                        declared: lent.must(),
+                        file: found.file,
+                        line: found.line,
+                        depth: false
+                    )
                 )
 
             if read_only(c, slot)
                 out @ out.push(
-                    pointee_ask.Pointee(name: name, param: slot.name, index: index, declared: pointee_ask.READ, file: found.file, line: found.line, depth: false)
+                    pointee_ask.Pointee(
+                        name: name,
+                        param: slot.name,
+                        index: index,
+                        declared: pointee_ask.READ,
+                        file: found.file,
+                        line: found.line,
+                        depth: false
+                    )
                 )
 
             if read_only(c, slot) && lent_param(decls, f: f, index: index)
                 out @ out.push(
-                    pointee_ask.Pointee(name: name, param: slot.name, index: index, declared: pointee_ask.LENT, file: found.file, line: found.line, depth: false)
+                    pointee_ask.Pointee(
+                        name: name,
+                        param: slot.name,
+                        index: index,
+                        declared: pointee_ask.LENT,
+                        file: found.file,
+                        line: found.line,
+                        depth: false
+                    )
                 )
 
             if cell_param(decls, f: f, index: index)
                 out @ out.push(
-                    pointee_ask.Pointee(name: name, param: slot.name, index: index, declared: pointee_ask.AT, file: found.file, line: found.line, depth: false)
+                    pointee_ask.Pointee(
+                        name: name,
+                        param: slot.name,
+                        index: index,
+                        declared: pointee_ask.AT,
+                        file: found.file,
+                        line: found.line,
+                        depth: false
+                    )
                 )
 
             if lent_record(c, slot, decls, f: f, index: index)
                 out @ out.push(
-                    pointee_ask.Pointee(name: name, param: slot.name, index: index, declared: pointee_ask.PLACE, file: found.file, line: found.line, depth: false)
+                    pointee_ask.Pointee(
+                        name: name,
+                        param: slot.name,
+                        index: index,
+                        declared: pointee_ask.PLACE,
+                        file: found.file,
+                        line: found.line,
+                        depth: false
+                    )
                 )
 
             if by_value(c, slot, decls, f: f, index: index)
                 out @ out.push(
-                    pointee_ask.Pointee(name: name, param: slot.name, index: index, declared: pointee_ask.VALUE, file: found.file, line: found.line, depth: false)
+                    pointee_ask.Pointee(
+                        name: name,
+                        param: slot.name,
+                        index: index,
+                        declared: pointee_ask.VALUE,
+                        file: found.file,
+                        line: found.line,
+                        depth: false
+                    )
                 )
             index @ index + 1
 
@@ -89,7 +153,15 @@ function pointees(p: containers.Program, c: state.Checked, s: source.Source, dec
         # and whether the header gives a prototype at all (defect 426).
         if f.params.len() > 0
             out @ out.push(
-                pointee_ask.Pointee(name: name, param: "", index: f.params.len(), declared: pointee_ask.ARITY, file: found.file, line: found.line, depth: false)
+                pointee_ask.Pointee(
+                    name: name,
+                    param: "",
+                    index: f.params.len(),
+                    declared: pointee_ask.ARITY,
+                    file: found.file,
+                    line: found.line,
+                    depth: false
+                )
             )
 
     return out
@@ -178,7 +250,7 @@ function lent_record(c: state.Checked, slot: containers.Slot, decls: [ast.Decl],
 # C counts in what its pointer points at. A group's record lent whole through
 # `@` with no count asks whether the header takes it as `void *`, where any
 # record crosses in silence and nothing bounds what C reaches. A handle is a
-# pointer already, and its depth is `opaque_out`'s question.
+# pointer already, and its depth is `pointee_out.opaque_out`'s question.
 function lend_ask(c: state.Checked, slot: containers.Slot, decls: [ast.Decl], f: containers.Function, index: i64) -> str?
     if counted_param(decls, f: f, index: index)
         return ok(pointee_ask.UNIT)
@@ -207,70 +279,6 @@ function whole_record(c: state.Checked, slot: containers.Slot, decls: [ast.Decl]
         .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => return false
 
     return false
-
-# The C spelling of a numeric `@` parameter's declared type, or absent for
-# any other kind of slot.
-function numeric_out(c: state.Checked, slot: containers.Slot) -> str?
-    mutable: bool @= false
-
-    match slot.kind
-        .param_slot ps =>
-            if ps.mutable
-                mutable @ true
-        .local_slot | .synthetic_slot | .return_slot => mutable @ mutable
-
-    if !mutable
-        return fail(code: "none", msg: "not an @ parameter")
-
-    match table.get(c.types, slot.ty)
-        .int_ty ik                                                     => return ok(widths.int_c_type(ik.kind))
-        .float_ty fk                                                   => return ok(widths.float_c_type(fk.kind))
-        .bool | .str | .ptr | .cstr | .unit | .thread_ty | .mailbox_ty => return fail(code: "none", msg: "not numeric")
-        .array | .fixed | .map | .fallible | .function_ty | .named     => return fail(code: "none", msg: "not numeric")
-        .case_ty | .failure | .generic | .error                        => return fail(code: "none", msg: "not numeric")
-
-    return fail(code: "none", msg: "unreached")
-
-# An OPAQUE `@` parameter — a `ptr`, or a handle, which is a pointer already —
-# asks a different question of the header: not the pointee's width but its
-# DEPTH (defect 083, panel 176's llm-ergonomist, reading the specification
-# alone). `@p: Mem` over `record Mem tag void` hands C the address of the
-# program's cell, `void **`, and a header that takes `void *p` accepts it in
-# silence, because C converts any object pointer to `void *`; `@p: ptr` is
-# cast to `(void *)` at the call for panel 103's reason and lands the same
-# way. Measured: `eat(void *p)` freed the cell's address, 134, three of three,
-# and `wipe(void *p)` wrote eight zero bytes into the cell at exit 0. So the
-# header's parameter must point at a POINTER — `T **`, `void **`, a typedef of
-# one — and `check_unit` asks that in C11 with `__builtin_classify_type`,
-# which reads 5 for every pointer type on clang 18, 21 and 22 (measured on
-# Darwin and both Linux legs). A `record` by value stays out: `@rec: Point`
-# over `Point *p` is the correct out-parameter for a struct, and depth one is
-# right there. What is returned is a word for the marker, not a C type: the
-# depth line needs none.
-function opaque_out(c: state.Checked, slot: containers.Slot, decls: [ast.Decl]) -> str?
-    mutable: bool @= false
-
-    match slot.kind
-        .param_slot ps =>
-            if ps.mutable
-                mutable @ true
-        .local_slot | .synthetic_slot | .return_slot => mutable @ mutable
-
-    if !mutable
-        return fail(code: "none", msg: "not an @ parameter")
-
-    match table.get(c.types, slot.ty)
-        .ptr => return ok("ptr")
-        .named n =>
-            if handles.is_handle(decls[n.decl])
-                return ok("handle")
-            return fail(code: "none", msg: "a record by value")
-        .int_ty | .float_ty | .bool | .str | .cstr | .unit => return fail(code: "none", msg: "not opaque")
-        .thread_ty | .mailbox_ty                           => return fail(code: "none", msg: "not opaque")
-        .array | .fixed | .map | .fallible | .function_ty  => return fail(code: "none", msg: "not opaque")
-        .case_ty | .failure | .generic | .error            => return fail(code: "none", msg: "not opaque")
-
-    return fail(code: "none", msg: "unreached")
 
 ## Tests
 

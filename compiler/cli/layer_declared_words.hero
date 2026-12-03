@@ -5,9 +5,11 @@
 # file and line and, where they differ, clang's canonical types. Asked by
 # `cli/layer_declared.hero`; split from it along the seam between what clang
 # answers and how it is told.
+# A binding of the function by its own name is told here too, for
+# `cli/layer_bound.hero`, which finds it (`redeclared`, here since
+# 2026-12-03, defect 2881), with the note every refusal of the code says.
 
 use check/layer_header
-use cli/layer_bound
 use cli/layer_route
 use cli/strings
 use cli/two_ways
@@ -45,8 +47,31 @@ function through(found: layer_route.Route, pair: Pair, own_file: str, says_layer
     if !says_layer
         message @ message + ", and say `layer` after this group's header"
     d: diag.Diagnostic @= diag.new_diagnostic(code: layer_header.REDECLARED, message: message, span: found.binding.span)
-    d.notes @ d.notes.push(layer_bound.REDECLARED)
+    d.notes @ d.notes.push(REDECLARED)
     return d
+
+# A group that binds a function of the layer by its own name through a header
+# of its own, which declares it and includes none of the layer's: told at the
+# binding (`cli/layer_bound.hero` finds it).
+# Through the runtime's own header (`runtime_own`), which no program edits,
+# the one repair named is the group's header.
+function redeclared(name: str, header: str, own: str, span: token.Span, runtime_own: bool) -> diag.Diagnostic
+    reached: str @= "`" + layer_header.bare(own) + "`, which includes none of the layer's headers: name `" + header + "` in the group, or include it in `" + layer_header.bare(own) + "`"
+
+    if runtime_own
+        reached @ "`" + layer_header.bare(own) + "`, the runtime's own header, which includes none of the layer's: name `" + header + "` in the group"
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: layer_header.REDECLARED,
+        message: "`" + name + "` is the platform layer's, declared by its `" + header + "`, and this group binds it through " + reached,
+        span: span
+    )
+    d.notes @ d.notes.push(REDECLARED)
+    return d
+
+# Why a binding of the layer's own function through a declaration of the
+# program's is refused, which every refusal of that shape says.
+constant REDECLARED: str
+    "clang checks a binding against the header its group names, so a function of the layer's declared by the program itself is checked against nothing the layer wrote: a parameter or a result of another width there is a call the layer reads otherwise"
 
 # A declaration of the program's own that no binding reaches, of a function
 # of the layer's, with another type than the layer's: at the group.
@@ -96,7 +121,13 @@ test "a binding through the program's declaration is told by its route, and the 
         layer_file: "hero_time.h"
     )
     inline = through(
-        layer_route.Route(binding: layer_route.Binding(name: "now_inline", span: at, header: at), name: right.name, macro: "", body: "now_inline", file: "now.h"),
+        layer_route.Route(
+            binding: layer_route.Binding(name: "now_inline", span: at, header: at),
+            name: right.name,
+            macro: "",
+            body: "now_inline",
+            file: "now.h"
+        ),
         pair: right,
         own_file: "now.h",
         says_layer: true
