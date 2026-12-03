@@ -1,0 +1,252 @@
+# The `new` instrument of the `rebel` suite: every `heroes new` the rules
+# page, `rebel/examples/README.md`, tells a writer to type is run as it is
+# written by the compiler the suite judges, and a command that compiler
+# refuses, or that writes no program where the page says, is a finding
+# (defect 2878: § A10 told `heroes new rebel/examples/<app>`, which the
+# compiler refuses, a name holding `/` being no folder's name, while the
+# command that works is `heroes new -C rebel/examples <app>`).
+#
+# **What a command is**: a code span of the page, a run of backticks to the
+# next run of the same length as CommonMark reads one, whose words open
+# `heroes new`. A placeholder, `<app>`, is written as its word, `app`. Each
+# command runs in a fresh folder of the scratch, the folder `-C` names made
+# there first, since the page writes it from the repository's root where
+# that folder stands; and it is held to what `heroes new` promises, exit 0
+# and `<name>/main.hero` written, `<name>/<name>.hero` for `--package`, in
+# the folder `-C` names or in the folder it ran in.
+
+use shell
+use strings
+
+# A command the page tells: the line its span opens on, and its words as the
+# span writes them, a run of spaces read as one.
+record Told
+    line: i64
+    command: str
+
+# A command the compiler did not carry out as the page says: where it stands,
+# its words, its exit code, and what went wrong.
+record Refused
+    line: i64
+    command: str
+    exit: i64
+    said: str
+
+# What a command's words open with.
+constant OPENING: [str]
+    ["heroes", "new"]
+
+# The folder under the scratch each command runs in a fresh one of.
+constant FOLDER: str
+    "rebel-new"
+
+# Every code span of `text` whose words open `heroes new`, in the order
+# they stand.
+function told(text: str) -> [Told]
+    out: [Told] @= []
+    line: i64 @= 1
+    at: i64 @= 0
+
+    while at < text.len()
+        if text[at] == '\n'
+            line @ line + 1
+            at @ at + 1
+            continue
+
+        if text[at] != '`'
+            at @ at + 1
+            continue
+        run = run_at(text: text, at: at)
+        close = closing(text: text, from: at + run, run: run)
+
+        if close < 0
+            at @ at + run
+            continue
+        words = strings.words(text.slice(from: at + run, to: close))
+
+        if opens(words)
+            out @ out.push(Told(line: line, command: words.join(" ")))
+
+        for k in range(from: at, to: close)
+            if text[k] == '\n'
+                line @ line + 1
+
+        at @ close + run
+
+    return out
+
+# How many backticks stand in a row from `at`.
+function run_at(text: str, at: i64) -> i64
+    end: i64 @= at
+
+    while end < text.len() && text[end] == '`'
+        end @ end + 1
+
+    return end - at
+
+# Where the next run of exactly `run` backticks from `from` begins, or -1.
+function closing(text: str, from: i64, run: i64) -> i64
+    at: i64 @= from
+
+    while at < text.len()
+        if text[at] != '`'
+            at @ at + 1
+            continue
+        length = run_at(text: text, at: at)
+
+        if length == run
+            return at
+        at @ at + length
+
+    return -1
+
+# Whether `words` open as `OPENING` does.
+function opens(words: [str]) -> bool
+    if words.len() < OPENING.len()
+        return false
+
+    for k in range(from: 0, to: OPENING.len())
+        if words[k] != OPENING[k]
+            return false
+
+    return true
+
+# `word` with each placeholder written as its own word: `<app>` as `app`.
+function filled(word: str) -> str
+    out: str @= ""
+    start: i64 @= 0
+
+    for at in range(from: 0, to: word.len())
+        if word[at] == '<' || word[at] == '>'
+            out @ out + word.slice(from: start, to: at)
+            start @ at + 1
+
+    return out + word.slice(from: start, to: word.len())
+
+# The folder `-C` names in `words`, "" where none does.
+function folder_named(words: [str]) -> str
+    for k in range(from: 0, to: words.len() - 1)
+        if words[k] == "-C"
+            return words[k + 1]
+
+    return ""
+
+# The name `heroes new` makes a folder of in `words`, its words after
+# `OPENING`: the one that is no flag and no flag's value.
+function name_of(words: [str]) -> str
+    k: i64 @= OPENING.len()
+
+    while k < words.len()
+        if words[k] == "-C"
+            k @ k + 2
+            continue
+
+        if !strings.has_prefix(s: words[k], prefix: "-")
+            return words[k]
+        k @ k + 1
+
+    return ""
+
+# The file `words` promise to write, from the folder they run in.
+function promised(words: [str]) -> str
+    name = name_of(words)
+    within = folder_named(words)
+    place: str @= name
+
+    if within != ""
+        place @ within + "/" + name
+
+    for w in words
+        if w == "--package"
+            return place + "/" + strings.base_name(name) + ".hero"
+
+    return place + "/main.hero"
+
+# Each command of `commands` run by `compiler`, every one in a fresh folder
+# of `scratch`; the ones not carried out as the page says.
+function refused(scratch: str, compiler: str, commands: [Told]) -> [Refused]?
+    out: [Refused] @= []
+
+    for k in range(from: 0, to: commands.len())
+        c = commands[k]
+        folder = f"{scratch}/{FOLDER}/{k}"
+
+        if shell.exists(folder)
+            shell.remove_tree(folder)?
+        shell.mkdir_all(folder)?
+        words: [str] @= []
+
+        for w in strings.words(c.command)
+            words @ words.push(filled(w))
+
+        within = folder_named(words)
+
+        if within != ""
+            shell.mkdir_all(folder + "/" + within)?
+        argv: [str] @= [compiler]
+
+        for w in words.slice(from: 1, to: words.len())
+            argv @ argv.push(w)
+
+        ran = shell.run_in(scratch: scratch, program: compiler, words: argv, given: [], folder: folder)?
+
+        if ran.code != 0
+            out @ out.push(Refused(line: c.line, command: c.command, exit: ran.code, said: first_line(ran.err)))
+        else if !shell.exists(folder + "/" + promised(words))
+            out @ out.push(
+                Refused(line: c.line, command: c.command, exit: 0, said: "it wrote no " + promised(words) + ", which a program's `heroes new` writes")
+            )
+
+    return ok(out)
+
+# The first line of `text` that holds anything, "" where none does.
+function first_line(text: str) -> str
+    for row in strings.lines(text)
+        if strings.trimmed(row) != ""
+            return strings.trimmed(row)
+
+    return ""
+
+# The key a finding is kept under: the command, so a line moved stays the
+# one kept.
+function key(r: Refused) -> str
+    return r.command
+
+# The finding as the suite says it.
+function told_finding(page: str, r: Refused) -> str
+    return f"{page}:{r.line}: `{r.command}`, run as the page writes it, exits {r.exit}: {r.said}"
+
+## Tests
+
+test "told: a command in a span, one in a span of two backticks, one wrapped across lines, and spans that are no command"
+    text = "a `heroes new -C rebel/examples <app>` writes\nit; ``heroes new  x`` and `heroes\nnew -C a b`; `heroes add x`, `heroes`, `new x`, `heroes newer`\nand an unclosed ` heroes new y\n"
+    found = told(text)
+    assert found.len() == 3
+    assert found[0] == Told(line: 1, command: "heroes new -C rebel/examples <app>")
+    assert found[1] == Told(line: 2, command: "heroes new x")
+    assert found[2] == Told(line: 2, command: "heroes new -C a b")
+
+test "told: the line counts the lines a span wraps over"
+    found = told("`heroes\nnew a`\n`heroes new b`\n")
+    assert found == [Told(line: 1, command: "heroes new a"), Told(line: 3, command: "heroes new b")]
+
+test "filled, folder_named, name_of and promised: a placeholder, a folder named first or last, and a package"
+    assert filled("rebel/examples/<app>") == "rebel/examples/app" && filled("<app>") == "app" && filled("x") == "x"
+    assert folder_named(["heroes", "new", "-C", "rebel/examples", "app"]) == "rebel/examples"
+    assert folder_named(["heroes", "new", "app"]) == "" && folder_named(["heroes", "new", "app", "-C"]) == ""
+    assert name_of(["heroes", "new", "-C", "rebel/examples", "app"]) == "app"
+    assert name_of(["heroes", "new", "app", "--package", "-C", "d"]) == "app"
+    assert promised(["heroes", "new", "-C", "rebel/examples", "app"]) == "rebel/examples/app/main.hero"
+    assert promised(["heroes", "new", "rebel/examples/app"]) == "rebel/examples/app/main.hero"
+    assert promised(["heroes", "new", "greet", "--package"]) == "greet/greet.hero"
+
+test "told_finding: the page, the line, the command and the compiler's first words"
+    r = Refused(
+        line: 622,
+        command: "heroes new rebel/examples/<app>",
+        exit: 2,
+        said: "error[bad_usage]: no folder's name"
+    )
+    assert told_finding(page: "rebel/examples/README.md", r: r) == "rebel/examples/README.md:622: `heroes new rebel/examples/<app>`, run as the page writes it, exits 2: error[bad_usage]: no folder's name"
+    assert key(r) == "heroes new rebel/examples/<app>"
+    assert first_line("\n  first words \nsecond\n") == "first words" && first_line("") == ""

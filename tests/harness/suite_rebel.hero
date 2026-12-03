@@ -32,6 +32,9 @@
 #   pending    a program's comment that cites a capability as `pending` whose
 #              ledger's block no longer says so (`rebel_pending.hero`, the
 #              examples review's row 1, 2026-11-26)
+#   new        a `heroes new` the rules page tells that the compiler, running
+#              it as written, refuses or that writes no program where the
+#              page says (`rebel_new.hero`, defect 2878)
 #
 # **A finding is repaired or kept, never ignored.** The review that built these
 # repaired what was local and sure, and kept the rest in `rebel_kept.hero`, each
@@ -42,8 +45,10 @@
 # every finding, kept or not, by instrument, and the review's record, what each
 # found and what moved, is
 # `docs/measurements/062-the-coherence-review-of-rebel-282-findings-of-ten-checks-22-repaired-in-four-kinds-261-kept-for-the-readers.md`.
-# Reads files, and runs the compiler it judges for one thing: `heroes doc` over
-# every face and floor, for the `docs` check (since 2026-11-21).
+# Reads files, and runs the compiler it judges for two things: `heroes doc`
+# over every face and floor, for the `docs` check (since 2026-11-21), and
+# every `heroes new` of the rules page in a folder of the scratch, for the
+# `new` check (since 2026-12-03).
 
 use floors
 use package_face
@@ -56,6 +61,7 @@ use rebel_kept
 use rebel_layers
 use rebel_ledgers
 use rebel_names
+use rebel_new
 use rebel_pending
 use rebel_tree
 use report
@@ -96,6 +102,13 @@ constant LEAST_ROWS: i64
 constant LEAST_REFERENCES: i64
     227
 
+# The floor of the `heroes new` commands the rules page tells, which the
+# `new` check runs: **1 on 2026-12-03**, README § A10's, the day defect 2878's
+# repair gave the check, so a walk of the page that finds none is red rather
+# than a check of nothing.
+constant LEAST_NEW: i64
+    1
+
 # One finding of one instrument: the check, what the review keeps it under, and
 # what it says, its file and line first.
 record Finding
@@ -114,6 +127,8 @@ record Read
     named: {str: [str]}
     references: [rebel_docs.Printed]
     programs: [rebel_tree.Module]
+    commands: [rebel_new.Told]
+    refused: [rebel_new.Refused]
 
 function read_tree(scratch: str, compiler: str) -> Read?
     root = rebel_tree.source_root(scratch)?
@@ -128,8 +143,10 @@ function read_tree(scratch: str, compiler: str) -> Read?
         )
     references = rebel_docs.printed(scratch: scratch, compiler: compiler, root: root, modules: modules)?
     programs = rebel_pending.programs(scratch)?
+    commands = rebel_new.told(rules.must())
+    refused = rebel_new.refused(scratch: scratch, compiler: compiler, commands: commands)?
     return ok(
-        Read(root: root, modules: modules, ledgers: ledgers, rows: rebel_tree.rows_of(rules.must()), named: rebel_tree.named_uses(rules.must()), references: references, programs: programs)
+        Read(root: root, modules: modules, ledgers: ledgers, rows: rebel_tree.rows_of(rules.must()), named: rebel_tree.named_uses(rules.must()), references: references, programs: programs, commands: commands, refused: refused)
     )
 
 # Every finding of every instrument over the tree read, in the order of the
@@ -222,6 +239,11 @@ function findings(tree: Read) -> [Finding]
     for one in rebel_pending.stale(read: tree.programs, blocks: blocks)
         out @ out.push(Finding(check: "pending", key: rebel_pending.key(one), said: rebel_pending.told(one)))
 
+    for one in tree.refused
+        out @ out.push(
+            Finding(check: "new", key: rebel_new.key(one), said: rebel_new.told_finding(page: rebel_tree.RULES, r: one))
+        )
+
     return out
 
 # The `headings` check's findings: every face's codes, and its comment against
@@ -281,6 +303,7 @@ constant CHECKS: [str]
         "docs"
         "headings"
         "pending"
+        "new"
     ]
 
 function run_all(scratch: str, compiler: str) -> report.Report?
@@ -307,6 +330,13 @@ function run_all(scratch: str, compiler: str) -> report.Report?
         found: tree.references.len(),
         floor: LEAST_REFERENCES,
         what: "faces and floors `heroes doc` printed"
+    )
+    floors.check(
+        @r,
+        label: "rebel",
+        found: tree.commands.len(),
+        floor: LEAST_NEW,
+        what: "`heroes new` commands of " + rebel_tree.RULES
     )
     judged(@r, found: findings(tree), keeping: rebel_kept.kept())
     return ok(r)

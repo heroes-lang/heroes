@@ -619,7 +619,7 @@ hand, and its `check` holds them to it in Rebel's pipeline.
 
 **A twin and an application are each a project, made as a user makes one** (the author,
 2026-11-21, meant as: *the apps should be little projects, with folders inside them and their
-own toml of dependencies*): `heroes new rebel/examples/<app>` writes its `main.hero`;
+own toml of dependencies*): `heroes new -C rebel/examples <app>` writes its `main.hero`;
 `heroes add -C rebel/examples/<app> --path ../../library/0.1.0/files --as rebel` writes
 its catalogue, `heroes.toml`, beside it, and one `heroes add -C rebel/examples/<app>
 rebel/<face>` for every face it uses makes the catalogue's `packages` line name exactly what the
