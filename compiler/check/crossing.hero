@@ -29,44 +29,92 @@ function check(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Decl
     node: i64 @= 0
 
     while node < a.types.len()
-        element: i64 @= 0 - 1
-        is_mailbox: bool @= false
-
-        match a.types[node].kind
-            .thread_of t => element @ t.element
-            .mailbox_of m =>
-                element @ m.element
-                is_mailbox @ true
-            .named | .unit | .array_of | .fixed | .map_of | .fallible | .function_type | .error => element @ element
-
-        if element >= 0
-            judge(@c, a, s, decls, element: element, node: node, is_mailbox: is_mailbox)
+        judge(@c, a, s, decls, node: node)
         node @ node + 1
 
-# One written element, told once at the type that carries it.
-function judge(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Decl], element: i64, node: i64, is_mailbox: bool)
-    written = state.written_type(c.out, element)
+# One written type, told once where it is written.
+function judge(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Decl], node: i64)
+    refused = refusal(c.out, a, decls, node: node)
+    span = a.types[node].span
 
-    if written.is_err() || table.poisoned(c.out.types, written.must())
-        return
+    match refused.reason
+        .nothing => return
+        .empty   => state.push_diagnostic(@c, thread_errors.empty_mailbox(span))
+        .reaches =>
+            shown = state.show_at(c, s, decls, id: refused.whole, at: span.start)
+            state.push_diagnostic(@c, thread_errors.never_crosses(shown: shown, reached: refused.reached, span: span))
+        .holds_itself =>
+            shown = state.show_at(c, s, decls, id: refused.whole, at: span.start)
+            state.push_diagnostic(@c, thread_errors.holds_itself(shown: shown, span: span))
 
-    if is_mailbox && written.must() == table.unit_ty(c.out.types)
-        state.push_diagnostic(@c, thread_errors.empty_mailbox(a.types[node].span))
-        return
-    reached = key_pointer.reaches_pointer(c.out, decls, ty: written.must())
-    whole = state.written_type(c.out, node)
+# Why `refusal` refuses a written `(thread T)` or `(mailbox T)`: its `T` is
+# `()`, reaches a `ptr` or a `cstr`, or holds that mailbox's own type; or
+# nothing, where the type is no thread or mailbox, its `T` is not known, or
+# it may cross.
+variant Reason
+    nothing
+    empty
+    reaches
+    holds_itself
 
-    if whole.is_err()
-        return
-    shown = state.show_at(c, s, decls, id: whole.must(), at: a.types[node].span.start)
+# What `refusal` answers of one written type: why, the whole type written,
+# -1 where it has none, and what its `T` reaches.
+record Refusal
+    reason: Reason
+    whole: i64
+    reached: str
+
+# The type written at `node` judged, once, for two readers: `judge`, which
+# tells it, and `refused_types`, which `check/written_refusals.hero` asks so
+# that a generic's call handed a value of a type already refused where it is
+# written does not tell that mistake again (defect 2715).
+function refusal(c: state.Checked, a: ast.Ast, decls: [ast.Decl], node: i64) -> Refusal
+    element: i64 @= 0 - 1
+    is_mailbox: bool @= false
+    nothing = Refusal(reason: .nothing, whole: 0 - 1, reached: "")
+
+    match a.types[node].kind
+        .thread_of t => element @ t.element
+        .mailbox_of m =>
+            element @ m.element
+            is_mailbox @ true
+        .named | .unit | .array_of | .fixed | .map_of | .fallible | .function_type | .error => element @ element
+
+    if element < 0
+        return nothing
+    written = state.written_type(c, element)
+
+    if written.is_err() || table.poisoned(c.types, written.must())
+        return nothing
+    whole = state.written_type(c, node).default(0 - 1)
+
+    if is_mailbox && written.must() == table.unit_ty(c.types)
+        return Refusal(reason: .empty, whole: whole, reached: "")
+
+    if whole < 0
+        return nothing
+    reached = key_pointer.reaches_pointer(c, decls, ty: written.must())
 
     if !reached.is_err()
-        state.push_diagnostic(
-            @c,
-            thread_errors.never_crosses(shown: shown, reached: reached.must(), span: a.types[node].span)
-        )
-    else if is_mailbox && holds_itself(c, decls, queue: whole.must())
-        state.push_diagnostic(@c, thread_errors.holds_itself(shown: shown, span: a.types[node].span))
+        return Refusal(reason: .reaches, whole: whole, reached: reached.must())
+
+    if is_mailbox && holds_itself(c, decls, queue: whole)
+        return Refusal(reason: .holds_itself, whole: whole, reached: "")
+    return nothing
+
+# The whole types `check` refuses where the program writes them, by id.
+function refused_types(c: state.Checked, a: ast.Ast, decls: [ast.Decl]) -> {i64: bool}
+    out: {i64: bool} @= {}
+    node: i64 @= 0
+
+    while node < a.types.len()
+        refused = refusal(c, a, decls, node: node)
+
+        if refused.reason != .nothing && refused.whole >= 0
+            out[refused.whole] @ true
+        node @ node + 1
+
+    return out
 
 ## What a value holds
 
@@ -79,9 +127,9 @@ function held_handle(c: state.Checker, decls: [ast.Decl], ty: i64) -> str?
 # mailbox type (panel 254's R5, W-f): through a field, an element, a payload,
 # a thread's answer or another mailbox's element, so its queue could hold a
 # copy of itself. Decided on types, at the mailbox type written.
-function holds_itself(c: state.Checker, decls: [ast.Decl], queue: i64) -> bool
+function holds_itself(c: state.Checked, decls: [ast.Decl], queue: i64) -> bool
     seen: {i64: bool} @= {}
-    stack: [i64] @= [thread_types.mailbox_element(c.out.types, queue).must()]
+    stack: [i64] @= [thread_types.mailbox_element(c.types, queue).must()]
 
     while stack.len() > 0
         at = stack[stack.len() - 1]
@@ -94,14 +142,14 @@ function holds_itself(c: state.Checker, decls: [ast.Decl], queue: i64) -> bool
             continue
         seen[at] @ true
 
-        match table.get(c.out.types, at)
+        match table.get(c.types, at)
             .thread_ty th  => stack @ stack.push(th.element)
             .mailbox_ty mb => stack @ stack.push(mb.element)
             .array arr     => stack @ stack.push(arr.element)
             .fallible o    => stack @ stack.push(o.payload)
             .map m         => stack @ stack.push(m.key).push(m.value)
             .named n =>
-                for inner in synth.field_types(c.out, decls, decl: n.decl)
+                for inner in synth.field_types(c, decls, decl: n.decl)
                     stack @ stack.push(inner)
             .int_ty | .float_ty | .bool | .str | .unit | .fixed | .ptr | .cstr => continue
             .function_ty | .case_ty | .failure | .generic | .error             => continue

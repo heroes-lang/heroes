@@ -1,0 +1,6 @@
+# Defect 2859, 2026-12-03: a file standing at the program's `heroes.packages`
+# refused `heroes add` with the code `sum_mismatch`, which names a fingerprint
+# that disagrees, where no sum does: the name is the author's, in the place the
+# packages go, and its code says so.
+function main()
+    print(1)

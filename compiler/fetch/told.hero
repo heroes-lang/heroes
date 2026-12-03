@@ -25,7 +25,10 @@ use module/catalogue
 # The codes that blame the input, exit 1: a source refused by its shape, a
 # word a catalogue wrote, a source that answers that what was asked for is not
 # there, a file past its bound, a tree holding a name no package may, a tag
-# that moved, a sum that does not match, an index's file in no shape it has,
+# that moved, a sum that does not match, a name of the author's standing where
+# a verb places, `heroes.packages` or a tree's key, that is no tree (defect
+# 2859: told as a sum that does not match until then, where no sum was asked
+# of it), an index's file in no shape it has,
 # a catalogue that does not read or a requirement it may not hold, no
 # catalogue where one is fetched from, a `packages` line naming a package
 # its version holds no module of (panel 253's R6), and `heroes add
@@ -41,6 +44,7 @@ constant INPUT_CODES: [str]
         "name_refused"
         "tag_moved"
         "sum_mismatch"
+        "place_taken"
         "index_refused"
         "catalogue_refused"
         "requirement_refused"

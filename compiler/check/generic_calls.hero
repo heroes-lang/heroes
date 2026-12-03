@@ -22,6 +22,7 @@ use check/generic_needs
 use check/handed
 use check/state
 use check/table
+use check/written_refusals
 use diag
 use emit/key_pointer
 use generic_errors
@@ -72,12 +73,17 @@ function judged(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.S
 
     told: {str: bool} @= {}
 
-    for b in made.breaks
-        said = b.site.span.end.to_str() + ":" + b.letter.to_str() + ":" + generic_needs.word(made.needs[b.need].rule)
+    # A break already told where its type is written is not told again (defect 2715).
+    written = written_refusals.of(c.out, a, decls)
 
-        if !skip[b.need] && told[said].is_err()
+    for b in made.breaks
+        need = made.needs[b.need]
+        said = b.site.span.end.to_str() + ":" + b.letter.to_str() + ":" + generic_needs.word(need.rule)
+        again = written_refusals.already(c.out, decls, written, need: need, end: b.site.span.end, bound: b.site.bound)
+
+        if !skip[b.need] && told[said].is_err() && !again
             told[said] @ true
-            state.push_diagnostic(@c, told_at(c, s, decls, need: made.needs[b.need], b: b))
+            state.push_diagnostic(@c, told_at(c, s, decls, need: need, b: b))
 
 # What `heroes doc` prints under each generic declaration (R4): every need
 # of its own body and carried in from its callees, in words, once each.
@@ -283,7 +289,9 @@ function handed_on(need: generic_needs.Need, index: i64, site: Site, letters: [i
         origin: need.origin,
         at: site.span,
         via: via,
-        from: index
+        from: index,
+        crossing: need.crossing,
+        through: need.through.push(site.bound)
     )
 
 # Each send with `@` no type can serve, with the first need forbidding one of

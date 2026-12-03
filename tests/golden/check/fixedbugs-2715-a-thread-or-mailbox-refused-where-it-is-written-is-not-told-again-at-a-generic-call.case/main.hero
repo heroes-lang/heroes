@@ -1,0 +1,46 @@
+# Fixed defect 2715, 2026-12-03, lane b40-pkg (panel 256's probe `p4`): a
+# `(mailbox T)` or a `(thread T)` the program writes, refused there because
+# its `T` reaches `ptr` or is `()`, was told a second time at each call of a
+# generic that the refused value is handed to, at the generic's own
+# `(mailbox T)`, a line the author need not change. One mistake is told once,
+# where the type is written; a generic that makes a crossing of its own from
+# a letter's type, out of no value already refused, is still told at the call
+# (spec § 11).
+use kinds
+
+function relay<T>(m: (mailbox T), v: T) -> bool
+    return m.send(v).is_err()
+
+function outer<U>(m: (mailbox U), v: U) -> bool
+    return relay(m, v)
+
+function relay_all<T>(ms: [(mailbox T)], v: T) -> bool
+    for m in ms
+        if m.send(v).is_err()
+            return false
+
+    return true
+
+function shut<T>(m: (mailbox T))
+    m.close()
+
+function waited<T>(t: (thread T)) -> T
+    return t.wait()
+
+function fresh<T>(v: T) -> bool
+    m: (mailbox T) = mailbox()
+    return m.send(v).is_err()
+
+function answer(t: (thread kinds.Pointed)) -> kinds.Pointed  #~ thread_crossing
+    return waited(t)
+
+function main()
+    m: (mailbox kinds.Pointed) = mailbox()  #~ thread_crossing
+    print(relay(m, kinds.pointed()))
+    print(m.relay(kinds.pointed()))
+    print(outer(m, kinds.pointed()))
+    ms: [(mailbox kinds.Pointed)] = []  #~ thread_crossing
+    print(relay_all(ms, kinds.pointed()))
+    none: (mailbox ()) = mailbox()  #~ empty_mailbox
+    shut(none)
+    print(fresh(kinds.pointed()))  #~ thread_crossing

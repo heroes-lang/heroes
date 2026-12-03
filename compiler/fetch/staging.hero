@@ -171,10 +171,16 @@ function placed(@ledger: Ledger, @s: Staging, key: str, sum: str, what: str) -> 
     else if stands != .nothing
         told: [str] @= []
 
+        # A tree read there that sums to another is a sum that does not
+        # match; a name that is no tree is a place taken, told at the entry
+        # and never at its `sum` (defect 2859).
+        code: str @= "place_taken"
+
         if standing.read_through(stands)
             told @ edited.differences(placed: at, fetched: s.tree)
+            code @ "sum_mismatch"
         dropped(@s)
-        return fail(code: "sum_mismatch", msg: edited.refusal(at: at, what: what, stands: stands, changes: told))
+        return fail(code: code, msg: edited.refusal(at: at, what: what, stands: stands, changes: told))
 
     # The ledger on disk names the tree before it moves, so a run killed
     # after the rename is undone by the next (`fetch/leftover.hero`).
@@ -405,6 +411,30 @@ test "a tree standing at its key is kept where it sums and never replaced where 
     ended(@ledger)
     assert !process.remove_tree(program).is_err()
 
+# Defect 2859: a file at a tree's key is a place taken, never a sum that does
+# not match, and stays as the author left it.
+test "a file at a tree's key is told as a place taken, never as a sum (defect 2859)"
+    program = "build/selftest-fetch-key-taken/"
+    text = "function x() -> i64\n    return 1\n"
+    assert !process.remove_tree(program).is_err()
+    assert !process.mkdir_all(program + "pub").is_err()
+    assert !write_file(path: program + "pub/parse.hero", text: text).is_err()
+    sum = fingerprint.of(program + "pub").must()
+    at = program + "heroes.packages/json@1.0.0-k"
+    ledger: Ledger @= begun(program).must()
+    assert !write_file(path: at, text: "mine\n").is_err()
+    s: Staging @= opened(program).must()
+    assert !write_file(path: s.tree + "/parse.hero", text: text).is_err()
+
+    match placed(@ledger, @s, key: "json@1.0.0-k", sum: sum, what: "`json` 1.0.0")
+        .ok _  => assert false
+        .err e => assert e.code == "place_taken" && strings.holds(text: e.msg, needle: "`, where a file stands;")
+
+    assert read_file(at).must() == "mine\n"
+    assert ledger.landed.len() == 0
+    ended(@ledger)
+    assert !process.remove_tree(program).is_err()
+
 # Defect 2434: a refused run takes away the trees it placed, the last first;
 # a tree it did not place stays, and `heroes.packages/` goes only where this
 # run made it.
@@ -483,7 +513,7 @@ test "a staging name that stands is passed over and never removed (defect 2453)"
 
 # Defect 2538: a name of the author's where the placed trees go refuses the
 # run at exit 1, what stands named, and is left as it was; a link to nothing
-# too, where this machine makes links.
+# too, where this machine makes links. A place taken (defect 2859).
 test "a file or a link to nothing where heroes.packages goes refuses the run and stays (defect 2538)"
     program = "build/selftest-fetch-home/"
     assert !process.remove_tree(program).is_err()
@@ -493,7 +523,7 @@ test "a file or a link to nothing where heroes.packages goes refuses the run and
     match begun(program)
         .ok _ => assert false
         .err e =>
-            assert e.code == "sum_mismatch"
+            assert e.code == "place_taken"
             assert e.msg == "the program's packages would be placed in `" + program + PLACED + "`, where a file stands; it is yours, so nothing was placed there: move it out of the program's folder to keep it, or remove it to have the packages placed"
 
     assert read_file(program + PLACED).must() == "mine\n"
@@ -502,11 +532,34 @@ test "a file or a link to nothing where heroes.packages goes refuses the run and
     if !files.symbolic_link(target: "nowhere", name: program + PLACED).is_err()
         match opened(program)
             .ok _  => assert false
-            .err e => assert e.code == "sum_mismatch" && strings.holds(text: e.msg, needle: "`, where a link to nothing stands;")
+            .err e => assert e.code == "place_taken" && strings.holds(text: e.msg, needle: "`, where a link to nothing stands;")
 
         assert files.entry(program + PLACED) == .link
 
     assert !process.remove_tree(program).is_err()
+
+# Defect 2574: a link to a folder where the placed trees go refuses the run
+# too, told why, whether it leads inside the program or beside it, and the
+# link stays, where this machine makes links.
+test "a link to a folder where heroes.packages goes refuses the run and nothing is made where it leads (defect 2574)"
+    program = "build/selftest-fetch-home-link/"
+    assert !process.remove_tree(program).is_err()
+    assert !process.mkdir_all(program + "inside").is_err()
+    assert !process.mkdir_all("build/selftest-fetch-home-beside").is_err()
+
+    for target in ["inside", "../selftest-fetch-home-beside"]
+        if !files.symbolic_link(target: target, name: program + PLACED).is_err()
+            match begun(program)
+                .ok _ => assert false
+                .err e =>
+                    assert e.code == "place_taken"
+                    assert e.msg == "the program's packages would be placed in `" + program + PLACED + "`, where a link to a folder stands, and the packages are placed only in a folder of the program's own, never through a link; it is yours, so nothing was placed there: move it out of the program's folder to keep it, or remove it to have the packages placed"
+
+            assert files.entry(program + PLACED) == .link
+            assert !process.remove_file(program + PLACED).is_err()
+
+    assert !process.remove_tree(program).is_err()
+    assert !process.remove_tree("build/selftest-fetch-home-beside").is_err()
 
 # Defect 2576: a program's folder in a placed package's tree is no place to
 # stage, and nothing is made there, a folder, a lock or `heroes.packages/`;

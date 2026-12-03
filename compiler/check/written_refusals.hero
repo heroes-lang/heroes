@@ -1,0 +1,205 @@
+# A `(thread T)` or `(mailbox T)` refused where the program writes it, its `T`
+# reaching `ptr` or being `()` (`check/crossing.hero`), is one mistake, told
+# there once (defect 2715). A call of a generic whose own `(mailbox T)` or
+# `(thread T)` that very type fills, the refused value handed to it in an
+# argument, broke the same need at the call and was told a second time, at
+# the generic's line, a line the author need not change. So a break of a
+# need of a written type (`generic_needs.Need.crossing`) is set aside where
+# the type it stands for at that call is one `check/crossing.hero` refuses
+# and an argument of the call holds a value of it. A generic that makes a
+# crossing of its own from a letter's type, out of no such value, is still
+# told at the call: the refused value is what makes the two one mistake.
+#
+# Every break set aside stands on a refusal told, so no program is accepted
+# for it; and nothing is interned to ask it, the checker's table being read
+# and never grown (`counted.build` is dense over it).
+
+use ast
+use check/crossing
+use check/generic_needs
+use check/state
+use check/table
+use emit/synth
+
+# What the program's written types and calls give the question, read once.
+record Written
+    # The whole types `check/crossing.hero` refuses where they are written.
+    refused: {i64: bool}
+    # Each call's arguments by the call's end, the key
+    # `function_value.recorded` gives it; read only where a type is refused.
+    arguments: {i64: [i64]}
+
+function of(c: state.Checked, a: ast.Ast, decls: [ast.Decl]) -> Written
+    refused = crossing.refused_types(c, a, decls)
+    arguments: {i64: [i64]} @= {}
+
+    if keys(refused).len() > 0
+        arguments @ arguments_by_end(a)
+    return Written(refused: refused, arguments: arguments)
+
+# Whether the break of `need` at the call ending at `end`, which gives the
+# callee's letters `bound`, is a mistake already told where a type is
+# written: the type the need's `(thread T)` or `(mailbox T)` stands for there
+# is refused where it is written, and an argument of the call holds it.
+function already(c: state.Checked, decls: [ast.Decl], w: Written, need: generic_needs.Need, end: i64, bound: [i64]) -> bool
+    given = w.arguments[end]
+
+    if need.crossing < 0 || given.is_err()
+        return false
+    through = need.through.push(bound)
+
+    for value in given.must()
+        if value < c.expr_types.len()
+            for held in held_types(c, decls, ty: c.expr_types[value])
+                if !w.refused[held].is_err() && stands_for(c.types, ty: need.crossing, through: through, target: held)
+                    return true
+
+    return false
+
+# Each call's arguments by the end of the call: a dotted call's receiver
+# first, as the call gives it the first parameter.
+function arguments_by_end(a: ast.Ast) -> {i64: [i64]}
+    out: {i64: [i64]} @= {}
+    id: i64 @= 0
+
+    while id < a.exprs.len()
+        given: [i64] @= []
+        called: bool @= false
+
+        match a.exprs[id].kind
+            .call k =>
+                called @ true
+
+                for arg in k.args
+                    given @ given.push(arg.value)
+            .method m =>
+                called @ true
+                given @ given.push(m.receiver)
+
+                for arg in m.args
+                    given @ given.push(arg.value)
+            .int_lit | .float_lit | .str_lit | .char_lit | .bool_lit | .interp | .null_ptr => _ = 0
+            .name | .hole | .unary | .binary | .field | .field_name | .index               => _ = 0
+            .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error    => _ = 0
+
+        if called
+            out[a.exprs[id].span.end] @ given
+        id @ id + 1
+
+    return out
+
+# Every type a value of `ty` holds, itself first: an element, a payload, a
+# map's key and value, a field, a thread's answer and a mailbox's element.
+function held_types(c: state.Checked, decls: [ast.Decl], ty: i64) -> [i64]
+    seen: {i64: bool} @= {}
+    out: [i64] @= []
+    stack: [i64] @= [ty]
+
+    while stack.len() > 0
+        at = stack[stack.len() - 1]
+        stack @ stack.slice(from: 0, to: stack.len() - 1)
+
+        if !seen[at].is_err()
+            continue
+        seen[at] @ true
+        out @ out.push(at)
+
+        for inner in parts(c.types, id: at).inner
+            stack @ stack.push(inner)
+
+        match table.get(c.types, at)
+            .named n =>
+                for inner in synth.field_types(c, decls, decl: n.decl)
+                    stack @ stack.push(inner)
+            .int_ty | .float_ty | .bool | .str | .unit | .ptr | .cstr | .fixed => continue
+            .array | .map | .fallible | .thread_ty | .mailbox_ty               => continue
+            .function_ty | .case_ty | .failure | .generic | .error             => continue
+
+    return out
+
+# Whether `ty`, each letter read through `through` (the types the calls it
+# was carried through gave the letters, the first call's first), is
+# `target`, compared as it is rebuilt. A type around a letter that `parts`
+# does not take apart, a function's, is never found the same, and its call
+# is told as before.
+function stands_for(t: table.Types, ty: i64, through: [[i64]], target: i64) -> bool
+    if through.len() == 0
+        return ty == target
+
+    match table.get(t, ty)
+        .generic g =>
+            if g.at >= through[0].len()
+                return false
+            return stands_for(
+                t,
+                ty: through[0][g.at],
+                through: through.slice(from: 1, to: through.len()),
+                target: target
+            )
+        .int_ty | .float_ty | .bool | .str | .unit | .ptr | .cstr | .fixed => _ = 0
+        .array | .map | .fallible | .thread_ty | .mailbox_ty | .named      => _ = 0
+        .function_ty | .case_ty | .failure | .error                        => _ = 0
+
+    mine = parts(t, id: ty)
+    theirs = parts(t, id: target)
+
+    if mine.word.len() == 0 || mine.word != theirs.word
+        return ty == target
+    index: i64 @= 0
+
+    while index < mine.inner.len()
+        if !stands_for(t, ty: mine.inner[index], through: through, target: theirs.inner[index])
+            return false
+        index @ index + 1
+
+    return true
+
+# A type taken apart where a letter can stand in it, the kind and the types
+# inside it; no word for every other.
+record Parts
+    word: str
+    inner: [i64]
+
+function parts(t: table.Types, id: i64) -> Parts
+    match table.get(t, id)
+        .array arr => return Parts(word: "array", inner: [arr.element])
+        .fixed f => return Parts(word: "fixed " + f.length.to_str(), inner: [f.element])
+        .fallible o => return Parts(word: "fallible", inner: [o.payload])
+        .map m => return Parts(word: "map", inner: [m.key, m.value])
+        .thread_ty th => return Parts(word: "thread", inner: [th.element])
+        .mailbox_ty mb => return Parts(word: "mailbox", inner: [mb.element])
+        .int_ty | .float_ty | .bool | .str | .unit | .ptr | .cstr => return Parts(word: "", inner: [])
+        .named | .function_ty | .case_ty | .failure | .generic | .error => return Parts(word: "", inner: [])
+
+    return Parts(word: "", inner: [])
+
+## Tests
+
+# The program this guards is `tests/golden/check/fixedbugs-2715-*`; this
+# holds the reading through the calls a need was carried through, which a
+# program shows only where its first need is a carried one.
+test "a letter is read through each call that carried it, and a type around it rebuilt (defect 2715)"
+    t: table.Types @= table.new_types()
+    first = table.intern(@t, .generic(at: 0))
+    second = table.intern(@t, .generic(at: 1))
+    number = table.int_ty_id(t)
+    text = table.str_ty(t)
+    queue = table.intern(@t, .mailbox_ty(element: first))
+    numbers = table.intern(@t, .mailbox_ty(element: number))
+    queues = table.intern(@t, .array(element: queue))
+    lists = table.intern(@t, .array(element: numbers))
+    none: [i64] = []
+
+    # `(mailbox T)` at a call giving `T` an `i64`, and through a generic
+    # whose second letter its call to the first gave `T`.
+    assert stands_for(t, ty: queue, through: [[number]], target: numbers)
+    assert stands_for(t, ty: queue, through: [[second], [text, number]], target: numbers)
+    assert stands_for(t, ty: queues, through: [[number]], target: lists)
+
+    # Another type, another shape, and a letter no call gave.
+    assert !stands_for(t, ty: queue, through: [[text]], target: numbers)
+    assert !stands_for(t, ty: queue, through: [[number]], target: lists)
+    assert !stands_for(t, ty: queue, through: [none], target: numbers)
+
+    # A type that names no letter is itself, whatever the calls gave.
+    assert stands_for(t, ty: numbers, through: [[text]], target: numbers)

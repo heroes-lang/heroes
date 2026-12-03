@@ -446,13 +446,14 @@ test "a refusal the machine causes is the tool's at exit 2, and the catalogue is
     assert !process.remove_tree(SCRATCH + "/app/heroes.packages").is_err()
 
     # A file where the placement folder goes is the author's (defect 2538):
-    # refused at exit 1 with what stands named, never the system's number.
+    # refused at exit 1 with what stands named, never the system's number, as
+    # a place taken (defect 2859).
     assert !write_file(path: SCRATCH + "/app/heroes.packages", text: "not a folder\n").is_err()
     filed = outcome(
         invoked(["add", "json", "-C", SCRATCH + "/app", "--index", "file://../idx"]),
         tools: transport.path_tools()
     )
-    assert filed.len() == 1 && filed[0].code == "sum_mismatch" && told.exit_of(filed[0].code) == 1
+    assert filed.len() == 1 && filed[0].code == "place_taken" && told.exit_of(filed[0].code) == 1
     assert filed[0].said == "the program's packages would be placed in `" + SCRATCH + "/app/heroes.packages`, where a file stands; it is yours, so nothing was placed there: move it out of the program's folder to keep it, or remove it to have the packages placed"
 
     assert read_file(SCRATCH + "/app/heroes.packages").must() == "not a folder\n"

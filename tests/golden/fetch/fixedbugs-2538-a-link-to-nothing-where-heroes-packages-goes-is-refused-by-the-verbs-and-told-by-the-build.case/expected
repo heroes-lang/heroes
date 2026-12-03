@@ -2,12 +2,12 @@ $ heroes fetch -C <work>/app
 exit 1
 stdout:
 stderr:
-error[sum_mismatch]: the program's packages would be placed in `<work>/app/heroes.packages`, where a link to nothing stands; it is yours, so nothing was placed there: move it out of the program's folder to keep it, or remove it to have the packages placed
+error[place_taken]: the program's packages would be placed in `<work>/app/heroes.packages`, where a link to nothing stands; it is yours, so nothing was placed there: move it out of the program's folder to keep it, or remove it to have the packages placed
 $ heroes add json -C <work>/app
 exit 1
 stdout:
 stderr:
-error[sum_mismatch]: the program's packages would be placed in `<work>/app/heroes.packages`, where a link to nothing stands; it is yours, so nothing was placed there: move it out of the program's folder to keep it, or remove it to have the packages placed
+error[place_taken]: the program's packages would be placed in `<work>/app/heroes.packages`, where a link to nothing stands; it is yours, so nothing was placed there: move it out of the program's folder to keep it, or remove it to have the packages placed
 $ heroes check <work>/app/main.hero
 exit 1
 stdout:

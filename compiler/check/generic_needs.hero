@@ -68,6 +68,13 @@ record Need
     via: [i64]
     # The need of the callee it was carried from, by index, or -1.
     from: i64
+    # The `(thread T)` or `(mailbox T)` a need of a written type stands for,
+    # whole, in the letters of the declaration it was first asked in, or -1;
+    # and the types each call it was carried through gave the letters, the
+    # first call's first, which read it in `decl`'s (defect 2715,
+    # `check/written_refusals.hero`).
+    crossing: i64
+    through: [[i64]]
 
 # The generic function declarations with a body, by index.
 function generics_of(decls: [ast.Decl]) -> [i64]
@@ -173,7 +180,23 @@ function of_bodies(c: state.Checked, a: ast.Ast, r: resolved.Resolved, s: source
 
 # A need asked first in `decl`'s own body.
 function made(decl: i64, rule: Rule, letters: [i64], span: token.Span) -> Need
-    return Need(decl: decl, rule: rule, letters: letters, origin: span, at: span, via: [], from: 0 - 1)
+    return Need(
+        decl: decl,
+        rule: rule,
+        letters: letters,
+        origin: span,
+        at: span,
+        via: [],
+        from: 0 - 1,
+        crossing: 0 - 1,
+        through: []
+    )
+
+# A need of the `(thread T)` or `(mailbox T)` written whole as `crossing`.
+function of_written(need: Need, crossing: i64) -> Need
+    out: Need @= need
+    out.crossing @ crossing
+    return out
 
 # A `spawn` in a generic body: its argument holds no handle and reaches no
 # `ptr`, and so does its answer, for every letter they reach.
@@ -228,14 +251,17 @@ function written(c: state.Checked, a: ast.Ast, decls: [ast.Decl], generic: [i64]
 
             if !ty.is_err() && d >= 0
                 letters = letters_of(c, ty.must())
+                whole = state.written_type(c, node).default(0 - 1)
 
                 if letters.len() > 0 && key_pointer.reaches_pointer(c, decls, ty: ty.must()).is_err()
-                    out @ out.push(made(decl: d, rule: .cross_ptr, letters: letters, span: span))
+                    out @ out.push(
+                        of_written(made(decl: d, rule: .cross_ptr, letters: letters, span: span), crossing: whole)
+                    )
 
                 if is_mailbox
                     match table.get(c.types, ty.must())
                         .generic g                                                         => out @ out.push(
-                            made(decl: d, rule: .unit_mailbox, letters: [g.at], span: span)
+                            of_written(made(decl: d, rule: .unit_mailbox, letters: [g.at], span: span), crossing: whole)
                         )
                         .int_ty | .float_ty | .bool | .str | .unit | .fixed | .ptr | .cstr => _ = 0
                         .array | .fallible | .map | .named | .case_ty | .thread_ty         => _ = 0

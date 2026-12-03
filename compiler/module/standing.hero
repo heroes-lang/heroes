@@ -17,6 +17,16 @@
 # the verbs before they make it and by a build before it asks a key under
 # it: a file there was told as the system's number 17 at exit 2 by both
 # verbs, and through it every key read as a name of no kind to the build.
+# **A link there is refused too, whatever it names** (defect 2574): a
+# program's packages are placed in its own folder (panel 235's R7), and
+# through a link to a folder `heroes fetch` placed them where the link led,
+# measured on this Mac: in a folder beside the program, where `fmt
+# --in-place` rewrote a placed file at exit 0 that it refuses under
+# `heroes.packages/` (`cli/placed_files.hero` asks a folder of that name),
+# and in a folder two programs' links shared, where one program's `fetch`
+# removed the other's tree as one no entry named, and the other's build
+# then refused it. A link at a key stays read through, as above: no verb
+# writes through it.
 #
 # **And the catalogue's own name is read here** (defect 2572), through the
 # compiler's door, which opens a regular file alone and never waits: a FIFO
@@ -86,16 +96,24 @@ function said(stood: Standing, path: str) -> str
         .other       => return stands.special(path)
 
 # What stands at `heroes.packages` that no tree can be placed under (defect
-# 2538): a file, a link to a file or to nothing, or a name the system says is
-# none of a folder, a file or a link; `.nothing` where a folder or a link to
-# one stands, where nothing does, which a verb makes a folder, and where the
-# system cannot answer for the name, whose own failure is then the one told.
+# 2538): a file, a link of any kind (defect 2574), or a name the system says
+# is none of a folder, a file or a link; `.nothing` where a folder stands,
+# where nothing does, which a verb makes a folder, and where the system
+# cannot answer for the name, whose own failure is then the one told.
 function home_blocked(path: str) -> Standing
     stood = at(path)
 
-    if read_through(stood) || stood == .other && files.entry(path) == .unknown
+    if stood == .tree || stood == .nothing || stood == .other && files.entry(path) == .unknown
         return .nothing
     return stood
+
+# Why a name blocks `heroes.packages`, after `before`, where what stands
+# there does not say it alone: through a link to a folder the packages were
+# placed where it led (defect 2574); "" for every other name.
+function home_reason(stood: Standing, before: str) -> str
+    if stood == .linked_tree
+        return before + "the packages are placed only in a folder of the program's own, never through a link"
+    return ""
 
 # What a catalogue that did not read is told, `path` as it is opened, `named`
 # as a message names it and `code` the read's failure (defect 2544): by what
@@ -205,10 +223,14 @@ test "what stands at a key is asked of its own name, a link's kind told apart (d
         assert said(at(SCRATCH + "/to-nothing"), path: SCRATCH + "/to-nothing") == "a link to nothing"
         assert home_blocked(SCRATCH + "/to-nothing") == .dangling
         assert home_blocked(SCRATCH + "/to-file") == .linked_file
-        assert home_blocked(SCRATCH + "/to-tree") == .nothing
 
-    # Defect 2538: where the placed trees go, only a folder, a link to one or
-    # nothing lets a tree be placed.
+        # Defect 2574: a link to a folder too, which would place the trees
+        # where it leads, and only that one is given a reason.
+        assert home_blocked(SCRATCH + "/to-tree") == .linked_tree
+        assert home_reason(.linked_tree, before: ": ").len() > 2 && home_reason(.dangling, before: ": ") == "" && home_reason(.file, before: ": ") == ""
+
+    # Defect 2538: where the placed trees go, only a folder or nothing lets a
+    # tree be placed.
     assert home_blocked(SCRATCH + "/afile") == .file
     assert home_blocked(SCRATCH + "/tree") == .nothing
     assert home_blocked(SCRATCH + "/none") == .nothing

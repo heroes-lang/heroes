@@ -1,0 +1,6 @@
+# The author's own folder beside the program, which the link at
+# `app/heroes.packages` names: no package is placed here.
+
+# A number.
+function mine() -> i64
+    return 4
