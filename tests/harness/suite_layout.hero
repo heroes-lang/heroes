@@ -576,6 +576,11 @@ constant CEILING: i64
 # defect 2881): the formatter that opens a line past 120 columns took the
 # file to 315 against its 305, and the report of a holed program moved to
 # `cli/no_binary.hero`, which leaves it at 299, under §11's own 300.
+# **`compiler/cli/table.hero` arrives at 413 the same day**, 2881's
+# formatter, no code added: it measured 246 before the formatter opened
+# every flag and command row past 120 columns, and `commands()` is the one
+# table the argv parser and the help both read (CLAUDE.md §10), so a cut
+# would put one table in two files.
 constant DECIDED: [str]
     [
         "compiler/check/walk.hero 1899"
@@ -599,6 +604,7 @@ constant DECIDED: [str]
         "compiler/parse/use_line.hero 310"
         "compiler/print/brackets.hero 315"
         "compiler/library_source.hero 310"
+        "compiler/cli/table.hero 413"
     ]
 
 # THE PARSER'S MODULES HAVE A BUDGET, and not only each file a ceiling
@@ -1403,7 +1409,11 @@ test "the ceiling is per file, and a decided file keeps its own"
     # **22 -> 21 on 2026-12-03**, batch 40: `cli/compile.hero` leaves, cut
     # under §11's 300 once defect 2881's formatter took it past its row, the
     # good direction. The reason is above DECIDED.
-    assert DECIDED.len() == 21
+    #
+    # **21 -> 22 the same day**: `cli/table.hero` arrives, an ADDITION, the
+    # argv table the formatter opened from 246 lines to 413 with no code
+    # added. The reason is above DECIDED.
+    assert DECIDED.len() == 22
 
 # DEFECT 209, held as a test (2026-10-04): a narrowed walk that selects no
 # module records nothing, where it read one pass, and one that selects a module
