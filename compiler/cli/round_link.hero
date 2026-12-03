@@ -1,0 +1,58 @@
+# The link of one round: its objects and the platform layer's archive on one
+# link line, and which library supplies each bound name and each name the
+# runtime calls, asked of that link (design.md §3.1, §4.19; panel 239; defect
+# 2363). Split out of `cli/assemble.hero` on 2026-12-03 (defect 2881), whose
+# doc names a round's two halves: `assemble` compiles the units and makes the
+# round, and this answers what their objects become, the binary's path or the
+# link's refusal, which is no one unit's.
+
+use ast
+use cli/compile
+use cli/link
+use cli/probing
+use cli/settled
+use cli/strings
+use cli/supplied
+use cli/supplied_paired
+use cli/toolchain
+use source
+
+# The link over a round's objects, `module` the binary's name, and the
+# program's declarations, which say what each bound name is asked of.
+function linked(t: toolchain.Toolchain, options: compile.Options, site: settled.Site, objects: [str], module: str, s: source.Source, decls: [ast.Decl], probings: [probing.Probing]) -> str?
+    # The platform layer's archive, so the linker takes the members they call (`cli/layer.hero`).
+    with_layer = strings.with_all(list: objects, more: site.layer)
+    bound = supplied.bindings(s, decls, pkgconfig_words: site.pkgconfig_words)
+    asking = supplied_paired.Asking(decls: decls, s: s, probings: probings)
+
+    # Which library supplies each bound name and each name the runtime calls,
+    # asked of the link (`cli/supplied.hero`, panel 239; defect 2363).
+    line = link.link_line(
+        objects: objects,
+        level: options.level,
+        sanitize: options.sanitize,
+        target: t.target,
+        search_library: options.library,
+        pkgconfig_flags: site.pkgconfig_flags,
+        link_names: site.link_names,
+        layer: site.layer
+    )
+    return link.link_objects(
+        t,
+        objects: objects,
+        module: module,
+        output: site.output,
+        level: options.level,
+        sanitize: options.sanitize,
+        search_library: options.library,
+        pkgconfig_flags: site.pkgconfig_flags,
+        link_names: site.link_names,
+        layer: site.layer,
+        judging: supplied.asked(
+            t,
+            line: line,
+            bound: bound,
+            declared: supplied_paired.asked_of(t, asking, line: line, bound: bound, pkgconfigs: site.pkgconfig_words),
+            objects: with_layer
+        )
+    )
