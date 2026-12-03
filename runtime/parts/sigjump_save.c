@@ -43,6 +43,21 @@
 #error "the Heroes runtime does not build for 64-bit POWER: a save point (setjmp, getcontext) reaches the C library's own by a tail call through a pointer, which POWER's ABI cannot make (the callee's TOC pointer), and the runtime holds no assembly that makes it there (defect 2849)"
 #endif
 
+/* AND A COMPILER THAT CANNOT (defect 2861): gcc reads `musttail` on a
+ * `return` from 15 on, its manual's *Statement Attributes* naming it first in
+ * 15.1.0's and in none of 13.3.0's, 14.2.0's and 14.3.0's (read 2026-12-03);
+ * gcc 13.3 refused each of the seven with *expected identifier or '(' before
+ * 'return'* (Ubuntu 24.04's, 2026-11-25), and gcc 14.2.0 the same (Debian
+ * trixie's, 2026-12-03), words that name neither the compiler nor the
+ * version. The runtime's compiler is clang (CLAUDE.md § 7); gcc builds it
+ * only as the CI's second witness of the seed, with gcc 15.2.0. The
+ * attribute is not dropped where it is missing: an ordinary call has the C
+ * library save this function's own frame, which is gone by the time the save
+ * is jumped back to. */
+#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ < 15
+#error "the Heroes runtime needs clang, or gcc 15 or later: a save point (setjmp, getcontext) reaches the C library's own by a tail call that must be one, `__attribute__((musttail)) return`, which gcc reads from 15 on (defect 2861)"
+#endif
+
 /* `parts/cbstack.c`, included later: what a jump abandons of route (b''),
  * and a save point made while a callback's own frames are the innermost. */
 static void hero_cb_jumped(uintptr_t target, uintptr_t here);

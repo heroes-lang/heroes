@@ -1060,7 +1060,11 @@ jobs:
       # seed's warnings are clang's to judge and gcc's own, 362,707 lines in
       # the Linux arm64 container with gcc 14.2.0 (2026-10-18), would bury the
       # log; there, with `-w`, gcc built it in 29 s and its compiler emitted
-      # the same 26,591,884 bytes as clang's in 51 s.
+      # the same 26,591,884 bytes as clang's in 51 s. Since 2026-11-19
+      # (e73c4a6a0) the runtime's save points need gcc 15 or later, `musttail`
+      # on a `return`, and an older gcc is refused by name in
+      # `runtime/parts/sigjump_save.c` (defect 2861); this leg's gcc,
+      # ubuntu-26.04's, was 15.2.0 in the log defect 2861's filer read.
       - name: The seed compiled by gcc emits the C the seed compiled by clang emits
         if: runner.os == 'Linux'
         run: |
