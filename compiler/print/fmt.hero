@@ -36,7 +36,8 @@
 # Three policies, stated because they are choices. Parentheses are
 # MINIMAL (2 + (3 * 4) loses them, (2 + 3) * 4 keeps them). Lines break
 # at WIDTH and only inside brackets (panel 007 allows no other
-# continuation); WIDTH is 120 since 2026-08-28, 88 before that.
+# continuation); WIDTH is 120 since 2026-08-28, 88 before that, and
+# `print/around.hero`'s since 2026-12-03 (defect 2881).
 #
 # And BLANK LINES ARE STRUCTURE AS WELL AS CONTENT, which reverses half
 # of what this paragraph said until panel 095. A single blank the author
@@ -78,21 +79,6 @@ use source
 use source_extent
 use stable
 use token
-
-# Where a line stops being one line. Not a language rule — one
-# constant, and the only thing that decides single- versus multi-line
-# literals (§4.9 leaves the choice to the formatter on purpose).
-#
-# 88 until 2026-08-28, then 120 by author instruction. The 88 was never
-# adjudicated either — https://github.com/heroes-lang/heroes/issues/47 fixed it with `—` in the panel
-# column, and panel 007 ruled on WHERE a line may break (inside brackets
-# only), never on how wide. What the number buys is measured in the
-# commit that moved it: at 88 the canonical form of `compiler/` was
-# +19.7% longer than the source, and the breaking is what made a run of
-# match arms stop being a run — every non-fixpoint in defect 004
-# began with a line this constant decided to break.
-constant WIDTH: i64
-    120
 
 function pad_right(text: str, width: i64) -> str
     count = text.chars().len()
@@ -493,7 +479,17 @@ function declaration(@f: page.Fmt, tree: ast.Ast, s: source.Source, comments: [t
             page.put_line(
                 @f,
                 indent: indent,
-                text: breaks.led_text(@f, tree, s, comments, head: "", text: head, from: decl_start(decl), to: to, indent: indent)
+                text: breaks.led_text(
+                    @f,
+                    tree,
+                    s,
+                    comments,
+                    head: "",
+                    text: head,
+                    from: decl_start(decl),
+                    to: to,
+                    indent: indent
+                )
             )
             page.ended(@f, s, comments, line: line)
             margins.deepened(@f, from: start)
@@ -590,7 +586,17 @@ function field_line(@f: page.Fmt, tree: ast.Ast, s: source.Source, comments: [to
     page.put_line(
         @f,
         indent: indent,
-        text: breaks.led_text(@f, tree, s, comments, head: "", text: text, from: field.name.start, to: to, indent: indent)
+        text: breaks.led_text(
+            @f,
+            tree,
+            s,
+            comments,
+            head: "",
+            text: text,
+            from: field.name.start,
+            to: to,
+            indent: indent
+        )
     )
     page.ended(@f, s, comments, line: line)
 
@@ -1040,7 +1046,7 @@ function plain_valued(@f: page.Fmt, tree: ast.Ast, s: source.Source, comments: [
     reach = around.reach(f, tree, value: value)
     waiting = f.next_comment < comments.len() && comments[f.next_comment].start < reach
 
-    if indent + text.chars().len() <= WIDTH && !spans_lines(tree, s, lines: f.lines, value: value) && !waiting
+    if indent + text.chars().len() <= around.WIDTH && !spans_lines(tree, s, lines: f.lines, value: value) && !waiting
         page.put_line(@f, indent: indent, text: text)
         return
     brackets.broken(@f, tree, s, comments, head: head, value: value, indent: indent, tail: "", open: true)
@@ -1200,7 +1206,7 @@ function close_run(run_index: [i64], run_len: [i64], lefts: [str], indent: i64, 
     for i in run_index
         grown = widest - lefts[i].chars().len()
 
-        if indent + run_len[at] + grown > WIDTH
+        if indent + run_len[at] + grown > around.WIDTH
             return pads
         at @ at + 1
 
@@ -1251,7 +1257,7 @@ function fits_on_one_line(tree: ast.Ast, s: source.Source, lines: owners.Lines, 
         return fail(code: "none", msg: "the author spread this value")
     measured = left + 4 + head + parens.render(tree, s, id: value).chars().len()
 
-    if indent + measured <= WIDTH
+    if indent + measured <= around.WIDTH
         return ok(measured)
     return fail(code: "none", msg: "past the margin")
 
@@ -1946,3 +1952,70 @@ test "a group's first member documented inside its block is printed so it keeps 
     held = formatted_docs(second)
     assert held.text == second
     assert held.docs == ["", "# the doc of Pool"]
+
+# Defect 2881, 2026-12-03: an element of an opened bracket was printed on one
+# line however long, so `count({...})` with six entries an author wrote one a
+# line came out as one line of 185 columns, where the same map bound to a name
+# kept one entry a line. The first three pairs fail on the formatter before
+# the repair; the last two hold what it keeps: an element that fits stays
+# shut however the author spread it, and one with no bracket stays long.
+test "fixedbugs: an element whose own line passes WIDTH opens as the outermost bracket does, one that fits stays shut (defect 2881)"
+    main = "function main()\n    "
+    entries: [str] = [
+        "\"aaaaaaaaaaaaaaaaaaaa\": 1"
+        "\"bbbbbbbbbbbbbbbbbbbbbbbbb\": 2"
+        "\"cccccccccccccccccccccccc\": 3"
+        "\"dddddddddddddddddddddd\": 4"
+        "\"eeeeeeeeeeeeeeeeeeeee\": 5"
+        "\"ffffffffffffffffffffffff\": 6"
+    ]
+    numbers: [str] @= []
+    n: i64 @= 1000000
+
+    while n < 1000020
+        numbers @ numbers.push(n.to_str())
+        n @ n + 1
+
+    twelve = numbers.slice(from: 0, to: 12)
+    at12 = "\n            "
+    at16 = "\n                "
+
+    # The issue's program: a map, a call's argument, one entry a line.
+    issue = main + "print(count({" + entries.join(", ") + "}))\n"
+    issue_map = "{" + at16 + entries.join(at16) + at12 + "}"
+    issue_opened = main + "print(\n        count(" + at12 + issue_map + "\n        )\n    )\n"
+
+    # An array a named argument holds.
+    rows = main + "report(label: \"sums\", rows: [" + numbers.join(", ") + "])\n"
+    rows_array = "rows: [" + at12 + numbers.join(at12) + "\n        ]"
+    rows_opened = main + "report(\n        label: \"sums\",\n        " + rows_array + "\n    )\n"
+
+    # A call a map's entry holds, in a map bound to a name.
+    table = main + "table: {str: i64} = {\"short\": 1, \"long\": total(" + twelve.join(", ") + ")}\n"
+    table_call = "\"long\": total(" + at12 + twelve.join("," + at12) + "\n        )"
+    table_opened = main + "table: {str: i64} = {\n        \"short\": 1\n        " + table_call + "\n    }\n"
+
+    # An element that fits stays on one line, however the author spread it.
+    fits = main + "print(\n        count(" + at12 + "{\"a\": 1}\n        )\n    )\n"
+    fits_shut = main + "print(\n        count({\"a\": 1})\n    )\n"
+
+    # An element with no bracket stays on one line however long.
+    plain = main + "print(\n        \"" + numbers.join("") + "\"\n    )\n"
+    pairs: [[str]] = [
+        [issue, issue_opened]
+        [rows, rows_opened]
+        [table, table_opened]
+        [fits, fits_shut]
+        [plain, plain]
+    ]
+
+    for pair in pairs
+        parsed = parse.parse(pair[0])
+        assert parsed.diagnostics.len() == 0
+        s = source.new_source(name: "t.hero", text: pair[0])
+        once = format_file(parsed.tree, s, parsed.comments, parsed.uses, parsed.decls)
+        assert once == pair[1]
+        again = parse.parse(once)
+        assert again.diagnostics.len() == 0
+        s2 = source.new_source(name: "t.hero", text: once)
+        assert format_file(again.tree, s2, again.comments, again.uses, again.decls) == once

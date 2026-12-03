@@ -1,0 +1,77 @@
+# Defect 2881, 2026-12-03 (lane langserver's finding of 2026-11-27). `heroes
+# fmt` printed an element of an opened bracket on one line however long: the
+# `count({...})` below, written one entry a line, came out as one line of 185
+# columns, while the same map bound to a name kept one entry a line, and
+# `rebel/examples/langserver` rewrote a capabilities map of 631 columns as
+# inserts into a named map to stay readable. Cause: below the outermost
+# bracket only a comment opened a part (`print/brackets.hero`). An element
+# now opens where its own line would pass the width the outermost bracket
+# answers to (`print/around.hero`, `placed`), and one that fits stays shut.
+#
+# The form below is the canonical one, which `canonical` holds: the formatter
+# before the repair wrote the issue's call, and the other two statements of
+# `main` it opens, as lines past the width. Beside the issue's map: a named
+# argument's array, and a call a map's entry holds, opened, whose own array
+# fits at its depth (120 columns) and stays on one line.
+
+function count(m: {str: i64}) -> i64
+    return keys(m).len()
+
+function sum(start: i64, rows: [i64]) -> i64
+    total: i64 @= start
+
+    for row in rows
+        total @ total + row
+
+    return total
+
+function add(xs: [i64]) -> i64
+    return sum(start: 0, rows: xs)
+
+function main()
+    print(
+        count(
+            {
+                "aaaaaaaaaaaaaaaaaaaa": 1
+                "bbbbbbbbbbbbbbbbbbbbbbbbb": 2
+                "cccccccccccccccccccccccc": 3
+                "dddddddddddddddddddddd": 4
+                "eeeeeeeeeeeeeeeeeeeee": 5
+                "ffffffffffffffffffffffff": 6
+            }
+        )
+    )
+    print(
+        sum(
+            start: 0,
+            rows: [
+                1000000
+                1000001
+                1000002
+                1000003
+                1000004
+                1000005
+                1000006
+                1000007
+                1000008
+                1000009
+                1000010
+                1000011
+                1000012
+                1000013
+                1000014
+                1000015
+                1000016
+                1000017
+                1000018
+                1000019
+            ]
+        )
+    )
+    table: {str: i64} = {
+        "short": 1
+        "long": add(
+            [1000000, 1000001, 1000002, 1000003, 1000004, 1000005, 1000006, 1000007, 1000008, 1000009, 1000010, 1000011]
+        )
+    }
+    print(table["long"].must())

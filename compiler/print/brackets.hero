@@ -8,8 +8,9 @@
 #
 # The OUTERMOST bracket of a value is opened when its line is too long or
 # the author wrote it across lines, since panel 007 allows no break outside
-# a bracket. Below it, a part opens only to keep a comment: an element, an
-# argument, a map's key, a callee, a receiver, a base, an operand. A
+# a bracket. Below it, an element or an argument opens where its own line
+# is too long (`around.placed`, defect 2881), and a part opens only to keep a
+# comment: those two, a map's key, a callee, a receiver, a base, an operand. A
 # comment after an operator is kept inside parentheses, the one bracket a
 # binary has (§4.15: "broken inside parentheses or not at all"), and the
 # author's own parentheses are kept where a comment sits just inside them,
@@ -336,25 +337,21 @@ function element(@f: page.Fmt, c: elements.Code, item: elements.Element, indent:
 
     if item.key >= 0
         head @ spread(@f, c, head: "", value: item.key, indent: indent, at: loose(0, enclosed: true))
-    at = around.Place(needed: item.needed, open: false, taken: taken, all: keeps, enclosed: true)
 
     # A comment in the lead breaks it after the token it follows, a name's
     # `:` or the `@` after it (the second skeptic seat's `h(xs:  # c`), and
-    # the value goes on under it.
-    lead: str? @= fail(code: "none", msg: "no comment between the lead and the value")
+    # the value goes on under it, four columns in.
+    begun: str @= head + item.lead
+    deep: i64 @= indent
 
     if elements.holds(f, c, from: item.from, to: w.from)
-        lead @ breaks.pieces(@f, c, head: head, text: item.lead, from: item.from, to: w.from, indent: indent)
+        lead = breaks.pieces(@f, c, head: head, text: item.lead, from: item.from, to: w.from, indent: indent)
 
-    if !lead.is_err()
-        rest = spread(@f, c, head: lead.must(), value: item.value, indent: indent + 4, at: at)
-        page.put_line(@f, indent: indent + 4, text: rest + after)
-    else
-        page.put_line(
-            @f,
-            indent: indent,
-            text: spread(@f, c, head: head + item.lead, value: item.value, indent: indent, at: at) + after
-        )
+        if !lead.is_err()
+            begun @ lead.must()
+            deep @ indent + 4
+    at = around.placed(c, item, head: begun, indent: deep, taken: taken, keeps: keeps, after: after)
+    page.put_line(@f, indent: deep, text: spread(@f, c, head: begun, value: item.value, indent: deep, at: at) + after)
 
     if f.last_line < w.last
         f.last_line @ w.last
