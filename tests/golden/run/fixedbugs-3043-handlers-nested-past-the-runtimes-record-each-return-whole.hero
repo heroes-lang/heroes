@@ -1,0 +1,21 @@
+# Fixed 2026-12-03, defect 3043, lane r3043: the case of step 265d
+# (`fixedbugs-a-signal-taken-inside-another-handlers-entry-...`) died once
+# at -O0 on the CI's Linux x86-64 leg, exit 139 with nothing said. Its
+# sender kept a fixed pace with no bound on its sends in flight, so a host
+# slower than the pace at handling one send nested `SA_NODEFER` handlers
+# until the stack ended: that header driven by a C main with no Heroes
+# runtime died so 10 runs of 10 in an x86-64 container this Mac emulates.
+# That sender now keeps one send in flight and a bounded depth. This case
+# keeps what the storm reached, a nest far past the eight entries the
+# runtime records of the handlers a thread stands in, made by the handler
+# itself so every host reaches it every round: 20,000 rounds, each leaving
+# an alarm's handler by a jump, then a SIGPROF whose handler raises SIGPROF
+# again from inside itself until 64 stand, each returning in turn. It
+# ran right on push 6's runtime too (d2bfd4f88, before step 265d): it pins
+# the depth, and the case of 265d keeps the interleaving.
+# MUST RUN, every level of every nest returned.
+extern "fixedbugs-3043-handlers-nested-past-the-runtimes-record-each-return-whole.h"
+    function tn_run(rounds: i64) -> i64
+
+function main()
+    print("every level returned ", tn_run(rounds: 20000))
