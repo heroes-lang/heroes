@@ -2,7 +2,10 @@
 # the header in hand says that type is (design.md §4.19; panels 074, 145,
 # 152). Split from `emit/ffi_tag.hero` on the day this reader learned to tell
 # the shapes apart: that file says what a header CALLS a type, this one reads
-# clang's refusal to lay one out and the notes clang writes beside it.
+# clang's refusal to lay one out and the notes clang writes beside it. Those
+# notes' own reading, where clang first met the struct and how the header
+# spells its type, is `emit/ffi_tag_notes.hero`'s since 2026-12-03 (defect
+# 2881's formatter).
 #
 # **The note says what clang showed about the header, and nothing clang did
 # not show** (defect 145, 2026-10-01). Until that day one note covered every
@@ -44,6 +47,7 @@ use emit/externs as emit_externs
 use emit/ffi_asked
 use emit/ffi_lookup
 use emit/ffi_tag
+use emit/ffi_tag_notes
 use emit/ffi_typedef_kind
 use emit/layout_screen
 use parse
@@ -76,7 +80,7 @@ function unknown_tag(s: source.Source, decls: [ast.Decl], line: str, stderr: str
 
     if found.is_err()
         return fail(code: "none", msg: "no record names this tag")
-    first_seen = forward_declared_in(stderr: stderr, tag: tag)
+    first_seen = ffi_tag_notes.forward_declared_in(stderr: stderr, tag: tag)
     answer = asked.types[tag].default("")
     kind = ffi_typedef_kind.tag_note(asked, word: tag, word_bits: word_bits)
 
@@ -85,9 +89,9 @@ function unknown_tag(s: source.Source, decls: [ast.Decl], line: str, stderr: str
             return ok(opaque_tag(found.must(), tag: tag))
         return ok(unread_tag(found.must(), tag: tag, answer: answer, kind: kind))
 
-    if !written_here(s, file: first_seen.must())
+    if !ffi_tag_notes.written_here(s, file: first_seen.must())
         return ok(opaque_tag(found.must(), tag: tag))
-    spelled = header_spelling(stderr: stderr, tag: tag)
+    spelled = ffi_tag_notes.header_spelling(stderr: stderr, tag: tag)
     return ok(invented_tag(found.must(), tag: tag, spelled: spelled, answer: answer, kind: kind))
 
 # The header declares `struct T` and gives it no fields: the type is opaque
@@ -106,7 +110,7 @@ function opaque_tag(tagged: ffi_tag.TaggedRecord, tag: str) -> diag.Diagnostic
 # The header has no `struct T`, so C made an empty one up at the program's
 # line. What else clang said decides the readings left, and where it showed
 # nothing, the question unit's `answer` does.
-function invented_tag(tagged: ffi_tag.TaggedRecord, tag: str, spelled: Spelling?, answer: str, kind: str?) -> diag.Diagnostic
+function invented_tag(tagged: ffi_tag.TaggedRecord, tag: str, spelled: ffi_tag_notes.Spelling?, answer: str, kind: str?) -> diag.Diagnostic
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_unknown_tag",
         message: "`" + tagged.header + "` has no `struct " + tag + "` — clang read the header, and the struct it cannot lay out is an empty one C made up at this line",
@@ -156,7 +160,9 @@ function unread_tag(tagged: ffi_tag.TaggedRecord, tag: str, answer: str, kind: s
 
     if answer == "type"
         d.notes @ d.notes.push(
-            kind.default("`" + tag + "` is the name of a typedef in the header, not a struct's tag: a record takes a typedef by its own name, with no `tag`, `record " + tag + partial_word(tagged) + "` (§ 13)")
+            kind.default(
+                "`" + tag + "` is the name of a typedef in the header, not a struct's tag: a record takes a typedef by its own name, with no `tag`, `record " + tag + partial_word(tagged) + "` (§ 13)"
+            )
         )
         return d
     d.notes @ d.notes.push(
@@ -181,7 +187,7 @@ function incomplete_typedef(s: source.Source, decls: [ast.Decl], line: str, aske
         if word == "" && !quoted.is_err()
             word @ ffi_lookup.up_to_quote(quoted.must())
 
-    if word == "" || begins(text: word, prefix: "struct ")
+    if word == "" || ffi_tag_notes.begins(text: word, prefix: "struct ")
         return fail(code: "none", msg: "not a typedef's incompleteness")
     found = untagged_record(s, decls, name: word)
 
@@ -231,99 +237,6 @@ function opaque_typedef(found: ffi_tag.TaggedRecord, word: str, behind: str) -> 
     )
     return d
 
-## What clang's other lines say
-
-# What the header's own spelling of the record's type showed: `behind` is
-# the tag of the struct a typedef names (`aka 'struct U *'`), or "" for a
-# typedef whose type has no other name.
-record Spelling
-    behind: str
-
-# The file of clang's first *forward declaration of 'struct T'* note: where
-# clang first met the tag.
-function forward_declared_in(stderr: str, tag: str) -> str?
-    marker = ": note: forward declaration of 'struct " + tag + "'"
-
-    for row in ffi_lookup.lines(text: stderr)
-        at = ffi_lookup.char_index_of(text: row, needle: marker)
-
-        if !at.is_err()
-            return ok(file_part(row.chars().slice(from: 0, to: at.must()).join("")))
-
-    return fail(code: "none", msg: "clang wrote no forward declaration of this tag")
-
-# `path:line:col` without its two numbers.
-function file_part(position: str) -> str
-    cs = position.chars()
-    colons: [i64] @= []
-    index: i64 @= 0
-
-    while index < cs.len()
-        if cs[index] == ":"
-            colons @ colons.push(index)
-        index @ index + 1
-
-    if colons.len() < 2
-        return position
-    return cs.slice(from: 0, to: colons[colons.len() - 2]).join("")
-
-# Whether this compiler wrote the file a location names: one of the
-# program's own files, which every `#line` names, or a generated unit,
-# `<module>.c`. Anything else is a header, or a file a header includes.
-function written_here(s: source.Source, file: str) -> bool
-    for entry in s.files
-        if entry.name == file || entry.component + ".c" == file
-            return true
-
-    return false
-
-# The header's spelling of the tag's word, from a pointer parameter clang
-# refused or from the result assertion: the word is a type name there, so a
-# typedef, and an `aka` says which struct is behind it.
-function header_spelling(stderr: str, tag: str) -> Spelling?
-    as_parameter = "passing 'struct " + tag + " *' to parameter of type '"
-    as_result = "__builtin_types_compatible_p(" + tag + ", struct " + tag + ")"
-    seen: bool @= false
-
-    for row in ffi_lookup.lines(text: stderr)
-        if ffi_lookup.has(text: row, needle: as_result)
-            seen @ true
-        rest = ffi_lookup.after(text: row, marker: as_parameter)
-
-        if !rest.is_err()
-            spelled = ffi_lookup.up_to_quote(rest.must())
-
-            if bare(spelled) == tag
-                tail = ffi_lookup.after(text: rest.must(), marker: spelled + "' (aka '")
-
-                if tail.is_err()
-                    return ok(Spelling(behind: ""))
-                canonical = bare(ffi_lookup.up_to_quote(tail.must()))
-
-                if begins(text: canonical, prefix: "struct ")
-                    return ok(Spelling(behind: canonical.chars().slice(from: 7, to: canonical.chars().len()).join("")))
-                return ok(Spelling(behind: ""))
-
-    if seen
-        return ok(Spelling(behind: ""))
-    return fail(code: "none", msg: "no line spells the header's type")
-
-# A type spelling without `const ` in front and ` *` behind.
-function bare(spelled: str) -> str
-    out: str @= spelled
-
-    if begins(text: out, prefix: "const ")
-        out @ out.chars().slice(from: 6, to: out.chars().len()).join("")
-    cs = out.chars()
-
-    if cs.len() >= 2 && cs[cs.len() - 1] == "*" && cs[cs.len() - 2] == " "
-        out @ cs.slice(from: 0, to: cs.len() - 2).join("")
-    return out
-
-function begins(text: str, prefix: str) -> bool
-    at = ffi_lookup.char_index_of(text: text, needle: prefix)
-    return !at.is_err() && at.must() == 0
-
 # The group's record with fields and no tag whose name is `name`.
 function untagged_record(s: source.Source, decls: [ast.Decl], name: str) -> ffi_tag.TaggedRecord?
     for decl in decls
@@ -331,7 +244,13 @@ function untagged_record(s: source.Source, decls: [ast.Decl], name: str) -> ffi_
             .record_decl rec =>
                 if !rec.header.is_err() && rec.tag.is_err() && rec.fields.len() > 0 && source.span_text(s, decl.name) == name
                     return ok(
-                        ffi_tag.TaggedRecord(span: decl.name, header: emit_externs.unquoted(s, span: rec.header.must()), name: name, partial: rec.partial, handle: false)
+                        ffi_tag.TaggedRecord(
+                            span: decl.name,
+                            header: emit_externs.unquoted(s, span: rec.header.must()),
+                            name: name,
+                            partial: rec.partial,
+                            handle: false
+                        )
                     )
             .constant_decl | .function_decl | .variant_decl | .test_decl => continue
 
@@ -492,13 +411,3 @@ test "the layout check's refusal of a typedef with no layout is told as the unit
         p.decls,
         line: "t.hero:2:111: error: variable has incomplete type 'opaque_t' (aka 'struct opaque_s')"
     ).is_err()
-
-test "a location names a file this compiler wrote, or a header"
-    assert file_part("own.h:6:16") == "own.h"
-    assert file_part("/usr/include/_regex.h:220:33") == "/usr/include/_regex.h"
-    s = source.new_source(name: "t.hero", text: "function main()\n    print(1)\n")
-    assert written_here(s, file: "t.hero")
-    assert written_here(s, file: "t.c")
-    assert !written_here(s, file: "own.h")
-    assert bare("const regex_t *") == "regex_t"
-    assert bare("regex_t") == "regex_t"
