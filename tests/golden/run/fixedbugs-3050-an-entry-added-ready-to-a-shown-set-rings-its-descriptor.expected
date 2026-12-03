@@ -1,0 +1,20 @@
+an empty set, its descriptor handed: 1
+a wait tells nothing: 1
+then not readable: 1
+a file added: 1
+readable at once: 1
+a wait tells the file: 1
+the file taken out: 1
+a wait tells nothing: 1
+then not readable: 1
+a mailbox holding a value added: 1
+readable at once: 1
+a wait tells the mailbox: 1
+the value taken, a wait tells nothing: 1
+then not readable: 1
+the mailbox taken out: 1
+an empty mailbox added: 1
+not readable, nothing is ready: 1
+a value sent, readable: 1
+a wait tells it: 1
+the set closed and the file: 1
