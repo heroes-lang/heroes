@@ -27,11 +27,8 @@
 use ast
 use check/state
 use cli/compiling
-use cli/layout
 use cli/libraries
 use cli/package_units
-use cli/pointee
-use cli/pointee_ask
 use cli/pointee_wants
 use cli/reads_refused
 use cli/strings
@@ -40,7 +37,6 @@ use diag
 use emit/decls as emit_decls
 use emit/externs as emit_externs
 use emit/members
-use emit/membership
 use emit/pkgconfig_headers
 use emit/unit_plan
 use ir/containers
@@ -84,7 +80,17 @@ function planned(t: toolchain.Toolchain, under: compiling.Compiling, p: containe
     return Planned(
         whole: whole,
         plans: plans,
-        probings: probings_of(t, under: under, p, c, s, decls, plans: plans, pkgconfig_words: pkgconfig_words, by_header: by_header)
+        probings: probings_of(
+            t,
+            under: under,
+            p,
+            c,
+            s,
+            decls,
+            plans: plans,
+            pkgconfig_words: pkgconfig_words,
+            by_header: by_header
+        )
     )
 
 # The plans grouped by the header list their units read, in the order the
@@ -162,7 +168,17 @@ function probings_of(t: toolchain.Toolchain, under: compiling.Compiling, p: cont
         if !reach.is_err() && (asks(program, c, s, decls, records: records) || binds(program, decls))
             probe @ ok(compiling.probe_with(t.build, under: words, headers: headers, memo: @memo))
         out @ out.push(
-            Probing(headers: headers, modules: modules, program: program, records: records, probe: probe, under: words, own: owns[group], reached: reached, reach: reach)
+            Probing(
+                headers: headers,
+                modules: modules,
+                program: program,
+                records: records,
+                probe: probe,
+                under: words,
+                own: owns[group],
+                reached: reached,
+                reach: reach
+            )
         )
         group @ group + 1
 
@@ -178,7 +194,10 @@ function plan_under(under: compiling.Compiling, s: source.Source, decls: [ast.De
         level: under.level,
         sanitize: under.sanitize,
         search_include: under.search_include,
-        pkgconfig_flags: libraries.words_of(pkgconfig_words, pkgconfigs: pkgconfig_headers.of(by_header, listed: plan.headers)),
+        pkgconfig_flags: libraries.words_of(
+            pkgconfig_words,
+            pkgconfigs: pkgconfig_headers.of(by_header, listed: plan.headers)
+        ),
         runtime: under.runtime,
         source_dir: under.source_dir
     )
@@ -211,58 +230,6 @@ function laid_out(decls: [ast.Decl], records: {i64: bool}) -> bool
 
     return false
 
-# What the checks of every probe said: the first refusal and the modules
-# whose headers it was asked of, and a pointee dump that did not compile,
-# which the round tells only once its units compile (`cli/pointee.hero`).
-record Checked
-    verdict: ()?
-    modules: [str]
-    unread: ()?
-    unread_modules: [str]
-
-# The pointee check of each probe, then the layout check of each, their
-# answers about what each `@` parameter points at gathered into `answered`.
-function check_all(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, s: source.Source, decls: [ast.Decl], probings: [Probing], @answered: [pointee_ask.Answered]) -> Checked
-    none: [str] = []
-    unread: ()? @= ok()
-    unread_modules: [str] @= none
-    answered @ []
-
-    for one in probings
-        if !one.probe.is_err()
-            these: [pointee_ask.Answered] @= []
-            checked = pointee.check(t, one.program, c, s, decls, answered: @these, probe: one.probe.must())
-
-            for answer in these
-                answered @ answered.push(answer)
-
-            if code_of(checked) == "unread"
-                if !unread.is_err()
-                    unread @ checked
-                    unread_modules @ one.modules
-            else if checked.is_err()
-                return Checked(verdict: checked, modules: one.modules, unread: unread, unread_modules: unread_modules)
-
-    for one in probings
-        if !one.probe.is_err() && laid_out(decls, records: one.records)
-            held: {i64: str} @= {}
-            laid = layout.check_records(t, p, c, s, decls, probe: one.probe.must(), records: ok(one.records), @held)
-
-            # Each record's membership rides the pointee answers to the
-            # emitter (panel 215's R1, `lend_type.lend_units`), an answer of
-            # its own kind, `pointee_ask.PAD`, that asks clang nothing.
-            # ORDER: by declaration index — the answers' list, which the emitter
-            # reads by each answer's key, so only the list itself sees it.
-            for decl in sort(keys(held))
-                answered @ answered.push(
-                    pointee_ask.Answered(asked: pointee_ask.Pointee(name: membership.KEY, param: "", index: decl, declared: pointee_ask.PAD, file: "", line: 0, depth: false), header_type: held[decl].must(), pointee: "")
-                )
-
-            if laid.is_err()
-                return Checked(verdict: laid, modules: one.modules, unread: unread, unread_modules: unread_modules)
-
-    return Checked(verdict: ok(), modules: none, unread: unread, unread_modules: unread_modules)
-
 # C2's refusals (panel 235's R9; defect 2351): each fetched package's list
 # whose headers read outside where a package may read, or could not be
 # listed, told on its modules' first binding; told before any probe or unit
@@ -273,7 +240,14 @@ function outside(probings: [Probing], s: source.Source, decls: [ast.Decl]) -> [d
     for one in probings
         if one.reach.is_err()
             out @ out.push(
-                reads_refused.refusal(s, decls, modules: one.modules, root: one.own.folder, reached: one.reached, failed: one.reach)
+                reads_refused.refusal(
+                    s,
+                    decls,
+                    modules: one.modules,
+                    root: one.own.folder,
+                    reached: one.reached,
+                    failed: one.reach
+                )
             )
 
     return out
@@ -332,11 +306,6 @@ function digests_of(probings: [Probing]) -> {str: str}
                 out[path] @ one.probe.must().digests[path].must()
 
     return out
-
-function code_of(failed: ()?) -> str
-    match failed
-        .ok    => return ""
-        .err e => return e.code
 
 # ORDER: ascending — no caller observes it today (each builds a set, sorts,
 # or asks whether any one holds), and sorted, one that does reads alike on
