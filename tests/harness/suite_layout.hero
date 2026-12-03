@@ -703,9 +703,20 @@ constant DECIDED: [str]
 # lexical layer move into `compiler/lex/` (the author's answer of 2026-11-13,
 # *split it first*): 42 in this row's unit, measured by this suite's counter,
 # the module 171 -> 135.
+# **Raised 2026-12-03, 8887 -> 9091, at batch 40: defect 2881's formatter, no
+# code added, and the three cuts it made owed.** The formatter that opens an
+# argument or an element whose own line would pass 120 columns rewrote
+# sixteen modules of this directory, 8887 -> 9048 (161), measured by this
+# suite's counter on the tree with every module of the directory formatted.
+# It took three past §11's 300, `line_end.hero` 301, `list_line.hero` 305 and
+# `type.hero` 307, and each was cut at a seam that stays in the directory,
+# since what moved reads the cursor or the parser's spans: the fix both
+# line-end refusals share (`moved_up.hero`), R2's minus set apart from its
+# operand (`spaced_minus.hero`) and a map type's refused key
+# (`refused_key.hero`), 43 more, their module docs and `use` lines (9091).
 constant BUDGETS: [str]
     [
-        "compiler/parse/ 8887"
+        "compiler/parse/ 9091"
     ]
 
 # The floor is the Rust's own idea —
