@@ -165,9 +165,17 @@ function binary(@w: writer.Writer, s: source.Source, c: state.Checked, names: ct
                         text: "    " + name + " = (int64_t)((uint64_t)" + l + " << (uint64_t)" + r + ");"
                     )
                 else
+                    # >> copies the sign without testing it (defect 2591):
+                    # `sign` is 0 or -1, so `l ^ sign` has a clear top bit,
+                    # the unsigned shift brings zeros in, and `^ sign` makes
+                    # them copies of the sign. A test, `(l < 0) ? :`, was a
+                    # branch at -O0 on a top bit Rebel's digests hold secret.
+                    # No step is implementation-defined: the pattern cast
+                    # back is below 2^63, and `^` reads two's complement bits.
+                    sign = "-(int64_t)((uint64_t)" + l + " >> 63)"
                     writer.line(
                         @w,
-                        text: "    " + name + " = (" + l + " < 0) ? ~(int64_t)((~(uint64_t)" + l + ") >> (uint64_t)" + r + ") : (int64_t)((uint64_t)" + l + " >> (uint64_t)" + r + ");"
+                        text: "    " + name + " = (int64_t)(((uint64_t)" + l + " ^ (uint64_t)" + sign + ") >> (uint64_t)" + r + ") ^ " + sign + ";"
                     )
                 return
         # A nan on either side of an ordering stops the program (panel

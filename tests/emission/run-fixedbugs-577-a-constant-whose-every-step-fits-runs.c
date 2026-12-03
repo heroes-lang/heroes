@@ -244,7 +244,7 @@ int64_t h_fixedbugs577aconstantwhoseeverystepfitsruns_TOP(void) { HERO_NODEBUG i
 
 #line 83 "tests/golden/run/fixedbugs-577-a-constant-whose-every-step-fits-runs.hero"
 int64_t h_fixedbugs577aconstantwhoseeverystepfitsruns_BACK(void) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs577aconstantwhoseeverystepfitsruns_TOP(); t2 = ((__INT64_TYPE__)63); if (t2 < 0 || t2 > 63) hero_panic_at("shift count outside 0..63", "fixedbugs-577-a-constant-whose-every-step-fits-runs.hero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.BACK", 84, 5); t3 = (t1 < 0) ? ~(int64_t)((~(uint64_t)t1) >> (uint64_t)t2) : (int64_t)((uint64_t)t1 >> (uint64_t)t2); return t3;
+    t1 = h_fixedbugs577aconstantwhoseeverystepfitsruns_TOP(); t2 = ((__INT64_TYPE__)63); if (t2 < 0 || t2 > 63) hero_panic_at("shift count outside 0..63", "fixedbugs-577-a-constant-whose-every-step-fits-runs.hero", "fixedbugs-577-a-constant-whose-every-step-fits-runs.BACK", 84, 5); t3 = (int64_t)(((uint64_t)t1 ^ (uint64_t)-(int64_t)((uint64_t)t1 >> 63)) >> (uint64_t)t2) ^ -(int64_t)((uint64_t)t1 >> 63); return t3;
 #line 249 "fixedbugs577aconstantwhoseeverystepfitsruns.c"
 }
 

@@ -778,7 +778,7 @@ int64_t h_mask_how_many(int64_t h0_mask) { int64_t h1_left; int64_t h2_n; HERO_N
 #line 97
     t3 = h1_left; t4 = ((__INT64_TYPE__)0); t5 = t3 != t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t6 = h2_n; t7 = h1_left; t8 = ((__INT64_TYPE__)1); t9 = t7 & t8; if (__builtin_add_overflow(t6, t9, &t10)) hero_panic_overflow_at("mask.hero", "mask.how_many", 98, 13); h2_n = t10;
-    t11 = h1_left; t12 = ((__INT64_TYPE__)1); if (t12 < 0 || t12 > 63) hero_panic_at("shift count outside 0..63", "mask.hero", "mask.how_many", 99, 16); t13 = (t11 < 0) ? ~(int64_t)((~(uint64_t)t11) >> (uint64_t)t12) : (int64_t)((uint64_t)t11 >> (uint64_t)t12); h1_left = t13; goto hero_bb1; hero_bb3:
+    t11 = h1_left; t12 = ((__INT64_TYPE__)1); if (t12 < 0 || t12 > 63) hero_panic_at("shift count outside 0..63", "mask.hero", "mask.how_many", 99, 16); t13 = (int64_t)(((uint64_t)t11 ^ (uint64_t)-(int64_t)((uint64_t)t11 >> 63)) >> (uint64_t)t12) ^ -(int64_t)((uint64_t)t11 >> 63); h1_left = t13; goto hero_bb1; hero_bb3:
 #line 101
     t14 = h2_n; return t14;
 #line 785 "main.c"
