@@ -91,9 +91,41 @@ release's gate**, by the agreement above: the whole net, the narrowed suites thi
 landed, the site's build, `rebel_index`, the latency ledger's row and the comparison against
 the previous tag's compiler.
 
+**Read on 2026-12-03, after the release.** What was owed to the release's gate ran in the release
+session (BIG BANG's), and the annotated tag `v0.7.0`'s message reports it: the whole net on this
+Mac, 39 suites and 18,376 cases with none failed, once `97ab3b031` repaired its one red, `surface`
+475 and 1 on a fixture step 5 had left naming `selfhost/` (`comments101`'s `ascending.hero`, whose
+case expects `compiler/print/owners.hero`), the five suites that read the fixture run again on the
+tree tagged; the net's own tests, 758; the site's build, 680 pages; and Rebel's index check. Step 5
+wrote the new path into the case and left the fixture's own comment on the old one (`97ab3b031`'s
+body), and it rewrote no golden case's comment: the 235 cases whose comments still name `selfhost/`
+are task 3046's. The latency ledger's row, taken
+by this session from 11:11 to 11:21 with the machine still, on the release's compiler (`sources
+6b0849574984312f`): `check` 11.23 s, the seed 11.66 s, the warm build 59.92 s, each the best of 6
+kept of 7, under the level of 12.3, 12.3 and 66.0 s. And `compare --clock all` from 11:21 to 11:39
+against `m-rebel-library`'s compiler, built in two stages from that tag's seed (`sources
+36a442bd50d4fe68`): `check` the same best on both sides, 11.27 s, the later compiler slower in 3 of
+6 untied pairs, the sign test's tail 65.6 %, no verdict; the warm build 60.17 s before and 60.02 s
+after, 4 untied pairs of the 5 kept, fewer than five, the two read the same; exit 0, so no loss past
+the floor of effect stood before the tag.
+
 **Carried forward**: the GitHub label `area:lex` and the milestone `M-compiler-layout`, the
 author's to create; the `decision` issue of the answers of 2026-11-13 and 2026-11-29, filed once
 the commits stand on `origin/main`; the open issues that name `selfhost/` in their bodies, 53 on
 2026-11-29, edited to the new name; the 48 rows of `TOP` awaiting their phase's directory, the
 checker's first among them; and `compiler/fetch/index_source.hero`'s comment naming M-package-index
 row 78, a row it left on 2026-11-19.
+
+**Read on 2026-12-03, after the release.** The label `area:lex` and the milestone
+`M-compiler-layout` were created by the author at 10:39, the milestone closed at its making; the
+decision of the answers of 2026-11-13 and 2026-11-29 is issue 3045, filed and closed at 11:01 in
+that milestone. The open issues naming `selfhost/`, read again at 10:19, were 30: 26 edited to the
+new names, each draft rendered first to the body GitHub held, byte for byte, and each body read back
+identical but for the paths; 1375 told by a comment at 11:06, its title being its first section's
+plain text, which a draft gives only together with the body; 3043, closed at 10:49, and 2930, the
+release session's, left as they were; and 3007, which names `selfhost/` in its Origin alone, a
+record. 2266's Origin and the dated notes of 862, 938 and 974 that name `selfhost/` stand as
+written.
+The descriptions of 13 labels that name `selfhost/` are the author's to edit, their commands given;
+the comments of 235 golden cases naming `selfhost/` are task 3046, filed at 11:02 in
+M-rebel-packages-manager; the 48 rows of `TOP` and `index_source.hero`'s comment stand as above.
