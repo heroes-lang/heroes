@@ -541,6 +541,23 @@ route of the system's cryptography on macOS: each is a step of M-rebel-library,
 in that order (its page), and the row closes over zero open `blocking` and
 `systemic` defects (CLAUDE.md § Verification).
 
+**2026-11-29, M-compiler-layout entered at row 78, by the author's answers** to
+the plan for the compiler's tree, given in conversation and meant as: *yes,
+`compiler/` after `lex/`*, *its own milestone*, and *no line budget for `lex/`
+for now*, after the answers of 2026-11-13 (*the move, with its issue*; *split
+`pkgconfig_head` first*; *a rule and its check*; *the rehearsal at once*). It
+goes at 78, before M-rebel-packages-manager, the row being worked in the lane
+`lane-layout` while no other row was open; the fifteen scheduled rows from
+M-rebel-packages-manager on each move one down, their order kept. Written into
+§ The chain on 2026-12-03, in its lane, after the release coordinator's push 8
+had written ROADMAP.md's status and with the coordinator's agreement that the
+row, its page and its journal travel in the lane. No sitting for the
+scheduling: a scheduling changes no language
+(https://github.com/heroes-lang/heroes/issues/820), and the milestone changes
+none either, a module's directory being no part of what a program means (spec
+§ 1: a `use` starts at the directory of the file compiled). § The chain holds
+93 rows with no gap, by a count over the table.
+
 ---
 
 **What used to stand under the ROADMAP lives in `docs/roadmap/`** since
