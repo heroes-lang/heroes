@@ -21,6 +21,8 @@
 # cards that describe it and with no other context (`thesis_cards.hero`).
 
 use strings
+use thesis_sandbox
+use thesis_seal
 
 constant USAGE: str
     "heroes run tests/harness/thesis.hero -- tasks <folder> [--label assistant|held-out] [--sealed <file>] | dry <folder> [--arm ...] [--mute] [--packages <tree>] | grade <answer.hero> --task <folder/NN> [--arm ...] [--packages <tree>] | plan <folder> --model <id>... [--arm strict|brief|control|all] [--context spec|none|<path>]... [--samples n] [--turns k] [--effort e] [--max-tokens n] [--layout single|cached] [--dialect anthropic|openai] [--transport api|claude|codex] [--base url] [--out dir] | run <folder> ... --live --max-dollars n [--max-requests n] | preregister <folder> | --sealed <file> [--key VAR] --model <id>... [plan's flags] | report <out> [--seed n] [--primary <sentence>] [--labels <dir>] | seal <folder> -o <file> [--key VAR] | canary <folder> | unseal --sealed <file> --into <dir> [--key VAR] | canary-probe <folder> --model <id>... [--dialect anthropic|openai] [--base url] [--out dir] [--max-tokens n] [--effort e] [--live] | scaffold <folder> <NN> | lint <folder> | cards --packages <tree> -o <file>; `tasks` takes --sealed <file> [--key VAR] in place of a folder, and `dry` reads a folder `unseal` opened, never the archive; every word takes --compiler <path>"
@@ -283,6 +285,10 @@ function took(@a: Asked, flag: str, value: str) -> str
     else if flag == "--primary"
         a.primary @ value
     else if flag == "--key"
+        refused = key_refused(value)
+
+        if refused != ""
+            return refused
         a.key @ value
     else if flag == "--labels"
         a.labels @ value
@@ -309,6 +315,24 @@ function took(@a: Asked, flag: str, value: str) -> str
     else
         # `--out` and `-o` alike
         a.out @ value
+    return ""
+
+# Why `name` is no variable an archive is sealed or opened under, "" where it
+# is one (defect 2581). A seal's key is held in a `HEROES_*_KEY`, the one shape
+# the grader refuses to run a model's program beside, read from its
+# environment (`thesis_sandbox.is_key_name`; panel 226's R10 and R11, defect
+# 2569), so a key under any other name would stand beside a graded program;
+# and the tests' throwaway key, `thesis_seal.TEST_KEY`, is the one such name
+# the grader runs beside, so no archive of this command is sealed or opened
+# under it: the tests seal their own suite through `thesis_seal` and never
+# through this word. Until then `--key` took any variable, `MY_SECRET` among
+# them.
+function key_refused(name: str) -> str
+    if name == thesis_seal.TEST_KEY
+        return "`--key " + name + "` names the tests' throwaway key, the one `HEROES_*_KEY` the grader runs a model's program beside, so no archive is sealed or opened under it here; name the archive's own key, as `HEROES_TASKS_KEY`"
+
+    if !thesis_sandbox.is_key_name(name)
+        return "`--key " + name + "` names no seal's key: a key is held in a variable named `HEROES_*_KEY`, the one shape the grader refuses to run a model's program beside, so a key under `" + name + "` would stand beside a graded program; name it `HEROES_<WHAT>_KEY`"
     return ""
 
 # The defaults every word starts from: one sample, five turns, the cached
@@ -403,12 +427,45 @@ test "the words are read with their own flags, and a wrong flag is refused by na
 test "a run's flags are read with their defaults, plan never goes live, and a wrong value is refused by name"
     plan = parsed(
         word: "plan",
-        words: ["tests/thesis", "--model", "claude-haiku-5-5", "--model", "claude-sonnet-5-5", "--context", "spec", "--context", "none", "--samples", "3", "--turns", "3", "--effort", "medium", "--live"]
+        words: [
+            "tests/thesis"
+            "--model"
+            "claude-haiku-5-5"
+            "--model"
+            "claude-sonnet-5-5"
+            "--context"
+            "spec"
+            "--context"
+            "none"
+            "--samples"
+            "3"
+            "--turns"
+            "3"
+            "--effort"
+            "medium"
+            "--live"
+        ]
     )
     assert strings.contains(s: plan.wrong, substr: "no flag of `plan`")
     plan2 = parsed(
         word: "plan",
-        words: ["tests/thesis", "--model", "claude-haiku-5-5", "--model", "claude-sonnet-5-5", "--context", "spec", "--context", "none", "--samples", "3", "--turns", "3", "--effort", "medium"]
+        words: [
+            "tests/thesis"
+            "--model"
+            "claude-haiku-5-5"
+            "--model"
+            "claude-sonnet-5-5"
+            "--context"
+            "spec"
+            "--context"
+            "none"
+            "--samples"
+            "3"
+            "--turns"
+            "3"
+            "--effort"
+            "medium"
+        ]
     )
     assert plan2.wrong == ""
     assert plan2.models == ["claude-haiku-5-5", "claude-sonnet-5-5"]
@@ -425,7 +482,26 @@ test "a run's flags are read with their defaults, plan never goes live, and a wr
 
     live = parsed(
         word: "run",
-        words: ["tests/thesis", "--model", "m", "--arm", "control", "--live", "--max-requests", "10", "--dialect", "openai", "--base", "http://127.0.0.1:8080", "--out", "build/x", "--layout", "single", "--max-tokens", "4000"]
+        words: [
+            "tests/thesis"
+            "--model"
+            "m"
+            "--arm"
+            "control"
+            "--live"
+            "--max-requests"
+            "10"
+            "--dialect"
+            "openai"
+            "--base"
+            "http://127.0.0.1:8080"
+            "--out"
+            "build/x"
+            "--layout"
+            "single"
+            "--max-tokens"
+            "4000"
+        ]
     )
     assert live.wrong == ""
     assert live.live
@@ -584,10 +660,44 @@ test "`preregister` takes a plan's flags, one folder and a model, and never `--l
         substr: "`--live` is no flag of `preregister`"
     )
 
+# Defect 2581: `--key` took any variable, so `seal x -o y --key MY_SECRET`
+# sealed an archive under a key the grader, which refuses only a
+# `HEROES_*_KEY` in its environment (defect 2569), would run a model's
+# program beside; and the tests' throwaway key was taken as any other. Asked of
+# every word that takes `--key`, the flag first, so its refusal is the one
+# told.
+test "fixedbugs: --key takes a seal key's variable alone, never another name and never the tests' throwaway (defect 2581)"
+    for word in ["seal", "unseal", "tasks", "dry", "preregister"]
+        for name in ["MY_SECRET", "HEROES_KEY", "heroes_tasks_key", "HEROES_TASKS_KEY_OLD", "XHEROES_TASKS_KEY", ""]
+            assert strings.contains(
+                s: parsed(word: word, words: ["--key", name]).wrong,
+                substr: "`--key " + name + "` names no seal's key: a key is held in a variable named `HEROES_*_KEY`"
+            )
+
+        assert strings.contains(
+            s: parsed(word: word, words: ["--key", thesis_seal.TEST_KEY]).wrong,
+            substr: "`--key HEROES_SEAL_TEST_KEY` names the tests' throwaway key"
+        )
+
+        for name in ["HEROES_TASKS_KEY", "HEROES_RESERVE_KEY", "HEROES_RUNS_KEY", "HEROES_PACKAGES_KEY", "HEROES_SIXTH_SUITE_KEY"]
+            assert !strings.contains(s: parsed(word: word, words: ["--key", name]).wrong, substr: "`--key")
+
+    made = parsed(word: "seal", words: ["x", "-o", "y", "--key", "MY_SECRET"])
+    assert made.key == "HEROES_TASKS_KEY"
+    assert strings.contains(s: made.wrong, substr: "names no seal's key")
+    assert parsed(word: "seal", words: ["x", "-o", "y", "--key", "HEROES_SIXTH_SUITE_KEY"]).wrong == ""
+
 test "preregister takes a folder or a sealed archive with its key, never both and never neither"
     sealed = parsed(
         word: "preregister",
-        words: ["--sealed", "tests/thesis/held-out/suite.enc", "--key", "HEROES_TASKS_KEY", "--model", "claude-sonnet-5-5"]
+        words: [
+            "--sealed"
+            "tests/thesis/held-out/suite.enc"
+            "--key"
+            "HEROES_TASKS_KEY"
+            "--model"
+            "claude-sonnet-5-5"
+        ]
     )
     assert sealed.wrong == ""
     assert sealed.sealed == "tests/thesis/held-out/suite.enc"

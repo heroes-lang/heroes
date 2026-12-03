@@ -805,3 +805,14 @@ day in the lane or against GitHub, and what the landing found that the sitting h
   failed; the full net 8,920 passed and 0 failed, its 32 suites four at a time, `run` first and
   `cache` alone after; `dry` over the assistant's suite, 3 tasks and 0 red in the strict arm and in
   the control arm.
+
+**Corrected 2026-12-04 by defect 2581's repair** (lane b41-harness): R10's and R11's *the grader
+refuses to run a case ... where a `HEROES_*_KEY` stands in its own environment* holds of every
+name of that shape but one. Since defect 2569 (2026-11-15) the grader reads the names from its
+environment, `thesis_sandbox.is_key_name`, and leaves out `HEROES_SEAL_TEST_KEY`, the throwaway
+key under which the harness's own tests seal and open a suite of their own and no model's
+program runs (`thesis_seal.TEST_KEY`); the sitting named no such key, and the exemption was
+written in `docs/metrics/tasks.md` alone. And the sitting's three keys were the only names a seal
+took by convention, not by rule: `--key` took any variable until this repair, so an archive
+sealed under `MY_SECRET` would have stood beside a graded program. It takes a `HEROES_*_KEY`
+now and refuses the throwaway's (`tests/harness/thesis_args.hero`).
