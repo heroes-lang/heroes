@@ -355,7 +355,11 @@ int64_t hero_disk_set_link_times(const char *path, int64_t written, int64_t read
  * it. Answers 0, or -1 with `HERO_DISK_NOT_OPEN` where `s` is no open stream,
  * `HERO_DISK_UNSUPPORTED` where it stands on no descriptor (one another
  * member made, over a socket), and `HERO_DISK_INVALID` for a `how` or a
- * `wait` that is none of these.
+ * `wait` that is none of these. On Windows `LockFileEx` takes a handle that
+ * may read or write the file's bytes, which a stream opened to append holds
+ * but where its file grants this program no reading, or a program holding
+ * it open keeps readers out: `HERO_DISK_DENIED` there (`hero_stream.h`'s
+ * `HERO_STREAM_ACCESS_APPEND`, defect 3031).
  *
  * WHO IS EXCLUDED: every other stream on the file, of this process as of
  * another, since a lock is the stream's own (POSIX's open file, Windows'

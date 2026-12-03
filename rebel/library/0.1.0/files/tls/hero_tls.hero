@@ -557,6 +557,31 @@ test "client over a pipe's reading end makes no stream and leaves the pipe the c
     assert hero_stream.close(@out_end) == 0
     assert hero_stream.close(@in_end) == 0
 
+# The header's promise read from the server's side, where the handshake
+# begins by reading: bytes that are no TLS record, then the writer's close.
+# A close of `out_end` answering 0 is the proof the layer left it open, since
+# a close of a stream already closed answers -1 (defect 2635).
+test "server over a pipe whose writer sent no TLS makes no stream and leaves the pipe the caller's, open: unsupported on macOS, the handshake begun and failed elsewhere (defect 2635)"
+    out_end: hero_stream.Stream @= nullptr
+    in_end: hero_stream.Stream @= nullptr
+    assert hero_stream.pipe(reader: @out_end, writer: @in_end) == 0
+    noise: [u8] @= bytes.from_text("no TLS record here\r\n")
+    assert hero_stream.write(in_end, @noise, n: test_count(noise)) == noise.len()
+    assert hero_stream.close(@in_end) == 0
+    chain: [u8] @= bytes.from_text(fixture.LOCALHOST_CHAIN)
+    key: [u8] @= bytes.from_text(fixture.LOCALHOST_KEY)
+    made = server(
+        @out_end,
+        chain: @chain,
+        chain_count: test_count(chain),
+        key: @key,
+        key_count: test_count(key),
+        protocols: ""
+    )
+    assert made == nullptr
+    assert last_error() != HERO_TLS_OK
+    assert hero_stream.close(@out_end) == 0
+
 test "connect_after refuses steps not in the header's form before any connection: a kind it does not know, a step of no bytes, a head cut short, a step running past the end, a line's beginning past 64 bytes"
     roots: [u8] @= []
     unknown: [u8] @= [9, 0, 0, 0, 1, 65]

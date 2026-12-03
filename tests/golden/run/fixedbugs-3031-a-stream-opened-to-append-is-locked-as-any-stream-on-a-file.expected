@@ -1,0 +1,7 @@
+the first stream to append, locked alone: locked
+the second beside it: busy
+bytes written through the first, which holds the lock: 3
+the first let go: 0
+the second then: locked
+the file's size asked through the first: 3
+the folder removed: true

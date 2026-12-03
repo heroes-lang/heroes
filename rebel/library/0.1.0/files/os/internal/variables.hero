@@ -124,8 +124,10 @@ function unshown(shown: str, marks: i64) -> [u8]
 
 # Every variable of the environment in the system's order, as bytes. An entry
 # with no `=`, or with nothing before its first `=`, is left out; where a name
-# stands twice its first value is kept. Fails with the floor's code where the
-# environment cannot be read.
+# stands twice its first value is kept. On Windows the floor hands a name once
+# already, compared without case, with the value `env` answers (defect 2800);
+# the bytes compared here are POSIX's names. Fails with the floor's code where
+# the environment cannot be read.
 function entries() -> Entries?
     block = filled.bytes_of(.environment)?
     names: [[u8]] @= []

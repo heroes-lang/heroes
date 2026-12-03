@@ -219,7 +219,13 @@ int64_t hero_sys_reveal(const char *path);
  * name is empty (`=C:=C:\...`, the folder it remembers for each drive). One
  * call is one reading: on Windows a copy the system makes, on POSIX the C
  * library's own list, read as it stands (see NO DOOR WRITES THE ENVIRONMENT
- * above). */
+ * above). On Windows a name is handed once, compared as Windows compares
+ * names, without case: where the block this process was handed holds it
+ * twice (`PATH` and `Path`, which only a parent building the block itself
+ * gives), the first entry's spelling is kept and its value is the one
+ * `GetEnvironmentVariableW` answers for the name, so it is the value a read
+ * of that one variable answers (defect 2800). On POSIX a name is compared by
+ * its bytes and every entry is handed, one name twice included. */
 int64_t hero_sys_environment(void *buffer, uint64_t count);
 
 /* `count` random bytes written into `buffer`, from the system's generator

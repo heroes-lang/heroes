@@ -1,0 +1,63 @@
+# Defect 2603 (2026-11-19, lane-win, measured on the Windows box by a C
+# probe): `localhost` resolves to `::1` first, a connect refused there takes
+# about 2,046 ms on Windows, and `hero_net_connect_within` asked a name's
+# addresses one after another within its one time, so a time under about two
+# seconds ran out on `::1` before `127.0.0.1` was asked, and a server on IPv4
+# alone was never reached. The addresses are raced since (RFC 8305's Happy
+# Eyeballs, `runtime/platform/hero_net.c`'s `hero_net_race`): the next one is
+# asked 250 ms after the one before, so the first line is reached well within
+# 1,500 ms. Where a refusal comes at once, as on macOS and Linux, the first
+# line held before the repair too: it is Windows' line.
+#
+# The second line is the race's failure: `localhost` at a port nobody holds,
+# every address refused, and the failure kept is the refusal, within a time
+# long enough for Windows' two refusals side by side.
+extern "hero_net.h" layer
+    record Socket tag hero_net_socket
+    constant HERO_NET_REFUSED: i64
+    function hero_net_listen(address: cstr lent, port: i64) -> Socket acquires hero_net_close
+    function hero_net_connect_within(address: cstr lent, port: i64, ms: i64) -> Socket acquires hero_net_close
+    function hero_net_port(s: Socket) -> i64
+    function hero_net_close(s: Socket consumes) -> i64
+    function hero_net_last_error() -> i64
+
+function main()
+    print("localhost within 1500 ms, a listener on 127.0.0.1 alone: " + reached())
+    print("localhost at a port nobody holds: " + refused())
+
+# What a connection to `localhost` within 1,500 ms did, a listener standing on
+# 127.0.0.1 alone: "reached", or the kind it failed with.
+function reached() -> str
+    listener = hero_net_listen(address: "127.0.0.1".cstr(), port: 0)
+
+    if listener == nullptr
+        return f"no listener, kind {hero_net_last_error()}"
+    made = hero_net_connect_within(address: "localhost".cstr(), port: hero_net_port(listener), ms: 1500)
+
+    if made == nullptr
+        kind = hero_net_last_error()
+        _ = hero_net_close(listener)
+        return f"not reached, kind {kind}"
+    _ = hero_net_close(made)
+    _ = hero_net_close(listener)
+    return "reached"
+
+# What a connection to `localhost` within 10 s did at a port a listener has
+# just given back: "refused", or what it did instead.
+function refused() -> str
+    listener = hero_net_listen(address: "127.0.0.1".cstr(), port: 0)
+
+    if listener == nullptr
+        return f"no listener, kind {hero_net_last_error()}"
+    port = hero_net_port(listener)
+    _ = hero_net_close(listener)
+    made = hero_net_connect_within(address: "localhost".cstr(), port: port, ms: 10000)
+
+    if made != nullptr
+        _ = hero_net_close(made)
+        return "connected"
+    kind = hero_net_last_error()
+
+    if kind != HERO_NET_REFUSED
+        return f"failed, kind {kind}"
+    return "refused"

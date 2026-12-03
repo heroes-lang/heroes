@@ -25,7 +25,9 @@
  *     member links `secur32`, `crypt32`, `ncrypt` and `bcrypt`. SChannel
  *     takes a server's key only from the key store: a listener's key is
  *     stored under a name of its own while the listener lives and removed
- *     when it closes, and a process killed meanwhile leaves it there.
+ *     when it closes; a process killed meanwhile leaves it there until the
+ *     next listener of any program of the user's, which takes out every
+ *     such key whose process no longer runs (defect 3035).
  *   - macOS: Network.framework, whose connection makes the socket itself,
  *     and the Security framework's trust evaluation. Nothing deprecated:
  *     Secure Transport, Apple's one API that runs TLS over a socket made by
@@ -252,11 +254,16 @@ int64_t hero_tls_close_listener(hero_tls_listener *l);
  *
  * FROM THIS CALL THE INNER STREAM'S LIFE IS THE TLS STREAM'S, where one is
  * answered: its close closes `inner`, once. A group says so with
- * `transfers hero_stream_close`. NULL, and `inner` stays the caller's, open,
- * where the handshake was not begun (an argument refused, no TLS library);
- * NULL, and `inner` closed, where it was begun and failed, since a stream
- * half through a handshake is good for nothing. On macOS always
- * `HERO_TLS_UNSUPPORTED` (above), `inner` untouched. */
+ * `transfers hero_stream_close`. NULL, AND `inner` STAYS THE CALLER'S, OPEN,
+ * ON EVERY FAILURE: where the handshake was not begun (an argument refused,
+ * no TLS library) and where it was begun and failed, whatever it had read
+ * or written of `inner` by then. A stream half through a handshake is good
+ * for nothing but its close, and that close is the caller's: spec § 13's
+ * `transfers` makes no transfer into a null result, so the program still
+ * holds `inner`, and a layer that closed it would hand the program a stream
+ * to close twice (defect 2635; until 2026-12-03 this comment said a
+ * handshake begun and failed closed `inner`, which the C never did). On
+ * macOS always `HERO_TLS_UNSUPPORTED` (above), `inner` untouched. */
 hero_stream *hero_tls_client(hero_stream *inner, const char *host, const void *roots, uint64_t roots_count, const char *protocols, int64_t checks);
 
 /* TLS as the server over `inner`, a stream already connected to a client,

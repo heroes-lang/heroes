@@ -636,8 +636,88 @@ int64_t hero_sys_reveal(const char *path) {
     return 0;
 }
 
+/* The units of an entry's name: to its first `=` after its first unit, as
+ * `runtime/parts/run.c`'s `hero_run_win_name_length` reads one, or the whole
+ * entry where it holds no `=` there. */
+static size_t hero_sys_name_units(const WCHAR *entry) {
+    const WCHAR *eq = entry[0] != L'\0' ? wcschr(entry + 1, L'=') : NULL;
+
+    return eq != NULL ? (size_t)(eq - entry) : wcslen(entry);
+}
+
+/* Whether an entry of `block` before `e` names `e`'s variable, the names
+ * compared as Windows compares them, ordinally and without case
+ * (`CompareStringOrdinal`, as `run.c`'s `hero_run_win_name_order`). Only an
+ * entry with a name and a `=` names one. */
+static bool hero_sys_named_before(const WCHAR *block, const WCHAR *e, size_t units) {
+    for (const WCHAR *b = block; b != e; b += wcslen(b) + 1) {
+        size_t theirs = hero_sys_name_units(b);
+
+        if (b[0] != L'=' && b[theirs] == L'=' && CompareStringOrdinal(b, (int)theirs, e, (int)units, TRUE) == CSTR_EQUAL) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/* How `hero_sys_value_of` answered. */
+typedef enum { HERO_SYS_VALUE_GIVEN, HERO_SYS_VALUE_UNSET, HERO_SYS_VALUE_NO_ROOM } hero_sys_value;
+
+/* The value `GetEnvironmentVariableW` answers for the `units` units of name
+ * `e` opens with, into `*value`, a buffer of the process's heap the caller
+ * frees, its units without the zero after them in `*length`; asked again
+ * where it grew between the size and the value, as `parts/os.c`'s
+ * `hero_env_shown` asks. UNSET where the variable is not set now, NO_ROOM
+ * where the heap has none. */
+static hero_sys_value hero_sys_value_of(const WCHAR *e, size_t units, WCHAR **value, DWORD *length) {
+    WCHAR *name = (WCHAR *)HeapAlloc(GetProcessHeap(), 0, (units + 1) * sizeof(WCHAR));
+    DWORD room = 0;
+
+    if (name == NULL) {
+        return HERO_SYS_VALUE_NO_ROOM;
+    }
+    memcpy(name, e, units * sizeof(WCHAR));
+    name[units] = L'\0';
+    room = GetEnvironmentVariableW(name, NULL, 0);
+    while (room > 0) {
+        WCHAR *held = (WCHAR *)HeapAlloc(GetProcessHeap(), 0, (SIZE_T)room * sizeof(WCHAR));
+        DWORD got = 0;
+
+        if (held == NULL) {
+            HeapFree(GetProcessHeap(), 0, name);
+            return HERO_SYS_VALUE_NO_ROOM;
+        }
+        SetLastError(0);
+        got = GetEnvironmentVariableW(name, held, room);
+        if (got < room && !(got == 0 && GetLastError() == ERROR_ENVVAR_NOT_FOUND)) {
+            HeapFree(GetProcessHeap(), 0, name);
+            *value = held;
+            *length = got;
+            return HERO_SYS_VALUE_GIVEN;
+        }
+        HeapFree(GetProcessHeap(), 0, held);
+        room = got;
+    }
+    HeapFree(GetProcessHeap(), 0, name);
+    return HERO_SYS_VALUE_UNSET;
+}
+
 /* The block is a copy the system makes for this call, each variable ended by
- * a zero unit and the block by one more. */
+ * a zero unit and the block by one more.
+ *
+ * A NAME IS HANDED ONCE, AS `hero_env_shown` READS IT (defect 2800). Windows
+ * compares names without case, and a block this process was handed may hold
+ * one name twice, `PATH` and `Path`, where a parent passed `CreateProcessW` a
+ * block it built itself; the system's own setters keep a name once. Handed
+ * through whole, the two became two keys of `os.env_all`, the second's value
+ * not the one `os.env` answers. So an entry whose name an earlier entry
+ * holds, compared as Windows compares names, is left out; the first keeps
+ * its spelling, and its value is the one `GetEnvironmentVariableW` answers
+ * for that name, which `parts/os.c`'s `hero_env_shown`, `os.env`'s read,
+ * answers too, so the two agree whichever entry Windows reads (unrun on the
+ * box: which one it reads, the issue's open question). A variable unset
+ * between the two readings keeps the block's own value; the layer writes
+ * none (NO DOOR WRITES THE ENVIRONMENT). */
 int64_t hero_sys_environment(void *buffer, uint64_t count) {
     LPWCH block = NULL;
     hero_sys_fill f = hero_sys_into(buffer, count);
@@ -652,10 +732,36 @@ int64_t hero_sys_environment(void *buffer, uint64_t count) {
         return hero_sys_fail(code == 0 ? HERO_SYS_LIMIT : hero_sys_kind_of(code), code);
     }
     for (const WCHAR *e = block; *e != L'\0'; e += wcslen(e) + 1) {
+        size_t whole = wcslen(e);
+        size_t units = hero_sys_name_units(e);
+        WCHAR *value = NULL;
+        DWORD length = 0;
+        hero_sys_value read = HERO_SYS_VALUE_UNSET;
+
         if (e[0] == L'=') {
             continue;
         }
-        hero_sys_wide(&f, e, wcslen(e));
+        if (units == whole) {
+            /* No `=`: handed as it stands, as on POSIX. */
+            hero_sys_wide(&f, e, whole);
+            hero_sys_put(&f, "", 1);
+            continue;
+        }
+        if (hero_sys_named_before(block, e, units)) {
+            continue;
+        }
+        read = hero_sys_value_of(e, units, &value, &length);
+        if (read == HERO_SYS_VALUE_NO_ROOM) {
+            (void)FreeEnvironmentStringsW(block);
+            return hero_sys_fail(HERO_SYS_LIMIT, 0);
+        }
+        hero_sys_wide(&f, e, units + 1);
+        if (read == HERO_SYS_VALUE_GIVEN) {
+            hero_sys_wide(&f, value, (size_t)length);
+            HeapFree(GetProcessHeap(), 0, value);
+        } else {
+            hero_sys_wide(&f, e + units + 1, whole - units - 1);
+        }
         hero_sys_put(&f, "", 1);
     }
     (void)FreeEnvironmentStringsW(block);
