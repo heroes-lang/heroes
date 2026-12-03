@@ -25,7 +25,9 @@
  *     member links `secur32`, `crypt32`, `ncrypt` and `bcrypt`. SChannel
  *     takes a server's key only from the key store: a listener's key is
  *     stored under a name of its own while the listener lives and removed
- *     when it closes, and a process killed meanwhile leaves it there.
+ *     when it closes; a process killed meanwhile leaves it there until the
+ *     next listener of any program of the user's, which takes out every
+ *     such key whose process no longer runs (defect 3035).
  *   - macOS: Network.framework, whose connection makes the socket itself,
  *     and the Security framework's trust evaluation. Nothing deprecated:
  *     Secure Transport, Apple's one API that runs TLS over a socket made by

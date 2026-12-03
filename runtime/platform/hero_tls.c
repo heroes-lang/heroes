@@ -70,6 +70,7 @@
 #include <sspi.h>
 #include <schannel.h>
 #include <ncrypt.h>
+#include <wchar.h>
 /* What only a program that takes this member links. MSVC's word; a MinGW
  * target links them by `-l`. */
 #pragma comment(lib, "secur32.lib")
@@ -1490,6 +1491,14 @@ static void hero_tls_engine_free(hero_tls_engine *e);
 /* `BCryptVerifySignature`, for the key's check below. */
 #pragma comment(lib, "bcrypt.lib")
 
+/* The first units of the name every server's key takes in the user's key
+ * store, and the most units such a name has with its zero:
+ * `heroes-tls-<pid>-<created>-<config>-<counter>`, the process's id in
+ * decimal, then in hexadecimal its creation time, the config's address and
+ * the performance counter (`hero_tls_win_key`), 72 units at the most. */
+#define HERO_TLS_WIN_KEY_PREFIX L"heroes-tls-"
+#define HERO_TLS_WIN_KEY_NAME_MOST 96
+
 struct hero_tls_config {
     int64_t refs;
     bool server;
@@ -1511,7 +1520,7 @@ struct hero_tls_config {
     NCRYPT_PROV_HANDLE provider;
     NCRYPT_KEY_HANDLE key;
     /* The name the key is kept under while the config lives; "" for none. */
-    wchar_t key_name[96];
+    wchar_t key_name[HERO_TLS_WIN_KEY_NAME_MOST];
 };
 
 /* A growable run of bytes: `bytes[at, count)` is what is held. */
@@ -1805,6 +1814,173 @@ static hero_tls_config *hero_tls_config_client(const hero_tls_certs *roots, cons
     return c;
 }
 
+/* How many names of dead servers one pass of the sweep takes out; a store
+ * holding more is passed over again. */
+#define HERO_TLS_WIN_SWEEP_PASS 64
+
+/* A FILETIME as the one number it is. */
+static uint64_t hero_tls_win_filetime(FILETIME t) {
+    return ((uint64_t)t.dwHighDateTime << 32) | (uint64_t)t.dwLowDateTime;
+}
+
+/* When this process was created, as `GetProcessTimes` gives it; 0 where it
+ * gives nothing. */
+static uint64_t hero_tls_win_created(HANDLE process) {
+    FILETIME made;
+    FILETIME ended;
+    FILETIME kernel;
+    FILETIME user;
+
+    if (!GetProcessTimes(process, &made, &ended, &kernel, &user)) {
+        return 0;
+    }
+    return hero_tls_win_filetime(made);
+}
+
+/* The digits of one field of a key's name, from `*at`, in `base` (10 or
+ * 16), into `*value`; false where the field holds none or more than 64 bits'
+ * worth. `*at` is left past them. */
+static bool hero_tls_win_field(const wchar_t **at, unsigned base, uint64_t *value) {
+    uint64_t sum = 0;
+    size_t digits = 0;
+
+    for (;; *at += 1) {
+        wchar_t unit = **at;
+        unsigned digit;
+
+        if (unit >= L'0' && unit <= L'9') {
+            digit = (unsigned)(unit - L'0');
+        } else if (base == 16 && unit >= L'a' && unit <= L'f') {
+            digit = (unsigned)(unit - L'a') + 10;
+        } else {
+            break;
+        }
+        if (sum > (UINT64_MAX - digit) / base) {
+            return false;
+        }
+        sum = sum * base + digit;
+        digits += 1;
+    }
+    *value = sum;
+    return digits > 0;
+}
+
+/* Whether `name` is a server's key of this member, the process that made it
+ * in `*pid` and, in a name that holds it, its creation time in `*created`
+ * (`*timed`). A name of the shape before defect 3035 holds no creation time,
+ * `heroes-tls-<pid>-<config>-<counter>`, and is taken out only where its id
+ * is no running process's. */
+static bool hero_tls_win_key_owner(const wchar_t *name, DWORD *pid, bool *timed, uint64_t *created) {
+    const wchar_t *at = name;
+    uint64_t fields[4];
+    size_t count = 0;
+    uint64_t id = 0;
+    size_t prefix = wcslen(HERO_TLS_WIN_KEY_PREFIX);
+
+    if (wcsncmp(name, HERO_TLS_WIN_KEY_PREFIX, prefix) != 0) {
+        return false;
+    }
+    at += prefix;
+    if (!hero_tls_win_field(&at, 10, &id) || id > MAXDWORD) {
+        return false;
+    }
+    while (*at == L'-' && count < 4) {
+        at += 1;
+        if (!hero_tls_win_field(&at, 16, &fields[count])) {
+            return false;
+        }
+        count += 1;
+    }
+    if (*at != L'\0' || (count != 2 && count != 3)) {
+        return false;
+    }
+    /* A creation time of 0 is one the owner could not read of itself: its
+     * name is then judged as one of the older shape. */
+    *pid = (DWORD)id;
+    *timed = count == 3 && fields[0] != 0;
+    *created = *timed ? fields[0] : 0;
+    return true;
+}
+
+/* Whether the process that made a key is gone: no process holds its id, the
+ * one that does has ended, or, where the name holds the creation time, the
+ * one that does was created at another time, the id given again. A process
+ * this one may not ask (`ERROR_ACCESS_DENIED`, another user's) is not gone:
+ * the key stays where its owner cannot be told. */
+static bool hero_tls_win_owner_gone(DWORD pid, bool timed, uint64_t created) {
+    HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    DWORD code = 0;
+    bool gone = false;
+
+    if (process == NULL) {
+        return GetLastError() == ERROR_INVALID_PARAMETER;
+    }
+    if (GetExitCodeProcess(process, &code) && code != STILL_ACTIVE) {
+        gone = true;
+    } else if (timed) {
+        uint64_t made = hero_tls_win_created(process);
+
+        gone = made != 0 && made != created;
+    }
+    (void)CloseHandle(process);
+    return gone;
+}
+
+/* Takes out of the current user's key store every server's key whose
+ * process is gone (defect 3035): a server killed before its drop left its
+ * key there, and no later server could tell it from a live one's until the
+ * name held the creation time. Run by every server's config before it
+ * imports its own key. The names are gathered first and deleted after the
+ * listing ends, a pass at a time; a key another process deletes between the
+ * two is not found and passed over. Nothing it meets is a failure of the
+ * config: a store it cannot list or a key it cannot delete stays as it is. */
+static void hero_tls_win_sweep(NCRYPT_PROV_HANDLE provider) {
+    wchar_t (*gone)[HERO_TLS_WIN_KEY_NAME_MOST] = hero_layer_alloc_zero(HERO_TLS_WIN_SWEEP_PASS, sizeof *gone);
+
+    if (gone == NULL) {
+        return;
+    }
+    for (;;) {
+        NCryptKeyName *name = NULL;
+        PVOID state = NULL;
+        size_t count = 0;
+        size_t deleted = 0;
+
+        while (count < HERO_TLS_WIN_SWEEP_PASS && NCryptEnumKeys(provider, NULL, &name, &state, NCRYPT_SILENT_FLAG) == ERROR_SUCCESS) {
+            DWORD pid = 0;
+            bool timed = false;
+            uint64_t created = 0;
+
+            if (name->pszName != NULL && wcslen(name->pszName) < HERO_TLS_WIN_KEY_NAME_MOST && hero_tls_win_key_owner(name->pszName, &pid, &timed, &created) &&
+                hero_tls_win_owner_gone(pid, timed, created)) {
+                wcscpy(gone[count], name->pszName);
+                count += 1;
+            }
+            (void)NCryptFreeBuffer(name);
+            name = NULL;
+        }
+        if (state != NULL) {
+            (void)NCryptFreeBuffer(state);
+        }
+        for (size_t i = 0; i < count; i += 1) {
+            NCRYPT_KEY_HANDLE key = 0;
+
+            if (NCryptOpenKey(provider, &key, gone[i], 0, NCRYPT_SILENT_FLAG) != ERROR_SUCCESS) {
+                continue;
+            }
+            if (NCryptDeleteKey(key, 0) == ERROR_SUCCESS) {
+                deleted += 1;
+            } else {
+                (void)NCryptFreeObject(key);
+            }
+        }
+        if (count < HERO_TLS_WIN_SWEEP_PASS || deleted == 0) {
+            break;
+        }
+    }
+    hero_layer_free(gone);
+}
+
 /* The server's key, imported into the Microsoft Software Key Storage
  * Provider from its PKCS #8 under a name of its own, and tied to the leaf
  * by `CERT_KEY_PROV_INFO_PROP_ID`. SChannel signs a server's handshake in
@@ -1816,9 +1992,13 @@ static hero_tls_config *hero_tls_config_client(const hero_tls_certs *roots, cons
  * `CERT_KEY_CONTEXT_PROP_ID` and both under `SCH_CRED_MEMORY_STORE_CERT`,
  * the flag that sends the chain from memory. So the key is persisted, as a
  * file of the user's key store, under a name no other process or config
- * takes (the process, the config's address, the performance counter), for
- * as long as the config lives: `hero_tls_config_drop` deletes it. A process
- * killed before leaves the file behind, named `heroes-tls-...`. */
+ * takes (the process and its creation time, the config's address, the
+ * performance counter), for as long as the config lives:
+ * `hero_tls_config_drop` deletes it. A process killed before leaves the file
+ * behind, and the next server's config, of any program of the user's, takes
+ * it out before it imports its own key (`hero_tls_win_sweep`, defect 3035):
+ * the creation time is what tells a dead owner's name from a live one's
+ * where the system has given its id to another process since. */
 static bool hero_tls_win_key(hero_tls_config *c, const hero_tls_key *key) {
     LARGE_INTEGER now;
     NCryptBuffer name;
@@ -1830,8 +2010,9 @@ static bool hero_tls_win_key(hero_tls_config *c, const hero_tls_key *key) {
         hero_tls_win_said(HERO_TLS_OTHER, (DWORD)status, "Windows opened no key storage provider");
         return false;
     }
+    hero_tls_win_sweep(c->provider);
     (void)QueryPerformanceCounter(&now);
-    (void)swprintf(c->key_name, sizeof c->key_name / sizeof c->key_name[0], L"heroes-tls-%lu-%llx-%llx", (unsigned long)GetCurrentProcessId(), (unsigned long long)(uintptr_t)c, (unsigned long long)now.QuadPart);
+    (void)swprintf(c->key_name, sizeof c->key_name / sizeof c->key_name[0], HERO_TLS_WIN_KEY_PREFIX L"%lu-%llx-%llx-%llx", (unsigned long)GetCurrentProcessId(), (unsigned long long)hero_tls_win_created(GetCurrentProcess()), (unsigned long long)(uintptr_t)c, (unsigned long long)now.QuadPart);
     name.BufferType = NCRYPTBUFFER_PKCS_KEY_NAME;
     name.pvBuffer = c->key_name;
     name.cbBuffer = (ULONG)((wcslen(c->key_name) + 1) * sizeof(wchar_t));

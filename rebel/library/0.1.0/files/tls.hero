@@ -320,8 +320,10 @@ function connect_after(host: str, port: i64, deadline: time.Duration, client: Cl
 # system refuses the port; `unsupported` on a Linux machine with no OpenSSL.
 #
 # On Windows SChannel takes a server's key only from the key store, so the
-# key is stored under a name of its own until `close_listener`, and a
-# process killed meanwhile leaves it there. See also `accept`,
+# key is stored under a name of its own until `close_listener`; a process
+# killed meanwhile leaves it there until the next listener of any program
+# of the user's, which takes out every such key whose process no longer runs
+# (defect 3035). See also `accept`,
 # `close_listener`, `server_over`.
 function listen(host: str, port: i64, server: Server) -> Listener?
     b = connections.listen(host: host, port: port, chain: server.chain, key: server.key, protocols: server.protocols)?

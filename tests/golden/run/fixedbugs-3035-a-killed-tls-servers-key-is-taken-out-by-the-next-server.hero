@@ -1,0 +1,94 @@
+# Defect 3035 (2026-11-28, lane tlslend, measured on the Windows box):
+# SChannel reads a server's key only from the key store, by its name, so a
+# listener imports its key as a file of the current user's store, named
+# `heroes-tls-<pid>-...`, and its drop deletes it; a server killed before its
+# drop left the file for ever, since no later server could tell a dead
+# owner's name from a live one's. The name holds the process's creation time
+# beside its id since, and every server's config takes out the `heroes-tls-`
+# keys whose process no longer runs (`runtime/platform/hero_tls.c`).
+#
+# The program runs itself (`.h`) as a server, kills it once it listens, and
+# listens itself: the killed server's key stood in the store (on Windows; no
+# other platform keeps one, so the first line holds there by its second
+# half), is gone once the next server listens, and the next server's own goes
+# at its close. macOS listens for no TLS (`HERO_TLS_UNSUPPORTED`) and Linux
+# keeps no key, so the lines held there before the repair too; on Windows,
+# where the second line read 1, they are unrun on the box the day they were
+# written.
+extern "fixedbugs-3035-a-killed-tls-servers-key-is-taken-out-by-the-next-server.h"
+    function on_windows() -> i64
+    function say_ready()
+    function wait_forever()
+    function serve_and_kill() -> i64
+    function keys_of(pid: i64) -> i64
+
+extern "hero_tls.h" layer
+    record Listener tag hero_tls_listener
+    function hero_tls_listen(address: cstr lent, port: i64, @chain: [u8] counted_by chain_count lent, chain_count: u64, @key: [u8] counted_by key_count lent, key_count: u64, protocols: cstr lent) -> Listener acquires hero_tls_close_listener
+    function hero_tls_close_listener(l: Listener consumes) -> i64
+
+extern "hero_os.h"
+    function hero_os_pid() -> i64
+
+# A certificate for `localhost`, EC on P-256, and its key as PKCS #8: Rebel's
+# test data (`rebel/library/0.1.0/files/tls/internal/fixture.hero`'s
+# `LOCALHOST_CHAIN` and `LOCALHOST_KEY`), public, which no client here trusts.
+constant CHAIN: str
+    "-----BEGIN CERTIFICATE-----\n" + "MIIBpTCCAUygAwIBAgIBAjAKBggqhkjOPQQDAjAbMRkwFwYDVQQDDBBIZXJvZXMg\n" + "VGVzdCBSb290MCAXDTE5MDYwMTAwMDAwMFoYDzIxMjUxMjMxMDAwMDAwWjAUMRIw\n" + "EAYDVQQDDAlsb2NhbGhvc3QwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAATO79nj\n" + "NbopvreBu82h4GCHrmvyaJa1zIG1LQeKEoEMzZkW+mPGiY8SJ1FSHcYreIqIkI9n\n" + "gihslNCiOCwV0j01o4GFMIGCMAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQDAgWg\n" + "MBMGA1UdJQQMMAoGCCsGAQUFBwMBMCwGA1UdEQQlMCOCCWxvY2FsaG9zdIcEfwAA\n" + "AYcQAAAAAAAAAAAAAAAAAAAAATAfBgNVHSMEGDAWgBSTPamNrWDohiTjyYvPi3wV\n" + "JGUMzTAKBggqhkjOPQQDAgNHADBEAiAP1F0TEI7otH8UxVt3nyIHyyeJaBXFPu2c\n" + "QoF1uUJSZAIgeAYxh1TM5z2UBLpthzV+YMMUkk3Z8Z5xTtDOuuN4+nE=\n" + "-----END CERTIFICATE-----\n"
+
+constant KEY: str
+    "-----BEGIN PRIVATE KEY-----\n" + "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg5ifBmeK8qwBRK+2E\n" + "gvXhhtbB7EoeX1Jt2XvVrTvh0+WhRANCAATO79njNbopvreBu82h4GCHrmvyaJa1\n" + "zIG1LQeKEoEMzZkW+mPGiY8SJ1FSHcYreIqIkI9ngihslNCiOCwV0j01\n" + "-----END PRIVATE KEY-----\n"
+
+function main()
+    if args().len() > 0
+        serve()
+        return
+    pid = serve_and_kill()
+    print(f"the killed server's key stood in the user's key store: {keys_of(pid) > 0 || on_windows() == 0}")
+    print(f"keys of the killed server once the next server listened: {next_server(pid)}")
+    print(f"keys of the next server once it closed: {keys_of(hero_os_pid())}")
+
+# The bytes of `s`.
+function bytes_of(s: str) -> [u8]
+    out: [u8] @= []
+    at: i64 @= 0
+
+    while at < s.len()
+        out @ out.push(s[at])
+        at @ at + 1
+
+    return out
+
+# A listener on 127.0.0.1, or `nullptr` where this platform listens for no
+# TLS.
+function listener() -> Listener
+    chain: [u8] @= bytes_of(CHAIN)
+    key: [u8] @= bytes_of(KEY)
+    return hero_tls_listen(
+        address: "127.0.0.1".cstr(),
+        port: 0,
+        chain: @chain,
+        chain_count: chain.len().to_u64().must(),
+        key: @key,
+        key_count: key.len().to_u64().must(),
+        protocols: "".cstr()
+    )
+
+# The child: it listens, says so, and waits to be killed.
+function serve()
+    l = listener()
+    say_ready()
+    wait_forever()
+
+    if l != nullptr
+        _ = hero_tls_close_listener(l)
+
+# How many keys of the killed server `pid` the store holds while the next
+# server listens.
+function next_server(pid: i64) -> i64
+    l = listener()
+    left = keys_of(pid)
+
+    if l != nullptr
+        _ = hero_tls_close_listener(l)
+    return left
