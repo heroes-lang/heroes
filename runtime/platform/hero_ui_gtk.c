@@ -9276,7 +9276,11 @@ int64_t hero_ui_arm_dialogs_words(char *words, int64_t count) {
 
 #define HERO_UI_GTK_WATCHES_MOST 260
 
-static struct {
+/* The UI thread's (defect 2632), as the common part's `hero_ui_watches`,
+ * whose ids it holds, and `hero_ui_gtk_readied`, which the same callback
+ * counts: GLib calls `hero_ui_gtk_watch_ready` on the thread that turns its
+ * main context, the UI thread. */
+static _Thread_local struct {
     int64_t id;
     unsigned tag;
 } hero_ui_gtk_watches[HERO_UI_GTK_WATCHES_MOST];

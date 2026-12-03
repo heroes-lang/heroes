@@ -1887,9 +1887,12 @@ static void hero_poll_told(hero_poll_slot *slot, uint64_t key, int64_t bits, int
 }
 
 /* The timers fallen due by `now` and the files, written first; the earliest
- * time a timer still to come is due answered in `next`, -1 for none. Under
- * the lock. */
-static uint64_t hero_poll_due(hero_poll_slot *slot, int64_t now, int64_t *events, uint64_t room, int64_t *next) {
+ * time a timer still to come is due answered in `next`, -1 for none, and
+ * `ready_left` set where the set holds a file, which is ready at every wait,
+ * told now or left by the room for the next, so the descriptor
+ * `hero_poll_descriptor` handed out is rung again as `hero_poll.h` promises
+ * (defect 2716). Under the lock. */
+static uint64_t hero_poll_due(hero_poll_slot *slot, int64_t now, int64_t *events, uint64_t room, int64_t *next, bool *ready_left) {
     uint64_t written = 0;
 
     *next = -1;
@@ -1922,6 +1925,9 @@ static uint64_t hero_poll_due(hero_poll_slot *slot, int64_t now, int64_t *events
         }
         hero_poll_tell(events, written, hero_poll_key(e), HERO_POLL_DUE, times);
         written += 1;
+    }
+    if (slot->files != 0) {
+        *ready_left = true;
     }
     for (uint32_t at = slot->files; at != 0 && written < room; at = hero_poll_entries[at - 1].after) {
         hero_poll_entry *e = &hero_poll_entries[at - 1];
@@ -2098,7 +2104,7 @@ int64_t hero_poll_wait(hero_poll_set *set, int64_t limit_ns, int64_t *events, ui
         } else {
             slot->waiting = true;
             slot->busy += 1;
-            written = hero_poll_due(slot, now, events, room, &next);
+            written = hero_poll_due(slot, now, events, room, &next, &ready_left);
             queue = slot->queue;
             mailboxes = slot->mailboxes;
             door = slot->door_in;
@@ -2305,7 +2311,9 @@ int64_t hero_poll_wait(hero_poll_set *set, int64_t limit_ns, int64_t *events, ui
 #else
             if (shown && ready_left) {
                 /* The descriptor stays readable while a mailbox told may
-                 * still hold a value: the program may take one of many. */
+                 * still hold a value, the program taking one of many, and
+                 * while the set holds a file, which no system call tells and
+                 * which is ready again at the next wait (defect 2716). */
                 hero_poll_ring(slot);
             }
 #endif

@@ -1,0 +1,9 @@
+the file in a set, its descriptor handed: 1
+readable at once: 1
+a wait tells the file: 1
+readable after that wait: 1
+a wait tells it again: 1
+readable still: 1
+the file taken out, a wait tells nothing: 1
+then not readable: 1
+the set closed and the file: 1
