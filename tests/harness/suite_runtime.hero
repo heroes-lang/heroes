@@ -270,6 +270,7 @@ constant SHARED_BY_DECISION: [str]
         "runtime/parts/panic.c hero_report_stalled | Windows' arm of the flag that drops a report's bytes once a write did not end in time (defect 2606); the POSIX arm is `_Atomic int` and needs no entry. It is `volatile LONG` there because the `Interlocked` calls take that type, and every read and write of it is one of those calls, made inside `one_writer`'s exclusive section, so it is guarded twice. Process-wide by nature: the reader that stopped reading is stderr's, the same for every thread"
         "runtime/parts/panic.c hero_report_inline | Windows' alone: the flag that, once a writer thread could not begin because another thread held the loader's lock, has every later piece written on the calling thread (defect 2622's shape on Windows, M-rebel-library step 80b). `hero_report_stalled`'s shape: `volatile LONG` for the `Interlocked` calls that are its every access, all inside `one_writer`; process-wide because the loader's lock is the process's"
         "runtime/parts/panic.c one_writer | the lock that lets one thread at a time use the piece a writer thread is handed (`hero_report_piece`) and the two flags above, Windows' alone, an `SRWLOCK` statically initialised inside `hero_stderr_put`. Being shared is what a lock IS, and the platform owns its safety, as `hero_spawn_lock`'s entry says"
+        "runtime/parts/panic.c hero_report_piece | Windows' alone: the piece of a report a writer thread is handed, a struct written over several rows, which this sweep first read at defect 2632. The caller fills it inside `one_writer`'s exclusive section before the thread is made, and one side alone takes it, by `claim`'s `InterlockedCompareExchange`: the writer thread as it begins (0 to 1), or the caller for good once its wait ran out before the thread began (0 to 2). A write left behind is cancelled and marks the report stalled, after which no caller touches the piece again. Shared by nature: the writer is another thread, which a `_Thread_local` piece would hand an empty one"
         "runtime/parts/calls.c hero_calls_file | the file the program's parent asked an abort's calls to be written to (panel 253's R5), one per platform arm, `char` on POSIX and `wchar_t` on Windows. Written ONCE by `hero_calls_channel`, which `hero_args_set` calls before the program's first line, so before any thread the program or this runtime starts, and only read afterwards, by the one thread `hero_calls_told` lets into the walk. `hero_argc`'s shape and process-wide by nature: the parent's request is the process's, and a per-thread copy would be empty on every thread but `main`'s"
         "runtime/parts/calls.c hero_calls_pdb_state | Windows' alone (M-rebel-library step 80a): whether the image and the PDB beside it were read, written and read only along `hero_calls_tell`'s walk, which the `_Atomic` exchange of `hero_calls_told` lets ONE thread into, once per process, so no second thread ever reaches it. A per-thread copy would be read by that one thread too, and would cost every other thread its room for nothing"
         "runtime/parts/calls.c hero_calls_image | Windows' alone: the image's headers as the walk reads them at its first name asked, under the same once-per-process latch, `hero_calls_pdb_state`'s reason"
@@ -443,6 +444,10 @@ constant SHARED_BY_DECISION: [str]
         "runtime/parts/lend_aside.c hero_lend_aside_lock | the lock over the records of the regions lent to C (lane coroutine-room; every region since panel 259's R1), one per platform arm as the room's is: a coroutine resumed on another thread gives its region back there, so the records are the process's, in slabs never given back from the atomic `hero_lend_slabs`. Every write of a record is made under it; the fault handler alone reads them without it, which a slab never unmapped makes safe. Taken inside the calling thread's own bracket, so a signal handler that lends while its thread is in here stops by name before asking it"
         "runtime/parts/stack.c done | the once-flag over the PROCESS-wide half of the guard — the two dispositions on POSIX, the vectored handler on Windows — in each platform arm. The per-thread half moved out from under it at M-thread-stacks and is `_Thread_local`, so what is left here is genuinely the process's; `hero_args_set`'s callee, exactly like `os.c`'s pair above"
         "runtime/vendor/monocypher/monocypher.c chacha20_constant | Monocypher 4.0.3's pointer to ChaCha20's sixteen constant bytes, `static const u8 *` set at its definition and never written, a read-only value whose pointer C does not call `const`. Vendored byte for byte and so not edited here (`runtime/vendor/monocypher/README.md`; M-rebel-library's steps 69, decision 2594), and compiled into the macOS arm of `platform/hero_crypto.c` alone, where nothing the arm calls reaches ChaCha20: the member's object holds no such symbol (`nm`, plain and under the sanitizers, 2026-11-20). Taken by no milestone: no write to it exists"
+        "runtime/parts/alloc.c said | the words of the stop `hero_alloc_reentered` says, a function's own: an array of `const` pointers to `const` text, written by its initialiser and by nothing after it, so no thread can write it and there is nothing for this project to make safe. This sweep reads a `T *const` as mutable on purpose, the loud direction, so it is named here rather than passed in silence; its initialiser runs over several rows, which the sweep first read at defect 2632"
+        "runtime/parts/lend.c said | the words of the stop `hero_lend_reentered` says, a function's own: an array of `const` pointers to `const` text, written by its initialiser and by nothing after it, so no thread can write it and there is nothing for this project to make safe. This sweep reads a `T *const` as mutable on purpose, the loud direction, so it is named here rather than passed in silence; its initialiser runs over several rows, which the sweep first read at defect 2632"
+        "runtime/parts/sigguard.c said | the words of the stop `hero_signal_jump_checked` says, a function's own: an array of `const` pointers to `const` text, written by its initialiser and by nothing after it, so no thread can write it and there is nothing for this project to make safe. This sweep reads a `T *const` as mutable on purpose, the loud direction, so it is named here rather than passed in silence; its initialiser runs over several rows, which the sweep first read at defect 2632"
+        "runtime/platform/hero_volumes.c hero_volumes_network_kinds | Linux's arm alone: the file systems systemd counts as stored on another machine, an array of `const` pointers to `const` text, written by its initialiser and by nothing after it, so no thread can write it and there is nothing for this project to make safe. This sweep reads a `T *const` as mutable on purpose, the loud direction, so it is named here rather than passed in silence; its initialiser runs over several rows, which the sweep first read at defect 2632"
     ]
 
 # A floor rather than an equality, on `LEAST_FILES`' reason: what would
@@ -602,6 +607,7 @@ function keep_boundary(@r: report.Report)
 # somebody having decided whether a second thread may see it.
 function keep_shared_state(@r: report.Report, sources: [str])
     unnamed: [str] @= []
+    unended: [str] @= []
     seen: {str: bool} @= {}
     total: i64 @= 0
 
@@ -613,35 +619,30 @@ function keep_shared_state(@r: report.Report, sources: [str])
         if text.is_err()
             report.keep_failure(@r, label: "runtime/threads", detail: "  cannot read " + path)
             continue
-        rows = code_lines(text.must())
-        at: i64 @= 0
 
-        while at < rows.len()
-            row = strings.trimmed(rows[at])
+        for found in declarations(code_lines(text.must()))
+            where = "    " + path + ":" + found.line.to_str() + ": " + found.text
 
-            if !declares_object(row)
-                at @ at + 1
+            if !found.ended
+                unended @ unended.push(where)
+                continue
+
+            if !declares_object(found.text)
                 continue
             total @ total + 1
 
             # The spelling itself is the decision, so these need no entry.
-            if names_word(code: row, name: "_Thread_local") || names_word(code: row, name: "_Atomic")
-                at @ at + 1
+            if names_word(code: found.text, name: "_Thread_local") || names_word(code: found.text, name: "_Atomic")
                 continue
-            key = path + " " + object_name(row)
+            key = path + " " + object_name(found.text)
 
             if named_here(key)
                 seen[key] @ true
             else
-                unnamed @ unnamed.push("    " + path + ":" + (at + 1).to_str() + ": " + row)
-            at @ at + 1
+                unnamed @ unnamed.push(where)
 
-    if unnamed.len() > 0
-        report.keep_failure(
-            @r,
-            label: "runtime/threads",
-            detail: "  design.md Part 7.13 is isolated per-thread heaps, so an object the runtime keeps between calls is either per thread, or atomic, or a decision somebody wrote down (design.md:2618). These are none of the three:\n" + unnamed.join("\n") + "\n  Make it `_Thread_local` if it is scratch for one walk, `_Atomic` if it is a count the whole process shares, or add it to `SHARED_BY_DECISION` in this file with the reason it may stay shared and the milestone that will take it."
-        )
+    if unnamed.len() > 0 || unended.len() > 0
+        report.keep_failure(@r, label: "runtime/threads", detail: undecided(unnamed: unnamed, unended: unended))
     else
         report.keep_pass(@r)
 
@@ -669,6 +670,138 @@ function keep_shared_state(@r: report.Report, sources: [str])
         floor: LEAST_SHARED_STATE,
         what: "objects that survive between calls"
     )
+
+# What Rule 3's first check tells: the objects nobody decided, and the
+# declarations it could not read to their end, each with its file and row.
+function undecided(unnamed: [str], unended: [str]) -> str
+    told: [str] @= []
+
+    if unnamed.len() > 0
+        told @ told.push(
+            "  design.md Part 7.13 is isolated per-thread heaps, so an object the runtime keeps between calls is either per thread, or atomic, or a decision somebody wrote down (design.md:2618). These are none of the three:\n" + unnamed.join("\n") + "\n  Make it `_Thread_local` if it is scratch for one walk, `_Atomic` if it is a count the whole process shares, or add it to `SHARED_BY_DECISION` in this file with the reason it may stay shared and the milestone that will take it."
+        )
+
+    if unended.len() > 0
+        told @ told.push(
+            "  these declarations open with `static` and reach the end of their file before a `;` or a function's body ends them, so nobody can be told what they declare:\n" + unended.join("\n") + "\n  A bracket opened in one arm of a conditional and closed after it is what does this: close each arm's brackets inside the arm."
+        )
+
+    return told.join("\n")
+
+# A DECLARATION, NEVER A ROW, since defect 2632 (2026-12-03). Until then the
+# sweep handed `declares_object` one row at a time and asked it to end in
+# `;`, so a declaration written over several rows was never read: neither
+# `static struct {`, which opens `runtime/parts/panic.c`'s
+# `hero_report_piece`, nor `} hero_ui_gtk_watches[...];`, which closes
+# `runtime/platform/hero_ui_gtk.c`'s table, is one, and those two mutable
+# objects stood between calls undecided from the day each was written
+# (lane-runtime-fix's reading of 2026-11-21, lane-runtime-reds' of
+# 2026-11-24). An initialiser broken after its `=` was the same hole.
+#
+# So a declaration is read from the row that opens it with `static` to what
+# ends it at depth zero: its `;`, or the `{` of a function's body, which a
+# `)` stands before where no `=` has been read. A body of braces, a struct's
+# members or an initialiser's elements, is kept as `{}`, so a member's
+# `const`, `*` or parentheses never answer for the object around it. A row
+# of the preprocessor inside it, an arm's `#if`, is no part of it.
+#
+# `line` is the row it opens on, counted from 1; `next` the index of the row
+# after the one it ends on; `ended` false where the file ends first, which
+# the sweep tells rather than reads past in silence.
+record Found
+    line: i64
+    text: str
+    ended: bool
+    next: i64
+
+# Every declaration of `rows`, code as `code_lines` gives it, that opens with
+# `static`, read whole, in the order of their rows. A function's body is read
+# after its opening `{`, since a function's statics live there.
+function declarations(rows: [str]) -> [Found]
+    out: [Found] @= []
+    at: i64 @= 0
+
+    while at < rows.len()
+        if !opens_static(strings.trimmed(rows[at]))
+            at @ at + 1
+            continue
+        read = declaration(rows, from: at)
+        out @ out.push(read)
+        at @ read.next
+
+    return out
+
+# Does this row open a declaration with `static`, the word and not a longer
+# one that begins with its letters?
+function opens_static(row: str) -> bool
+    if !strings.has_prefix(s: row, prefix: "static")
+        return false
+
+    return row.len() == 6 || !word_byte(row[6])
+
+# The declaration that opens on `rows[from]`, its rows joined by one space.
+function declaration(rows: [str], from: i64) -> Found
+    out: [str] @= []
+    depth: i64 @= 0
+    braces: i64 @= 0
+    valued: bool @= false
+    at: i64 @= from
+
+    while at < rows.len()
+        row = strings.trimmed(rows[at])
+        at @ at + 1
+
+        if strings.has_prefix(s: row, prefix: "#")
+            continue
+
+        if out.len() > 0 && braces == 0
+            out @ out.push(" ")
+
+        for c in row.chars()
+            if braces > 0
+                if c == "{"
+                    braces @ braces + 1
+                else if c == "}"
+                    braces @ braces - 1
+
+                    if braces == 0
+                        out @ out.push(c)
+                continue
+
+            if depth == 0 && c == ";"
+                out @ out.push(c)
+                return Found(line: from + 1, text: out.join(""), ended: true, next: at)
+
+            if depth == 0 && c == "{"
+                body = !valued && last_visible(out) == ")"
+                out @ out.push(c)
+
+                if body
+                    return Found(line: from + 1, text: out.join(""), ended: true, next: at)
+                braces @ 1
+                continue
+
+            if c == "(" || c == "["
+                depth @ depth + 1
+            else if c == ")" || c == "]"
+                depth @ depth - 1
+            else if depth == 0 && c == "="
+                valued @ true
+            out @ out.push(c)
+
+    return Found(line: from + 1, text: out.join(""), ended: false, next: at)
+
+# The last character of `cs` that is not a space, or "" where there is none.
+function last_visible(cs: [str]) -> str
+    at: i64 @= cs.len() - 1
+
+    while at >= 0 && cs[at] == " "
+        at @ at - 1
+
+    if at < 0
+        return ""
+
+    return cs[at]
 
 # An object that survives between calls, at file scope OR inside a
 # function body — the second is the half every count in this project had
@@ -1293,6 +1426,64 @@ test "the swept object is found inside a function body too"
     # locale is this shape, and it is reached by printing a float.
     assert declares_object(strings.trimmed("    static hero_locale cached = HERO_NO_LOCALE;"))
     assert declares_object(strings.trimmed("    static int done = 0;"))
+
+# Defect 2632's two objects, each in the shape it stands in the tree: a
+# mutable struct written over several rows, which the sweep read one row at
+# a time and so never read at all.
+test "fixedbugs: a declaration over several rows is read whole, and its two objects in the tree are objects (defect 2632)"
+    # What the sweep read until the repair: one row at a time, and neither row
+    # of the struct is a declaration.
+    assert !declares_object("static struct {")
+    assert !declares_object("} hero_report_piece;")
+
+    panic = "static struct {\n    HANDLE handle;\n    volatile LONG claim; /* 0 unclaimed */\n    char bytes[HERO_REPORT_PIECE];\n} hero_report_piece;\n"
+    piece = declarations(code_lines(panic))
+    assert piece.len() == 1
+    assert piece[0].ended
+    assert piece[0].line == 1
+    assert piece[0].text == "static struct {} hero_report_piece;"
+    assert declares_object(piece[0].text)
+    assert object_name(piece[0].text) == "hero_report_piece"
+
+    gtk = "static struct {\n    int64_t id;\n    unsigned tag;\n} hero_ui_gtk_watches[HERO_UI_GTK_WATCHES_MOST];\n"
+    watches = declarations(code_lines(gtk))
+    assert watches.len() == 1
+    assert watches[0].text == "static struct {} hero_ui_gtk_watches[HERO_UI_GTK_WATCHES_MOST];"
+    assert declares_object(watches[0].text)
+    assert object_name(watches[0].text) == "hero_ui_gtk_watches"
+
+# The shapes beside it: a constant table whose members hold `*` and `(`, an
+# initialiser broken after its `=`, a function whose parameters run over two
+# rows and whose body holds a static, and an arm of a conditional inside an
+# initialiser.
+test "fixedbugs: a body is kept as braces, a broken initialiser is read, and a function's statics after its brace (defect 2632)"
+    table = declarations(
+        code_lines("static const struct {\n    const char *name;\n    int (*f)(void);\n} hero_table[] = {\n    {\"a\", hero_a},\n};\n")
+    )
+    assert table[0].text == "static const struct {} hero_table[] = {};"
+    assert !declares_object(table[0].text)
+
+    mask = declarations(code_lines("static uint64_t hero_every =\n    ~(BIT(SIGSEGV) | BIT(SIGBUS));\n"))
+    assert mask[0].text == "static uint64_t hero_every = ~(BIT(SIGSEGV) | BIT(SIGBUS));"
+    assert declares_object(mask[0].text)
+
+    walk = declarations(
+        code_lines("static int hero_dir_walk(const char *root,\n                         int depth) {\n    static int done = 0;\n    return done;\n}\n")
+    )
+    assert walk.len() == 2
+    assert walk[0].text == "static int hero_dir_walk(const char *root, int depth) {"
+    assert !declares_object(walk[0].text)
+    assert walk[1].line == 3
+    assert declares_object(walk[1].text)
+
+    armed = declarations(code_lines("static int hero_armed =\n#if defined(_WIN32)\n    1;\n#else\n    2;\n#endif\n"))
+    assert armed[0].text == "static int hero_armed = 1;"
+    assert declares_object(armed[0].text)
+
+test "fixedbugs: a declaration its file ends inside is told, never read past (defect 2632)"
+    cut = declarations(code_lines("static int64_t hero_cut =\n"))
+    assert cut.len() == 1
+    assert !cut[0].ended
 
 test "the name is the last identifier before what ends the declarator"
     assert object_name("static int64_t hero_live_blocks = 0;") == "hero_live_blocks"
