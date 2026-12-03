@@ -35,10 +35,13 @@ import os
 import re
 
 import marks
+import trees
 
 CEILING = 300
 LAYOUT = os.path.join("tests", "harness", "suite_layout.hero")
-DECIDED_ROW = re.compile(r'^\s*"(compiler/\S+\.hero) (\d+)"\s*$')
+# A row of the DECIDED table, under whichever directory the tree keeps its
+# compiler in (`trees.compiler_dir`), since the table names its modules by it.
+DECIDED_ROW = re.compile(r'^\s*"((?:' + "|".join(trees.COMPILER_DIRS) + r')/\S+\.hero) (\d+)"\s*$')
 
 
 def code_lines(text):
@@ -176,7 +179,7 @@ def verdict(root, rel, text=None, counted=None):
     `counted`, where given, naming what was counted (defect 493: the write
     hook counts a module's canonical form, which `heroes fmt --in-place` will
     write, since that command runs no hook)."""
-    if not rel.startswith("compiler/") or not rel.endswith(".hero"):
+    if not rel.startswith(trees.compiler_dir(root) + "/") or not rel.endswith(".hero"):
         return None
     if text is None:
         try:

@@ -538,7 +538,7 @@ class MirrorHeldToCompiler(unittest.TestCase):
         written = done.stdout[at + len(head):at + len(head) + 16]
         mirrored = provenance.sources_key(
             os.path.join(top, "main.hero"),
-            os.path.join(tree, "compiler", "library_source.hero"),
+            os.path.join(tree, provenance.trees.compiler_dir(tree), "library_source.hero"),
             os.path.join(tree, "runtime"),
         )
         self.assertEqual(
@@ -3557,6 +3557,72 @@ class TheTop(unittest.TestCase):
         self.assertIn("foreign_words", top)
         self.assertNotIn("scan", top)
         self.assertEqual(parser, ["cursor", "ast", "parse", "grammar_expr", "parse/"])
+
+
+class TheCompilerDirectory(unittest.TestCase):
+    """M-compiler-layout step 5 (2026-12-03): the compiler's directory is
+    asked of the tree in hand, `compiler/` or, in a tree older than the
+    rename, `selfhost/`, since these hooks run from the main checkout over a
+    lane on either side of it. Measured that day: the main checkout's guard
+    refused a harness run in the renamed lane, its mirror unable to read the
+    lane's `selfhost/main.hero`."""
+
+    def setUp(self):
+        import ceiling
+        import trees
+        self.ceiling = ceiling
+        self.trees = trees
+        self.top = fresh("hooks-layout-")
+        self.trunk = make_tree(os.path.join(self.top, "trunk"))
+        self.lane = make_tree(os.path.join(self.trunk, ".claude", "worktrees", "lane"))
+
+    def renamed(self, tree, to):
+        """`tree` with its compiler's directory renamed `to`, and its compiler
+        made one built from the sources as they then stand."""
+        os.rename(os.path.join(tree, self.trees.compiler_dir(tree)), os.path.join(tree, to))
+        built_from(tree)
+        return tree
+
+    def test_each_tree_answers_for_itself_and_a_fresh_one_takes_the_new_name(self):
+        self.renamed(self.lane, "compiler")
+        self.assertEqual(self.trees.compiler_dir(self.lane), "compiler")
+        if self.trees.compiler_dir(self.trunk) != "selfhost":
+            self.renamed(self.trunk, "selfhost")
+        self.assertEqual(self.trees.compiler_dir(self.trunk), "selfhost")
+        self.assertEqual(self.trees.compiler_dir(os.path.join(self.top, "nothing")), "compiler")
+        self.assertEqual(self.trees.compiler_dir(None), "compiler")
+
+    def test_the_directory_s_name_reaches_no_key(self):
+        before = provenance.tree_sources(self.lane)
+        self.renamed(self.lane, "compiler" if self.trees.compiler_dir(self.lane) == "selfhost" else "selfhost")
+        self.assertEqual(provenance.tree_sources(self.lane), before)
+
+    def test_a_harness_run_in_a_lane_on_the_other_side_of_the_rename_is_judged_by_it(self):
+        other = "compiler" if self.trees.compiler_dir(self.trunk) == "selfhost" else "selfhost"
+        self.renamed(self.lane, other)
+        said = guard_bash.verdict("cd " + self.lane + " && ./heroes run tests/harness/main.hero -- ./heroes records", self.trunk)
+        self.assertIsNone(said)
+        write(os.path.join(self.lane, other, "main.hero"), "function main()\n    return\n# moved\n", T0 + 200)
+        said = guard_bash.verdict("cd " + self.lane + " && ./heroes run tests/harness/main.hero -- ./heroes records", self.trunk)
+        self.assertIsNotNone(said)
+        self.assertIn(provenance.tree_sources(self.lane), said)
+        self.assertIn("build " + other + "/main.hero", said)
+
+    def test_the_ceiling_judges_the_module_of_the_tree_s_own_directory(self):
+        over = "function f()\n" + "    x = 1\n" * 320
+        for name in ("compiler", "selfhost"):
+            if self.trees.compiler_dir(self.lane) != name:
+                self.renamed(self.lane, name)
+            other = "selfhost" if name == "compiler" else "compiler"
+            self.assertIsNotNone(self.ceiling.verdict(self.lane, name + "/big.hero", text=over), name)
+            self.assertIsNone(self.ceiling.verdict(self.lane, other + "/big.hero", text=over), other)
+
+    def test_the_rebuild_names_the_tree_s_own_directory(self):
+        for name in ("compiler", "selfhost"):
+            if self.trees.compiler_dir(self.lane) != name:
+                self.renamed(self.lane, name)
+            self.assertIn("build " + name + "/main.hero", self.trees.rebuild_hint("seed/heroes.c", self.lane))
+            self.assertTrue(self.trees.rebuild_hint(name + "/x.hero", self.lane).startswith("`./heroes build " + name))
 
 
 if __name__ == "__main__":

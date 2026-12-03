@@ -211,5 +211,5 @@ def aged(said, rel, compiler, top, path):
     return (
         rel + " was refused by " + compiler + ", built at " + trees.stamp(built)
         + ", older than " + where + " written at " + trees.stamp(wrote)
-        + ": rebuild it (" + trees.rebuild_hint(where) + ") and commit again"
+        + ": rebuild it (" + trees.rebuild_hint(where, top) + ") and commit again"
     )
