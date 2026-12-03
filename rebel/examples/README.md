@@ -238,8 +238,13 @@ qualified everywhere else, never redefined; among them:
 - **The face**, `rebel/library/0.1.0/files/<package>.hero`: every name a
   program writes is declared in it, and nothing else is. `##` headings divide
   it into topics.
-- **Private modules**, `<package>/internal/<topic>.hero`: no module outside the
-  package may `use` one (the compiler refuses it). A file stays short and about
+- **Private modules**, `<package>/internal/<topic>.hero`: every module under
+  the folder `<package>/` may `use` one, the package's face, its own private
+  modules and its subpackages with theirs, and no module outside that folder
+  may (the compiler refuses it, spec § 1): `math/matrix` and `math/sparse`
+  share `math/internal/closeness`, and `fs/acl` and `fs/xattr` share
+  `fs/internal/codes`. A subpackage that uses one uses its package, so it
+  stands at a layer above the package's in § A1. A file stays short and about
   one thing, around three hundred lines, and opens with a comment saying its
   role.
 - **What a folder of subpackages shares**, `<folder>/internal/<topic>.hero`,
