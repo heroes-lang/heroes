@@ -1571,6 +1571,7 @@ static hero_ui_native *hero_ui_gtk_tray_of_node(const hero_ui_native *node);
 static int64_t hero_ui_gtk_tray_click(hero_ui_native *tray, const hero_ui_native *item);
 static void hero_ui_gtk_session_watch(void);
 static void hero_ui_gtk_session_unwatch(void);
+static bool hero_ui_gtk_bus_named(void);
 
 /* Above 0 while `inject` acts, so a slider moved to where it stands is told. */
 static _Thread_local int64_t hero_ui_gtk_injecting;
@@ -9397,7 +9398,8 @@ int64_t hero_ui_arm_print_words(char *words, int64_t count) {
  * window and each new one as it maps. A notification goes to the desktop's
  * notification server, `org.freedesktop.Notifications` on the session bus,
  * as libnotify hands it, so no application id is needed (GTK's
- * `GNotification` asks one). The appearance is GTK's: 4.20's
+ * `GNotification` asks one), and only where a session bus is named, so none
+ * is launched (`hero_ui_gtk_bus_named`). The appearance is GTK's: 4.20's
  * `gtk-interface-color-scheme` where GTK has it, else the dark variant GTK
  * draws (`gtk-application-prefer-dark-theme`, or a theme named dark);
  * turning it sets `gtk-application-prefer-dark-theme`, and its turns are told
@@ -9487,6 +9489,13 @@ int64_t hero_ui_arm_notify(const uint8_t *title, int64_t title_count, const uint
         hero_layer_free(heading);
         hero_layer_free(said);
         return HERO_UI_LIMIT;
+    }
+    /* Asked before GIO is, which would launch a bus of its own that outlives
+     * the program (defect 2717). */
+    if (!hero_ui_gtk_bus_named()) {
+        hero_layer_free(heading);
+        hero_layer_free(said);
+        return hero_ui_refused(HERO_UI_UNSUPPORTED, "no D-Bus session bus is named (neither DBUS_SESSION_BUS_ADDRESS nor XDG_RUNTIME_DIR's bus), and a notification reaches the desktop through org.freedesktop.Notifications on one");
     }
     bus = hero_ui_gtk.bus_get_sync(HERO_G_BUS_TYPE_SESSION, NULL, &error);
     if (bus == NULL) {
@@ -10572,7 +10581,32 @@ static void hero_ui_gtk_tray_hide(hero_ui_native *tray) {
 
 /* Whether a D-Bus session bus is named, so that GIO finds it without
  * launching one of its own (`dbus-launch`'s autolaunch): a bus it launched
- * would hold no watcher and no session manager. */
+ * would hold no watcher, no session manager and no notification server, and
+ * it outlives the program, one `dbus-daemon` left per process under Xvfb
+ * (defect 2717, measured 2026-11-23). Every lookup of the arm's own asks this
+ * first: the tray's, the session's end's, the documents' and the
+ * notification's.
+ *
+ * GTK'S OWN LOOKUPS DO NOT, and the arm cannot keep them from launching one.
+ * Read in GTK 4.18.6's and GLib 2.84.4's sources, 2026-12-03: on X11 GTK asks
+ * the session bus for the accessibility bus's address before X11's
+ * `AT_SPI_BUS` property, at the first accessible a widget makes
+ * (`gtk/a11y/gtkatspicontext.c`, `get_bus_address`), and GDK asks it for the
+ * file transfer portal at a drop (`gdk/filetransferportal.c`) and for each
+ * portal it weighs (`gdk/gdk.c`, `check_portal_interface`); GIO finds the bus
+ * in the environment alone, `DBUS_SESSION_BUS_ADDRESS` read at every lookup
+ * and a launch where it is unset and XDG_RUNTIME_DIR holds no `bus`
+ * (`gio/gdbusaddress.c`, `g_dbus_address_get_for_bus_sync`). So the one lever
+ * is that variable set before `gtk_init_check`, for the program's life, a
+ * write of the process's environment, which the runtime's doors refuse
+ * (`hero_os.h`, `hero_sys.h`): in C a write beside another thread's read is
+ * undefined, and design.md §1.12 puts that before a daemon left behind, which
+ * corrupts nothing of the program's. GTK's switches are
+ * the environment's too (`GTK_A11Y`, `GDK_DEBUG=no-portals`), and 4.18's
+ * `gtk_disable_portals` is for portal implementations alone, its documentation
+ * says, and leaves the accessibility bus's lookup. A program run on X11 with
+ * no session bus named meets the launch every GTK 4 program meets there;
+ * `dbus-run-session` names one for it, as the CI's Linux legs do. */
 static bool hero_ui_gtk_bus_named(void) {
     const char *runtime = getenv("XDG_RUNTIME_DIR");
     char path[4096];
