@@ -9,9 +9,10 @@
  * inside itself until `TN_NEST` handlers stand, eight recorded and the rest
  * lost, and each returns in turn. Every level's entry and return go through
  * the runtime's bookkeeping, and the call back into the program after the
- * rounds asks that no handler stands. POSIX's signals, which a platform
- * without them lacks: such a platform is told the header is missing and
- * skips the case. Nothing here allocates or prints. */
+ * rounds asks that no handler stands. POSIX's signals and jumps, not C11's:
+ * the Windows target's C refuses this header at its first `sigjmp_buf`, so
+ * the net builds the case nowhere there (`tests/harness/platform_skips.hero`,
+ * `unbuildable_on_windows`; defect 3048). Nothing here allocates or prints. */
 #if defined(__APPLE__)
 #define _DARWIN_C_SOURCE 1
 #elif !defined(_GNU_SOURCE)

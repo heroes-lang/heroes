@@ -510,6 +510,7 @@ function unbuildable_on_windows() -> [Skip]
         Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-on-an-alternate-stack-loading-the-context-a-swapcontext-loads-at-its-first-instructions-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-swapping-other-contexts-at-a-swapcontexts-first-instructions-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-a-signal-taken-inside-another-handlers-entry-keeps-the-handlers-record-whole.hero", why: SIGJMP_BUF_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-3043-handlers-nested-past-the-runtimes-record-each-return-whole.hero", why: SIGJMP_BUF_ON_WINDOWS)
     ]
 
 # Why the program at `source` is not built on this machine: one of
@@ -973,7 +974,13 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # handler's entry: its header refused at its first `sigjmp_buf`, an unknown
     # type name, by `zig cc` 0.15.2 for both Windows targets, the header alone,
     # on 2026-12-01 (`SIGJMP_BUF_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 302
+    # Then the 1 of lane r3043 (defect 3043's repair, `2f8583e2c`), a storm of
+    # `SA_NODEFER` signals nesting handlers past the runtime's record: its header
+    # refused at its first `sigjmp_buf`, an unknown type name, by MSVC's headers
+    # on the CI's Windows x86-64 leg, run 47080587469 at `f4b5f93e7`, the tag
+    # `v0.7.0`, 2026-12-03; the repair did not list it (`SIGJMP_BUF_ON_WINDOWS`;
+    # defect 3048).
+    assert unbuildable_on_windows().len() == 303
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")
