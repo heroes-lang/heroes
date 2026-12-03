@@ -157,7 +157,7 @@ function macro_field(s: source.Source, decls: [ast.Decl], line: str, macros: {st
                     here = source.file_of(s, field.name.start) == at.must().file && source.file_line_of(s, field.name.start) == at.must().line
 
                     # *no member named 'size'* names the field itself, which
-                    # is `ffi_field.unknown_field`'s; a macro naming another
+                    # is `ffi_unknown_field.unknown_field`'s; a macro naming another
                     # identifier draws *no member named '__stdinp'*.
                     own = ffi_lookup.has(text: line, needle: "no member named '" + name + "'")
 

@@ -1,0 +1,86 @@
+# A name the header defines as a MACRO, where the program binds a function:
+# `ffi_macro_name`, and the function of the program's own the note drafts in
+# its place (design.md §4.19; spec § 13; panel 185 R1, defect 143; defects
+# 2061 and 2467).
+#
+# Split out of `emit/ffi_declared.hero` on 2026-12-03, when defect 2881's
+# formatter took that file past §11's 300 lines, along the seam its readers
+# already drew: that file reads where the header contradicts a declaration
+# and tells a macro's name apart from an absent one, this one says what is
+# bound instead of the macro. The note is shared: `emit/ffi_call.hero` gives
+# it where a macro refused a call's count, and `emit/ffi_reach.hero` where a
+# bound macro names another that takes arguments.
+
+use ast
+use diag
+use emit/ffi_lookup
+use source
+
+# The header defines the name as a macro: `ffi_macro_name`, its own code
+# because the cause and the repair are not a misspelling's (panel 185 R1). A
+# macro has no parameter types, so no declaration of it can be checked, and
+# the repair is a function of the program's own that calls it, which clang
+# holds the declaration to like any function's. **The note never writes the
+# declared C types into that function**: a function drafted from a wrong
+# declaration is the hole itself in the author's file (`status: u8` read four
+# bytes of one through `WEXITSTATUS`, AddressSanitizer exit 134, measured by
+# panel 185's ffi-pragmatist), so every type is a placeholder the author fills
+# from the macro's documentation. What the declaration does settle is said:
+# its parameters' names, and whether a value comes back.
+function macro_name(s: source.Source, tree: ast.Ast, decls: [ast.Decl], name: str) -> diag.Diagnostic?
+    found = ffi_lookup.declaration(s, decls, name: name)
+
+    if found.is_err()
+        return fail(code: "none", msg: "no group declares this name")
+    header = found.must().header
+    message: str @= "`" + header + "` defines `" + name + "` as a macro, not a function: a macro has no parameter types for clang to hold this declaration to"
+
+    if found.must().is_constant
+        message @ "`" + header + "` defines `" + name + "` as a macro that takes arguments, not a value: it has none until it is called, and a macro has no parameter types for clang to hold a declaration to"
+    d: diag.Diagnostic @= diag.new_diagnostic(code: "ffi_macro_name", message: message, span: found.must().span)
+    d.notes @ d.notes.push(macro_repair(s, tree, decls, name: name, counted: true))
+    return ok(d)
+
+# The note a bound macro's refusal carries, the function the program writes
+# instead, which a macro naming another one that takes arguments carries too
+# (`emit/ffi_reach.hero`, defect 2061).
+function macro_repair(s: source.Source, tree: ast.Ast, decls: [ast.Decl], name: str, counted: bool) -> str
+    return "bind a function of the program's own that calls it: in a header beside this file, `" + shim(s, tree, decls, name: name, counted: counted) + "`, with the C types the macro's documentation gives where the placeholders stand; then name that header in an `extern` group and declare `hero_" + name + "` there like any function, and clang holds that declaration to your function (§ 13)"
+
+# The function the note drafts: the declaration's parameter names, a
+# placeholder for every type, and `void` only where the declaration takes no
+# value back. With no parameters declared, the macro's are the author's to
+# write, since a macro refused here takes some; and so they are where the
+# macro refused the declaration's count (`counted` false, defect 2467).
+function shim(s: source.Source, tree: ast.Ast, decls: [ast.Decl], name: str, counted: bool) -> str
+    names: [str] @= []
+    typed: [str] @= []
+    gives: bool @= true
+
+    for decl in decls
+        if source.span_text(s, decl.name) != name
+            continue
+
+        match decl.kind
+            .function_decl fd =>
+                if !fd.value.header.is_err()
+                    for param in fd.value.params
+                        names @ names.push(source.span_text(s, param.name))
+                        typed @ typed.push("<C type> " + source.span_text(s, param.name))
+
+                    match tree.types[fd.value.result].kind
+                        .unit                                                                       => gives @ false
+                        .named | .array_of | .fixed | .map_of | .fallible | .function_type | .error => gives @ true
+                        .thread_of | .mailbox_of                                                    => gives @ true
+            .constant_decl | .record_decl | .variant_decl | .test_decl => continue
+
+    head: str @= "(<its parameters, in C>)"
+    call: str @= name + "(<their names>)"
+
+    if names.len() > 0 && counted
+        head @ "(" + typed.join(", ") + ")"
+        call @ name + "(" + names.join(", ") + ")"
+
+    if gives
+        return "static inline <C result> hero_" + name + head + " { return " + call + "; }"
+    return "static inline void hero_" + name + head + " { " + call + "; }"
