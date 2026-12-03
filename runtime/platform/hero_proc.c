@@ -2584,10 +2584,26 @@ static int hero_proc_put_in_front(int fd, pid_t group) {
     return set == 0 ? 0 : why;
 }
 
-/* The kind of a terminal's refusal: no terminal, or not this process's
- * controlling one, is one this platform does not have for the stream. */
+/* The kind of a terminal's refusal, asked of a stream that IS a terminal
+ * (`hero_proc_no_terminal` answered first): one that is not this process's
+ * controlling terminal is one this platform does not have for the stream. */
 static int64_t hero_proc_terminal_kind(int why) {
     return why == ENOTTY || why == ENXIO ? HERO_PROC_UNSUPPORTED : hero_proc_kind_of((int64_t)why);
+}
+
+/* Whether `fd` is no terminal, asked of the descriptor itself before any of
+ * the terminal's calls, its number then in `why`: what `tcgetpgrp` and
+ * `tcsetpgrp` answer for a stream that is none is another number for each
+ * kind of stream, on Darwin ENOTTY for a pipe or a file, ENXIO for an
+ * internet socket and EOPNOTSUPP for a local one (measured 2026-12-03), so
+ * no list of numbers is the question (defect 3030). */
+static int hero_proc_no_terminal(int fd, int *why) {
+    errno = 0;
+    if (isatty(fd) == 1) {
+        return 0;
+    }
+    *why = errno != 0 ? errno : ENOTTY;
+    return 1;
 }
 #endif
 
@@ -2627,11 +2643,18 @@ int64_t hero_proc_give_terminal(hero_stream *terminal, hero_proc *p) {
         } else if (named == getpgrp()) {
             kind = HERO_PROC_INVALID;
         } else {
-            int why = hero_proc_put_in_front((int)fd, named);
+            int none = 0;
 
-            if (why != 0) {
-                os = (int64_t)why;
-                kind = hero_proc_terminal_kind(why);
+            if (hero_proc_no_terminal((int)fd, &none)) {
+                os = (int64_t)none;
+                kind = HERO_PROC_UNSUPPORTED;
+            } else {
+                int why = hero_proc_put_in_front((int)fd, named);
+
+                if (why != 0) {
+                    os = (int64_t)why;
+                    kind = hero_proc_terminal_kind(why);
+                }
             }
         }
     }
@@ -2663,6 +2686,13 @@ int64_t hero_proc_take_terminal(hero_stream *terminal) {
         hero_proc_fail_as_stream();
         return -1;
     }
+    int none = 0;
+
+    if (hero_proc_no_terminal((int)fd, &none)) {
+        (void)hero_stream_release(terminal);
+        hero_proc_fail(HERO_PROC_UNSUPPORTED, (int64_t)none);
+        return -1;
+    }
     int why = hero_proc_put_in_front((int)fd, getpgrp());
 
     (void)hero_stream_release(terminal);
@@ -2685,6 +2715,13 @@ int64_t hero_proc_holds_terminal(hero_stream *terminal) {
 
     if (fd < 0) {
         hero_proc_fail_as_stream();
+        return -1;
+    }
+    int none = 0;
+
+    if (hero_proc_no_terminal((int)fd, &none)) {
+        (void)hero_stream_release(terminal);
+        hero_proc_fail(HERO_PROC_UNSUPPORTED, (int64_t)none);
         return -1;
     }
     pid_t front = tcgetpgrp((int)fd);

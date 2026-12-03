@@ -183,6 +183,14 @@ record Client
     # What an answer may hold; a batch's results are read a line at a time,
     # each within `limits.body_bytes`.
     limits: http.Limits
+    # The proxies requests go through, and the hosts reached directly, as
+    # `http.Client`'s `proxy` reads them: `http.no_proxy()` in
+    # `default_client`, every request sent directly;
+    # `http.proxy_from_env()` or `http.proxy_from_system()` where the
+    # program asks. An `https://` address goes through a proxy only where
+    # the platform's TLS begins over the proxy's tunnel, which macOS's does
+    # not: there a request through one fails `unsupported`.
+    proxy: http.Proxy
 
 # A client of the Claude API with the key `api_key`: version `API_VERSION`,
 # 2 retries waiting at most a minute each, 10 minutes for an attempt, as the
@@ -203,7 +211,8 @@ function default_client(api_key: str) -> Client
         max_wait: time.minutes(1),
         deadline: time.minutes(10),
         roots: "",
-        limits: http.default_limits()
+        limits: http.default_limits(),
+        proxy: http.no_proxy()
     )
 
 # A client as `default_client` makes one, its key read from the environment:
@@ -816,7 +825,8 @@ function send_raw(c: Client, method: str, path: str, body: json.Value) -> http.R
         max_wait_ms: transport.wait_ms_of(c.max_wait),
         deadline_ms: transport.deadline_ms_of(c.deadline),
         roots: c.roots,
-        limits: c.limits
+        limits: c.limits,
+        proxy: c.proxy
     )
     return transport.send(s, method: method, path: path, body: text)
 
@@ -950,7 +960,8 @@ function stream(c: Client, r: Request) -> Stream?
         max_wait_ms: transport.wait_ms_of(c.max_wait),
         deadline_ms: transport.deadline_ms_of(c.deadline),
         roots: c.roots,
-        limits: c.limits
+        limits: c.limits,
+        proxy: c.proxy
     )
     o @= transport.open(s, method: http.METHOD_POST, path: "/v1/messages", body: json.format(body)?)?
 
@@ -1404,7 +1415,8 @@ function batch_results(c: Client, id: str) -> [BatchResult]?
         max_wait_ms: transport.wait_ms_of(c.max_wait),
         deadline_ms: transport.deadline_ms_of(c.deadline),
         roots: c.roots,
-        limits: c.limits
+        limits: c.limits,
+        proxy: c.proxy
     )
     o = transport.open(s, method: http.METHOD_GET, path: "/v1/messages/batches/" + url.escape_segment(id) + "/results", body: "")?
     reading @= lines.open(o, most: c.limits.body_bytes)?
@@ -1651,6 +1663,24 @@ test "stream: an answer that is no event stream is invalid"
         .err e => assert e.code == INVALID
 
     _ = canned.requests_of(@t)
+
+test "create and stream: through the proxy `Client.proxy` names, the API's address a name the proxy alone is handed (defect 2712)"
+    t @= canned.start(
+        [canned.json_answer(status: 200, body: canned.message(content: "[{\"type\":\"text\",\"text\":\"Hi\"}]", stop_reason: "end_turn"), fields: []), canned.stream_answer(content_type: "text/event-stream", body: canned.every_event())]
+    )
+    c @= default_client("k")
+    c.base_url @ "http://api.example.test"
+    c.proxy @ http.Proxy(http: canned.base(t.port), https: "", bypass: [])
+    r = new_request(model: "m", max_tokens: 1, turns: [user("x")])
+    assert text_of(require_complete(create(c, r: r).must()).must()) == "Hi"
+    s @= stream(c, r: r).must()
+    _ = next_event(@s).must()
+    close_stream(@s)
+    seen = canned.requests_of(@t)
+    assert seen.len() == 2
+
+    for one in seen
+        assert strings.has_prefix(s: one, prefix: "POST /v1/messages\n") && strings.contains(s: one, substr: "\nhost: api.example.test\n")
 
 test "next_event: a stream that ends before its message_stop is closed, and so is every read after it"
     t @= canned.start(

@@ -436,8 +436,10 @@ record Guess
     # The name of the encoding.
     encoding: str
     # How sure, from 0 to 1: the share this reading holds of the plausibility
-    # of every reading of the bytes that gives another text. 1 where no other
-    # encoding reads them otherwise, as for ASCII.
+    # of every reading of the bytes that gives another text, each reading's
+    # charges counted against the bytes above ASCII, which tell the readings
+    # apart, and not thinned out by the ASCII around them, which reads alike
+    # in each. 1 where no other encoding reads them otherwise, as for ASCII.
     confidence: f64
 
 # The likeliest encoding of `data`, whose encoding nobody declared, and how
@@ -459,7 +461,9 @@ record Guess
 # Korean, Hangul in Chinese or Japanese, Japanese with no kana, Hangul words
 # longer than words are, and Chinese characters spaced like words. A reading
 # is worth less the more it is charged for each character above ASCII, and its
-# confidence is its share of the worth of every reading. UTF-8 that reads with
+# confidence is its share of the worth of every reading, the charges counted
+# against the bytes above ASCII alone, so lines of ASCII added before or after
+# them do not thin the charges out (defect 2678). UTF-8 that reads with
 # no error and holds a character above ASCII comes first. See also
 # `detect_all`, `decode`.
 function detect(data: [u8]) -> Guess

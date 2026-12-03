@@ -331,8 +331,16 @@ test "begin: what the server sent and its end held by the session before a write
     assert unread(s) == 0
     io.write_text(server, text: "* BYE going\r\n").must()
     io.close(@server).must()
-    time.sleep(time.milliseconds(50))
+    deadline = time.mark().must().nanoseconds + 60_000_000_000
     begin(@s).must()
+
+    # The system hands the bytes on when it does: taken again until all
+    # thirteen stand or a minute passes, never after a guessed sleep
+    # (defect 2928).
+    while unread(s) < 13 && time.mark().must().nanoseconds < deadline
+        time.sleep(time.milliseconds(1))
+        begin(@s).must()
+
     assert unread(s) == 13 && s.left == 100
     write(s, data: bytes.from_text("A0001 NOOP\r\n")).must()
     next_line(@s).must()

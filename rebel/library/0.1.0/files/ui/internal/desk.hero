@@ -930,7 +930,7 @@ test "appearance_of: on the native side the system's, the app turned dark and li
         .light
 
     ui.inject(@app, input: .change_appearance(appearance: other)).must()
-    turned_to = events_of(@app)
+    turned_to = events_of(@app, count: 1)
 
     # A system that answers the appearance but turns none as the person
     # tells it when the wait gives the input (defect 2698's shape).
@@ -942,7 +942,7 @@ test "appearance_of: on the native side the system's, the app turned dark and li
     came = turned_to.must()
     turned = ui.appearance_of(app).must()
     ui.inject(@app, input: .change_appearance(appearance: first)).must()
-    back = events_of(@app).must()
+    back = events_of(@app, count: 1).must()
     nothing: [u8] @= []
     _ = hero_ui.inject(
         app.handle,
@@ -957,13 +957,17 @@ test "appearance_of: on the native side the system's, the app turned dark and li
     assert came == [.appearance_changed(appearance: other)] && turned == other
     assert back == [.appearance_changed(appearance: first)]
 
-# The appearance's turns a native app's wait gives within half a second, its
-# other events passed over; fails as the wait does but for its timeout, so
-# an injected turn the system refuses is told by its words.
-function events_of(@app: ui.App) -> [ui.Event]?
+# The appearance's turns a native app's waits give, its other events
+# passed over: waited for until `count` have come, bounded by the fixture's
+# patience and never by a number of waits, so a loaded machine slows the
+# case and does not fail it (defect 2928), then until 100 ms pass with
+# none, so one more than asked is seen; fails as a wait does but for its
+# timeout, so an injected turn the system refuses is told by its words.
+function events_of(@app: ui.App, count: i64) -> [ui.Event]?
     out: [ui.Event] @= []
+    deadline = fixture.wait_deadline()
 
-    for _ in range(from: 0, to: 5)
+    while fixture.patient(deadline)
         match ui.wait(@app, within: time.milliseconds(100))
             .ok event =>
                 match event
@@ -973,5 +977,8 @@ function events_of(@app: ui.App) -> [ui.Event]?
             .err e =>
                 if e.code != failure.TIMEOUT
                     return fail(code: e.code, msg: e.msg)
+
+                if out.len() >= count
+                    return ok(out)
 
     return ok(out)

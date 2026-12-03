@@ -1,0 +1,40 @@
+# fixedbugs, defect 3030, lane rebel of batch 40, 2026-12-03: Darwin's
+# `tcgetpgrp` and `tcsetpgrp` answer a local socket EOPNOTSUPP, where a pipe
+# or a file answers ENOTTY and an internet socket ENXIO (measured that day),
+# and the platform layer's terminal doors read only ENOTTY and ENXIO as no
+# terminal; so a program whose standard input was a local socket, as a shell
+# a tool starts in the background can be given, was told HERO_PROC_OTHER
+# where `hero_proc.h` promises HERO_PROC_UNSUPPORTED for a stream that is no
+# terminal. The doors now ask the descriptor itself, `isatty`, first. The
+# program puts a local socket on its own standard input, asks two of the
+# doors of the stream standing on it, and puts its input back. A leg with no
+# `sys/socket.h` skips it.
+extern "sys/socket.h"
+    constant AF_UNIX: i64
+    constant SOCK_STREAM: i64
+    function socket(domain: i32, kind: i32, protocol: i32) -> i32
+
+extern "unistd.h"
+    function dup(fd: i32) -> i32
+    function dup2(from: i32, to: i32) -> i32
+    function close(fd: i32) -> i32
+
+extern "hero_proc.h" layer
+    record Stream tag hero_stream
+    constant HERO_PROC_UNSUPPORTED: i64
+    function hero_stream_std(which: i64) -> Stream borrows
+    function hero_proc_holds_terminal(terminal: Stream) -> i64
+    function hero_proc_take_terminal(terminal: Stream) -> i64
+    function hero_proc_last_error() -> i64
+
+function main()
+    socket_fd = socket(domain: AF_UNIX.to_i32().must(), kind: SOCK_STREAM.to_i32().must(), protocol: 0)
+    saved = dup(fd: 0)
+    print(socket_fd >= 0 && saved >= 0)
+    print(dup2(from: socket_fd, to: 0) == 0)
+    input = hero_stream_std(0)
+    held = hero_proc_holds_terminal(terminal: input)
+    print(f"holds_terminal: {held}, unsupported: {hero_proc_last_error() == HERO_PROC_UNSUPPORTED}")
+    taken = hero_proc_take_terminal(terminal: input)
+    print(f"take_terminal: {taken}, unsupported: {hero_proc_last_error() == HERO_PROC_UNSUPPORTED}")
+    print(dup2(from: saved, to: 0) == 0 && close(fd: saved) == 0 && close(fd: socket_fd) == 0)

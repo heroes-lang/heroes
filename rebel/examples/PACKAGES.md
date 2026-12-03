@@ -9965,7 +9965,7 @@ Claude's Messages API spoken over `http`, with no SDK: a conversation sent and i
 - `constant BATCH_IN_PROGRESS: str`, value `"in_progress"`: A batch whose requests are still being processed.
 - `constant BATCH_CANCELING: str`, value `"canceling"`: A batch whose cancelling has begun.
 - `constant BATCH_ENDED: str`, value `"ended"`: A batch whose every request has ended, and whose results can be read.
-- `record Client(api_key: str, auth_token: str, base_url: str, version: str, betas: [str], headers: [http.Header], max_retries: i64, max_wait: time.Duration, deadline: time.Duration, roots: str, limits: http.Limits)`: How requests reach the API: the credentials, the address, the version, and how a request is sent again.
+- `record Client(api_key: str, auth_token: str, base_url: str, version: str, betas: [str], headers: [http.Header], max_retries: i64, max_wait: time.Duration, deadline: time.Duration, roots: str, limits: http.Limits, proxy: http.Proxy)`: How requests reach the API: the credentials, the address, the version, and how a request is sent again.
 - `function default_client(api_key: str) -> Client`, called `anthropic.default_client(api_key)`: A client of the Claude API with the key `api_key`: version `API_VERSION`, 2 retries waiting at most a minute each, 10 minutes for an attempt, as the official SDKs wait, and `http`'s limits.
 - `function client_from_env() -> Client?`, called `anthropic.client_from_env()`: A client as `default_client` makes one, its key read from the environment: `ANTHROPIC_API_KEY`, else `ANTHROPIC_AUTH_TOKEN` as a token, and its address from `ANTHROPIC_BASE_URL` where that is set. Fails `not_found`.
 - `record Turn(role: str, content: [json.Value])`: One turn of a conversation: who speaks, and the content blocks said.
@@ -10059,7 +10059,7 @@ OpenAI's Chat Completions and Responses APIs spoken over `http`, with no SDK, an
 - `constant STATUS_IN_PROGRESS: str`, value `"in_progress"`: A response still being made, in the background.
 - `constant STATUS_QUEUED: str`, value `"queued"`: A response waiting to be made, in the background.
 - `constant STATUS_CANCELLED: str`, value `"cancelled"`: A response cancelled before its end.
-- `record Client(api_key: str, base_url: str, organization: str, project: str, headers: [http.Header], max_retries: i64, max_wait: time.Duration, deadline: time.Duration, roots: str, limits: http.Limits)`: How requests reach a server: the key, the address, and how a request is sent again.
+- `record Client(api_key: str, base_url: str, organization: str, project: str, headers: [http.Header], max_retries: i64, max_wait: time.Duration, deadline: time.Duration, roots: str, limits: http.Limits, proxy: http.Proxy)`: How requests reach a server: the key, the address, and how a request is sent again.
 - `function default_client(api_key: str) -> Client`, called `openai.default_client(api_key)`: A client of OpenAI's API with the key `api_key`: 2 retries waiting at most a minute each, 10 minutes for an attempt, as the official SDKs wait.
 - `function client_from_env() -> Client?`, called `openai.client_from_env()`: A client as `default_client` makes one, read from the environment: the key from `OPENAI_API_KEY`, the address from `OPENAI_BASE_URL`, the organization from `OPENAI_ORG_ID` and the project from `OPENAI_PROJECT_ID`, each where set. Fails `not_found`.
 - `function local_client(base_url: str) -> Client`, called `openai.local_client(base_url)`: A client of a server of the program's that speaks the format, sending no key: vLLM, llama.cpp's server, LM Studio.

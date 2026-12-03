@@ -62,12 +62,12 @@ capability client/timeout  a time limit on an attempt, and on the wait for a str
   python  Anthropic.timeout
   note    A stream is bounded by its silence, never by its length, so a long answer streams whole
 
-capability client/transport  the authorities trusted, the connection's own settings
-  heroes  llm/anthropic.Client
+capability client/transport  the authorities trusted, the proxy, the connection's own settings
+  heroes  llm/anthropic.Client (its `roots`, `limits` and `proxy`, an `http.Proxy`)
   go      option.WithHTTPClient
   rust    -
   python  DefaultHttpxClient, DefaultAsyncHttpxClient, DefaultAioHttpClient, DEFAULT_CONNECTION_LIMITS
-  note    The connection is `http`'s over `tls`; `roots` names other authorities, and nothing turns the check off
+  note    The connection is `http`'s over `tls`; `roots` names other authorities, and nothing turns the check off. A request and a stream go through the proxy `proxy` names, as `http.Client`'s does (`http.proxy_from_env`, `http.proxy_from_system`), none in `default_client`; an `https://` address through a proxy fails `unsupported` on macOS, whose TLS does not begin over the proxy's tunnel (defect 2712)
 
 capability messages/create  a message made from a conversation, its answer read whole
   heroes  llm/anthropic.create
