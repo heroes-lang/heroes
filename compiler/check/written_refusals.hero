@@ -10,6 +10,13 @@
 # crossing of its own from a letter's type, out of no such value, is still
 # told at the call: the refused value is what makes the two one mistake.
 #
+# **And the thread a refused `spawn` makes** (defect 3053): `t = spawn(make,
+# 0).must()`, `make` answering a record that holds a `ptr`, is told at the
+# spawn (`check/thread_ops.hero`), and `t` handed to a generic taking a
+# `(thread T)` was told a second time at that call, at the generic's line.
+# The spawn's `(thread T)` is a refused value as a written one is, so it
+# joins the set.
+#
 # Every break set aside stands on a refusal told, so no program is accepted
 # for it; and nothing is interned to ask it, the checker's table being read
 # and never grown (`counted.build` is dense over it).
@@ -19,19 +26,33 @@ use check/crossing
 use check/generic_needs
 use check/state
 use check/table
+use check/thread_types
+use emit/key_pointer
 use emit/synth
+use inventory
+use resolved
 
 # What the program's written types and calls give the question, read once.
 record Written
-    # The whole types `check/crossing.hero` refuses where they are written.
+    # The whole types `check/crossing.hero` refuses where they are written,
+    # and the threads of the spawns refused for their answer.
     refused: {i64: bool}
     # Each call's arguments by the call's end, the key
     # `function_value.recorded` gives it; read only where a type is refused.
     arguments: {i64: [i64]}
 
-function of(c: state.Checked, a: ast.Ast, decls: [ast.Decl]) -> Written
-    refused = crossing.refused_types(c, a, decls)
+# `breaks` is how many breaks the program's calls made: where none, nothing
+# is asked, so a program whose generic calls all serve pays no walk.
+function of(c: state.Checked, a: ast.Ast, r: resolved.Resolved, decls: [ast.Decl], breaks: i64) -> Written
+    refused: {i64: bool} @= {}
     arguments: {i64: [i64]} @= {}
+
+    if breaks == 0
+        return Written(refused: refused, arguments: arguments)
+    refused @ crossing.refused_types(c, a, decls)
+
+    for thread in refused_spawns(c, a, r, decls)
+        refused[thread] @ true
 
     if keys(refused).len() > 0
         arguments @ arguments_by_end(a)
@@ -55,6 +76,49 @@ function already(c: state.Checked, decls: [ast.Decl], w: Written, need: generic_
                     return true
 
     return false
+
+# The `(thread T)` each `spawn` and `spawn_sized` of the program makes where
+# its `T`, the function's answer, reaches a `ptr` or a `cstr`: the spawn
+# refused for it (`thread_ops.crosses`), the type read from the call's own
+# `(thread T)?`, which the spawn's typing interned.
+function refused_spawns(c: state.Checked, a: ast.Ast, r: resolved.Resolved, decls: [ast.Decl]) -> [i64]
+    out: [i64] @= []
+    id: i64 @= 0
+
+    while id < a.exprs.len()
+        match a.exprs[id].kind
+            .call k =>
+                if spawned(r, callee: k.callee) && id < c.expr_types.len()
+                    thread = answered(c.types, ty: c.expr_types[id])
+                    answer = thread_types.thread_element(c.types, thread)
+
+                    if !answer.is_err() && !key_pointer.reaches_pointer(c, decls, ty: answer.must()).is_err()
+                        out @ out.push(thread)
+            .method | .int_lit | .float_lit | .str_lit | .char_lit | .bool_lit | .interp => _ = 0
+            .null_ptr | .name | .hole | .unary | .binary | .field | .field_name          => _ = 0
+            .index | .variant_case | .array | .map | .try_expr | .if_expr | .match_expr  => _ = 0
+            .error                                                                       => _ = 0
+
+        id @ id + 1
+
+    return out
+
+# Whether the callee at `callee` is the built-in `spawn` or `spawn_sized`.
+function spawned(r: resolved.Resolved, callee: i64) -> bool
+    if callee >= r.uses.len()
+        return false
+
+    return match r.uses[callee]
+        .builtin b => inventory.name_of(b.at) == "spawn" || inventory.name_of(b.at) == "spawn_sized"
+        .top | .local | .module | .unresolved => false
+
+# The value a `T?` holds, or `ty` itself for any other type.
+function answered(t: table.Types, ty: i64) -> i64
+    return match table.get(t, ty)
+        .fallible o                                                        => o.payload
+        .int_ty | .float_ty | .bool | .str | .unit | .ptr | .cstr | .fixed => ty
+        .array | .map | .thread_ty | .mailbox_ty | .named                  => ty
+        .function_ty | .case_ty | .failure | .generic | .error             => ty
 
 # Each call's arguments by the end of the call: a dotted call's receiver
 # first, as the call gives it the first parameter.

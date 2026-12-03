@@ -1,0 +1,7 @@
+# A C address, for the case of defect 3053: `Pointed` holds a `ptr`, which
+# never crosses between threads.
+record Pointed
+    p: ptr
+
+function pointed() -> Pointed
+    return Pointed(p: nullptr)

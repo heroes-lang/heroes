@@ -1,0 +1,34 @@
+# Fixed defect 3053, 2026-12-04, lane b41-cli (found by lane b40-pkg beside
+# defect 2715): a thread whose `spawn` was refused, its function answering a
+# value that reaches `ptr`, was told a second time at each call of a generic
+# that the thread is handed to, at the generic's own `(thread T)`, a line the
+# author need not change. One mistake is told once, at the spawn, by name or
+# sized, the thread handed alone or in a list; a spawn refused for what its
+# function takes makes a thread whose answer crosses, and its call is told
+# nothing (spec § 11).
+use kinds
+
+function waited<T>(t: (thread T)) -> T
+    return t.wait()
+
+function first_of<T>(ts: [(thread T)]) -> T
+    return ts[0].wait()
+
+function make(n: i64) -> kinds.Pointed
+    print(n)
+    return kinds.pointed()
+
+function take(p: kinds.Pointed) -> i64
+    if p.p == nullptr
+        return 0
+    return 1
+
+function main()
+    t = spawn(make, 0).must()  #~ thread_crossing
+    print(waited(t).p == nullptr)
+    sized = spawn_sized(make, 1, bytes: 65536).must()  #~ thread_crossing
+    print(waited(sized).p == nullptr)
+    listed = spawn(make, 2).must()  #~ thread_crossing
+    print(first_of([listed]).p == nullptr)
+    taken = spawn(take, kinds.pointed()).must()  #~ thread_crossing
+    print(waited(taken))
