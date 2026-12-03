@@ -169,6 +169,38 @@ function reaching(bodies: [Body], from: str, name: str) -> Body?
 
     return fail(code: "none", msg: "no body it reaches names it")
 
+# `from` and every name a body it reaches calls or uses as an object,
+# breadth first through the bodies the list defines, each once. Asked by
+# `cli/supplied_paired.hero` of every name a binding's header reaches.
+function reached(bodies: [Body], from: str) -> [str]
+    out: [str] @= [from]
+    seen: {str: bool} @= {}
+    seen[from] @ true
+    at: i64 @= 0
+
+    while at < out.len()
+        body = body_of(bodies, name: out[at])
+        at @ at + 1
+
+        if body.is_err()
+            continue
+
+        for name in named_by(body.must())
+            if seen[name].is_err()
+                seen[name] @ true
+                out @ out.push(name)
+
+    return out
+
+# Every name `body` calls or uses as an object, its calls first.
+function named_by(body: Body) -> [str]
+    out: [str] @= body.calls
+
+    for name in body.objects
+        out @ out.push(name)
+
+    return out
+
 function is_top(row: str) -> bool
     return row.len() >= 2 && (row[0] == '|' || row[0] == '`') && row[1] == '-'
 

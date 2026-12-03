@@ -123,7 +123,7 @@ function of_probings(t: toolchain.Toolchain, probings: [probing.Probing], s: sou
                 continue
             group = supplied_halves.package_of(s, decl: decls[at])
 
-            for name in reached(bodies, from: binding)
+            for name in header_bodies.reached(bodies, from: binding)
                 if !seen[name].is_err()
                     continue
                 seen[name] @ true
@@ -186,40 +186,18 @@ function judged_file(name: str, decl: i64, files: [str], where: Folders, group: 
         if folder.len() > 0 && folder == where.program
             continue
         return ok(
-            Declared(name: name, decl: decl, file: file, folder: folder, package: where.packages[folder].default(""), group: group, searched: strings.with_all(list: where.named, more: where.others))
+            Declared(
+                name: name,
+                decl: decl,
+                file: file,
+                folder: folder,
+                package: where.packages[folder].default(""),
+                group: group,
+                searched: strings.with_all(list: where.named, more: where.others)
+            )
         )
 
     return fail(code: "none", msg: "declared by the program's own headers alone")
-
-# `from` and every name a body it reaches calls or uses as an object,
-# breadth first through the bodies the list defines, each once.
-function reached(bodies: [header_bodies.Body], from: str) -> [str]
-    out: [str] @= [from]
-    seen: {str: bool} @= {}
-    seen[from] @ true
-    at: i64 @= 0
-
-    while at < out.len()
-        body = header_bodies.body_of(bodies, name: out[at])
-        at @ at + 1
-
-        if body.is_err()
-            continue
-
-        for name in strings_of(body.must())
-            if seen[name].is_err()
-                seen[name] @ true
-                out @ out.push(name)
-
-    return out
-
-function strings_of(body: header_bodies.Body) -> [str]
-    out: [str] @= body.calls
-
-    for name in body.objects
-        out @ out.push(name)
-
-    return out
 
 function decl_of(bound: [supplied_judged.Bound], name: str) -> i64
     for b in bound
@@ -321,7 +299,14 @@ function judged(t: toolchain.Toolchain, declared: [Declared], supplied: {str: st
         if supplied_names.named_in(where.environment, name: dir)
             variable @ "LIBRARY_PATH"
         out @ out.push(
-            supplied_judged.marker(kind: KIND, decl: d.decl, name: d.name, file: from.must(), library: theirs[0], order: d.folder + "|" + d.file + "|" + library + "|" + variable + "|" + d.package)
+            supplied_judged.marker(
+                kind: KIND,
+                decl: d.decl,
+                name: d.name,
+                file: from.must(),
+                library: theirs[0],
+                order: d.folder + "|" + d.file + "|" + library + "|" + variable + "|" + d.package
+            )
         )
 
     return out
@@ -362,7 +347,7 @@ test "a dump's declarations are read with the file clang placed each in (panel 2
     files = supplied_expanded.declaring(dumped)
     assert files["history_get"].must() == ["/sdk/usr/include/readline/readline.h", "./hist.h"]
     assert files["history_base"].must() == ["/sdk/usr/include/readline/readline.h"]
-    assert reached(header_bodies.of_dump(dumped), from: "data_is_null") == ["data_is_null", "history_get"]
+    assert header_bodies.reached(header_bodies.of_dump(dumped), from: "data_is_null") == ["data_is_null", "history_get"]
 
 test "a name the program's own folder declares first is judged by its next declaration, or not at all (panel 245)"
     packages: {str: str} @= {}

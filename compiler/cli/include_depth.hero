@@ -1,0 +1,53 @@
+# clang's `-H` listing, read (design.md §4.19; panel 237's R2, defect 2343;
+# defect 2359): each file clang entered, with how many includes down it was
+# entered, one or more dots, a space and the path, written as a C string
+# literal's text. Split out of `cli/shadowed_tree.hero` on 2026-12-03 (defect
+# 2881), past §11's 300 lines once the formatter opened its long calls: that
+# file judges who included each file a unit reads, and this reads what clang
+# printed of it.
+
+use cli/deps
+use emit/clang_place
+
+# One line of clang's `-H`: how deep the file was included, and its path as
+# clang wrote it.
+record Entry
+    depth: i64
+    path: str
+
+# The `-H` lines of what clang said: one or more dots, a space, a path,
+# written as a C string literal's text (`unwritten`).
+function entries(said: str) -> [Entry]
+    out: [Entry] @= []
+
+    for row in deps.lines(said)
+        line = clang_place.without_return(row)
+        dots: i64 @= 0
+
+        while dots < line.len() && line[dots] == '.'
+            dots @ dots + 1
+
+        if dots > 0 && dots + 1 < line.len() && line[dots] == ' '
+            out @ out.push(Entry(depth: dots, path: unwritten(line.slice(from: dots + 1, to: line.len()))))
+
+    return out
+
+# **A path as `-H` writes it, read back**: clang writes each path as a C
+# string literal's text (`Lexer::Stringify`), a `\` before a `\` or a `"`, so
+# on Windows `build\\evil\\lib.h` is `build\evil\lib.h`, which the refusal
+# named `build/evil//lib.h` and could not open to read its includes until
+# then (defect 2359, measured on the Windows box with clang 23.1.1).
+function unwritten(path: str) -> str
+    pieces: [str] @= []
+    start: i64 @= 0
+    at: i64 @= 0
+
+    while at < path.len()
+        if path[at] == '\\' && at + 1 < path.len() && (path[at + 1] == '\\' || path[at + 1] == '"')
+            pieces @ pieces.push(path.slice(from: start, to: at))
+            start @ at + 1
+            at @ at + 2
+        else
+            at @ at + 1
+
+    return pieces.push(path.slice(from: start, to: path.len())).join("")

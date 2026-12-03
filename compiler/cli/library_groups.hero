@@ -1,0 +1,67 @@
+# The program's groups read for the library each links (design.md §4.17,
+# §4.19; defects 2363 and 2378; panel 239's R2): how a binding's group names
+# its library, the first group linking a library and the module it stands in,
+# and every library a `link` names, each in the specification's words.
+# Split out of `cli/supplied_words.hero` on 2026-12-03 (defect 2881), past
+# §11's 300 lines once the formatter opened its long calls: that file words
+# a refusal of a name two libraries define, and this reads the declarations
+# it names them from.
+
+use ast
+use cli/supplied_names
+use emit/externs as emit_externs
+use source
+
+# How a binding's group names its library: `library `a``, a `link`'s or a `pkgconfig`'s, or
+# the C library.
+function own_library(s: source.Source, decls: [ast.Decl], at: i64) -> str
+    match decls[at].kind
+        .function_decl fd =>
+            if fd.value.library.is_err()
+                return "the C library"
+
+            match fd.value.library.must()
+                .link l       => return "library `" + emit_externs.unquoted(s, span: l.name) + "`"
+                .pkgconfig pk => return "library `" + emit_externs.unquoted(s, span: pk.name) + "`"
+        .constant_decl | .record_decl | .variant_decl | .test_decl => return "its group's library"
+
+    return "its group's library"
+
+# The first declaration of a group that links `library`, -1 where none does.
+function group_of(s: source.Source, decls: [ast.Decl], library: str) -> i64
+    for index in range(from: 0, to: decls.len())
+        match decls[index].kind
+            .function_decl fd =>
+                if !fd.value.library.is_err()
+                    match fd.value.library.must()
+                        .link l =>
+                            if emit_externs.unquoted(s, span: l.name) == library
+                                return index
+                        .pkgconfig => continue
+            .constant_decl | .record_decl | .variant_decl | .test_decl => continue
+
+    return -1
+
+function module_of(s: source.Source, decls: [ast.Decl], at: i64) -> str
+    if at < 0
+        return "a library `pkg-config` answered for"
+    return "module `" + source.module_at(s, decls[at].span.start) + "`"
+
+# Every library name a group's `link` gives.
+function linked_names(s: source.Source, decls: [ast.Decl]) -> [str]
+    out: [str] @= []
+
+    for decl in decls
+        match decl.kind
+            .function_decl fd =>
+                if !fd.value.library.is_err()
+                    match fd.value.library.must()
+                        .link l =>
+                            name = emit_externs.unquoted(s, span: l.name)
+
+                            if !supplied_names.named_in(out, name: name)
+                                out @ out.push(name)
+                        .pkgconfig => continue
+            .constant_decl | .record_decl | .variant_decl | .test_decl => continue
+
+    return out
