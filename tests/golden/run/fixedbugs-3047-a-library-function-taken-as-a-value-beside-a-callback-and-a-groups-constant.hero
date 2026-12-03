@@ -1,0 +1,31 @@
+# Fixed 2026-12-03, defect 3047, lane r3047, the shape beside the descriptor:
+# a program that hands C a function, takes a library's bound function as a
+# value and reads a constant of that library's header, all in one module's
+# unit, was refused `ffi_constant_type` at the constant, `zlibVersion`
+# undefined. Where a program hands C a function, a unit that takes a bound
+# function as a value lists it with its adapter in a constructor
+# (`hero_cbv_add`, `emit/bound_value.hero`), and a constructor is never
+# stripped, so the constants' probe, linked with the runtime alone and no
+# library, found `zlibVersion` nowhere. Measured on Darwin arm64 at
+# `9f9b90525` (the program with the callback's group and the value, refused;
+# without the value, or without the group that takes a callback, it ran). The
+# probe now writes that line as a function nothing calls
+# (`bound_value.PROBED_ADDING`), and the program's own unit is as it was. A
+# machine with no zlib, the Windows box among them, skips the case by its
+# header (`.claude/rules/platforms.md`).
+# MUST RUN, C calling `step` back twice with the constant C computes, and the
+# value called.
+extern "fixedbugs-3047-a-library-function-taken-as-a-value-beside-a-callback-and-a-groups-constant.h"
+    function fixedbugs_3047_twice(cb: (function(i64) -> i64), n: i64) -> i64
+
+extern "zlib.h" link "z"
+    constant Z_OK: i64
+    function zlibVersion() -> cstr
+
+function step(n: i64) -> i64
+    return n + 10
+
+function main()
+    version = zlibVersion
+    print(fixedbugs_3047_twice(cb: step, n: Z_OK))
+    print(version().validated().must().len() > 0)

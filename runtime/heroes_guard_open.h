@@ -60,6 +60,7 @@
 #pragma push_macro("HERO_CB_DESC")
 #pragma push_macro("HERO_CB_DIRECT")
 #pragma push_macro("HERO_CB_DOOR_IN")
+#pragma push_macro("HERO_CB_DOOR_PROBED")
 #pragma push_macro("HERO_CB_EITHER")
 #pragma push_macro("HERO_CB_ENTERED")
 #pragma push_macro("HERO_CB_EVEN")
