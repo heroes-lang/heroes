@@ -3,10 +3,11 @@
 # enabled, started, stopped, restarted, asked and removed. `systemctl` runs
 # with `--no-ask-password`, so a call never waits on a password prompt, and
 # `--user` for a user's unit, which reaches the user's manager through
-# `$XDG_RUNTIME_DIR` as `systemctl` itself does. Its exit codes, measured with
-# systemd 257 on 2026-11-24: 4 where the manager refuses the caller (`Access
-# denied`), 5 where it knows no such unit, 1 for every other refusal, its
-# words on its error.
+# `$XDG_RUNTIME_DIR` as `systemctl` itself does; where nothing names that
+# manager, a user's unit is `unsupported` before `systemctl` runs
+# (`user_manager`). Its exit codes, measured with systemd 257 on 2026-11-24: 4
+# where the manager refuses the caller (`Access denied`), 5 where it knows no
+# such unit, 1 for every other refusal, its words on its error.
 
 use fs
 use lists
@@ -61,13 +62,60 @@ function path_of(name: str, scope: manage.Scope) -> str?
     folder = folder_of(scope)?
     return ok(folder + "/" + unit_of(name))
 
-# `systemctl` run for `scope` with `words`, for at most `limit`.
+# Where the calling user's manager listens, looked for as `systemctl --user`
+# looks (`sd_bus_default_user(3)`, systemd 257): the bus
+# `DBUS_SESSION_BUS_ADDRESS` names, else the manager's own socket
+# `systemd/private` or the user's bus `bus` in `XDG_RUNTIME_DIR`. Fails
+# `unsupported` where neither variable names one, as in a shell opened by `su`
+# or `sudo` outside a login, which sets neither, and where `XDG_RUNTIME_DIR`
+# holds neither socket this user can reach, as where the user's manager does
+# not run or the folder is another user's; `systemctl` answered both with its
+# exit code 1 and its bus's words, which no caller can tell from a refusal
+# (defect 3029, systemd 257 as PID 1, 2026-11-27). A variable set empty names
+# nothing, as `systemctl` finds nothing there.
+function user_manager() -> ()?
+    return user_manager_of(
+        bus: os.env("DBUS_SESSION_BUS_ADDRESS").default(""),
+        runtime: os.env("XDG_RUNTIME_DIR").default("")
+    )
+
+# `user_manager` of the bus's address `bus` and the folder `runtime`, each
+# empty where its variable names nothing.
+function user_manager_of(bus: str, runtime: str) -> ()?
+    if bus != ""
+        return ok()
+
+    if runtime == ""
+        return fail(
+            code: failure.UNSUPPORTED,
+            msg: "this user has no systemd manager to reach: neither DBUS_SESSION_BUS_ADDRESS nor XDG_RUNTIME_DIR names where it listens, as in a shell su or sudo opened (a login, or machinectl shell, gives the user one)"
+        )
+
+    # A folder this user may not look into, another user's left in the
+    # environment by `su`, holds no manager of this user's.
+    for socket in [runtime + "/systemd/private", runtime + "/bus"]
+        match fs.exists(socket)
+            .ok here =>
+                if here
+                    return ok()
+            .err _ => _ = 0
+
+    return fail(
+        code: failure.UNSUPPORTED,
+        msg: f"this user's systemd manager is not there: XDG_RUNTIME_DIR, \"{runtime}\", holds neither its socket systemd/private nor the user's bus where this user can reach them"
+    )
+
+# `systemctl` run for `scope` with `words`, for at most `limit`; a user's
+# unit asked only where the user's manager is there (`user_manager`).
 function called(scope: manage.Scope, words: [str], limit: time.Duration) -> running.Ran?
     program = systemctl()?
 
     head: [str] = match scope
         .system => ["--no-ask-password"]
         .user   => ["--no-ask-password", "--user"]
+
+    if scope == .user
+        user_manager()?
 
     return running.ran(program, arguments: lists.concat(xs: head, then: words), limit: limit)
 
@@ -338,6 +386,29 @@ function remove(name: str, scope: manage.Scope, limit: time.Duration) -> ()?
         .err _ => _ = 0
 
     return ok()
+
+test "user_manager_of: a bus named reaches the user's manager; neither variable, or a folder holding neither of its sockets, is unsupported; a folder holding the user's bus is not (defect 3029)"
+    user_manager_of(bus: "unix:path=/run/user/1000/bus", runtime: "").must()
+
+    match user_manager_of(bus: "", runtime: "")
+        .ok _ => assert false
+        .err e =>
+            assert e.code == failure.UNSUPPORTED
+            assert strings.contains(s: e.msg, substr: "neither DBUS_SESSION_BUS_ADDRESS nor XDG_RUNTIME_DIR")
+
+    folder = fs.make_temp_dir(dir: "", pattern: "hero-user-manager-*").must()
+
+    match user_manager_of(bus: "", runtime: folder)
+        .ok _  => assert false
+        .err e => assert e.code == failure.UNSUPPORTED
+
+    match user_manager_of(bus: "", runtime: folder + "/nothing-here")
+        .ok _  => assert false
+        .err e => assert e.code == failure.UNSUPPORTED
+
+    fs.write_new_text(path: folder + "/bus", text: "").must()
+    user_manager_of(bus: "", runtime: folder).must()
+    fs.remove_all(folder).must()
 
 test "state_of: every state systemd 257 writes, a failure's exit code and signal, a word it does not know"
     assert state_of(active: "active", code_kind: "", status: 0).must() == .running
