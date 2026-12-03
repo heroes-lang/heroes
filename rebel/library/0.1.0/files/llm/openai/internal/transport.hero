@@ -8,7 +8,6 @@ use bytes
 use http
 use io
 use llm/openai/internal/failures
-use net
 use random
 use time
 use tls
@@ -34,6 +33,8 @@ record Settings
     roots: str
     # What an answer may hold.
     limits: http.Limits
+    # The proxies requests go through, as `http.Client`'s `proxy` reads them.
+    proxy: http.Proxy
 
 # A connection held open after the head of its answer was read.
 record Opened
@@ -47,7 +48,7 @@ record Opened
 # request carries made from them: `Authorization: Bearer` where `api_key`
 # is set, `OpenAI-Organization` and `OpenAI-Project` where those are, then
 # the program's own, which replace any of the same name.
-function settings(base_url: str, api_key: str, organization: str, project: str, headers: [http.Header], max_retries: i64, max_wait_ms: i64, deadline_ms: i64, roots: str, limits: http.Limits) -> Settings
+function settings(base_url: str, api_key: str, organization: str, project: str, headers: [http.Header], max_retries: i64, max_wait_ms: i64, deadline_ms: i64, roots: str, limits: http.Limits, proxy: http.Proxy) -> Settings
     every: [http.Header] @= []
 
     if api_key != ""
@@ -74,7 +75,8 @@ function settings(base_url: str, api_key: str, organization: str, project: str, 
         max_wait_ms: max_wait_ms,
         deadline_ms: deadline_ms,
         roots: roots,
-        limits: limits
+        limits: limits,
+        proxy: proxy
     )
 
 # The request `method` `path` of `s`, with `body` as JSON where it is not "".
@@ -149,12 +151,7 @@ function is_transient(code: str) -> bool
 # `s.max_wait_ms`.
 function send(s: Settings, method: str, path: str, body: str) -> http.Response?
     r = request_of(s, method: method, path: path, body: body)?
-    c @= http.default_client()
-    c.max_redirects @ 0
-    c.deadline @ tls_deadline(s.deadline_ms)?
-    c.limits @ s.limits
-    c.roots @ s.roots
-    c.retries.count @ 0
+    c = client_of(s)?
     attempt: i64 @= 0
 
     while true
@@ -242,40 +239,33 @@ function read_body(@o: Opened, most: i64) -> [u8]?
         for b in piece
             out @ out.push(b)
 
-# The connection of one attempt: the request written and the head of its
-# answer read.
+# The client `http` sends a request of `s` with: no redirect followed and
+# no retry of its own, since `send` and `open` send again themselves; the
+# deadline, the limits, the authorities and the proxies of `s`.
+function client_of(s: Settings) -> http.Client?
+    c @= http.default_client()
+    c.max_redirects @ 0
+    c.deadline @ tls_deadline(s.deadline_ms)?
+    c.limits @ s.limits
+    c.roots @ s.roots
+    c.retries.count @ 0
+    c.proxy @ s.proxy
+    return ok(c)
+
+# The connection of one attempt, made as `http.open_stream` makes one,
+# through the proxy `s.proxy` names for `r` (defect 2712): the request
+# written and the head of its answer read, the body left on it, every read
+# and write after bounded by `s.deadline_ms` again, which `open_stream`
+# takes away once the head is read.
 function attempt_open(s: Settings, r: http.Request) -> Opened?
-    u = r.url
-    port = url.port_of(u)?
+    got = http.open_stream(client_of(s)?, r: r)?
+    o @= Opened(reader: got.reader, head: got.response)
 
-    if u.scheme == "https"
-        stream = tls.connect(u.host, port: port, deadline: tls_deadline(s.deadline_ms)?, client: tls.Client(roots: s.roots, protocols: ["http/1.1"]))?.stream
-        o @= Opened(reader: io.reader(stream), head: http.respond_status(200))
-        return headed(@o, r: r, s: s)
-
-    if u.scheme == "http"
-        conn = net.connect(u.host, port: port, deadline_ms: net.FOREVER)?
-        o @= Opened(reader: io.reader(conn.stream), head: http.respond_status(200))
-        return headed(@o, r: r, s: s)
-    return fail(code: "unsupported", msg: f"the scheme \"{u.scheme}\" is neither http nor https")
-
-# `o` with `r` written and the head of its answer read, its connection
-# closed where either fails.
-function headed(@o: Opened, r: http.Request, s: Settings) -> Opened?
-    outcome = written(@o, r: r, s: s)
-
-    match outcome
+    match set_deadline(o, ms: s.deadline_ms)
         .ok _ => return ok(o)
         .err e =>
             close(@o)
             return fail(code: e.code, msg: e.msg)
-
-# Writes `r` on `o` and reads the head of the answer into `o.head`.
-function written(@o: Opened, r: http.Request, s: Settings) -> ()?
-    set_deadline(o, ms: s.deadline_ms)?
-    http.write_request(o.reader.stream, r: r)?
-    o.head @ http.read_response_head(@o.reader, method: r.method, limits: s.limits)?
-    return ok()
 
 # A connection to `method` `path` with `body`, its head read and its status
 # from 200 to 299, the body left on it: sent again as `send` sends, until
@@ -317,7 +307,8 @@ test "request_of: the path after the base, every field, a body typed JSON, and n
         max_wait_ms: 0,
         deadline_ms: 0,
         roots: "",
-        limits: http.default_limits()
+        limits: http.default_limits(),
+        proxy: http.no_proxy()
     )
     r = request_of(s, method: "POST", path: "/chat/completions", body: "{}").must()
     assert url.format(r.url) == "https://api.example.com/chat/completions"
@@ -342,7 +333,8 @@ test "settings: a key, an organization, a project, a field of the program's repl
         max_wait_ms: 1,
         deadline_ms: 0,
         roots: "",
-        limits: http.default_limits()
+        limits: http.default_limits(),
+        proxy: http.no_proxy()
     )
     assert with_key.base_url == "http://h/v1"
     assert http.value_of(with_key.headers, name: "authorization").must() == "Bearer sk"
@@ -357,6 +349,7 @@ test "settings: a key, an organization, a project, a field of the program's repl
         max_wait_ms: 0,
         deadline_ms: 0,
         roots: "",
-        limits: http.default_limits()
+        limits: http.default_limits(),
+        proxy: http.no_proxy()
     )
     assert !http.has_header(none.headers, name: "authorization") && http.value_of(none.headers, name: "openai-project").must() == "p"

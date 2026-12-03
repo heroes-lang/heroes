@@ -62,11 +62,12 @@ capability client/timeout  a time limit on an attempt, and on the wait for a str
   rust    -
   python  OpenAI.timeout
 
-capability client/transport  the authorities trusted
-  heroes  llm/openai.Client
+capability client/transport  the authorities trusted, and the proxy
+  heroes  llm/openai.Client (its `roots`, `limits` and `proxy`, an `http.Proxy`)
   go      option.WithHTTPClient
   rust    -
   python  DefaultHttpxClient, DefaultAsyncHttpxClient, DefaultHttpx2Client, DefaultAsyncHttpx2Client, DefaultAioHttpClient, DEFAULT_CONNECTION_LIMITS, http_client
+  note    A request and a stream go through the proxy `proxy` names, as `http.Client`'s does (`http.proxy_from_env`, `http.proxy_from_system`), none in `default_client`; an `https://` address through a proxy fails `unsupported` on macOS, whose TLS does not begin over the proxy's tunnel (defect 2712)
 
 capability chat/create  a chat completion made from a conversation, read whole
   heroes  llm/openai.chat
