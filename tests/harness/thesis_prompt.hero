@@ -211,7 +211,11 @@ function rendered(template: Template, context: Context, task: str, layout: str) 
         )
     end = at.must() + CUT.len()
     return ok(
-        Rendered(system: filled.slice(from: 0, to: end), user: strings.trimmed(text: filled.slice(from: end, to: filled.len())), layout: layout)
+        Rendered(
+            system: filled.slice(from: 0, to: end),
+            user: strings.trimmed(text: filled.slice(from: end, to: filled.len())),
+            layout: layout
+        )
     )
 
 # `text` with the first `needle` replaced by `by`; the needle is ASCII and
@@ -250,7 +254,13 @@ function provenance(scratch: str, compiler: str) -> Provenance?
     if sources == ""
         return fail(code: "no_provenance", msg: compiler + " --version names no `sources` key")
     return ok(
-        Provenance(date: strings.trimmed(text: today.out), head: strings.trimmed(text: head.out), dirty: strings.trimmed(text: status.out) != "", compiler: compiler, sources: sources)
+        Provenance(
+            date: strings.trimmed(text: today.out),
+            head: strings.trimmed(text: head.out),
+            dirty: strings.trimmed(text: status.out) != "",
+            compiler: compiler,
+            sources: sources
+        )
     )
 
 # The instrument's own digest: sha256 over the name, the length and the bytes
@@ -388,13 +398,39 @@ test "the canary context holds no specification, and a layout or a context nobod
         .ok _  => assert false
         .err e => assert e.code == "no_spec"
 
+# Why git named no head here, for the skip below: the refusal that kept it
+# from being asked, a start that failed told by its reason and `found`, the
+# file a start of git finds (`shell.unstarted`, defect 3057), or an answer
+# that was no head, where this directory is no git tree. Until then the skip
+# said *this directory is no git tree* of a git that did not start.
+function headless(said: shell.Run?, found: str) -> str
+    match said
+        .err e => return e.msg
+        .ok ran =>
+            if !ran.started
+                return shell.unstarted(program: "git", why: ran.why, found: found)
+
+    return "this directory is no git tree"
+
+test "fixedbugs: a git that did not start is told by its reason in the skip, never as no git tree (defect 3057)"
+    refused: shell.Run? = ok(shell.Run(code: -1, out: "", err: "", started: false, why: 13))
+    assert headless(said: refused, found: "/usr/bin/git") == "this machine refuses to start git, the operating system's own reason is 13 (13 is a file it may not run, on Linux and macOS)"
+    missing: shell.Run? = ok(shell.Run(code: -1, out: "", err: "", started: false, why: 2))
+    assert headless(said: missing, found: "") == "git is not on this machine, the operating system's own reason is 2"
+    outside: shell.Run? = ok(shell.Run(code: 128, out: "", err: "fatal: not a git repository\n", started: true, why: 0))
+    assert headless(said: outside, found: "/usr/bin/git") == "this directory is no git tree"
+    unread: shell.Run? = fail(code: "not_text", msg: "git ran and exited 0, and what it wrote is not UTF-8")
+    assert headless(said: unread, found: "/usr/bin/git") == "git ran and exited 0, and what it wrote is not UTF-8"
+
 test "a run's provenance is what date, git and the compiler say"
     scratch = shell.own_scratch()
     compiler = shell.some_compiler().must()
     here = shell.attempted(scratch: scratch, program: "git", words: ["git", "rev-parse", "HEAD"])
 
     if here.is_err() || !here.must().started || here.must().code != 0
-        print("SKIP thesis_prompt: this directory is no git tree, so a run's head cannot be asked")
+        print(
+            "SKIP thesis_prompt: " + headless(said: here, found: shell.on_path("git")) + ", so a run's head cannot be asked"
+        )
         return
 
     got = provenance(scratch: scratch, compiler: compiler).must()

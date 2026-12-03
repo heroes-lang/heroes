@@ -101,7 +101,8 @@ function run_all(scratch: str, compiler: str, only: str) -> report.Report?
         lldb_notation.held(@r, scratch: scratch, compiler: compiler)
     absent = absence(
         said: shell.attempted(scratch: scratch, program: LLDB, words: [LLDB, "--version"]),
-        windows: shell.exe_suffix() == ".exe"
+        windows: shell.exe_suffix() == ".exe",
+        found: shell.on_path(LLDB)
     )
 
     if absent.len() > 0
@@ -118,15 +119,20 @@ function run_all(scratch: str, compiler: str, only: str) -> report.Report?
     return ok(r)
 
 # Why lldb cannot be asked anything here, "" where it can: not started, or
-# started and answering `--version` with nothing, or with a failure.
-function absence(said: shell.Run?, windows: bool) -> str
+# started and answering `--version` with nothing, or with a failure. A start
+# that failed is told by its reason and by `found`, the file a start of lldb
+# finds, "" where none stands (`shell.unstarted` and `shell.on_path`, defect
+# 3057): *not on this machine* only where no such file stands, never for a
+# file it may not run, one whose interpreter is missing, or a refusal of the
+# runtime's own.
+function absence(said: shell.Run?, windows: bool, found: str) -> str
     why: str @= ""
 
     match said
         .err e => why @ "lldb could not be asked whether it runs here: " + e.msg
         .ok ran =>
             if !ran.started
-                why @ "lldb is not on this machine, " + shell.reason_told(ran.why)
+                why @ shell.unstarted(program: LLDB, why: ran.why, found: found)
             else if ran.code != 0 || strings.trimmed(ran.out + ran.err).len() == 0
                 why @ "lldb started and did not answer `--version`: " + shell.ending(said)
 
@@ -256,17 +262,69 @@ test "lldb is started with no lldbinit and no colour, one -o for each command, t
 
 test "a machine that cannot run lldb is told why, and Windows by the code its lldb exits with"
     gone: shell.Run? = ok(shell.Run(code: -1, out: "", err: "", started: false, why: 2))
-    assert absence(said: gone, windows: false) == "lldb is not on this machine, the operating system's own reason is 2, so no breakpoint can be asked of a `.hero` line on this machine"
+    assert absence(said: gone, windows: false, found: "") == "lldb is not on this machine, the operating system's own reason is 2, so no breakpoint can be asked of a `.hero` line on this machine"
     mute: shell.Run? = ok(shell.Run(code: -1073741515, out: "", err: "", started: true, why: 0))
-    told = absence(said: mute, windows: true)
+    told = absence(said: mute, windows: true, found: "")
     assert strings.has_prefix(
         s: told,
         prefix: "lldb started and did not answer `--version`: it exited -1073741515, with nothing on stderr; "
     )
     assert strings.contains(s: told, substr: "0xC0000135")
     here: shell.Run? = ok(shell.Run(code: 0, out: "lldb-2103.0.34.103\n", err: "", started: true, why: 0))
-    assert absence(said: here, windows: false) == ""
-    assert absence(said: here, windows: true) == ""
+    assert absence(said: here, windows: false, found: "") == ""
+    assert absence(said: here, windows: true, found: "") == ""
+
+# Defect 3057: a start of lldb that failed was told *lldb is not on this
+# machine* whatever refused it. Measured 2026-12-03 on this Mac, the suite run
+# with a PATH whose one `lldb` was a script of mode 644 skipped every case with
+# *lldb is not on this machine, the operating system's own reason is 13*, and
+# with one whose `lldb` was a script of mode 755 opening an interpreter that is
+# not there, *... reason is 2*. Both files are started here by their paths, as
+# the PATH's search starts them, on Linux and macOS (on Windows a mode keeps no
+# file from running and no script is read, so there the reasons alone are
+# asked). Then the runtime's own refusal, a reason never kept, a refusal
+# Windows numbers, and a stream's file that could not be opened, each told as
+# what it is, and a missing lldb as before.
+test "fixedbugs: a start of lldb that failed is told by its reason, and only a missing one as not on this machine (defect 3057)"
+    after = ", so no breakpoint can be asked of a `.hero` line on this machine"
+
+    if shell.exe_suffix() != ".exe"
+        scratch = shell.own_scratch()
+        assert !shell.mkdir_all(scratch).is_err()
+        plain = scratch + "/lldb"
+        assert !write_file(path: plain, text: "#!/bin/sh\necho lldb-0\n").is_err()
+        refused = shell.attempted(scratch: scratch, program: plain, words: [plain, "--version"])
+        assert !refused.is_err()
+        assert !refused.must().started
+        assert refused.must().why == 13
+        assert absence(said: refused, windows: false, found: shell.on_path(plain)) == "this machine refuses to start lldb, the operating system's own reason is 13 (13 is a file it may not run, on Linux and macOS)" + after
+        assert !shell.mkdir_all(scratch + "/stranded").is_err()
+        orphan = scratch + "/stranded/lldb"
+        assert !write_file(path: orphan, text: "#!/nonexistent/heroes-no-shell-3057\necho lldb-0\n").is_err()
+        assert shell.run(scratch: scratch, program: "chmod", words: ["chmod", "755", orphan]).must().code == 0
+        stranded = shell.attempted(scratch: scratch, program: orphan, words: [orphan, "--version"])
+        assert !stranded.is_err()
+        assert !stranded.must().started
+        assert stranded.must().why == 2
+        assert absence(said: stranded, windows: false, found: shell.on_path(orphan)) == "lldb is on this machine, at " + orphan + ", and could not be started, the operating system's own reason is 2 (2 of a file that is there is what it needs to start, a script's interpreter or a program's loader, missing)" + after
+        assert !shell.remove_tree(scratch).is_err()
+    gone: shell.Run? = ok(shell.Run(code: -1, out: "", err: "", started: false, why: 2))
+    assert absence(said: gone, windows: false, found: "") == "lldb is not on this machine, the operating system's own reason is 2" + after
+    ending: shell.Run? = ok(shell.Run(code: -1, out: "", err: "", started: false, why: -4))
+    assert absence(said: ending, windows: false, found: "") == "lldb could not be started, the runtime refused it before the system was asked, for the reason the system numbers 4" + after
+    unkept: shell.Run? = ok(shell.Run(code: -1, out: "", err: "", started: false, why: 0))
+    assert absence(said: unkept, windows: false, found: "") == "lldb could not be started, no reason was kept" + after
+    denied: shell.Run? = ok(shell.Run(code: -1, out: "", err: "", started: false, why: 5))
+    assert strings.has_prefix(
+        s: absence(said: denied, windows: true, found: "C:/LLVM/bin/lldb.exe"),
+        prefix: "this machine refuses to start lldb, the operating system's own reason is 5 (13 is a file it may not run, on Linux and macOS); "
+    )
+    unopened = "lldb was not started: the file its output goes to, s/stdout-1, could not be opened; the operating system's own reason is 13"
+    stream: shell.Run? = fail(code: "no_stream", msg: unopened)
+    assert absence(said: stream, windows: false, found: "") == "lldb could not be asked whether it runs here: " + unopened + after
+
+    for told in [absence(said: ending, windows: false, found: ""), absence(said: unkept, windows: false, found: ""), absence(said: denied, windows: true, found: ""), absence(said: stream, windows: false, found: ""), absence(said: gone, windows: false, found: "/opt/lldb")]
+        assert !strings.contains(s: told, substr: "not on this machine")
 
 test "a Python traceback on either stream is told with its lines, and a transcript with none is not"
     raised = "Traceback (most recent call last):\n  File \"heroes_lldb.py\", line 3, in summary\n    raise ValueError(\"boom\")\nValueError: boom\n(HeroStr) h1_name = \"ada\"\n"

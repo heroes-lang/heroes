@@ -35,7 +35,10 @@ this page says only what a task is and where it stands.
   the environment itself**, and only the tests' throwaway `HEROES_SEAL_TEST_KEY` is not, which
   seals a suite of the tests' own (`tests/harness/thesis_sandbox.hero`); until defect 2569 the
   grader refused only the five names this page gives, so a suite sealed under a sixth would have
-  been graded beside its key.
+  been graded beside its key. **And an archive is sealed or opened only under such a name**:
+  `--key`, which `seal`, `unseal`, `tasks`, `dry` and `preregister` take, refuses a name of any
+  other shape and the throwaway's (`tests/harness/thesis_args.hero`); until defect 2581 it took
+  any variable, so a seal under `MY_SECRET` was a key the grader would run beside.
 
 ## The shape on disk
 

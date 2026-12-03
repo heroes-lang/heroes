@@ -679,6 +679,22 @@ next run of ci.yml rather than this push's; and a list `records/texts`
 refuses still governs both workflows until it is repaired, the two workflows
 held only by that check.
 
+**Amended 2026-12-04 by defect 2617's repair** (lane b41-harness): texts.yml
+runs on the site's three lines as well, `site/**`,
+`.github/workflows/deploy-site.yml` and `.github/workflows/release-site.yml`,
+so its `paths:` and ci.yml's `paths-ignore` are one list whole, and
+`records/texts` holds them so, a site's line taken among the texts' shapes.
+Read that day: `unseen` reads every file of the three (`shell.project_files`,
+`site/` exempt from nothing), `records` the pages under `site/src/html/`
+(`superseded.hero`) and `spec` `site/README.md`, so a push changing only
+the site was judged by its build alone, and an invisible character written
+into a page or one of the two workflows reached the trunk unjudged until a
+later push ran the net. The price is the texts' job on every push of the
+site, beside its build; the conservative route, the two workflows alone
+among the texts and `site/**` left to the site's build, leaves `unseen`
+blind to the pages. The two paragraphs above say *beside the site's three*
+and *without the site's lines* as the rule stood on 2026-12-02.
+
 ## The batch: repairs gated by their cases, one gate for sixteen to sixty-four
 
 **Amended 2026-10-03 by author instruction**, meant as: *here you have to
