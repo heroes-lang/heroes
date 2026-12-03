@@ -1,0 +1,79 @@
+# DEFECT 2611: a signal whose sender is a number that is no process was told
+# as `sent by process ,` with no number (lane-signals, measuring defect
+# 2583's shapes in the Linux x86-64 image under emulation, 2026-11-20).
+#
+# The lease handler names who sent the signal it tells where `siginfo_t`
+# shows a sender, `si_code` at or below 0 and a `si_pid`, and it wrote the
+# pid with a writer that writes nothing for a number below 0. The emulated
+# image delivered such a pid, so the line read *the process is dying of
+# SIGTRAP, sent by process , and this runtime did not raise it*. A pid at or
+# below 0 names no process, so no sender is told from it, and the writer
+# writes a number below 0 whole wherever one reaches it.
+#
+# No kernel of this Mac delivers such a sender, so the child hands the
+# runtime's own handler the emulator's `siginfo_t` from inside a real
+# handler (`fixedbugs-2611-a-sender-that-is-no-process-is-not-named.h`). What
+# the line holds differs by platform, and what this case asserts is an
+# absence, which an ending line cannot: so the program is its own child, as
+# defect 2584's case is, and says what the child's line holds.
+extern "fixedbugs-2611-a-sender-that-is-no-process-is-not-named.h"
+    function sent_by_no_process()
+
+extern "hero_os.h"
+    function hero_run_reset()
+    function hero_run_arg(word: str)
+    function hero_run_limit(seconds: i64)
+    function hero_run_go(program: cstr lent, in_path: cstr lent, out_path: cstr lent, err_path: cstr lent, @status: i64) -> i64
+    function hero_exe_path_shown(@status: i64, @marks: i64) -> str
+    function hero_fs_mkdir_all(path: cstr lent) -> i64
+    function hero_dir_remove_tree(path: cstr lent) -> i64
+    function hero_os_pid() -> i64
+    constant HERO_OS_OK: i64
+
+# Whether `needle` occurs in `text`, a byte at a time.
+function holds(text: str, needle: str) -> bool
+    at: i64 @= 0
+
+    while at + needle.len() <= text.len()
+        k: i64 @= 0
+
+        while k < needle.len() && text[at + k] == needle[k]
+            k @ k + 1
+
+        if k == needle.len()
+            return true
+        at @ at + 1
+
+    return false
+
+function main()
+    if args().len() > 0 && args()[0] == "child"
+        sent_by_no_process()
+        print("not reached")
+        return
+    root = "build/heroes-golden-2611-" + hero_os_pid().to_str()
+    _ = hero_fs_mkdir_all(path: root.cstr())
+    status: i64 @= 0
+    marks: i64 @= 0
+    program = hero_exe_path_shown(status: @status, marks: @marks)
+    hero_run_arg(word: program)
+    hero_run_arg(word: "child")
+    hero_run_limit(seconds: 60)
+    code = hero_run_go(
+        program: program.cstr(),
+        in_path: "".cstr(),
+        out_path: (root + "/out.txt").cstr(),
+        err_path: (root + "/err.txt").cstr(),
+        @status
+    )
+    hero_run_reset()
+    said = read_file(root + "/err.txt").default("")
+    print("the child started: ", status == HERO_OS_OK)
+    print("the child stopped: ", code != 0)
+    print("its line tells SIGTRAP: ", holds(text: said, needle: "the process is dying of SIGTRAP"))
+    print(
+        "its line says this runtime did not raise it: ",
+        holds(text: said, needle: "and this runtime did not raise it")
+    )
+    print("its line names a sender: ", holds(text: said, needle: "sent by process"))
+    _ = hero_dir_remove_tree(path: root.cstr())

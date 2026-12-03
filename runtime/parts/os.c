@@ -196,14 +196,17 @@ static char **hero_argv = NULL;
 #include <windows.h>
 #include <io.h>
 
+/* Written whole, its sign included, as the POSIX writer is (defect 2611). */
 static void hero_lease_say_count_win(long long v) {
     char buf[24];
     int at = (int)sizeof buf;
-    if (v == 0) buf[--at] = '0';
-    while (v > 0 && at > 0) {
-        buf[--at] = (char)('0' + (v % 10));
-        v /= 10;
+    unsigned long long u = v < 0 ? 0ULL - (unsigned long long)v : (unsigned long long)v;
+    if (u == 0) buf[--at] = '0';
+    while (u > 0 && at > 1) {
+        buf[--at] = (char)('0' + (u % 10));
+        u /= 10;
     }
+    if (v < 0) buf[--at] = '-';
     _write(2, buf + at, (unsigned int)((int)sizeof buf - at));
 }
 
@@ -357,15 +360,21 @@ static const char *hero_lease_signal_name(int signum) {
     return "SIGABRT";
 }
 
+/* A number written whole, its sign included (defect 2611): the loop ran while
+ * `v > 0`, so a number below 0 was written as nothing. The magnitude is taken
+ * as unsigned, which holds the most negative one too; twenty digits, a sign
+ * and the end fit the buffer. */
 static void hero_lease_say_count(long long v) {
     char buf[24];
     int at = (int)sizeof buf;
     buf[--at] = '\0';
-    if (v == 0) buf[--at] = '0';
-    while (v > 0 && at > 0) {
-        buf[--at] = (char)('0' + (v % 10));
-        v /= 10;
+    unsigned long long u = v < 0 ? 0ULL - (unsigned long long)v : (unsigned long long)v;
+    if (u == 0) buf[--at] = '0';
+    while (u > 0 && at > 1) {
+        buf[--at] = (char)('0' + (u % 10));
+        u /= 10;
     }
+    if (v < 0) buf[--at] = '-';
     hero_stack_say(buf + at);
 }
 
@@ -385,10 +394,16 @@ static void hero_lease_say_count(long long v) {
  * Rosetta, delivers a raised SIGTRAP and SIGILL with `si_code` 1; and Darwin's
  * `brk` arrives with `si_code` 0 and `si_pid` 0, so the clause was never said
  * for a real trap there. A sender is told where one is shown, and silence
- * stands for the rest. */
+ * stands for the rest.
+ *
+ * NOR A PID THAT NAMES NO PROCESS (defect 2611, 2026-12-03). A process's id is
+ * above 0; the Linux x86-64 image under emulation delivered a signal with
+ * `si_code` at or below 0 and a `si_pid` below it, and the line read *sent by
+ * process ,*, the writer writing nothing for a number below 0. A pid at or
+ * below 0 shows no sender, so none is told. */
 static void hero_lease_say_origin(int signum, const siginfo_t *si) {
     hero_stack_say(hero_lease_signal_name(signum));
-    if (si == NULL || si->si_code > 0 || si->si_pid == 0) return;
+    if (si == NULL || si->si_code > 0 || si->si_pid <= 0) return;
     if (si->si_pid == getpid()) {
         hero_stack_say(", raised by this process");
     } else {

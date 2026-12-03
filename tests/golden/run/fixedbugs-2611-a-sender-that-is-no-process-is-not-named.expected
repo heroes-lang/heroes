@@ -1,0 +1,5 @@
+the child started: true
+the child stopped: true
+its line tells SIGTRAP: true
+its line says this runtime did not raise it: true
+its line names a sender: false
