@@ -175,6 +175,36 @@ function message_of(read: source.Source?) -> str
         .ok    => return ""
         .err e => return e.msg
 
+# Defect 2586: a file that stands there and the system refuses to read, the
+# root and a `use`d module alike, is told with the system's reason, never as
+# *cannot read* and its name alone. A mode of 000 makes one an ordinary user
+# may not read on this Mac and on Linux; as root, and on Windows, where a
+# mode keeps read-only alone, the file still reads, and then nothing is
+# refused to be told. The modes are given back before anything is asserted,
+# so the next run can remove the files on every platform.
+test "a file the system refuses to read is told with the system's reason, the root and a module alike (defect 2586)"
+    dir = "build/selftest-input-refused-2586"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    assert !write_file(path: dir + "/locked.hero", text: "function main()\n    print(1)\n").is_err()
+    assert !write_file(path: dir + "/geom.hero", text: "function two() -> i64\n    return 2\n").is_err()
+    assert !write_file(path: dir + "/main.hero", text: "use geom\n\nfunction main()\n    print(geom.two())\n").is_err()
+    assert !files.set_mode(path: dir + "/locked.hero", mode: 0).is_err()
+    assert !files.set_mode(path: dir + "/geom.hero", mode: 0).is_err()
+    root = message_of(read_root_only(path: dir + "/locked.hero"))
+    whole = message_of(read_compilation(path: dir + "/locked.hero", library: ""))
+    module = message_of(read_compilation(path: dir + "/main.hero", library: ""))
+    assert !files.set_mode(path: dir + "/locked.hero", mode: 420).is_err()
+    assert !files.set_mode(path: dir + "/geom.hero", mode: 420).is_err()
+
+    if root == ""
+        return
+    refusal = ": a file stands there and the system refused to read it: the operating system's own reason is 13 (13 is a file this user may not read, on Linux and macOS)"
+    assert root == "cannot read `" + dir + "/locked.hero`" + refusal
+    assert whole == root
+    assert module == "cannot read `" + dir + "/geom.hero`" + refusal
+    assert !process.remove_tree(dir).is_err()
+
 # DEFECT 274: a file that is there is never `file_not_found`. A mode of 000
 # makes one an ordinary user may not read, on this Mac and on Linux; as root,
 # and on Windows, where a mode keeps read-only alone, the file still reads, and

@@ -167,6 +167,9 @@ constant RESUMED_ON_ANOTHER_THREAD_ON_WINDOWS: str
 constant COUNTING_CANARY_ON_WINDOWS: str
     "the case's header, the counting canary of defect 2913, runs the callback on a `makecontext` coroutine of POSIX's `ucontext.h` and uses up the room a callback is called with by `alloca.h`'s `alloca`, neither of them C11's (C11 7.13 and 7.14 hold `setjmp` and `signal` alone, read), so the Windows target's C refuses the header at `alloca.h` not found, before `ucontext.h` (`zig cc` 0.15.2 for x86_64-windows-gnu and aarch64-windows-gnu on this Mac, 2026-11-29, the header compiled alone; MSVC's headers, the CI's Windows target, unrun), and it is built nowhere there; Windows has no `makecontext`, and its own stacks of C's are lane bpp-win's runs on the box (panel 263's R13 item 15)"
 
+constant FORGED_SENDER_ON_WINDOWS: str
+    "the case's header hands the runtime's SIGTRAP handler a forged `siginfo_t` from inside a SIGUSR1 handler of `sigaction`'s, three arguments under `SA_SIGINFO`, none of them C11's (C11 7.14 holds `signal` and `raise` alone, read), so the Windows target's C refuses the header at `siginfo_t`, an unknown type name (`zig cc` 0.15.2 for x86_64-windows-gnu and aarch64-windows-gnu on this Mac, 2026-12-03, the header compiled alone; MSVC's headers, the CI's Windows target, unrun), and it is built nowhere there; a Windows program has no sender to read, and the runtime's Windows writer of a number is held to the same rule by reading, unrun (defect 2611)"
+
 # The cases and rows whose shape Windows cannot hold, by the name the report
 # gives them: each builds there, or is refused there in other words, so only
 # the forms that judge what it does skip it (every `run` case here was built,
@@ -322,6 +325,7 @@ function unbuildable_on_windows() -> [Skip]
         Skip(name: "tests/golden/run/fixedbugs-2583-a-sigtrap-another-process-sends-under-a-library-handler-that-returns-goes-on.hero", why: SYS_WAIT_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2583-a-sigtrap-the-program-sends-itself-under-a-library-handler-that-returns-goes-on.hero", why: SYS_WAIT_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2583-an-abort-under-a-library-handler-that-returns-ends-the-process-with-nothing-said.hero", why: SYS_WAIT_ON_WINDOWS)
+        Skip(name: "tests/golden/run/fixedbugs-2611-a-sender-that-is-no-process-is-not-named.hero", why: FORGED_SENDER_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.hero", why: PIPE_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", why: PIPE_ON_WINDOWS)
         Skip(name: "tests/golden/run/fixedbugs-2587-a-runtime-panic-is-told-at-once-while-a-thread-is-blocked-printing.hero", why: PIPE_ON_WINDOWS)
@@ -999,7 +1003,11 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # against `main`'s return by a header of their own, which waits with
     # `pthread.h`, MSVC's library having none (unrun on either Windows target,
     # `PTHREAD_ORDER_ON_WINDOWS` says why).
-    assert unbuildable_on_windows().len() == 315
+    # Then the 1 of lane b40-cli-a (defect 2611's repair), a SIGTRAP whose
+    # forged sender is no process: its header refused at `siginfo_t`, an
+    # unknown type name, by `zig cc` 0.15.2 for both Windows targets, the
+    # header alone, on 2026-12-03 (`FORGED_SENDER_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 316
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

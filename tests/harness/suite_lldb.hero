@@ -126,7 +126,7 @@ function absence(said: shell.Run?, windows: bool) -> str
         .err e => why @ "lldb could not be asked whether it runs here: " + e.msg
         .ok ran =>
             if !ran.started
-                why @ "lldb is not on this machine, the operating system's own reason being " + ran.why.to_str()
+                why @ "lldb is not on this machine, " + shell.reason_told(ran.why)
             else if ran.code != 0 || strings.trimmed(ran.out + ran.err).len() == 0
                 why @ "lldb started and did not answer `--version`: " + shell.ending(said)
 
@@ -256,7 +256,7 @@ test "lldb is started with no lldbinit and no colour, one -o for each command, t
 
 test "a machine that cannot run lldb is told why, and Windows by the code its lldb exits with"
     gone: shell.Run? = ok(shell.Run(code: -1, out: "", err: "", started: false, why: 2))
-    assert absence(said: gone, windows: false) == "lldb is not on this machine, the operating system's own reason being 2, so no breakpoint can be asked of a `.hero` line on this machine"
+    assert absence(said: gone, windows: false) == "lldb is not on this machine, the operating system's own reason is 2, so no breakpoint can be asked of a `.hero` line on this machine"
     mute: shell.Run? = ok(shell.Run(code: -1073741515, out: "", err: "", started: true, why: 0))
     told = absence(said: mute, windows: true)
     assert strings.has_prefix(

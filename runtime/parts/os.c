@@ -196,14 +196,17 @@ static char **hero_argv = NULL;
 #include <windows.h>
 #include <io.h>
 
+/* Written whole, its sign included, as the POSIX writer is (defect 2611). */
 static void hero_lease_say_count_win(long long v) {
     char buf[24];
     int at = (int)sizeof buf;
-    if (v == 0) buf[--at] = '0';
-    while (v > 0 && at > 0) {
-        buf[--at] = (char)('0' + (v % 10));
-        v /= 10;
+    unsigned long long u = v < 0 ? 0ULL - (unsigned long long)v : (unsigned long long)v;
+    if (u == 0) buf[--at] = '0';
+    while (u > 0 && at > 1) {
+        buf[--at] = (char)('0' + (u % 10));
+        u /= 10;
     }
+    if (v < 0) buf[--at] = '-';
     _write(2, buf + at, (unsigned int)((int)sizeof buf - at));
 }
 
@@ -357,15 +360,21 @@ static const char *hero_lease_signal_name(int signum) {
     return "SIGABRT";
 }
 
+/* A number written whole, its sign included (defect 2611): the loop ran while
+ * `v > 0`, so a number below 0 was written as nothing. The magnitude is taken
+ * as unsigned, which holds the most negative one too; twenty digits, a sign
+ * and the end fit the buffer. */
 static void hero_lease_say_count(long long v) {
     char buf[24];
     int at = (int)sizeof buf;
     buf[--at] = '\0';
-    if (v == 0) buf[--at] = '0';
-    while (v > 0 && at > 0) {
-        buf[--at] = (char)('0' + (v % 10));
-        v /= 10;
+    unsigned long long u = v < 0 ? 0ULL - (unsigned long long)v : (unsigned long long)v;
+    if (u == 0) buf[--at] = '0';
+    while (u > 0 && at > 1) {
+        buf[--at] = (char)('0' + (u % 10));
+        u /= 10;
     }
+    if (v < 0) buf[--at] = '-';
     hero_stack_say(buf + at);
 }
 
@@ -385,10 +394,16 @@ static void hero_lease_say_count(long long v) {
  * Rosetta, delivers a raised SIGTRAP and SIGILL with `si_code` 1; and Darwin's
  * `brk` arrives with `si_code` 0 and `si_pid` 0, so the clause was never said
  * for a real trap there. A sender is told where one is shown, and silence
- * stands for the rest. */
+ * stands for the rest.
+ *
+ * NOR A PID THAT NAMES NO PROCESS (defect 2611, 2026-12-03). A process's id is
+ * above 0; the Linux x86-64 image under emulation delivered a signal with
+ * `si_code` at or below 0 and a `si_pid` below it, and the line read *sent by
+ * process ,*, the writer writing nothing for a number below 0. A pid at or
+ * below 0 shows no sender, so none is told. */
 static void hero_lease_say_origin(int signum, const siginfo_t *si) {
     hero_stack_say(hero_lease_signal_name(signum));
-    if (si == NULL || si->si_code > 0 || si->si_pid == 0) return;
+    if (si == NULL || si->si_code > 0 || si->si_pid <= 0) return;
     if (si->si_pid == getpid()) {
         hero_stack_say(", raised by this process");
     } else {
@@ -972,13 +987,25 @@ static HeroStr hero_bytes_shown(const char *buffer, int64_t got, int64_t *status
  * of a device or a pipe returns at once (unrun on the box, off that day), so
  * the descriptor's answer refuses `CON` and a pipe there before a byte is read
  * the same way. A program's `read_file` keeps waiting: a program may read a
- * pipe, and that is the language's to decide. */
+ * pipe, and that is the language's to decide.
+ *
+ * **A read that fails keeps its reason in `hero_fs_why`** (defect 2586,
+ * 2026-12-03): the system's number where a call refused, the open, the
+ * descriptor's description or the read itself, each read before `close` or
+ * `fclose` can move `errno`; negated where this runtime refused what it
+ * opened, a folder (`EISDIR`), what is no regular file at a compiler's door
+ * (`EINVAL`) or a file past what a buffer may hold (`EFBIG`); and 0 after a
+ * read that succeeded. A source the system would not read was told *cannot
+ * read `src/main.hero`* and no more, a file of mode 000 alike on the root and
+ * on a `use`d module, where the number is what tells a file this user may not
+ * read from a disk that failed. */
 #if !defined(_WIN32)
 #include <fcntl.h>
 #include <unistd.h>
 #endif
 static FILE *hero_file_opened(const char *path, int ordinary_only, int64_t *status) {
     errno = 0;
+    hero_fs_why_code = 0;
 #if defined(_WIN32)
     (void)ordinary_only;
     FILE *file = fopen(path, "rb");
@@ -992,6 +1019,7 @@ static FILE *hero_file_opened(const char *path, int ordinary_only, int64_t *stat
             int flags = fcntl(fd, F_GETFL);
             if (flags >= 0 && fcntl(fd, F_SETFL, flags & ~O_NONBLOCK) == 0) file = fdopen(fd, "rb");
             if (file == NULL) {
+                hero_fs_why_code = (int64_t)errno;
                 close(fd);
                 *status = HERO_OS_FAILED;
                 return NULL;
@@ -999,7 +1027,10 @@ static FILE *hero_file_opened(const char *path, int ordinary_only, int64_t *stat
         }
     }
 #endif
-    if (file == NULL) *status = (errno == ENOENT || errno == ENOTDIR) ? HERO_OS_NOT_FOUND : HERO_OS_FAILED;
+    if (file == NULL) {
+        hero_fs_why_code = (int64_t)errno;
+        *status = (errno == ENOENT || errno == ENOTDIR) ? HERO_OS_NOT_FOUND : HERO_OS_FAILED;
+    }
     return file;
 }
 
@@ -1007,8 +1038,10 @@ static char *hero_file_bytes_of(const char *path, int ordinary_only, int64_t *go
     FILE *file = hero_file_opened(path, ordinary_only, status);
     if (file == NULL) return NULL;
     size_t room = 0;
+    errno = 0;
     int kind = hero_file_kind(file, &room);
     if (kind < 0 || kind == 1 || (kind == 2 && ordinary_only)) {
+        hero_fs_why_code = kind < 0 ? (int64_t)errno : kind == 1 ? -(int64_t)EISDIR : -(int64_t)EINVAL;
         fclose(file);
         *status = HERO_OS_FAILED;
         return NULL;
@@ -1018,6 +1051,7 @@ static char *hero_file_bytes_of(const char *path, int ordinary_only, int64_t *go
     for (;;) {
         if (count == room) {
             if (room > SIZE_MAX / 2) {
+                hero_fs_why_code = -(int64_t)EFBIG;
                 hero_release(buffer);
                 fclose(file);
                 *status = HERO_OS_FAILED;
@@ -1030,11 +1064,14 @@ static char *hero_file_bytes_of(const char *path, int ordinary_only, int64_t *go
             room = room * 2;
         }
         size_t want = room - count;
+        errno = 0;
         size_t n = fread(buffer + count, 1, want, file);
         count += n;
         if (n < want) break;
     }
     int failed = ferror(file);
+    if (failed) hero_fs_why_code = (int64_t)errno;
+    else if (count > (size_t)INT64_MAX) hero_fs_why_code = -(int64_t)EFBIG;
     fclose(file);
     if (failed || count > (size_t)INT64_MAX) {
         hero_release(buffer);

@@ -880,6 +880,13 @@ static int64_t hero_run_prepare(HeroRunLaunch *launch, const char *program, int6
 #define HERO_RUN_FAILED_START 0
 #define HERO_RUN_FAILED_FOLDER 1
 
+/* A stream's file the child could not open, its input, its output or its
+ * errors, each a stage of its own, this one plus the stream's number (defect
+ * 2858, 2026-12-03). Until then each said HERO_RUN_FAILED_START, so a `build/`
+ * this user may not write was answered as a program that could not be
+ * started, and its caller named clang and the PATH, never the folder. */
+#define HERO_RUN_FAILED_STREAM 2
+
 static void hero_run_say_failed(int report, int stage) {
     int words[2];
     words[1] = errno;
@@ -1838,7 +1845,7 @@ static void hero_run_child(int report, int tty, const char *in_path,
     if (!hero_run_inherits(in_path)) {
         int in = open(in_path, O_RDONLY);
         if (in < 0) {
-            hero_run_say_failed(report, HERO_RUN_FAILED_START);
+            hero_run_say_failed(report, HERO_RUN_FAILED_STREAM + 0);
             _exit(126);
         }
         dup2(in, 0);
@@ -1847,7 +1854,7 @@ static void hero_run_child(int report, int tty, const char *in_path,
     if (!hero_run_inherits(out_path)) {
         int out = open(out_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
         if (out < 0) {
-            hero_run_say_failed(report, HERO_RUN_FAILED_START);
+            hero_run_say_failed(report, HERO_RUN_FAILED_STREAM + 1);
             _exit(126);
         }
         dup2(out, 1);
@@ -1856,7 +1863,7 @@ static void hero_run_child(int report, int tty, const char *in_path,
     if (!hero_run_inherits(err_path)) {
         int err = open(err_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
         if (err < 0) {
-            hero_run_say_failed(report, HERO_RUN_FAILED_START);
+            hero_run_say_failed(report, HERO_RUN_FAILED_STREAM + 2);
             _exit(126);
         }
         dup2(err, 2);
@@ -1998,9 +2005,22 @@ int64_t hero_run_signal(void) {
     return hero_run_signal_code;
 }
 
+/* WHICH STREAM THE LAST LAUNCH COULD NOT OPEN (defect 2858, 2026-12-03): 0 its
+ * input, 1 its output, 2 its errors, where `hero_run_go` answered
+ * HERO_OS_NO_STREAM, the file being the path it was handed for that stream and
+ * `hero_run_why` the system's refusal of it; -1 otherwise. Cleared by every
+ * `hero_run_go`, thread-local as the why is. */
+static _Thread_local int64_t hero_run_stream_code = -1;
+
+int64_t hero_run_stream(void) {
+    return hero_run_stream_code;
+}
+
 /* Run the program with the words pushed so far, `hero_run_words[0]` included as
  * argv[0] by convention. Returns the exit code; `*status` is HERO_OS_OK when the
- * program ran at all, HERO_OS_NOT_FOUND when it could not be started, and
+ * program ran at all, HERO_OS_NOT_FOUND when it could not be started,
+ * HERO_OS_NO_FOLDER when its folder could not be entered, HERO_OS_NO_STREAM when
+ * a stream's file could not be opened (`hero_run_stream` says which), and
  * HERO_OS_FAILED when this runtime could not try. A caller reads `*status`
  * first and the code second (panel 098 condition 3).
  *
@@ -2013,6 +2033,7 @@ int64_t hero_run_go(const char *program, const char *in_path,
      * call sees 0 rather than the last refusal of an hour ago. */
     hero_run_why_code = 0;
     hero_run_signal_code = 0;
+    hero_run_stream_code = -1;
 
     /* A refusal of the runtime's own, before the system is asked, carries
      * its reason negated as `hero_fs_why`'s do (defect 346), so no caller
@@ -2096,6 +2117,35 @@ int64_t hero_run_go(const char *program, const char *in_path,
     inherit.lpSecurityDescriptor = NULL;
     inherit.bInheritHandle = TRUE;
 
+    /* **THE STREAMS IN POSIX'S ORDER, ITS INPUT, ITS OUTPUT, ITS ERRORS, AND THE
+     * FIRST FILE REFUSED IS NAMED** (defect 2858, 2026-12-03): a file the
+     * launch was handed and could not open answers HERO_OS_NO_STREAM and
+     * `hero_run_stream` its number, as the POSIX child's stage does; a std
+     * handle this process cannot give stays this runtime's own failure,
+     * HERO_OS_FAILED. Until then the two writers were opened together and
+     * either refusal answered HERO_OS_FAILED, the input after them. Unrun on
+     * the box; compiled by `zig cc` 0.15.2 for both Windows targets. */
+    HANDLE in = INVALID_HANDLE_VALUE;
+    HANDLE nul_in = INVALID_HANDLE_VALUE;
+    HANDLE file_in = INVALID_HANDLE_VALUE;
+
+    /* A named path is a file the child reads; an empty one is the inherited
+     * handle, and the paragraph below is why inheriting needs a probe. */
+    if (!hero_run_inherits(in_path)) {
+        file_in = CreateFileA(in_path, GENERIC_READ, FILE_SHARE_READ, &inherit,
+                              OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (file_in == INVALID_HANDLE_VALUE) {
+            hero_run_why_code = (int64_t)GetLastError();
+            hero_run_stream_code = 0;
+            hero_release(wide_line);
+            if (env_block != NULL) hero_release(env_block);
+            if (folder_wide != NULL) hero_release(folder_wide);
+            *status = HERO_OS_NO_STREAM;
+            return -1;
+        }
+        in = file_in;
+    }
+
     /* **`FILE_SHARE_DELETE` and NOT `FILE_SHARE_WRITE`, and the difference is
      * the whole of panel 174.**
      *
@@ -2115,19 +2165,24 @@ int64_t hero_run_go(const char *program, const char *in_path,
         ? GetStdHandle(STD_OUTPUT_HANDLE)
         : CreateFileA(out_path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_DELETE,
                       &inherit, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    HANDLE err = hero_run_inherits(err_path)
-        ? GetStdHandle(STD_ERROR_HANDLE)
-        : CreateFileA(err_path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_DELETE,
-                      &inherit, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE err = INVALID_HANDLE_VALUE;
+    if (out != INVALID_HANDLE_VALUE) {
+        err = hero_run_inherits(err_path)
+            ? GetStdHandle(STD_ERROR_HANDLE)
+            : CreateFileA(err_path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_DELETE,
+                          &inherit, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    }
     if (out == INVALID_HANDLE_VALUE || err == INVALID_HANDLE_VALUE) {
         /* Asked BEFORE the CloseHandle calls below, which would overwrite it. */
         hero_run_why_code = (int64_t)GetLastError();
+        bool named = out == INVALID_HANDLE_VALUE ? !hero_run_inherits(out_path) : !hero_run_inherits(err_path);
+        if (named) hero_run_stream_code = out == INVALID_HANDLE_VALUE ? 1 : 2;
         if (out != INVALID_HANDLE_VALUE && !hero_run_inherits(out_path)) CloseHandle(out);
-        if (err != INVALID_HANDLE_VALUE && !hero_run_inherits(err_path)) CloseHandle(err);
+        if (file_in != INVALID_HANDLE_VALUE) CloseHandle(file_in);
         hero_release(wide_line);
         if (env_block != NULL) hero_release(env_block);
         if (folder_wide != NULL) hero_release(folder_wide);
-        *status = HERO_OS_FAILED;
+        *status = named ? HERO_OS_NO_STREAM : HERO_OS_FAILED;
         return -1;
     }
 
@@ -2142,27 +2197,6 @@ int64_t hero_run_go(const char *program, const char *in_path,
      * spawned it is gone. GetFileType is the probe — a live handle has a
      * type, a dead one answers UNKNOWN with an error — and the stand-in is
      * NUL, which is what a detached process's stdin honestly is. */
-    HANDLE in = INVALID_HANDLE_VALUE;
-    HANDLE nul_in = INVALID_HANDLE_VALUE;
-    HANDLE file_in = INVALID_HANDLE_VALUE;
-
-    /* A named path is a file the child reads; an empty one is the inherited
-     * handle, and the paragraph below is why inheriting needs a probe. */
-    if (!hero_run_inherits(in_path)) {
-        file_in = CreateFileA(in_path, GENERIC_READ, FILE_SHARE_READ, &inherit,
-                              OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-        if (file_in == INVALID_HANDLE_VALUE) {
-            hero_run_why_code = (int64_t)GetLastError();
-            if (!hero_run_inherits(out_path)) CloseHandle(out);
-            if (!hero_run_inherits(err_path)) CloseHandle(err);
-            hero_release(wide_line);
-            if (env_block != NULL) hero_release(env_block);
-            if (folder_wide != NULL) hero_release(folder_wide);
-            *status = HERO_OS_FAILED;
-            return -1;
-        }
-        in = file_in;
-    }
     SetLastError(0);
     if (file_in == INVALID_HANDLE_VALUE) {
         in = GetStdHandle(STD_INPUT_HANDLE);
@@ -2588,9 +2622,15 @@ int64_t hero_run_go(const char *program, const char *in_path,
          * folder it could not enter, or the start itself. It is the POSIX half
          * of what `GetLastError` gives the Windows arm, and it was already
          * being read here to decide NOT_FOUND while its value was thrown
-         * away. */
+         * away. A stream's file the child could not open is that stream's,
+         * HERO_OS_NO_STREAM (defect 2858). */
         hero_run_why_code = (int64_t)failure[1];
-        *status = failure[0] == HERO_RUN_FAILED_FOLDER ? HERO_OS_NO_FOLDER : HERO_OS_NOT_FOUND;
+        if (failure[0] >= HERO_RUN_FAILED_STREAM && failure[0] <= HERO_RUN_FAILED_STREAM + 2) {
+            hero_run_stream_code = (int64_t)(failure[0] - HERO_RUN_FAILED_STREAM);
+            *status = HERO_OS_NO_STREAM;
+        } else {
+            *status = failure[0] == HERO_RUN_FAILED_FOLDER ? HERO_OS_NO_FOLDER : HERO_OS_NOT_FOUND;
+        }
         return -1;
     }
     *status = HERO_OS_OK;
