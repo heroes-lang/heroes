@@ -2,6 +2,7 @@
 # thread of its own, since a group's members must each answer the
 # coordinator while the other joins; and a port where nothing listens.
 
+use bytes
 use io
 use kafka/internal/consuming
 use kafka/internal/membership
@@ -31,12 +32,18 @@ function options(brokers: str) -> model.Options
         auto_create_topics: false
     )
 
+# The word the first member of a live test's group writes on the second
+# member's partition to tell it to leave.
+constant LEAVE: str
+    "leave"
+
 # For the live tests: a member of the group `arg` names, which polls until
-# it has read some messages and the group has two members, then commits and
-# leaves, and answers how many messages it read and its partitions, or the
-# failure.
+# it reads the word the first member writes on its partition once it has
+# seen the two share, then commits and leaves, and answers how many other
+# records it read and its partitions then, or the failure; bounded by
+# `PATIENCE_NS`, never by a count of polls (defect 2928).
 #
-# - `arg`: `brokers|group|topic|seconds`.
+# - `arg`: `brokers|group|topic|word`.
 function second_member(arg: str) -> str
     parts = strings.split(s: arg, sep: "|")
 
@@ -57,22 +64,27 @@ function second_member(arg: str) -> str
         .ok got => got
         .err e  => return "subscribe: " + e.msg
 
+    word = bytes.from_text(parts[3])
     read: i64 @= 0
-    rounds: i64 @= 0
+    told: bool @= false
+    deadline = wait_deadline()
 
-    while rounds < 60
-        rounds @ rounds + 1
-
+    while !told && patient(deadline)
         match consuming.poll(@k, wait_ms: 200)
-            .ok got => read @ read + got.len()
-            .err e  => return "poll: " + e.msg
-
-        if read > 0 && k.owned.len() == 1 && rounds > 20
-            break
+            .ok got =>
+                for m in got
+                    if m.value.default([]) == word
+                        told @ true
+                    else
+                        read @ read + 1
+            .err e => return "poll: " + e.msg
 
     owned = k.owned.len()
     _ = consuming.commit(@k).is_err()
     _ = consuming.close(@k).is_err()
+
+    if !told
+        return f"no word to leave came within {PATIENCE_NS / 1_000_000_000} s, {read} read, {owned} owned"
     return f"{read} {owned}"
 
 # A port of the loopback address where nothing listens, for a test of what

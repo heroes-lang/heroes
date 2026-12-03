@@ -1576,7 +1576,7 @@ test "subscribe live: a consumer of a group joined, its partitions assigned, rea
 
             assert fresh == 10
             commit(@j).must()
-            other = threads.start_text(live.second_member, arg: f"{text}|{group}|{topic}|10").must()
+            other = threads.start_text(live.second_member, arg: f"{text}|{group}|{topic}|{live.LEAVE}").must()
             more: [Message] @= []
 
             for i in range(from: 0, to: 20)
@@ -1586,21 +1586,42 @@ test "subscribe live: a consumer of a group joined, its partitions assigned, rea
 
             _ = send(@c, messages: more).must()
             mine: i64 @= 0
-            shared: bool @= false
-            spins: i64 @= 0
+            share_deadline = live.wait_deadline()
 
-            while spins < 80
-                spins @ spins + 1
+            # The coordinator shares the partitions once the second member has
+            # joined: polled until this member holds one of the two or the
+            # deadline passes, never a count of polls (defect 2928).
+            while assignment_of(j).len() != 1 && live.patient(share_deadline)
                 mine @ mine + poll(@j, wait: time.milliseconds(200)).must().len()
 
-                if assignment_of(j).len() == 1
-                    shared @ true
+            assert assignment_of(j).len() == 1
+
+            # The second member is told to leave by a record on the partition it
+            # holds, after this member has seen the two share, and this member
+            # polls on meanwhile, answering the coordinator, until it holds both
+            # again: the second member's leaving.
+            word @= message(bytes.from_text(live.LEAVE))
+            word.topic @ topic
+            word.partition @ 1 - assignment_of(j)[0].partition
+            _ = send(@c, messages: [word]).must()
+            leave_deadline = live.wait_deadline()
+
+            while assignment_of(j).len() != 2 && live.patient(leave_deadline)
+                mine @ mine + poll(@j, wait: time.milliseconds(200)).must().len()
 
             waited @= other
             answer = threads.wait_text(@waited)
             parts = strings.split(s: answer, sep: " ")
-            assert parts.len() == 2 && shared && parts[1] == "1"
-            assert mine + numbers.parse_int(parts[0]).must() >= 20
+            assert parts.len() == 2 && parts[1] == "1"
+            theirs = numbers.parse_int(parts[0]).must()
+            rest_deadline = live.wait_deadline()
+
+            # What the second member left unread is this member's again from
+            # its commit: polled until the twenty stand between the two.
+            while mine + theirs < 20 && live.patient(rest_deadline)
+                mine @ mine + poll(@j, wait: time.milliseconds(200)).must().len()
+
+            assert mine + theirs >= 20
             close_consumer(@j).must()
             delete_topics(@c, names: [topic]).must()
             close(@c).must()

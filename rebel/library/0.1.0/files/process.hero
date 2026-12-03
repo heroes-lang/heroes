@@ -1554,11 +1554,16 @@ test "start: kill ends a child at once, terminate asks one to end, and neither s
 
 test "start: has_ended answers false while the child runs, true once it ended, and the status then waits for nobody"
     child @= start(shell(fixture.exit_script(4)).must()).must()
+    deadline = fixture.wait_deadline()
+    ended @= has_ended(@child).must()
 
-    while !has_ended(@child).must()
-        _ = 0
+    # The child ends when the system has run it: asked until it has or the
+    # deadline passes, so a lost end fails the case and never hangs it
+    # (defect 2928).
+    while !ended && fixture.patient(deadline)
+        ended @ has_ended(@child).must()
 
-    assert child.state != .running
+    assert ended && child.state != .running
     assert child.handle != nullptr
     assert wait(@child).must() == .exited(code: 4)
     assert child.handle == nullptr
@@ -1569,11 +1574,14 @@ test "start: has_ended and wait past a time limit end the child, and its status 
         limit: time.milliseconds(100)
     )
     polled @= start(sleepy).must()
+    deadline = fixture.wait_deadline()
+    ended @= has_ended(@polled).must()
 
-    while !has_ended(@polled).must()
-        _ = 0
+    # Asked until the limit has ended it or the deadline passes (defect 2928).
+    while !ended && fixture.patient(deadline)
+        ended @ has_ended(@polled).must()
 
-    assert wait(@polled).must() == .timed_out
+    assert ended && wait(@polled).must() == .timed_out
     waited @= start(sleepy).must()
     assert wait(@waited).must() == .timed_out
 
@@ -1810,9 +1818,14 @@ test "with_group_of: a leader in this process's group, one waited for and one se
             .err e => assert e.code == INVALID
 
         quick @= start(with_own_group(shell(fixture.exit_script(0)).must())).must()
+        deadline = fixture.wait_deadline()
+        ended @= has_ended(@quick).must()
 
-        while !has_ended(@quick).must()
-            clock.rest(clock.SHORTEST)
+        # Asked until it has ended or the deadline passes (defect 2928).
+        while !ended && fixture.patient(deadline)
+            ended @ has_ended(@quick).must()
+
+        assert ended
 
         match start(with_group_of(sleeping, leader: quick))
             .ok _  => assert false
@@ -2157,10 +2170,13 @@ test "with_group_of: a pipeline's second program"
 # A shell asks each job where it stands before its prompt.
 test "state_of: a job asked until it ended"
     child @= start(shell(fixture.exit_script(3)).must()).must()
+    deadline = fixture.wait_deadline()
+    asked @= state_of(@child).must()
 
-    while state_of(@child).must() == .running
-        clock.rest(clock.SHORTEST)
+    while asked == .running && fixture.patient(deadline)
+        asked @ state_of(@child).must()
 
+    assert asked != .running
     _ = wait(@child).must()
 
 # A shell waits for the job it runs in front, which ends here and might have

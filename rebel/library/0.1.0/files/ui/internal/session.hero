@@ -36,13 +36,17 @@ function answer_quit(@app: ui.App, go: bool) -> ()?
         return failure.last("answering the system's ask to end the app")
     return ok()
 
-# The asks to end the app a native app's wait gives within half a second,
-# its other events passed over; fails as the wait does but for its timeout,
-# so an injected ask the system refuses is told by its words.
-function quits_of(@app: ui.App) -> [ui.Event]?
+# The asks to end the app a native app's waits give, its other events
+# passed over: waited for until `count` have come, bounded by the fixture's
+# patience and never by a number of waits, so a loaded machine slows the
+# case and does not fail it (defect 2928), then until 100 ms pass with
+# none, so one more than asked is seen; fails as a wait does but for its
+# timeout, so an injected ask the system refuses is told by its words.
+function quits_of(@app: ui.App, count: i64) -> [ui.Event]?
     out: [ui.Event] @= []
+    deadline = fixture.wait_deadline()
 
-    for _ in range(from: 0, to: 5)
+    while fixture.patient(deadline)
         match ui.wait(@app, within: time.milliseconds(100))
             .ok event =>
                 match event
@@ -52,6 +56,9 @@ function quits_of(@app: ui.App) -> [ui.Event]?
             .err e =>
                 if e.code != failure.TIMEOUT
                     return fail(code: e.code, msg: e.msg)
+
+                if out.len() >= count
+                    return ok(out)
 
     return ok(out)
 
@@ -195,13 +202,17 @@ function injected(app: ui.App, what: ui.Handed, items: [str]) -> ()?
         return failure.last("handing the app what the system would")
     return ok()
 
-# What the system or a later launch handed a native app within a second,
-# its other events passed over; fails as the wait does but for its
+# What the system or a later launch handed a native app, its other events
+# passed over: waited for until `count` have come, bounded by the fixture's
+# patience and never by a number of waits, so a loaded machine slows the
+# case and does not fail it (defect 2928), then until 100 ms pass with
+# none, so one more than asked is seen; fails as a wait does but for its
 # timeout, so an injected opening the system refuses is told by its words.
-function handed_of_waiting(@app: ui.App) -> [ui.Event]?
+function handed_of_waiting(@app: ui.App, count: i64) -> [ui.Event]?
     out: [ui.Event] @= []
+    deadline = fixture.wait_deadline()
 
-    for _ in range(from: 0, to: 10)
+    while fixture.patient(deadline)
         match ui.wait(@app, within: time.milliseconds(100))
             .ok event =>
                 match event
@@ -211,6 +222,9 @@ function handed_of_waiting(@app: ui.App) -> [ui.Event]?
             .err e =>
                 if e.code != failure.TIMEOUT
                     return fail(code: e.code, msg: e.msg)
+
+                if out.len() >= count
+                    return ok(out)
 
     return ok(out)
 
@@ -247,7 +261,7 @@ test "answer_quit: on the native side the system's quit Apple event, a session's
         skip_test(reason: refusal)
     answered.must()
     ui.inject(@app, input: .ask_quit(session_end: true)).must()
-    told = quits_of(@app)
+    told = quits_of(@app, count: 1)
     given_refusal = fixture.unsupported_words(told)
 
     if given_refusal != ""
@@ -256,7 +270,7 @@ test "answer_quit: on the native side the system's quit Apple event, a session's
     ending = told.must()
     ui.answer_quit(@app, go: false).must()
     ui.inject(@app, input: .ask_quit(session_end: false)).must()
-    other_told = quits_of(@app)
+    other_told = quits_of(@app, count: 1)
     other_refusal = fixture.unsupported_words(other_told)
 
     # A system whose session manager asks the app to end for the session's
@@ -271,7 +285,7 @@ test "answer_quit: on the native side the system's quit Apple event, a session's
     ui.answer_quit(@app, go: true).must()
     still = ui.wait(@app, within: time.nanoseconds(0))
     ui.inject(@app, input: .ask_quit(session_end: false)).must()
-    held = quits_of(@app).must()
+    held = quits_of(@app, count: 1).must()
     ui.close(@app).must()
     assert ending == [.quit_asked(session_end: true)]
     assert other == [.quit_asked(session_end: false)]
@@ -323,14 +337,14 @@ test "claim_instance: on the native side the one instance claimed through its lo
         ui.close(@app).must()
         skip_test(reason: refusal)
     named.must()
-    before = handed_of_waiting(@app).must()
+    before = handed_of_waiting(@app, count: 0).must()
     first = ui.claim_instance(@app, arguments: []).must()
     again = ui.claim_instance(@app, arguments: []).must()
     _ = ui.window(@app, title: "Case", width: 200, height: 100).must()
     ui.inject(@app, input: .hand(what: .arguments, items: ["--line", "", "b c.txt"])).must()
-    late = handed_of_waiting(@app).must()
+    late = handed_of_waiting(@app, count: 1).must()
     ui.inject(@app, input: .hand(what: .files, items: ["/usr/bin/true", "/usr/lib"])).must()
-    opened = handed_of_waiting(@app)
+    opened = handed_of_waiting(@app, count: 1)
 
     # A system that keeps the claim but opens nothing as its own request
     # tells it when the wait gives the input (defect 2698's shape); what it
@@ -350,7 +364,7 @@ test "claim_instance: on the native side the one instance claimed through its lo
         skip_test(reason: opened_refusal)
     files = opened.must()
     ui.inject(@app, input: .hand(what: .addresses, items: ["rebel-case://a/b?c", "rebel-case://d"])).must()
-    addresses = handed_of_waiting(@app).must()
+    addresses = handed_of_waiting(@app, count: 2).must()
     ui.close(@app).must()
 
     reopened @= ui.open(.native).must()
