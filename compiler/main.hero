@@ -67,7 +67,7 @@ use source
 # and every `.expected` under tests/golden/emit/ holds a placeholder where the
 # stamp names the release (tests/harness/emission_template.hero).
 constant VERSION: str
-    "0.6.0"
+    "0.7.0"
 
 # EVERY COMMAND RUNS ON A THREAD WHOSE STACK THIS COMPILER CHOOSES (panel 184
 # R5, ratified 2026-10-01; defect 169). The parser, the resolver, the checker,

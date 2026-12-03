@@ -130,10 +130,10 @@ and, between two, only when the compiler it makes can no longer build today's
 source. On a release four commands check it, and `cmp` printing nothing is the
 whole proof. A clone made with `--depth 1`, as *Build and try it* below makes
 one, holds no tags, so there the release is fetched first, with
-`git fetch --depth 1 origin tag v0.6.0`; a full clone already has it.
+`git fetch --depth 1 origin tag v0.7.0`; a full clone already has it.
 
 ```sh
-git checkout v0.6.0                                    # a release, whose seed is its own C
+git checkout v0.7.0                                    # a release, whose seed is its own C
 clang -I runtime seed/heroes.c runtime/runtime.c -o heroes
 ./heroes build compiler/main.hero --emit-c -o out.c
 cmp out.c seed/heroes.c

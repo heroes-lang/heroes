@@ -41,8 +41,17 @@
 # it. A refusal every code of which is there, those its certain fixes
 # uncover included, is a known change; a release whose refusals are all
 # known reads "all ok", and any other is named, worth a look, and still not
-# red. A code that names a whole class (`type_mismatch`) is never listed: it
-# would hide what it should show. From `v1.0.0` the list excuses nothing.
+# red. A code that names a whole class (`type_mismatch`) is never listed
+# alone: it would hide what it should show. Where a change of `0.x` is told
+# with such a code, its entry also names a PHRASE, words every message of
+# that change holds and no other message of that code does, and it explains
+# a refusal's message only where the message holds them; a message of the
+# same code without them stays unexplained, a regression's included. The
+# first, 2026-12-02: v0.6.0's `examples/curl/main.hero` told
+# `ffi_parameter_type` by defect 2421, a code ten modules of `selfhost/` hold
+# as `code: "ffi_parameter_type"`, and its phrase written with that code by
+# one of them alone (`grep -rl`, that day; the other module writing the
+# phrase tells `ffi_call_shape`). From `v1.0.0` the list excuses nothing.
 # It is a table of this suite and no part of the language, which takes no
 # form to keep an older program compiling (the author's rule of the same
 # day, CLAUDE.md § 2).
@@ -86,18 +95,27 @@ record Version
     patch: i64
 
 # A change `0.x` made on purpose, by the code a program it refuses is told,
-# the module of `compiler/` that writes that code, and what made it.
+# the words every message of that change holds where the code also names
+# other mistakes, "" where it names this change alone, the module of
+# `compiler/` that writes that code, and what made it.
 record Known
     code: str
+    phrase: str
     written: str
     change: str
 
+# One error a program was told: its code and the message after it.
+record Told
+    code: str
+    message: str
+
 # One program a release held that the compiler refused: every code it was
-# told, those its certain fixes uncovered included, and whether those fixes
-# alone made it check.
+# told, those its certain fixes uncovered included, every error they were
+# told in, and whether those fixes alone made it check.
 record Refusal
     path: str
     codes: [str]
+    said: [Told]
     healed: bool
 
 # One program skipped, this machine lacking what it binds, and the reason
@@ -107,10 +125,11 @@ record Skipped
     why: str
 
 # What the compiler said of one program: the codes it was told, none where it
-# compiled; why it was skipped, "" where it was not; and whether it holds
-# holes `check` reports alone.
+# compiled, and the errors they were told in; why it was skipped, "" where it
+# was not; and whether it holds holes `check` reports alone.
 record Answer
     codes: [str]
+    said: [Told]
     lacking: str
     unfinished: bool
 
@@ -124,12 +143,13 @@ record Corpus
 
 function known() -> [Known]
     return [
-        Known(code: "old_cell_symbol", written: "compiler/cell_errors.hero", change: "a cell declared by its own symbol, `@=` (panel 209, M-inferred-cell, fcec76d8d)")
-        Known(code: "needs_label", written: "compiler/label_errors.hero", change: "the same-typed-argument rule reaching `fail` and the other built-in it had missed (9ec1392bb)")
-        Known(code: "lend_kept", written: "compiler/lend_errors.hero", change: "a C parameter without `lent` keeps what it is handed (M-declared-extents step 24, e71d57ff9)")
-        Known(code: "callback_name", written: "compiler/value_errors.hero", change: "a function standing for a type names a pair of one type as the type does (debd83a12)")
-        Known(code: "discarded_failure", written: "compiler/discard_errors.hero", change: "`_ =` no longer drops a failure (M-discard-refusal step 3, 560f4b633)")
-        Known(code: "old_package_word", written: "compiler/lex/pkgconfig_head.hero", change: "a group names its library for `pkg-config` with `pkgconfig`, a package being only code others publish (panel 240)")
+        Known(code: "old_cell_symbol", phrase: "", written: "compiler/cell_errors.hero", change: "a cell declared by its own symbol, `@=` (panel 209, M-inferred-cell, fcec76d8d)")
+        Known(code: "needs_label", phrase: "", written: "compiler/label_errors.hero", change: "the same-typed-argument rule reaching `fail` and the other built-in it had missed (9ec1392bb)")
+        Known(code: "lend_kept", phrase: "", written: "compiler/lend_errors.hero", change: "a C parameter without `lent` keeps what it is handed (M-declared-extents step 24, e71d57ff9)")
+        Known(code: "callback_name", phrase: "", written: "compiler/value_errors.hero", change: "a function standing for a type names a pair of one type as the type does (debd83a12)")
+        Known(code: "discarded_failure", phrase: "", written: "compiler/discard_errors.hero", change: "`_ =` no longer drops a failure (M-discard-refusal step 3, 560f4b633)")
+        Known(code: "old_package_word", phrase: "", written: "compiler/lex/pkgconfig_head.hero", change: "a group names its library for `pkg-config` with `pkgconfig`, a package being only code others publish (panel 240)")
+        Known(code: "ffi_parameter_type", phrase: "and then `...`", written: "compiler/emit/ffi_past_prototype.hero", change: "nothing crosses past a header's `...`, a parameter declared there refused on itself with the door it owes (defect 2421, 86d5a381b)")
     ]
 
 function run_all(scratch: str, compiler: str) -> report.Report?
@@ -390,7 +410,7 @@ function corpus_at(scratch: str, compiler: str, tag: str, heal: bool) -> Corpus?
         else if answer.unfinished
             unfinished @ unfinished + 1
         else if answer.codes.len() > 0
-            refused @ refused.push(Refusal(path: shown, codes: answer.codes, healed: false))
+            refused @ refused.push(Refusal(path: shown, codes: answer.codes, said: answer.said, healed: false))
 
     if heal && refused.len() > 0
         written_in(scratch: scratch, compiler: compiler, root: root, tag: tag, refused: refused)?
@@ -403,6 +423,7 @@ function corpus_at(scratch: str, compiler: str, tag: str, heal: bool) -> Corpus?
                 refused[index].healed @ true
             else
                 refused[index].codes @ joined(first: refused[index].codes, then: after.codes)
+                refused[index].said @ appended(first: refused[index].said, then: after.said)
             index @ index + 1
 
     return ok(Corpus(tag: tag, programs: programs.len(), refused: refused, skipped: skipped, unfinished: unfinished))
@@ -488,9 +509,10 @@ function opens_main(text: str) -> bool
 function told(scratch: str, compiler: str, path: str, emitted: str) -> Answer?
     ran = shell.run(scratch: scratch, program: compiler, words: [compiler, "build", path, "--emit-c", "-o", emitted])?
     none: [str] = []
+    nothing_told: [Told] = []
 
     if ran.code == 0
-        return ok(Answer(codes: none, lacking: "", unfinished: false))
+        return ok(Answer(codes: none, said: nothing_told, lacking: "", unfinished: false))
 
     if ran.code != 1
         return fail(
@@ -506,16 +528,16 @@ function told(scratch: str, compiler: str, path: str, emitted: str) -> Answer?
     )
 
     if !lacks.is_err()
-        return ok(Answer(codes: none, lacking: lacks.must(), unfinished: false))
+        return ok(Answer(codes: none, said: nothing_told, lacking: lacks.must(), unfinished: false))
     codes = codes_told(ran.err)
 
     if codes.len() > 0
-        return ok(Answer(codes: codes, lacking: "", unfinished: false))
+        return ok(Answer(codes: codes, said: errors_told(ran.err), lacking: "", unfinished: false))
     checked = gallery.checked(scratch: scratch, compiler: compiler, path: path)?
 
     if gallery.unfinished(checked)
-        return ok(Answer(codes: none, lacking: "", unfinished: true))
-    return ok(Answer(codes: ["refused"], lacking: "", unfinished: false))
+        return ok(Answer(codes: none, said: nothing_told, lacking: "", unfinished: true))
+    return ok(Answer(codes: ["refused"], said: nothing_told, lacking: "", unfinished: false))
 
 # The modules a program reads, for the question of what it binds: every
 # `.hero` under its directory for a `main.hero`, whose modules sit beside and
@@ -552,6 +574,32 @@ function codes_told(err: str) -> [str]
 
     return out
 
+# Every error an `error[<code>]: <message>` line tells, in the order told,
+# each with its message: what a change named by a phrase is read against.
+function errors_told(err: str) -> [Told]
+    out: [Told] @= []
+
+    for line in strings.lines(err)
+        if strings.has_prefix(s: line, prefix: "error[")
+            close = strings.index_of(text: line, needle: "]")
+
+            if !close.is_err()
+                rest = line.slice(from: close.must() + 1, to: line.len())
+                out @ out.push(
+                    Told(code: line.slice(from: 6, to: close.must()), message: strings.without_prefix(text: rest, prefix: ": "))
+                )
+
+    return out
+
+# `first` and then every error of `then`.
+function appended(first: [Told], then: [Told]) -> [Told]
+    out: [Told] @= first
+
+    for one in then
+        out @ out.push(one)
+
+    return out
+
 # `first` and then each of `then` it does not already hold.
 function joined(first: [str], then: [str]) -> [str]
     out: [str] @= first
@@ -571,19 +619,55 @@ function among(codes: [str], code: str) -> bool
 
 ## What a known change explains
 
-# Whether every code of a refusal names a change `0.x` made on purpose.
-function explained(codes: [str], changes: [Known]) -> bool
+# Whether every error of a refusal names a change `0.x` made on purpose: each
+# message told by a change's code and holding its phrase, and each code told
+# with no message read, `refused` among them, one a change names alone.
+function explained(codes: [str], said: [Told], changes: [Known]) -> bool
     for code in codes
+        if !code_explained(code: code, said: said, changes: changes)
+            return false
+
+    for error in said
         found: bool @= false
 
         for change in changes
-            if change.code == code
+            if explains(change: change, error: error)
                 found @ true
 
         if !found
             return false
 
     return true
+
+# A code a message was told in is judged by that message, in `explained`; one
+# told in none is explained only by a change that names no phrase, since no
+# words were read to hold one.
+function code_explained(code: str, said: [Told], changes: [Known]) -> bool
+    for error in said
+        if error.code == code
+            return true
+
+    for change in changes
+        if change.code == code && change.phrase == ""
+            return true
+
+    return false
+
+# Whether one error is the change's: its code, and its phrase where it names one.
+function explains(change: Known, error: Told) -> bool
+    return change.code == error.code && (change.phrase == "" || strings.contains(s: error.message, substr: change.phrase))
+
+# Whether a refusal holds an error of the change: a message it explains, or,
+# for a change named by its code alone, the code told.
+function accounts(change: Known, one: Refusal) -> bool
+    if change.phrase == ""
+        return among(codes: one.codes, code: change.code)
+
+    for error in one.said
+        if explains(change: change, error: error)
+            return true
+
+    return false
 
 ## What is said
 
@@ -602,7 +686,7 @@ function reported(c: Corpus, own: Version) -> str
         if one.healed
             healed @ healed + 1
 
-        if !explained(codes: one.codes, changes: changes)
+        if !explained(codes: one.codes, said: one.said, changes: changes)
             unexplained @ unexplained.push(one.path + " " + one.codes.join(" "))
 
     fixes = to_str(healed) + " of them healed by their certain fixes alone"
@@ -648,7 +732,7 @@ function by_change(refused: [Refusal], changes: [Known]) -> str
         count: i64 @= 0
 
         for one in refused
-            if among(codes: one.codes, code: change.code)
+            if accounts(change: change, one: one)
                 count @ count + 1
 
         if count > 0
@@ -725,20 +809,59 @@ test "a program is a file with a line opening `function main(`, and every code t
 
 test "a refusal is a known change only where every code it is told is one"
     changes = known()
-    assert explained(codes: ["old_cell_symbol"], changes: changes)
-    assert explained(codes: ["old_cell_symbol", "needs_label", "lend_kept", "callback_name"], changes: changes)
-    assert !explained(codes: ["old_cell_symbol", "type_mismatch"], changes: changes)
-    assert !explained(codes: ["refused"], changes: changes)
+    unread: [Told] = []
+    assert explained(codes: ["old_cell_symbol"], said: unread, changes: changes)
+    assert explained(
+        codes: ["old_cell_symbol", "needs_label", "lend_kept", "callback_name"],
+        said: unread,
+        changes: changes
+    )
+    assert !explained(codes: ["old_cell_symbol", "type_mismatch"], said: unread, changes: changes)
+    assert !explained(codes: ["refused"], said: unread, changes: changes)
+
+# What `build` told v0.6.0's `examples/curl/main.hero` on 2026-12-02 (defect
+# 2421), its message cut where the phrase has been read, and a message of the
+# same code that another change writes (`compiler/ffi_errors.hero`, read in
+# `tests/golden/check/fixedbugs-396-a-buffer-is-declared-whole.expected`).
+function past_prototype() -> Told
+    return Told(
+        code: "ffi_parameter_type",
+        message: "`value` of `curl_easy_setopt` is declared `cstr` and crosses by value, and `curl_bound.h` gives `curl_easy_setopt` 2 parameters and then `...`, where `value` stands"
+    )
+
+function other_parameter() -> Told
+    return Told(code: "ffi_parameter_type", message: "`buf` of `setvbuf` cannot be declared `[i8]`")
+
+test "every error told is read with its message, each one, in the order told"
+    err = "error[ffi_parameter_type]: `value` of `curl_easy_setopt` is declared `cstr` and crosses by value, and `curl_bound.h` gives `curl_easy_setopt` 2 parameters and then `...`, where `value` stands\n  at examples/curl/main.hero:58:58\nerror[ffi_parameter_type]: `buf` of `setvbuf` cannot be declared `[i8]`\n  note: spec\n"
+    said = errors_told(err)
+    assert said.len() == 2
+    assert said[0] == past_prototype()
+    assert said[1] == other_parameter()
+    assert codes_told(err) == ["ffi_parameter_type"]
+    assert errors_told("nothing here\n").len() == 0
+
+# The falsifier of a change named by a phrase: the code alone, which ten
+# modules write, explains nothing, so a later refusal of that code is named.
+test "a change named by a phrase explains only the messages that hold it"
+    changes = known()
+    codes = ["ffi_parameter_type"]
+    assert explained(codes: codes, said: [past_prototype()], changes: changes)
+    assert !explained(codes: codes, said: [other_parameter()], changes: changes)
+    assert !explained(codes: codes, said: [past_prototype(), other_parameter()], changes: changes)
+    unread: [Told] = []
+    assert !explained(codes: codes, said: unread, changes: changes)
 
 test "a release whose refusals are all known reads all ok, and one that is not is named"
     v = numbered("0.5.0")
     none: [Skipped] = []
+    unread: [Told] = []
     clean = Corpus(tag: "v0.4.0", programs: 2, refused: [], skipped: none, unfinished: 0)
     assert strings.contains(s: reported(clean, own: v), substr: "2 compiled by 0.5.0's compiler: all ok")
     cells = Corpus(
         tag: "v0.2.0",
         programs: 3,
-        refused: [Refusal(path: "examples/a/main.hero", codes: ["old_cell_symbol"], healed: true), Refusal(path: "examples/b/main.hero", codes: ["old_cell_symbol", "needs_label"], healed: false)],
+        refused: [Refusal(path: "examples/a/main.hero", codes: ["old_cell_symbol"], said: unread, healed: true), Refusal(path: "examples/b/main.hero", codes: ["old_cell_symbol", "needs_label"], said: unread, healed: false)],
         skipped: none,
         unfinished: 0
     )
@@ -752,7 +875,7 @@ test "a release whose refusals are all known reads all ok, and one that is not i
     stray = Corpus(
         tag: "v0.2.0",
         programs: 3,
-        refused: [Refusal(path: "examples/c/main.hero", codes: ["type_mismatch"], healed: false)],
+        refused: [Refusal(path: "examples/c/main.hero", codes: ["type_mismatch"], said: unread, healed: false)],
         skipped: none,
         unfinished: 0
     )
@@ -762,11 +885,38 @@ test "a release whose refusals are all known reads all ok, and one that is not i
     )
     assert strings.contains(s: reported(stray, own: v), substr: "\n    examples/c/main.hero type_mismatch")
 
+test "a refusal a phrase explains reads all ok, and one of its code without it is named"
+    v = numbered("0.6.0")
+    none: [Skipped] = []
+    curl = Corpus(
+        tag: "v0.6.0",
+        programs: 2,
+        refused: [Refusal(path: "examples/curl/main.hero", codes: ["ffi_parameter_type"], said: [past_prototype()], healed: false)],
+        skipped: none,
+        unfinished: 0
+    )
+    said = reported(curl, own: numbered("0.7.0"))
+    assert strings.contains(
+        s: said,
+        substr: "1 refused, each by a change 0.x made on purpose: all ok (1 ffi_parameter_type, nothing crosses past a header's `...`"
+    )
+    other = Corpus(
+        tag: "v0.6.0",
+        programs: 2,
+        refused: [Refusal(path: "examples/c/main.hero", codes: ["ffi_parameter_type"], said: [other_parameter()], healed: false)],
+        skipped: none,
+        unfinished: 0
+    )
+    stray = reported(other, own: v)
+    assert strings.contains(s: stray, substr: "1 of them by no change this suite knows, worth a look")
+    assert strings.contains(s: stray, substr: "\n    examples/c/main.hero ffi_parameter_type")
+
 # The premises the suite rests on, where they can die: the corpus is a
 # directory of the tree's own, the compiler's number is X.Y.Z as the release
 # rule writes it in `compiler/main.hero`, and each known change's code is
-# still written by the module it names, so a code renamed or retired turns
-# this red rather than leaving the list to explain nothing.
+# still written by the module it names, and so is its phrase, so a code or a
+# phrase renamed or retired turns this red rather than leaving the list to
+# explain nothing.
 test "the corpus, VERSION and every known change's code are the tree's"
     main = read_file("compiler/main.hero").must()
     at = strings.index_of(text: main, needle: "constant VERSION: str\n    \"").must()
@@ -781,7 +931,9 @@ test "the corpus, VERSION and every known change's code are the tree's"
         assert opens_main(read_file(THESIS + "/" + task + "/" + REFERENCE).must())
 
     for change in known()
-        assert strings.contains(s: read_file(change.written).must(), substr: "code: \"" + change.code + "\"")
+        written = read_file(change.written).must()
+        assert strings.contains(s: written, substr: "code: \"" + change.code + "\"")
+        assert strings.contains(s: written, substr: change.phrase)
 
 test "a task's reference is the program read, never its cases, mutants or the held-out archive"
     listing = "tests/thesis/01/reference.hero\ntests/thesis/01/task.md\ntests/thesis/01/cases/a.hero\ntests/thesis/01/mutants/reference.hero\ntests/thesis/held-out/reference.hero\ntests/thesis/10/reference.hero\ntests/thesis/reference.hero\n"
