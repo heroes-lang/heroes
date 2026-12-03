@@ -6,12 +6,12 @@
 # simply make two CIs, one for Heroes' code and compiler and one for the docs
 # and texts? they stand in different root folders*).
 #
-# `.github/workflows/ci.yml` ignores the texts, beside the site's three paths,
-# and `.github/workflows/texts.yml` runs on exactly them, its `paths:`: on
-# Linux, the compiler built from the seed and then from the tree, the net's
-# own tests and the suites of `LIGHT`. So a path belongs among the texts only
-# where nothing else ci.yml runs reads it, and this check refuses the texts
-# where something may:
+# `.github/workflows/ci.yml` ignores the texts and the site's three paths, and
+# `.github/workflows/texts.yml` runs on exactly them, its `paths:`: on Linux,
+# the compiler built from the seed and then from the tree, the net's own tests
+# and the suites of `LIGHT`. So a path belongs among the texts only where
+# nothing else ci.yml runs reads it, and this check refuses the texts where
+# something may:
 #
 # - a suite of the net outside `LIGHT`, or a module of the harness such a suite
 #   reaches through `use`; the dispatcher `main.hero` with them, since it runs
@@ -26,9 +26,9 @@
 # runs the net's own tests for that reason.
 #
 # **And it refuses the two workflows where they disagree**: ci.yml's
-# `paths-ignore` without `SITE_IGNORED` and texts.yml's `paths:` are one list,
-# each line an exact path or `dir/**` under `docs/`, a `.md` file at the root
-# or texts.yml itself, matching a path the tree holds; the two `concurrency`
+# `paths-ignore` and texts.yml's `paths:` are one list, each line an exact path
+# or `dir/**` under `docs/`, a `.md` file at the root, texts.yml itself or a
+# line of `SITE_IGNORED`, matching a path the tree holds; the two `concurrency`
 # groups are two, so a push of texts never cancels a run judging code;
 # texts.yml's `texts` job runs `LIGHT` and the net's own tests; and its `guard`
 # job reads ci.yml's `paths-ignore`.
@@ -65,7 +65,14 @@ constant TEXTS_WORKFLOW: str
     ".github/workflows/texts.yml"
 
 # The lines of ci.yml's `paths-ignore` that are the site's, which
-# `deploy-site.yml` judges; every other line there is a text.
+# `deploy-site.yml` builds; every other line there is a text. **texts.yml runs
+# on them as well since defect 2617** (2026-12-04): `unseen` reads every file
+# of the three, `records` the pages under `site/src/html/` and `spec`
+# `site/README.md`, and until then a push changing only them was judged by the
+# site's build alone, so an invisible character in a page or in one of the
+# two workflows reached the trunk unjudged. So these three are the lines a
+# text may be beside the shapes `shape_refusal` names, and ci.yml's
+# `paths-ignore` and texts.yml's `paths:` are one list whole.
 constant SITE_IGNORED: [str]
     [
         "site/**"
@@ -109,10 +116,22 @@ constant COMPILER: str
 # - `judged.hero`'s `"CLAUDE.md"` is `CONTRACT`, which `heroes measure` holds a
 #   path its caller gives against; the verb reads that path when the `spec`
 #   suite asks it, and the compiler's own tests give it texts of their own.
+#
+# Read 2026-12-04, when `site/**` became a text (defect 2617):
+#
+# - `"site"` in five modules of `compiler/mutate/` is the name of a field in
+#   the JSON `heroes mutate` writes and reads back, the offsets of a hunk's
+#   new lines a message about the mistake belongs on (`mutant.Hunk`'s `site`)
+#   and a planted row's column of them; none of them opens a path.
 constant NOT_WALKS: [str]
     [
         "tests/harness/suite_rebel.hero docs 2"
         "compiler/measure/judged.hero CLAUDE.md 1"
+        "compiler/mutate/cut_workers.hero site 1"
+        "compiler/mutate/mutant.hero site 1"
+        "compiler/mutate/plan.hero site 1"
+        "compiler/mutate/planted.hero site 1"
+        "compiler/mutate/run_records.hero site 1"
     ]
 
 # The modules of the harness a heavy suite runs, 99 of 182, and the
@@ -217,7 +236,7 @@ function verdict(present: [str], sources: {str: str}, texts: str, code: str, not
         seen[pattern] @ true
 
     for pattern in ignored.patterns
-        if !held_in(pattern, among: SITE_IGNORED) && !held_in(pattern, among: listed.patterns)
+        if !held_in(pattern, among: listed.patterns)
             refused @ refused.push(
                 "  " + CODE_WORKFLOW + " ignores `" + pattern + "` and " + TEXTS_WORKFLOW + " does not run on it, so a push changing it alone is judged by nothing: the two lists are one"
             )
@@ -225,7 +244,7 @@ function verdict(present: [str], sources: {str: str}, texts: str, code: str, not
     for pattern in listed.patterns
         if !held_in(pattern, among: ignored.patterns)
             refused @ refused.push(
-                "  " + TEXTS_WORKFLOW + " runs on `" + pattern + "` and " + CODE_WORKFLOW + " does not ignore it: the two lists are one, ci.yml's `paths-ignore` without the site's lines"
+                "  " + TEXTS_WORKFLOW + " runs on `" + pattern + "` and " + CODE_WORKFLOW + " does not ignore it: the two lists are one"
             )
 
     for line in workflow_refusals(texts: texts, code: code)
@@ -384,7 +403,8 @@ function held_in(one: str, among: [str]) -> bool
 
 # Why one line of the texts is refused, or the empty text: an exact path or
 # `dir/**`, its parts letters, digits, `.`, `_` and `-` and never `.` or `..`
-# alone, under `docs/`, a `.md` file at the root, or texts.yml itself.
+# alone, under `docs/`, a `.md` file at the root, texts.yml itself, or a line
+# of `SITE_IGNORED` (defect 2617).
 function shape_refusal(line: str) -> str
     body = body_of(line)
 
@@ -401,12 +421,12 @@ function shape_refusal(line: str) -> str
                 return "holds a character outside letters, digits, `.`, `_`, `-` and `/`, or a glob other than a final `/**`"
             at @ at + 1
 
-    if body == "docs" || strings.has_prefix(s: body, prefix: "docs/") || line == TEXTS_WORKFLOW
+    if body == "docs" || strings.has_prefix(s: body, prefix: "docs/") || line == TEXTS_WORKFLOW || held_in(line, among: SITE_IGNORED)
         return ""
 
     if body == line && !strings.contains(s: body, substr: "/") && strings.has_suffix(s: body, suffix: ".md")
         return ""
-    return "stands outside `docs/`, the root's `.md` files and texts.yml itself, where a text may be"
+    return "stands outside `docs/`, the root's `.md` files, texts.yml itself and the site's three lines, where a text may be"
 
 function path_byte(b: u8) -> bool
     return b >= 97 && b <= 122 || b >= 65 && b <= 90 || b >= 48 && b <= 57 || b == 46 || b == 95 || b == 45
@@ -651,14 +671,23 @@ function literals_of(line: str) -> [str]
 # A texts.yml whose lists and jobs say what this check holds, for the tests
 # that plant a module.
 function fixture_texts() -> str
-    return "name: texts\n\non:\n  push:\n    branches: [main]\n    paths:\n      # the texts\n      - 'docs/**'\n      - 'CLAUDE.md'\n\nconcurrency:\n  group: texts-${{ github.ref }}\n\njobs:\n  guard:\n    steps:\n      - run: sed -n '/^    paths-ignore:$/p' .github/workflows/ci.yml\n  texts:\n    steps:\n      - run: ./heroes test tests/harness/main.hero\n      - env:\n          SUITES: records unseen spec latency\n"
+    return "name: texts\n\non:\n  push:\n    branches: [main]\n    paths:\n      # the site's and the texts\n      - 'site/**'\n      - '.github/workflows/deploy-site.yml'\n      - '.github/workflows/release-site.yml'\n      - 'docs/**'\n      - 'CLAUDE.md'\n\nconcurrency:\n  group: texts-${{ github.ref }}\n\njobs:\n  guard:\n    steps:\n      - run: sed -n '/^    paths-ignore:$/p' .github/workflows/ci.yml\n  texts:\n    steps:\n      - run: ./heroes test tests/harness/main.hero\n      - env:\n          SUITES: records unseen spec latency\n"
 
-# A ci.yml that ignores the site's three lines and the same texts.
+# A ci.yml that ignores the site's three lines and the same texts, the list
+# `fixture_texts` runs on.
 function fixture_code() -> str
     return "name: heroes\n\non:\n  push:\n    branches: [main]\n    paths-ignore:\n      - 'site/**'\n      - '.github/workflows/deploy-site.yml'\n      - '.github/workflows/release-site.yml'\n      - 'docs/**'\n      - 'CLAUDE.md'\n  pull_request:\n\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n\njobs:\n  test:\n    steps:\n      - run: ./heroes test tests/harness/main.hero\n"
 
 function fixture_present() -> [str]
-    return ["docs/notes.md", "docs/panel/001-x.md", "CLAUDE.md", "tests/harness/main.hero"]
+    return [
+        "docs/notes.md"
+        "docs/panel/001-x.md"
+        "CLAUDE.md"
+        "tests/harness/main.hero"
+        "site/src/html/index.html"
+        ".github/workflows/deploy-site.yml"
+        ".github/workflows/release-site.yml"
+    ]
 
 function fixture_verdict(sources: {str: str}, not_walks: [str]) -> Verdict
     return verdict(
@@ -752,6 +781,9 @@ test "a line of another shape, outside the texts, stood twice or matching nothin
     assert shape_refusal("docs/design.md") == ""
     assert shape_refusal("CLAUDE.md") == ""
     assert shape_refusal(".github/workflows/texts.yml") == ""
+    assert shape_refusal("site/**") == ""
+    assert shape_refusal(".github/workflows/deploy-site.yml") == ""
+    assert shape_refusal(".github/workflows/release-site.yml") == ""
     assert shape_refusal("docs/*") != ""
     assert shape_refusal("*.md") != ""
     assert shape_refusal("/docs/**") != ""
@@ -778,7 +810,7 @@ test "a line of another shape, outside the texts, stood twice or matching nothin
         substr: "`ROADMAP.md` in .github/workflows/texts.yml's `paths:` matches no path"
     )
 
-test "the two lists are one, ci.yml's paths-ignore without the site's lines and texts.yml's paths"
+test "the two lists are one, ci.yml's paths-ignore and texts.yml's paths, the site's lines among them"
     sources: {str: str} @= {}
     sources["tests/harness/main.hero"] @ "use shell\n"
     more = strings.split_text(text: fixture_code(), separator: "      - 'CLAUDE.md'\n").join(
@@ -825,6 +857,41 @@ test "the workflows disagree where the groups are one, the guard reads nothing o
     assert strings.contains(
         s: workflow_refusals(texts: alone, code: fixture_code())[0],
         substr: "does not run the net's own tests"
+    )
+
+# Defect 2617: ci.yml ignored the site's three lines and texts.yml did not run
+# on them, and this check held the two lists one only without those lines, so
+# a push changing a page of the site or one of its two workflows alone was
+# judged by the site's build and by no `unseen`, which reads every file of the
+# three. A texts.yml without them is refused by each line, and once they are
+# texts a heavy module that names a page is refused as a heavy module naming a
+# document is.
+test "fixedbugs: the site's lines that ci.yml ignores are run by texts.yml, and a heavy read of the site is refused (defect 2617)"
+    sources: {str: str} @= {}
+    sources["tests/harness/main.hero"] @ "use shell\n"
+    before = strings.split_text(text: fixture_texts(), separator: "      - 'site/**'\n      - '.github/workflows/deploy-site.yml'\n      - '.github/workflows/release-site.yml'\n").join(
+        ""
+    )
+    v = verdict(present: fixture_present(), sources: sources, texts: before, code: fixture_code(), not_walks: [])
+    assert v.refused.len() == 3
+
+    for line in SITE_IGNORED
+        said: bool @= false
+
+        for told in v.refused
+            if strings.contains(s: told, substr: "ignores `" + line + "` and .github/workflows/texts.yml does not run on it")
+                said @ true
+
+        assert said
+
+    assert fixture_verdict(sources: sources, not_walks: []).refused.len() == 0
+    sources["tests/harness/main.hero"] @ "use suite_corpus\n"
+    sources["tests/harness/suite_corpus.hero"] @ "function page() -> str?\n    return read_file(\"site/src/html/index.html\")\n"
+    read = fixture_verdict(sources: sources, not_walks: [])
+    assert read.refused.len() == 1
+    assert strings.contains(
+        s: read.refused[0],
+        substr: "tests/harness/suite_corpus.hero names `site/src/html/index.html`, which the text `site/**` matches"
     )
 
 test "code_of leaves out test blocks and comments, and literals_of reads what grep -oE '\"[^\" ]+\"' reads"

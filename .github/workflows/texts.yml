@@ -1,9 +1,10 @@
 # The texts, on one machine.
 #
-# A push that changes the documentation, the roadmap, the contract or the
-# README starts this workflow, and a push that changes nothing else starts no
-# other: `.github/workflows/ci.yml` ignores exactly these paths, beside the
-# site's three, and runs the whole matrix on everything else. The author's
+# A push that changes the documentation, the roadmap, the contract, the
+# README or the site starts this workflow, and a push that changes nothing else
+# starts no run of `.github/workflows/ci.yml`, which ignores exactly these
+# paths and runs the whole matrix on everything else; a push of the site
+# starts `.github/workflows/deploy-site.yml` too, which builds it. The author's
 # words of 2026-12-02: at about 16:42, meant as *do it now, before the tag*,
 # on the ask *build everything only when the compiler, the examples or other
 # code are touched, and not when the documentation or the roadmap are*; at
@@ -17,13 +18,24 @@
 # judging the code pushed before it; this workflow's group is its own, so a
 # push of texts cancels only an older run of the texts.
 #
-# **The paths below are ci.yml's `paths-ignore` without the site's three**,
-# and `records/texts` (`tests/harness/text_scope.hero`) refuses the two lists
+# **The paths below are ci.yml's `paths-ignore`, every line of it**, and
+# `records/texts` (`tests/harness/text_scope.hero`) refuses the two lists
 # where they differ, refuses a line other than an exact path or `dir/**` under
-# `docs/`, a `.md` file at the root or this file, and refuses the list where a
-# suite or a module of the compiler that this workflow does not run names a
-# path it matches. This file is among them, so a change to it alone runs it
-# and not ci.yml, as a change to the site's workflow runs the site's build.
+# `docs/`, a `.md` file at the root, this file or one of the site's three
+# lines, and refuses the list where a suite or a module of the compiler that
+# this workflow does not run names a path it matches. This file is among
+# them, so a change to it alone runs it and not ci.yml.
+#
+# **The site's three lines are among them since defect 2617** (2026-12-04):
+# until then this list was ci.yml's without `site/**`,
+# `.github/workflows/deploy-site.yml` and `.github/workflows/release-site.yml`,
+# so a push changing only those was judged by the site's build alone, while
+# `unseen` reads every file of the three (an invisible character in a
+# workflow or a page reached the trunk unjudged until a later push ran the
+# net), `records` the pages under `site/src/html/` (`superseded.hero`) and
+# `spec` `site/README.md`, whose headings a citation names; and ci.yml's
+# comment said no file under `site/` is read by the net. The price is this
+# job on every push of the site, beside its build.
 
 name: texts
 
@@ -31,6 +43,9 @@ on:
   push:
     branches: [main]
     paths:
+      - 'site/**'
+      - '.github/workflows/deploy-site.yml'
+      - '.github/workflows/release-site.yml'
       - 'docs/**'
       - 'CLAUDE.md'
       - 'README.md'
@@ -142,7 +157,9 @@ jobs:
   # 46813044611); and the four suites the map gives the texts,
   # `.claude/rules/verification.md`'s table: `records` and `unseen` for
   # `docs/**`, `spec` for `CLAUDE.md`, `ROADMAP.md` and the spec's ledger,
-  # `latency` for its own. `records/texts` holds `SUITES` and the net's own
+  # `latency` for its own; and for the site's three, `unseen` for every file,
+  # `records` for `site/src/html/` and `spec` for `site/README.md` (defect
+  # 2617). `records/texts` holds `SUITES` and the net's own
   # tests here to its own list, so the two change together.
   texts:
     name: The texts, judged by the net's own tests and the suites that read them
