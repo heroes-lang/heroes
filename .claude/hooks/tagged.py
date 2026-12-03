@@ -109,7 +109,7 @@ def verdict(where):
         return (
             "refused: this push can carry a milestone tag, and `records/tagged` is asked of it "
             "with the tag placed, by the tree's own compiler, which " + tree + " has not built. "
-            + trees.rebuild_hint(tree) + "\n" + RULE
+            + trees.rebuild_hint(tree, tree) + "\n" + RULE
         )
     done = marks.bounded([compiler, "run", HARNESS, "--", compiler, "records", TAG_CHECK], cwd=tree)
     if done is None:

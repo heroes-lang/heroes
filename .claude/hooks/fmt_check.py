@@ -121,8 +121,9 @@ FLOOR = 5.0
 LAYER ="(layer 0, `.claude/rules/verification.md` § A suite is the last judge, CL-079)"
 
 # The roots whose files are asked whether a `defect NNN` they cite names a
-# defect (`credit.hero`'s `CITED_ROOTS`), and the shape of one.
-CITED_ROOTS = ("selfhost/", "runtime/", "seed/", "tests/")
+# defect (`credit.hero`'s `CITED_ROOTS`), the compiler's directory being the
+# tree's own (`trees.compiler_dir`), and the shape of one.
+CITED_ROOTS = ("runtime/", "seed/", "tests/")
 CITES = re.compile(rb"(?i)defects?[ -][0-9]")
 
 
@@ -179,7 +180,7 @@ def told(place, refusals):
         place.shown + " was refused by a compiler older than its tree: " + place.compiler
         + " was built at " + trees.stamp(built) + ", before " + where + " was written at "
         + trees.stamp(wrote) + ", so the refusal may be that compiler's age rather than the "
-        "file. Rebuild it in " + place.home + ", " + trees.rebuild_hint(where)
+        "file. Rebuild it in " + place.home + ", " + trees.rebuild_hint(where, place.home)
         + ", and write the file again. What the older compiler said:\n"
         + "\n".join(said or "(nothing; its canonical form differs from the file)" for _verdict, said in refusals)
     )
@@ -220,7 +221,8 @@ def asks_records(place, text):
     (`credit.defects_cited`)."""
     if place.rel is None:
         return False
-    return place.rel.startswith(CITED_ROOTS) and CITES.search(text) is not None
+    roots = (trees.compiler_dir(place.tree) + "/",) + CITED_ROOTS
+    return place.rel.startswith(roots) and CITES.search(text) is not None
 
 
 def records_rows(compiler, root, rel, limit):
@@ -366,9 +368,10 @@ def main():
     #    file for a harness module, each in the tree the file stands in, of a
     #    file that parses, canonical or not.
     check = None
-    if parses and place.under("selfhost/"):
-        check = ask(compiler, ["check", "selfhost/main.hero"], place.tree)
-        subject = "selfhost/main.hero, with " + place.shown + " as written,"
+    home = trees.compiler_dir(place.tree)
+    if parses and place.under(home + "/"):
+        check = ask(compiler, ["check", home + "/main.hero"], place.tree)
+        subject = home + "/main.hero, with " + place.shown + " as written,"
     elif parses and place.under("tests/harness/"):
         check = ask(compiler, ["check", place.rel], place.tree)
         subject = place.shown
@@ -378,7 +381,7 @@ def main():
     # 4. A module's growths and appends, asked of `layout` narrowed to it
     #    where a line might be one (defect 215, `ceiling.might_grow`), within
     #    what the hook's budget leaves after the checks above.
-    if parses and place.under("selfhost/") and place.rel.endswith(".hero") and ceiling.might_grow(shaped, ceiling.slow_appends(place.tree)):
+    if parses and place.under(home + "/") and place.rel.endswith(".hero") and ceiling.might_grow(shaped, ceiling.slow_appends(place.tree)):
         limit = left()
         rows = ceiling.layout_rows(compiler, place.tree, place.rel, limit) if limit is not None else None
         if rows:

@@ -43,11 +43,10 @@ import re
 import subprocess
 from operator import mul
 
+import trees
+
 M = 2147483647
 CHUNK = 1 << 16
-SOURCE_DIR = "selfhost"
-ROOT = os.path.join(SOURCE_DIR, "main.hero")
-LIBRARY = os.path.join(SOURCE_DIR, "library_source.hero")
 USE = re.compile(r"^[ \t]*use[ \t]+([A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)")
 ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "\\": "\\", '"': '"', "'": "'"}
 
@@ -212,8 +211,15 @@ def sources_key(root, library, runtime):
 
 
 def tree_sources(tree):
-    """The key of the compiler `tree` builds from its own sources."""
-    return sources_key(os.path.join(tree, ROOT), os.path.join(tree, LIBRARY), runtime_of(tree))
+    """The key of the compiler `tree` builds from its own sources, its root and
+    its library read from the directory the tree keeps its compiler in
+    (`trees.compiler_dir`), whose own name reaches no row of the key."""
+    directory = os.path.join(tree, trees.compiler_dir(tree))
+    return sources_key(
+        os.path.join(directory, "main.hero"),
+        os.path.join(directory, "library_source.hero"),
+        runtime_of(tree),
+    )
 
 
 def compiler_said(compiler, cwd):

@@ -82,14 +82,16 @@ function carries_tag(rest: [str]) -> bool
 
     return false
 
-# How to rebuild a tree's compiler, as the Python hooks name it for `where`.
-function rebuild_hint(where: str) -> str
+# How to rebuild a tree's compiler, as the Python hooks name it for `where`,
+# a path in `tree`, whose own directory the source is built from.
+function rebuild_hint(where: str, tree: str) -> str
+    directory = trees.compiler_dir(tree)
     from_seed = "`clang -I runtime seed/heroes.c runtime/runtime.c -o heroes`"
-    from_source = "`./heroes build selfhost/main.hero -o heroes`"
+    from_source = "`./heroes build " + directory + "/main.hero -o heroes`"
 
-    if pystr.opens(s: where, prefix: "selfhost")
+    if pystr.opens(s: where, prefix: directory + "/") || where == directory
         return from_source + " (the source as it stands), or " + from_seed
-    return from_seed + ", then " + from_source + " if `selfhost/` moved too"
+    return from_seed + ", then " + from_source + " if `" + directory + "/` moved too"
 
 # The answer to a push from `where` that can carry an `m-*` tag.
 function verdict(where: str) -> answer.Answer
@@ -103,7 +105,7 @@ function verdict(where: str) -> answer.Answer
 
     if !trees.runnable(trees.compiler_of(tree))
         return .refused(
-            reason: "refused: this push can carry a milestone tag, and `records/tagged` is asked of it with the tag placed, by the tree's own compiler, which " + tree + " has not built. " + rebuild_hint(tree) + "\n" + RULE
+            reason: "refused: this push can carry a milestone tag, and `records/tagged` is asked of it with the tag placed, by the tree's own compiler, which " + tree + " has not built. " + rebuild_hint(where: tree, tree: tree) + "\n" + RULE
         )
     return .unwritten(rule: "`records/tagged`, asked of the harness before a push that can carry a milestone tag")
 
@@ -112,5 +114,5 @@ test "tagged: the pushes that can carry a milestone tag"
     assert carries_tag(["origin", "tag", "m-y"]) && !carries_tag(["origin", "tag", "v1"]) && !carries_tag(["origin", "main"])
     assert carries_tag(["--repo=origin", "m-x"]) && !carries_tag(["m-x"]) && carries_tag(["-o", "x", "origin", "--", "m-z"])
     assert milestone_ref("refs/tags/m-a") && !milestone_ref("main")
-    assert pystr.opens(s: rebuild_hint("/t"), prefix: "`clang") && pystr.opens(s: rebuild_hint("selfhost/x"), prefix: "`./heroes")
+    assert pystr.opens(s: rebuild_hint(where: "/t", tree: ""), prefix: "`clang") && pystr.opens(s: rebuild_hint(where: "compiler/x", tree: ""), prefix: "`./heroes")
     assert verdict("") == .none && verdict("/") == .none

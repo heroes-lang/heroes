@@ -38,11 +38,37 @@ import os
 import time
 
 SEED = os.path.join("seed", "heroes.c")
-SOURCES = (SEED, "selfhost", "runtime")
 # A build and the write of its newest source can share a second on a
 # filesystem that keeps whole seconds; the guard has allowed this since
 # 2026-09-29.
 SLACK = 1.0
+
+# THE COMPILER'S DIRECTORY IS ASKED OF THE TREE, since 2026-12-03. It is
+# `selfhost/` until M-compiler-layout step 5 names it `compiler/`, and these
+# hooks run from the main checkout over every tree a session touches, a lane
+# opened on the other side of the rename among them, so a constant judges one
+# of the two wrongly while both stand: measured 2026-12-03, the main checkout's
+# guard refused a harness run in the renamed lane, its mirror unable to read
+# the lane's `selfhost/main.hero`. So each tree answers for itself: the first
+# of these it holds as a directory, the new name first; the first where it
+# holds neither, which is what a fresh tree is given.
+COMPILER_DIRS = ("compiler", "selfhost")
+
+
+def compiler_dir(tree):
+    """The directory `tree` keeps its compiler in, relative to the tree: the
+    first of `COMPILER_DIRS` the tree holds, else the first."""
+    if tree is not None:
+        for name in COMPILER_DIRS:
+            if os.path.isdir(os.path.join(tree, name)):
+                return name
+    return COMPILER_DIRS[0]
+
+
+def sources_of(tree):
+    """The sources a compiler of `tree` is built from, relative to it: the
+    seed, the compiler's directory and the runtime."""
+    return (SEED, compiler_dir(tree), "runtime")
 
 
 def tree_of(path):
@@ -76,7 +102,7 @@ def newest_source(tree, besides=None):
     path relative to the tree; (0.0, None) when there is none."""
     left_out = os.path.abspath(besides) if besides else None
     newest, where = 0.0, None
-    for entry in SOURCES:
+    for entry in sources_of(tree):
         top = os.path.join(tree, entry)
         if os.path.isfile(top):
             candidates = [top]
@@ -117,11 +143,13 @@ def stamp(seconds):
     return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(seconds))
 
 
-def rebuild_hint(where):
-    """How to rebuild a compiler older than `where`: from the seed when the
-    seed or the runtime moved, from the source when only `selfhost/` did."""
+def rebuild_hint(where, tree=None):
+    """How to rebuild a compiler older than `where`, a path in `tree`: from
+    the seed when the seed or the runtime moved, from the source when only the
+    compiler's directory did, the directory being `tree`'s own."""
+    directory = compiler_dir(tree)
     from_seed = "`clang -I runtime seed/heroes.c runtime/runtime.c -o heroes`"
-    from_source = "`./heroes build selfhost/main.hero -o heroes`"
-    if where.startswith("selfhost"):
+    from_source = "`./heroes build " + directory + "/main.hero -o heroes`"
+    if where.startswith(directory + "/") or where == directory:
         return from_source + " (the source as it stands), or " + from_seed
-    return from_seed + ", then " + from_source + " if `selfhost/` moved too"
+    return from_seed + ", then " + from_source + " if `" + directory + "/` moved too"
