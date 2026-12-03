@@ -8,17 +8,27 @@
 # Cause: the end of `main` read the heap's balance first. The thread table is
 # asked before every balance, the handle's among them, so the thread is told
 # as the program's mistake and named by the library function that started it.
+# Ordered since 2026-12-03 (defect 2863): the thread slept 1 s and `main`
+# 200 ms, so whether it still ran when `main`
+# returns was a race a loaded leg could
+# lose. The thread now says where it stands (`worker_reached`) and is held
+# there on what nothing ever gives it (`hold`), and `main` waits until it
+# stands there (`wait_reached`): still running, holding its `str`, on every
+# leg and at every level.
 use waited
 
-extern "unistd.h"
-    function usleep(useconds: u32) -> i32
+extern "fixedbugs-2863-a-thread-ordered-by-what-it-waits-on.h"
+    function worker_reached() -> i64
+    function wait_reached() -> i64
+    function hold() -> i64
 
 function busy(n: i64) -> i64
     word = "held by a thread " + n.to_str()
-    _ = usleep(useconds: 1000000)
+    _ = worker_reached()
+    _ = hold()
     return word.len()
 
 function main()
     t = waited.start(body: busy, arg: 7)
-    _ = usleep(useconds: 200000)
+    _ = wait_reached()
     print("started ", t.handle, ", never waited for, still running")

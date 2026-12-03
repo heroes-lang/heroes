@@ -1,0 +1,2 @@
+started 0, finished late, never joined
+!panic: 1 thread(s) never waited for when `main` returned, 0 of them still running — every thread a program starts is waited for before `main` returns, and this program is missing that many

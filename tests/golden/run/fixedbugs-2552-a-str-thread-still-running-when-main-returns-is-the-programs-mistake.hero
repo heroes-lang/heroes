@@ -5,8 +5,17 @@
 # counted, and alive on the thread nobody joined.
 # Cause: the balance was read before the thread table. A thread of either door
 # nobody joins is told as the program's mistake (spec § 13).
-extern "unistd.h"
-    function usleep(useconds: u32) -> i32
+# Ordered since 2026-12-03 (defect 2863): the thread slept 2 s and `main`
+# 200 ms, so whether it still ran when `main`
+# returns was a race a loaded leg could
+# lose. The thread now says where it stands (`worker_reached`) and is held
+# there on what nothing ever gives it (`hold`), and `main` waits until it
+# stands there (`wait_reached`): still running, holding its `str`, on every
+# leg and at every level.
+extern "fixedbugs-2863-a-thread-ordered-by-what-it-waits-on.h"
+    function worker_reached() -> i64
+    function wait_reached() -> i64
+    function hold() -> i64
 
 extern "hero_os.h"
     function hero_thread_spawn_str(body: (function(str) -> str), arg: str) -> i64
@@ -14,11 +23,11 @@ extern "hero_os.h"
 
 function busy(s: str) -> str
     word = "held by a thread: " + s
-    _ = usleep(useconds: 1000000)
-    _ = usleep(useconds: 1000000)
+    _ = worker_reached()
+    _ = hold()
     return word
 
 function main()
     handle = hero_thread_spawn_str(body: busy, arg: "seven")
-    _ = usleep(useconds: 200000)
+    _ = wait_reached()
     print("started ", handle, ", never joined, still running")

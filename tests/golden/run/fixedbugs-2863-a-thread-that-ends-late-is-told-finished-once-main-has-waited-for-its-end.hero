@@ -1,0 +1,31 @@
+# Fixed 2026-12-03, defect 2863: a thread that finishes LATE, as a loaded leg
+# runs one, and a `main` ordered against the thread's end rather than a clock.
+# Symptom: defect 2552's case of a finished thread ordered `main` by a 500 ms
+# sleep; with its thread 700 ms late, as here, the end of `main` read `1 of
+# them still running` where the case says 0 (the lane's reproduction, its
+# thread delayed by the `usleep` below).
+# Cause: a sleep orders nothing. The thread says it is done (`worker_reached`)
+# and `main` waits for its END (`wait_ended`, the system's join of it, which
+# follows the runtime's mark), so the 700 ms change nothing.
+extern "unistd.h"
+    function usleep(useconds: u32) -> i32
+
+extern "fixedbugs-2863-a-thread-ordered-by-what-it-waits-on.h"
+    function worker_reached() -> i64
+    function wait_ended() -> i64
+
+extern "hero_os.h"
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+
+function late(n: i64) -> i64
+    _ = usleep(useconds: 700000)
+    word = "held by a thread " + n.to_str()
+    _ = worker_reached()
+    return word.len()
+
+function main()
+    handle = hero_thread_spawn(body: late, arg: 7)
+
+    if wait_ended() != 0
+        print("the system refused to wait for the thread's end")
+    print("started ", handle, ", finished late, never joined")
