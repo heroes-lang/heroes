@@ -101,7 +101,7 @@ record Absence
 # alone* reads every module of the net for the pieces below.
 #
 # The renderer writes a headline `error[<code>]: <message>` and a note
-# `  note: <note>` (`selfhost/diag_render.hero`).
+# `  note: <note>` (`compiler/diag_render.hero`).
 constant HEADER_CODE: str
     "ffi_missing_header"
 
@@ -192,9 +192,9 @@ record Spelling
     heard: str
 
 function spellings() -> [Spelling]
-    build = "selfhost/emit/ffi_build.hero"
-    reach = "selfhost/emit/header_reach.hero"
-    answer = "selfhost/cli/pkgconfig_answer.hero"
+    build = "compiler/emit/ffi_build.hero"
+    reach = "compiler/emit/header_reach.hero"
+    answer = "compiler/cli/pkgconfig_answer.hero"
     return [
         Spelling(file: build, heard: "\"" + HEADER_CODE + "\"")
         Spelling(file: reach, heard: "\"" + HEADER_CODE + "\"")
@@ -202,7 +202,7 @@ function spellings() -> [Spelling]
         Spelling(file: build, heard: "\"" + PACKAGE_HEAD + "\"")
         Spelling(file: build, heard: "\"`\" + header + \"" + HEADER_CLOSE + HEADER_LOOKED + "\"")
         Spelling(file: reach, heard: "\"`\" + missing + \"" + HEADER_CLOSE + OWNER_OPEN + "\" + owner.header + \"" + OWNER_CLOSE + OWNER_TAIL + "\"")
-        Spelling(file: "selfhost/emit/ffi_lookup.hero", heard: "\"" + strings.without_suffix(text: PACKAGE_MARK, suffix: "`") + "\"")
+        Spelling(file: "compiler/emit/ffi_lookup.hero", heard: "\"" + strings.without_suffix(text: PACKAGE_MARK, suffix: "`") + "\"")
         Spelling(file: answer, heard: "\"" + PACKAGE_MARK + "\" + pkgconfig + \"" + PACKAGE_CLOSE + "\"")
         Spelling(file: answer, heard: "\"" + PACKAGE_MARK + "\" + pkgconfig + \"" + INSTALLED_CLOSE + "\"")
         Spelling(file: answer, heard: "\"" + PACKAGE_MARK + "\" + pkgconfig + \"" + UNASKED_CLOSE + as_written(TOOL_OPEN) + "\" + pkgconfig + \"" + as_written(TOOL_CLOSE) + "\\n  " + TOOL_WAY + "\"")
@@ -211,8 +211,8 @@ function spellings() -> [Spelling]
         Spelling(file: answer, heard: "\"\\n  " + NOT_INSTALLED_WAY + "\"")
         Spelling(file: answer, heard: "way: str @= \"" + INSTALLED_WAY + "\"")
         Spelling(file: answer, heard: "way @ \"" + SILENT_WAY + "\"")
-        Spelling(file: "selfhost/diag_render.hero", heard: "\"" + NOTE + "\"")
-        Spelling(file: "selfhost/diag_render.hero", heard: "\"[\" + d.code + \"]: \"")
+        Spelling(file: "compiler/diag_render.hero", heard: "\"" + NOTE + "\"")
+        Spelling(file: "compiler/diag_render.hero", heard: "\"[\" + d.code + \"]: \"")
     ]
 
 # `text` as a Heroes string literal spells it between its quotes: a backslash,
@@ -620,12 +620,12 @@ function listed(names: [str], name: str) -> bool
     return false
 
 # The words clang searches with to answer for a header, as the compiler's own
-# search reaches them (`selfhost/cli/compiling.hero`'s `search_words`): the
+# search reaches them (`compiler/cli/compiling.hero`'s `search_words`): the
 # runtime's directory first (defect 2324), each package's compile words and
 # the case's own. The `--include` directories are the one part left out, since
 # the harness passes none; a narrower search could only fail to refute an
 # absence the compiler named, never name one. None of the compiler's own
-# flags moves the search (`selfhost/cli/flags.hero`, read 2026-10-04: no
+# flags moves the search (`compiler/cli/flags.hero`, read 2026-10-04: no
 # `-isystem`, no `--target`).
 # `hint` is `HEROES_RUNTIME` as `runtime_hint` reads it.
 function searched(scratch: str, dir: str, bound: Binds, hint: str?) -> [str]?
@@ -681,7 +681,7 @@ function asked(scratch: str, search: [str], one: Absence) -> str?
     # A package, not installed or installed with its flags out of reach: the
     # flags must be refused here, and whether `pkg-config` reads the package
     # itself must agree with the headline (defect 292). It is asked in the two
-    # spellings the compiler asks it in (`selfhost/cli/pkgconfig_answer.hero`'s
+    # spellings the compiler asks it in (`compiler/cli/pkgconfig_answer.hero`'s
     # `installed`); a `.pc` that only its third question, the search path, finds
     # reads as not installed here, so a compiler saying *installed* of one is
     # judged, a red and never a skip.
@@ -1005,7 +1005,7 @@ function closing(rows: [str], from: i64) -> i64?
 
 # This machine's answer for `package`, as the compiler's notes carry it under
 # the headline `kind` names, asked with the compiler's own words
-# (`selfhost/cli/libraries.hero`'s `resolve_pkgconfigs`).
+# (`compiler/cli/libraries.hero`'s `resolve_pkgconfigs`).
 function quotation(scratch: str, package: str, kind: str) -> [str]?
     ran = shell.attempted(scratch: scratch, program: "pkg-config", words: ["pkg-config", "--cflags", "--libs", "--", package])?
 
@@ -1031,7 +1031,7 @@ function quoted_notes(answer: str, kind: str) -> [str]
 # `pkg-config`'s complaint as the compiler reads it before it words a note:
 # `\r\n` read as one line end where the bytes enter (`pkgconfig_answer.complaint`,
 # defect 285), then its ends trimmed of spaces, tabs and line ends (`worded`,
-# `selfhost/cli/strings.hero`'s `trimmed`), a lone return kept. Until defect 328
+# `compiler/cli/strings.hero`'s `trimmed`), a lone return kept. Until defect 328
 # the trim came first here, so the last `\r\n` lost its `\n` and left a return
 # the compiler no longer writes.
 function said_of(answer: str) -> str
@@ -1040,8 +1040,8 @@ function said_of(answer: str) -> str
 # `pkg-config`'s complaint as the compiler's notes carry it: nothing said is
 # the note that says so (defect 326); else `pkg-config said: ` and the
 # complaint, each control character but a line end written by its code
-# (`selfhost/cli/shell_split.hero`'s `shown`), then each line trimmed of spaces
-# and tabs and kept where it holds anything (`selfhost/emit/ffi_lookup.hero`'s
+# (`compiler/cli/shell_split.hero`'s `shown`), then each line trimmed of spaces
+# and tabs and kept where it holds anything (`compiler/emit/ffi_lookup.hero`'s
 # `lines` and `trimmed`, read by `ffi_build.pkgconfig_problem`).
 function notes_of(answer: str) -> [str]
     said = said_of(answer)
@@ -1145,14 +1145,14 @@ constant NOWHERE: str
     "heroes-a-header-no-machine-has.h"
 
 # The compiler's words for a header clang did not find, as
-# `selfhost/emit/ffi_build.hero` writes them, `tail` after the header's close
+# `compiler/emit/ffi_build.hero` writes them, `tail` after the header's close
 # and `at` the place it is told at.
 function missing_header_said(header: str, tail: str, at: str) -> str
     return header_open() + header + HEADER_CLOSE + tail + "\n  at " + at + "\n"
 
 # Where the compiler tells that a header is not on the include path,
 # `<line>:<column>` in `source`: the first declaration of the first group
-# naming `header`, as `selfhost/emit/ffi_lookup.hero`'s `group_head` answers
+# naming `header`, as `compiler/emit/ffi_lookup.hero`'s `group_head` answers
 # (and for a header another includes, the group naming that other,
 # `header_reach.hero`'s owner). A declaration is the first line under the
 # group's head that is indented and holds code, so a comment above it, its
@@ -1199,8 +1199,8 @@ function header_said(path: str, source: str, header: str) -> str?
     return ok(missing_header_said(header: header, tail: HEADER_LOOKED, at: path + ":" + place))
 
 # The compiler's headline for a package `pkg-config` does not know, told at
-# `at`, as `selfhost/cli/pkgconfig_answer.hero`'s `worded` and
-# `selfhost/emit/ffi_build.hero`'s `pkgconfig_problem` write it, notes left out.
+# `at`, as `compiler/cli/pkgconfig_answer.hero`'s `worded` and
+# `compiler/emit/ffi_build.hero`'s `pkgconfig_problem` write it, notes left out.
 function package_said(package: str, at: str) -> str
     return package_open() + package + PACKAGE_CLOSE + "\n  at " + at + "\n"
 
@@ -1453,7 +1453,7 @@ test "pkg-config is asked as the compiler asks it, and a pkg-config that runs re
 # DEFECT 328's witness for defect 292's headline: a package installed whose
 # flags `pkg-config` cannot give is the machine's answer only where it reads the
 # package and refuses its flags. A `.pc` named by its path is read as that file
-# by every `pkg-config` measured (`selfhost/cli/libraries.hero`'s test of defect
+# by every `pkg-config` measured (`compiler/cli/libraries.hero`'s test of defect
 # 292), so one requiring a package no machine has is installed and out of
 # reach here; a package no machine has is neither, so a compiler calling it
 # installed is refuted, and one calling the `.pc` not installed is too.
@@ -1760,7 +1760,7 @@ test "a package answering words the list holds builds and runs, and the words be
 # 2.44, LLD 22.1.8, aarch64 and x86-64). That is a claim about the world, so the
 # day a toolchain writes the other tag (`--disable-new-dtags` is the word that
 # moves it, and upstream GNU ld's own default) this fires, naming what depends on
-# it: `selfhost/cli/pkgconfig_words.hero`'s `restates`. Where no `readelf` reads
+# it: `compiler/cli/pkgconfig_words.hero`'s `restates`. Where no `readelf` reads
 # the binary, as on macOS, there is nothing to ask and the case returns.
 test "an admitted -Wl,-rpath leaves a RUNPATH where readelf reads the binary, the tag the left-out word restates (panel 198)"
     if !shell.can_run_scripts()
@@ -2811,7 +2811,7 @@ function built_said(scratch: str, compiler: str, path: str, source: str, bin: st
 # A stand-in `pkg-config` in `dir`: it reads no package installed, or every
 # one where `installed`, has no search path of its own, and refuses every
 # package's flags with `answer` on stderr, as the compiler asks each
-# (`selfhost/cli/libraries.hero`, `selfhost/cli/pkgconfig_answer.hero`).
+# (`compiler/cli/libraries.hero`, `compiler/cli/pkgconfig_answer.hero`).
 function stand_in(dir: str, answer: str, installed: bool) -> ()?
     shell.mkdir_all(dir)?
     write_file(path: dir + "/answer.txt", text: answer)?

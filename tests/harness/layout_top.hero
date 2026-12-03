@@ -4,7 +4,7 @@
 # answer of 2026-11-13, *a rule and its check*, so the top stops growing back).
 #
 # Until that day nothing decided which module may stand at the top of
-# `selfhost/`: M-selfhost-nesting (2026-09-02) had nested the subsystems, and
+# `compiler/`: M-selfhost-nesting (2026-09-02) had nested the subsystems, and
 # every module written since for the lexer's or the checker's messages was born
 # at the top, 129 of them on 2026-11-09 (`1517fae51`) and 138 on 2026-12-02.
 # And one `use` line, `pkgconfig_head.hero`'s `use cursor`, had made the walk
@@ -418,10 +418,10 @@ function lexical_reach(uses: {str: [str]}) -> {str: bool}
     return seen
 
 test "module_of spells a path as its use line does, and names nothing outside the root"
-    assert module_of(root: "selfhost", path: "selfhost/lex/scan.hero") == "lex/scan"
-    assert module_of(root: "selfhost", path: "selfhost/main.hero") == "main"
-    assert module_of(root: "selfhost", path: "tests/harness/main.hero") == ""
-    assert module_of(root: "selfhost", path: "selfhost/README.md") == ""
+    assert module_of(root: "compiler", path: "compiler/lex/scan.hero") == "lex/scan"
+    assert module_of(root: "compiler", path: "compiler/main.hero") == "main"
+    assert module_of(root: "compiler", path: "tests/harness/main.hero") == ""
+    assert module_of(root: "compiler", path: "compiler/README.md") == ""
 
 test "uses_in reads the use lines and leaves an alias out"
     assert uses_in("# use comment\nuse token\nuse lex/scan as sc\n\nfunction f()\n    _ = 0\n") == ["token", "lex/scan"]
@@ -525,14 +525,14 @@ test "reaching_through: a module of the parser the layer reaches is told, and on
 # The premise `PARSER` rests on, asked of the world: the modules it names are
 # the parser's today. A rename of one turns this red, naming which.
 test "PARSER's names are the parser's modules in the tree"
-    cursor = read_file("selfhost/cursor.hero")
+    cursor = read_file("compiler/cursor.hero")
     assert !cursor.is_err()
     assert strings.contains(s: cursor.must(), substr: "\nrecord Cursor\n")
-    tree = read_file("selfhost/ast.hero")
+    tree = read_file("compiler/ast.hero")
     assert !tree.is_err()
-    door = read_file("selfhost/parse.hero")
+    door = read_file("compiler/parse.hero")
     assert !door.is_err()
-    knot = read_file("selfhost/grammar_expr.hero")
+    knot = read_file("compiler/grammar_expr.hero")
     assert !knot.is_err()
-    group = read_file("selfhost/parse/group_head.hero")
+    group = read_file("compiler/parse/group_head.hero")
     assert !group.is_err()

@@ -1,4 +1,4 @@
-- [ ] **M-readable-bytes exit quiz** | A new built-in was added to the inventory table and one assertion caught a mistake worse than the count. **Before reading: the table lists forty names. The first draft inserted the new one alphabetically, beside `to_f32`. Predict what broke.** | `selfhost/inventory.hero`, the module doc and the count test
+- [ ] **M-readable-bytes exit quiz** | A new built-in was added to the inventory table and one assertion caught a mistake worse than the count. **Before reading: the table lists forty names. The first draft inserted the new one alphabetically, beside `to_f32`. Predict what broke.** | `compiler/inventory.hero`, the module doc and the count test
 
     **Where to look after answering:** the module's own doc — *"`Ref`'s builtin
     case carries an INDEX into this table, so the order is meaning"* — and the

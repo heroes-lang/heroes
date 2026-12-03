@@ -6,7 +6,7 @@
 # WIDTH SPACE, three times in one sitting, each found only by a scan somebody
 # thought to run (panel 192's historian and critic). Since that sitting the
 # compiler refuses such characters in a program's strings and comments
-# (`selfhost/lex/raw_refusal.hero`); nothing read the documents, the issues, the
+# (`compiler/lex/raw_refusal.hero`); nothing read the documents, the issues, the
 # specification or the contract, where a reader is a person or a model too.
 #
 # WHAT IS REFUSED, each a fact about the code point:
@@ -131,7 +131,7 @@ function known() -> [Found]
 # the codes it carries, in decimal (M-rebel-library's landing, 2026-11-20).
 # A string writes such a character only as itself: `\u{200b}` is refused,
 # `escape_not_needed`, since one character has one spelling and this one
-# needs no escape (`selfhost/lex/code_escape.hero`), and a constant's body, where
+# needs no escape (`compiler/lex/code_escape.hero`), and a constant's body, where
 # these tables stand, may call nothing that would build it from bytes,
 # `constant_body`. Measured that day with the round's compiler on each of
 # the thirteen this file's header names: written as itself in a string, each

@@ -34,7 +34,7 @@ number. Corpus material is labelled and never enters the held-out set
 **Re-ordered and re-scoped 2026-10-14, by the author's instruction**: this row
 moves from 73 to 69, ahead of the packages (`docs/roadmap/scheduling.md`). The
 sentence above that makes it depend on M-core-packages' HTTP client no longer
-holds: `selfhost/cli/refresh.hero` already reaches an HTTPS API by spawning
+holds: `compiler/cli/refresh.hero` already reaches an HTTPS API by spawning
 `curl`, and `examples/curl` binds libcurl with no language change. Four
 findings of the re-ordering's reviews change what it measures, each to be
 settled by a sitting on Part 11:
@@ -47,7 +47,7 @@ settled by a sitting on Part 11:
   green and the silent failures are secondary.
 - **The control arm is not what Part 11 says**: it lists a non-exhaustive
   `match` among the checks `--permissive` disables, and `non_exhaustive` is
-  not in `selfhost/diag.hero`'s `is_thesis_rule`. Settled in
+  not in `compiler/diag.hero`'s `is_thesis_rule`. Settled in
   M-rechecked-issues, before any task is frozen.
 - **The strongest claim is the gap between models**: whether the rules narrow
   the distance between a small model and a large one (Haiku 5.5 at $0.10 and
@@ -111,7 +111,7 @@ the sitting and the steps start from them:
   convenes), and the author's verdict is a reading of the sitting.
 
 **Three facts of the tree, measured at the opening, that change the protocol.**
-`--permissive` is a flag of `check` alone (`selfhost/cli/table.hero:94`, in
+`--permissive` is a flag of `check` alone (`compiler/cli/table.hero:94`, in
 `check_flags`): nothing has ever built or run a permissive binary, so the
 control arm can judge a program and cannot run its hidden cases, and the primary
 outcome is not measurable there today; the route taken is `build --permissive`
@@ -119,7 +119,7 @@ outcome is not measurable there today; the route taken is `build --permissive`
 `is_thesis_rule` lists, each row motivated by what the most common permissive
 language does, for the held-out run, and the judge-only control, declared
 biased, for the trial. `check` speaks one stage at a time
-(`selfhost/cli/check.hero:266-275`), so a program with a parse slip and a type
+(`compiler/cli/check.hero:266-275`), so a program with a parse slip and a type
 slip costs two turns in every arm: the stages spoken are recorded per sample
 and never subtracted. And no hidden-case format exists (the run goldens hold
 stdout and one ending line, `tests/harness/expectation.hero:12-17`), and the

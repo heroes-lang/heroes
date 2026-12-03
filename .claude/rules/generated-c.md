@@ -1,7 +1,7 @@
 ---
 paths:
-  - "selfhost/emit/**"
-  - "selfhost/ir/**"
+  - "compiler/emit/**"
+  - "compiler/ir/**"
   - "runtime/**"
   - "seed/**"
   - "tests/emission/**"
@@ -169,7 +169,7 @@ never appear outside the accessor's body.
 
 ## Flags, and the verdict on a clang failure
 
-**The compile-flag list is `selfhost/cli/flags.hero`, in `flags()`, and this
+**The compile-flag list is `compiler/cli/flags.hero`, in `flags()`, and this
 file states no count and no copy of it** (CL-030: that one sentence has been
 wrong three times, twice by pointing at a tree nobody builds and once by
 carrying a count in prose). `-std=gnu11` is named and not inherited (CL-013).

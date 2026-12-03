@@ -34,7 +34,7 @@
  * (defect 192). Without `_CRT_SECURE_NO_WARNINGS` MSVC's headers deprecate
  * ISO C's `getenv` and `fopen` in favour of Annex K (`runtime/runtime.c`
  * says why the switch is the documented one and not a workaround), and
- * without `_USE_MATH_DEFINES` they hide `M_PI`; `selfhost/cli/flags.hero`
+ * without `_USE_MATH_DEFINES` they hide `M_PI`; `compiler/cli/flags.hero`
  * passes both on every compile `heroes build` makes. A unit compiled any
  * other way, the seed by its own documented command or an `--emit-c` by
  * hand, had only what it says itself: the seed built on the Windows box by
@@ -788,7 +788,7 @@ typedef struct {
  * `HERO_`) or one C reserves (defect d-lane-macro-members-1, 2026-11-24). A
  * macro is expanded where the unit writes it, after its groups' headers, and a
  * name the program binds from one of them keeps the header's meaning there
- * (`selfhost/emit/macro_guard.hero`): the members were `h` and `b`, and a
+ * (`compiler/emit/macro_guard.hero`): the members were `h` and `b`, and a
  * group's `#define b 5` bound as `constant b: i64` made every unit holding a
  * literal an internal error at exit 2. So the members are `hero_header` and
  * `hero_body`, a cast is to `__INT64_TYPE__` or `__UINT64_TYPE__`, clang's
@@ -796,7 +796,7 @@ typedef struct {
  * block below takes `__builtin_offsetof` for `offsetof`, each reserved name
  * saved and given back around the groups (`heroes_reserved_open.h`). A
  * parameter's name is no such word: C puts the argument in its place (C11
- * 6.10.3.1). `selfhost/emit/guarded_names.hero`'s test holds every macro of
+ * 6.10.3.1). `compiler/emit/guarded_names.hero`'s test holds every macro of
  * the unit's own headers to this. */
 #define HERO_STR_STATIC(name, text)                                          \
     static const struct {                                                    \
@@ -952,7 +952,7 @@ void hero_stack_spell(const char *text);
 /* THE SHIM IS COMPILED AS WRITTEN (defect 2253, 2026-10-29). Every root unit
  * ends with an `int main` that calls `hero_args_set`, which installs the stack
  * guard (`parts/stack.c`), and then the program's `main` or one test
- * (`selfhost/emit/c_main.hero`). At `-O2` clang made the program's `main` part
+ * (`compiler/emit/c_main.hero`). At `-O2` clang made the program's `main` part
  * of it, so a frame larger than the stack was the shim's own, probed by its
  * prologue before the guard existed: a program holding a record of 128 MiB in
  * `main` died at 139 with nothing said, where `-O0` said `stack exhausted in
@@ -1075,7 +1075,7 @@ typedef struct {
  * signal handler of C's on this thread stands (left by a jump that may bring
  * it back, switched away from, or not seen to end), before the program's next
  * line runs. Its parameters are unnamed here, as every word this header
- * writes is one the guard saves (`selfhost/emit/guarded_names.hero`). */
+ * writes is one the guard saves (`compiler/emit/guarded_names.hero`). */
 extern _Atomic int hero_c_watched;
 void hero_c_returned(const HeroPlace *, const char *);
 
@@ -1083,7 +1083,7 @@ void hero_c_returned(const HeroPlace *, const char *);
  * OFFSETS, NEVER BY NAME (defect d-lane-macro-members2-1, 2026-11-25). A
  * member's name is a word a group's header may define, and a name the program
  * binds keeps its header's meaning after the groups
- * (selfhost/emit/macro_guard.hero), so `#define arg 5` bound as a constant made
+ * (compiler/emit/macro_guard.hero), so `#define arg 5` bound as a constant made
  * the unit's `&hero_head->arg` an internal error at exit 2, and so did
  * `answer`, `body`, `run`, `code`, `msg`, `copy`, `eq`, `hash`, `size` and
  * `elem`. So each member the unit reaches has its offset here, an enumeration
@@ -1519,7 +1519,7 @@ void hero_lend_local_name(void *, const char *, const char *);
 void hero_lend_local_give(void *);
 /* A large value's room, off its function's frame: taken in the prologue, given
  * back at the function's one exit, the last taken first (defect 2278;
- * `parts/frame.c`, `selfhost/emit/large_value.hero`). */
+ * `parts/frame.c`, `compiler/emit/large_value.hero`). */
 void *hero_frame_take(size_t bytes);
 void hero_frame_give(void *p);
 void hero_frame_give_at(void *slot); /* the same, as a cleanup: `slot` holds the pointer */

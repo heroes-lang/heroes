@@ -3,7 +3,7 @@ paths:
   - "spec/**"
   - "tests/harness/suite_spec.hero"
   - "tests/harness/spec_text.hero"
-  - "selfhost/cli/measure.hero"
+  - "compiler/cli/measure.hero"
 ---
 
 # The shape of the specification
@@ -77,7 +77,7 @@ reported as `spec/<name>`; they are written here without that prefix because
 | the fact | the instrument |
 |---|---|
 | the thirteen headings, `## N. Title`, in order, numbered from 1 with no gap | the `shape` check |
-| every `spec § N` and `§ <Title>` cited in `selfhost/` and `tests/` names a section that exists | the `anchors` check |
+| every `spec § N` and `§ <Title>` cited in `compiler/` and `tests/` names a section that exists | the `anchors` check |
 | the first fenced block after `## 13. FFI` is the sqlite example, and it runs | the spec's-example check in `tests/harness/suite_special.hero`, which finds the heading by title through `spec_text.section_named`, number or no number |
 | the `Built-ins:` sentence, one sentence, ending at `range`, at least ten names | the `offered` check |
 | every name the compiler reserves appears in a code span; no word the lexer refuses appears in one | the `named` and `rejected` checks |
@@ -151,7 +151,7 @@ the text is the only thing that changes); **then the move, measured alone**;
 **then each merge and each addition, measured alone** (`heroes measure <draft>`
 counts any file offline); **then the real count** (`heroes measure
 spec/heroes-spec.md --refresh`, whose output is pasted into
-`tests/harness/suite_spec.hero` and `selfhost/measure/pinned.hero` in one commit,
+`tests/harness/suite_spec.hero` and `compiler/measure/pinned.hero` in one commit,
 with the ledger's row). A change to a fence is compiled before it is written:
 an example in the one document a reader is told to trust is a claim, and an
 unexecuted claim expires in silence.
@@ -167,7 +167,7 @@ ranked them on a scale that does not judge them.
 
 What makes this a rule rather than a caution is that the offline route **cannot**
 reach the binding number. `--refresh` refuses every path but
-`spec/heroes-spec.md` and `CLAUDE.md` (`selfhost/measure/pinned.hero:106-112`,
+`spec/heroes-spec.md` and `CLAUDE.md` (`compiler/measure/pinned.hero:106-112`,
 panel 123 R5), so `heroes measure <draft>` reads the vendored tables and nothing
 else. A draft is therefore priced one of two ways and there is no third: **apply
 it to the real path, `--refresh`, and revert** if the sitting rejects it; or

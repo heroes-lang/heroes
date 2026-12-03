@@ -35,8 +35,8 @@ questions, each with its measurement beside it:
    POSIX branch on `sigaltstack`, `mmap` and `dladdr` and a Windows branch on
    `SetThreadStackGuarantee`; FreeRTOS has neither, and a task's stack is small.
 4. **The toolchain.** ESP-IDF ships GCC and Espressif ships a clang of its own;
-   `heroes build` spells `clang` (`selfhost/cli/clang_floor.hero`,
-   `selfhost/cli/compile.hero`), and `.claude/rules/generated-c.md` promises C11
+   `heroes build` spells `clang` (`compiler/cli/clang_floor.hero`,
+   `compiler/cli/compile.hero`), and `.claude/rules/generated-c.md` promises C11
    that clang type-checks. Whether the emitted C compiles under GCC is unrun.
 5. **`main` against `app_main`.** The emitted `main(argc, argv)` calls
    `hero_args_set` and `hero_runtime_check_leaks`, and a device has no `argv`.

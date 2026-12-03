@@ -27,7 +27,7 @@ caret, `bt` names Heroes frames at `.hero:line` (`h_dbg_total(...) at dbg.hero:1
 a local carries the author's own spelling behind an index (`h3_base = 7`), a `str`
 shows its text, and a record shows its fields (`h0_p = (f_x = 3, f_y = 4)`). `-g` was
 on every build and the object survives beside the `.c` so Darwin's DWARF resolves
-(`selfhost/cli/flags.hero`, `selfhost/cli/toolchain.hero`) — both repaired at
+(`compiler/cli/flags.hero`, `compiler/cli/toolchain.hero`) — both repaired at
 M-selfhost-port, which is why the line half exists at all. **Since panel 197
 (2026-10-07) `-g` is the `-O0` build's**, which `heroes build` and `heroes test` make,
 and `-O2`, `heroes run`'s level, carries line tables alone: there lldb still breaks on

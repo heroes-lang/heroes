@@ -454,7 +454,7 @@ property of the language, and `heroes build-site` would be the actual breach.
 
 **Syntax colouring is spans in the markup**, for the same reason. The token
 classes are the lexer's own tables rather than a guess — `.k` is
-`selfhost/keywords.hero`'s `keyword` (it was `crates/heroes/src/lexer/keywords.rs` until 2026-08-19
+`compiler/keywords.hero`'s `keyword` (it was `crates/heroes/src/lexer/keywords.rs` until 2026-08-19
 until M-bootstrap-archive), `.t` is spec § Types — and a
 user's own type is deliberately left uncoloured, because inferring it from a
 capital letter is a premise about a convention the spec does not state. `.k`
@@ -472,7 +472,7 @@ highlighter what was done for the editor's plugin*). `.h` is the hole `???`,
 which the stylesheet had a class for and nothing painted; `.d` the name a
 declaration gives, after `function`, `record`, `variant` or `constant`; `.e`
 an escape inside a literal, a span inside its `.s`; and `.x`, a wavy red line,
-what the lexer refuses: a word of another language (`selfhost/foreign_words.hero`'s
+what the lexer refuses: a word of another language (`compiler/foreign_words.hero`'s
 `declared_word`), a number or a character literal of a refused shape, an
 escape the lexer does not have, a tab or a character a line cannot show
 outside a comment, `//`, a string in backticks, a lone `}` in an `f` literal.
@@ -1382,8 +1382,8 @@ Three rules follow, and they bind every later edit:
   a side effect of a documentation pass.
 - **Numbers are re-measured in the session that writes them** (CLAUDE.md §1),
   and **the unit has to match the record's**: `./heroes measure`
-  for spec tokens, `find selfhost -name "*.hero" | wc -l` and `| xargs wc -l`
-  for the port, `grep -rn "PORT-DEBT" selfhost/ | wc -l` for the workarounds.
+  for spec tokens, `find compiler -name "*.hero" | wc -l` and `| xargs wc -l`
+  for the port, `grep -rn "PORT-DEBT" compiler/ | wc -l` for the workarounds.
   Note that journal 021 and the ROADMAP count *tests* (27,230) while a grep of
   `^test "` counts *test blocks* (447) — different questions, so never mix the
   number of one with the word of the other. The numbers `panel.html` and
@@ -1451,7 +1451,7 @@ it lives outside the repository (a scratchpad script), and the check that it
 was worth trusting is that regenerating the exemplar's hand-written blocks
 reproduced them byte for byte, which is also the check that its token classes
 match the lexer's own tables. Anything that regenerates a block later has the
-same obligation: `.k` is `keyword` in `selfhost/keywords.hero`, `.t` is the
+same obligation: `.k` is `keyword` in `compiler/keywords.hero`, `.t` is the
 spec's type list, and a user's own type stays uncoloured.
 
 **The whole set was regenerated once, and how it was done is the procedure for
@@ -1544,10 +1544,10 @@ directory, and it is done in one place.
 |---|---|
 | `src/lib/repo.ts` | finds the repository root by walking up from the working directory to the directory holding `examples/README.md`, `spec/heroes-spec.md` and `CLAUDE.md` together, and reads bytes from there. The only module that reads outside `src/`, and it writes down every path it reads for `triggers.ts` |
 | `src/lib/triggers.ts` | holds `.github/workflows/deploy-site.yml`'s `paths:` to the build's reads, at the end of the build: every read under a path the workflow names, every path it names read. Two shapes only, an exact path and `dir/**`; any other is refused rather than guessed |
-| `src/lib/tables.ts` | parses the keyword table out of `selfhost/keywords.hero`, the type words out of `spec/heroes-spec.md` § Types, the foreign words out of `selfhost/foreign_words.hero`, the bidirectional controls out of `selfhost/shown_char.hero`, and the number and character rules out of the editor's grammar, with a floor and a shape assertion on each, so the site holds no copy of the language |
+| `src/lib/tables.ts` | parses the keyword table out of `compiler/keywords.hero`, the type words out of `spec/heroes-spec.md` § Types, the foreign words out of `compiler/foreign_words.hero`, the bidirectional controls out of `compiler/shown_char.hero`, and the number and character rules out of the editor's grammar, with a floor and a shape assertion on each, so the site holds no copy of the language |
 | `src/lib/markdown.ts` | the specification page's colouring, and `assertVerbatim`: take the text back out of the HTML and compare it with what went in, so the one page whose argument is byte fidelity cannot ship a colouring that moved a byte. Four accents, the stylesheet's own: a heading takes the keyword red, a code span or fence the literal gold, a table's pipes and rules the dim, and `**bold**` is bold with its asterisks kept, because the page shows the source a reader pastes |
 | `src/lib/chain.ts` | the chain, read out of `ROADMAP.md` § The chain, with four assertions because a parse that quietly reads nothing renders an empty table: sixty rows at least, forty closed at least, at most one `**OPEN**`, and no gap in the numbering. **The trailing `|` is optional and that is the hole it fell into first**: nine of the seventy rows do not carry one, markdown renders a row either way, and a reader that demanded it read nine milestones fewer in silence |
-| `src/lib/highlight.ts` | the tokenizer, a reading of `selfhost/lex/scan.hero`, `number.hero` and `literals.hero`, plus `assertRoundTrip`: strip the spans, decode the three entities, and the source must come back byte for byte |
+| `src/lib/highlight.ts` | the tokenizer, a reading of `compiler/lex/scan.hero`, `number.hero` and `literals.hero`, plus `assertRoundTrip`: strip the spans, decode the three entities, and the source must come back byte for byte |
 | `src/lib/lexed.ts` | holds the tokenizer to `heroes lex` at every build: every program it colours token for token, the `spec` suite's literal forms read out of `literal_forms`, and every escape a string can be written with; refuses the build where the compiler is missing, with the command that makes it |
 | `src/lib/expectation.ts` | the JavaScript twin of `tests/harness/expectation.hero`. The harness's ending marker never reaches a reader: `!exit: 1` renders as an exit status |
 | `src/lib/fingerprint.ts` | sha256 per file, then sha256 of the manifest in `shasum`'s own line format, and the one command that reproduces it |

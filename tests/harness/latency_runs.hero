@@ -3,8 +3,8 @@
 # Three clocks CLAUDE.md § Verification names and one issue 715 is about,
 # each a command line under `/usr/bin/time -p`, spawned by `shell.run` from
 # the repository's root with the machine still: `check`, `heroes check
-# selfhost/main.hero`; `seed`, clang on `seed/heroes.c`; `build`, `heroes
-# build selfhost/main.hero` with the cache warm. What each run's three
+# compiler/main.hero`; `seed`, clang on `seed/heroes.c`; `build`, `heroes
+# build compiler/main.hero` with the cache warm. What each run's three
 # lines come to is `latency_clock.hero`'s to say; this module spawns, prints
 # every run as it ends so that nothing is hidden behind a best, and reads
 # the machine for the ledger's other cells: the load, the tree, the
@@ -25,7 +25,7 @@ record Clock
     words: [str]
 
 function check_clock(compiler: str) -> Clock
-    return Clock(name: "check", words: [TIMER, "-p", compiler, "check", "selfhost/main.hero"])
+    return Clock(name: "check", words: [TIMER, "-p", compiler, "check", "compiler/main.hero"])
 
 function seed_clock(scratch: str) -> Clock
     return Clock(
@@ -36,7 +36,7 @@ function seed_clock(scratch: str) -> Clock
 function build_clock(compiler: str, scratch: str) -> Clock
     return Clock(
         name: "build",
-        words: [TIMER, "-p", compiler, "build", "selfhost/main.hero", "-o", scratch + "/heroes-timed"]
+        words: [TIMER, "-p", compiler, "build", "compiler/main.hero", "-o", scratch + "/heroes-timed"]
     )
 
 # The clocks a name selects: one of the three, or `all`.
@@ -210,9 +210,9 @@ function today(scratch: str) -> str
     return said(scratch: scratch, program: "date", words: ["date", "+%Y-%m-%d"]).default("unknown")
 
 test "the three clocks run the commands the rule names, under time -p, from the root"
-    assert check_clock("./heroes").words == [TIMER, "-p", "./heroes", "check", "selfhost/main.hero"]
+    assert check_clock("./heroes").words == [TIMER, "-p", "./heroes", "check", "compiler/main.hero"]
     assert seed_clock("build/x").words == [TIMER, "-p", "clang", "-I", "runtime", "seed/heroes.c", "runtime/runtime.c", "-o", "build/x/heroes-from-seed-timed"]
-    assert build_clock(compiler: "./heroes", scratch: "build/x").words == [TIMER, "-p", "./heroes", "build", "selfhost/main.hero", "-o", "build/x/heroes-timed"]
+    assert build_clock(compiler: "./heroes", scratch: "build/x").words == [TIMER, "-p", "./heroes", "build", "compiler/main.hero", "-o", "build/x/heroes-timed"]
     assert clocks_named(name: "all", compiler: "./heroes", scratch: "build/x").must().len() == 3
     assert clocks_named(name: "seed", compiler: "./heroes", scratch: "build/x").must()[0].name == "seed"
     assert clocks_named(name: "seeds", compiler: "./heroes", scratch: "build/x").is_err()

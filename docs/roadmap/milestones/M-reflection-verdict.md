@@ -51,8 +51,8 @@ refusal today is the panel 018 bullet quoted above
 and named by no DESIGN-LOG row. **The author's observation is what split the
 question, and it is correct**: `owned fclose` IS an annotation. The language has
 six — `owned`, `tag`, `partial`, `link`, `package`, `as` — every one a contextual
-word matched by its text in `selfhost/parse/` and none in
-`selfhost/keywords.hero`'s table of 21, each read in one position after the thing
+word matched by its text in `compiler/parse/` and none in
+`compiler/keywords.hero`'s table of 21, each read in one position after the thing
 it modifies, each carrying a check, so none is inert; measured 2026-09-07 from the
 parser, not from memory. Those six are §4.19's, so their shape rule is
 M-core-packages' question (vii) and not this sitting's. What this sitting is

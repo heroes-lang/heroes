@@ -6,7 +6,7 @@ composes M-core-packages' packages in Go's and Echo's shape, everything explicit
 routes as a table of function values, `(function(Request) -> Response)` keyed by
 method and path — top-level functions are values (`spec:112-117`); records for
 request and response; middleware as a chain of functions, because v1 has no
-closures (`selfhost/emit/ctype.hero:375-380`) — and **that is now the ruling and
+closures (`compiler/emit/ctype.hero:375-380`) — and **that is now the ruling and
 not a placeholder**: M-closures-verdict refused them on 2026-09-08, so the chain
 of named top-level functions is the shape, and the ffi seat's prediction is scored
 here (a middleware chain over C sockets needs zero closures at the boundary,

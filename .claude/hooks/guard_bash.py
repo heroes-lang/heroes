@@ -519,12 +519,12 @@ def stale_compiler(w, here):
     if said is not None and said == want:
         return None
     arbiter = (
-        "The compiler is the arbiter (panel 222's R2): `" + named + " build selfhost/main.hero --emit-c` "
+        "The compiler is the arbiter (panel 222's R2): `" + named + " build compiler/main.hero --emit-c` "
         "writes the tree's key beside its `main`, and where that is the key its `--version` says, the "
         "mirror is the one that is wrong. "
     )
     stages = (
-        "Build stage 2 there, `./heroes build selfhost/main.hero -o heroes-next`, then `mv heroes-next "
+        "Build stage 2 there, `./heroes build compiler/main.hero -o heroes-next`, then `mv heroes-next "
         "heroes` in a command of its own, once more where the library moved; or stage 1 from the seed, "
         "`clang -I runtime seed/heroes.c runtime/runtime.c -o heroes`, where the seed is the newer. "
     )

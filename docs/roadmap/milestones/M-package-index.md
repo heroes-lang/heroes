@@ -61,7 +61,7 @@ by side and the author chooses with the measurements in front of them. What the 
 
 - **the protocol that stands**: `<index>/<name>/versions`, `<index>/<name>/<version>/list` and
   `<index>/<name>/<version>/files/<path>`, every file at its own address and never rewritten once published
-  (panel 235, ratified 2026-11-07; `selfhost/fetch/index_source.hero`), its names fixed by the `fetch` goldens;
+  (panel 235, ratified 2026-11-07; `compiler/fetch/index_source.hero`), its names fixed by the `fetch` goldens;
 - **what a pointer already is**: a catalogue's git entry, `git`, `tag`, `commit` and `sum`, which a program can write
   today with no index, so an index of pointers is a list from a name and a version to such an entry;
 - **what it does not yet say**: the git entry names no folder inside a repository (searched in the specification,

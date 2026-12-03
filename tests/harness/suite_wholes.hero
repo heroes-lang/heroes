@@ -3,7 +3,7 @@
 # run at all (panel 182's item 3).
 #
 # WHY IT EXISTS. Since panel 182 the prologue gives a temporary no
-# initialiser (`selfhost/emit/body.hero`): its one definition precedes
+# initialiser (`compiler/emit/body.hero`): its one definition precedes
 # every read, which the verifier proves of the IR. That is a fact about the
 # IR's definition, and the C has to carry it out whole for the fact to
 # reach the bytes. The map lookup's found path did not: it wrote

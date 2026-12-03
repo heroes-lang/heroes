@@ -6,7 +6,7 @@
  *
  * platform/hero_locale.c — the languages and the formats the system's
  * settings name, one member of the archive the compiler puts on every
- * program's link line (M-rebel-library, 2026-11-23; `selfhost/cli/layer.hero`
+ * program's link line (M-rebel-library, 2026-11-23; `compiler/cli/layer.hero`
  * builds, keys and links it). Its header, `hero_locale.h`, says what the call
  * answers and the text it writes; this file says how each system gets there.
  *

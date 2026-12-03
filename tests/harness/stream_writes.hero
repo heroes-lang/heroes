@@ -2,7 +2,7 @@
 # `stream_tables.relaid`, read from its source (defect 483, 2026-10-07).
 # `suite_layout` runs it over every module as `layout/streams`.
 #
-# THE PREMISE IT HOLDS is defect 258's (`selfhost/stream_tables.hero`): once
+# THE PREMISE IT HOLDS is defect 258's (`compiler/stream_tables.hero`): once
 # a stream is made, the parser writes a token only to lay a line out again,
 # as a line end, an indent or a dedent, and only through `relaid`, which
 # asserts that the kind it writes is one a reader does not see. The cursor's
@@ -18,7 +18,7 @@
 # whatever holds the field and whatever the holder is named, on a line of its
 # own or in a match arm, and a lend on an argument line of a call broken over
 # lines read as that call's. The one lend kept is `stream_tables.relaid(@<place>,
-# …)`, and a bare `relaid(` inside `selfhost/stream_tables.hero` itself.
+# …)`, and a bare `relaid(` inside `compiler/stream_tables.hero` itself.
 #
 # THE LEXER'S OWN STATE IS THE STREAM BEING MADE, not one made: a
 # `state.LexState`'s `tokens` is grown through `state.push_token` and laid
@@ -48,7 +48,7 @@ constant RELAID: str
     "stream_tables.relaid("
 
 constant HOME: str
-    "selfhost/stream_tables.hero"
+    "compiler/stream_tables.hero"
 
 constant BARE: str
     "relaid("
@@ -294,7 +294,7 @@ test "a write to a stream's tokens is found however it is spelled, and relaid's 
     text = "function f(@c: cursor.Cursor, @l: state.LexState, i: i64)\n    c.tokens[i] @ token.Token(kind: .ident, span: s)\n    c.tokens @ []\n    c.tokens[i].kind @ .ident\n    other(@c.tokens, at: i)\n    touch(n, @c.tokens[i])\n    stream_tables.relaid(@c.tokens, at: i, kind: .terminator, span: c.tokens[i].span)\n    state.push_token(@l.tokens, t)\n    l.tokens @ l.tokens.slice(from: 0, to: i)\n    # c.tokens[i] @ x in a comment\n    say = \"c.tokens[i] @ x in a literal\"\n    held @ c.tokens\n    c.tokens_seen @ 1\n\nfunction g(@d: cursor.Cursor, @p: Parser)\n    d.tokens[0] @ t\n    p.c.tokens[1] @ t\n    l.tokens @ []\n    match k\n        .a => d.tokens[2] @ t\n        .b => return\n    copy: [token.Token] @= d.tokens\n    copy[0] @ t\n    d.tokens[d.tokens.len() - 1].span @ s\n"
     lines: [i64] @= []
 
-    for one in sites(path: "selfhost/parse/x.hero", text: text)
+    for one in sites(path: "compiler/parse/x.hero", text: text)
         lines @ lines.push(one.line)
 
     # The stores, the field written whole, an element and an element's field;
@@ -306,25 +306,25 @@ test "a write to a stream's tokens is found however it is spelled, and relaid's 
 test "relaid is kept by its own name only where it is defined, and a local lexer is a lexer"
     bare = "test \"x\"\n    c: cursor.Cursor @= made()\n    relaid(@c.tokens, at: 1, kind: .indent, span: s)\n"
     assert sites(path: HOME, text: bare).len() == 0
-    assert sites(path: "selfhost/parse/x.hero", text: bare).len() == 1
+    assert sites(path: "compiler/parse/x.hero", text: bare).len() == 1
     alias = "function f(@c: cursor.Cursor)\n    st.relaid(@c.tokens, at: 1, kind: .indent, span: s)\n"
-    assert sites(path: "selfhost/parse/x.hero", text: alias).len() == 1
+    assert sites(path: "compiler/parse/x.hero", text: alias).len() == 1
     local = "function h()\n    kept: state.LexState @= fresh()\n    kept.tokens @ []\n    push_token(@kept.tokens, t)\n"
-    assert sites(path: "selfhost/x.hero", text: local).len() == 0
+    assert sites(path: "compiler/x.hero", text: local).len() == 0
 
     # A call broken over lines is the call its argument lines are lent to,
     # nested or not, until its closing bracket.
     broken = "function f(@c: cursor.Cursor)\n    stream_tables.relaid(\n        @c.tokens,\n        at: 1,\n        kind: .indent,\n        span: s\n    )\n    other(\n        @c.tokens,\n        at: 1\n    )\n    outer(\n        stream_tables.relaid(\n            @c.tokens,\n            at: 2\n        ),\n        @c.tokens\n    )\n"
     lent: [i64] @= []
 
-    for one in sites(path: "selfhost/parse/x.hero", text: broken)
+    for one in sites(path: "compiler/parse/x.hero", text: broken)
         lent @ lent.push(one.line)
 
     assert lent == [9, 17]
 
     # A lexer declared in one function is not one in the next.
     after = "function a(@l: LexState)\n    l.tokens @ []\n\nfunction b(@l: Cursor)\n    l.tokens @ []\n"
-    found = sites(path: "selfhost/x.hero", text: after)
+    found = sites(path: "compiler/x.hero", text: after)
     assert found.len() == 1
     assert found[0].line == 5
 
@@ -351,11 +351,11 @@ test "relaid and the lexer's state are where the check says they are"
         s: home.must(),
         substr: "function relaid(@tokens: [token.Token], at: i64, kind: token.TokenKind, span: token.Span)\n    assert is_invisible(kind)\n"
     )
-    lexer = read_file("selfhost/lex/state.hero")
+    lexer = read_file("compiler/lex/state.hero")
     assert !lexer.is_err()
     assert strings.contains(s: lexer.must(), substr: "record LexState\n")
     assert strings.contains(s: lexer.must(), substr: "\n    tokens: [token.Token]\n")
-    cursor = read_file("selfhost/cursor.hero")
+    cursor = read_file("compiler/cursor.hero")
     assert !cursor.is_err()
     assert strings.contains(s: cursor.must(), substr: "record Cursor\n")
     assert strings.contains(s: cursor.must(), substr: "\n    tokens: [token.Token]\n")

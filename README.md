@@ -97,7 +97,7 @@ opinion five times.
 
 | seat | what it is given | veto |
 |---|---|---|
-| compiler engineer | pointers into the live compiler, `selfhost/` and `runtime/`, and prices the work | yes |
+| compiler engineer | pointers into the live compiler, `compiler/` and `runtime/`, and prices the work | yes |
 | FFI pragmatist | the C a real binding would need, and compiles it or shows why it cannot | yes |
 | spec warden | the real token count before and after, never an estimate | yes |
 | LLM ergonomist | **only `spec/heroes-spec.md` and sample programs**, never `design.md` and never this repository | yes |
@@ -124,7 +124,7 @@ verdicts, the vetoes, and what lifted them.
 ## Status: self-hosting is reached, and the chain continues
 
 **The compiler compiles itself**, which is what this project calls v1
-(design.md §1.0). `selfhost/` is this compiler written in Heroes, and
+(design.md §1.0). `compiler/` is this compiler written in Heroes, and
 `seed/heroes.c` is the C it emits for its own source, refreshed at each release
 and, between two, only when the compiler it makes can no longer build today's
 source. On a release four commands check it, and `cmp` printing nothing is the
@@ -135,12 +135,12 @@ one, holds no tags, so there the release is fetched first, with
 ```sh
 git checkout v0.6.0                                    # a release, whose seed is its own C
 clang -I runtime seed/heroes.c runtime/runtime.c -o heroes
-./heroes build selfhost/main.hero --emit-c -o out.c
+./heroes build compiler/main.hero --emit-c -o out.c
 cmp out.c seed/heroes.c
 ```
 
 Between two refreshes the seed is an earlier day's compiler: it builds today's
-from `selfhost/`, and that one reproduces itself a stage later, which the CI
+from `compiler/`, and that one reproduces itself a stage later, which the CI
 checks on every push that touches code. That is why *Build and try it* below builds in two steps.
 `heroes --version` says which compiler you hold on its second line, `sources`,
 the key of the modules, the library and the runtime it was compiled from.
@@ -156,7 +156,7 @@ versions, and a patch version changes no sentence of the spec.**
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/fixpoint-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/fixpoint-light.svg">
-    <img src="docs/assets/fixpoint-light.svg" alt="The fixpoint, on a release: clang compiles seed/heroes.c into the heroes binary in seconds; that binary compiles every module of selfhost/; the C it emits for its own source is identical to seed/heroes.c, byte for byte.">
+    <img src="docs/assets/fixpoint-light.svg" alt="The fixpoint, on a release: clang compiles seed/heroes.c into the heroes binary in seconds; that binary compiles every module of compiler/; the C it emits for its own source is identical to seed/heroes.c, byte for byte.">
   </picture>
 </p>
 
@@ -267,18 +267,18 @@ written in C, which is what it emits when it compiles itself, so there is no
 chicken and egg and no Rust. It is refreshed at each release and, between two,
 only when it has to be, so it is often an earlier day's compiler; the build
 takes two steps, clang making that compiler and that compiler making today's
-from `selfhost/`:
+from `compiler/`:
 
 ```sh
 git clone --depth 1 https://github.com/heroes-lang/heroes && cd heroes   # the tree alone; drop --depth 1 for the history
 clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-seed   # seconds: the seed's compiler
-./heroes-seed build selfhost/main.hero -o heroes                  # minutes: today's, from its own source
+./heroes-seed build compiler/main.hero -o heroes                  # minutes: today's, from its own source
 ./heroes doctor                                                   # what this machine has
 ./heroes run examples/gallery/00-first.hero
 ./heroes test examples/calculator/main.hero
 ```
 
-The compiler you get is today's. It compiled `selfhost/`, its own source,
+The compiler you get is today's. It compiled `compiler/`, its own source,
 **more than 200,000 lines of Heroes across more than 900 files**, and the second
 line of `./heroes --version`, `sources`, names that source; it differs from
 `./heroes-seed --version`'s whenever the source has moved since the seed was

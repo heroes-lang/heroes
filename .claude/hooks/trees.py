@@ -4,8 +4,8 @@
 Why this exists. Until 2026-10-07 both hooks took the tree to be the session's
 working directory. A session whose directory is the trunk and which writes a
 lane's file under `.claude/worktrees/<lane>/` had that file formatted by the
-trunk's compiler and named `.claude/worktrees/<lane>/selfhost/...`, which is not
-`selfhost/`, so the whole compiler's check never ran for it (defect 254); the
+trunk's compiler and named `.claude/worktrees/<lane>/compiler/...`, which is not
+`compiler/`, so the whole compiler's check never ran for it (defect 254); the
 guard judged a lane's harness run with the trunk's compiler against the trunk's
 sources, and refused it, while the lane's own compiler was newer than every file
 of the lane (defect 348); and a compiler older than its tree said *does not
@@ -19,7 +19,7 @@ own compiler, `<tree>/heroes`, and its own sources, and a file's path is read
 relative to the tree it stands in.
 
 The AGE is asked of the sources the compiler is built from, the seed and every
-file under `selfhost/` and `runtime/` (`.claude/rules/verification.md` § The
+file under `compiler/` and `runtime/` (`.claude/rules/verification.md` § The
 compiler that judges is a build artifact), with one file left out where the
 question is about that file: the file just written is newer than the compiler
 on every write, and is the subject being judged rather than the language
@@ -38,7 +38,7 @@ import os
 import time
 
 SEED = os.path.join("seed", "heroes.c")
-SOURCES = (SEED, "selfhost", "runtime")
+SOURCES = (SEED, "compiler", "runtime")
 # A build and the write of its newest source can share a second on a
 # filesystem that keeps whole seconds; the guard has allowed this since
 # 2026-09-29.
@@ -119,9 +119,9 @@ def stamp(seconds):
 
 def rebuild_hint(where):
     """How to rebuild a compiler older than `where`: from the seed when the
-    seed or the runtime moved, from the source when only `selfhost/` did."""
+    seed or the runtime moved, from the source when only `compiler/` did."""
     from_seed = "`clang -I runtime seed/heroes.c runtime/runtime.c -o heroes`"
-    from_source = "`./heroes build selfhost/main.hero -o heroes`"
-    if where.startswith("selfhost"):
+    from_source = "`./heroes build compiler/main.hero -o heroes`"
+    if where.startswith("compiler"):
         return from_source + " (the source as it stands), or " + from_seed
-    return from_seed + ", then " + from_source + " if `selfhost/` moved too"
+    return from_seed + ", then " + from_source + " if `compiler/` moved too"

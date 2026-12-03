@@ -7,14 +7,14 @@
 # `sort` and a `# ORDER:` mark naming what observes it (design.md §4.9).
 # `keys(m) -> [K]` gives the keys in the order they were first written (spec
 # § 10, since 2026-10-30; in no order at all until then), and this report
-# means another, most frequent first. `selfhost/` carries 23 of those marks.
+# means another, most frequent first. `compiler/` carries 23 of those marks.
 # `examples/` carried none, because no corpus program printed a map.
 #
 # So the interesting line in this file is not the counting. It is the walk.
 #
 # It also puts `chars()` to work on the job it exists for. Measured
 # Measured: `chars()` appeared twice in all of `examples/` and 102 times in
-# `selfhost/`, which is the ratio you get when the corpus has no text
+# `compiler/`, which is the ratio you get when the corpus has no text
 # processing in it.
 
 # A word is a run of letters. Everything else — space, punctuation, a digit —

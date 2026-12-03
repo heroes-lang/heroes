@@ -59,7 +59,7 @@ on:
     #
     # Until that day this list was kept by hand, and was widened four times,
     # each after a page had gone stale: examples/, the keyword table, the spec,
-    # and selfhost/main.hero, whose VERSION a release changes alone and which
+    # and compiler/main.hero, whose VERSION a release changes alone and which
     # deployed nothing until 2026-10-12. On 2026-10-20 the chain page was found
     # stale the same way, the ROADMAP not on the list, and the build turned out
     # to read nine more paths that were not; the project page's sizes had been
@@ -71,7 +71,7 @@ on:
       - 'rebel/examples/**'
       - 'rebel/library/**'
       - 'packages/**'
-      - 'selfhost/**'
+      - 'compiler/**'
       - 'spec/heroes-spec.md'
       - 'tests/harness/suite_spec.hero'
       - 'tests/thesis/held-out/**'
@@ -147,17 +147,17 @@ jobs:
 
       # The compiler, because the build holds the site's colouring to its lexer
       # (`site/src/lib/lexed.ts`) and refuses to run without one. The tree's own:
-      # clang on the seed, then that compiler on `selfhost/`, the stage 2 every
+      # clang on the seed, then that compiler on `compiler/`, the stage 2 every
       # gate judges with (`.claude/rules/verification.md` § The compiler that
       # judges is a build artifact), since the seed is refreshed only at a red
-      # two-stage build or a release and may lag the lexer `selfhost/` holds.
+      # two-stage build or a release and may lag the lexer `compiler/` holds.
       # clang is installed by name, as `ci.yml`'s Linux legs install it.
       - name: The compiler, built from the tree
         working-directory: .
         run: |
           sudo apt-get update && sudo apt-get install -y clang
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes
-          ./heroes build selfhost/main.hero -o heroes-next
+          ./heroes build compiler/main.hero -o heroes-next
           mv heroes-next heroes
           ./heroes --version
 

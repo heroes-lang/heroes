@@ -2,7 +2,7 @@
 
     **Where to look:**
     `docs/measurements/029-the-sixteenth-operator-and-a-kill-rate-that-means-the-opposite.md`;
-    `selfhost/mutate/handles.hero`; § Scored at step 3 of
+    `compiler/mutate/handles.hero`; § Scored at step 3 of
     `docs/panel/145-a-handle-is-a-pointer-with-a-name-and-the-compiler-already-reads-the-name.md`.
 
     **Why it matters:** the operator was built **before** the form it exists to

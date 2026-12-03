@@ -2,7 +2,7 @@
 
 Heroes is a small compiled language designed so that **every plausible LLM
 mistake is a compile error**. The compiler is written in Heroes under
-`selfhost/`, emits C11 compiled by clang, and compiles itself.
+`compiler/`, emits C11 compiled by clang, and compiles itself.
 `docs/design.md` is the source of truth, reached **by grep** and never
 from memory;
 `spec/heroes-spec.md` is the language as a reader gets it; `ROADMAP.md` is
@@ -216,7 +216,7 @@ its `docs/panel/` file, a decision issue and its own commit.
 
 ## 5. The Heroes subset of Rust, the Cyclone rule
 Spent at the fixpoint (CL-021): the Rust it governed is the Rust bootstrap at `m-bootstrap-archive`,
-which nothing builds, and `selfhost/` is Heroes.
+which nothing builds, and `compiler/` is Heroes.
 
 ## 6. Nim: copy the surface, never the implementation
 `importc`-style FFI, per-module cache, `nim r` becoming `heroes run`: yes.
@@ -360,8 +360,8 @@ CL-060.
 ## Commands
 ```
 clang -I runtime seed/heroes.c runtime/runtime.c -o heroes   # the compiler, from C alone
-./heroes build selfhost/main.hero -o heroes-next             # the compiler, from Heroes
-./heroes test selfhost/main.hero                             # its own tests
+./heroes build compiler/main.hero -o heroes-next             # the compiler, from Heroes
+./heroes test compiler/main.hero                             # its own tests
 ./heroes run tests/harness/main.hero -- ./heroes             # the net; name a suite to run only that one
 ./heroes test tests/harness/main.hero                        # the net's own tests, the third suite
 

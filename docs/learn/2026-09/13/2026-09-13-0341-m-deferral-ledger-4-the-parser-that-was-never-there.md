@@ -1,7 +1,7 @@
 - [ ] **M-deferral-ledger 4** | design.md justified a language feature by saying *"the parser's `term` and `expression` functions are identical except for two names"*. Find those two functions. Say which parser they are in, what the compiler's own expression parser does instead, and — the part worth sitting with — what the timestamps say about when each was written.
 
     **Where to look:** `examples/calculator/parse.hero:84-107`;
-    `selfhost/grammar_expr.hero`'s `binary(@c, @a, text, min_power)` and the
+    `compiler/grammar_expr.hero`'s `binary(@c, @a, text, min_power)` and the
     comment above it; `git log --format='%h %ad %s' --date=iso --reverse --all -S "min_power"`;
     and design.md Part 7 item 9 with the correction beneath it.
 

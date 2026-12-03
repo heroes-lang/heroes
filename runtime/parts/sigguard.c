@@ -22,7 +22,7 @@
  * ffi-pragmatist, 50 million lines where 32 stood).
  *
  * WHERE THE QUESTION IS ASKED: the first line of every THUNK, the one door from
- * C into Heroes code (`selfhost/emit/callback_thunk.hero`), so a Heroes call by
+ * C into Heroes code (`compiler/emit/callback_thunk.hero`), so a Heroes call by
  * name or through a value never asks it, and a program that hands C no
  * function has no thunk and no probe. Three questions, the cheapest first:
  *
@@ -103,7 +103,7 @@
  * own first words say which way the function was reached, run as a handler
  * or called from one, so the sentence needs no clause of its own for that.
  * **A copy, held to the spec's line by the compiler's test** (defect 2533,
- * `selfhost/emit/callback_thunk.hero`): batch 36 moved the spec's sentence
+ * `compiler/emit/callback_thunk.hero`): batch 36 moved the spec's sentence
  * (cd693eec1) and this one stayed behind, telling every program refused
  * that Ctrl-C and SIGTERM alone make the stop answer, where
  * `hero_net_ask_stop` makes it too. */
@@ -1290,7 +1290,7 @@ __attribute__((unused)) static bool hero_signal_on_another(const HeroSignalStack
  * On AArch64, whose two systems here keep frame records (Darwin's ABI, and
  * clang's default on Linux, measured), and on x86-64, where the units this
  * compiler builds and its runtime keep them (`-fno-omit-frame-pointer`,
- * `selfhost/cli/flags.hero`; measured under Rosetta, Linux x86-64, glibc
+ * `compiler/cli/flags.hero`; measured under Rosetta, Linux x86-64, glibc
  * 2.39, step 261c); a record is believed only where it is 16-aligned, rises
  * inside the thread's stack, and the return address it saved follows a call
  * instruction (`BL`, `BLR` or an authenticated `BLR`; `CALL`), so a register

@@ -67,7 +67,7 @@ constant DIRECTORIES: [str]
 
 # The directories whose marks witness a thesis rule firing: the normal arm's.
 # Never the control arm's, which drops every thesis rule by construction
-# (`selfhost/diag.hero`'s `is_thesis_rule`), so a thesis code marked there
+# (`compiler/diag.hero`'s `is_thesis_rule`), so a thesis code marked there
 # would pin the control arm failing to drop it, never the rule firing.
 constant NORMAL_ARM: [str]
     [
@@ -414,7 +414,7 @@ function floored(@r: report.Report, expected: i64, run: Asked, floor: i64, run_f
 
 # SWEEP 001'S AUDIT S13, PORTED AT LAST (2026-09-03). The thesis rules —
 # the codes `check --permissive` drops, which is what makes it Part 11's
-# control arm — are a hand-maintained list in `selfhost/diag.hero`, and a
+# control arm — are a hand-maintained list in `compiler/diag.hero`, and a
 # hand-maintained list is the fifth root the sweep named: a code MISSING
 # from it silently understates the number the thesis is argued from, and
 # a code IN it with no golden is a rule nobody can show firing. The Rust
@@ -429,7 +429,7 @@ function floored(@r: report.Report, expected: i64, run: Asked, floor: i64, run_f
 # (`module_path_climbs`), and a copy of the list here would be the second
 # hand-maintained list the audit warns about.
 constant THESIS_LIST: str
-    "selfhost/diag.hero"
+    "compiler/diag.hero"
 
 function every_thesis_rule_has_a_witness(@r: report.Report, witnessed: {str: bool})
     text = read_file(THESIS_LIST)
@@ -821,7 +821,7 @@ test "the thesis list is read from the source, one quoted code per line, and sto
     assert thesis_codes("function other()\n    return 1\n").len() == 0
 
 test "a thesis rule with no witness is one failure, and the real list is found"
-    real = read_file("selfhost/diag.hero")
+    real = read_file("compiler/diag.hero")
     assert !real.is_err()
     listed = thesis_codes(real.must())
     assert listed.len() >= 14

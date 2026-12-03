@@ -13,18 +13,18 @@ judge, never the first finder.** Until that day this hook said only whether a
 `.hero` file was canonical, and a file that did not parse was left to "the
 compiler's message on the next build", which by then was a suite. Measured that
 day on the trunk's compiler: `heroes fmt` on a module 0.02 s, `heroes check` on
-a root module 0.18 to 0.48 s, `heroes check selfhost/main.hero` 5.8 s. So the
+a root module 0.18 to 0.48 s, `heroes check compiler/main.hero` 5.8 s. So the
 hook now says, on the one file written and nothing else:
 
 - a `.hero` that does not PARSE, with the compiler's own message (exit 2);
 - a `.hero` that is not canonical, as before (exit 2);
-- for a `selfhost/` module, whether the WHOLE compiler still checks, names and
-  types, `heroes check selfhost/main.hero`: a nested module cannot be checked
+- for a `compiler/` module, whether the WHOLE compiler still checks, names and
+  types, `heroes check compiler/main.hero`: a nested module cannot be checked
   alone (its `use` lines resolve from its own directory; 251 of 308 modules
   are nested) and a root module checked alone does not see its callers;
 - for a `tests/harness/` module, `heroes check <file>`, since that package is
   flat and a module checks alone;
-- for a `selfhost/` module, its line ceiling by the mirror in `ceiling.py`,
+- for a `compiler/` module, its line ceiling by the mirror in `ceiling.py`,
   the `layout` suite staying the judge;
 - for a `tests/golden/` case, its `#~` marks against its `.expected`, asked of
   the `annotations` suite itself narrowed to the case (defect 286, 2026-10-05),
@@ -37,7 +37,7 @@ hook now says, on the one file written and nothing else:
   cold, 6.82 and 7.02 s warm. The suite decides which directories it sweeps: a
   case it does not select (exit 2, *no case ... matches*) gets no opinion, nor
   does a case whose `.hero` or `.expected` is not written yet;
-- for a file under `selfhost/`, `runtime/`, `seed/` or `tests/` whose text
+- for a file under `compiler/`, `runtime/`, `seed/` or `tests/` whose text
   cites a `defect NNN`, whether the number names a defect
   (`records/defects-cited`, the author's instructions of 2026-10-07, CL-083,
   since 2026-10-11), asked of the `records` suite narrowed to it. **Since the
@@ -62,7 +62,7 @@ of the assistant, which then repairs the file itself.
 compiler with its paths read from its own root, whatever the session's
 directory. Until that day the session's directory was the tree: a lane's module
 written by a session on the trunk was formatted by the trunk's compiler and
-read as `.claude/worktrees/<lane>/selfhost/...`, which is not `selfhost/`, so
+read as `.claude/worktrees/<lane>/compiler/...`, which is not `compiler/`, so
 neither the whole compiler's check nor the ceiling was asked of it. A file
 outside every tree is still a program: the session's tree's compiler says
 whether it parses and is canonical, and nothing a tree owns is asked of it.
@@ -72,7 +72,7 @@ whether it parses and is canonical, and nothing a tree owns is asked of it.
 not canonical was told so and nothing else, and the `heroes fmt --in-place`
 that answers it is a shell command, which runs no write hook, so a module that
 crossed its ceiling in the same write was first told so by the commit guard or
-by `layout`. Measured on the base that day: a `selfhost/` module of 303 lines
+by `layout`. Measured on the base that day: a `compiler/` module of 303 lines
 of code written with `x+1` for `x + 1` was told only *not canonical*, and the
 same module written canonical was told its count. A check that failed, or a
 compiler older than its tree, hid the ceiling the same way, and the growth and
@@ -122,7 +122,7 @@ LAYER ="(layer 0, `.claude/rules/verification.md` § A suite is the last judge, 
 
 # The roots whose files are asked whether a `defect NNN` they cite names a
 # defect (`credit.hero`'s `CITED_ROOTS`), and the shape of one.
-CITED_ROOTS = ("selfhost/", "runtime/", "seed/", "tests/")
+CITED_ROOTS = ("compiler/", "runtime/", "seed/", "tests/")
 CITES = re.compile(rb"(?i)defects?[ -][0-9]")
 
 
@@ -137,7 +137,7 @@ class Place:
         self.home = self.tree or session_tree or os.path.abspath(session)
         self.compiler = trees.compiler_of(self.home)
         # None for a file outside every tree, so no question a tree owns
-        # (`selfhost/`, `tests/harness/`, `tests/golden/`) is asked of it.
+        # (`compiler/`, `tests/harness/`, `tests/golden/`) is asked of it.
         self.rel = os.path.relpath(path, self.tree) if self.tree else None
         # Short where the tree is the session's own, whole where it is not, so
         # a lane's file is never read as the trunk's.
@@ -361,7 +361,7 @@ def main():
     if place.rel is not None:
         how = None if parses and fmt.stdout == on_disk else ("its canonical form, which `heroes fmt --in-place` writes" if parses else "the text as written, which does not parse")
         beside.append(ceiling.verdict(place.tree, place.rel, text=shaped, counted=how))
-        # What stands at the top of `selfhost/`, and what `lex/` reaches
+        # What stands at the top of `compiler/`, and what `lex/` reaches
         # (M-compiler-layout step 3), asked by the same mirror of `layout`.
         beside.append(ceiling.top_verdict(place.tree, place.rel, shaped))
 
@@ -369,9 +369,9 @@ def main():
     #    file for a harness module, each in the tree the file stands in, of a
     #    file that parses, canonical or not.
     check = None
-    if parses and place.under("selfhost/"):
-        check = ask(compiler, ["check", "selfhost/main.hero"], place.tree)
-        subject = "selfhost/main.hero, with " + place.shown + " as written,"
+    if parses and place.under("compiler/"):
+        check = ask(compiler, ["check", "compiler/main.hero"], place.tree)
+        subject = "compiler/main.hero, with " + place.shown + " as written,"
     elif parses and place.under("tests/harness/"):
         check = ask(compiler, ["check", place.rel], place.tree)
         subject = place.shown
@@ -381,7 +381,7 @@ def main():
     # 4. A module's growths and appends, asked of `layout` narrowed to it
     #    where a line might be one (defect 215, `ceiling.might_grow`), within
     #    what the hook's budget leaves after the checks above.
-    if parses and place.under("selfhost/") and place.rel.endswith(".hero") and ceiling.might_grow(shaped, ceiling.slow_appends(place.tree)):
+    if parses and place.under("compiler/") and place.rel.endswith(".hero") and ceiling.might_grow(shaped, ceiling.slow_appends(place.tree)):
         limit = left()
         rows = ceiling.layout_rows(compiler, place.tree, place.rel, limit) if limit is not None else None
         if rows:

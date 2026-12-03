@@ -274,7 +274,7 @@ function catalogueEntries(text: string): { name: string; version: string }[] {
 /**
  * The trees under a program's `heroes.packages/`, each under the entry of its
  * catalogue that names it. A tree is named `<name>@<version>-<16 hex>` by the
- * compiler (`selfhost/module/placed.hero`), so a folder of another shape, a
+ * compiler (`compiler/module/placed.hero`), so a folder of another shape, a
  * file standing in the folder itself, a tree no entry names, or trees with no
  * catalogue at all are each a build error naming the file, never a skip.
  */
@@ -326,7 +326,7 @@ function fetchedOf(dir: string, paths: string[], catalogue: string | null): Fetc
 /**
  * The local static index, read for its shape: `<name>/versions`,
  * `<name>/<version>/list` and `<name>/<version>/files/<path>`, the layout the
- * fetch verb reads (`selfhost/fetch/index_source.hero`). It is shown on no page,
+ * fetch verb reads (`compiler/fetch/index_source.hero`). It is shown on no page,
  * since every program shows the tree it placed from it, and a file of another
  * kind in it is a build error, never a skip. Where no index stands, its absence
  * is the one thing read.

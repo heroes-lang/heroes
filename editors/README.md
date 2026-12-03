@@ -8,7 +8,7 @@ debugging, where F5 builds the program and hands it to `lldb-dap`
 stopped program's values in Heroes' own syntax, which the extension hands to
 lldb-dap and a terminal lldb imports with one line. `vsix/` holds the two
 manifests needed to package it.
-Its version is the language's, `VERSION` in `selfhost/main.hero`, and the
+Its version is the language's, `VERSION` in `compiler/main.hero`, and the
 `spec` suite holds the two to each other. Where it goes next is
 M-vscode-extension (`ROADMAP.md`,
 `docs/roadmap/milestones/M-vscode-extension.md`).
@@ -91,7 +91,7 @@ code --list-extensions --show-versions | grep heroes-lang   # the version now in
 ```
 
 **`--force` is what makes it work between releases.** The extension's
-version is the language's (`VERSION` in `selfhost/main.hero`, held equal to
+version is the language's (`VERSION` in `compiler/main.hero`, held equal to
 both manifests by the `spec` suite), so it moves only at a release, and
 between two releases every package you build carries the same number. The
 CLI's own help says it: *Use '--force' argument to update to latest
@@ -358,12 +358,12 @@ any other type can name the matchers itself, `"problemMatcher": ["$heroes",
 
 The grammar is a *second* description of the lexical surface, so it can
 drift from the lexer's own tables: the keywords and the contextual words
-in `selfhost/keywords.hero`, the foreign words in
-`selfhost/foreign_words.hero`, the tokens in
-`selfhost/token.hero` and `selfhost/lex/punctuation.hero`, the escapes in
-`selfhost/escape.hero` and `selfhost/lex/code_escape.hero`, the numbers in
-`selfhost/lex/number.hero`, the character literals in `selfhost/lex/literals.hero`,
-and the `f` literal's holes in `selfhost/lex/lex_interp.hero`. The `spec`
+in `compiler/keywords.hero`, the foreign words in
+`compiler/foreign_words.hero`, the tokens in
+`compiler/token.hero` and `compiler/lex/punctuation.hero`, the escapes in
+`compiler/escape.hero` and `compiler/lex/code_escape.hero`, the numbers in
+`compiler/lex/number.hero`, the character literals in `compiler/lex/literals.hero`,
+and the `f` literal's holes in `compiler/lex/lex_interp.hero`. The `spec`
 suite holds the grammar to them two ways: its words are read from
 `keywords.hero`, `foreign_words.hero` and `escape.hero`, and its rules for
 the numbers, the character literals, the strings, the `f` literals and the

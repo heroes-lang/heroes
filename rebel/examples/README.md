@@ -325,7 +325,7 @@ Inside Rebel a `use` starts at the library's own root: `use strings`,
   `builtin_name_taken`, "the name is taken everywhere" (run 2026-11-16 on a
   parameter and a binding; a record's FIELD may take one, `r.keys`). Nor a
   keyword (`match`, `in`, `use`, `test`: `test = 1` does not even parse), nor
-  a word another language uses as a keyword: `int`, `struct`, `enum`, `union`, `class`, `fn`, `func`, `def`, `let`, `var`, `const`, `elif`, `switch`, `case`, `null`, `try`, `import` (`selfhost/foreign_words.hero`). The compiler refuses it.
+  a word another language uses as a keyword: `int`, `struct`, `enum`, `union`, `class`, `fn`, `func`, `def`, `let`, `var`, `const`, `elif`, `switch`, `case`, `null`, `try`, `import` (`compiler/foreign_words.hero`). The compiler refuses it.
 - **A parameter is named for the call that reads it**, the subject first: a
   call names every argument that shares its type with another, so the names
   are part of the surface: `strings.replace_all(s: line, old: "a", new: "b")`.

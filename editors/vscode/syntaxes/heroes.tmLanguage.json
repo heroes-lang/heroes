@@ -56,17 +56,17 @@
       "name": "invalid.illegal.control-character.hero"
     },
     "foreign": {
-      "comment": "spec/reserved-words.md — keywords imported from another language. Marked INVALID on purpose: the editor shows the mistake before the compiler does. `use` was in this list and is a Heroes keyword, so every module line in every file showed as an error; it now sits in #keyword, where the spec puts it (`a module is named with use`). The list is otherwise the spec's own table, word for word. Corrected 2026-10-12: the table it copied had no row for `int`, which `selfhost/keywords.hero`'s `declared_word` has refused since `selfhost/` was born, so this list never painted it. The list is now the words of `declared_word`'s arms, which the `spec/colouring` check holds it to, and the registry's rows are held to the same arms.",
+      "comment": "spec/reserved-words.md — keywords imported from another language. Marked INVALID on purpose: the editor shows the mistake before the compiler does. `use` was in this list and is a Heroes keyword, so every module line in every file showed as an error; it now sits in #keyword, where the spec puts it (`a module is named with use`). The list is otherwise the spec's own table, word for word. Corrected 2026-10-12: the table it copied had no row for `int`, which `compiler/keywords.hero`'s `declared_word` has refused since `compiler/` was born, so this list never painted it. The list is now the words of `declared_word`'s arms, which the `spec/colouring` check holds it to, and the registry's rows are held to the same arms.",
       "match": "\\b(int|struct|enum|union|class|fn|func|def|let|var|const|elif|switch|case|null|nil|None|try|catch|throw|raise|import|include)\\b",
       "name": "invalid.illegal.foreign-keyword.hero"
     },
     "keyword": {
-      "comment": "spec/reserved-words.md's closing paragraph, and selfhost/keywords.hero::keyword. `true` and `false` were filed under #builtin-type, which is where a value is not: both tables call them keywords.",
+      "comment": "spec/reserved-words.md's closing paragraph, and compiler/keywords.hero::keyword. `true` and `false` were filed under #builtin-type, which is where a value is not: both tables call them keywords.",
       "match": "\\b(constant|function|record|variant|match|if|else|for|while|in|break|continue|return|test|assert|extern|nullptr|use|true|false|fail)\\b",
       "name": "keyword.control.hero"
     },
     "use": {
-      "comment": "`as` is a contextual word (`selfhost/keywords.hero`'s `contextual()`), read by the parser only after a `use` line's path (spec § 1, `Use`), so it is painted only there: a column-0 `use`, its path, a space, then `as`. The path may open with a package's mark, `<json>/`, every part touching (panel 235's R1), and is painted whole with it. Anywhere else `as` is a name. A `use` line without `as` is painted by #keyword.",
+      "comment": "`as` is a contextual word (`compiler/keywords.hero`'s `contextual()`), read by the parser only after a `use` line's path (spec § 1, `Use`), so it is painted only there: a column-0 `use`, its path, a space, then `as`. The path may open with a package's mark, `<json>/`, every part touching (panel 235's R1), and is painted whole with it. Anywhere else `as` is a name. A `use` line without `as` is painted by #keyword.",
       "match": "^(use)\\s+((?:<[A-Za-z_][A-Za-z0-9_]*>/)?[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)\\s+(as)\\b",
       "captures": {
         "1": { "name": "keyword.control.use.hero" },
@@ -102,7 +102,7 @@
       ]
     },
     "rest-zero": {
-      "comment": "`rest` and `zero` are contextual words (`selfhost/keywords.hero`'s `contextual()`), read by the parser together and in one place: a labelled argument whose label is `rest` and whose value is the bare name `zero`, ending a call's list, is the words that end a construction of a group's record (spec § 13, `selfhost/parse/rest_words.hero`). So both are painted only there: after a `(` or a `,`, or opening a line of a broken list, and before a `,`, a `)`, a comment or the line's end, which is where an argument whose value is a bare name ends. Anywhere else each is a name, `zero` a binding like any other (defect 401). A field or a parameter named `rest` whose type is called `zero` would be painted too, which a line alone cannot tell apart; no program in the repository has one.",
+      "comment": "`rest` and `zero` are contextual words (`compiler/keywords.hero`'s `contextual()`), read by the parser together and in one place: a labelled argument whose label is `rest` and whose value is the bare name `zero`, ending a call's list, is the words that end a construction of a group's record (spec § 13, `compiler/parse/rest_words.hero`). So both are painted only there: after a `(` or a `,`, or opening a line of a broken list, and before a `,`, a `)`, a comment or the line's end, which is where an argument whose value is a bare name ends. Anywhere else each is a name, `zero` a binding like any other (defect 401). A field or a parameter named `rest` whose type is called `zero` would be painted too, which a line alone cannot tell apart; no program in the repository has one.",
       "match": "(?:(?<=[(,])|^)\\s*\\b(rest)\\s*:\\s*(zero)\\b(?=\\s*(?:[,)#]|$))",
       "captures": {
         "1": { "name": "keyword.other.contextual.hero" },
@@ -171,12 +171,12 @@
       "name": "string.quoted.double.hero",
       "patterns": [
         {
-          "comment": "spec § 2: five in a string, `\\n` `\\t` `\\r` `\\\\` `\\\"`. This read `[nt\\\\\"]` and said `exactly these four` until 2026-09-13, so a legal `\\r` fell through to the rule below and a CORRECT program was painted `invalid.illegal`. Measured the day it was fixed: `print(\"a\\rb\")` runs at exit 0. `spec/heroes-spec.md:39` and `selfhost/escape.hero`'s `escape_text` are the two sides the `spec/colouring` check now holds together.",
+          "comment": "spec § 2: five in a string, `\\n` `\\t` `\\r` `\\\\` `\\\"`. This read `[nt\\\\\"]` and said `exactly these four` until 2026-09-13, so a legal `\\r` fell through to the rule below and a CORRECT program was painted `invalid.illegal`. Measured the day it was fixed: `print(\"a\\rb\")` runs at exit 0. `spec/heroes-spec.md:39` and `compiler/escape.hero`'s `escape_text` are the two sides the `spec/colouring` check now holds together.",
           "match": "\\\\[ntr\\\\\"]",
           "name": "constant.character.escape.hero"
         },
         {
-          "comment": "panel 192's R5: a character a line cannot show (a control character, a bidirectional control, U+2028 or U+2029) is written by its code, `\\u{1b}`, in lowercase hexadecimal with no leading zero, its one spelling, of a code that names a character: a Unicode scalar value, never a surrogate (d800 to dfff) and nothing past 10ffff, which the compiler refuses as no escape (until 2026-10-07 this painted both, defect 377). Which characters a string must write by code is the compiler's to say (`selfhost/lex/code_escape.hero`), so this paints every such code in the one spelling as an escape, and every other spelling falls to the rule below, as the compiler refuses it. The alternatives are by count of digits: one to three, four outside the surrogates, five, and six from 10",
+          "comment": "panel 192's R5: a character a line cannot show (a control character, a bidirectional control, U+2028 or U+2029) is written by its code, `\\u{1b}`, in lowercase hexadecimal with no leading zero, its one spelling, of a code that names a character: a Unicode scalar value, never a surrogate (d800 to dfff) and nothing past 10ffff, which the compiler refuses as no escape (until 2026-10-07 this painted both, defect 377). Which characters a string must write by code is the compiler's to say (`compiler/lex/code_escape.hero`), so this paints every such code in the one spelling as an escape, and every other spelling falls to the rule below, as the compiler refuses it. The alternatives are by count of digits: one to three, four outside the surrogates, five, and six from 10",
           "match": "\\\\u\\{(?:[1-9a-f][0-9a-f]{0,2}|[1-9a-ce-f][0-9a-f]{3}|d[0-7][0-9a-f]{2}|[1-9a-f][0-9a-f]{4}|10[0-9a-f]{4})\\}",
           "name": "constant.character.escape.hero"
         },
@@ -190,7 +190,7 @@
       ]
     },
     "interpolated": {
-      "comment": "spec § 2: an `f` touching the opening quote makes `{e}` a hole, any expression, ended by the `}` that closes it with nested brackets and literals skipped; `{{` and `}}` each write one brace, and a `}` alone in the text is an error (panel 184 R1, ratified 2026-10-01). This grammar had no rule for the form until 2026-10-02 (`.claude/rules/diagnostics-and-goldens.md` measured it so on 2026-09-10), so a hole's code was painted as text and a quote inside a hole ended the string. The `spec/colouring` check holds the two brace escapes and the lone brace against what the compiler's own lexer accepts and refuses (`selfhost/lex/lex_interp.hero`). Since 2026-10-12 it ends at its line's end too, as a string does, and paints a raw tab or control character in its text.",
+      "comment": "spec § 2: an `f` touching the opening quote makes `{e}` a hole, any expression, ended by the `}` that closes it with nested brackets and literals skipped; `{{` and `}}` each write one brace, and a `}` alone in the text is an error (panel 184 R1, ratified 2026-10-01). This grammar had no rule for the form until 2026-10-02 (`.claude/rules/diagnostics-and-goldens.md` measured it so on 2026-09-10), so a hole's code was painted as text and a quote inside a hole ended the string. The `spec/colouring` check holds the two brace escapes and the lone brace against what the compiler's own lexer accepts and refuses (`compiler/lex/lex_interp.hero`). Since 2026-10-12 it ends at its line's end too, as a string does, and paints a raw tab or control character in its text.",
       "begin": "(?<![A-Za-z0-9_])f\"",
       "end": "\"|$",
       "name": "string.quoted.double.interpolated.hero",
@@ -240,7 +240,7 @@
       ]
     },
     "number": {
-      "comment": "spec § 2 and `selfhost/lex/number.hero`, first match wins: an uppercase base prefix and a based literal with a fraction are refused, then the three bases, then a based literal the lexer refuses (no digit, a digit of another base, a misplaced `_`), an exponent, a misplaced `_` in a decimal literal, a float (a leading zero allowed before its point), a leading zero, and an integer. Text the lexer reads as several tokens, `1u8` or `1._5`, is painted as neither one literal nor an error. Until 2026-10-12 this read `[0-9]+` alone, so `1_000` and every based literal went unpainted and `07` and `1e5` were painted as numbers. The `spec/colouring` check runs these rules on each form against the lexer.",
+      "comment": "spec § 2 and `compiler/lex/number.hero`, first match wins: an uppercase base prefix and a based literal with a fraction are refused, then the three bases, then a based literal the lexer refuses (no digit, a digit of another base, a misplaced `_`), an exponent, a misplaced `_` in a decimal literal, a float (a leading zero allowed before its point), a leading zero, and an integer. Text the lexer reads as several tokens, `1u8` or `1._5`, is painted as neither one literal nor an error. Until 2026-10-12 this read `[0-9]+` alone, so `1_000` and every based literal went unpainted and `07` and `1e5` were painted as numbers. The `spec/colouring` check runs these rules on each form against the lexer.",
       "patterns": [
         { "match": "\\b0[XOB][0-9A-Za-z_]*(?:\\.[0-9][0-9A-Za-z_]*)?", "name": "invalid.illegal.base-prefix-case.hero" },
         { "match": "\\b0[xob][0-9A-Za-z_]*\\.[0-9][0-9A-Za-z_]*", "name": "invalid.illegal.based-fraction.hero" },
@@ -261,7 +261,7 @@
       "name": "invalid.illegal.slashes.hero"
     },
     "operator": {
-      "comment": "`selfhost/lex/punctuation.hero`'s table, the longest first: its two-byte operators, then the one-byte ones. `<<` `>>` and `&` `^` `~` joined on 2026-10-12, spec § 7's bitwise row.",
+      "comment": "`compiler/lex/punctuation.hero`'s table, the longest first: its two-byte operators, then the one-byte ones. `<<` `>>` and `&` `^` `~` joined on 2026-10-12, spec § 7's bitwise row.",
       "patterns": [
         { "match": "->|=>|==|!=|<=|>=|&&|\\|\\||<<|>>|::", "name": "keyword.operator.hero" },
         { "match": "@=", "name": "keyword.operator.mutable.hero" },

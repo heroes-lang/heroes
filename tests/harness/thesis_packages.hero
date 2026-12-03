@@ -22,7 +22,7 @@
 # digest leaves out two things that name where a tree came from and not what
 # it holds: the catalogue's `index` line, and the sixteen hexadecimal digits
 # that end a placed folder's name, which the compiler takes over the entry's
-# source (`selfhost/module/packages.hero`, R7), so one version placed from two
+# source (`compiler/module/packages.hero`, R7), so one version placed from two
 # spellings of one index is one tree. **The build never reads the index**
 # (measured: a copied tree whose relative `index` names nothing from its new
 # folder builds and runs), so a copy builds wherever it stands.

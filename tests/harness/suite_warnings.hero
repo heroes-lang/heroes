@@ -246,7 +246,7 @@ constant LEVELS: [str]
 # and with no `warning:` line on its stderr it read as passing: a planted
 # compiler that refused every program read `1 passed, 0 failed` (measured
 # that day). And -O2 was asked through `run`, which builds through the same
-# `produce` as `build -O2` (`selfhost/cli/verbs.hero`, the two verbs differing
+# `produce` as `build -O2` (`compiler/cli/verbs.hero`, the two verbs differing
 # in their default level and in running the binary after) and then answers
 # with the PROGRAM's exit code, so a build that failed and a program that
 # exited 1 could not be told apart, and a program's own stderr was scanned

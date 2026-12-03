@@ -213,7 +213,7 @@ row number, because a reorder moves a number and never a name (CLAUDE.md §14).
   are at the C boundary and one is depth**, which is why the author named those
   two conditions and not others: 010, 013 and both 014s are FFI, and 007 —
   `heroes check` at exit **139** with nothing on either stream — was a valid
-  program nesting deeper than the compiler's own recursive descent. `selfhost/`
+  program nesting deeper than the compiler's own recursive descent. `compiler/`
   holds **63** points where the compiler declares a case impossible
   (`hero_unreachable`/`unreachable()`, `emit/structural.hero` alone 12), and
   defect 006 is one of them reached by a program `heroes check` had just accepted.
@@ -427,7 +427,7 @@ not yet run again, a measured rehearsal of a history rewrite (measurement
   comparison is run again.
 - **M-thesis-harness** moves from 73 to 69, ahead of the packages: the
   dependency its page states, M-core-packages' HTTP client, does not hold
-  (`selfhost/cli/refresh.hero` already reaches an HTTPS API through `curl`,
+  (`compiler/cli/refresh.hero` already reaches an HTTPS API through `curl`,
   and `examples/curl` binds libcurl); the site states the claim with no
   instrument behind it; and the author's held-out tasks are the slow part, so
   they start first.

@@ -1,6 +1,6 @@
 ---
 paths:
-  - "selfhost/**"
+  - "compiler/**"
   - "runtime/**"
   - "tests/harness/**"
   - "examples/**"
@@ -20,7 +20,7 @@ without drowning (CL-001).
 
 **The threshold is ~300 lines, in the unit `tests/harness/suite_layout.hero`
 counts**, which is that instrument's own measure and not `wc -l`. Ask the
-instrument, not the shell: by `wc -l`, 71 of 189 `.hero` files under `selfhost/`
+instrument, not the shell: by `wc -l`, 71 of 189 `.hero` files under `compiler/`
 pass 300 while the suite is green, because the suite counts something narrower
 and carries a per-file `DECIDED` table for the exceptions it has ratified
 (measured 2026-09-07, CL-011).
@@ -71,7 +71,7 @@ And put the fallback in the **loud** direction: `_ => hero_unreachable()` beat
 Author's answers of 2026-11-13 and 2026-11-29 (M-compiler-layout), meant as:
 *move the lexical layer into its own directory, split `pkgconfig_head` first,
 and a rule and its check so the top stops growing back*. Until then nothing
-decided which module may stand at the top of `selfhost/`: M-selfhost-nesting
+decided which module may stand at the top of `compiler/`: M-selfhost-nesting
 (2026-09-02) had nested the subsystems, and every module written since for the
 lexer's or the checker's messages was born at the top, 129 of them on
 2026-11-09 (`1517fae51`) and 138 on 2026-12-02 before the move (`90b6dfc02`).
@@ -93,7 +93,7 @@ of `TOP` in `tests/harness/layout_top.hero`:
 **A new module is born in the directory of the phase it serves.** One that
 belongs at the top takes its row in the same change, with its reason.
 
-**The lexical layer, `selfhost/lex/`, reads text and tokens and never the
+**The lexical layer, `compiler/lex/`, reads text and tokens and never the
 parser**: no chain of `use` lines from a module of it reaches the parser's
 cursor, its tree, its door or its directory (`PARSER` in the same file). It is
 a chain and not a line because the one edge that made the layer the parser's

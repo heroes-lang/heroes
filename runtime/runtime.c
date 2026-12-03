@@ -19,7 +19,7 @@
  * 464, measured 2026-10-07: 24 files, 24 `#include "parts/..."` lines below),
  * a number nobody re-counts when a part is added. What it says instead is a
  * claim a test holds: every file under `parts/` is included below, and every
- * part included is there (`selfhost/cli/runtime_key.hero`, the test *every
+ * part included is there (`compiler/cli/runtime_key.hero`, the test *every
  * file under the runtime's parts is included by runtime.c*).
  *
  * The runtime passed 1200 lines at M-generics-library step 3, four times CLAUDE.md §11's ceiling
@@ -38,7 +38,7 @@
  *     nobody outside. Splitting into TUs promotes all of them to public symbols
  *     and turns an internal contract into an ABI.
  *   - `Toolchain::runtime_object` compiles the runtime to ONE `.o` and caches it
- *     (`selfhost/cli/toolchain.hero`). An object a part would need an archive
+ *     (`compiler/cli/toolchain.hero`). An object a part would need an archive
  *     or `ld -r`, which is build machinery CLAUDE.md §10 does not want and
  *     this project does not need.
  *
@@ -389,7 +389,7 @@
  * because they need `str`, `hero_alloc` and the panic path, and nothing needs
  * them. They are also the only two files here that are allowed to know what
  * machine they are on: `parts/fs.c` and `parts/run.c` carry the `#if
- * defined(_WIN32)` arms that panel 097 refused to let `selfhost/` express. */
+ * defined(_WIN32)` arms that panel 097 refused to let `compiler/` express. */
 #include "parts/fs.c"
 #include "parts/dir.c"
 #include "parts/run.c"
@@ -412,10 +412,10 @@
 /* THE PLATFORM LAYER'S FILES, NAMED HERE AND COMPILED ELSEWHERE (panel 234's
  * R6; feature 2295). Sockets and a monotonic clock are C files of their own
  * beside the runtime, each archived alone and taken by the linker only into a
- * program that calls it (`selfhost/cli/layer.hero`), so this translation unit
+ * program that calls it (`compiler/cli/layer.hero`), so this translation unit
  * compiles none of them: the preprocessor never reads the block below. It
  * stands here because THE RUNTIME'S FILE LIST COMES FROM THIS FILE (panel
- * 098's condition 4, `selfhost/cli/runtime_key.hero`): every line opening
+ * 098's condition 4, `compiler/cli/runtime_key.hero`): every line opening
  * `#include "` names a file the runtime is made of, which its key covers, read
  * so by every compiler since that condition, the seed's among them, and by
  * both mirrors of the key, the hooks' and the harness's. The layer's members
@@ -428,7 +428,7 @@
  * it (named 2026-11-25). A member's own files follow it:
  * the CryptoKit member and the AppKit member written in Swift and their C
  * headers, which the layer compiles on an Apple target alone
- * (`selfhost/cli/layer_swift.hero`, the names under `platform/` that end in
+ * (`compiler/cli/layer_swift.hero`, the names under `platform/` that end in
  * `.swift`); the header every web view's arm and `hero_ui.c` share,
  * `platform/hero_ui_web.h`, and the one `hero_ui.c` shares with its two C
  * arms, `platform/hero_ui_arm.h`, the Win32 arm's table of the events its

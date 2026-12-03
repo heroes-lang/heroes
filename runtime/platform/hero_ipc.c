@@ -6,7 +6,7 @@
  *
  * platform/hero_ipc.c — communication between the processes of one machine,
  * one member of the archive the compiler puts on every program's link line
- * (M-rebel-library, 2026-11-17; `selfhost/cli/layer.hero` builds, keys and
+ * (M-rebel-library, 2026-11-17; `compiler/cli/layer.hero` builds, keys and
  * links it). Its header, `hero_ipc.h`, says what each function answers; this
  * file says how each platform gets there. Written from the POSIX pages and
  * Microsoft's Win32 reference, never from another library's source.

@@ -87,7 +87,7 @@ function compiler(): string {
         `  Build it from the repository's root in two stages, as deploy-site.yml does,\n` +
         `  since the seed's compiler alone can be an earlier day's (defect 2352):\n` +
         `    clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-seed\n` +
-        `    ./heroes-seed build selfhost/main.hero -o heroes`
+        `    ./heroes-seed build compiler/main.hero -o heroes`
     );
   }
   // The binary is built from these, which no reader here opens.

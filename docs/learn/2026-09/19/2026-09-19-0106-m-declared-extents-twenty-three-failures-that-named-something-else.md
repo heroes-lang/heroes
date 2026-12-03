@@ -8,7 +8,7 @@
     **Why neither message pointed at it.** The old binary carried the OLD
     pinned digest inside itself and compared it against the NEW file, so it
     reported — correctly, from where it stood — that the *document* had moved.
-    `selfhost/measure/pinned.hero:64` had held the right digest all along. And
+    `compiler/measure/pinned.hero:64` had held the right digest all along. And
     a golden using a built-in that landed after 02:08 fails as *no such
     function*, which reads as a missing built-in rather than as a compiler that
     predates it. **Every one of the 23 lines was a true sentence, and every one

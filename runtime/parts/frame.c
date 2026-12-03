@@ -13,7 +13,7 @@
  * author ratification pending; design.md §1.12).
  *
  * A value of a program's own type larger than the emitter's threshold
- * (`selfhost/emit/large_value.hero`, 4,096 bytes as it counts them) is not a
+ * (`compiler/emit/large_value.hero`, 4,096 bytes as it counts them) is not a
  * local of its function's C frame: the prologue takes its room here, the
  * function's one exit gives it back, and the body names it through a pointer.
  * So no frame holds a record of records megabytes deep, which an 8 MiB stack
@@ -254,7 +254,7 @@ void hero_frame_give(void *p) {
 /* The same, for `__attribute__((__cleanup__))`, which hands the address of
  * the pointer and runs after a `return` has copied its value: a function that
  * returns a group's record out of this room by C's convention gives its
- * regions back through here (`selfhost/emit/large_value.hero`'s
+ * regions back through here (`compiler/emit/large_value.hero`'s
  * `taken_to_exit`, defect 2316). Given back before the `return`, the block
  * the value stood in would be freed before the return's copy read it. */
 void hero_frame_give_at(void *slot) {

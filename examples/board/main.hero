@@ -3,12 +3,12 @@
 #
 # Corpus and regression material (CLAUDE.md §9). Measured over
 # every `.hero` in `examples/`, and every one of these is a ZERO against a
-# non-zero in `selfhost/`:
+# non-zero in `compiler/`:
 #
-#   nested arrays, `[[i64]]`            examples 0   selfhost 10
-#   nested maps, `{str: {str: i64}}`    examples 0   selfhost 12
-#   `if` as an EXPRESSION               examples 0   selfhost 7
-#   `_` as a catch-all arm              examples 0   selfhost 3
+#   nested arrays, `[[i64]]`            examples 0   compiler 10
+#   nested maps, `{str: {str: i64}}`    examples 0   compiler 12
+#   `if` as an EXPRESSION               examples 0   compiler 7
+#   `_` as a catch-all arm              examples 0   compiler 3
 #
 # The last two are `spec:167` and `spec:126`, and both are easy to miss for
 # opposite reasons. `if` being an expression is easy to miss because there is

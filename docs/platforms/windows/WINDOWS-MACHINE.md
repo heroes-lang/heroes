@@ -262,7 +262,7 @@ ssh win 'cd /c/w/heroes && git fetch -q origin && git reset --hard -q origin/mai
 ssh win 'cd /c/w/heroes && time clang -I runtime seed/heroes.c runtime/runtime.c -Wl,/STACK:67108864 -o heroes.exe && ./heroes.exe --version'
 
 # 5. the two checks that decide whether the box is a faithful instrument
-ssh win 'cd /c/w/heroes && ./heroes.exe test selfhost/main.hero'
+ssh win 'cd /c/w/heroes && ./heroes.exe test compiler/main.hero'
 ssh win 'cd /c/w/heroes && ./heroes.exe run tests/harness/main.hero -- ./heroes.exe'
 ```
 
@@ -373,7 +373,7 @@ the normal case while hunting, since what is being tested is usually not committ
 yet:
 
 ```
-scp selfhost/cli/flags.hero win:C:/w/heroes/selfhost/cli/flags.hero
+scp compiler/cli/flags.hero win:C:/w/heroes/compiler/cli/flags.hero
 ```
 
 **That destination said `win:/c/w/heroes/…` until 2026-09-06 and it does not
@@ -549,7 +549,7 @@ clang -I runtime seed/heroes.c runtime/runtime.c \
       -Wl,/STACK:67108864 -o heroes-from-seed.exe
 ```
 
-Without the reserve, `heroes build selfhost/lexer.hero --dump-ir` exits **127**
+Without the reserve, `heroes build compiler/lexer.hero --dump-ir` exits **127**
 with both streams empty — a killed process, not a panic. With it, exit 0, and so
 does `--emit-c` on the whole compiler.
 
@@ -565,7 +565,7 @@ passes and `build --dump-ir` dies with nothing written**. No spawn happens
 between those two on the IR path, so a 127 there cannot be a missing program.
 Read it as the stack first, rebuild with the line above, and only then look for
 a spawn. That flag lives in
-`selfhost/cli/flags.hero::link_flags()` for every binary the compiler links —
+`compiler/cli/flags.hero::link_flags()` for every binary the compiler links —
 alongside `-Wl,/INCREMENTAL:NO`, added after MSVC's incremental linker printed
 its full-link notice into program stdout the harness compares byte for byte —
 so a seed built by the line above passes both on.
@@ -585,7 +585,7 @@ say `… in main.down`.
 4.50 s on the Mac the same day. The compiler printed `heroes 0.2.0` and its own
 tests read **675 tests, all passed** in `2m46.981s`. Two `getenv` deprecation
 warnings come out of the UCRT header on the way — `_CRT_INSECURE_DEPRECATE`,
-three instances, all in the seed and `selfhost/cli/process.hero`. They are
+three instances, all in the seed and `compiler/cli/process.hero`. They are
 warnings and the build is clean of errors; **whether they are new is unrun**,
 because nothing in this file recorded the first box's warning output to compare
 against.

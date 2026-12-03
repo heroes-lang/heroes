@@ -8,7 +8,7 @@
  * `hero_ui_appkit_windows.swift` exports to C, which `hero_ui.c`'s macOS arm
  * calls to act on a window as the system shows it. A header of the member's
  * own, as `hero_ui_appkit.h` is, held to the header `swiftc` writes at every
- * compile of the layer (`selfhost/cli/layer_swift.hero`).
+ * compile of the layer (`compiler/cli/layer_swift.hero`).
  *
  * Each is called on the main thread alone, with the arguments `hero_ui.c`
  * has checked, and the AppKit objects it acts on handed as `void *` by

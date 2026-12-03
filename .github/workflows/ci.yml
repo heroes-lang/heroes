@@ -291,7 +291,7 @@ jobs:
       #     NOTHING: in run 33781889835 it died in 16 seconds at `heroes doctor`,
       #     step 7 of 18, and the ten steps after it were skipped. Not a
       #     compiler defect — `macos-14` carries Apple clang 15.0.0 against the
-      #     floor of 18 that `selfhost/cli/clang_floor.hero` set the same
+      #     floor of 18 that `compiler/cli/clang_floor.hero` set the same
       #     morning, so `doctor` was right to exit 2. Read from the
       #     `runner-images` readmes over the API that day (a document, not a
       #     machine): `macos-15` is clang 17.0.0, still under, and `macos-26` is
@@ -312,7 +312,7 @@ jobs:
       #     and it ran the cargo legs, because `runtime/parts/f64.c` compiles
       #     under a Windows target — the 18 errors panel 049 measured were all in
       #     that one file. Those legs left with `crates/` on 2026-08-19, and for five days the
-      #     Heroes legs could not replace them: `selfhost/cli/io.hero` bound
+      #     Heroes legs could not replace them: `compiler/cli/io.hero` bound
       #     `extern "unistd.h"`, so there was no self-hosted compiler on a
       #     platform without POSIX headers, and what was left was a toolchain
       #     report that gated nothing. **That was written down as a loss rather
@@ -632,7 +632,7 @@ jobs:
       # file becomes empty.
       #
       # NOT ON WINDOWS, and the reason is the compiler's own source rather than
-      # this file's convenience: `selfhost/cli/io.hero` binds `extern
+      # this file's convenience: `compiler/cli/io.hero` binds `extern
       # "unistd.h"`, so there is no self-hosted compiler on a platform without
       # POSIX headers (2026-08-19) — the same condition `crates/heroes-cli/tests/
       # differential.rs` (archived 2026-08-19) asked of the machine, asked the same way. Windows keeps
@@ -660,12 +660,12 @@ jobs:
       - name: Stage 2, the compiler this commit's source builds
         shell: bash
         run: |
-          ./heroes-from-seed${{ matrix.exe }} build selfhost/main.hero -o heroes${{ matrix.exe }}
+          ./heroes-from-seed${{ matrix.exe }} build compiler/main.hero -o heroes${{ matrix.exe }}
           ./heroes${{ matrix.exe }} --version
 
       # THE TAG'S NUMBER IS THE BINARY'S NUMBER, asserted on the one ref where
       # the two can disagree (CLAUDE.md §14, release tags). The version lives in
-      # one constant, `VERSION` in `selfhost/main.hero`, and moves only in the
+      # one constant, `VERSION` in `compiler/main.hero`, and moves only in the
       # commit that carries `v<number>`; a tag pushed on a commit that forgot to
       # move it, or moved it to something else, is red here on every leg
       # before anything is released. `GITHUB_REF_NAME` is the tag itself.
@@ -691,9 +691,9 @@ jobs:
       # it existed.
       #
       # Measured on the author's Windows box 2026-09-06, at `7d5139ca`: the
-      # plain line builds a compiler that does `build selfhost/lexer.hero
+      # plain line builds a compiler that does `build compiler/lexer.hero
       # --dump-ir` at exit 0 — the module that died at exit 127 with both
-      # streams empty in September — and `build selfhost/main.hero --emit-c`,
+      # streams empty in September — and `build compiler/main.hero --emit-c`,
       # the whole compiler, also at exit 0. So the flag is headroom now rather
       # than the thing holding the build up.
       #
@@ -706,7 +706,7 @@ jobs:
         shell: bash
         run: |
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-plain${{ matrix.exe }}
-          ./heroes-plain${{ matrix.exe }} build selfhost/lexer.hero --dump-ir > /dev/null
+          ./heroes-plain${{ matrix.exe }} build compiler/lexer.hero --dump-ir > /dev/null
 
       # The toolchain check as a machine with no Rust would run it. `doctor`
       # names clang, the linker's home, the architecture, the runtime and a
@@ -743,7 +743,7 @@ jobs:
       # **One small module's tests, before the whole compiler's.** Windows now
       # compiles and runs a program (the step above is green there) and then
       # dies at 12 seconds with exit 127 and an empty log on
-      # `test selfhost/main.hero`, which is 165 modules and a recursive-descent
+      # `test compiler/main.hero`, which is 165 modules and a recursive-descent
       # parser. A silent death after real work is the shape of an exhausted
       # stack, and Windows gives a main thread 1 MB where POSIX gives 8.
       #
@@ -787,7 +787,7 @@ jobs:
       # `test` does after the frontend — compiling the test binary and running
       # it once per case.
       - name: The same module, checked
-        run: ./heroes${{ matrix.exe }} check selfhost/lexer.hero
+        run: ./heroes${{ matrix.exe }} check compiler/lexer.hero
 
       # **Emitting, which check does not do.** `check` is green on this module
       # and `test` fails silently, and the gap between them is the backend:
@@ -817,7 +817,7 @@ jobs:
         run: |
           mkdir -p build/probe
           set +e
-          ./heroes${{ matrix.exe }} build selfhost/lexer.hero --emit-c \
+          ./heroes${{ matrix.exe }} build compiler/lexer.hero --emit-c \
             -o build/probe/emitted.c > build/probe/out.txt 2> build/probe/err.txt
           code=$?
           set -e
@@ -850,7 +850,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          ./heroes${{ matrix.exe }} test selfhost/lexer.hero
+          ./heroes${{ matrix.exe }} test compiler/lexer.hero
           code=$?
           set -e
           echo "--- exit $code ---"
@@ -868,7 +868,7 @@ jobs:
       - name: The compiler's own tests
         if: inputs.net != 'own'
         shell: bash
-        run: ./heroes${{ matrix.exe }} test selfhost/main.hero
+        run: ./heroes${{ matrix.exe }} test compiler/main.hero
 
       # THE NET IS NOT RUN IN THIS JOB, on any leg, since 2026-11-25. It ran
       # here, every suite the Rust harness carried against the compiler that
@@ -990,7 +990,7 @@ jobs:
       # and Linux is the cheap leg. It is a valid host for the comparison because
       # the emitted C is host-independent, verified rather than assumed —
       # `seed/heroes.c` contains **zero** absolute paths and its `#line`
-      # directives carry the relative `selfhost/*.hero` (so any checkout matches
+      # directives carry the relative `compiler/*.hero` (so any checkout matches
       # from the repository root), and `word_bits`, the one platform-varying
       # quantity the port derives, reaches diagnostics only and never the C.
       # If this ever goes red with a diff that is only spellings, THAT is the
@@ -1024,12 +1024,12 @@ jobs:
           staged="$(./heroes${{ matrix.exe }} --version | sed -n 2p)"
           echo "stage 1: $seeded"
           echo "stage 2: $staged"
-          ./heroes${{ matrix.exe }} build selfhost/main.hero --emit-c -o /tmp/stage-2.c
+          ./heroes${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/stage-2.c
           if [ "$seeded" = "$staged" ]; then
             cmp seed/heroes.c /tmp/stage-2.c
           else
-            ./heroes${{ matrix.exe }} build selfhost/main.hero -o heroes-3${{ matrix.exe }}
-            ./heroes-3${{ matrix.exe }} build selfhost/main.hero --emit-c -o /tmp/stage-3.c
+            ./heroes${{ matrix.exe }} build compiler/main.hero -o heroes-3${{ matrix.exe }}
+            ./heroes-3${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/stage-3.c
             cmp /tmp/stage-2.c /tmp/stage-3.c
           fi
 
@@ -1039,21 +1039,21 @@ jobs:
       # emitted C makes would change what the compiler emits only in a build
       # that optimises, which no other step runs. Measured the day it was added,
       # on a MacBook Air: the two compilers emitted the same 26,801,953 bytes for
-      # `selfhost/`. One leg, its cost one optimised build of the compiler.
+      # `compiler/`. One leg, its cost one optimised build of the compiler.
       - name: The compiler built at -O2 emits the C the compiler built at -O0 emits
         if: matrix.name == 'Linux x86-64'
         run: |
-          ./heroes${{ matrix.exe }} build selfhost/main.hero -O2 -o heroes-o2${{ matrix.exe }}
+          ./heroes${{ matrix.exe }} build compiler/main.hero -O2 -o heroes-o2${{ matrix.exe }}
           ./heroes-o2${{ matrix.exe }} --version
-          ./heroes${{ matrix.exe }} build selfhost/main.hero --emit-c -o /tmp/stage-2-o0.c
-          ./heroes-o2${{ matrix.exe }} build selfhost/main.hero --emit-c -o /tmp/stage-2-o2.c
+          ./heroes${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/stage-2-o0.c
+          ./heroes-o2${{ matrix.exe }} build compiler/main.hero --emit-c -o /tmp/stage-2-o2.c
           cmp /tmp/stage-2-o0.c /tmp/stage-2-o2.c
 
       # THE SEED THROUGH A SECOND C COMPILER (M-witnessed-seed, task 2096). The
       # step above proves the seed reproduces itself under one clang, not that
       # what it means is C's rather than one clang's: gcc builds the same seed
       # into a second stage 1, and the two must emit the same C for
-      # `selfhost/`, byte for byte, one half of diverse double-compiling
+      # `compiler/`, byte for byte, one half of diverse double-compiling
       # (Wheeler, ACSAC 2005, https://dwheeler.com/trusting-trust/). The
       # backend each of them drives is still clang, which is the compiler's
       # contract (CLAUDE.md §7); what gcc judges is the seed. `-w` because the
@@ -1067,8 +1067,8 @@ jobs:
           gcc --version | head -n 1
           gcc -w -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-gcc
           ./heroes-from-gcc --version
-          ./heroes-from-seed build selfhost/main.hero --emit-c -o /tmp/stage-1-clang.c
-          ./heroes-from-gcc build selfhost/main.hero --emit-c -o /tmp/stage-1-gcc.c
+          ./heroes-from-seed build compiler/main.hero --emit-c -o /tmp/stage-1-clang.c
+          ./heroes-from-gcc build compiler/main.hero --emit-c -o /tmp/stage-1-gcc.c
           cmp /tmp/stage-1-clang.c /tmp/stage-1-gcc.c
 
   # THE WINDOWS NET, IN PARTS (task 2400, 2026-11-13). On batch 33's push, run
@@ -1512,7 +1512,7 @@ jobs:
       - name: Stage 2, the compiler this commit's source builds
         shell: bash
         run: |
-          ./heroes-from-seed.exe build selfhost/main.hero -o heroes.exe
+          ./heroes-from-seed.exe build compiler/main.hero -o heroes.exe
           ./heroes.exe --version
 
       - name: Put clang's sanitizer runtime on PATH
@@ -1631,7 +1631,7 @@ jobs:
       - name: Stage 2, the compiler this commit's source builds
         shell: bash
         run: |
-          ./heroes-from-seed build selfhost/main.hero -o heroes
+          ./heroes-from-seed build compiler/main.hero -o heroes
           ./heroes --version
 
       # The Windows parts' loop, its binaries without `.exe`.
@@ -1739,7 +1739,7 @@ jobs:
       - name: Stage 2, the compiler this commit's source builds
         shell: bash
         run: |
-          ./heroes-from-seed build selfhost/main.hero -o heroes
+          ./heroes-from-seed build compiler/main.hero -o heroes
           ./heroes --version
 
       # The Windows and Darwin parts' loop: one harness process per word of
@@ -1847,14 +1847,14 @@ jobs:
             if [ "$1" = scaffold ]; then
               shift
               for f in "$@"; do git show "$c^:$f" > "$f"; done
-              rm -rf build && HEROES_RUNTIME="$rt" "$w/k0" build selfhost/main.hero -o "$w/k-scaffold"
+              rm -rf build && HEROES_RUNTIME="$rt" "$w/k0" build compiler/main.hero -o "$w/k-scaffold"
               for f in "$@"; do git show "$c:$f" > "$f"; done
               test -z "$(git status --porcelain --untracked-files=no)"
-              rm -rf build && "$w/k-scaffold" build selfhost/main.hero -o "$w/k1"
+              rm -rf build && "$w/k-scaffold" build compiler/main.hero -o "$w/k1"
             else
-              rm -rf build && HEROES_RUNTIME="$rt" "$w/k0" build selfhost/main.hero -o "$w/k1"
+              rm -rf build && HEROES_RUNTIME="$rt" "$w/k0" build compiler/main.hero -o "$w/k1"
             fi
-            rm -rf build && "$w/k1" build selfhost/main.hero --emit-c > "$w/emitted.c"
+            rm -rf build && "$w/k1" build compiler/main.hero --emit-c > "$w/emitted.c"
             cmp "$w/emitted.c" seed/heroes.c \
               || { echo "::error::the seed of $p does not rebuild the seed of $c by the route $*"; exit 1; }
             echo "witnessed: $(wc -c < seed/heroes.c) bytes, byte for byte"
@@ -1928,7 +1928,7 @@ jobs:
             probe
           fi
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes
-          ./heroes build selfhost/main.hero -o heroes-next
+          ./heroes build compiler/main.hero -o heroes-next
           ./heroes-next run tests/harness/thesis.hero -- tasks --sealed "$here/suite.enc" --compiler ./heroes-next > "$RUNNER_TEMP/suite.txt"
           grep -v '^archive ' "$RUNNER_TEMP/suite.txt" | diff - "$here/hashes.txt" \
             || { echo "::error::the opened suite's digests are not those of hashes.txt"; exit 1; }

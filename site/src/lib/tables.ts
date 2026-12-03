@@ -20,9 +20,9 @@
 
 import { readText } from './repo.ts';
 
-const KEYWORDS_FILE = 'selfhost/keywords.hero';
+const KEYWORDS_FILE = 'compiler/keywords.hero';
 const SPEC_FILE = 'spec/heroes-spec.md';
-const MAIN_FILE = 'selfhost/main.hero';
+const MAIN_FILE = 'compiler/main.hero';
 
 /**
  * The table has 21 rows today. The floor is 15 rather than 21 so that adding a
@@ -217,8 +217,8 @@ export function contextual(): Set<string> {
   return words;
 }
 
-const FOREIGN_FILE = 'selfhost/foreign_words.hero';
-const SHOWN_FILE = 'selfhost/shown_char.hero';
+const FOREIGN_FILE = 'compiler/foreign_words.hero';
+const SHOWN_FILE = 'compiler/shown_char.hero';
 const GRAMMAR_FILE = 'editors/vscode/syntaxes/heroes.tmLanguage.json';
 
 /** 23 words today, in 17 arms. */
@@ -230,7 +230,7 @@ const cachedRules = new Map<string, LiteralRule[]>();
 
 /**
  * The words of another language the lexer refuses, from `declared_word` in
- * `selfhost/foreign_words.hero`, the table the compiler tells its repair from.
+ * `compiler/foreign_words.hero`, the table the compiler tells its repair from.
  * The highlighter paints them as refused, as the editor's grammar does, which
  * the `spec` suite holds to the same arms.
  *
@@ -272,7 +272,7 @@ export function foreignWords(): Set<string> {
 
 /**
  * The bidirectional controls, as pairs of first and last code, from
- * `BIDI_CONTROL` in `selfhost/shown_char.hero`: with the control characters
+ * `BIDI_CONTROL` in `compiler/shown_char.hero`: with the control characters
  * and U+2028 and U+2029, what a line cannot show as itself (`unshowable`), so
  * what a string refuses raw and writes by its code.
  */

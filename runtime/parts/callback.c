@@ -12,7 +12,7 @@
  * §4.19).
  *
  * THE FACT. A callback is a Heroes function C calls through its thunk
- * (`selfhost/emit/callback_thunk.hero`), and the thunk returns to C, or it does
+ * (`compiler/emit/callback_thunk.hero`), and the thunk returns to C, or it does
  * not: C can `longjmp` over its frame (libpng's `png_error`, a watchdog whose
  * handler `siglongjmp`s out of the program's function), or switch away from it
  * for good. What the frames in between held, a `str`, an array, a map, is then

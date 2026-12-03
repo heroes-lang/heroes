@@ -20,7 +20,7 @@
  * it compiles against this runtime unchanged until it is written again.
  *
  * Every probe of a unit's headers opens with this header too
- * (`selfhost/emit/externs.hero`'s `SEEDS`), so it reads the groups' headers
+ * (`compiler/emit/externs.hero`'s `SEEDS`), so it reads the groups' headers
  * in the state the unit reads them. */
 #define HERO_STANDARD_AFTER_GROUPS 1
 #include "heroes_runtime.h"

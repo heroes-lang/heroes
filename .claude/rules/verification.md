@@ -1,6 +1,6 @@
 ---
 paths:
-  - "selfhost/**"
+  - "compiler/**"
   - "tests/**"
   - "examples/**"
   - "spec/**"
@@ -97,10 +97,10 @@ which pins a diagnostic's notes and excerpts (defect 289).
 
 | touched | the suites that judge it |
 |---|---|
-| `selfhost/**` | `canonical` `layout` `order` `probe` `records` `seed` `spec`, **plus the compiler's own tests** |
+| `compiler/**` | `canonical` `layout` `order` `probe` `records` `seed` `spec`, **plus the compiler's own tests** |
 | `seed/heroes.c` | **`seed`** (it defines what the compiler it builds reads of its own C, panel 222's R3), `descriptors` `wholes`; the CI's two-stage check after the push |
-| `selfhost/emit/**`, `selfhost/ir/**` (they move `tests/emission/**`, `tests/golden/emit/**` and `seed/heroes.c`) | **`emission`** **`emit`** `determinism` **`wholes`** `descriptors`, `lldb` (its sessions pin the `#line`s and the C names a stopped frame shows; issue 944, 2026-10-12), plus everything `selfhost/**` already gets |
-| `selfhost/print/**`, `selfhost/lexer.hero`, `selfhost/lex/**` (the lexical layer since 2026-12-02), `selfhost/parse/**` | **`probe`** `surface`, `grammar` for `selfhost/parse/**` (it reads the contextual words there), plus everything `selfhost/**` already gets, and the run by hand below, owed after the push (panel 229's R4) |
+| `compiler/emit/**`, `compiler/ir/**` (they move `tests/emission/**`, `tests/golden/emit/**` and `seed/heroes.c`) | **`emission`** **`emit`** `determinism` **`wholes`** `descriptors`, `lldb` (its sessions pin the `#line`s and the C names a stopped frame shows; issue 944, 2026-10-12), plus everything `compiler/**` already gets |
+| `compiler/print/**`, `compiler/lexer.hero`, `compiler/lex/**` (the lexical layer since 2026-12-02), `compiler/parse/**` | **`probe`** `surface`, `grammar` for `compiler/parse/**` (it reads the contextual words there), plus everything `compiler/**` already gets, and the run by hand below, owed after the push (panel 229's R4) |
 | `tests/golden/check/**` | **`check`** `annotations` `fixes` |
 | `tests/golden/fixedbugs/**` | `annotations` `canonical` **`emission`** |
 | `tests/golden/unsupported/**` | **`unsupported`** `annotations` |
@@ -115,19 +115,19 @@ which pins a diagnostic's notes and excerpts (defect 289).
 | `tests/**`, every `.hero` under it | `probe` (its `multi` family walks the tree) `spec` (every `spec §` citation names a section), plus the row of its directory |
 | `examples/**` | `canonical` `compat` `corpus` `emission` `probe` `special` `warnings` |
 | `spec/heroes-spec.md` | `spec` `special` **`grammar`** `fixes` `unseen` |
-| `selfhost/keywords.hero`, `selfhost/operators.hero`, `selfhost/grammar_expr.hero`'s `binary_op` | **`grammar`**, `spec` for `selfhost/keywords.hero`, plus everything `selfhost/**` already gets |
-| `selfhost/foreign_words.hero` (the foreign words, `declared_word`, out of `keywords.hero` since 2026-10-14) | **`spec`** (its `rejected`, `colouring` and `registry` checks read the arms), plus everything `selfhost/**` already gets |
-| `selfhost/cli/flags.hero` (the words a compile and a link take, `debug_words`, `level_words`) | **`run`** whole and **`cache` alone** (every unit's and the runtime's key moves, so every build directory goes cold once; lane land197, panel 197), **`lldb`** for `debug_words` (the debug info it reads is that word's, and its falsifier is that word taken out; 2026-10-12), plus everything `selfhost/**` already gets, and `emission` where emitted C moved |
-| `selfhost/inventory.hero`, `selfhost/escape.hero` | **`spec`** (its built-ins' and escapes' tables), plus everything `selfhost/**` already gets |
-| `selfhost/diag.hero` | **`annotations`** (every thesis rule it lists has a witness), plus everything `selfhost/**` already gets |
-| `selfhost/emit/ffi_build.hero`, `ffi_lookup.hero`, `header_reach.hero`, `selfhost/cli/pkgconfig_answer.hero`, `selfhost/diag_render.hero` | **the net's own tests** (`absence.hero`'s `spellings()`), plus everything `selfhost/**` already gets |
+| `compiler/keywords.hero`, `compiler/operators.hero`, `compiler/grammar_expr.hero`'s `binary_op` | **`grammar`**, `spec` for `compiler/keywords.hero`, plus everything `compiler/**` already gets |
+| `compiler/foreign_words.hero` (the foreign words, `declared_word`, out of `keywords.hero` since 2026-10-14) | **`spec`** (its `rejected`, `colouring` and `registry` checks read the arms), plus everything `compiler/**` already gets |
+| `compiler/cli/flags.hero` (the words a compile and a link take, `debug_words`, `level_words`) | **`run`** whole and **`cache` alone** (every unit's and the runtime's key moves, so every build directory goes cold once; lane land197, panel 197), **`lldb`** for `debug_words` (the debug info it reads is that word's, and its falsifier is that word taken out; 2026-10-12), plus everything `compiler/**` already gets, and `emission` where emitted C moved |
+| `compiler/inventory.hero`, `compiler/escape.hero` | **`spec`** (its built-ins' and escapes' tables), plus everything `compiler/**` already gets |
+| `compiler/diag.hero` | **`annotations`** (every thesis rule it lists has a witness), plus everything `compiler/**` already gets |
+| `compiler/emit/ffi_build.hero`, `ffi_lookup.hero`, `header_reach.hero`, `compiler/cli/pkgconfig_answer.hero`, `compiler/diag_render.hero` | **the net's own tests** (`absence.hero`'s `spellings()`), plus everything `compiler/**` already gets |
 | `runtime/**` | **`runtime`**, **`emission`** (it asks clang `-fsyntax-only -I runtime` of every emission, so a header of the runtime moves its verdict; read 2026-11-19), plus the form that holds the change's cases (`run` for a program that runs) and the platforms (`.claude/rules/platforms.md`) |
 | `rebel/library/**`, Rebel's library (`packages/rebel/` until 2026-11-24) | **`rebel`** (its instruments read the newest version of the library through `package_rules.LIBRARY`, which `rebel_tree.hero` reads too), `canonical` and `probe` (each walks `package_rules.LIBRARY`: the canonical form, and the probe's `rebel/library, multi` family), `records` `unseen`; and Rebel's own pipeline, which a push touching `rebel/` starts (the author's decision 7 of 2026-11-15) |
 | `rebel/generators/**`, the programs that write Rebel's generated tables | `records` `unseen` (`unseen` exempts the WHATWG's data kept in `unicode_encodings/whatwg/`); each generator's own `check`, which Rebel's pipeline runs in its `generators` job, and `heroes test` of `tablekit`, `cldrkit` and `ucdkit` |
 | `rebel/examples/README.md`, Rebel's rules page | **`rebel`** (`rebel_tree.hero` reads its layers and its lists), `records` `unseen`; the other files of `rebel/examples/` no suite of the net names (read 2026-11-19), and Rebel's own pipeline builds its programs |
 | `tests/golden/fetch/**` | **`fetch`** (the interface `heroes add` and `heroes fetch` keep, panel 235's R19) |
 | `tests/golden/generated/**` | **`generated`** (the answers the sample of generated programs is judged against) |
-| `README.md`, `site/src/html/**`, `selfhost/cli/doctor.hero`, `.claude/agents/ffi-pragmatist.md` | **`records`** (`records/sentence` and `records/retired`, `tests/harness/superseded.hero`: the homes of M-rebel-library's new sentence and the wordings it retired, since 2026-11-19), plus each path's own row |
+| `README.md`, `site/src/html/**`, `compiler/cli/doctor.hero`, `.claude/agents/ffi-pragmatist.md` | **`records`** (`records/sentence` and `records/retired`, `tests/harness/superseded.hero`: the homes of M-rebel-library's new sentence and the wordings it retired, since 2026-11-19), plus each path's own row |
 | `docs/**`, `.claude/**` | `records` `unseen` |
 | `docs/metrics/first-try.md`, the frozen prompt | **the net's own tests** (`tests/harness/thesis_prompt.hero`'s tests read it from the tree, a module no suite reaches, which the command above cannot print; read 2026-12-02), plus what `docs/**` gets |
 | `CLAUDE.md`, `ROADMAP.md`, `docs/measurements/010-spec-budget-ledger.md` | `records` `unseen` **`spec`** (the contract's ceiling, the headings a `§` citation names, the spec's ledger) |
@@ -163,21 +163,21 @@ the harness's other modules name, with the suites that reach each through
 `use`. Run against its old self that day it moved eleven of its twenty-four
 suite rows and no other, and the table took what they showed:
 
-- `canonical` `tests/harness`, the defect; `annotations` `selfhost/diag.hero`,
-  the thesis rules each needing a witness; `grammar` `selfhost/parse`, where it
+- `canonical` `tests/harness`, the defect; `annotations` `compiler/diag.hero`,
+  the thesis rules each needing a witness; `grammar` `compiler/parse`, where it
   reads the contextual words; `special` the calculator's two files and the
   gallery's first; `surface` a fixture of `surface-fixtures`; `runtime` the
   directory `runtime` and two of its files, a directory no row named;
 - `spec` `CLAUDE.md`, the contract whose ceiling it judges, `docs/ROADMAP.md`
   and `site/README.md`, whose headings a `§` citation names, the spec's ledger,
-  the editor's grammar, three `selfhost/` tables, and `tests`, whose `spec §`
+  the editor's grammar, three `compiler/` tables, and `tests`, whose `spec §`
   citations its `anchors` walk reads as it reads `selfhost`'s; `probe` `tests`,
   the root of its `multi` family, which walks `selfhost` and `examples` the
   same way. The old command printed `spec` and `probe` over `selfhost`, and
   `probe` over `examples`, and the table named them in neither row; it does
   now, for the reason above;
 - the second listing: `fixes` reads the spec through `fix_names.hero`, and the
-  net's own tests read five `selfhost/` files through `absence.hero`'s
+  net's own tests read five `compiler/` files through `absence.hero`'s
   `spellings()`, which only a test calls.
 
 What it prints and is not a walk, read that day: `records` and `unseen` name
@@ -210,7 +210,7 @@ three literals of its tests, the two paths asserted absent; the table's
 close. `tests/golden/emit/` holds emissions kept by hand that an emitter change
 moves: the batch's trial gate at `4dc08bb7` read `emit` 7 and 1 on
 `ffi-lent-emits-nothing`, moved by defect 361's guard includes, which its lane
-had not run because the `selfhost/emit/**` row named `emission` alone. And
+had not run because the `compiler/emit/**` row named `emission` alone. And
 `tests/harness/suite_unseen.hero` (defect 356, panel 192's R12) reads every
 file `shell.project_files` names, so an invisible character written into a
 document or the spec is its verdict and no other suite's.
@@ -220,11 +220,11 @@ deploy. `heroes probe` became the command's thirteenth verb at M-agreed-retentio
 step 27, and the start page in both editions still said *twelve verbs* and named
 eleven of them plus `this`; the whole net read 3,144 and 0, the push of that
 milestone's close went out, and `site/src/lib/claims.ts`, which counts the
-`Command(` rows of `selfhost/cli/table.hero` and asks the page to say the same,
+`Command(` rows of `compiler/cli/table.hero` and asks the page to say the same,
 refused the deploy. The page that was live stayed live, so nothing false was
 published, and nothing true was either. The claims check is the site's
 instrument and no suite of the net runs it, so a change to a file it reads goes
-through the site's build before the push, as a `selfhost/print/` change goes
+through the site's build before the push, as a `compiler/print/` change goes
 through the probe by hand (after the push since 2026-10-09, § The optimistic
 chain; panel 229's R4).
 
@@ -292,10 +292,10 @@ other instrument here that sees them (the verifier, clang, ASan). An emitter or
 lowering change is what can introduce one, which is why that row owes it; it
 reads files and runs no compiler.
 
-**A NEW CHECKER RULE is not a `selfhost/**` change, and the row above says it
+**A NEW CHECKER RULE is not a `compiler/**` change, and the row above says it
 is.** Added 2026-09-14, at the M-marked-acquisition close, and it cost six red
 checks in the full net over a milestone that had gated every sub-step. The
-`selfhost/**` row names `canonical` `layout` `order` `records` and the
+`compiler/**` row names `canonical` `layout` `order` `records` and the
 compiler's own tests, and **not one of those compiles a golden program**. So
 when step 5 landed `check/acquiring.hero`, which REFUSES a shape that was legal
 the day before, a golden case written at step 4 stopped compiling and three
@@ -305,7 +305,7 @@ one file, none of them named by the row that sent the change through.
 The rule, and it is about the KIND of change rather than the directory:
 
 > **A change to what the checker REFUSES is judged by every golden tree, not by
-> the `selfhost/**` row.** Widening a refusal can invalidate any program
+> the `compiler/**` row.** Widening a refusal can invalidate any program
 > already in the repository, and the programs live in `tests/golden/**` and
 > `examples/**`. Run `check` `run` `emission` `determinism` `corpus` as well.
 
@@ -347,7 +347,7 @@ and the suite passes such a program with nothing to bless (defect 341 is its
 floor). The suite's comments say so since defect 298's repair; the paragraph
 above stands as the history of 2026-09-09.
 
-## The formatter's probe, by hand, after a push that touches `selfhost/print/`
+## The formatter's probe, by hand, after a push that touches `compiler/print/`
 
 Added 2026-09-28 with `heroes probe`, panel 179 item 7. The net holds two of
 its forms: the fixtures under every family, one variant in two because the
@@ -356,7 +356,7 @@ under `multi` alone (`tests/harness/suite_probe.hero`). **What it cannot hold
 is the form that found the defects**: a comment at every place one can stand
 and every bracket broken after every token, over every file. So:
 
-> **Before a push that touches `selfhost/print/`, run `heroes probe <root>
+> **Before a push that touches `compiler/print/`, run `heroes probe <root>
 > --family single` and `--family bracket` over `selfhost`, `tests` and
 > `examples`, and `heroes probe` over the fixtures with no stride, and push
 > only over exit 0**, or over exit 2 on the failures `suite_probe`'s rows
@@ -366,15 +366,15 @@ and every bracket broken after every token, over every file. So:
 **Amended 2026-10-12 by author instruction**, given to the issue-transcription
 session and relayed, meant as: *is it really essential? are we wasting three
 hours on a comment?*, then *skip it and write it into the rule*. **The probe is
-not owed where the change to `selfhost/print/` leaves the compiler's emitted C
-byte-identical**, which `cmp` of `heroes build selfhost/main.hero --emit-c` with
+not owed where the change to `compiler/print/` leaves the compiler's emitted C
+byte-identical**, which `cmp` of `heroes build compiler/main.hero --emit-c` with
 the change and without it settles, the rest of the tree held at one commit: a
 comment that moves no line gives it; a comment that adds or removes a line moves
 the `#line` directives and does not. Measured the day it was given: the one
-change under `selfhost/print/` from `2b1f5cc7` to `461be3b9`, a comment line of
+change under `compiler/print/` from `2b1f5cc7` to `461be3b9`, a comment line of
 `fmt.hero` whose path became its issue's URL, emitted 52,126,543 bytes either
 way and `cmp` printed nothing. The probe M-inferred-cell's changes to
-`selfhost/print/` owed (three of its six runs unfinished on 2026-10-11, none
+`compiler/print/` owed (three of its six runs unfinished on 2026-10-11, none
 refused) is not this exception's, and stays owed.
 
 **Restated 2026-10-17 by panel 222's R4** (ratified that day): every program's C
@@ -419,11 +419,11 @@ after it: one that ends at exit 0, or at exit 2 only on failures an open defect
 names, is the run this section owes.
 
 **Amended 2026-11-10 by author instruction**, given when task 2419 put the
-whole run to the author (five commits had moved `selfhost/print/` since batch
+whole run to the author (five commits had moved `compiler/print/` since batch
 24, about 15 CPU hours and 4 of wall), meant as: *it makes no sense; do not run
-it, or run it reduced*. **What a push that touches `selfhost/print/` owes, after
+it, or run it reduced*. **What a push that touches `compiler/print/` owes, after
 it, is one strided pass**: `heroes probe <root> --family <family> --stride 97
---offset 0` for each of `selfhost`, `tests` and `examples` and each of `single`
+--offset 0` for each of `compiler`, `tests` and `examples` and each of `single`
 and `bracket`, the six side by side, with the tree's compiler built at `-O2`, a
 stride that is not a multiple of 3 for defect 506's reason above; about one
 variant in a hundred of the whole run. A failure it finds is filed by its class,
@@ -526,9 +526,9 @@ the library compiled into it and the runtime it links, `heroes --version` prints
 the compiler's on its second line, `sources <key>`, and the hook in front of the
 net compares it with the tree's (`.claude/hooks/provenance.py`, a mirror held to
 the compiler by the hooks' own tests). **The compiler is the arbiter**: where
-`<compiler> build selfhost/main.hero --emit-c` writes beside its `main` the key
+`<compiler> build compiler/main.hero --emit-c` writes beside its `main` the key
 its `--version` says, the mirror is the one that is wrong. And the compiler a
-gate judges with is stage 2, `./heroes build selfhost/main.hero -o heroes-next`
+gate judges with is stage 2, `./heroes build compiler/main.hero -o heroes-next`
 from the compiler clang built, since the seed is refreshed only when that
 two-stage build goes red and at each release (§ The batch).
 
@@ -605,7 +605,7 @@ filed and repaired in a later batch. So, from batch 16:
    trunk's reused from the last census for each file unchanged since, the
    trunk's compiler being the same binary); panel 187's R2, the round's run
    only, the trunk's reused the same way; the formatter's probe where
-   `selfhost/print/` moved. What they find is filed by its class; nothing
+   `compiler/print/` moved. What they find is filed by its class; nothing
    waits for them.
 4. **No platform leg before the push**: Linux arm64 and the Windows box leave
    the chain, and the CI's four legs are the platforms. The box stays where a
@@ -747,7 +747,7 @@ while the CI's x86-64 leg timed out on it, clang 22.1.8 against 18.1.3). So:
   2026-10-02) and the Windows box; Linux x86-64 is the CI's leg after the
   push. **Superseded 2026-10-09** by § The optimistic chain: no leg
   before the push;
-- **a defect at the C boundary** (`runtime/`, `seed/`, `selfhost/emit/ffi*`
+- **a defect at the C boundary** (`runtime/`, `seed/`, `compiler/emit/ffi*`
   and `extern*`, an `examples/` program with an `extern`) closes only after
   the push's platform legs have run its cases, a case on a header one
   platform lacks judged where the header is (`.claude/rules/platforms.md`,
@@ -785,7 +785,7 @@ the net's own tests, five lanes at once (`sysctl vm.swapusage` read 5,717 of
 7,168 MB of swap in use at 14:34 that day), and whose coordinator had run the
 hooks' suite, `records` and `unseen` on the round between its merges. So a
 lane's brief asks, per repair, its own cases narrowed by the harness's third
-word, the touched files' `fmt` and the stage 2 rebuild where `selfhost/` or
+word, the touched files' `fmt` and the stage 2 rebuild where `compiler/` or
 `runtime/` moved, and nothing else; and the coordinator runs nothing on the
 round between its merges. The compiler's own tests, the net's own tests and
 every whole form run once, at the round's gate.
@@ -816,17 +816,17 @@ commits, 11 merges each with a coordinator's gate, 10 repair commits, 8 gates of
   filtered one does, and it sees at once a contamination of the batch's earlier
   repairs, whose cases live in the same form. CL-074 binds the invocation: the
   gate's own command, never a `diff` by hand;
-- the compiler's own tests, `heroes test selfhost/main.hero`: 880 tests, 69 s of
+- the compiler's own tests, `heroes test compiler/main.hero`: 880 tests, 69 s of
   CPU warm on 2026-09-29 beside another net, 35 s on a still machine (CL-025).
   Not `heroes test <module>`: a nested module resolves its `use` lines from its
   own directory and cannot be tested or checked alone, measured 2026-09-29 on
-  `selfhost/measure/pinned.hero`, and 251 of the compiler's 308 modules are
+  `compiler/measure/pinned.hero`, and 251 of the compiler's 308 modules are
   nested;
 - **no seed, no fixpoint, no whole suite, no census, no platform.** The seed is
   regenerated once, at the batch's close, and travels in the closing commit
   (**since 2026-10-17 only where the two-stage build goes red or a release
   closes**, the author's rhythm of 2026-10-14, § The batch's step 1; a new form
-  enters `selfhost/` only after the refresh whose seed knows it):
+  enters `compiler/` only after the refresh whose seed knows it):
   measured over 2026-09-15 to 29, 93 commits touched `seed/heroes.c`, 22.9
   million lines of churn, about 21 whole-file rewrites, and **21 of 58 merges
   carried a seed conflict**, every one settled by rebuilding. A repair commit's
@@ -914,7 +914,7 @@ never spans a tag. The gate is what a push already owed, on the tree that will
 BE the trunk (merge the trunk into the lane once, gate the merged tree, then
 fast-forward the trunk: same tree, no second gate):
 
-1. the two-stage build, clang on the seed and stage 2 from `selfhost/` with what
+1. the two-stage build, clang on the seed and stage 2 from `compiler/` with what
    clang made, and its fixpoint one generation further, stage 2's and stage 3's
    emissions the same bytes by `cmp`; the seed regenerated only where that
    build went red or the batch closes a release, its own fixpoint then verified
@@ -932,14 +932,14 @@ fast-forward the trunk: same tree, no second gate):
    where the batch changed what the compiler refuses (the rule *a new checker
    rule is judged by every golden tree*, done with one instrument), run with
    `xargs -P 8`;
-4. the formatter's probe by hand if `selfhost/print/` moved (after the push since
+4. the formatter's probe by hand if `compiler/print/` moved (after the push since
    2026-10-09, § The optimistic chain; panel 229's R4), the site's build if a
    file it reads moved, `deploy-site.yml`'s `paths:` (both above);
 5. then the Linux x86-64 container (`.claude/rules/platforms.md`).
 
 **Red**: the batch's commits are linear in its lane, one per defect. `git bisect`
 between the batch's base and head, at each step the compiler rebuilt from
-`selfhost/` with the base's compiler (`heroes build selfhost/main.hero`, about
+`compiler/` with the base's compiler (`heroes build compiler/main.hero`, about
 30 s warm) and the one red suite; sixteen to sixty-four repairs are four to
 six steps. The culprit
 alone is redone, with the other repairs' cases in view; where the culprit is
@@ -977,18 +977,18 @@ runs; a file over the ceiling, a file that does not parse: check the touched
 files and only those, so that the suite never finds what something simpler
 could.* Measured on the trunk's compiler the same day, `real` equal to `user`:
 `heroes fmt` on a module **0.02 s**,
-`heroes check selfhost/open_line.hero` **0.18 s** (its path on 2026-09-29,
-`selfhost/lex/open_line.hero` since 2026-12-02),
-`heroes check selfhost/grammar_expr.hero`, the largest module, **0.48 s**. Five
+`heroes check compiler/open_line.hero` **0.18 s** (its path on 2026-09-29,
+`compiler/lex/open_line.hero` since 2026-12-02),
+`heroes check compiler/grammar_expr.hero`, the largest module, **0.48 s**. Five
 layers, each with an executor, cheapest first:
 
 - **Layer 0, at the moment of writing** (`.claude/hooks/fmt_check.py`, on the
   touched file only): a `.hero` that does not parse puts the compiler's message
   in front (exit 2) instead of waiting for a build; a `tests/harness/` module
-  goes through `heroes check <file>`, and a `selfhost/` module through
-  `heroes check selfhost/main.hero`, the whole compiler's names and types in
+  goes through `heroes check <file>`, and a `compiler/` module through
+  `heroes check compiler/main.hero`, the whole compiler's names and types in
   **5.8 s** (measured 2026-09-29), because a nested module cannot be checked
-  alone and a root module checked alone does not see its callers; a `selfhost/` module's
+  alone and a root module checked alone does not see its callers; a `compiler/` module's
   line ceiling is judged by `.claude/hooks/ceiling.py`, a declared mirror of
   the `layout` suite's `code_lines` against its `DECIDED` table read from
   disk; its growths and appends by the `layout` suite itself, narrowed to the
@@ -1022,7 +1022,7 @@ layers, each with an executor, cheapest first:
   (defect 384): a compiler built before a source of its tree was written, the
   file written aside, has its refusal told as its age, with the rebuild and
   its words beneath, never as *does not parse*; an older compiler that accepts
-  the file says nothing. **Since 2026-10-11** a file under `selfhost/`,
+  the file says nothing. **Since 2026-10-11** a file under `compiler/`,
   `runtime/`, `seed/` or `tests/` that cites a `defect NNN` is asked whether
   the number names a defect (`records/defects-cited`), the author's
   instruction of 2026-10-07 (CL-083); since 2026-10-12 the defects are GitHub's
@@ -1031,7 +1031,7 @@ layers, each with an executor, cheapest first:
   issue (`.claude/rules/records.md` § The issues).
 - **Layer 1, before a commit** (`.claude/hooks/guard_bash.py`): a harness run
   whose named compiler is older than `seed/heroes.c` or the newest file under
-  `selfhost/` or `runtime/` is refused (2026-09-18 cost 31 minutes and two nets
+  `compiler/` or `runtime/` is refused (2026-09-18 cost 31 minutes and two nets
   to this, above), and since 2026-10-17 one whose `--version` says it was
   compiled from other sources than the tree's, its age no longer asked (panel
   222, § The compiler that judges is a build artifact), those of the tree the run stands in, found from the
@@ -1214,8 +1214,8 @@ tests/harness/latency.hero -- time|compare|record ...`, a program of the
 harness (a verb of `heroes` would be one two invocations compose to, § 10's
 stopping rule), run from the repository's root with the machine still and
 nothing else running. It times three clocks under `/usr/bin/time -p`, `heroes
-check selfhost/main.hero`, clang on the seed and `heroes build
-selfhost/main.hero` with the cache warm, N runs each, the first discarded, a
+check compiler/main.hero`, clang on the seed and `heroes build
+compiler/main.hero` with the cache warm, N runs each, the first discarded, a
 run whose `real` stands more than 0.1 s above `user` plus `sys` discarded as
 waiting, the best of the rest the number and its spread the noise
 (`tests/harness/latency_clock.hero`, every rule of it under a test that needs

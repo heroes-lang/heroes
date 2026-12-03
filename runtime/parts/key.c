@@ -14,7 +14,7 @@
 
 /* THE KEY OF A FILE'S BYTES, IN C (defect 484, `hero_compiler.h`). The build cache
  * keys every object it serves and every header and runtime file a build
- * reads (`selfhost/module/reading.hero`'s `key_of`), and the key was made in
+ * reads (`compiler/module/reading.hero`'s `key_of`), and the key was made in
  * Heroes at `-O0`: the shown read, which writes each byte that is not UTF-8
  * as three, then `cli/digest`'s loop over the text, about 1,158 instructions
  * a byte of object (lane b14-cli's count, defect 443), +13.4% on a warm build

@@ -6,7 +6,7 @@
  *
  * platform/hero_proc.c — the platform layer's child processes, one member of
  * the archive the compiler puts on every program's link line (M-rebel-library;
- * `selfhost/cli/layer.hero` builds, keys and links it). Its header,
+ * `compiler/cli/layer.hero` builds, keys and links it). Its header,
  * `hero_proc.h`, says what each function answers; this file says how each
  * platform gets there.
  *

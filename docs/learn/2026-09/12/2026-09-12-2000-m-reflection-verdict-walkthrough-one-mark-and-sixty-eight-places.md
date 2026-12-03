@@ -1,9 +1,9 @@
 - [ ] **M-reflection-verdict walkthrough** | `Point::x` is two characters of surface and sixty-eight places in the compiler. Walk the path one of them takes: from the two bytes the lexer reads to the string literal the C comes out holding.
 
-    **Where to look:** `selfhost/lex/scan.hero`'s two-byte rule, `selfhost/token.hero`'s
-    `colon_colon`, `selfhost/grammar_expr.hero::after_colon_colon`,
-    `selfhost/check/access.hero::field_name_type`, and
-    `selfhost/ir/flatten.hero`'s `.field_name` arm, which is the one that makes
+    **Where to look:** `compiler/lex/scan.hero`'s two-byte rule, `compiler/token.hero`'s
+    `colon_colon`, `compiler/grammar_expr.hero::after_colon_colon`,
+    `compiler/check/access.hero::field_name_type`, and
+    `compiler/ir/flatten.hero`'s `.field_name` arm, which is the one that makes
     the whole form disappear.
 
     **Why it matters:** it is the shortest complete tour of the compiler this

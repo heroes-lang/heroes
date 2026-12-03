@@ -18,7 +18,7 @@ removes a directory of the tree and is put to the author before it is done.
 
 **The fact that schedules it.** The fixpoint proves that the seed reproduces
 itself, not where it came from: a seed carrying something that reproduces
-itself whenever it compiles `selfhost/` is a fixpoint too, which is the
+itself whenever it compiles `compiler/` is a fixpoint too, which is the
 construction of the 1984 Turing Award lecture *Reflections on Trusting Trust*
 (CACM 27(8)). The CI's `cmp` proves determinism, on one clang. The one check
 against a second implementation was made while one still ran: on 2026-08-18
@@ -36,7 +36,7 @@ proved on one clang (`seed/README.md`), while the seed carries 66
    measurement. Whether it still builds is unrun: nothing has built it since
    2026-08-19.
 2. A CI leg that compiles the seed with gcc as well as clang and compares the
-   C each resulting compiler emits for `selfhost/`: a second C compiler is
+   C each resulting compiler emits for `compiler/`: a second C compiler is
    one half of diverse double-compiling (ACSAC 2005,
    https://dwheeler.com/trusting-trust/).
 3. The chain walked from that root to today's seed through the sources of

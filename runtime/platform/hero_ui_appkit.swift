@@ -7,7 +7,7 @@
  * platform/hero_ui_appkit.swift: the macOS arm of `hero_ui.c`, the system's
  * own widgets by AppKit (M-rebel-library, 2026-11-22). AppKit is Swift's and
  * Objective-C's, never C's, so this arm is Swift, through the layer's Swift
- * route (`selfhost/cli/layer_swift.hero`), and exports to C by `@c` the
+ * route (`compiler/cli/layer_swift.hero`), and exports to C by `@c` the
  * functions `hero_ui.c`'s THE ARM calls, each declared again in
  * `hero_ui_appkit.h`, which the layer holds to the header `swiftc` writes.
  *

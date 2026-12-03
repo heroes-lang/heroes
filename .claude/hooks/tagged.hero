@@ -85,11 +85,11 @@ function carries_tag(rest: [str]) -> bool
 # How to rebuild a tree's compiler, as the Python hooks name it for `where`.
 function rebuild_hint(where: str) -> str
     from_seed = "`clang -I runtime seed/heroes.c runtime/runtime.c -o heroes`"
-    from_source = "`./heroes build selfhost/main.hero -o heroes`"
+    from_source = "`./heroes build compiler/main.hero -o heroes`"
 
-    if pystr.opens(s: where, prefix: "selfhost")
+    if pystr.opens(s: where, prefix: "compiler")
         return from_source + " (the source as it stands), or " + from_seed
-    return from_seed + ", then " + from_source + " if `selfhost/` moved too"
+    return from_seed + ", then " + from_source + " if `compiler/` moved too"
 
 # The answer to a push from `where` that can carry an `m-*` tag.
 function verdict(where: str) -> answer.Answer
@@ -112,5 +112,5 @@ test "tagged: the pushes that can carry a milestone tag"
     assert carries_tag(["origin", "tag", "m-y"]) && !carries_tag(["origin", "tag", "v1"]) && !carries_tag(["origin", "main"])
     assert carries_tag(["--repo=origin", "m-x"]) && !carries_tag(["m-x"]) && carries_tag(["-o", "x", "origin", "--", "m-z"])
     assert milestone_ref("refs/tags/m-a") && !milestone_ref("main")
-    assert pystr.opens(s: rebuild_hint("/t"), prefix: "`clang") && pystr.opens(s: rebuild_hint("selfhost/x"), prefix: "`./heroes")
+    assert pystr.opens(s: rebuild_hint("/t"), prefix: "`clang") && pystr.opens(s: rebuild_hint("compiler/x"), prefix: "`./heroes")
     assert verdict("") == .none && verdict("/") == .none

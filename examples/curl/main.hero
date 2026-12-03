@@ -21,7 +21,7 @@
 # compiler writes refused *every enum-returning C function in existence* until
 # this program was compiled. Invisible against SQLite, which returns plain `i64`.
 # The repair was a unary `+` in the Rust bootstrap's `emit/decls.rs`, archived at the
-# tag `m-bootstrap-archive`; `selfhost/emit/extern_assert.hero` needs none, `_Generic`
+# tag `m-bootstrap-archive`; `compiler/emit/extern_assert.hero` needs none, `_Generic`
 # matching an enum to its compatible integer type. It accepts what fits an `i64` whole,
 # every signed integer and every unsigned one narrower than 64 bits; `size_t` fires.
 #

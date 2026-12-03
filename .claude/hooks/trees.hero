@@ -94,7 +94,7 @@ test "trees: the lane this file stands in is a tree, and its compiler is its own
     tree = tree_of(here)
     assert tree.len() > 0 && is_file(tree + "/seed/heroes.c") && lexists(tree + "/.git")
     assert compiler_of(tree) == tree + "/heroes"
-    assert tree_of(tree + "/selfhost/main.hero") == tree
+    assert tree_of(tree + "/compiler/main.hero") == tree
 
 test "trees: a path with a zero byte, an empty one and an absent one answer false"
     assert !is_file("") && !is_dir("") && !lexists("") && tree_of("") == ""

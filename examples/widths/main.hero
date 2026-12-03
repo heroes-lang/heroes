@@ -8,7 +8,7 @@
 #   to_u32 to_u64 to_f64                          4, 4 and 5 uses
 #   the types u16 u64 i8 i16 declared             ZERO
 #
-# Five of those six had no use in `selfhost/` either. So of the twelve
+# Five of those six had no use in `compiler/` either. So of the twelve
 # conversions `spec:62-68` gives, more than half had no program behind them at
 # all — in exactly the department where a mistake is easiest to make and
 # hardest to see, because a wrong width is a right-looking number.

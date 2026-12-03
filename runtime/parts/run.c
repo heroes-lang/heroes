@@ -232,7 +232,7 @@ void hero_run_dir(HeroStr folder) {
 }
 
 /* Where a stream goes when the caller wants it thrown away. The word is spelled
- * here and nowhere else: `selfhost/` never writes `/dev/null`, which is a
+ * here and nowhere else: `compiler/` never writes `/dev/null`, which is a
  * platform word panel 097 keeps out of the compiler (condition 7). A caller
  * that wants to discard asks `hero_run_discard_path()` for the local spelling
  * and passes it back as an ordinary path.
@@ -283,7 +283,7 @@ HeroStr hero_run_exe_suffix(void) {
  * Darwin's prologue calls `___chkstk_darwin` and Windows' `__chkstk` with no
  * word at all, and clang there calls the word unused, a warning on every
  * compile, measured the same day for both targets. Its falsifiers are
- * `selfhost/cli/flags.hero`'s test of a probed frame on every leg and
+ * `compiler/cli/flags.hero`'s test of a probed frame on every leg and
  * `tests/golden/run/fixedbugs-2253-*`. */
 int64_t hero_frame_probes_asked(void) {
 #if defined(__linux__)
@@ -2037,7 +2037,7 @@ int64_t hero_run_go(const char *program, const char *in_path,
      * clang, gave it `-std=gnu11` as its own name, and compiled the runtime
      * without that word, green. Every launch this tree makes names its
      * program twice, as `program` and as its first word (read that day over
-     * `selfhost/`, `tests/harness/` and the `run` cases), so the two
+     * `compiler/`, `tests/harness/` and the `run` cases), so the two
      * disagreeing is the caller's mistake and stops it here, by name, on
      * every system, as a malformed word or variable does above. */
     if (strcmp(hero_run_words[0], program) != 0) {

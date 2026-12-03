@@ -41,10 +41,10 @@
  * WHAT A LINE SAYS. The address is the executable file's own, the one
  * `atos -o <binary>`, `llvm-symbolizer --obj=<binary>` and `addr2line -e
  * <binary>` take, so a reader holding the binary turns it into a `.hero` line;
- * every build carries line tables (`selfhost/cli/flags.hero`, `debug_words`).
+ * every build carries line tables (`compiler/cli/flags.hero`, `debug_words`).
  * The runtime reads none of them (the sitting's ruling): `heroes run` and
  * `heroes test`, the program's parent, do, and print the line in its place
- * (`selfhost/cli/abort_calls.hero`), `called from deep.hero:6, in
+ * (`compiler/cli/abort_calls.hero`), `called from deep.hero:6, in
  * deep.middle`, every inlined call with its own line. They ask through the
  * file `HEROES_CALLS` names, read once as the program starts and taken out of
  * its environment so no program it starts inherits it (`hero_calls_channel`):
@@ -82,7 +82,7 @@
  * WHAT IT CANNOT SEE, said. A frame with no record: C built without frame
  * records hides every Heroes caller above it (`-fomit-frame-pointer`, a
  * library's choice; the program's own units and the runtime keep records on
- * every POSIX target, `-fno-omit-frame-pointer` (`selfhost/cli/flags.hero`'s
+ * every POSIX target, `-fno-omit-frame-pointer` (`compiler/cli/flags.hero`'s
  * `frame_words`), since x86-64's clang omits them at `-O2`). A binary
  * stripped of its symbol table names no frame, nor one on Windows whose PDB
  * is not beside it, or is another link's.
@@ -730,7 +730,7 @@ static int hero_calls_write(HeroCallsSink h, const char *s, size_t n) {
 
 static int hero_calls_write_text(HeroCallsSink fd, const char *s) { return hero_calls_write(fd, s, strlen(s)); }
 
-/* THE PARENT'S FILE (`selfhost/cli/abort_calls.hero` reads it), one record a
+/* THE PARENT'S FILE (`compiler/cli/abort_calls.hero` reads it), one record a
  * line, every frame the walk kept and whether a binary alone would tell it:
  *
  *     heroes-calls 1

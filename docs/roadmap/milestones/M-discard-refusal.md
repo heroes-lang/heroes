@@ -31,7 +31,7 @@ the generic hole's shape, which is now written in `spec:99` instead of waiting
 for it.
 
 **The `ignore` built-in is queued and not refused.** Two seats argued for a
-named, greppable form; it is blocked by `selfhost/check/builtins.hero` sitting at
+named, greppable form; it is blocked by `compiler/check/builtins.hero` sitting at
 **374 of a DECIDED 374**, so it needs a ceiling raise, which is a sitting of its
 own. The historian's naming ruling stands if it ever lands: `ignore`, being
 Midori's own keyword for this job, where Rust's `drop` imports destructor timing

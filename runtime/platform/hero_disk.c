@@ -6,7 +6,7 @@
  *
  * platform/hero_disk.c — the platform layer's doors on the file system that
  * are reached by path, one member of the archive the compiler puts on every
- * program's link line (M-rebel-library; `selfhost/cli/layer.hero` builds,
+ * program's link line (M-rebel-library; `compiler/cli/layer.hero` builds,
  * keys and links it). Its header, `hero_disk.h`, says what each function
  * answers; this file says how each platform gets there.
  *

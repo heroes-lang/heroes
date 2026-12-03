@@ -65,8 +65,8 @@ another platform** (M-thread-stacks, on the author's Windows box, 2026-09-06 at
 `7d5139ca`). A recursive-descent compiler in wasm gets a fixed slice of linear
 memory chosen once at link time, which is structurally the Windows main thread's
 1 MB rather than a stack that grows. That box now builds the seed with **the
-contract's plain line**, no `/STACK` flag, and takes `build selfhost/lexer.hero
---dump-ir` and `build selfhost/main.hero --emit-c` to exit 0 — the first being
+contract's plain line**, no `/STACK` flag, and takes `build compiler/lexer.hero
+--dump-ir` and `build compiler/main.hero --emit-c` to exit 0 — the first being
 the module that in September died at **exit 127 with both streams empty**. So the
 compiler compiling itself fits under a megabyte, and the failure mode when it
 does not is silence, which is the one a browser would also give. CI now

@@ -51,7 +51,7 @@ every `???` file into exit 1. Running clang inside `check` for the fourth face i
 the same trade at a larger price.
 
 **The trigger stays a `grep`, not a date**: `grep -rnE '^function [a-z_]+<'
-selfhost/` returned zero generics whose body calls `sort(` when it was last
+compiler/` returned zero generics whose body calls `sort(` when it was last
 measured, and the day it returns one this is §1.0 compiler-need at any price.
 **What the milestone does not lift** is the llm-ergonomist's veto: the generic
 body's line stays undecidable from the line plus its signature, and lifting that

@@ -16,7 +16,7 @@
   </p>
   <pre class="fixpoint"><code>$ git checkout v{{version}}
 $ clang -I runtime seed/heroes.c runtime/runtime.c -o heroes
-$ ./heroes build selfhost/main.hero --emit-c -o out.c
+$ ./heroes build compiler/main.hero --emit-c -o out.c
 $ cmp out.c seed/heroes.c
 <span class="c">                       (cmp prints nothing: not one byte differs)</span>
 

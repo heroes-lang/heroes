@@ -6,7 +6,7 @@
  *
  * platform/hero_serial.c — serial ports, one member of the archive the
  * compiler puts on every program's link line (M-rebel-library, 2026-11-18;
- * `selfhost/cli/layer.hero` builds, keys and links it). Its header,
+ * `compiler/cli/layer.hero` builds, keys and links it). Its header,
  * `hero_serial.h`, says what each function answers; this file says how each
  * platform gets there. Written from the POSIX pages, Apple's and Linux's
  * manual pages for `termios` and `tty_ioctl`, and Microsoft's Win32 reference

@@ -44,7 +44,7 @@ constant REFUSED: i64
     2
 
 # `s` as a string literal the compiler reads back as `s`, every character in
-# its one spelling (`selfhost/lex/code_escape.hero`): `\n`, `\t`, `\r`, `\"` and
+# its one spelling (`compiler/lex/code_escape.hero`): `\n`, `\t`, `\r`, `\"` and
 # `\\` by their letters, a character no line shows by `\u{…}`, every other
 # one as itself.
 #

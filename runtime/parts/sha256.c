@@ -18,7 +18,7 @@
  * measured: `not_text`). It costs about 1,603 instructions a byte at `-O0`
  * there (the compiler-engineer's § 5), and the tree is hashed at every build
  * (R7), so the bytes are hashed here, where they lie, and the listing of the
- * files' hashes, which is text, by `sha256.of` (`selfhost/module/
+ * files' hashes, which is text, by `sha256.of` (`compiler/module/
  * fingerprint.hero`).
  *
  * THE ALGORITHM IS FIPS 180-4's, written out: eight 32-bit words of state,

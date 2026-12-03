@@ -2,10 +2,10 @@
 paths:
   - "tests/golden/**"
   - "tests/harness/**"
-  - "selfhost/print/**"
-  - "selfhost/check/**"
-  - "selfhost/resolve/**"
-  - "selfhost/mutate/**"
+  - "compiler/print/**"
+  - "compiler/check/**"
+  - "compiler/resolve/**"
+  - "compiler/mutate/**"
 ---
 
 # Diagnostics and goldens
@@ -37,7 +37,7 @@ dressed as an instrument: no check can decide "repairs the defect" in general,
 and panel 118 already recorded a prediction whose instrument could not exist.
 What IS mechanical is the weaker half below — CI applies the fix and the result
 must compile. Read at all **23** sites that can ship a `certain` fix (measured
-2026-09-08: 53 `Fix(` sites in `selfhost/`, 22 unconditional, one conditional in
+2026-09-08: 53 `Fix(` sites in `compiler/`, 22 unconditional, one conditional in
 `grammar_expr.hero`, one forwarder in `lexer.hero`); none violates the rule, and
 the two nearest the line obey it by construction — `value_errors.hero`'s
 `discarded_value` de-certifies on a fallible and downgrades on a receiver, and
@@ -45,7 +45,7 @@ the two nearest the line obey it by construction — `value_errors.hero`'s
 payload and never for a binding.
 
 **Falsified 2026-09-28, twice, at the site this paragraph called nearest the
-line** (`discarded_value`, now in `selfhost/discard_errors.hero`). Its
+line** (`discarded_value`, now in `compiler/discard_errors.hero`). Its
 `certain` `_ = ` on `total = base` over `- fee` wrote a program that compiles
 and prints 100 where the subtraction meant 93 (defect 120, panel 181's
 critic), and the audit panel 181's landing made of the same site found its
@@ -118,16 +118,16 @@ carries: it agreed with itself while the formatter deleted a word.
 
 The list to walk, and each one is owed a test rather than a reading:
 
-- **the formatter**, `selfhost/print/fmt.hero`. Its test is a round trip,
+- **the formatter**, `compiler/print/fmt.hero`. Its test is a round trip,
   `format(parse(text)) == text`, for the new form and for the shape beside it.
-- **every `--dump-<stage>` printer**, `selfhost/print/dump.hero` and the IR and
+- **every `--dump-<stage>` printer**, `compiler/print/dump.hero` and the IR and
   scope printers. One line of expected output each.
 - **the formatter's own self-check**, which is the item the list's enforcement
-  rests on: `selfhost/cli/syntax_cmds.hero` hands it the exact pair the 2026-09-02
+  rests on: `compiler/cli/syntax_cmds.hero` hands it the exact pair the 2026-09-02
   defect produced and asserts it refuses.
 - **`heroes mutate`**: a form it cannot re-print is a form it silently declines
   to mutate, so the rate flatters itself.
-- **`heroes probe`'s independent reader**, `selfhost/probe/reader.hero`, added
+- **`heroes probe`'s independent reader**, `compiler/probe/reader.hero`, added
   2026-09-28 (panel 179): it counts only the tokens `fmt` can neither add nor
   drop, so a form `fmt` rewrites is one the reader must learn to leave out, or
   every variant of a file that holds it reads as a moved comment. Its test is
@@ -138,7 +138,7 @@ The list to walk, and each one is owed a test rather than a reading:
 - **`heroes measure`**, where the form has spec text.
 - **the two things that COLOUR a program**, added 2026-09-10 by author
   instruction, and the only two entries on this list that live outside
-  `selfhost/`: `editors/vscode/syntaxes/heroes.tmLanguage.json` and
+  `compiler/`: `editors/vscode/syntaxes/heroes.tmLanguage.json` and
   `site/src/lib/highlight.ts`. They are on it for the reason the formatter is —
   each holds its own copy of what the language is, and one that has not learned
   the new form does not error, it **mis-colours**, which a reader trusts. The
@@ -150,7 +150,7 @@ The list to walk, and each one is owed a test rather than a reading:
 
 **And this clause was paid for before it was written.** Measured 2026-09-10, four
 days after `f"…"` landed: the site's highlighter knew the form, read a string
-with holes as `selfhost/lex/lex_interp.hero` reads it, and cited that module by name;
+with holes as `compiler/lex/lex_interp.hero` reads it, and cited that module by name;
 the TextMate grammar had **no `f"…"` rule at all**, admitted **four escapes where
 `spec:76` gives five** in a string — so a legal `\r` was painted
 `invalid.illegal`, a correct program shown as an error — and knew **none** of the
@@ -161,7 +161,7 @@ and the list is what makes remembering unnecessary.
 **What each is owed is a test and not a reading**, like every other entry, and the
 seam already exists: `tests/harness/suite_spec.hero:49` reads
 `spec/reserved-words.md`, so a check that compares each highlighter's word list
-against `selfhost/keywords.hero`'s 21 keywords and `selfhost/inventory.hero`'s 39
+against `compiler/keywords.hero`'s 21 keywords and `compiler/inventory.hero`'s 39
 built-ins has somewhere to live. **Nothing judged either file until then**
 (`grep tmLanguage tests/harness/` was empty; `suite_records.hero` reads
 `editors/vscode/icons` for the SVG-path rule alone), which is exactly how the

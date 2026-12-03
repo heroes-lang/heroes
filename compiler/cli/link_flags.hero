@@ -1,0 +1,253 @@
+# What a binary is LINKED with, beside the words every compile and link
+# shares (`cli/flags.hero`, whose list it never joins): one platform's, asked
+# of the machine. Split from `cli/flags.hero` on 2026-10-10, when panel 204's
+# flag took that file past the layout's threshold; the link words are its own
+# seam, read by the link line, the release line and the package words.
+
+use bytes
+use cli/flags
+use cli/process
+use cli/strings
+
+# **WHAT A BINARY IS LINKED WITH, and it exists for one platform.**
+#
+# Windows gives a process's main thread **1 MB** of stack where POSIX gives 8,
+# and that is not a tuning knob: it is the difference between this compiler
+# running and being killed. Measured on the CI's Windows leg 2026-08-31, with
+# two seeds built from the same `seed/heroes.c` minutes apart:
+#
+#     1 MB   build compiler/lexer.hero --dump-ir    exit 127, both streams empty
+#     1 MB   build compiler/lexer.hero --emit-c     exit 127, both streams empty
+#    64 MB   build compiler/lexer.hero --dump-ir    exit 0
+#    64 MB   build compiler/lexer.hero --emit-c     exit 0
+#    64 MB   build compiler/main.hero  --emit-c     exit 0  — the whole compiler
+#
+# A recursive-descent grammar and a recursive lowering pass are what spend it,
+# so the shape that dies is a real module rather than a big one:
+# `process.hero` at 193 lines builds under 1 MB and `lexer.hero` does not.
+# There is no message because the process is not panicking — it is killed, and
+# `hero_panic`'s `fprintf` is never reached. Four rounds of CI went into that
+# silence.
+#
+# **64 MB is the number that was RUN.** 8 MB (POSIX parity) and 16 were not
+# measured, and this list states measurements rather than preferences.
+#
+# **AND IT DOES NOT COST NOTHING — this comment said it did, and panel 107
+# measured that false.** The sentence deleted here read *"the reserve is address
+# space on a 64-bit target and not committed memory, so a large one costs
+# nothing real"*, and it is true for a program that stays inside its stack (max
+# RSS 2,768,896 bytes large against 2,752,512 small, binary 525,312 both) and
+# **false for the case this flag exists for**: a program that runs away takes max
+# RSS **9,814,016 → 68,534,272**. That is CLAUDE.md §11's expiring premise in
+# its usual shape — the argument still reads as valid, and only the premise
+# died. Three more things the sitting ran, none of them known when the number
+# was chosen: the flag **overrides the operator** (`pthread_get_stacksize_np`
+# reports 67,108,864 under `ulimit -s 1024`), Darwin grants it **above the hard
+# rlimit** (67,108,864 > 67,092,480), and 64 MB is exactly Apple's documented
+# ceiling, so there is no margin above it. Bringing it down still owes its own
+# measurement; the number argued from this compiler's own frames would be
+# **16 MB** (`docs/panel/107`, the compiler seat's condition 2).
+#
+# **AND IT IS WINDOWS' AND STAYS WINDOWS', by ruling.** Panel 107 was convened
+# to pass the same number on all three platforms and **refused all three
+# mechanisms**, each on a measurement: `-Wl,-z,stacksize=` is ignored by GNU ld
+# and rejected by lld, leaving `PT_GNU_STACK` `p_memsz` at 0x0 and the depth
+# unchanged, while printing a warning on every Linux build forever through
+# `toolchain.hero`'s stderr forwarding; running `main` on a created thread with
+# a chosen size breaks `examples/sdl/` (`SDL_Init(VIDEO)` needs the process's
+# real main thread); and stating a depth in the spec would be false on the day
+# it landed. What the sitting adopted instead is the **per-thread guard**: the
+# uniformity a program can be given is a named abort on every thread, not a
+# number, because the number cannot be made uniform on any of these platforms.
+#
+# **It is a LINK flag and it is asked of the machine, not of a `#if`.** Passing
+# `-Wl,` to a compile step is an unused argument, and passing `/STACK:` to `ld`
+# is an error — so it goes into the two link lines only, and the platform is read
+# off `exe_suffix()`, which is the runtime answering about the machine it is on
+# (the rule of https://github.com/heroes-lang/heroes/issues/424, `in_the_c_runtime`'s shape). `compiler/` gains no
+# platform axis: it asks a question and gets a fact.
+function link_flags() -> [str]
+    # **`-rdynamic` on every POSIX link line** (panel 104, 2026-09-03). The stack
+    # guard names the function that ran out of stack. On Linux it reads the
+    # executable's own `.symtab`, `static` functions included
+    # (`runtime/parts/symbols.c`, defect 2371, 2026-11-09), and where the
+    # binary was stripped of it, the `.dynsym` this flag fills, from the same
+    # file; `dladdr`, which reads only `.dynsym` and was asked after the table
+    # until defect 2622, waits on the loader's lock while another thread is
+    # inside `dlopen`, and is never asked there. Measured in the Linux image
+    # before that table was read: without the flag the message is `panic:
+    # stack exhausted` and nothing more;
+    # with it, `… in d100000.down`, and the binary grows 134,640 → 142,832 bytes. Darwin
+    # names the symbol either way, from its symbol table under every debug word
+    # (`in deep.down` under `-g`, line tables and `-g0` alike, panel 197; this
+    # said *`-g` on every build*, which was never the cause), nothing strips,
+    # and it accepts the flag (measured: exit 0, no diagnostic), so the flag is
+    # POSIX's rather than Linux's — `compiler/` still asks the machine one question,
+    # `exe_suffix()`, and gains no second platform axis.
+    if process.exe_suffix() != ".exe"
+        return ["-rdynamic"]
+
+    # **`/INCREMENTAL:NO` because this compiler stages and renames.** Every
+    # binary is linked to `<name>.tmp` and then published with a rename, so
+    # MSVC's incremental linker never finds the previous output it is looking
+    # for and says so ON STDOUT:
+    #
+    #     LINK : build\7163f9e162a1ca14\prog.exe.tmp not found or not built
+    #            by the last incremental link; performing full link
+    #
+    # Measured on the Windows leg 2026-08-31 (run 33386236619) inside
+    # `cache/a header edit is not invisible`, where it arrived in the middle of
+    # a program's output and the harness compares that byte for byte. The link
+    # is always full here by construction, so saying so costs nothing and buys
+    # a clean stream.
+    return ["-Wl,/STACK:67108864", "-Wl,/INCREMENTAL:NO"]
+
+# **A link for an Apple target asks Apple's linker for a reproducible output**
+# (defect 593, 2026-10-11). At `-O0` clang's driver for Darwin hands its
+# linker `-O0`, and the linker then writes a random `LC_UUID` rather than one
+# hashed from the output: measured on this Mac with ld-27037.1 (Xcode 27.0)
+# and ld-1267 (the Command Line Tools), the same three objects linked twice
+# into one path gave two binaries 48 bytes apart, the UUID (a version 4 one)
+# and its page's hash, and `-Wl,-O0` alone did the same. **`-reproducible`
+# hashes it again**, a version 3 UUID, and writes each object's time in the
+# debug map as 0, so an object compiled again with the same bytes moves no
+# byte of the binary (without it, `touch` on the objects moved 114). Both
+# linkers took it; the compiler's own tests, 609 objects, linked in 0.12 to
+# 0.14 s with it and without it, and twice with it gave one binary. **A debugger
+# still finds everything**: the binary keeps its UUID, which a `.dSYM` is
+# matched by, and lldb, given a binary whose debug map says 0, stopped at a
+# breakpoint set by file and line and printed every frame's file and line
+# (measured). Asked of the target clang names (`clang_floor.target`), never of
+# the platform this compiler runs on: GNU ld would read `-reproducible` as
+# other words, and Linux's two generations are already one binary (defect
+# 583's measurement).
+#
+# **And an MSVC target asks its linker for the same** (defect 2142,
+# 2026-10-19): on the Windows box `link.exe` of the Visual Studio 2022 Build
+# Tools linked one object into two private directories under the build's own
+# words, `/PDBALTPATH` among them, and gave two binaries apart at byte 249,
+# the header's time, and with `/Brepro` one binary, so a keyed binary another
+# build linked is these bytes and stands (`publish.renamed_into`). lld-link
+# gave two with it and without it, its PDB's identity following the
+# directory. A MinGW target's GNU ld would read `/Brepro` as a file, so the
+# triple's environment is asked, `windows-msvc`.
+function target_words(target: str) -> [str]
+    if apple(target)
+        return ["-Wl,-reproducible"]
+
+    if msvc(target)
+        return ["-Wl,/Brepro"]
+    none: [str] = []
+    return none
+
+# **A sanitized link for a Linux target stands the runtime between the
+# program and AddressSanitizer's two calls that tell it of a switch of
+# stacks** (defect 2896, route (a'), decided 2026-11-28 by the batch's
+# default): the runtime tells the sanitizer the stack every switch and jump it
+# sees lands on, and a coroutine library's own pair around its `swapcontext`
+# with the runtime's inside it is a start inside a start, which the sanitizer
+# stops the process for (*starting fiber switch while in fiber switch*, 13
+# `coroutine` cases, lane sig-family-3). The runtime cannot define the two
+# itself there: clang links the sanitizer's runtime into the executable whole,
+# so a second definition is GNU ld's *multiple definition* (measured in the
+# `heroes-linux-arm64` image, 2026-11-28). `--wrap` sends every call of them,
+# the program's objects', its archives' and the runtime's own, to the
+# runtime's `__wrap_` pair (`runtime/parts/sigfiber.c`), which reaches the
+# sanitizer's by `__real_`; GNU ld 2.44 and lld both took it there. Darwin's
+# route rewrites the slots instead, and its linker has no such word; an MSVC
+# target's linker is unasked.
+function sanitized_words(sanitize: bool, target: str) -> [str]
+    if sanitize && groups_libraries(target)
+        return ["-Wl,--wrap=__sanitizer_start_switch_fiber", "-Wl,--wrap=__sanitizer_finish_switch_fiber"]
+    none: [str] = []
+    return none
+
+# **A Linux target reads its libraries as one group** (panel 238): GNU ld
+# searches an archive once, where it stands on the line, so an archive that
+# needs another named before it is an undefined reference (`heroes-linux-arm64`,
+# GNU ld 2.44, `-lbase -ltop`), and the line's order is the module walk's. A
+# group searches them again until nothing new resolves; lld, which needs
+# none, takes the words. Apple's linker refuses them (*unknown options*) and
+# searches every archive again by itself (`man ld`). An MSVC target's linker
+# is unasked (unrun), so it gets none.
+function groups_libraries(target: str) -> bool
+    return strings.holds(text: target, needle: "-linux")
+
+# A triple whose system is Windows and whose environment is MSVC's: the
+# targets clang links with `link.exe` or `lld-link` and compiles with CodeView
+# debug information (`toolchain.object_words`).
+function msvc(target: str) -> bool
+    return strings.holds(text: target, needle: "-windows-msvc")
+
+# A triple whose vendor is `apple`, the second of its words: the targets
+# clang's driver links with Apple's linker.
+function apple(target: str) -> bool
+    first: i64 @= 0
+
+    while first < target.len() && target[first] != '-'
+        first @ first + 1
+
+    vendor = "apple"
+    end = first + 1 + vendor.len()
+
+    if !bytes.bytes_at(text: target, at: first + 1, needle: vendor)
+        return false
+    return end == target.len() || target[end] == '-'
+
+test "the link flags are one platform's, and the platform is asked not assumed"
+    # On this machine the answer is whatever `exe_suffix()` says, so the case
+    # asserts the RULE rather than a number it cannot know: exactly one flag on
+    # Windows, none anywhere else, and never a `-Wl,` on a compile line.
+    got = link_flags()
+
+    if process.exe_suffix() == ".exe"
+        assert got.len() == 2
+        assert got[0] == "-Wl,/STACK:67108864"
+        assert got[1] == "-Wl,/INCREMENTAL:NO"
+    else
+        assert got == ["-rdynamic"]
+
+    # And a link flag never reaches a compile line. `flags.flags()` is pinned
+    # in its own file, so the way this could break is somebody pasting the
+    # stack reserve into the wrong list — which this names exactly.
+    for flag in flags.flags()
+        assert flag != "-Wl,/STACK:67108864"
+
+test "a link for an Apple or an MSVC target asks for a reproducible output, and no other link does (defects 593 and 2142)"
+    assert target_words("arm64-apple-darwin25.6.0") == ["-Wl,-reproducible"]
+    assert target_words("x86_64-apple-darwin") == ["-Wl,-reproducible"]
+    assert target_words("aarch64-unknown-linux-gnu").len() == 0
+    assert target_words("x86_64-pc-windows-msvc") == ["-Wl,/Brepro"]
+    assert target_words("aarch64-pc-windows-msvc19.40.33811") == ["-Wl,/Brepro"]
+    assert target_words("x86_64-w64-windows-gnu").len() == 0
+    assert target_words("x86_64-pc-linux-gnu").len() == 0
+    assert target_words("").len() == 0
+    assert !apple("arm64-applesauce-darwin")
+    assert !apple("apple")
+    assert apple("arm64-apple")
+
+    # Never on a compile line: they are the linker's words alone.
+    for flag in flags.flags()
+        assert flag != "-Wl,-reproducible"
+        assert flag != "-Wl,/Brepro"
+
+test "a sanitized link for a Linux target wraps the sanitizer's two fibre calls, and no other link does (defect 2896)"
+    wrapped = ["-Wl,--wrap=__sanitizer_start_switch_fiber", "-Wl,--wrap=__sanitizer_finish_switch_fiber"]
+    assert sanitized_words(sanitize: true, target: "aarch64-unknown-linux-gnu") == wrapped
+    assert sanitized_words(sanitize: true, target: "x86_64-pc-linux-gnu") == wrapped
+    assert sanitized_words(sanitize: false, target: "aarch64-unknown-linux-gnu").len() == 0
+    assert sanitized_words(sanitize: true, target: "arm64-apple-darwin25.6.0").len() == 0
+    assert sanitized_words(sanitize: true, target: "x86_64-pc-windows-msvc").len() == 0
+    assert sanitized_words(sanitize: true, target: "").len() == 0
+
+    # Never on a compile line: they are the linker's words alone.
+    for flag in flags.flags()
+        assert flag != wrapped[0]
+        assert flag != wrapped[1]
+
+test "a Linux target's libraries are one group, and no other target's (panel 238)"
+    assert groups_libraries("aarch64-unknown-linux-gnu")
+    assert groups_libraries("x86_64-pc-linux-gnu")
+    assert !groups_libraries("arm64-apple-darwin25.6.0")
+    assert !groups_libraries("x86_64-pc-windows-msvc")
+    assert !groups_libraries("")

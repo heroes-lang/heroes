@@ -72,13 +72,13 @@ constant KINDS: [str]
     ]
 
 # WHERE IN THE TREE AN ISSUE IS ABOUT, enumerated from the tree on 2026-10-04:
-# the eleven directories of `selfhost/`, `compiler` for a module at its top,
+# the eleven directories of `compiler/`, `compiler` for a module at its top,
 # and the project's other top-level directories, `tests/` split in two. It is a
 # premise about the world, so `records/areas` holds it to the tree each run:
-# a directory of `selfhost/` this list does not name is a failure, not a file
+# a directory of `compiler/` this list does not name is a failure, not a file
 # filed under nothing. `packages` joined on 2026-11-08, the package
 # index having left `examples/` for the repository's root (panel 238's R10).
-# `lex` joined on 2026-12-02, the lexical layer moved into `selfhost/lex/` at
+# `lex` joined on 2026-12-02, the lexical layer moved into `compiler/lex/` at
 # M-compiler-layout step 2; its GitHub label is the author's to create.
 constant AREAS: [str]
     [
@@ -565,12 +565,12 @@ function padded_two(n: i64) -> str
     return n.to_str()
 
 # THE AREA A PATH IS IN, the vocabulary above read off a path: a directory of
-# `selfhost/` is its own area and a module at its top is `compiler`; the empty
+# `compiler/` is its own area and a module at its top is `compiler`; the empty
 # string for a path no area names, which `records/areas` reports where the path
-# is under `selfhost/`, so a new directory there cannot stay unnamed.
+# is under `compiler/`, so a new directory there cannot stay unnamed.
 function area_of_path(path: str) -> str
-    if strings.has_prefix(s: path, prefix: "selfhost/")
-        rest = strings.without_prefix(text: path, prefix: "selfhost/")
+    if strings.has_prefix(s: path, prefix: "compiler/")
+        rest = strings.without_prefix(text: path, prefix: "compiler/")
         slash = strings.index_of(text: rest, needle: "/")
 
         if slash.is_err()
@@ -854,10 +854,10 @@ test "an issue is open while an item in it is unticked, and its body is what sta
     assert closed_one.first == 1
     assert !issue_of(path: "x/z.md", text: "# A decision taken\n\n2026-10-04 | it | because\n").open
 
-test "a path is in the area its head names, and a directory of selfhost/ nobody named is in none"
-    assert area_of_path("selfhost/ir/lower.hero") == "ir"
-    assert area_of_path("selfhost/lexer.hero") == "compiler"
-    assert area_of_path("selfhost/nowhere/x.hero") == ""
+test "a path is in the area its head names, and a directory of compiler/ nobody named is in none"
+    assert area_of_path("compiler/ir/lower.hero") == "ir"
+    assert area_of_path("compiler/lexer.hero") == "compiler"
+    assert area_of_path("compiler/nowhere/x.hero") == ""
     assert area_of_path("tests/harness/cards.hero") == "harness"
     assert area_of_path("tests/emission/x.c") == "golden"
     assert area_of_path("docs/design.md") == "design"

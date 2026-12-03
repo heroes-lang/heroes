@@ -6,7 +6,7 @@ judged by the `layout` suite, and until 2026-09-29 the first thing that told a
 session a file had crossed it was that suite, minutes after the write. The
 author's rule of that day (CL-079, `.claude/rules/verification.md` § A suite is
 the last judge): what a hook can see on the touched file never waits for a
-suite. So this asks the question at every write of a `selfhost/` module.
+suite. So this asks the question at every write of a `compiler/` module.
 
 **This is a NOTICE by a mirror, and the suite stays the judge.** `code_lines`
 below counts the way `tests/harness/suite_layout.hero`'s `code_lines` counts,
@@ -17,7 +17,7 @@ suite itself here was measured at 24 s a write with the cache warm on
 the suite's is the one that binds, and this message says so in its last line.
 
 **The growths and the appends are asked of the suite itself, since 2026-10-07**
-(defect 215): a text grown by `+` in a loop of `selfhost/cli/compiling.hero`
+(defect 215): a text grown by `+` in a loop of `compiler/cli/compiling.hero`
 was first seen by the whole `layout` at a gate, since this hook did not ask it
 and `layout` narrowed to a file could not. What `growth.hero` reads is a walk
 of a module's loops and declarations, too much to mirror without a second copy
@@ -38,7 +38,7 @@ import marks
 
 CEILING = 300
 LAYOUT = os.path.join("tests", "harness", "suite_layout.hero")
-DECIDED_ROW = re.compile(r'^\s*"(selfhost/\S+\.hero) (\d+)"\s*$')
+DECIDED_ROW = re.compile(r'^\s*"(compiler/\S+\.hero) (\d+)"\s*$')
 
 
 def code_lines(text):
@@ -171,12 +171,12 @@ def layout_rows(compiler, root, rel, limit):
 
 
 def verdict(root, rel, text=None, counted=None):
-    """A refusal for a `selfhost/` module over its ceiling, or None: `text`
+    """A refusal for a `compiler/` module over its ceiling, or None: `text`
     counted where it is given, the file on disk where it is not, and
     `counted`, where given, naming what was counted (defect 493: the write
     hook counts a module's canonical form, which `heroes fmt --in-place` will
     write, since that command runs no hook)."""
-    if not rel.startswith("selfhost/") or not rel.endswith(".hero"):
+    if not rel.startswith("compiler/") or not rel.endswith(".hero"):
         return None
     if text is None:
         try:
@@ -200,7 +200,7 @@ def verdict(root, rel, text=None, counted=None):
     )
 
 
-# **What stands at the top of `selfhost/`, and what `lex/` may reach, since
+# **What stands at the top of `compiler/`, and what `lex/` may reach, since
 # 2026-12-02** (M-compiler-layout step 3, `.claude/rules/module-shape.md`
 # § The top of the compiler's tree). The judge is `tests/harness/layout_top.hero`,
 # which `layout` asks of the whole tree; this mirror asks the written file at
@@ -313,15 +313,15 @@ def through_lexical(name, uses, parser):
 
 
 def top_verdict(root, rel, text):
-    """A refusal for a module written at the top of `selfhost/` that `TOP`
+    """A refusal for a module written at the top of `compiler/` that `TOP`
     has no row for, and for a module through which a module of `lex/` reaches
     the parser, of `lex/` or outside it (a foundation the layer uses taking
     `use cursor` is the shape `pkgconfig_head.hero` had), `text` read for the
     written file and the disk for the rest; None otherwise, and wherever the
     judge's tables cannot be read."""
-    if not rel.startswith("selfhost/") or not rel.endswith(".hero"):
+    if not rel.startswith("compiler/") or not rel.endswith(".hero"):
         return None
-    name = rel[len("selfhost/"):-len(".hero")]
+    name = rel[len("compiler/"):-len(".hero")]
     top, parser = top_tables(root)
     if top is None:
         return None
@@ -334,7 +334,7 @@ def top_verdict(root, rel, text):
             "the `layout` suite is the judge)."
         )
     uses = {}
-    base = os.path.join(root, "selfhost")
+    base = os.path.join(root, "compiler")
     for folder, _, files in os.walk(base):
         for one in files:
             if one.endswith(".hero"):

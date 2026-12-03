@@ -15,7 +15,7 @@ pointer, and keeps eight bytes at every `extern` position. Inline blocks are
 **examined and deliberately unplaced**, in `comptime`'s shape, with three joint
 return conditions: a caller-side marker that makes the construct local, a ruling
 on `return`/`break`/`continue` crossing the block boundary, and the inlining pass
-priced against `selfhost/ir/mono.hero`'s 368 code lines. **Part 7's numbers 1 and
+priced against `compiler/ir/mono.hero`'s 368 code lines. **Part 7's numbers 1 and
 12 are struck and never reused**, because they are cited across the record.
 
 **What this binds downstream, and M-web-framework is the one that has to read
@@ -32,6 +32,6 @@ for removal, which a struct-valued closure does not have.
 **And the capture-free narrowing is the form that returns**, named in the Part 6
 row so that whoever takes it re-derives nothing: a generated name must come from
 **module plus source-order index** and never from the type, because
-`selfhost/emit/synth.hero`'s `content_key` renders the type and two unnamed
+`compiler/emit/synth.hero`'s `content_key` renders the type and two unnamed
 functions of one type would collide; and `ziglang/zig#1717` accepted that exact
 proposal in 2020 and rejected it in 2023.

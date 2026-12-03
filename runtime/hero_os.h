@@ -9,7 +9,7 @@
  * A SEPARATE HEADER, AND THAT IS THE POINT (design.md §1.11, panel 036).
  *
  * These are not built-ins. `read_file`, `write_file`, `args` and `exit` are
- * written **in Heroes**, in `selfhost/library_source.hero`, over
+ * written **in Heroes**, in `compiler/library_source.hero`, over
  * `extern` declarations against this file — so they arrive by the same door as
  * SQLite and libm, and clang checks their signatures against these declarations
  * exactly as it checks a binding against `<sqlite3.h>`.
@@ -63,7 +63,7 @@
 HeroStr hero_file_read(const char *path, int64_t *status);
 
 /* The compiler's read of a source file it will tell about, never a program's
- * (panel 189, defect 227): bound in `selfhost/module/reading.hero`'s own group,
+ * (panel 189, defect 227): bound in `compiler/module/reading.hero`'s own group,
  * so no emitted program names it and the ABI stamp does not move (panel 089's
  * reading: adding a function is self-guarding, an old runtime is an undefined
  * symbol at link). `*status` is `hero_file_read`'s, and so is the result for
@@ -80,7 +80,7 @@ HeroStr hero_file_read_shown(const char *path, int64_t *status, int64_t *marks);
  * HERO_OS_NOT_FOUND and "" where it is unset, HERO_OS_OK and its value where
  * that is UTF-8, HERO_OS_NOT_TEXT with marks and the shown value where it is
  * not, the marks counted in `*marks` as `hero_file_read_shown` counts them.
- * Bound in `selfhost/cli/process.hero`'s own group, like the read above. */
+ * Bound in `compiler/cli/process.hero`'s own group, like the read above. */
 HeroStr hero_env_shown(const char *name, int64_t *status, int64_t *marks);
 
 /* The text, written whole, replacing whatever was there. Returns a status.
@@ -97,7 +97,7 @@ int64_t hero_file_write_str(HeroStr path, HeroStr text);
 /* One blob to the error stream, written whole, no newline added and no status
  * returned (author decision 2026-08-24; `runtime/parts/os.c` carries the whole
  * argument). It exists so the compiler's own `eprint` does not have to bind
- * POSIX: `selfhost/cli/io.hero` reached `write(2)` through `extern "unistd.h"`,
+ * POSIX: `compiler/cli/io.hero` reached `write(2)` through `extern "unistd.h"`,
  * which put that header into `seed/heroes.c` and made the self-hosted compiler
  * unbuildable on a platform without POSIX headers.
  *
@@ -131,7 +131,7 @@ const char *hero_args_raw(int64_t index);
  * HERO_OS_OK and the argument where it is UTF-8, HERO_OS_NOT_TEXT with marks
  * and the shown text where it is not, counted as `hero_file_read_shown`
  * counts them, so the compiler can name an argument of its own by its bytes.
- * Bound in `selfhost/cli/process.hero`'s own group, like the reads above; out
+ * Bound in `compiler/cli/process.hero`'s own group, like the reads above; out
  * of range is `hero_args_at`'s panic. */
 HeroStr hero_args_shown(int64_t index, int64_t *status, int64_t *marks);
 
@@ -175,7 +175,7 @@ _Noreturn void hero_exit(int64_t code);
  * machine. */
 int64_t hero_word_bits(void);
 
-/* THE FILESYSTEM, AND WHY IT IS NOT AN `extern` IN `selfhost/`.
+/* THE FILESYSTEM, AND WHY IT IS NOT AN `extern` IN `compiler/`.
  *
  * The compiler used to create a directory by writing `mkdir -p 'build/x'` for a
  * shell. Panel 097 vetoed the obvious repair — binding `mkdir` from
@@ -183,7 +183,7 @@ int64_t hero_word_bits(void);
  * `direct.h` is `ffi_missing_header` off Windows, this language has no `#if`,
  * and `struct stat`'s `st_mode` is two bytes on Darwin against four on glibc,
  * so no `record` spelling passes both. The platform arm lives in
- * `parts/fs.c`; `selfhost/` sees the names below and no platform word.
+ * `parts/fs.c`; `compiler/` sees the names below and no platform word.
  * (This said *these six names* until 2026-09-30, when `hero_fs_why` made them
  * seven; a count in prose expires in silence, so the sentence carries none.)
  *
@@ -201,7 +201,7 @@ int64_t hero_fs_is_directory(const char *path);
 /* The running executable's own path, read as the shown read reads a file:
  * HERO_OS_OK and the path, HERO_OS_NOT_TEXT with marks, or HERO_OS_NOT_FOUND
  * where this machine gives none (defect 277). `parts/fs.c` names each
- * platform's call. Bound in `selfhost/cli/toolchain.hero`'s own group. */
+ * platform's call. Bound in `compiler/cli/toolchain.hero`'s own group. */
 HeroStr hero_exe_path_shown(int64_t *status, int64_t *marks);
 int64_t hero_fs_mkdir_all(const char *path);
 int64_t hero_fs_remove(const char *path);
@@ -237,7 +237,7 @@ int64_t hero_fs_why(void);
  * 136): the source `fmt --in-place` and `check --apply --in-place` rewrite, and
  * an `-o`. `parts/replace.c` carries why a rename owes the file it replaces
  * everything besides its bytes, and what each call below answers; the policy
- * that asks them is `selfhost/cli/publish.hero`'s. Each sets `hero_fs_why`. */
+ * that asks them is `compiler/cli/publish.hero`'s. Each sets `hero_fs_why`. */
 
 /* The file a write to `path` lands in: `path`, or the file its chain of links
  * finally names, which need not exist. "" when the chain cannot be followed. */
@@ -324,7 +324,7 @@ int64_t hero_fs_set_flag(const char *path);
  * where this process writes — the right default for `heroes run`, whose whole
  * point is the program's own output. To throw a stream away, ask
  * `hero_run_discard_path()` for the local spelling and pass it as the path:
- * "discard" is a word the runtime knows and `selfhost/` does not.
+ * "discard" is a word the runtime knows and `compiler/` does not.
  *
  * READ `*status` BEFORE THE RETURN VALUE. HERO_OS_OK means the program ran and
  * the return value is its exit code (or 128 + the signal that killed it);
@@ -364,7 +364,7 @@ HeroStr hero_dir_at(int64_t index);
 
 /* The name at that index read as `hero_file_read_shown` reads a file: a name
  * that is not UTF-8 is HERO_OS_NOT_TEXT with marks, never a panic (defect
- * 239). Bound in `selfhost/cli/process.hero`'s own group. */
+ * 239). Bound in `compiler/cli/process.hero`'s own group. */
 HeroStr hero_dir_at_shown(int64_t index, int64_t *status, int64_t *marks);
 
 /* Release the listing once its names have been read. A listing nobody releases
@@ -468,7 +468,7 @@ int64_t hero_run_serial(void);
  *
  * WHAT CROSSES IS ONE `int64_t` EACH WAY, the body's type below, and spec
  * section 13 says so since panel 246's R3 (2026-11-13). A Heroes program binds
- * `hero_thread_spawn` through this file: `selfhost/check/ffi.hero` refuses a
+ * `hero_thread_spawn` through this file: `compiler/check/ffi.hero` refuses a
  * `[T]` or a `{K: V}` in the callback's signature (`error[ffi_type]` on the
  * author's line), and any other type, a `str` or a handle, passes the checker
  * and is refused by clang at the build against this prototype
@@ -586,7 +586,7 @@ int32_t hero_signal_number(int32_t name);
  * stdout's lock taken, the bytes written whole, the lock given back, so no
  * other thread's line falls inside them and none waits on them after the call
  * (defect 2607). The compiler binds it for its artifact
- * (`selfhost/cli/io.hero`). Until defect 2607 this door was `print`'s own
+ * (`compiler/cli/io.hero`). Until defect 2607 this door was `print`'s own
  * printer, `hero_print_str`, which opens a span only `print`'s newline
  * closes: called alone in a thread that kept running, it held stdout's lock,
  * and `main`'s `print` waited 3.0 s for the thread's three sleeps to end. */
@@ -610,11 +610,11 @@ HeroStr hero_str_try_from_cstr(const char *p, int64_t *status);
 /* -- what the program was compiled from (panel 222's R1) ------------------
  * Sixteen characters, the key of the modules a program's root reaches, the
  * library compiled into it and the runtime it links, which the emitter writes
- * beside `main` in every program's root unit (`selfhost/emit/provenance.hero`):
+ * beside `main` in every program's root unit (`compiler/emit/provenance.hero`):
  * the definition is the program's, and this declaration is what clang holds
  * it to. The runtime neither defines nor calls it, so no ABI stamp moves
  * (panel 089's reading); the compiler prints its own on `--version`'s second
- * line (`selfhost/cli/help.hero`). */
+ * line (`compiler/cli/help.hero`). */
 HeroStr hero_program_sources(void);
 
 #endif /* HERO_OS_H */

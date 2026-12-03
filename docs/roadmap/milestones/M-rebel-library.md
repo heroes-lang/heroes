@@ -46,7 +46,7 @@ What removing `core` means, counted the same day: 17 of the 56 programs of
 `examples/` use it (35 `use` lines in 23 files); 115 modules of the net bind
 its `strings` as `core_strings` and call three functions of it
 (`contains` 921 times, `has_prefix` 507, `has_suffix` 159); 113 files of
-`tests/golden` name it as a fixture; 18 files of `selfhost/` name it; 339
+`tests/golden` name it as a fixture; 18 files of `compiler/` name it; 339
 living files in all, beside 19 placed copies (741 files).
 
 ## The author's decisions of 2026-11-15
@@ -699,7 +699,7 @@ the block above says the pointer *needs no new form* and draws `packages/rebel/0
 are true of a program's catalogue and false of the index. An index is a protocol the compiler reads, ratified with
 panel 235 (2026-11-07): `<index>/<name>/versions`, `<index>/<name>/<version>/list` and
 `<index>/<name>/<version>/files/<path>`, every file at its own address and never rewritten once published
-(`selfhost/fetch/index_source.hero`); and the site's build refused, on 2026-11-23, any other file under `packages/` as a build error
+(`compiler/fetch/index_source.hero`); and the site's build refused, on 2026-11-23, any other file under `packages/` as a build error
 (`checkIndex`, `site/src/lib/examples-model.ts`). So an index that holds a pointer in place of the files is a change
 of that protocol, a sitting's, and belongs to M-package-index's opening one. Measured beside it: `packages/rebel/`
 holds neither `versions` nor `list`, so it is a source tree in an index's shape and no index a client can read;
@@ -767,7 +767,7 @@ it reds is repaired on `main`, one commit per cause, each red a new `blocking` d
 latency ledger's row and its comparison with `m-package-manager`'s compiler, the journal, the beat, the ROADMAP's
 status, the predictions scored (the one registered on 2026-11-15 above), the `/learn` offers written and none put to the
 author, the open features and tasks two tags old re-checked; beside the CI, the census and the formatter's strided
-pass if `selfhost/print/` moved; then the tag `m-rebel-library`, whose push is asked.
+pass if `compiler/print/` moved; then the tag `m-rebel-library`, whose push is asked.
 
 **Left for after the milestone**: the catalogue's `could` rows and its 32 refusals; N09 (a sitting); M-rebel-packages-manager
 (row 78) and M-package-index (row 79), whose opening sitting measures the author's pointer variant and the index's
@@ -857,7 +857,7 @@ lanes in flight and the last check on the exact tree pushed.
   contract asks a sitting for: `docs/design.md` §1.11's sentence and the verb
   `heroes doc`.
 - **The landing is one push**, since the CI runs on pushes to `main` alone and
-  a push there that touches `examples/`, `rebel/`, `selfhost/` or
+  a push there that touches `examples/`, `rebel/`, `compiler/` or
   `runtime/` publishes the site.
 
 Decided on 2026-11-16:

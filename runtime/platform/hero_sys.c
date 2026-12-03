@@ -6,7 +6,7 @@
  *
  * platform/hero_sys.c — the platform layer's questions about the machine and
  * the process, one member of the archive the compiler puts on every program's
- * link line (M-rebel-library; `selfhost/cli/layer.hero` builds, keys and
+ * link line (M-rebel-library; `compiler/cli/layer.hero` builds, keys and
  * links it). Its header, `hero_sys.h`, says what each function answers; this
  * file says how each platform gets there.
  *

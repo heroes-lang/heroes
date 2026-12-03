@@ -298,7 +298,7 @@ function quoted_value(line: str) -> str?
 
 # The entry's name and version a placed tree's folder writes, `rebel@0.1.0-<key>`,
 # or a failure for a folder of another shape: the compiler names a tree
-# `<name>@<version>-<16 hex>` (`selfhost/module/placed.hero`'s `key`).
+# `<name>@<version>-<16 hex>` (`compiler/module/placed.hero`'s `key`).
 function placed_named(folder: str) -> Entry?
     at = strings.index_of(text: folder, needle: "@")
 

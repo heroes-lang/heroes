@@ -3,7 +3,7 @@
 For whoever writes a held-out task (`docs/metrics/writing-a-held-out-task.md`). Every held-out task
 is a trap (decision 2172, `docs/metrics/tasks.md`): it tempts a mistake the strict arm refuses and
 the control arm runs to a wrong output at exit 0 on a hidden case, never on case 0. This page lists,
-from the compiler itself, the 27 rules the control arm drops (`selfhost/diag.hero`'s
+from the compiler itself, the 27 rules the control arm drops (`compiler/diag.hero`'s
 `is_thesis_rule`) and what `build --permissive` does with each, read from its witness in
 `tests/golden/control/` and that witness's `.expected` (panel 226's R1). **It holds no task and no
 idea for one**: which program tempts which mistake is the author's (panel 011). And it decides

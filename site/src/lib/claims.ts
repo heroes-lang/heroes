@@ -44,14 +44,14 @@ import { version } from './tables.ts';
 import { checkNods, nodCount } from './nods.ts';
 
 const AGENTS_DIR = '.claude/agents';
-const DECL_FILE = 'selfhost/parse/decl.hero';
-const TOP_LEVEL_FILE = 'selfhost/parse/top_level.hero';
-const TABLE_FILE = 'selfhost/cli/table.hero';
-const DOCTOR_FILE = 'selfhost/cli/doctor.hero';
+const DECL_FILE = 'compiler/parse/decl.hero';
+const TOP_LEVEL_FILE = 'compiler/parse/top_level.hero';
+const TABLE_FILE = 'compiler/cli/table.hero';
+const DOCTOR_FILE = 'compiler/cli/doctor.hero';
 const CHAPTERS_DIR = 'site/src/html/docs';
 const SPEC_SUITE = 'tests/harness/suite_spec.hero';
 const MUTATION_RECORD = 'docs/measurements/024-the-corpus-at-one-hundred-and-twenty-files.md';
-const CHECK_JSON_FILE = 'selfhost/cli/check_json.hero';
+const CHECK_JSON_FILE = 'compiler/cli/check_json.hero';
 const SPEC_FILE = 'spec/heroes-spec.md';
 const LATENCY_LEDGER = 'docs/measurements/061-the-latency-ledger.md';
 
@@ -201,8 +201,8 @@ function judges(): { seats: number; vetoes: number } {
  * The words that can begin a top-level line, read TWICE from the parser and
  * asserted equal: once from the keywords its top-level loop dispatches on,
  * once from the `expected_declaration` message that lists them for a reader
- * who typed something else. The loop is `file` in `selfhost/parse/decl.hero`;
- * the message is `expected_here` in `selfhost/parse/top_level.hero` since
+ * who typed something else. The loop is `file` in `compiler/parse/decl.hero`;
+ * the message is `expected_here` in `compiler/parse/top_level.hero` since
  * 2026-10-02, when lane recovery-b8 moved the arm that opens no declaration
  * there for decl.hero's line ceiling, and this reader went on looking for
  * `function unexpected_top_level` in decl.hero until the round's gate built
@@ -1078,7 +1078,7 @@ function checkBannerLabel(text: string, pagePath: string): string[] {
  * `git fetch --depth 1 origin tag v0.6.0`, 2026-11-08).
  */
 const STAGE_ONE = 'clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-seed';
-const STAGE_TWO = './heroes-seed build selfhost/main.hero -o heroes';
+const STAGE_TWO = './heroes-seed build compiler/main.hero -o heroes';
 const TWO_STAGE_PAGES = [
   README,
   'site/src/html/start.html',

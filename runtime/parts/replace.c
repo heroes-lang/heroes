@@ -45,7 +45,7 @@
  *     sees one and refuses it.
  *
  * WHAT IS NOT HERE is the policy: which questions are asked of which file, and
- * the words said when one is refused, are `selfhost/cli/publish.hero`'s. This
+ * the words said when one is refused, are `compiler/cli/publish.hero`'s. This
  * part answers and does not decide.
  *
  * THE WINDOWS ARM, MEASURED ON THE BOX on 2026-09-30 (lane 136, at `2339c6a7`):
@@ -470,7 +470,7 @@ HeroStr hero_fs_landing(const char *path) {
  * absolute path, every symbolic link on the way followed, a folder's as well
  * as the last part's, so a question of its folders' names is asked of where
  * a write through it lands and never of how it was spelled. Until it,
- * `selfhost/cli/placed_files.hero` asked the letters alone, and `-o lnk/out.c`,
+ * `compiler/cli/placed_files.hero` asked the letters alone, and `-o lnk/out.c`,
  * `lnk` a link to `heroes.packages/`, wrote into a placed tree at exit 0, as
  * a relative `-o` did from a folder inside one (measured on this Mac).
  *
@@ -940,7 +940,7 @@ static int64_t hero_stage_attributes(int fd, const char *like) {
      * not an excuse to change the label, it is a reason to write in place,
      * which keeps it: HERO_STAGE_ATTRIBUTES is what `hero_file_write` answers
      * by writing in place (`parts/write.c`) and the publish route by refusing
-     * with the file untouched (`selfhost/cli/publish.hero`). The one thing a
+     * with the file untouched (`compiler/cli/publish.hero`). The one thing a
      * refused set does not refuse is a new file that already HAS the old
      * file's value, the common case of a directory whose default label is the
      * file's.

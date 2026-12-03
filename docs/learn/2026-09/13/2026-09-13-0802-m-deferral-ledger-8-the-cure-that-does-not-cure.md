@@ -2,7 +2,7 @@
 
     **Where to look:** the remedy paragraph landed under design.md Part 8 wart 15;
     the reader's sentence *"it targets I do not know how to escape this, which is
-    not the failure that happens"*; and `selfhost/lex/literals.hero:82-89`, where the
+    not the failure that happens"*; and `compiler/lex/literals.hero:82-89`, where the
     compiler already refuses a raw carriage return in a literal for the same reason.
 
     **Why it matters:** the cure named in the entry aids somebody who already

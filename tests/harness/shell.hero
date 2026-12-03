@@ -7,7 +7,7 @@
 # this file exists at all — Heroes has no standard library, so a process
 # and a directory arrive through C, and C's own `system()` is the one
 # entry point every platform this project builds on already has
-# (selfhost/cli/toolchain.hero:14 made the same call for clang).
+# (compiler/cli/toolchain.hero:14 made the same call for clang).
 #
 # THREE THINGS HERE ARE MEASURED, NOT ASSUMED.
 #
@@ -628,7 +628,7 @@ record Scanned
 # `FindFirstFileA` answers `café.hero` in its ANSI code page, so one such file
 # under a walked tree stopped the whole harness at exit 134, every suite after
 # it unrun. The compiler's own walk asks `hero_dir_at_shown` since the same
-# day (`selfhost/cli/process.hero`'s `walk`), and so does this one; each caller
+# day (`compiler/cli/process.hero`'s `walk`), and so does this one; each caller
 # says what such a name means to it.
 function scanned(count: i64) -> Scanned
     found: [str] @= []
@@ -652,7 +652,7 @@ function scanned(count: i64) -> Scanned
 # A name or a value as the runtime's shown read hands it back, `marks` bytes
 # of marks before the shown text (`runtime/hero_os.h`): each byte that is not
 # UTF-8, shown as one U+FFFD, written by its value, `<0xE9>`, as the compiler
-# writes it (`selfhost/cli/process.hero`'s `written_value`); a U+FFFD the
+# writes it (`compiler/cli/process.hero`'s `written_value`); a U+FFFD the
 # bytes themselves held, marked `--`, stays as it is.
 function written(answer: str, marks: i64) -> str
     return written_part(answer: answer, marks: marks, from: 0, to: answer.len() - marks)
@@ -697,7 +697,7 @@ function replacements_before(shown: str, at: i64) -> i64
     return seen
 
 # Why a walk stopped at a name it cannot hold, in the compiler's words for the
-# same refusal (`selfhost/cli/process.hero`'s `unnamed_said`).
+# same refusal (`compiler/cli/process.hero`'s `unnamed_said`).
 function unnamed_said(path: str) -> str
     return "the name of `" + path + "` is not UTF-8, and this harness opens a file by a name it can hold: rename it"
 
@@ -1007,7 +1007,7 @@ function both(first: [str], second: [str]) -> [str]
 # 243): `getenv` and `validated`, defaulted, so a `HEROES_COMPILER` naming a
 # compiler in bytes that are not UTF-8 was read as unset and the harness
 # judged `./heroes` instead, no word said. The compiler's own `env` (in
-# `selfhost/cli/process.hero`) answers this way since the same day, through
+# `compiler/cli/process.hero`) answers this way since the same day, through
 # the same runtime call.
 function env(name: str) -> str?
     status: i64 @= 0
@@ -1098,7 +1098,7 @@ function some_compiler() -> str?
     # net judge `./heroes` without a word. The value is asked as the machine
     # spells a program, its suffix added where it has one, as the candidates
     # below are. An empty value is no value, as the compiler's own `env` reads
-    # an empty `HEROES_RUNTIME` (`selfhost/cli/process.hero`).
+    # an empty `HEROES_RUNTIME` (`compiler/cli/process.hero`).
     #
     # **And one that names what no case could start is refused as well**
     # (defect 332, 2026-10-07): a directory, a file this machine will not
@@ -1197,7 +1197,7 @@ function chosen_of(found: [Found], want: str?) -> str?
 
     return fail(
         code: "not_this_tree",
-        msg: "no compiler standing here was built from this tree's sources, `" + want.must() + "`: " + said.join(", ") + "; build one, `./heroes build selfhost/main.hero -o heroes-next`, or name the compiler, HEROES_COMPILER=<path> or -- <compiler>"
+        msg: "no compiler standing here was built from this tree's sources, `" + want.must() + "`: " + said.join(", ") + "; build one, `./heroes build compiler/main.hero -o heroes-next`, or name the compiler, HEROES_COMPILER=<path> or -- <compiler>"
     )
 
 # The key of this tree's sources, the runtime read where its compiler looks
@@ -1291,7 +1291,7 @@ function unstartable(scratch: str, path: str) -> str
 # PATH's `heroes`, measured 2026-10-04 with a stub on the PATH. `./` makes the
 # name a path, which no start searches. A `\` and a drive's `:` part a path
 # only where Windows writes paths, and are bytes of a name elsewhere
-# (`selfhost/cli/runtime_places.hero`'s rule); the runtime says which machine
+# (`compiler/cli/runtime_places.hero`'s rule); the runtime says which machine
 # this is.
 function started_as(name: str) -> str
     windows = exe_suffix() == ".exe"
@@ -2545,9 +2545,9 @@ test "fixedbugs: the first compiler built from the tree's sources is chosen, and
         .ok _ => assert false
         .err e =>
             assert e.code == "not_this_tree"
-            assert e.msg == "no compiler standing here was built from this tree's sources, `14e9e5ce168a2336`: `./heroes` says sources 5aae00294f7cd6fa, `./build/heroes-seed` says no sources; build one, `./heroes build selfhost/main.hero -o heroes-next`, or name the compiler, HEROES_COMPILER=<path> or -- <compiler>"
+            assert e.msg == "no compiler standing here was built from this tree's sources, `14e9e5ce168a2336`: `./heroes` says sources 5aae00294f7cd6fa, `./build/heroes-seed` says no sources; build one, `./heroes build compiler/main.hero -o heroes-next`, or name the compiler, HEROES_COMPILER=<path> or -- <compiler>"
 
-    match chosen_of([seed], want: fail(code: "unmirrored", msg: "cannot read selfhost/x.hero (read_failed)"))
+    match chosen_of([seed], want: fail(code: "unmirrored", msg: "cannot read compiler/x.hero (read_failed)"))
         .ok _  => assert false
         .err e => assert e.code == "unkeyed"
 

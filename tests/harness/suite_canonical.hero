@@ -13,7 +13,7 @@
 # before it existed. So the sweep and this check are one deliverable.
 #
 # WHAT IT COSTS, measured 2026-08-28: **12 s for all 371 files** — 8 for
-# the 165 in `selfhost/`, 4 for the 206 elsewhere. It cost 194 s the same
+# the 165 in `compiler/`, 4 for the 206 elsewhere. It cost 194 s the same
 # morning, and the difference is `fmt` reading only the file it was named
 # instead of the whole module graph (`cli_input.read_root_only`). This
 # check is affordable because of that change and would not have been
@@ -96,7 +96,7 @@ use strings
 # `tests/golden/doc_refused` stays out with `full/`, for `full/`'s reasons.
 constant SOURCE_DIRS: [str]
     [
-        "selfhost"
+        "compiler"
         "tests/harness"
         "examples"
         package_rules.LIBRARY

@@ -1,8 +1,8 @@
 - [ ] **M-cleanup-verdict 1** | Read the arm that caused defect 032, as it stood: `if fields.len() == 0` emitting `return true;` under the comment *record E is error[empty_record] in the checker, so this is belt to those braces*. **Every word of that comment was true the day it was written.** Say which word stopped being true, name the commit that did it, and then say why no reviewer reading the file that day would have seen anything wrong.
 
     **Where to look:**
-    `git show e0f7b84f -- selfhost/emit/structural.hero` for the arm as it
-    stood, and the same file now; `selfhost/handles.hero`'s module doc for what
+    `git show e0f7b84f -- compiler/emit/structural.hero` for the arm as it
+    stood, and the same file now; `compiler/handles.hero`'s module doc for what
     M-handle-verdict made legal; `.claude/rules/module-shape.md` § *A narrowing
     asks the value, never the world*; `docs/records/contract/case-law.md` CL-004.
 

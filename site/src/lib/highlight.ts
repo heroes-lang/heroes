@@ -3,9 +3,9 @@
  * nothing, and (`lexed.ts`) holding them to what the compiler's lexer reads.
  *
  * This is a reading of the compiler's own lexer, close enough to be checkable:
- * `selfhost/lex/scan.hero`'s `line_body` dispatches on the first byte of each token,
- * `selfhost/lex/number.hero` says which characters are a number in each of the four
- * bases, and `selfhost/lex/literals.hero` says a string and a character literal
+ * `compiler/lex/scan.hero`'s `line_body` dispatches on the first byte of each token,
+ * `compiler/lex/number.hero` says which characters are a number in each of the four
+ * bases, and `compiler/lex/literals.hero` says a string and a character literal
  * stop at the end of their line. Everything here follows those three, and where
  * it cannot follow them it stays plain rather than guessing.
  *
@@ -127,7 +127,7 @@ const isHex = (ch: string) => isDigit(ch) || (ch >= 'a' && ch <= 'f') || (ch >= 
 
 /**
  * Whether a line cannot show the character `code` as itself:
- * `selfhost/shown_char.hero`'s `unshowable`, a control character but the tab
+ * `compiler/shown_char.hero`'s `unshowable`, a control character but the tab
  * and the line feed, a bidirectional control, U+2028 or U+2029, its
  * bidirectional controls read from the same file.
  */
@@ -140,7 +140,7 @@ function unshowable(code: number): boolean {
 }
 
 /**
- * Whether `\u{…}` writes `code` in a string: `selfhost/lex/raw_chars.hero`'s
+ * Whether `\u{…}` writes `code` in a string: `compiler/lex/raw_chars.hero`'s
  * `written_by_code`, a character a line cannot show but the NUL, which no
  * escape writes, and the carriage return, which `\r` writes.
  */
@@ -390,7 +390,7 @@ export function tokenize(source: string): Token[] {
    * site, it did that 70 times for `function`, 10 for `record` and 2 for
    * `extern`. The compiler's own lexer never had the bug, and says why in its
    * own words: a comment "bypasses `emit` and leaves `last_significant` alone"
-   * (`selfhost/lex/scan.hero::comment`).
+   * (`compiler/lex/scan.hero::comment`).
    */
   let previous: Token | null = null;
 
@@ -450,7 +450,7 @@ export function tokenize(source: string): Token[] {
    * `use` line after its path; `layer` on an `extern` line after its header's
    * string, and `link` or `pkgconfig` after that string or that `layer`;
    * `rest` and `zero` together, as the words `rest: zero` that end a call's
-   * list (spec § 13, `selfhost/parse/rest_words.hero`):
+   * list (spec § 13, `compiler/parse/rest_words.hero`):
    * after a `(` or a `,` or opening a line, and before a `,`, a `)`, a comment
    * or the line's end; the other eleven on the indented lines of an extern
    * group, which runs from a column-0 `extern` line to the next line whose
@@ -530,7 +530,7 @@ export function tokenize(source: string): Token[] {
     }
 
     // A string with holes, `f"line {n}: {word}"`, read as the compiler's lexer
-    // reads it (`selfhost/lex/lex_interp.hero`): `f"` opens one token that runs to
+    // reads it (`compiler/lex/lex_interp.hero`): `f"` opens one token that runs to
     // the first `{` that is not `{{`, each hole is ordinary code up to the `}`
     // that closes it at its own bracket depth, and the piece after that `}`
     // runs to the next hole or the closing quote. Before this, the string

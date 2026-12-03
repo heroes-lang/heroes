@@ -75,7 +75,7 @@
 # calls of the program that led there (`runtime/parts/calls.c`), `called
 # from <where>, in <function>[, <n> times]`; the where is an address in a
 # binary run alone (the `-O0` leg) and a `.hero` line under `heroes run`
-# (`selfhost/cli/abort_calls.hero`), so a case pins what follows `, in `,
+# (`compiler/cli/abort_calls.hero`), so a case pins what follows `, in `,
 # which both say alike. A case that declares the lines has its stderr's
 # `called from` lines held to them, as many and in the same order; a case
 # that declares none is judged as before, its calls unread.

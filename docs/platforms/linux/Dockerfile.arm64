@@ -63,7 +63,7 @@ FROM --platform=linux/arm64 silkeh/clang:22
 #
 # `curl` is the seventh since 2026-12-01, in its own layer below, the program
 # beside the library the fifth installs, which the bare image lacks: the
-# compiler's own tests read a package index through it (`selfhost/fetch/`), and
+# compiler's own tests read a package index through it (`compiler/fetch/`), and
 # at push 6's gate 14 of them failed here for want of it (12 told `no_curl`, two
 # the listing they could not read), the same 14 lane sig-family-3's gate met on
 # 2026-11-28, while this Mac's run of the same tests on the same commit read

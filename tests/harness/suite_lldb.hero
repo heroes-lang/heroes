@@ -42,7 +42,7 @@
 # red step rather than a quiet line (`.github/workflows/ci.yml`).
 #
 # ITS FALSIFIER, run by hand once and quoted in the commit that brought it: the
-# `-O0` build's `-g` taken out of `selfhost/cli/flags.hero`'s `debug_words`, a
+# `-O0` build's `-g` taken out of `compiler/cli/flags.hero`'s `debug_words`, a
 # compiler built from that source, and this suite run with it goes red on the
 # guards; restored, green. A debugger suite that passes without DWARF is a
 # decoration.

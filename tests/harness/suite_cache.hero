@@ -344,7 +344,7 @@ function a_header_found_ahead_is_seen(@r: report.Report, scratch: str, compiler:
 # name carries the harness's process id: its units, its pointee directory
 # and its binary are cold on every run, since each is keyed on its path.
 # The runtime's object is the one artifact this case cannot make cold, keyed
-# as it is on the runtime and the flags alone; `selfhost/cli/link.hero`'s
+# as it is on the runtime and the flags alone; `compiler/cli/link.hero`'s
 # own test builds that one cold, six at once, in a `build/` of its own.
 constant TOGETHER_HOME: str
     "cache-together"
@@ -425,7 +425,7 @@ function builds_started_together_all_succeed(@r: report.Report, scratch: str, co
         report.keep_failure(
             @r,
             label: label,
-            detail: wrong.join("\n") + "\n  Builds of one program in one tree share build/, and every artifact there must be written under a name no other process uses and published whole (`selfhost/cli/publish.hero`). An answer of 2 is the build failing, -1 a build that could not start, 100 a wrong answer at exit 0."
+            detail: wrong.join("\n") + "\n  Builds of one program in one tree share build/, and every artifact there must be written under a name no other process uses and published whole (`compiler/cli/publish.hero`). An answer of 2 is the build failing, -1 a build that could not start, 100 a wrong answer at exit 0."
         )
     else
         report.keep_pass(@r)

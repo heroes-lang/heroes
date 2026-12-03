@@ -12,7 +12,7 @@
  * `hero_ui.c` hands each call, as `HERO_UI_EVENT_DIALOG` naming the dialog's
  * number, its value 1 with the settings chosen in its text, or 0 where the
  * person cancelled. A Swift member of its own, compiled as a module of its
- * own (`selfhost/cli/layer_swift.hero`): `hero_ui.c` asks
+ * own (`compiler/cli/layer_swift.hero`): `hero_ui.c` asks
  * `hero_ui_appkit.swift` for the window's `NSWindow` and hands it here.
  *
  * THE SETTINGS cross as `hero_ui_print_win32.h`'s text and are set on the panel's

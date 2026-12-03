@@ -6,7 +6,7 @@
  *
  * platform/hero_ui_win32.c: the native user interface's arm on Windows,
  * Win32's own controls, one member of the archive the compiler puts on every
- * program's link line (`selfhost/cli/layer.hero`), compiled to nothing on
+ * program's link line (`compiler/cli/layer.hero`), compiled to nothing on
  * every other system. `hero_ui.c` calls its functions, THE ARM of
  * `platform/hero_ui_arm.h`, on the UI thread with every argument checked;
  * it calls back what `hero_ui.c` keeps for both C arms, through the same

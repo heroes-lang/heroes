@@ -11,7 +11,7 @@
  * which answers its call at once and the person later. The answer is queued
  * by the function `hero_ui.c` hands each call, as `HERO_UI_EVENT_DIALOG`
  * naming the dialog's number. A Swift member of its own, compiled as a
- * module of its own (`selfhost/cli/layer_swift.hero`), so it reads none of
+ * module of its own (`compiler/cli/layer_swift.hero`), so it reads none of
  * `hero_ui_appkit.swift`'s widgets: `hero_ui.c` asks that member for the
  * window's `NSWindow` (`hero_ui_appkit_object`) and hands it here within
  * the same call.

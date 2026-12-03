@@ -6,7 +6,7 @@
  *
  * platform/hero_crypto.c — cryptography by the system's own library, one
  * member of the archive the compiler puts on every program's link line
- * (M-rebel-library; `selfhost/cli/layer.hero` builds, keys and links it).
+ * (M-rebel-library; `compiler/cli/layer.hero` builds, keys and links it).
  * Its header, `hero_crypto.h`, says what each function answers; this file
  * says how.
  *
@@ -39,7 +39,7 @@
  *       does not ship. CryptoKit has both ciphers and is Swift's alone, so
  *       since 2026-11-20 the layer holds a member written in Swift for them,
  *       `hero_crypto_cryptokit.swift` (panel 253's R3, the mixed route;
- *       `selfhost/cli/layer_swift.hero` compiles it on an Apple target).
+ *       `compiler/cli/layer_swift.hero` compiles it on an Apple target).
  *   (2) `SecKey` takes RSA and the NIST curves (`kSecAttrKeyType*`), no
  *       Curve25519 key; CryptoKit's `Curve25519` is Swift's alone and its
  *       Ed25519 signs differently every time, never RFC 8032's bytes (panel

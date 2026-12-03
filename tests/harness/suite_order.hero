@@ -11,7 +11,7 @@
 #
 # WHY IT IS A CHECK AND NOT A CONVENTION. It has been a grep since panel
 # 006, and a grep cannot tell a mark from a sentence quoting one. Measured
-# 2026-08-25: `grep -rn "ORDER:" selfhost/` returned **10 hits in 8
+# 2026-08-25: `grep -rn "ORDER:" compiler/` returned **10 hits in 8
 # files**, of which four were prose — three quotations of a bootstrap mark
 # and one mid-sentence mention — so the live inventory reported walks that
 # were fine as marked and said nothing about the ones that were not.
@@ -26,14 +26,14 @@
 # between the port and the fixpoint. Under M-separate-compilation the same
 # mistake is multiplied by one translation unit per module.
 #
-# WHAT IS CHECKED. Every line of `selfhost/**.hero` outside a `test` block
+# WHAT IS CHECKED. Every line of `compiler/**.hero` outside a `test` block
 # that walks a map's keys carries a `# ORDER:` mark — above the walk, or
 # in the doc comment of the function holding it. `tests/harness/` is
 # excluded the way `suite_layout` excludes it: it is the net, not the
 # compiler. **And a placed tree is left out by its name** (panel 242's R7,
 # feature 2425; `placed_trees.hero`): a package's module is the package
 # author's, judged where its source is written, so a tree a fetch places under
-# `selfhost/` holds no walk this suite asks a mark of.
+# `compiler/` holds no walk this suite asks a mark of.
 
 use floors
 use placed_trees
@@ -42,7 +42,7 @@ use shell
 use strings
 
 constant COMPILER: str
-    "selfhost"
+    "compiler"
 
 # The mark, in the one shape a grep can read: a comment whose FIRST word
 # is `ORDER:`. A line that quotes a mark inside a sentence is prose, and
@@ -288,9 +288,9 @@ test "the cases at the bottom of a module are outside the sweep"
 
 test "a placed tree's module is no module of the compiler's walk (feature 2425)"
     walked = [
-        "selfhost/main.hero"
-        "selfhost/heroes.packages/rebel@0.5.0-f58b55a0517ed0eb/strings.hero"
-        "selfhost/cli/process.hero"
-        "selfhost/cli/notes.md"
+        "compiler/main.hero"
+        "compiler/heroes.packages/rebel@0.5.0-f58b55a0517ed0eb/strings.hero"
+        "compiler/cli/process.hero"
+        "compiler/cli/notes.md"
     ]
-    assert modules_of(walked) == ["selfhost/main.hero", "selfhost/cli/process.hero"]
+    assert modules_of(walked) == ["compiler/main.hero", "compiler/cli/process.hero"]

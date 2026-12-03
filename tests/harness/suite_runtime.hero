@@ -948,7 +948,7 @@ function keep_layer(@r: report.Report, sources: [str])
 # The member `stem`'s own header, where clang finds the quoted
 # `#include "<stem>.h"` the member opens with: beside the member first, then
 # on the include path the layer compiles every member with, `-I runtime`
-# (`selfhost/cli/layer.hero`). `beside` and `shared` say whether a file
+# (`compiler/cli/layer.hero`). `beside` and `shared` say whether a file
 # stands in each place. A header of the members alone, which no Heroes group
 # names, stands beside them (`hero_ui_print_win32.h` says so of itself); one
 # a group names stands under `runtime/`, where a program's C reaches it. In

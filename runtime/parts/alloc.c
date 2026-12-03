@@ -1322,7 +1322,7 @@ void hero_handle_alive(const void *h, const char *where) { hero_handle_alive_at(
  * cell, a field of either, a `borrows` one among them, or a handle C passes to
  * a callback. Every one since defect 2255: a plain result was none, so a
  * library recycling a given-back object's block for another type had its
- * handle stopped as a stale copy (`selfhost/emit/handle_traffic.hero`). The callback's clear runs in a
+ * handle stopped as a stale copy (`compiler/emit/handle_traffic.hero`). The callback's clear runs in a
  * THUNK at the address handed to C and never at the function's entry, because
  * a Heroes function called by name would otherwise clear the mark on a stale
  * copy handed to it (panel 177's critic, `cb_launder`, exit 0 reading freed
@@ -1347,7 +1347,7 @@ void hero_handle_lent(const void *h) {
  * `hero_handle_eq` knowing no call site, so the `==` hands its place for the
  * comparison's length (`hero_handle_eq_from`) and takes it back after. Per
  * thread, and a comparison calls no code of the program's, so no comparison
- * reads another's place (`selfhost/emit/handle_eq.hero`). */
+ * reads another's place (`compiler/emit/handle_eq.hero`). */
 static _Thread_local const HeroPlace *hero_handle_eq_where = NULL;
 
 void hero_handle_eq_from(const HeroPlace *site) { hero_handle_eq_where = site; }

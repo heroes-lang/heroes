@@ -1,5 +1,5 @@
 # Which characters a string literal writes by `\u{…}`, and how: the rule of
-# the compiler's lexer (`selfhost/shown_char.hero`'s `unshowable`, less the
+# the compiler's lexer (`compiler/shown_char.hero`'s `unshowable`, less the
 # NUL and the characters written by a letter), so a table written here reads
 # back as the texts it was made from.
 

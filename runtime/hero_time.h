@@ -9,7 +9,7 @@
  *
  * A HEADER OF THE PLATFORM LAYER, AND NOT OF THE RUNTIME. Its functions are
  * defined in `platform/hero_time.c`, a member of the archive the compiler
- * puts on every program's link line (`selfhost/cli/layer.hero`), so the
+ * puts on every program's link line (`compiler/cli/layer.hero`), so the
  * linker takes the member only into a program that calls one: `print(1)`
  * carries no clock. A group binds it only by naming this header,
  * `extern "hero_time.h"`, with no `link` word and no flag: the header stands

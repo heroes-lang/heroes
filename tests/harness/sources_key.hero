@@ -2,7 +2,7 @@
 # compiler writes it (defect 2435; panel 222's R1 and R2, ratified
 # 2026-10-17). Every program carries sixteen characters beside its `main`,
 # the key of the modules its root reaches, the library compiled into it and
-# the runtime it links (`selfhost/emit/provenance.hero`), and `heroes
+# the runtime it links (`compiler/emit/provenance.hero`), and `heroes
 # --version` prints the compiler's own on its second line, `sources <key>`.
 # `shell.some_compiler` asks it of each place a compiler may stand, so the
 # net's own tests judge a compiler of this tree's sources and never one the
@@ -20,7 +20,7 @@
 #   - `module <name> <key>` for the root, by its stem, and each module it
 #     reaches through its `use` lines, every path resolved from the root's
 #     directory, `<name>` that path;
-#   - `library library <key>` for `LINES` of `selfhost/library_source.hero`,
+#   - `library library <key>` for `LINES` of `compiler/library_source.hero`,
 #     decoded and joined by a newline with one after the last: a compiler
 #     compiles in the library of the sources it was built from, so one built
 #     by a compiler with another library says so, one stage behind, as the
@@ -35,13 +35,13 @@ extern "hero_compiler.h"
 
 # The root of the compiler's sources, and the file its library is read from.
 constant ROOT: str
-    "selfhost/main.hero"
+    "compiler/main.hero"
 
 constant LIBRARY: str
-    "selfhost/library_source.hero"
+    "compiler/library_source.hero"
 
 # Whether the working directory is a tree of the compiler's sources: where
-# it holds no `selfhost/main.hero` there is no tree to ask.
+# it holds no `compiler/main.hero` there is no tree to ask.
 function in_a_tree() -> bool
     return !read_file(ROOT).is_err()
 
@@ -323,5 +323,5 @@ test "a file's use lines are read as the compiler reads their paths, and a liter
     assert unescaped(body: "a\\nb\\t\\\\\\\"\\'\\u{41}\\u{e9}", where: "w").must() == "a\nb\t\\\"'Aé"
     assert unescaped(body: "\\q", where: "w").is_err()
     assert included_names("#include \"parts/a.c\"\n  #include \"no.c\"\n#include <stdio.h>\n#include \"b.h\"\n") == ["parts/a.c", "b.h"]
-    assert stem_of("selfhost/main.hero") == "main" && folder_of("selfhost/main.hero") == "selfhost"
+    assert stem_of("compiler/main.hero") == "main" && folder_of("compiler/main.hero") == "compiler"
     assert stem_of("main.hero") == "main" && folder_of("main.hero") == ""

@@ -6,7 +6,7 @@
  *
  * platform/hero_ui_parts_win32.c: THE WIN32 ARM'S PARTS OF A DRAWING AREA FOR
  * A SCREEN READER, one member of the platform layer's archive
- * (`selfhost/cli/layer.hero`), compiled to nothing on every other system.
+ * (`compiler/cli/layer.hero`), compiled to nothing on every other system.
  * `hero_ui_win32.c` makes the area's window and hands this member its
  * `WM_GETOBJECT`, `WM_SETFOCUS` and `WM_DESTROY`; the list's reading, its
  * tree, the part under a point and the record written back are the pure

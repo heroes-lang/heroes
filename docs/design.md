@@ -505,7 +505,7 @@ of this project's own archived beside the runtime, whose archive stands on the l
 program only where a module it compiles holds a group saying `layer` (spec § 13; panel 260,
 provisional, author ratification pending), and whose members the linker takes into such a program
 only where a module it reaches binds them, measured, never only where the program calls them
-(`selfhost/cli/layer.hero`, `selfhost/cli/layer_reach.hero`). A program none of whose groups says
+(`compiler/cli/layer.hero`, `compiler/cli/layer_reach.hero`). A program none of whose groups says
 it asks the layer nothing and links none of it, and there is no fallback: a group that binds the
 layer without the word is refused, where it is defined.
 
@@ -589,7 +589,7 @@ its own catalogue (spec § 1): `heroes add` places it in the program's `heroes.p
 library through a binding it carries where it cannot; it is verified by the checker, by its own
 `test` blocks and, over C, by clang against the header it names, as a program's own binding is.
 Nothing a program reaches without an entry of its own catalogue is a package's code, and no
-package's source reaches `selfhost/library_source.hero` (panel 097's condition 5; panel 234's B5
+package's source reaches `compiler/library_source.hero` (panel 097's condition 5; panel 234's B5
 veto). The compiler checks every placed tree's fingerprint with the runtime's SHA-256 door and never
 with a package's code, so no package verifies itself. And no package ships C of its own: what a
 package needs of the platform is the runtime's `hero_os.h`, the platform layer archived beside the
@@ -794,10 +794,10 @@ Part 2 rules out as a justification.
   `docs/panel/219-the-seed-is-the-compilers-emission-with-a-re-anchoring-line-joined-to-its-anchor-and-a-file-name-written-where-it-changes-for-every-program.md`, sat 2026-10-17),
   for every program and with no profile: **a restore that would re-anchor the very line the
   previous C line sits on is not written, and its C line is joined onto that one**, one space
-  between (`selfhost/emit/line_join.hero`), never onto a directive, a preprocessor line, a blank
+  between (`compiler/emit/line_join.hero`), never onto a directive, a preprocessor line, a blank
   line, a line holding a newline or a `//`, and never such a line onto another; and **a `#line`
   names its file only where the file clang presumes changes**, `#line N` alone elsewhere (C11
-  §6.10.4; `selfhost/emit/line_name.hero`), the presumption reset after a line the emitter
+  §6.10.4; `compiler/emit/line_name.hero`), the presumption reset after a line the emitter
   writes that carries a `#line` of its own. The compiler's own C, emitted from one tree by each
   writer, fell from 52,044,067 to 25,897,631 bytes, from 1,405,494 to 260,108 lines and from
   628,232 directives to 55,539; the rule applied to the first file gives the second byte for
@@ -1298,7 +1298,7 @@ read after the call that ended its life, on every path to the read, is refused a
 inside one function and never across a call. The sitting's compiler-engineer measured **327 code
 lines** on its prototype; landed, with fields, elements, `transfers`, `retains` and `when` taught to
 it, it is **500** non-blank lines of code outside comments and tests, 611 with its tests, across
-`selfhost/check/flow.hero`, `moved.hero`, `moved_walk.hero`, `moved_calls.hero` and
+`compiler/check/flow.hero`, `moved.hero`, `moved_walk.hero`, `moved_calls.hero` and
 `moved_errors.hero` (measured 2026-09-25). It entered because §1.12 outranks this paragraph's
 economy: defects 077 and 088 corrupted memory at exit 0 with no C in the program but the library's
 own, and the run-time half alone (items 1 and 2) can only report a use the checker could have
@@ -1697,10 +1697,10 @@ m = { "mario": 30, "anna": 25 }
   Port note, and it now cuts the other way: the bootstrap leans on `BTreeMap`'s sorted order
   wherever a walk reaches something a test or a reader can see. Every such walk carries
   `// ORDER:` at the write site — the marker names the sort key and what observes the order —
-  and the inventory is `grep -rn "ORDER:" selfhost/` — the marker lost its `//` with the port and the
+  and the inventory is `grep -rn "ORDER:" compiler/` — the marker lost its `//` with the port and the
   tree it lives in changed at the archive (panel 086 R4). **The repointing is not the whole story and
   the numbers are the reason**: measured 2026-08-19 by two seats independently, `# ORDER:` marks
-  **5 files / 6 occurrences** in `selfhost/` against **10 files / 13** in the bootstrap, and four
+  **5 files / 6 occurrences** in `compiler/` against **10 files / 13** in the bootstrap, and four
   marks there — `heroes/src/ir/print.rs` in the Rust bootstrap at `m-bootstrap-archive`, `emit/{descriptor_set,typedefs_generated,typedefs}.rs` — have no
   marked counterpart in the port. So the live inventory under-reports until those are marked, which
   is `SCHEDULED.md`'s item rather than a sentence's problem. Kept out of prose deliberately: this
@@ -1930,7 +1930,7 @@ M-selfhost-probe to measure whether anything needs it.
 
 **Landed 2026-08-24** (author decision closing panels 037/088; the probe had
 closed without the measurement, docs/measurements/012 finally took it):
-`selfhost/ir/place_store.hero` rewrites the bare-place pattern between mono
+`compiler/ir/place_store.hero` rewrites the bare-place pattern between mono
 and own, `hero_array_push_owned(**slot, value)` grows on a true refcount of 1
 with doubling, and the accumulator paragraph above stays as the record of why
 the count had to come from the place. What honest counts exposed on the way —
@@ -2123,7 +2123,7 @@ read them — with a floor of 197 widened lines plus 86 real arms, five DECIDED 
 breached, and no legal home for the parser, a module of its own giving `error[module_cycle]`.
 **~60 spec tokens** is **+118** on one draft and **+141** on a second, independent one, against
 **70** free; the estimate is right only for a sentence that states no rule. And **"no refcount
-interaction"** is false: `selfhost/check/counted.hero:91` answers `false` for `.function_ty`, so a
+interaction"** is false: `compiler/check/counted.hero:91` answers `false` for `.function_ty`, so a
 captured `str` is a leak, and `runtime/parts/desc.c` gives `hero_desc_func` a bare-assignment copy
 and `hero_drop_nothing` — written on the premise that v1 has no closures, which is exactly the
 premise a closure removes. **The sentence two paragraphs above this one is a different claim and is
@@ -2263,7 +2263,7 @@ invents:**
   the line above (a binary operator, a `-` set apart from its operand by panel 180's criterion,
   `?`, `::`), at the statement's margin or after a block that has just closed, are one mistake,
   refused by one diagnostic at the line break, `continuation_outside_brackets`. The lexer emits it
-  (`selfhost/lex/open_line.hero`) and hands the parser the one line the author broke, so nothing
+  (`compiler/lex/open_line.hero`) and hands the parser the one line the author broke, so nothing
   downstream moves, and `check --permissive`, where the code is a thesis rule, reads the join.
   Three block heads are not continuations: `else` and `=>` before a deeper line open their bodies,
   and `:` before one keeps the parser's `trailing_colon`. A line that begins with a declaration or
@@ -2322,12 +2322,12 @@ invents:**
   a tie, then the order written. A `use` written after a declaration joins the block, since a `use`
   binds its name for the whole file. A comment glued above a `use` moves with it (§4.1's reading of
   a doc), the file's header stays on top, and any other comment in the block rises above it. **The
-  compiler follows the same order** (`selfhost/use_key.hero`): it walks the modules, binds the names
+  compiler follows the same order** (`compiler/use_key.hero`): it walks the modules, binds the names
   and reads the cycles by that key and never by the order written, so a formatted file and its
   source are one program by construction, and the reorder reaches no output but that file's own
   line numbers. Until that sitting the formatter kept source order (*"reordering is where a
   formatter starts deleting the author's remarks"*); the reorder is a pass over the text
-  (`selfhost/print/use_order.hero`), judged by its own guard before the printer, which still prints
+  (`compiler/print/use_order.hero`), judged by its own guard before the printer, which still prints
   in source order.
 
 ### 4.16 Typed holes: `???`
@@ -2438,7 +2438,7 @@ linker's sense, which the specification spends on a struct's member and a group'
 record or library it is about in a fixed order, by name, never the order the compiler walked; and a
 note cites the specification by its own section, *spec § 13*, never this document's, which a reader
 holding the specification alone takes for its own section 4. (On 2026-11-09, 49 message lines in
-25 files of `selfhost/` still cited this document's sections, counted by `git grep -n -E '"[^"]*\(§[0-9]+\.[0-9]+\)[^"]*"' -- selfhost`;
+25 files of `compiler/` still cited this document's sections, counted by `git grep -n -E '"[^"]*\(§[0-9]+\.[0-9]+\)[^"]*"' -- selfhost`;
 defect 2377 owes their repair, and this clause leaves with it.)
 
 **Fixes are tagged `certain | guess`, and only `certain` fixes are machine-applicable.** The
@@ -2624,7 +2624,7 @@ budget forbids until the first mechanism is proven.
 
 **That condition expired and triggered nothing, so the paragraph is corrected underneath rather
 than over (2026-09-13, panel 136, five seats, one veto on a route).** The `test` mechanism is
-**proven**: 641 `test` blocks in `selfhost/` and 545 in `examples/`, with the compiler's own tests
+**proven**: 641 `test` blocks in `compiler/` and 545 in `examples/`, with the compiler's own tests
 one of the three suites that gate every step. What survives the expiry is not a clock. **§1.7's
 subtraction returns zero** — no `test` block, of 641, is deleted by a fence — and the *"form
 budget"* this paragraph cites is **defined nowhere in this repository**, the sentence above being
@@ -2632,7 +2632,7 @@ its only occurrence; the rules it was reaching for are §1.7's subtraction test 
 one correct way*, which are named here instead.
 
 **The repository's one instance of the form refutes the rule, and three seats found it without
-conferring.** `selfhost/parse/group.hero:41-44` is the only markdown fence inside a comment in the
+conferring.** `compiler/parse/group.hero:41-44` is the only markdown fence inside a comment in the
 whole tree; it documents `function extern_group` and holds an `extern` group. Run as statements it
 is `error[expected_expression]` at column 5, exit 1, so the proposal stops the compiler compiling
 itself on the day it lands; repair the parse and it fails again at name resolution, because the
@@ -2655,15 +2655,15 @@ therefore the second one, which `heroes doc` reads (panel 253's R2): a `test` wi
 above it, titled with a function's name and a colon, is printed as that function's example, so a
 fence in a doc comment would be a second reader's text beside a tool that already reads the tests.
 
-**Return conditions, falsifiable, any one of which reopens it**: `grep -rn '^test "' selfhost/`
+**Return conditions, falsifiable, any one of which reopens it**: `grep -rn '^test "' compiler/`
 falls from **641 to ≤ 591** under a candidate implementation with the suites green and
-`heroes fmt selfhost/parse/group.hero` byte-identical · a grep for comment fences finds **four or
+`heroes fmt compiler/parse/group.hero` byte-identical · a grep for comment fences finds **four or
 more whose first body line is not a declaration keyword**, today zero of one · **≥ 50 real fences**
-exist and `heroes mutate` shows them raising the `selfhost/` kill rate by **≥ 1 point** ·
+exist and `heroes mutate` shows them raising the `compiler/` kill rate by **≥ 1 point** ·
 `heroes doc` reads the Go/D form, and the question is whether a fence adds anything it does not.
 **If it ever enters**: route R1 only (a second bounded pass over the doc spans producing a
 synthetic `test_decl`, ~370-420 lines and zero exhaustive-match arms; the lexer route is vetoed,
-because it contradicts `selfhost/lex/scan.hero:83-85`'s written invariant that comments never influence
+because it contradicts `compiler/lex/scan.hero:83-85`'s written invariant that comments never influence
 terminator insertion), the declaration-shaped fence decided in the specification's own text rather
 than in the milestone, the clause the complete one at +61 tokens, and a name for a failing example
 — today a failing `assert` carries no file and no line, `runtime/heroes_runtime.h:300-301`, so what
@@ -2763,14 +2763,14 @@ leaving six words raw, is the sitting's record for the author.
 a keyword (panel 109, of `owned`), and a name everywhere else, so a program may still call anything
 `owned` or `tag`: panel 234's critic bound POSIX `link` as `extern function link(...)` and ran it,
 and ran fields and parameters named `tag`, `owned`, `when`, `rest`, `zero` and `lent`. The family is
-closed and enumerated (panel 114): `contextual()` in `selfhost/keywords.hero` lists its sixteen
+closed and enumerated (panel 114): `contextual()` in `compiler/keywords.hero` lists its sixteen
 words, `heroes grammar` prints that list, the `grammar` suite holds the parser to it, and the
 specification writes every one. A new mark joins it on those terms, one position, a name everywhere
 else, written in the specification, and still owes its ticket under Principle 0; a second notation
 for one idea is refused (panel 094), and so is a general annotation syntax: the spelling is a word,
 not `$if` (panel 114). **What blocks a C name is the other two lists**: the 21 keywords of
-`keyword()` in `selfhost/keywords.hero` and the 23 foreign words of `declared_word` in
-`selfhost/foreign_words.hero`, in 17 arms (counted 2026-11-06). For those the packages take the
+`keyword()` in `compiler/keywords.hero` and the 23 foreign words of `declared_word` in
+`compiler/foreign_words.hero`, in 17 arms (counted 2026-11-06). For those the packages take the
 routes the compiler already prescribes, built and run at that sitting on this Mac and Linux arm64: a
 function through a `static inline` rename in a header of the package's own (`c_raise` for
 `<signal.h>`'s `raise`), a field of a group's record through `#define kw_<word> <word>` in such a
@@ -3272,7 +3272,7 @@ the first is the one that proves the project's premise:
    names a file, passed through the `-l` prefix. Since the repair every admitted word's
    value is judged as a value in every slot, joined or as the next word: not empty, not
    beginning with `-` or `@`, and for `-l` not beginning with `:`
-   (`selfhost/cli/pkgconfig_words.hero`, `is_value`), and an `@` inside a path stays a
+   (`compiler/cli/pkgconfig_words.hero`, `is_value`), and an `@` inside a path stays a
    letter of it. So the parenthesis holds again: on this Mac each of those doors, and
    `-isystem @<file>` and `-I@<file>`, is `ffi_pkgconfig` at exit 1 and leaves no file.
 
@@ -3494,7 +3494,7 @@ Two passes sit between type checking and emission, and they are **core obligatio
   passes separate the calls from their markers. `cow_check` joins them at **M-value-aggregates**, where `push`
   gives it a call site; at M-strings-ownership it would have none, and an instruction nothing emits is an arm that
   rots. **Six rules, each with a compiled counterexample** (panel 021 R2 gave five; the sixth is
-  `selfhost/ir/own.hero`'s, found by running it): a plain parameter is *borrowed* and excluded
+  `compiler/ir/own.hero`'s, found by running it): a plain parameter is *borrowed* and excluded
   from the sweep, which covers local and synthetic slots only; an `@` parameter is *moved in and
   moved out*, its copy-out replacing the decref; a store increfs the new value before decrefing
   the old, which it loads from the slot first (an indexed store hands the old element to the
@@ -3559,7 +3559,7 @@ Two passes sit between type checking and emission, and they are **core obligatio
   local and synthetic slot"*, and a function of many returns over many slots grew as their
   product: the sitting measured 481,201 releases for 402 returns over 1,200 slots, and the
   800-return shape not built at `-O2` on the Windows box, clang dead of memory. The merge is a pass
-  of its own after lowering, `selfhost/ir/exits.hero`, and `selfhost/ir/one_exit.hero` holds the
+  of its own after lowering, `compiler/ir/exits.hero`, and `compiler/ir/one_exit.hero` holds the
   borrow, the one exit and the return type to it. One shape stays unmerged: a function with a
   result that falls off its end, which only a hole lets past the checker, and of which no binary
   is made.
@@ -3653,13 +3653,13 @@ in `tests/golden/`; where it is a measurement, it belongs in `docs/measurements/
 | Symmetric variant syntax — one spelling for building a case and matching it, as ML, Haskell, OCaml and Rust are said to have | **refused because there is no asymmetry to restore** — Part 7 item 16 until panel 142, 2026-09-13. **Nothing in this language destructures**: a record pattern is refused by name (`error[expected_pattern]`, compiled), so *build by label, read by dot* is a uniform rule and a symmetric variant pattern would be the **first destructuring form**, owing `Point(x: a, y: b)` in patterns too or leaving a new asymmetry one level up. The proposal creates the thing it removes. **Its price is §4.5**: `.circle(r: r)` binds the field's own name and shadowing is an error, so either a reader invents a second name at every pattern — and the same arm compiles or not depending on what the enclosing function binds, a **non-local intermittent** error — or patterns are exempted and an arm **silently captures** an outer name, which is a new silent class in a language whose thesis is that plausible mistakes are compile errors. **The four cited ancestors are falsified for named fields**: Haskell's omission means ⊥ building and wildcard matching, Rust's `E::V { x }` is a use in one position and a binding in the other, OCaml patterns may omit where expressions may not, and ML has no named-field data constructors at all. **Swift went the other way deliberately** (SE-0155, modified 2017-04-20: *"requiring associated value labels would be unduly onerous"*), reaching this language's asymmetry with the symmetric option in front of it; where symmetry was kept — Erlang records, Python class patterns — the documented price is that one omission means two things. §1.7's subtraction is **zero**: the two spellings are two algorithms sharing a token shape, not two copies. And it costs tokens, **+12** at best and **+67** honestly stated. **The falsifier**: a measured Part 11 first-try rate at which readers get variant construction wrong above **15%**, or a decision to admit destructuring anywhere else in the language — at which point uniformity is gone and the case for one spelling returns with it |
 | `private` on a top-level declaration, hiding it from every other module | **refused because its own hinge expired and its ancestry is for another form** — Part 7 item 14 until panel 141, 2026-09-13, where it was costed a second time and no seat supported the costed form. Panel 033 deferred it in 2026-08-12 on *"one whole-program translation unit gives visibility no linkage consequence"*, and **M-separate-compilation landed 2026-08-26**: the compiler emits 157 translation units and a never-called helper takes external linkage. The premise is gone and the conclusion survives anyway, because reachability pruning already leaves a neighbouring unit zero prototypes for that helper — so what the keyword adds is `static`, which is performance, a Part 2 non-goal. §1.7's subtraction is **zero**; the cost is ~90-110 lines in 9-10 files, re-priced against `partial`, the identical shape, measured at 100 lines across 24 files. **The ancestry cited for it is for a different form**: Modula-2, Oberon, Nim, Go, Zig and Erlang all default to hidden and **none marks hiding** — four mark exporting on the declaration, one uses a list, one uses the name — so a `private` keyword on a default-visible language has no ancestor in that set; and both reversal citations are wrong as cited, Rust RFC 0001 being about struct fields. **The direction was left to a count and the count cannot decide**: three methods read 49.5%, 50% and 50% private-able of 1868 declarations, where the 42% of 2026-08 was another method on a pre-port tree in another language. **The falsifier**: M-selfhost-probe reporting a blockage that needs visibility · a measured Part 11 effect · a `build/tu-*` symbol collision the mangler cannot prevent · or a demonstration that `static` on private definitions closes a **robustness** class (§1.12) rather than a performance one, which outranks compiler size and would be funded at once. What returns instead is a rule with no keyword, named under Part 7 item 14 |
 | A `raw` module, where every operation that breaks the language's guarantees would live, so a file is dangerous only by importing it (Oberon's `SYSTEM`, Modula-3's `UNSAFE`) | **refused because this document had already ruled against its premise, in this document** — Part 7 item 11 until panel 140, 2026-09-13. §4.10 names the exception in so many words, *"§4.19's `ptr`/`cstr` sits outside the guarantee"*, while Part 9 says everything breaking the guarantees goes in `raw`, **pointers first**; §1.11 decided between them before either was written, because a language with no standard library puts a pointer in **every** binding and a mark every binding carries carries no information. Measured: **56** extern declarations mention `ptr` across 37 files, while `ptr` escapes a group in a program's type position **11 times in 2 files**. **Re-measured 2026-09-14 at panel 146: the escape figure is now ZERO** — the 11 reproduces exactly at `00fb6c01`, the handle form took nine of them and the narrowing of `@tail` to `cstr` took the last two, so this refusal is stronger than when it was written and the row says so. The declaration figure is corrected as a **question**: its unit measures 58 across 24 files at that commit and 38 across 24 today, so the sentence's two halves were counted with different rulers and neither was written down (Part 9's own restatement of this row carries the full re-measurement). §1.7's subtraction is **zero** — the region deletes nothing, since the FFI keeps `ptr` in the core — and what it would add is core by §1.7's own test: `use X` resolves to a file on disk, so a qualified, conditional pseudo-module is a third kind of name the resolver has never had, ~100 lines across seven sites with **five of them already at their stop-on-growth ceiling**, while the operations themselves are reachable as Tier-1 builtins at **3 files**. The reader's seat found the sharper objection: `raw.load_u8` would **remove** a guarantee rather than fence a danger, since the same read through `[u8]` **aborts** at §4.13's bounds rule. And the language already implements the principle **better than the module would**: `cstr_in_a_record` and `pointer_element` confine by declaration rather than by import, cannot be renamed away as `use raw as x` could, and reach a `ptr` in a file with no `extern` group at all. **The falsifier**: a program on the §1.0 closure list, or a §4.19 ladder binding, needing a load, a store or a cast that **cannot** be written as a declaration-level builtin — so that the import line does work no annotation can do |
-| A variant's case as a value (`.product` alone, meaning the function that builds one) | **refused because the row's own justification names a parser this repository has never had** — Part 7 item 9 until panel 138, 2026-09-13, where every testable clause of it was measured false: the compiler's expression parser has been precedence climbing since the hour it was written, the `term`/`expression` pair is one example program written twice, the names that differ are three or four rather than two, and the unification the row promises **would not compile even with the feature granted**, because a function type cannot carry `@` and the sub-parser takes one. §1.7's subtraction is **zero**: a scan of every `.hero` in the tree for a function whose whole body is `return .case(...)` finds none in `selfhost/` and none in `examples/`. The cost is core by §1.7's own test — a case lowers to a `.construct` shape, so **no C function exists whose address a case value could take**, and `selfhost/emit/callback_guard.hero:77-82` indexes the thread guard **by declaration**, which a synthesised constructor has none of, so the guard cannot be attached (§1.12). Two files it must touch sit at exactly their DECIDED ceiling. The spelling also contradicts §4.5, which already makes `.plus` a value, so one bare form would mean a value or a nullary function depending on the expected type; and §4.3's *a function value compares as an address* would silently replace structural `==` for a stored case. Precedent runs against it: **OCaml refused for 25 years** and stalled on exactly this language's case — *"curried, tupled, or labelled"* — **Swift ships it and drops the labels** (SE-0111 forbids them in a function type) where this draft keeps them, and **Scala 3 un-shipped it and recommends the hand-written wrapper**. **The falsifier**: a corpus program where a variant constructor must be chosen at run time from data that is not itself a variant case already in scope, so no exhaustive `match` can dispatch it — **or** three or more one-line constructor wrappers passed as values in `selfhost/` itself, which reads zero today. What returns instead is `Expr::product` on the `::` operator, named under Part 7 item 9 |
-| Traits / interfaces (a named set of functions a type supplies, and a generic constrained to types that supply it) | **refused because the hole it fills is two operations wide and the corpus wants one of them** — Part 7 item 8 until panel 137, 2026-09-13. Measured that day, eight cases compiled: a generic needing two operations on one type parameter works, `==` on a type parameter over a user record works, a `{A: i64}` map key works, a recursive generic works, and a **cross-module generic `sort_by` works** — because §4.12's generics are unconstrained and §4.8's top-level functions are values, so the operation is passed explicitly. Only `<` on a type parameter, `sort([A])` and `print`/`to_str` on one are refused, and the reason is Part 5's descriptor pass, which generates `copy`, `drop`, `eq` and `hash` per reachable type and simply has no `ord` and no `show`. **The corpus does not want them**: all 26 `sort(` sites in `selfhost/` sort `[str]` from `keys(m)` and **none** sorts a record; `selfhost/` holds **zero** generic functions in 59,511 lines. The cost is **900-1400 lines**, two `DeclKind` arms against **219 enumeration sites in 53 modules**, and **coherence has no home** — `selfhost/resolved.hero` keys names `{module: {name: decl}}` precisely because two modules may each declare `Point`, and `ir/mono.hero`'s `Instance` carries no witness field. §1.7's subtraction returns **zero**, and what the four hand-written sorts actually want is a library function: `sort_by` is the seventh row of a table that already ships six. The strongest argument for traits — coherence, the one-canonical-instance guarantee — **evaporates under unconstrained generics**, because no site exists at which a container calls a user operation behind the programmer's back. Precedent: C++ voted concepts in (2008) and out (2009), returning eleven years later deliberately minimal. **The falsifier**: a compiled program on the §1.0 closure list that a passed function cannot express — heterogeneous dispatch over a collection whose element types are unknown where it is built, shown not to be carriable by a variant — **or** a decision to admit constrained generics, the day of which makes the coherence argument live and reopens this row. **Corrected 2026-11-06** (panel 234's R13, ratified that day; issue 1154): the sentence on `sort_by` is withdrawn. Panel 137's adoption of `sort_by` into the library never met panel 097's condition 5, so a stable sort by a caller's order is a package's function and not a built-in, Rebel's `lists.sort_by` among them, a `use` binding a built-in's name being refused (feature 2299). Of the four hand-written sorts, `selfhost/ir/verify.hero` and `selfhost/resolve/cycles.hero` now call the built-in `sort`, `selfhost/resolve/constant_body.hero` calls `stable.order` (defect 363), and one insertion sort remains, `selfhost/modules.hero`'s, by a span's start, an `i64` key `stable.order` takes (read 2026-11-06). |
+| A variant's case as a value (`.product` alone, meaning the function that builds one) | **refused because the row's own justification names a parser this repository has never had** — Part 7 item 9 until panel 138, 2026-09-13, where every testable clause of it was measured false: the compiler's expression parser has been precedence climbing since the hour it was written, the `term`/`expression` pair is one example program written twice, the names that differ are three or four rather than two, and the unification the row promises **would not compile even with the feature granted**, because a function type cannot carry `@` and the sub-parser takes one. §1.7's subtraction is **zero**: a scan of every `.hero` in the tree for a function whose whole body is `return .case(...)` finds none in `compiler/` and none in `examples/`. The cost is core by §1.7's own test — a case lowers to a `.construct` shape, so **no C function exists whose address a case value could take**, and `compiler/emit/callback_guard.hero:77-82` indexes the thread guard **by declaration**, which a synthesised constructor has none of, so the guard cannot be attached (§1.12). Two files it must touch sit at exactly their DECIDED ceiling. The spelling also contradicts §4.5, which already makes `.plus` a value, so one bare form would mean a value or a nullary function depending on the expected type; and §4.3's *a function value compares as an address* would silently replace structural `==` for a stored case. Precedent runs against it: **OCaml refused for 25 years** and stalled on exactly this language's case — *"curried, tupled, or labelled"* — **Swift ships it and drops the labels** (SE-0111 forbids them in a function type) where this draft keeps them, and **Scala 3 un-shipped it and recommends the hand-written wrapper**. **The falsifier**: a corpus program where a variant constructor must be chosen at run time from data that is not itself a variant case already in scope, so no exhaustive `match` can dispatch it — **or** three or more one-line constructor wrappers passed as values in `compiler/` itself, which reads zero today. What returns instead is `Expr::product` on the `::` operator, named under Part 7 item 9 |
+| Traits / interfaces (a named set of functions a type supplies, and a generic constrained to types that supply it) | **refused because the hole it fills is two operations wide and the corpus wants one of them** — Part 7 item 8 until panel 137, 2026-09-13. Measured that day, eight cases compiled: a generic needing two operations on one type parameter works, `==` on a type parameter over a user record works, a `{A: i64}` map key works, a recursive generic works, and a **cross-module generic `sort_by` works** — because §4.12's generics are unconstrained and §4.8's top-level functions are values, so the operation is passed explicitly. Only `<` on a type parameter, `sort([A])` and `print`/`to_str` on one are refused, and the reason is Part 5's descriptor pass, which generates `copy`, `drop`, `eq` and `hash` per reachable type and simply has no `ord` and no `show`. **The corpus does not want them**: all 26 `sort(` sites in `compiler/` sort `[str]` from `keys(m)` and **none** sorts a record; `compiler/` holds **zero** generic functions in 59,511 lines. The cost is **900-1400 lines**, two `DeclKind` arms against **219 enumeration sites in 53 modules**, and **coherence has no home** — `compiler/resolved.hero` keys names `{module: {name: decl}}` precisely because two modules may each declare `Point`, and `ir/mono.hero`'s `Instance` carries no witness field. §1.7's subtraction returns **zero**, and what the four hand-written sorts actually want is a library function: `sort_by` is the seventh row of a table that already ships six. The strongest argument for traits — coherence, the one-canonical-instance guarantee — **evaporates under unconstrained generics**, because no site exists at which a container calls a user operation behind the programmer's back. Precedent: C++ voted concepts in (2008) and out (2009), returning eleven years later deliberately minimal. **The falsifier**: a compiled program on the §1.0 closure list that a passed function cannot express — heterogeneous dispatch over a collection whose element types are unknown where it is built, shown not to be carriable by a variant — **or** a decision to admit constrained generics, the day of which makes the coherence argument live and reopens this row. **Corrected 2026-11-06** (panel 234's R13, ratified that day; issue 1154): the sentence on `sort_by` is withdrawn. Panel 137's adoption of `sort_by` into the library never met panel 097's condition 5, so a stable sort by a caller's order is a package's function and not a built-in, Rebel's `lists.sort_by` among them, a `use` binding a built-in's name being refused (feature 2299). Of the four hand-written sorts, `compiler/ir/verify.hero` and `compiler/resolve/cycles.hero` now call the built-in `sort`, `compiler/resolve/constant_body.hero` calls `stable.order` (defect 363), and one insertion sort remains, `compiler/modules.hero`'s, by a span's start, an `i64` key `stable.order` takes (read 2026-11-06). |
 | Closures that capture | **refused on cost alone**, which this Part's own preamble licenses and §1.1 makes legitimate by making simplicity the ceiling — Part 7 item 1 until panel 119, 2026-09-08. **282 exhaustive-match arms in 74 of 190 modules**, five DECIDED file ceilings breached, no legal home for the parser, **+118 spec tokens** against 70 free with six removals priced and none admissible, and four **compiled** corruption classes at the C boundary. **The falsifier**: a program on the §1.0 closure list, or a measured Part 11 effect, that a named top-level function cannot express — *together with* a representation, written down and compiled, in which a capturing closure has one type per signature, lets the ownership pass decide release from the type alone with no runtime descriptor pointer, and keeps eight bytes at every `extern` position. The paragraph below the table carries the measurements, and the **capture-free** narrowing is named there as the form that returns |
 | A releaser named on a HANDLE TYPE, fired at scope exit — `record Stmt tag sqlite3_stmt released sqlite3_finalize`, Vala's `free_function` in this language's spelling | **refused because ownership is a property of the CALL and not of the type, so the mark cannot know whether this handle was given or lent** (panel 147, 2026-09-14, M-cleanup-verdict; the census is `docs/measurements/030`). **This row refuses the AXIS and not the spelling**, which is why it is here rather than deferred: the same type is handed back owned by one C function and borrowed by another, and the ffi seat compiled it — `sqlite3_db_handle` gives a `sqlite3 *` the caller must not close, `borrowed == owned: true`, and with the release in place the program printed **0 rows where the table holds 3, exit 0, ASan silent**. `sqlite3_next_stmt` is the same shape, and it is the function the milestone's own census had used. The compiler seat cast the sitting's one formal veto from the other end: the single line the sweep would add, inserted by hand into the emitted C of the shipped binding's `opened()`, made the next statement answer **`rc = 21`** — `SQLITE_MISUSE`, the connection closed before its first use — at exit 0, with the sanitizer silent because the object is freed inside system libsqlite3 while a control in the same session fired `heap-use-after-free` at 134. **So the form trades a leak for a silent wrong answer**, which §1.12 and CLAUDE.md § Precedence rank 3 make a refusal rather than a price. The spec-warden measured the yield independently and it is **zero**: 22 of the 23 escaping paths acquire through a Heroes wrapper in another module, so the scope that acquires is not the scope that leaks, and the form's own *may not be returned or stored* would refuse the reference binding at `examples/ledger/db/sqlite.hero`'s `opened` and `prepared` — write the mark and the corpus stops compiling, omit it and nothing is checked, at +80 vendored tokens. **The rule was already written and three seats reached it the expensive way**: this document has placed an FFI lifetime fact four times and never once on a type — `owned` on a RESULT, `lease` on a DECLARATION'S INITIALISER, `consumes` on a PARAMETER POSITION, the `cstr` lend on an EXPRESSION'S POSITION — and CLAUDE.md §11's *a narrowing asks the value, never the world* settles it before any C is compiled. **Precedent is real and does not save it**: Vala ships exactly this, `free_function = "sqlite3_finalize"` on `sqlite3_stmt` in the GNOME binding, alive twenty years — and Vala pays for it with `owned`/`unowned` on every reference, which is the per-call fact this row says is missing, levied everywhere instead of where it is created. **The falsifier**: a rule, compiled, by which a type-keyed releaser is suppressed for a borrowed instance **without** the binding author marking the producing call — that is, a header-derivable signal separating a function that gives ownership from one that lends it. Panel 139 measured that no such signal exists in C headers (`sqlite3_column_count` is not const-qualified, so a mutating step and a pure read have the identical signature); produce one and this row becomes a cost argument. **What this row does NOT refuse**: a scope-bound release as such. Panel 147's R4 adopts one, marked on the acquiring CALL, and it has its own milestone |
 | An INFERRED release obligation — the compiler deduces that a call hands a handle over because the binding elsewhere declares a releaser for that type, so no mark is written on the acquiring call | **refused because twelve of nineteen real headers make it wrong, and the wrongness it produces is a compelled free** (panel 148, 2026-09-14, M-marked-acquisition; ratified 2026-09-14). **The count is the refusal and it was taken from headers rather than argued**: in twelve of nineteen libraries surveyed, the same library declares BOTH a releaser for a type AND a function handing back a *borrowed* instance of that same type, so an inference keyed on *this type has a releaser* marks the borrowed one too. `SSL_get0_peer_certificate` and `SSL_get1_peer_certificate` are **adjacent lines** in `openssl/ssl.h`, differ by one digit in their names, return the identical C type, and are opposite in ownership — and a probe taking both through one function type compiles with **zero warnings under `-Weverything`**, so clang cannot separate them either. The ffi seat then stopped arguing and reproduced the corruption **twice** against real libraries. **What makes this a refusal and not a price** is the direction of the error: an inference that is wrong does not omit a release, it COMPELS one the program does not own, which is §1.12's corruption rather than §1.12's leak, and CLAUDE.md § Precedence rank 3 settles it. **The falsifier, and it is the ffi seat's own words**: a rule, derivable from header text alone, separating `SSL_get0_peer_certificate` from `SSL_get1_peer_certificate`, with a measured false-acquire rate of **zero** across the twelve. Produce one and this row becomes a cost argument. **What this row does NOT refuse**: the obligation itself. It is written rather than inferred, and `acquires <releaser>` names the function that ends the life — panel 148's R2, in the language since 2026-09-14 |
 | A mark (`acquires`, `borrows`, `consumes`) on a `ptr`, or on any result or parameter whose type reaches no handle | **refused because the word cannot be read there, and a word nobody reads is a comment that looks like a guarantee** (panel 150 R3, ratified 2026-09-15; `error[unread_mark]`). `check/acquiring.hero` keys its map on the handle's DECLARATION and a `ptr` has none, so `malloc(size: u64) -> ptr acquires sqlite3_notafunction` checked at exit 0 and the pointer leaked at exit 0 with zero diagnostics on every platform — the silent half of defect 037. Obeying the word was measured to be worse than ignoring it: `fopen(…) -> ptr acquires free`, released with `free`, is *attempting free on address which was not malloc()-ed* under the sanitizer, and the two `netdb.h` releasers swapped are a `SEGV` inside `freeaddrinfo`. Not widened to `ptr`, because the type system holds no pointee for one and the rule that reads the mark has nothing to key on. **What a program does instead**: name the C type the pointer stands for — `record Block tag void` is `void *`, `record AI tag addrinfo` is `struct addrinfo *` since the same day — and every mark on it is read. **The falsifier**: a program that is correct, needs the mark, and has no handle spelling. `one_tag_one_type` caps `tag void` at one per program, so two opaque `void *` families bound in one program — `malloc`/`free` beside `dlopen`/`dlclose`, say — is that program: the second family is a `ptr` with no mark, which is what it was in effect before this row. The day such a program is written and needed, this row is wrong and the row above it about the tag is where the answer would go |
-| Line coverage (`heroes cover`, a per-line executed/not-executed report) | **refused because on a §1.11 program the number measures the glue and reports it as the program** — the first row here whose subject is a tool rather than a language form, which is why the column head above says *or tool* (panel 144, 2026-09-13; M-deferral-ledger's last item, where the answer was owed because the word `coverage` occurs **once** in this document, at :132, meaning *spec* coverage, and **zero** times in `spec/heroes-spec.md`, so a production reader finds a silence rather than a ruling). Instrumented rather than argued: a real SQLite binding compiled with `clang -fprofile-instr-generate -fcoverage-mapping` and linked against real `-lsqlite3` executed eight SQLite entry points, prepared and stepped a 65 KB statement and bound 65 532 values — and **`sqlite3` appears 0 times in the `llvm-cov` report**, while **all 8 `hero_ffi_probe_*` functions read 0.00%**, they being emitted so clang type-checks an argument list and never called. So the instrument reports 0% on the lines that do the checking and nothing at all about the library that, by §1.11, **is** the program. `heroes mutate` is the instrument this language already has and it reaches where coverage cannot: over the two pure bindings, 79 mutants, 66 killed, **not one survivor at a C call site**, **44 of 44** one-character edits to `extern` names dead at compile time, and the two constructs mutation cannot reach — the `cstr` lend and the `owned` freer — are compile errors by construction. **Two falsifiers, the first stronger**: an instrument that attributes executed regions to the C library a Heroes program calls, without that program building the library from source — name one and this becomes a cost argument rather than an honesty one; **or** a defect class `mutate` cannot reach because no operator produces it **which a covered-line report would have named** — a line no test runs carrying a defect no operator kills. The second was the ledger's own and **half-fired** at this sitting: `selfhost/mutate/edits.hero:322-323` returns `""` for every arithmetic and relational operator, so `i < n` → `i <= n` is unreachable by mutation, but that defect sits on a line that ran in a test that passed, so coverage is blind to it too. It argues for a sixteenth operator, not for a tool. Either falsifier's home is `docs/measurements/`. **This refuses the per-line report and nothing else**: §132's spec coverage and M-corpus-coverage, closed 2026-09-02, are two practices this project performs under that word |
+| Line coverage (`heroes cover`, a per-line executed/not-executed report) | **refused because on a §1.11 program the number measures the glue and reports it as the program** — the first row here whose subject is a tool rather than a language form, which is why the column head above says *or tool* (panel 144, 2026-09-13; M-deferral-ledger's last item, where the answer was owed because the word `coverage` occurs **once** in this document, at :132, meaning *spec* coverage, and **zero** times in `spec/heroes-spec.md`, so a production reader finds a silence rather than a ruling). Instrumented rather than argued: a real SQLite binding compiled with `clang -fprofile-instr-generate -fcoverage-mapping` and linked against real `-lsqlite3` executed eight SQLite entry points, prepared and stepped a 65 KB statement and bound 65 532 values — and **`sqlite3` appears 0 times in the `llvm-cov` report**, while **all 8 `hero_ffi_probe_*` functions read 0.00%**, they being emitted so clang type-checks an argument list and never called. So the instrument reports 0% on the lines that do the checking and nothing at all about the library that, by §1.11, **is** the program. `heroes mutate` is the instrument this language already has and it reaches where coverage cannot: over the two pure bindings, 79 mutants, 66 killed, **not one survivor at a C call site**, **44 of 44** one-character edits to `extern` names dead at compile time, and the two constructs mutation cannot reach — the `cstr` lend and the `owned` freer — are compile errors by construction. **Two falsifiers, the first stronger**: an instrument that attributes executed regions to the C library a Heroes program calls, without that program building the library from source — name one and this becomes a cost argument rather than an honesty one; **or** a defect class `mutate` cannot reach because no operator produces it **which a covered-line report would have named** — a line no test runs carrying a defect no operator kills. The second was the ledger's own and **half-fired** at this sitting: `compiler/mutate/edits.hero:322-323` returns `""` for every arithmetic and relational operator, so `i < n` → `i <= n` is unreachable by mutation, but that defect sits on a line that ran in a test that passed, so coverage is blind to it too. It argues for a sixteenth operator, not for a tool. Either falsifier's home is `docs/measurements/`. **This refuses the per-line report and nothing else**: §132's spec coverage and M-corpus-coverage, closed 2026-09-02, are two practices this project performs under that word |
 
 **What the closures row rests on, since a refusal is held to a feature's standard** (§12 of
 CLAUDE.md; panel 119, and every number below was run on 2026-09-08 rather than recalled).
@@ -3668,7 +3668,7 @@ CLAUDE.md; panel 119, and every number below was run on 2026-09-08 rather than r
 one-line helper functions that currently exist only to be passed around"*. Under that exact
 wording — passed by name and never called — the whole tree holds **21 declarations and 66 lines,
 every one of them in an example program**, in seven files, four of which are the programs whose
-*subject* is the higher-order function. `selfhost/` holds **none** counting every use, and one
+*subject* is the higher-order function. `compiler/` holds **none** counting every use, and one
 counting production uses only. The compiler, 190 modules and 55,361 lines, passes a function as a
 value at **4 production sites** — none of which captures anything — with 13 of its 17 value sites
 being `test` doubles, and it calls `map`, `filter`, `fold`, `find`, `any` and `all` at **zero**
@@ -3700,7 +3700,7 @@ binding is released; and `hero_eq_func` reads 8 of 32, so **either field order a
 case it should not**. Panel 013's 2026-08-04 condition — *"the type system will have to distinguish
 capture-free at the boundary"* — is discharged and sharpened: the `_Static_assert` probe is
 generated from the **declared type**, so it is not *distinguish at the boundary* but **distinguish
-everywhere**, and `selfhost/emit/callback_guard.hero`'s own falsifiable claim — *"it dies the day a
+everywhere**, and `compiler/emit/callback_guard.hero`'s own falsifiable claim — *"it dies the day a
 function value can be produced without a `func_ref`"* — is falsified by construction, because a
 closure is constructed rather than address-taken.
 
@@ -3709,7 +3709,7 @@ re-derive. It carries no veto, fits at **+57**, changes nothing at the boundary 
 capture-free function is still a function whose address `func_ref` takes — and is refused here only
 by Principle 0: no measured Part 11 effect exists, and the seat that approved it measured that it
 buys **nothing** on all three of its tasks. First: a generated name must come from **module plus
-source-order index**, never from the type, because `selfhost/emit/synth.hero`'s `content_key` is a
+source-order index**, never from the type, because `compiler/emit/synth.hero`'s `content_key` is a
 function of the type's rendering and two unnamed functions of one type would collide.
 Second: **Zig accepted that exact proposal in 2020 and rejected it in 2023**
 (`ziglang/zig#1717`, closed `not_planned`).
@@ -3739,9 +3739,9 @@ jointly**: a **caller-side marker** that makes the construct local, in the spiri
 site · a ruling on `return`, `break` and `continue` crossing the block boundary, which item 12's own
 text never asked and which Kotlin (legal, and needing `crossinline` to forbid), Ruby (legal, and a
 `LocalJumpError` when orphaned) and Smalltalk (returns from the home method) answer three different
-ways · and **the inlining pass priced** against `selfhost/ir/mono.hero`'s 368 code lines, the
+ways · and **the inlining pass priced** against `compiler/ir/mono.hero`'s 368 code lines, the
 compiler seat having reported the pass as *unrun* rather than estimating it. No such pass exists
-today: all 18 hits for `inlin` in `selfhost/` are the word in other senses.
+today: all 18 hits for `inlin` in `compiler/` are the word in other senses.
 
 **Compile-time evaluation (`comptime`, `constexpr`, CTFE) is examined and
 deliberately *unplaced* — it is neither on this list nor on Part 7's** (panel 039,
@@ -3811,7 +3811,7 @@ are *on* the closure list.
    next reading as deferred for thirteen months of work that had shipped. **Amended 2026-10-27 by
    the author's decision 2228** (panel 230's R6, https://github.com/heroes-lang/heroes/issues/2228):
    a program may bind `hero_os.h` itself, as 10 programs of `examples/`, 31 of `tests/` outside the
-   recovery corpus and 12 files of `selfhost/` do, and that is the language's door, not an
+   recovery corpus and 12 files of `compiler/` do, and that is the language's door, not an
    accident: spec § 13 names it for threads, processes and files, and its functions' stability is
    promised with the rest at M-compatibility-promise. A built-in writing a line on stderr, which
    the sitting made wait on this answer, therefore stays waiting on Principle 0.
@@ -3852,19 +3852,19 @@ are *on* the closure list.
    *"Neither, and it waits, regardless of elegance"* (§1.0). The token case was measured rather
    than argued: the strongest one in the tree is `examples/interpreter/run/expr.hero`, where a
    12-token function type is spelled six times and one alias saves **48 tokens, 1.4%** of the
-   file; in `selfhost/` the most repeated function type, `(function(A) -> B)` at 9, is generic
+   file; in `compiler/` the most repeated function type, `(function(A) -> B)` at 9, is generic
    and cannot be aliased at all, and the most repeated spelling of any kind, `{i64: bool}` at
    77, is six tokens long and at most 8 in one file. The compiler seat priced it without a
-   prototype (a change to `selfhost/` is testable only through the twenty-minute rebuild a
+   prototype (a change to `compiler/` is testable only through the twenty-minute rebuild a
    sitting forbids), so its figures are counted estimates by analogy: **~140–180 code lines** on
    the one route it would accept — the alias erased where a written type becomes an id,
-   `selfhost/check/lower.hero`, because `selfhost/check/table.hero:5-9` interns every distinct
+   `compiler/check/lower.hero`, because `compiler/check/table.hero:5-9` interns every distinct
    type once and two ids are equal or they are not — with a new iterative cycle walk of about
-   80 beside `selfhost/resolve/cycles.hero`, 130 `DeclKind` arms in 52 files and 31 `TypeRef`
-   arms in 15 files edited, and its owed half landing on `selfhost/print/fmt.hero` (room 3 of
-   1150), `selfhost/ast.hero` (room 5 of 505) and `selfhost/check/walk.hero` (room 11 of 1870).
+   80 beside `compiler/resolve/cycles.hero`, 130 `DeclKind` arms in 52 files and 31 `TypeRef`
+   arms in 15 files edited, and its owed half landing on `compiler/print/fmt.hero` (room 3 of
+   1150), `compiler/ast.hero` (room 5 of 505) and `compiler/check/walk.hero` (room 11 of 1870).
    It deletes nothing (§1.7), and it retires in silence the parser's refusal of `T??` that
-   `selfhost/check/table.hero:66-67` relies on, unless the checker re-earns it.
+   `compiler/check/table.hero:66-67` relies on, unless the checker re-earns it.
 
    **CORRECTED 2026-09-16 (defect 051, panel 158's compiler-engineer and spec-warden
    independently, narrowed by its completeness critic).** The clause above cites those lines as a
@@ -3887,8 +3887,8 @@ are *on* the closure list.
    tools — Go's own design document lists ten tools the form touched, its checker printed the
    expansion in errors for six years, and the 2024 repair (`types.Alias`) broke
    controller-tools, mockery and govulncheck; a reserved word is not additive either, and
-   `alias` is not reserved today (`selfhost/keywords.hero`, no arm; zero identifier hits in
-   `selfhost/`, `examples/`, `tests/golden/`), so the milestone that lands it reserves the word
+   `alias` is not reserved today (`compiler/keywords.hero`, no arm; zero identifier hits in
+   `compiler/`, `examples/`, `tests/golden/`), so the milestone that lands it reserves the word
    in the same commit as the spec text. *"Call it `alias`, not `type`"* is kept, but as a
    deliberate departure and not a precedent: Pascal (ISO 7185 §6.4.1), Modula-2 (§6.3),
    Oberon-2 (App. A, *"Ta is declared to equal Tb in a type declaration of the form
@@ -3911,8 +3911,8 @@ are *on* the closure list.
    for clang to check, and the FFI seat compiled that it changes nothing at the boundary (one
    typedef for two externs today, the alias owing that C byte for byte if it resolves to its
    target's type id and never reaches `content_key`). Two canonical spellings of one type then
-   exist, so §4.15's sentence and `selfhost/print/types.hero:4-6` change with it, and
-   `selfhost/print/fmt.hero` is split or its ceiling raised before the arm is written. **The
+   exist, so §4.15's sentence and `compiler/print/types.hero:4-6` change with it, and
+   `compiler/print/fmt.hero` is split or its ceiling raised before the arm is written. **The
    payable text costs +26 vendored net**: the sentence and the production merged at § 4 after
    *every top-level line starts with its kind*, paid by removing the kinds sentence the
    `Declaration` production already states (**−43**) and § 3's *No aliasing exists anywhere*
@@ -3921,8 +3921,8 @@ are *on* the closure list.
 
    **Return condition, falsifiable and naming instruments in this tree — any one of three.**
    (a) `heroes measure` on a non-generic type spelling reads **12 or more tokens** and `grep -c`
-   finds it **10 or more times in one file** of `selfhost/` or `examples/`, today's maximum
-   being 6. (b) A commit in `selfhost/` whose diff changes one structural type spelling at
+   finds it **10 or more times in one file** of `compiler/` or `examples/`, today's maximum
+   being 6. (b) A commit in `compiler/` whose diff changes one structural type spelling at
    **8 or more sites** — Go's own warrant, scored by `git log -p`. (c) Part 7 item 10's sitting,
    panel 234, finds a header whose width vocabulary needs a name, which makes the form
    compiler-need rather than convenience — and that sitting, not this one, decides item 10.
@@ -3950,7 +3950,7 @@ are *on* the closure list.
 6. **Doctests** — ~~v2, once the `test` mechanism is proven.~~ **DEFERRED AGAIN, dated 2026-09-13,
    with a return condition** (panel 136, M-deferral-ledger step 2;
    `docs/panel/136-the-item-named-three-ancestors-and-the-two-it-needed-were-elsewhere.md`). **The
-   stated condition is MET** — 641 `test` blocks in `selfhost/`, 545 in `examples/`, the compiler's
+   stated condition is MET** — 641 `test` blocks in `compiler/`, 545 in `examples/`, the compiler's
    own tests one of the three suites — **and it triggered nothing**, which is the promise without a
    date this ledger exists to end, so the clock is struck and the reason replaced. What survives:
    §1.7's subtraction returns **zero**, the *"form budget"* the §4.18 paragraph cites exists nowhere
@@ -3970,7 +3970,7 @@ are *on* the closure list.
    costs MORE spec tokens than the wide one and refuses a `???` the spec promises is valid anywhere
    (`022`); and 211 literals in 39 of the compiler's own modules already hold a `{`, which is what
    gated the form behind a letter. The implementation is `M-interpolated-strings`, and it inherits
-   panel 121 R5: `selfhost/grammar_expr.hero` is a knot at its decided ceiling, a helper module that
+   panel 121 R5: `compiler/grammar_expr.hero` is a knot at its decided ceiling, a helper module that
    calls `parse_expr` closes a `use` cycle, so the hook that reads the holes stays in the knot and
    the ceiling rises by its lines with the reason written (CLAUDE.md §11's knot clause).
 8. ~~**Traits / interfaces** — genuinely useful, but instance resolution is expensive. Their absence
@@ -4009,7 +4009,7 @@ are *on* the closure list.
    for two names"* is **three** by one seat's count and **four** by another's, `term` appearing on
    both sides. *"Would unify into `sequence(@p, is_times, .product)`"* **would not compile even with
    the feature granted in full**, because a function type cannot carry `@` at all
-   (`error[expected_type]: expected a type, found `@``; `selfhost/ast.hero:319-330` has no inout
+   (`error[expected_type]: expected a type, found `@``; `compiler/ast.hero:319-330` has no inout
    flag), so the sub-parser is not passable and the spelling is one parameter short. And
    *"measurably poorer"* is unearned: no language designer has published a measurement of what
    first-class constructors saved, and the only measurement in existence is this sitting's — **two
@@ -4400,13 +4400,13 @@ visible rather than patched with a second form.
    field into a local and storing back once, 200 000 in 0.00 s. **Twenty times the work in five
    hundred times less time, between two spellings of one operation.** The mechanical witness is
    `--emit-c | grep -c hero_array_push_owned`: **1** lent, **1** hoisted, **0** in-field.
-   `selfhost/ir/place_store.hero:36-39` says why — *"the path is empty … a path step would put a
+   `compiler/ir/place_store.hero:36-39` says why — *"the path is empty … a path step would put a
    container between the slot and the header, which is the exact corruption panel 037 measured"* —
    and `@w.parts` resolves the path **at the call**, leaving the place bare inside the callee. **This
    repository had already found the route and forgotten it**: https://github.com/heroes-lang/heroes/issues/716
    reached the compiler's own arena by changing the call shape to `push_expr(@exprs: [Expr], node)`,
    and `heroes check` went **191 s to 88 s**. The reachability count nobody had taken:
-   `grep -rn quadratic selfhost/` returns **6 hits, all comments** — `text_lines.hero:14`,
+   `grep -rn quadratic compiler/` returns **6 hits, all comments** — `text_lines.hero:14`,
    `state.hero:84`, `resolve/state.hero:159`, `measure/bpe.hero:53`, `emit/writer.hero:35` and `:62`
    — six places where this compiler's authors hit the cliff and worked around it by hand. **The
    `Builder` promise is struck on the compiler-engineer's veto**: `join` shipped and is Tier 1
@@ -4493,7 +4493,7 @@ visible rather than patched with a second form.
     `hero_cstr_nonnull` is already emitted at **every** `cstr` lend, so a lent literal carrying a C0
     control byte is checkable at one existing site with no new syntax. The compiler already refuses a
     **raw** carriage return in a literal for word-for-word the same reason
-    (`selfhost/lex/literals.hero:104-107`). **None of the three is adopted here** — nobody built the check,
+    (`compiler/lex/literals.hero:104-107`). **None of the three is adopted here** — nobody built the check,
     and separating an intended `\t` from a transcribed one is heuristic and owes its own sitting.
     **Note also that this language has no warning level**: a diagnostic is exit 1 or nothing, so
     "just warn" is not available.
@@ -4650,21 +4650,21 @@ visible rather than patched with a second form.
    **Why a spelling did not land** (panel 112 R1, and it is four independent measurements):
    a new `Ty` case is **173 `non_exhaustive` errors across 49 files**, which Part 5's own test
    makes core rather than sugar; the cheapest spec wording is **+13** of 266 tokens of headroom
-   and the full vocabulary **+49**; `selfhost/` binds **zero** callbacks, so Principle 0's
+   and the full vocabulary **+49**; `compiler/` binds **zero** callbacks, so Principle 0's
    compiler-need branch fails; and a `const` spelling is not checker-only — the qualifier
    propagates into the body, and the cheap implementation that casts it away compiles clean
    under all fourteen flags while writing through memory C promised was read-only, at exit 0.
 
    **What would make this row wrong** (§12): a binding on §4.19's ladder or the closure list
    that needs a Heroes function value in a callback slot this vocabulary cannot spell.
-   Measured today: `selfhost/`'s four `extern` groups declare 14 functions, every parameter a
+   Measured today: `compiler/`'s four `extern` groups declare 14 functions, every parameter a
    `str`, `cstr`, `i64` or `@i64`, and **not one callback**; no shipped example is blocked.
    One such binding and this stops being a wart and becomes §1.0 compiler-need — and the route
    it must take is then the one panel 112 R6 records, a qualifier field on the function type
    that already exists (**2 edits in 1 file**, measured) rather than a new `Ty` case.
    **Made a fact by panel 261's R1, 2026-11-26**, as a run of marks on the existing case: the
    field was two edits, and every pass that builds, compares, lowers or prints a function type
-   learned it, 25 modules of `selfhost/`.
+   learned it, 25 modules of `compiler/`.
 
 20. **One copy of a value holding a `ptr` can free what every other copy holds, at exit 0**
     (panel 145, 2026-09-13; defect 031, filed at panel 139 and **still open** while this entry
@@ -4695,7 +4695,7 @@ visible rather than patched with a second form.
     cost in front of them, at which point defect 031 closes on it.
     **THE CONDITION WAS MET THE SAME EVENING** (M-handle-verdict step 5, 2026-09-13). `consumes`
     on a C parameter entered with the rule *a call that ends a value's life may not be handed one
-    the caller borrowed*, **114 code lines** in `selfhost/check/consuming.hero`, and the reproducer
+    the caller borrowed*, **114 code lines** in `compiler/check/consuming.hero`, and the reproducer
     above is `error[consumed_borrowed_handle]` on the line that frees. **The wart STAYS, and what it
     states now is exactly the half the rule does not reach**: repaired to `closed(@h: Holder)` the
     program compiles again, a copy made BEFORE the call still holds the freed address, and
@@ -4897,7 +4897,7 @@ falsifiable claim. **A third category stays in the control arm** (panel 192's R4
 READING the source sees rather than adding the thesis, as panel 066's raw carriage return was the
 first. A raw control character, bidirectional control, U+2028 or U+2029 in a string or a comment,
 and the one spelling of a character by its code, are refused under `--permissive` as without it;
-`selfhost/diag.hero`'s `is_thesis_rule` says so beside its list. **That list held no
+`compiler/diag.hero`'s `is_thesis_rule` says so beside its list. **That list held no
 `non_exhaustive` until 2026-10-16** (issue 2078, the author's answer *4a*): both arms refused a
 `match` missing a case, so every measurement before that day credited exhaustiveness with nothing,
 `drop-case` reading 133 of 133 killed under `--permissive` as under `check` (measurement 024, and

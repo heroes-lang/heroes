@@ -83,7 +83,7 @@
 /* How much of the last part of a path its private name keeps: 200 bytes, and
  * the suffix is at most 44 (two numbers of at most 19 digits, `.`, `-`,
  * `.tmp`), so a part is never past 244, under the 255 APFS, ext4 and NTFS
- * allow; `selfhost/cli/publish.hero`'s NAME_KEPT, for the same reason. */
+ * allow; `compiler/cli/publish.hero`'s NAME_KEPT, for the same reason. */
 #define HERO_WRITE_NAME_KEPT 200
 
 /* The write as it was until defect 438, kept whole for the shapes a rename

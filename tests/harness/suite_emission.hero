@@ -158,7 +158,7 @@ constant HANDED_BACK: str
 # these cases emitted C that compiled clean and wrote over the adjacent stack
 # slot (design.md §1.12), and since 2026-09-17 the build's rounds compile every
 # unit with clang before the C is written, and do not link (defect 049,
-# `selfhost/cli/produce.hero`). So a binding clang refuses is refused at exit
+# `compiler/cli/produce.hero`). So a binding clang refuses is refused at exit
 # 1 with no C, 30 of the 38 measured on 2026-10-05, and the loop below passes
 # such a program **on the condition that nothing is blessed for it**: retiring
 # its file is what records the decision. The 8 that emit are bindings clang

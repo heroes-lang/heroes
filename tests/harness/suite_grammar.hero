@@ -28,10 +28,10 @@ use shell
 use strings
 
 constant KEYWORD_SOURCE: str
-    "selfhost/keywords.hero"
+    "compiler/keywords.hero"
 
 constant OPERATOR_SOURCE: str
-    "selfhost/grammar_expr.hero"
+    "compiler/grammar_expr.hero"
 
 # The floors. A extractor that reads the wrong shape returns nothing and every
 # comparison below it passes vacuously, which is the failure `suite_spec.hero`
@@ -52,7 +52,7 @@ constant LEAST_CONTEXTUAL: i64
 # not reading one is harmless; a file reading one and missing here is a word
 # the check below cannot see, so the list is the directory, read at run time.
 constant PARSER_DIR: str
-    "selfhost/parse"
+    "compiler/parse"
 
 constant LEAST_PRODUCTIONS: i64
     40
@@ -112,8 +112,8 @@ function keywords(@r: report.Report, out: str)
 ## The contextual words
 
 # Three facts, held together, none of which a comment could hold (defect 087):
-# every `WORD_` constant `selfhost/keywords.hero` declares is printed, in the
-# declaration order; every one is READ by some file under `selfhost/parse/`, so
+# every `WORD_` constant `compiler/keywords.hero` declares is printed, in the
+# declaration order; every one is READ by some file under `compiler/parse/`, so
 # the list advertises no word the parser does not know; and no parser file
 # spells one of the words as a literal, so the parser cannot read a word the
 # list does not carry. The last is the direction the defect came from: eleven
@@ -199,7 +199,7 @@ record Row
 # that compiled it. So `.percent => .add` — panel 067's defect, the spelling and
 # the power kept and the operator changed — makes BOTH sides say `add`, and this
 # check passes. It is closed one level down, by the unit test in
-# `selfhost/cli/grammar.hero` that asserts `op_text` of `%`'s operator is `%`;
+# `compiler/cli/grammar.hero` that asserts `op_text` of `%`'s operator is `%`;
 # falsified 2026-09-12 by making exactly that edit, which turned that test red
 # and left this one green. **What this check does see** is the pair drifting:
 # `operators()` losing or gaining a row against the match, the order shuffled,
@@ -534,7 +534,7 @@ function mark(found: [Production], at: str, @seen: {str: bool})
 # sequence: the production alternates and the parser tries each, and neither
 # order means anything.
 constant MARK_SOURCE: str
-    "selfhost/parse/group_head.hero"
+    "compiler/parse/group_head.hero"
 
 constant LEAST_MARKS: i64
     3
@@ -774,8 +774,8 @@ test "the marks Extern quotes are held to the constants the group head reads, bo
     assert old_spec == ["link", "package"]
     said = marks_apart(quoted: old_spec, read: read)
     assert said.len() == 2
-    assert said[0] == "`package`: quoted by the spec's `Extern`, and selfhost/parse/group_head.hero reads no `keywords.WORD_PACKAGE`"
-    assert said[1] == "`pkgconfig`: read by selfhost/parse/group_head.hero as `keywords.WORD_PKGCONFIG`, and not quoted by the spec's `Extern`"
+    assert said[0] == "`package`: quoted by the spec's `Extern`, and compiler/parse/group_head.hero reads no `keywords.WORD_PACKAGE`"
+    assert said[1] == "`pkgconfig`: read by compiler/parse/group_head.hero as `keywords.WORD_PKGCONFIG`, and not quoted by the spec's `Extern`"
     assert marks_apart(quoted: quoted, read: ["link"]).len() == 1
     assert marks_apart(quoted: ["link"], read: read).len() == 1
 

@@ -152,7 +152,7 @@ jobs:
         id: stage2
         shell: bash
         run: |
-          ./heroes-from-seed${{ matrix.leg.exe }} build selfhost/main.hero -o heroes${{ matrix.leg.exe }}
+          ./heroes-from-seed${{ matrix.leg.exe }} build compiler/main.hero -o heroes${{ matrix.leg.exe }}
           ./heroes${{ matrix.leg.exe }} --version
 
       # The harness built by stage 1 and judging stage 2, as `ci.yml`'s net is
@@ -208,7 +208,7 @@ jobs:
       - name: Build the compiler from the seed, then stage 2
         run: |
           clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-from-seed
-          ./heroes-from-seed build selfhost/main.hero -o heroes
+          ./heroes-from-seed build compiler/main.hero -o heroes
           ./heroes --version
 
       # `rebel/generators/i18n_units/cldr.hero`'s `SOURCE_URL`; the generator holds
@@ -787,7 +787,7 @@ jobs:
       - name: Stage 2, the compiler this commit's source builds
         shell: bash
         run: |
-          ./heroes-from-seed${{ matrix.leg.exe }} build selfhost/main.hero -o heroes${{ matrix.leg.exe }}
+          ./heroes-from-seed${{ matrix.leg.exe }} build compiler/main.hero -o heroes${{ matrix.leg.exe }}
           ./heroes${{ matrix.leg.exe }} --version
 
       # Each driver of the part, in each of the leg's configurations: `heroes
@@ -882,7 +882,7 @@ jobs:
           # import library through `--library`. Not `--include`: a header a
           # package's group names (`sql/sqlite`'s `extern "sqlite3.h"`),
           # found in a folder `--include` names before the package's own, is
-          # refused `shadowed_header` (`selfhost/cli/package_stand_in.hero`,
+          # refused `shadowed_header` (`compiler/cli/package_stand_in.hero`,
           # `stood_in`; run 44913457527 of the branch `rebel-ci-probe`,
           # 2026-11-21), and that rule does not count a folder of the
           # environment. The header and the library both come from folders

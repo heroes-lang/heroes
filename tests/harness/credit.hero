@@ -58,7 +58,7 @@ constant SITTINGS: str
 # The roots whose citations are held to the register: the compiler, the
 # runtime, the seed and the tests (`.claude/rules/records.md` § The issues).
 constant CITED_ROOTS: [str]
-    ["selfhost", "runtime", "seed", "tests"]
+    ["compiler", "runtime", "seed", "tests"]
 
 # The citations the check resolved on 2026-10-11, the day it was written: a
 # run that reads fewer is not reading the tree, and one past it by more than
@@ -621,7 +621,7 @@ function defects_cited(@r: report.Report, scratch: str, names: {i64: bool}, from
                 resolved @ resolved + 1
 
     if only == ""
-        if !floors.sound(@r, label: LABEL_CITED, found: resolved, floor: CITED_FLOOR, what: "citations of a defect under selfhost/, runtime/, seed/ and tests/")
+        if !floors.sound(@r, label: LABEL_CITED, found: resolved, floor: CITED_FLOOR, what: "citations of a defect under compiler/, runtime/, seed/ and tests/")
             return
 
     if offences.len() > 0

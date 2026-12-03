@@ -223,7 +223,7 @@ function setup_words(setup: str, copy: str) -> [str]
     return none
 
 # A superuser opens a read-only file all the same, as the batch gate's Linux
-# container does (`selfhost/cli/publish.hero`'s own test asks the same), so
+# container does (`compiler/cli/publish.hero`'s own test asks the same), so
 # there the case has nothing to refuse and is not counted.
 function writable_anyway(scratch: str, copy: str) -> bool
     probe_file = copy + "/probe-mode"

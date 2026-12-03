@@ -7,7 +7,7 @@
  * platform/hero_ui_canvas_gtk.c: the drawing area on GTK 4 (`hero_ui.h`'s A
  * DRAWING AREA, WITH ITS MOUSE AND ITS KEYS; design.md §1.11, §4.19), one
  * member of the archive the compiler puts on every program's link line
- * (`selfhost/cli/layer.hero`), compiled to nothing on macOS and Windows. The
+ * (`compiler/cli/layer.hero`), compiled to nothing on macOS and Windows. The
  * GTK arm, `platform/hero_ui_gtk.c`, calls it for a widget of kind
  * `HERO_UI_CANVAS`; its header says who holds what.
  *

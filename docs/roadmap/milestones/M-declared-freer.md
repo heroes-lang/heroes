@@ -21,7 +21,7 @@ A sitting of its own, when a program needs it.
 **Two facts a later sitting on the FFI must not re-derive.** A freer is verified
 by the probe, and **a probe exists per `extern`** — so a probe can never check a
 freer no `extern` declares, nor an arity the release contradicts, and those two
-refusals live in the checker (`selfhost/check/freer.hero`) rather than in the
+refusals live in the checker (`compiler/check/freer.hero`) rather than in the
 emitter. And **the probe's spelling is the question it asks**: a marked cell is
 `char **` in the probe and `(char **)&cell` at the call site, and the two must
 agree or clang is being asked two different things.

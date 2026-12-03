@@ -451,7 +451,7 @@ _Noreturn void hero_unreachable(void) {
 
 /* A LINE IS WRITTEN WHOLE, WHATEVER ANOTHER THREAD PRINTS (defect 2582;
  * adopted with panel 251's R2, ratified 2026-11-19). `print` is one printer per
- * value and then `hero_print_end`'s newline (`selfhost/emit/printing.hero`),
+ * value and then `hero_print_end`'s newline (`compiler/emit/printing.hero`),
  * separate calls that each took stdout's lock and gave it back, so another
  * thread's value could land between two of them: a worker's `sum 15` written
  * inside `main`'s `main done` line, 21 runs of 200 on this Mac (the sitting's
@@ -510,12 +510,12 @@ void hero_print_end(void) {
 /* A SPAN ENDS WITH ITS THREAD, WHATEVER OPENED IT (defect 2605, found beside
  * panel 252's landing, 2026-11-19). A `print` statement opens and closes its span, but
  * `hero_print_str` is also bound alone, by the compiler for an artifact
- * (`selfhost/cli/io.hero`'s `print_artifact`) and by any program that names
+ * (`compiler/cli/io.hero`'s `print_artifact`) and by any program that names
  * `hero_os.h`, and a printer called outside a statement opens a span nothing
  * closes. Its thread then ends holding stdout's lock, and the C library's
  * `exit`, flushing stdout on the main thread, waits for a holder that is
  * gone. The compiler writes an artifact on a thread of its own
- * (`selfhost/main.hero`), so `parse --dump-ast` and `fmt` with no
+ * (`compiler/main.hero`), so `parse --dump-ast` and `fmt` with no
  * `--in-place` hung at their end with the artifact written, past a `timeout`
  * of 10 s, and so did 14 lines binding `hero_print_str` in a thread
  * (2026-11-19, this Mac). So a thread leaving

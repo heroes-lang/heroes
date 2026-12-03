@@ -163,6 +163,6 @@ test "places: a cd moves the segments after it"
 test "places: gates and harness runs"
     assert is_harness_run(["./heroes", "run", "tests/harness/main.hero", "--", "./heroes", "records"])
     assert is_harness_run(["heroes", "run", "/x/tests/harness/main.hero"]) && !is_harness_run(["cat", "tests/harness/main.hero"])
-    assert is_gate(["./heroes-next", "test", "selfhost/main.hero"]) && !is_gate(["./heroes", "test"])
+    assert is_gate(["./heroes-next", "test", "compiler/main.hero"]) && !is_gate(["./heroes", "test"])
     assert !asks_compiler(w: ["./heroes", "run", "tests/harness/main.hero", "--", "./nope"], here: "/")
     assert !asks_compiler(w: ["ls"], here: "/") && !asks_compiler(w: ["x", "run", "tests/harness/main.hero", "--"], here: "/")

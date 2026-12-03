@@ -16,7 +16,7 @@ honour:
   holds a call that may end the program, where its reading of the C cannot be
   true or false by itself; and since defect 508's repair an endless recursion
   aborts at every level instead of hanging. No other `-Wno-` flag.
-- **The clang floor is 18** (`selfhost/cli/clang_floor.hero`; panel 103, author
+- **The clang floor is 18** (`compiler/cli/clang_floor.hero`; panel 103, author
   leave): the CI's Ubuntu leg, and the oldest clang whose `-ast-dump=json` shape
   the pointee check was measured on. Raising it owes a measurement of what the
   next-oldest CI leg builds with; lowering it promises a dump shape nobody read.

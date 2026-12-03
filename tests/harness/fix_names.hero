@@ -42,7 +42,7 @@
 # `spec_text.offered_builtins` reads the names out of § 11's own `Built-ins:`
 # sentence — the SPECIFICATION's list, which is what a reader is given, and not
 # the compiler's internal table. That is deliberate: an instrument that asked
-# `selfhost/inventory.hero` would agree with the compiler by construction and
+# `compiler/inventory.hero` would agree with the compiler by construction and
 # could never catch the compiler recommending a name it had itself withdrawn.
 #
 # ## What it deliberately does not do

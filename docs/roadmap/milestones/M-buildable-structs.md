@@ -24,7 +24,7 @@ these two, though the parser reads them in one position (both read
 2026-10-14).
 
 **Measured 2026-10-14, the compiler-engineer's prediction for R1's landing**
-(panel 194, *200 to 330 `selfhost/` insertions, no DECIDED row moved but
+(panel 194, *200 to 330 `compiler/` insertions, no DECIDED row moved but
 possibly `ast.hero`, a cold `--emit-c` within 0.5% of its parent*), on
 `85427033` against its parent: **393 insertions**, by `git diff --numstat
 -- selfhost` with the 63 lines `expr_kinds.hero` took from `ast.hero`
@@ -33,7 +33,7 @@ which no seat built before predicting: the whole-object zero
 (`emit/zeroed.hero`, 133) and its call (`emit/construct.hero`, +25); the rest
 reads 235, beside the seat's own build at 241. No DECIDED row moved (`ast.hero`
 517 of 550). The cold `--emit-c` of the parent's tree, three rounds
-interleaved, each in a fresh directory holding `selfhost/` and `runtime/`:
+interleaved, each in a fresh directory holding `compiler/` and `runtime/`:
 the parent's compiler 1,084.43, 1,084.92 and 1,084.49 billion instructions
 retired, R1's 1,085.08, 1,084.53 and 1,084.52, **+0.01%** on the means; CPU
 time, user plus sys, 98.97 s against 99.44 s on the means (+0.47%, R1's third
@@ -43,14 +43,14 @@ lanes working; the emitted C identical, 1,272,814 lines. The emission half
 **held**, the insertion half **missed**, high.
 
 **The walk, finished 2026-10-14.** `rest` and `zero` are contextual words, by
-`selfhost/keywords.hero`'s own definition (read in one position, a name
+`compiler/keywords.hero`'s own definition (read in one position, a name
 everywhere else): two `WORD_` constants read at the five sites that spelled
 them as literals, so `heroes grammar` prints sixteen; both highlighters paint
 them where `parse/rest_words.hero` reads them, which vscode-textmate's own
 engine and the site's tokenizer agree on, line for line, over eighteen sample
 lines; a round trip of the formatter and a line of the AST dump are unit
 tests. `keywords.hero` went to 312 lines past §11's 300, so its two tables
-became two modules, the foreign words now `selfhost/foreign_words.hero`.
+became two modules, the foreign words now `compiler/foreign_words.hero`.
 
 **The union under MemorySanitizer, run again 2026-10-14** on the lane's
 compiler in `heroes-linux-arm64` (Debian clang 22.1.8): the C
@@ -134,7 +134,7 @@ verdict; the sitting's file carries it under its own heading). What the
 milestone owes from that day, each on GitHub: R1's landing is issue 1334 and
 R2's is 1335; R3's three sentences, their ledger row and the `spec` suite's
 pins; the four messages and one note that still explain `@` by its copy-out
-(`selfhost/resolve/errors.hero`, `resolve/writes.hero`,
+(`compiler/resolve/errors.hero`, `resolve/writes.hero`,
 `resolve/written_nowhere.hero`), to be reworded with R3's sentence; the first
 `fix (guess)` of `aliased_mutable_arguments`, which proposes the copy R2
 refuses for a record holding a lock; and the sitting on a read-only lend,

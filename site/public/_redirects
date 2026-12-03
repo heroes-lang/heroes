@@ -14,13 +14,13 @@
 # Internal links do not rely on these: every link inside the site was repointed
 # in the same commit, so a reader never pays the hop.
 
-/selfhost/     /project/#self-hosted     301
+/compiler/     /project/#self-hosted     301
 /panel/        /project/#panel           301
 /zen/          /project/#zen             301
 /author/       /about/                   301
 /thanks/       /about/thanks/            301
 
-/it/selfhost/  /it/project/#self-hosted  301
+/it/compiler/  /it/project/#self-hosted  301
 /it/panel/     /it/project/#panel        301
 /it/zen/       /it/project/#zen          301
 /it/author/    /it/about/                301

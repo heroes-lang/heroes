@@ -14,7 +14,7 @@
   <pre><code>$ git clone https://github.com/heroes-lang/heroes
 $ cd heroes
 $ clang -I runtime seed/heroes.c runtime/runtime.c -o heroes-seed
-$ ./heroes-seed build selfhost/main.hero -o heroes
+$ ./heroes-seed build compiler/main.hero -o heroes
 $ ./heroes run examples/gallery/03-fallible.hero
 read 42
 failed: not_a_digit (expected 0-9)
@@ -83,7 +83,7 @@ $ export PATH="$(brew --prefix llvm)/bin:$PATH"</code></pre>
     told:
   </p>
   <pre><code>$ clang -I runtime seed/heroes.c runtime/runtime.c -Wl,/STACK:67108864 -o heroes-seed.exe
-$ ./heroes-seed.exe build selfhost/main.hero -o heroes.exe</code></pre>
+$ ./heroes-seed.exe build compiler/main.hero -o heroes.exe</code></pre>
   <p>
     Windows gives a program&rsquo;s first thread 1 MB of room for function calls
     where macOS and Linux give 8, and this compiler calls itself deeply while

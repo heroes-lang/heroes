@@ -62,7 +62,7 @@ accepted.
    written, `@`-lent, returned or copied; a function with one used as a value.
 3. **R3, the C half**: a record lent read-only crosses as `const T *` through
    a probe that carries the `const`, never `void *`; the read-only question
-   `selfhost/emit/ffi_read_only.hero` asks of a `cstr` (defect 411) asked of a
+   `compiler/emit/ffi_read_only.hero` asks of a `cstr` (defect 411) asked of a
    record, refused by the compiler's own diagnostic; a read-only record lend
    past a variadic prototype refused. **R3(c) for `cstr` has landed already**,
    defects 2102 and 2103 in M-buildable-structs' batch (38b1146f7, 5711bcefa).

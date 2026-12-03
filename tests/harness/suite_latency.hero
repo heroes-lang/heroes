@@ -278,22 +278,22 @@ test "the pins match the newest row as a reader finds it, and a moved row is nam
     assert none.failed == 2
 
 test "the ledger's prose is held to the commands the instrument times, read across a wrapped line"
-    assert command_of(latency_runs.check_clock("heroes")) == "heroes check selfhost/main.hero"
+    assert command_of(latency_runs.check_clock("heroes")) == "heroes check compiler/main.hero"
     assert command_of(latency_runs.seed_clock("build/x")) == "clang -I runtime seed/heroes.c runtime/runtime.c"
-    assert command_of(latency_runs.build_clock(compiler: "heroes", scratch: "build/x")) == "heroes build selfhost/main.hero"
+    assert command_of(latency_runs.build_clock(compiler: "heroes", scratch: "build/x")) == "heroes build compiler/main.hero"
     r: report.Report @= report.empty()
     described(
         @r,
-        text: "the best of `heroes check\nselfhost/main.hero`, of `clang -I runtime seed/heroes.c runtime/runtime.c` and of `heroes build selfhost/main.hero`"
+        text: "the best of `heroes check\ncompiler/main.hero`, of `clang -I runtime seed/heroes.c runtime/runtime.c` and of `heroes build compiler/main.hero`"
     )
     assert r.passed == 1
     assert r.failed == 0
     told: report.Report @= report.empty()
-    described(@told, text: "the best of `heroes check selfhost/main.hero` alone")
+    described(@told, text: "the best of `heroes check compiler/main.hero` alone")
     assert told.failed == 1
     assert strings.contains(
         s: told.failures[0],
-        substr: "    seed: clang -I runtime seed/heroes.c runtime/runtime.c\n    build: heroes build selfhost/main.hero\n"
+        substr: "    seed: clang -I runtime seed/heroes.c runtime/runtime.c\n    build: heroes build compiler/main.hero\n"
     )
 
 test "the newest row under the level passes, and one past it is named clock by clock (decision 2282)"
