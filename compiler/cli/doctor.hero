@@ -19,6 +19,7 @@ use cli/process
 use cli/publish
 use cli/runtime_key
 use cli/runtime_places
+use cli/strings
 use cli/table as cli_table
 use emit/runtime_abi
 use module/reading
@@ -52,7 +53,11 @@ function checks(build_dir: str, runtime_hint: str?, aside: str?) -> [Check]
         scratch @ aside
     clang = doctor_asks.capture(program: "clang", words: ["clang", "--version"], scratch: scratch)
     out @ out.push(
-        Check(name: "clang", ok: !clang.is_err(), detail: doctor_asks.told(clang, otherwise: "not found — install a C toolchain"))
+        Check(
+            name: "clang",
+            ok: !clang.is_err(),
+            detail: doctor_asks.told(clang, otherwise: "not found — install a C toolchain")
+        )
     )
 
     # The floor (panel 103): the same first line, read for its major.
@@ -64,7 +69,11 @@ function checks(build_dir: str, runtime_hint: str?, aside: str?) -> [Check]
         if !major.is_err()
             found @ "clang " + major.must().to_str()
         out @ out.push(
-            Check(name: "clang floor", ok: floor_ok, detail: found + " against a floor of " + clang_floor.FLOOR.to_str() + " — the oldest clang this compiler is measured on")
+            Check(
+                name: "clang floor",
+                ok: floor_ok,
+                detail: found + " against a floor of " + clang_floor.FLOOR.to_str() + " — the oldest clang this compiler is measured on"
+            )
         )
     out @ out.push(linker_home(scratch: scratch))
     swift = swift_row(scratch: scratch)
@@ -130,7 +139,11 @@ function archiver_row(runtime_hint: str?, scratch: str?) -> Check?
 
     if machine.is_err()
         return ok(
-            Check(name: "archiver", ok: false, detail: doctor_asks.told(machine, otherwise: "not asked: clang named no target"))
+            Check(
+                name: "archiver",
+                ok: false,
+                detail: doctor_asks.told(machine, otherwise: "not asked: clang named no target")
+            )
         )
     said = archiver.archiver_said(runtime: runtime, target: machine.must(), scratch: scratch)
 
@@ -194,7 +207,11 @@ function swift_row(scratch: str?) -> Check?
         )
     said = doctor_asks.capture(program: "xcrun", words: ["xcrun", "swiftc", "--version"], scratch: scratch)
     return ok(
-        Check(name: "swiftc", ok: !said.is_err(), detail: doctor_asks.told(said, otherwise: "not found — " + SWIFT_ADVICE))
+        Check(
+            name: "swiftc",
+            ok: !said.is_err(),
+            detail: doctor_asks.told(said, otherwise: "not found — " + SWIFT_ADVICE)
+        )
     )
 
 constant SWIFT_ADVICE: str
@@ -306,7 +323,7 @@ test "doctor finds this machine's toolchain, swiftc on macOS (defect 2626), and 
         swift @ 1
         assert got[3].name == "swiftc"
         assert got[3].ok
-        assert has_text(text: got[3].detail, needle: "Swift")
+        assert strings.holds(text: got[3].detail, needle: "Swift")
     assert got.len() == 7 + swift
     assert got[1].name == "clang floor"
     assert got[0].name == "clang"
@@ -344,13 +361,13 @@ test "Windows' toolchain is asked a C program linked and run, and a refusal is t
     match refused
         .ok _ => assert false
         .err e =>
-            assert has_text(text: e.msg, needle: "clang could not link a C program: `")
-            assert !has_text(text: e.msg, needle: "\r")
+            assert strings.holds(text: e.msg, needle: "clang could not link a C program: `")
+            assert !strings.holds(text: e.msg, needle: "\r")
 
     row = msvc_row(refused)
     assert !row.ok
-    assert has_text(text: row.detail, needle: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64")
-    assert !has_text(text: row.detail, needle: "build-essential")
+    assert strings.holds(text: row.detail, needle: "Microsoft.VisualStudio.Component.VC.Tools.x86.x64")
+    assert !strings.holds(text: row.detail, needle: "build-essential")
     mine = linker_home(scratch: ok("build"))
     assert mine.ok
 
@@ -409,33 +426,6 @@ test "doctor's runtime row tells a runtime of another release, and what to do (d
     assert !runtime.ok
     assert runtime.detail == "`HEROES_RUNTIME` is set to `" + dir + "`, and the Heroes runtime there is not the one this compiler is built for: its heroes_runtime.h states HERO_RUNTIME_ABI " + other + ", and this compiler needs " + runtime_abi.NEEDED.to_str() + " — set HEROES_RUNTIME to the runtime this compiler came with, or unset it to look in ./runtime and beside the compiler; or build the compiler again from the sources this runtime came with"
     assert on_one_row("one\n  two\nthree") == "one — two — three"
-
-function has_text(text: str, needle: str) -> bool
-    cs = text.chars()
-    needle_cs = needle.chars()
-
-    if needle_cs.len() == 0
-        return true
-
-    if needle_cs.len() > cs.len()
-        return false
-    start: i64 @= 0
-
-    while start <= cs.len() - needle_cs.len()
-        matched: bool @= true
-        offset: i64 @= 0
-
-        while offset < needle_cs.len()
-            if cs[start + offset] != needle_cs[offset]
-                matched @ false
-                break
-            offset @ offset + 1
-
-        if matched
-            return true
-        start @ start + 1
-
-    return false
 
 # The row named `name`, read by its name and never by its place: the rows a
 # machine gets differ, macOS adding the `swiftc` row after the linker's

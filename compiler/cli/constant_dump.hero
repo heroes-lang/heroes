@@ -53,6 +53,7 @@ use bytes
 use cli/clang_tree
 use cli/deps
 use cli/digest
+use cli/enumerator_value
 use cli/process
 use cli/publish
 use cli/read_back
@@ -179,7 +180,10 @@ function values(build: str, words: [str], opening: str, asked: [Asked]) -> [Read
     line = response_file.carried(line: head, dir: dir)
     ran = process.run(
         program: "clang",
-        words: strings.with_all(list: line, more: ["-fsyntax-only", "-Xclang", "-ast-dump=json", "-Xclang", "-ast-dump-filter=" + PREFIX, unit]),
+        words: strings.with_all(
+            list: line,
+            more: ["-fsyntax-only", "-Xclang", "-ast-dump=json", "-Xclang", "-ast-dump-filter=" + PREFIX, unit]
+        ),
         out: out,
         err: err
     )
@@ -203,11 +207,11 @@ function answers(tree: clang_tree.Tree, said: str, unit: str, first: i64, asked:
 
     for node in tree.nodes
         if node.kind == "EnumConstantDecl" && strings.starts_with(text: node.name, prefix: PREFIX)
-            value = folded(tree, at: at)
+            value = enumerator_value.folded(tree, at: at)
 
             if value.len() > 0
                 found[node.name] @ value
-            reads[node.name] @ referred(tree, at: at)
+            reads[node.name] @ enumerator_value.referred(tree, at: at)
         at @ at + 1
 
     refused = errors(said: said, unit: unit, first: first, count: asked.len())
@@ -225,61 +229,26 @@ function answers(tree: clang_tree.Tree, said: str, unit: str, first: i64, asked:
             out @ out.push(Read(name: one.name, value: fail(code: "refused", msg: why), refers: refers))
         else if !value.is_err() && (again.is_err() || again.must() != value.must())
             out @ out.push(
-                Read(name: one.name, value: fail(code: "moving", msg: "its value moves with where it is expanded, so the dump's is not the one its accessor reads"), refers: refers)
+                Read(
+                    name: one.name,
+                    value: fail(
+                        code: "moving",
+                        msg: "its value moves with where it is expanded, so the dump's is not the one its accessor reads"
+                    ),
+                    refers: refers
+                )
             )
         else if value.is_err()
             out @ out.push(
-                Read(name: one.name, value: fail(code: "unread", msg: "the dump holds no value for its enumerator"), refers: refers)
+                Read(
+                    name: one.name,
+                    value: fail(code: "unread", msg: "the dump holds no value for its enumerator"),
+                    refers: refers
+                )
             )
         else
             out @ out.push(Read(name: one.name, value: ok(value.must()), refers: refers))
         index @ index + 1
-
-    return out
-
-# The value of the `ConstantExpr` an enumerator's initialiser is, below the
-# conversions to the enumerator's type, `""` where there is none.
-function folded(tree: clang_tree.Tree, at: i64) -> str
-    node: i64 @= at
-
-    while tree.children[node].len() > 0
-        node @ tree.children[node][0]
-
-        if tree.nodes[node].kind == "ConstantExpr"
-            return tree.nodes[node].value
-
-        if tree.nodes[node].kind != "ImplicitCastExpr"
-            return ""
-
-    return ""
-
-# The names of the declarations below node `at` that a reference names, each
-# once, in the order the dump writes them.
-function referred(tree: clang_tree.Tree, at: i64) -> [str]
-    out: [str] @= []
-    seen: {str: bool} @= {}
-    open: [i64] @= [at]
-
-    while open.len() > 0
-        node = open[open.len() - 1]
-        rest: [i64] @= []
-        k: i64 @= 0
-
-        while k + 1 < open.len()
-            rest @ rest.push(open[k])
-            k @ k + 1
-
-        open @ rest
-        one = tree.nodes[node]
-
-        if one.ref_name.len() > 0 && seen[one.ref_name].is_err()
-            seen[one.ref_name] @ true
-            out @ out.push(one.ref_name)
-        back: i64 @= tree.children[node].len() - 1
-
-        while back >= 0
-            open @ open.push(tree.children[node][back])
-            back @ back - 1
 
     return out
 

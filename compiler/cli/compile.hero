@@ -20,6 +20,7 @@ use check/state
 use checker
 use cli/argv
 use cli/io
+use cli/no_binary
 use cli/no_entry
 use cli/table as cli_table
 use diag
@@ -145,14 +146,11 @@ record Artifact
     resolved: resolved.Resolved
 
 function halted(tree: ast.Ast, decls: [ast.Decl], c: state.Checked, p: containers.Program, r: resolved.Resolved) -> Artifact
-    none_c: [str] = []
-    none_p: [str] = []
-    none_t: [str] = []
     return Artifact(
         c: "",
-        tests: none_t,
-        link: none_c,
-        pkgconfigs: none_p,
+        tests: [],
+        link: [],
+        pkgconfigs: [],
         stopped: true,
         emit_c: false,
         tree: tree,
@@ -231,29 +229,10 @@ function to_unit(s: source.Source, options: Options, version: str, sources: str)
             io.print_artifact(text: holes.report(parsed.tree, out, c, s, parsed.decls))
         return ok(halted(parsed.tree, parsed.decls, c: c, p: p, r: out))
 
-    # §4.16: the hole is not an error, and there is still no binary.
-    # Both halves — and the files named are the ones the holes are IN,
-    # not the file named on the command line.
+    # §4.16: the hole is not an error, and there is still no binary; both
+    # halves are said, naming the files the holes are in (`cli/no_binary.hero`).
     if c.holes.len() > 0
-        io.print_artifact(text: holes.report(parsed.tree, out, c, s, parsed.decls))
-        files: [str] @= []
-
-        for hole in c.holes
-            found = source.locate(s, hole.span.start)
-            already: bool @= false
-
-            for one in files
-                if one == found.file
-                    already @ true
-
-            if !already
-                files @ files.push(found.file)
-
-        unit: str @= "holes"
-
-        if c.holes.len() == 1
-            unit @ "hole"
-        io.eprint(text: "no binary: " + c.holes.len().to_str() + " " + unit + " in " + files.join(", "))
+        no_binary.told(parsed.tree, out, c, s, parsed.decls)
         return fail(code: "diagnostics", msg: "holes produce no binary")
 
     # The fused text is the ARTIFACT, and only three invocations want
@@ -328,7 +307,19 @@ function to_unit(s: source.Source, options: Options, version: str, sources: str)
         if !stop_n.is_err()
             return leave(stop_n.must(), stage_name: "the C emission")
     return ok(
-        Artifact(c: emitted.c, tests: program_entry.tests_of(p), link: emitted.link, pkgconfigs: emitted.pkgconfigs, stopped: false, emit_c: options.emit_c, tree: parsed.tree, decls: parsed.decls, checked: c, program: p, resolved: out)
+        Artifact(
+            c: emitted.c,
+            tests: program_entry.tests_of(p),
+            link: emitted.link,
+            pkgconfigs: emitted.pkgconfigs,
+            stopped: false,
+            emit_c: options.emit_c,
+            tree: parsed.tree,
+            decls: parsed.decls,
+            checked: c,
+            program: p,
+            resolved: out
+        )
     )
 
 # **A stage that stops names itself.** This used to answer "a stage
