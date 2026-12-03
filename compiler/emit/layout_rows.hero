@@ -1,6 +1,10 @@
 # The bytes of clang's record-layout dump, before any of it is read as a
 # layout (design.md §4.19, §1.12; panel 186). `emit/layout_text.hero` reads
-# the rows this file hands it; this file only finds them.
+# the rows this file hands it; this file finds them, and holds the byte-level
+# readings of a row's text that file makes: a number, a bit-field's width, a
+# space, a prefix, and an anonymous record's place (`place_of`, moved here on
+# 2026-12-03 when defect 2881's formatter took that file past §11's 300
+# lines).
 #
 # **Why the dump is never cut into rows whole.** clang prints one block for
 # every record it lays out and expands every named record member inline at
@@ -214,6 +218,16 @@ function last_space(text: str) -> i64
 function starts(text: str, prefix: str) -> bool
     return byte_index(text: text, needle: prefix) == 0
 
+# The text after the last ` at ` of an anonymous record's type, or "",
+# found in its bytes: a walk of four-byte slices split a header's name above
+# ASCII and aborted a correct build, exit 134 (defect 452).
+function place_of(type_text: str) -> str
+    at = bytes.rfind(text: type_text, needle: " at ")
+
+    if at.is_err()
+        return ""
+    return type_text.slice(from: at.must() + 4, to: type_text.len())
+
 ## Tests
 
 test "only the blocks this compiler asked for become rows"
@@ -240,3 +254,12 @@ test "a bit-field's column gives the bits it holds, any other member's none (def
     assert bit_width("    16 ") == 0
     assert bit_width("     1:5 ") == -1
     assert bit_width("     1:5-2 ") == -1
+
+test "an anonymous member's place is read past a header named above ASCII (defect 452)"
+    # The text after the last ` at `, its closing parenthesis with it, as the
+    # walk it replaced answered for every name in ASCII.
+    assert place_of("union (anonymous at x.h:12:40)") == "x.h:12:40)"
+    assert place_of("union (anonymous at uné.h:12:40)") == "uné.h:12:40)"
+    assert place_of("struct (unnamed at /tmp/dé/x.h:3:5)") == "/tmp/dé/x.h:3:5)"
+    assert place_of("é") == ""
+    assert place_of("") == ""

@@ -1,0 +1,62 @@
+# One `store` instruction as C (design.md §3.1, §4.9; panel 022; defects 097
+# and 2112). Through an index it is copy-on-write, one unshare per step, the
+# runtime owning the whole replacement (`emit/element_store.hero`); otherwise
+# it is one assignment, and a group record written whole has its padding
+# written zero again (`emit/padding.hero`).
+#
+# Split out of `emit/inst.hero` on 2026-12-03, when defect 2881's formatter
+# took that dispatcher past the 350 lines its `DECIDED` row allows: the store
+# was its largest arm written inline, and is one call now, like its siblings.
+
+use ast
+use check/state
+use emit/aggregate
+use emit/byte_copy
+use emit/ctype
+use emit/element_store
+use emit/mangle
+use emit/padding
+use emit/writer
+use ir
+use ir/containers
+use source
+
+# The store of `value` into the place `at`, where the instruction stands at
+# `site`, the place an abort it can raise names.
+function emit(@w: writer.Writer, c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl], f: containers.Function, at: ir.Place, value: i64, site: i64)
+    # A store whose place ends in an index is copy-on-write, and
+    # the runtime owns the whole replacement.
+    has_index: bool @= false
+
+    for step in containers.steps_of(f, at.path)
+        match step
+            .index_step => has_index @ true
+            .field_step => continue
+
+    if has_index
+        lines = element_store.write(c, names, s, decls, f, at: at, value: value, site: site)
+
+        # Every place the checker accepts is written since defect 097,
+        # whose `n.a[0] @ 9` reached this line, passed `check` and died
+        # at run time as a compiler bug. A failure still here is the
+        # emitter's own, so it is spelled as an undeclared identifier,
+        # `aggregate.place`'s idiom: clang refuses the unit and the
+        # build says the compiler is wrong, at exit 2 on every build,
+        # not only on the run that happens to reach the line.
+        if lines.is_err()
+            writer.line(@w, text: "    HERO_ELEMENT_WRITE_NOT_EMITTED; /* not an element write */")
+        else
+            for line in lines.must()
+                writer.line(@w, text: "    " + line)
+    else
+        if !ctype.is_unit(c, ty: containers.value_type(f, value))
+            writer.line(
+                @w,
+                text: "    " + byte_copy.assignment(w, c, decls, ty: containers.value_type(f, value), target: aggregate.place(c, s, decls, f, at: at, site: site), value: mangle.value(value))
+            )
+
+            # A group record written whole is its padding written zero
+            # again, as at a lend: C may read the place through an
+            # address it kept (defect 2112, `emit/padding.hero`).
+            for line in padding.of_place(c, names, s, decls, ty: containers.value_type(f, value), address: "&" + aggregate.place(c, s, decls, f, at: at, site: site))
+                writer.line(@w, text: "    " + line)
