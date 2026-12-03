@@ -1,0 +1,91 @@
+# Defect 2800 (2026-11-20, lane-win, read in `runtime/platform/hero_sys.c`):
+# Windows compares an environment variable's name without case, and the block
+# a process is handed may hold one name twice, `PATH` and `Path`, where its
+# parent built the block itself for `CreateProcessW`. `hero_sys_environment`
+# handed the block through whole, so `os.env_all` held two keys for one
+# variable, the second's value not the one `os.env` reads. The layer hands a
+# name once since, compared as Windows compares names, under its first
+# spelling and with the value `GetEnvironmentVariableW` answers, the read
+# `hero_env_shown` makes for `os.env`.
+#
+# The program runs itself (`.h`), handing the child `PATH` and `Path`, the
+# second with one folder more: one name twice on Windows, two names on POSIX,
+# where names compare by their bytes. The child counts the entries of its
+# environment that name `PATH` as its system compares names, and says whether
+# the first one's value is the one a read of `PATH` alone answers. The line
+# is the same on every platform; on macOS and Linux it held before the repair
+# too, and on Windows, where it read two entries, it is unrun on the box the
+# day it was written.
+extern "fixedbugs-2800-a-child-handed-path-and-path-lists-the-name-once.h"
+    function run_child() -> i64
+    function same_name(a: cstr lent, b: cstr lent) -> i64
+
+extern "hero_sys.h" layer
+    function hero_sys_environment(@buffer: [u8] counted_by n lent, n: u64) -> i64
+
+extern "hero_os.h"
+    function hero_env_shown(name: cstr lent, @status: i64, @marks: i64) -> str
+    constant HERO_OS_OK: i64
+
+function main()
+    if args().len() == 0
+        print("the child handed PATH and Path exited ", run_child())
+        return
+    print(child())
+
+# Every variable of this process's environment, each `name=value` and a zero
+# byte, by the layer's fill form; empty where the layer failed or the
+# environment grew on each of eight readings.
+function environment() -> [u8]
+    room: i64 @= 0
+    tries: i64 @= 0
+
+    while tries < 8
+        buffer: [u8] @= []
+        got = hero_sys_environment(@buffer, n: room.to_u64().must())
+
+        if got < 0
+            return []
+
+        if got <= room
+            return buffer.slice(from: 0, to: got)
+        room @ got
+        tries @ tries + 1
+
+    return []
+
+# The text of `bytes` from `from` to `to`, or "" where it is not UTF-8.
+function text_in(bytes: [u8], from: i64, to: i64) -> str
+    match bytes.slice(from: from, to: to).validated_bytes()
+        .ok text => return text
+        .err _   => return ""
+
+# What the child read: how many entries of its environment name `PATH`, and
+# whether the first one's value is the one a read of `PATH` alone answers.
+function child() -> str
+    whole = environment()
+    count: i64 @= 0
+    first: str @= ""
+    start: i64 @= 0
+    at: i64 @= 0
+
+    while at < whole.len()
+        if whole[at] == 0
+            # The name runs to the first `=` after the entry's first byte.
+            eq: i64 @= start + 1
+
+            while eq < at && whole[eq] != '='
+                eq @ eq + 1
+
+            if eq < at && same_name(a: text_in(whole, from: start, to: eq).cstr(), b: "PATH".cstr()) == 1
+                if count == 0
+                    first @ text_in(whole, from: eq + 1, to: at)
+                count @ count + 1
+            start @ at + 1
+        at @ at + 1
+
+    status: i64 @= -1
+    marks: i64 @= -1
+    read = hero_env_shown(name: "PATH".cstr(), status: @status, marks: @marks)
+    agrees = status == HERO_OS_OK && read == first
+    return f"the child's environment names PATH {count} time(s), its value the one a read of PATH answers: {agrees}"
