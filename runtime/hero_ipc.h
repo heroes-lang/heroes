@@ -379,4 +379,143 @@ int64_t hero_ipc_lock_remove(const char *name);
 int64_t hero_ipc_last_error(void);
 int64_t hero_ipc_last_os_error(void);
 
+/* WHY A CALL FAILED, ONE TABLE (lane b41-errno-net, 2026-12-04; lane
+ * b41-proctable's shape, `hero_proc.h`). Every reason a call of this member
+ * fails for once it has asked the system, and its own measures that share a
+ * kind with one, is a row of one table in `platform/hero_ipc.c`: its reason
+ * (`HERO_IPC_WHY_*`, the same number on every platform), the stage it is met
+ * at, the system's number, its kind, whether a call can meet it, and its
+ * words. The last failure's reason is `hero_ipc_last_why`; its kind is
+ * `hero_ipc_last_error`'s. A refusal of an argument or a handle, a wait past
+ * its time and the stop have none. A channel's read and write are the
+ * stream's (`hero_stream.h`). */
+
+/* Where a call met its reason. */
+/* Every stage: a reason worded the same wherever it is met. */
+#define HERO_IPC_AT_EVERY 0
+/* The layer's own measure, before the system is asked: a row's number is 0. */
+#define HERO_IPC_AT_LAYER 1
+/* A listener made: `socket`, `bind`, `chmod`, `stat`, `listen`; Windows'
+ * `CreateNamedPipeW` and its AF_UNIX socket. */
+#define HERO_IPC_AT_LISTEN 2
+/* A connection taken: `accept`, `ConnectNamedPipe`. */
+#define HERO_IPC_AT_ACCEPT 3
+/* A connection asked for: `socket`, `connect`, and what stands at the path
+ * asked after a refusal; Windows' `CreateFileW` of a pipe. */
+#define HERO_IPC_AT_CONNECT 4
+/* A channel used: its reads, writes and shutdown, its peer asked. */
+#define HERO_IPC_AT_CHANNEL 5
+/* A descriptor handed to the layer asked what it is. */
+#define HERO_IPC_AT_ADOPT 6
+/* Shared memory made, opened or mapped: `shm_open`, `ftruncate`, `fstat`,
+ * `mmap`; Windows' file mappings. */
+#define HERO_IPC_AT_MEMORY 7
+/* A semaphore made or opened: `sem_open`; Windows' semaphores. */
+#define HERO_IPC_AT_SEMAPHORE 8
+/* A semaphore or a lock waited for: `sem_trywait`, `flock`;
+ * `WaitForSingleObject`. */
+#define HERO_IPC_AT_WAIT 9
+/* A semaphore or a lock released: `sem_post`, `flock`'s release;
+ * `ReleaseSemaphore`, `ReleaseMutex`. */
+#define HERO_IPC_AT_POST 10
+/* A lock's file made or opened; Windows' mutex. */
+#define HERO_IPC_AT_LOCK 11
+/* A name taken away: `shm_unlink`, `sem_unlink`, `unlink`. */
+#define HERO_IPC_AT_REMOVE 12
+
+/* The reasons. Each says, in its row's words, the cause; the message Rebel's
+ * face begins with names the object and the call. */
+#define HERO_IPC_WHY_NAME_ROOM 1
+#define HERO_IPC_WHY_PATH_ROOM 2
+#define HERO_IPC_WHY_NO_DESCRIPTOR 3
+#define HERO_IPC_WHY_NO_OPEN_FILE 4
+#define HERO_IPC_WHY_NO_MEMORY 5
+#define HERO_IPC_WHY_NO_ROOM 6
+#define HERO_IPC_WHY_INTERRUPTED 7
+#define HERO_IPC_WHY_FAULT 8
+#define HERO_IPC_WHY_BAD_DESCRIPTOR 9
+#define HERO_IPC_WHY_NOTHING_THERE 10
+#define HERO_IPC_WHY_THROUGH_FILE 11
+#define HERO_IPC_WHY_LOOPS 12
+#define HERO_IPC_WHY_TOO_LONG 13
+#define HERO_IPC_WHY_NOT_THIS_USERS 14
+#define HERO_IPC_WHY_RULE 15
+#define HERO_IPC_WHY_READ_ONLY 16
+#define HERO_IPC_WHY_TAKEN 17
+#define HERO_IPC_WHY_UNREAD 18
+#define HERO_IPC_WHY_NO_CALL 19
+#define HERO_IPC_WHY_NOT_TEXT 20
+#define HERO_IPC_WHY_BAD_NAME 21
+#define HERO_IPC_WHY_NO_RESOURCES 22
+#define HERO_IPC_WHY_COMMITMENT 23
+#define HERO_IPC_WHY_DISK_FULL 24
+#define HERO_IPC_WHY_NO_BUFFERS 25
+#define HERO_IPC_WHY_NO_FAMILY 26
+#define HERO_IPC_WHY_NO_OPERATION 27
+#define HERO_IPC_WHY_WOULD_WAIT 28
+#define HERO_IPC_WHY_LISTEN_IN_USE 29
+#define HERO_IPC_WHY_LISTEN_FOREIGN 30
+#define HERO_IPC_WHY_LISTEN_REFUSED 31
+#define HERO_IPC_WHY_PIPE_FIRST_TAKEN 32
+#define HERO_IPC_WHY_ACCEPT_REFUSED 33
+#define HERO_IPC_WHY_CONNECT_REFUSED 34
+#define HERO_IPC_WHY_CONNECT_QUEUE_FULL 35
+#define HERO_IPC_WHY_CONNECT_TIMED_OUT 36
+#define HERO_IPC_WHY_CONNECT_OTHER_KIND 37
+#define HERO_IPC_WHY_AT_PATH_FOLDER 38
+#define HERO_IPC_WHY_AT_PATH_NOT_SOCKET 39
+#define HERO_IPC_WHY_PIPE_BUSY 40
+#define HERO_IPC_WHY_CONNECT_REFUSED_OTHER 41
+#define HERO_IPC_WHY_PEER_CLOSED 42
+#define HERO_IPC_WHY_PEER_RESET 43
+#define HERO_IPC_WHY_PEER_GONE 44
+#define HERO_IPC_WHY_CHANNEL_REFUSED 45
+#define HERO_IPC_WHY_ADOPT_REFUSED 46
+#define HERO_IPC_WHY_MEMORY_SIZE 47
+#define HERO_IPC_WHY_MEMORY_INVALID 48
+#define HERO_IPC_WHY_MEMORY_LOCKED 49
+#define HERO_IPC_WHY_MEMORY_REFUSED 50
+#define HERO_IPC_WHY_OTHER_KIND 51
+#define HERO_IPC_WHY_SEMAPHORE_REFUSED 52
+#define HERO_IPC_WHY_WAIT_TIMED_OUT 53
+#define HERO_IPC_WHY_WAIT_DEADLOCK 54
+#define HERO_IPC_WHY_WAIT_REFUSED 55
+#define HERO_IPC_WHY_POST_TOO_MANY 56
+#define HERO_IPC_WHY_POST_REFUSED 57
+#define HERO_IPC_WHY_LOCK_NO_RECORDS 58
+#define HERO_IPC_WHY_LOCK_UNSUPPORTED 59
+#define HERO_IPC_WHY_LOCK_REFUSED 60
+#define HERO_IPC_WHY_REMOVE_BUSY 61
+#define HERO_IPC_WHY_REMOVE_REFUSED 62
+#define HERO_IPC_WHY_SHUT_DOWN 63
+
+/* The reason of the last call's failure on this thread, a `HERO_IPC_WHY_*`
+ * (above); 0 where the last call did not fail, or failed for a reason no row
+ * holds. */
+int64_t hero_ipc_last_why(void);
+
+/* How many rows the table holds on this platform, each a reason of its own,
+ * and the reason at row `row`, from 0; 0 for a row past them. */
+int64_t hero_ipc_whys(void);
+int64_t hero_ipc_why_at(int64_t row);
+
+/* The reason this member gives the platform's number `number` at the stage
+ * `stage` (`HERO_IPC_AT_*`): the stage's row of that number, then the row
+ * every stage shares, then the stage's last row. 0 for a stage this platform
+ * does not meet. */
+int64_t hero_ipc_why_of(int64_t stage, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its stage, its number
+ * (the system's; 0 at `HERO_IPC_AT_LAYER`; `INT64_MIN` where the row is its
+ * stage's last, for every number) and 1 or 0 for whether a call of this
+ * member can meet it, each set where its pointer is not NULL; -1 and nothing
+ * set where this platform holds no row for it. */
+int64_t hero_ipc_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, the platform's number `number` in them, into
+ * `buffer`, with no zero after them: answers their length in bytes, an answer
+ * greater than `count` saying the buffer was short, which then holds nothing;
+ * -1 where this platform holds no row for `why`. */
+int64_t hero_ipc_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
+
 #endif
