@@ -1,0 +1,162 @@
+# The operators that rewrite a name's binding: a cell declared as a plain
+# binding, a re-binding written as a second cell, a binding written as a
+# cell, a mutation of a misspelled name, the same binding written twice, a
+# local wearing a module's name (design.md Part 11,
+# `docs/metrics/operators.md`).
+#
+# Split out of `edits.hero` on 2026-12-03, when defect 2881's formatter
+# took that file past §11's 300 lines: these six walk the statements and
+# edit a binding's name or its symbol, where the operators left there walk
+# the expressions. `edits.hero`'s module doc holds for both, and its rule
+# first: every mutation is a text edit guided by the tree, and every
+# `match` over `StmtKind` here names every case, because `_` is forbidden
+# on a variant (§4.7), so a new statement form stops these operators
+# compiling instead of quietly skipping it.
+
+use ast
+use mutate/sites
+use source
+use token
+
+# **Mutability confusion**: `v: i64 @= 0` becomes `v = 0`. The annotation and
+# the marker go, and the later `v @ …` lines are left alone — which is the
+# mistake.
+function forget_at_decl(a: ast.Ast, s: source.Source) -> [str]
+    out: [str] @= []
+
+    for st in a.stmts
+        match st.kind
+            .declare d =>
+                value = a.exprs[d.value].span
+                span = token.Span(start: d.name.start, end: value.start)
+                out @ out.push(sites.edit(s: s, span: span, replacement: source.span_text(s, d.name) + " = "))
+            .bind | .mutate | .return_stmt | .break_stmt | .continue_stmt => out @ out
+            .while_stmt | .for_in | .assert_stmt | .expr_stmt | .error    => out @ out
+
+    return out
+
+# **The cell's symbol where its re-binding was meant** (panel 209): `v @ e`
+# on a bare name becomes `v @= e`, which declares a second `v` where one is
+# already in scope; `cell_redeclared` is what should kill it.
+function inverse_at(a: ast.Ast, s: source.Source) -> [str]
+    out: [str] @= []
+
+    for st in a.stmts
+        match st.kind
+            .mutate m =>
+                target = a.exprs[m.place]
+
+                if sites.is_name(target)
+                    span = token.Span(start: target.span.end, end: a.exprs[m.value].span.start)
+                    out @ out.push(sites.edit(s: s, span: span, replacement: " @= "))
+            .bind | .declare | .return_stmt | .break_stmt | .continue_stmt => out @ out
+            .while_stmt | .for_in | .assert_stmt | .expr_stmt | .error     => out @ out
+
+    return out
+
+# **A cell where a binding was meant** (panel 209): `x = e` becomes `x @= e`,
+# a cell nothing re-binds; `never_rebound` is what should kill it.
+function bind_as_cell(a: ast.Ast, s: source.Source) -> [str]
+    out: [str] @= []
+
+    for st in a.stmts
+        match st.kind
+            .bind b =>
+                if b.ty.is_err()
+                    span = token.Span(start: b.name.end, end: a.exprs[b.value].span.start)
+                    out @ out.push(sites.edit(s: s, span: span, replacement: " @= "))
+            .declare | .mutate | .return_stmt | .break_stmt | .continue_stmt => out @ out
+            .while_stmt | .for_in | .assert_stmt | .expr_stmt | .error       => out @ out
+
+    return out
+
+# **A silent new variable, the habit other languages leave behind**: the
+# mutated name is misspelled, so `v @ v + 1` writes to something nobody
+# declared.
+function mutate_undeclared(a: ast.Ast, s: source.Source) -> [str]
+    out: [str] @= []
+
+    for st in a.stmts
+        match st.kind
+            .mutate m =>
+                target = a.exprs[m.place]
+
+                if sites.is_name(target)
+                    out @ out.push(
+                        sites.edit(
+                            s: s,
+                            span: target.span,
+                            replacement: sites.slipped(source.span_text(s, target.span))
+                        )
+                    )
+            .bind | .declare | .return_stmt | .break_stmt | .continue_stmt => out @ out
+            .while_stmt | .for_in | .assert_stmt | .expr_stmt | .error     => out @ out
+
+    return out
+
+# **An inner-scope habit**: the same binding written again, immediately after,
+# without an inner scope to make it legal.
+function shadow(a: ast.Ast, s: source.Source) -> [str]
+    out: [str] @= []
+
+    for st in a.stmts
+        match st.kind
+            .bind _ =>
+                start = sites.line_start(s: s, at: st.span.start)
+                line = s.text.slice(from: start, to: st.span.end)
+
+                if st.span.end <= s.text.len()
+                    out @ out.push(
+                        sites.inserted(s: s, at: st.span.end, addition: "\n" + sites.trim_end(line))
+                    )
+            .declare | .mutate | .return_stmt | .break_stmt | .continue_stmt => out @ out
+            .while_stmt | .for_in | .assert_stmt | .expr_stmt | .error       => out @ out
+
+    return out
+
+# **A local wearing a module's name** — the fourteenth operator, and the one
+# panel 102 asked for: a `use` binds its name for the whole file, so nothing
+# else in the file may take it (`spec § 5 Bindings`), and the mistake this imitates is
+# the commonest way to break that rule without noticing. A reader who has
+# `use table` at the top and writes `table = rows.sort()` twenty lines down
+# has not done anything a habit from another language would warn them about.
+#
+# It is the only operator that needs the file's `use` lines, which is why
+# `apply` hands them over. A file with no `use` produces no mutant, and that
+# is a fact about the file rather than a gap: the mistake cannot be made
+# where there is no module name to take.
+#
+# **Panel 102's own payment.** The sitting spent 22 spec tokens on the
+# refusal and paid with a prediction about corpus cost, which §1.6 calls the
+# weaker of its two payments; the stronger one was this operator, deferred
+# on purpose until the corpus was wide enough for the number to mean
+# something. `docs/measurements/014` is the thirteen-operator baseline it is
+# scored against.
+function local_takes_a_module(a: ast.Ast, s: source.Source, uses: [ast.Use]) -> [str]
+    out: [str] @= []
+
+    if uses.len() == 0
+        return out
+
+    for st in a.stmts
+        match st.kind
+            .bind b =>
+                for used in uses
+                    taken = source.span_text(s, used.binding)
+
+                    # A binding that already has that name is not a
+                    # mutation — the program would be unchanged, and an
+                    # operator that hands back the original inflates its own
+                    # denominator with mutants nothing could kill.
+                    if source.span_text(s, b.name) != taken
+                        out @ out.push(sites.edit(s, span: b.name, replacement: taken))
+            .declare d =>
+                for used in uses
+                    taken = source.span_text(s, used.binding)
+
+                    if source.span_text(s, d.name) != taken
+                        out @ out.push(sites.edit(s, span: d.name, replacement: taken))
+            .mutate | .return_stmt | .break_stmt | .continue_stmt      => out @ out
+            .while_stmt | .for_in | .assert_stmt | .expr_stmt | .error => out @ out
+
+    return out

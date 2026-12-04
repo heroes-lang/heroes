@@ -23,6 +23,7 @@
 # guess and `value_errors` says why.
 
 use ast
+use check/discard_readings
 use check/state
 use check/table
 use discard_errors
@@ -75,7 +76,13 @@ function refuse(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Dec
         return
     state.push_diagnostic(
         @c,
-        discard_errors.discarded_failure(got: state.show(c, s, decls, ty), propagates: c.fallible, has_payload: carries_a_payload(c, ty), span: span, value: a.exprs[value].span)
+        discard_errors.discarded_failure(
+            got: state.show(c, s, decls, ty),
+            propagates: c.fallible,
+            has_payload: carries_a_payload(c, ty),
+            span: span,
+            value: a.exprs[value].span
+        )
     )
 
 ## What else a dropped value may have meant (defect 135)
@@ -86,9 +93,9 @@ function refuse(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Dec
 # `test`, and whether this line ends a function that returns a value
 # (`Checker.tail`, outside any loop, since a loop may run zero times).
 # `discard_errors.discarded_value` decides what they make of `_ = `.
-function readings(c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, value: i64, got: i64) -> discard_errors.Readings
+function readings(c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, value: i64, got: i64) -> discard_readings.Readings
     ends = c.tail && c.loops == 0
-    return discard_errors.Readings(
+    return discard_readings.Readings(
         place: own_place(c, a, r, s, value: value, got: got),
         decides: got == table.bool_ty(c.out.types),
         in_test: c.in_test,

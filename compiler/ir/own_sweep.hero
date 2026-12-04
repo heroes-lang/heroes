@@ -1,0 +1,105 @@
+# The ownership pass's second walk: the exit sweep (design.md Part 5, §4.10;
+# panels 021, 106), split out of `ir/own.hero` on 2026-12-03, when defect
+# 2881's formatter took that file past §11's 300 lines.
+#
+# `own.rewrite` walks a function twice, and the order is its whole
+# correctness argument: the first walk inserts the increfs and the moves,
+# which is what creates the synthetic slots, and this one, run on what the
+# first left, appends to every returning block the release of each slot the
+# function owns, which needs that slot list complete. Of `own.hero`'s rules
+# it applies 1, 2 and 4: a plain parameter is borrowed and an `@` parameter
+# copied out, so neither is swept, and a returned value is retained before
+# the sweep releases the slot it lives in.
+
+use check/state
+use ir
+use ir/containers
+use ir/layout
+use token
+
+# `f` with every returning block ending in rule 4's retain and then one
+# release per owned slot.
+function swept(f: containers.Function, c: state.Checked) -> containers.Function
+    worked: containers.Function @= f
+
+    # Rules 1 and 2 decide the list: local and
+    # synthetic slots only, because a plain parameter is borrowed and an
+    # @ parameter is copied out. Which slots are parameters is read once,
+    # where every slot walked the parameters (defect 230), and this reading
+    # stays its own: `released.owed_slots` is the verifier's of the same rules.
+    is_param: [bool] @= []
+
+    while is_param.len() < worked.slots.len()
+        is_param @ is_param.push(false)
+
+    for param in worked.params
+        if param >= 0 && param < is_param.len()
+            is_param[param] @ true
+
+    sweep: [i64] @= []
+    slot_at: i64 @= 0
+
+    for slot in worked.slots
+        owed: bool @= false
+
+        match slot.kind
+            .local_slot | .synthetic_slot => owed @ true
+            .param_slot | .return_slot    => owed @ owed
+
+        if owed && layout.is_refcounted(c, slot.ty) && !is_param[slot_at]
+            sweep @ sweep.push(slot_at)
+        slot_at @ slot_at + 1
+
+    index: i64 @= 0
+
+    while index < worked.blocks.len()
+        returns: bool @= false
+        returned: i64? @= fail(code: "none", msg: "no value")
+
+        match worked.blocks[index].term
+            .return_term ret =>
+                returns @ true
+                returned @ ret.value
+            .jump | .branch | .switch_term | .unreachable | .open => returns @ returns
+
+        if returns
+            span: token.Span @= worked.span
+
+            if worked.blocks[index].insts.len() > 0
+                span @ worked.blocks[index].insts[worked.blocks[index].insts.len() - 1].span
+            out: [ir.Inst] @= worked.blocks[index].insts
+
+            # Rule 4, before the sweep: the returned value is borrowed
+            # by here — it lives in a slot — so the caller's reference
+            # has to be a new one.
+            if !returned.is_err()
+                back = returned.must()
+                ret_ty = containers.value_type(worked, back)
+
+                if layout.is_refcounted(c, ret_ty)
+                    out @ out.push(
+                        ir.Inst(dest: fail(code: "none", msg: "void"), op: .incref(value: back), ty: ret_ty, span: span)
+                    )
+
+            # **One instruction per swept slot, since panel 106.** This was
+            # a load into a fresh temporary followed by a decref of it, on
+            # the reasoning — written into `ir.hero` beside the op — that
+            # releasing a slot IS a load plus a decref, so the IR keeps one
+            # form and the dominance check covers it for free. Both halves
+            # were true; the sitting measured the price. The temporary is
+            # address-taken by the release it feeds, so clang can never
+            # promote it out of the frame, and one per swept slot per
+            # returning block came to **58.5% of all declared frame bytes**
+            # — measured over `examples/interpreter/`, whose recursion
+            # ceiling that cost 191 levels at `-O0` where the same program
+            # reaches 311 without them.
+            for slot_id in sweep
+                ty = worked.slots[slot_id].ty
+                out @ out.push(
+                    ir.Inst(dest: fail(code: "none", msg: "void"), op: .decref_slot(slot: slot_id), ty: ty, span: span)
+                )
+
+            worked.blocks[index].insts @ out
+        index @ index + 1
+
+    return worked

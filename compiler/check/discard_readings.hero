@@ -1,0 +1,75 @@
+# What else a line whose value nothing receives may have meant (defect 135;
+# panels 003, 071, 118 and 181): the readings `check/discard.hero` fills from
+# the value in hand, the one a message leads with, and whether its first
+# repair writes the value back into its place, which `check/kept_cells.hero`
+# asks before a cell is told it is never re-bound (defect 630).
+#
+# Out of `compiler/discard_errors.hero` since 2026-12-03, when defect 2881's
+# formatter took that file past §11's 300 lines: the messages and their notes
+# stay there, `discarded_value` reading these, and what the checker reads
+# off the value and asks again stands here, beside the checker that does.
+
+use bytes
+use statement_front as front
+use token
+
+# What else a line whose value nothing receives may have meant, each one
+# read off the value in hand by `check/discard.hero` (defect 135). Every
+# one is a second reading of the line, so where any holds, `_ = ` is a
+# guess beside it and never certain.
+record Readings
+    # A place the value was computed from that holds the value's own type,
+    # through a call's receiver or arguments in any spelling or through an
+    # operator's operands: `xs` in `push(xs, 4)`, `b.items` in
+    # `b.items.push(4)`, `total` in `total + x`. Every value here is a copy,
+    # so its author may have meant to keep the result there.
+    place: str?
+    # The value is a `bool`: a decision nothing reads.
+    decides: bool
+    # The line is inside a `test`, which checks only what it asserts.
+    in_test: bool
+    # The line ends a function that returns a value, outside any loop.
+    tail: bool
+    # And the value has the very type that function returns.
+    returns: bool
+
+# No second reading at all, for a value whose line is its own business.
+function no_readings() -> Readings
+    none: str? = fail(code: "absent", msg: "no place of the value's own type")
+    return Readings(place: none, decides: false, in_test: false, tail: false, returns: false)
+
+# Whether the line begins with one of the four tokens that begin a value
+# AND go on with one, `-`, `.`, `(`, `[`, so it may be the rest of the line
+# above (panel 181, item 5; defect 120); its first character read whole.
+function continues_above(span: token.Span, text: str) -> bool
+    at = front.before(text, at: span.start)
+    first = bytes.char_at(text, at.opening)
+    return at.begins_line && (first == "-" || first == "." || first == "(" || first == "[")
+
+# Whether the message's first repair writes the value back into its place,
+# `xs @ …`: a `T?` names the place wherever there is one, any other value
+# where the place is the reading it leads with and the line is not the rest
+# of the one above. The never-re-bound verdict on the place's cell waits on
+# this answer (`check/kept_cells.hero`, defect 630), so it is read off the
+# same facts `discarded_value` reads.
+function writes_back(fallible: bool, readings: Readings, span: token.Span, text: str) -> bool
+    if readings.place.is_err()
+        return false
+
+    if fallible
+        return true
+    return main_reading(readings) == "place" && !continues_above(span, text: text)
+
+# The reading the message leads with, most likely first: a value a function
+# ends on is what it returns, a `bool` in a test is what it asserts, and a
+# value of a place's own type is what the place was meant to keep.
+function main_reading(readings: Readings) -> str
+    if readings.returns
+        return "return"
+
+    if readings.in_test && readings.decides
+        return "assert"
+
+    if !readings.place.is_err()
+        return "place"
+    return ""

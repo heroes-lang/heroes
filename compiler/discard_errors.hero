@@ -17,38 +17,17 @@
 #
 # The checker side of this rule is `compiler/check/discard.hero`, and where
 # on its line a repair goes is `compiler/statement_front.hero` (split out
-# 2026-09-30, defect 135's lane, along that concern's own seam).
+# 2026-09-30, defect 135's lane, along that concern's own seam). What else
+# the line may have meant, the readings `check/discard.hero` fills and the
+# one a message leads with, is `check/discard_readings.hero`'s since
+# 2026-12-03, when defect 2881's formatter took this file past §11's 300.
 # Message text byte for byte with the Rust side, as everywhere in the port.
 
 use bytes
+use check/discard_readings
 use diag
 use statement_front as front
 use token
-
-# What else a line whose value nothing receives may have meant, each one
-# read off the value in hand by `check/discard.hero` (defect 135). Every
-# one is a second reading of the line, so where any holds, `_ = ` is a
-# guess beside it and never certain.
-record Readings
-    # A place the value was computed from that holds the value's own type,
-    # through a call's receiver or arguments in any spelling or through an
-    # operator's operands: `xs` in `push(xs, 4)`, `b.items` in
-    # `b.items.push(4)`, `total` in `total + x`. Every value here is a copy,
-    # so its author may have meant to keep the result there.
-    place: str?
-    # The value is a `bool`: a decision nothing reads.
-    decides: bool
-    # The line is inside a `test`, which checks only what it asserts.
-    in_test: bool
-    # The line ends a function that returns a value, outside any loop.
-    tail: bool
-    # And the value has the very type that function returns.
-    returns: bool
-
-# No second reading at all, for a value whose line is its own business.
-function no_readings() -> Readings
-    none: str? = fail(code: "absent", msg: "no place of the value's own type")
-    return Readings(place: none, decides: false, in_test: false, tail: false, returns: false)
 
 # A line computed a value and nothing received it (panel 003).
 #
@@ -98,11 +77,11 @@ function no_readings() -> Readings
 # on the arm's line as `declaration_in_arm`; since R3 spec § 8 lets both
 # stand there too (*inline one statement, where a declaration or an `=` may
 # name only `_`*), and the block is the one of the two this fix writes.
-function discarded_value(got: str, fallible: bool, readings: Readings, span: token.Span, text: str) -> diag.Diagnostic
+function discarded_value(got: str, fallible: bool, readings: discard_readings.Readings, span: token.Span, text: str) -> diag.Diagnostic
     at = front.before(text, at: span.start)
     first = bytes.char_at(text, at.opening)
-    continues = continues_above(span, text: text)
-    reading: str @= main_reading(readings)
+    continues = discard_readings.continues_above(span, text: text)
+    reading: str @= discard_readings.main_reading(readings)
 
     # `-fee` under `total = base` is the rest of that line, and the `fee` it
     # holds is the continuation's operand rather than a place to keep it in.
@@ -120,7 +99,13 @@ function discarded_value(got: str, fallible: bool, readings: Readings, span: tok
             name = readings.place.must()
             d.message @ d.message + " — every value here is a copy, so `" + name + "` is unchanged: write `" + name + " @ …` to keep the result"
             d.fixes @ d.fixes.push(
-                front.written(at, title: "assign it back to `" + name + "`", words: name + " @ ", statement: true, certainty: .guess)
+                front.written(
+                    at,
+                    title: "assign it back to `" + name + "`",
+                    words: name + " @ ",
+                    statement: true,
+                    certainty: .guess
+                )
             )
         d.message @ d.message + ", and `_ = …` will not do either: a `T?` may not be discarded"
         d.notes @ d.notes.push(
@@ -142,7 +127,13 @@ function discarded_value(got: str, fallible: bool, readings: Readings, span: tok
         name = readings.place.must()
         d.message @ d.message + " — every value here is a copy, so `" + name + "` is unchanged: write `" + name + " @ …` to keep the result, or `_ = …` to discard it on purpose"
         d.fixes @ d.fixes.push(
-            front.written(at, title: "assign it back to `" + name + "`", words: name + " @ ", statement: true, certainty: .guess)
+            front.written(
+                at,
+                title: "assign it back to `" + name + "`",
+                words: name + " @ ",
+                statement: true,
+                certainty: .guess
+            )
         )
     else
         d.message @ d.message + " — write `_ = …` to discard it on purpose"
@@ -162,44 +153,8 @@ function discarded_value(got: str, fallible: bool, readings: Readings, span: tok
     )
     return d
 
-# Whether the line begins with one of the four tokens that begin a value
-# AND go on with one, `-`, `.`, `(`, `[`, so it may be the rest of the line
-# above (panel 181, item 5; defect 120); its first character read whole.
-function continues_above(span: token.Span, text: str) -> bool
-    at = front.before(text, at: span.start)
-    first = bytes.char_at(text, at.opening)
-    return at.begins_line && (first == "-" || first == "." || first == "(" || first == "[")
-
-# Whether the message's first repair writes the value back into its place,
-# `xs @ …`: a `T?` names the place wherever there is one, any other value
-# where the place is the reading it leads with and the line is not the rest
-# of the one above. The never-re-bound verdict on the place's cell waits on
-# this answer (`check/kept_cells.hero`, defect 630), so it is read off the
-# same facts `discarded_value` reads.
-function writes_back(fallible: bool, readings: Readings, span: token.Span, text: str) -> bool
-    if readings.place.is_err()
-        return false
-
-    if fallible
-        return true
-    return main_reading(readings) == "place" && !continues_above(span, text: text)
-
-# The reading the message leads with, most likely first: a value a function
-# ends on is what it returns, a `bool` in a test is what it asserts, and a
-# value of a place's own type is what the place was meant to keep.
-function main_reading(readings: Readings) -> str
-    if readings.returns
-        return "return"
-
-    if readings.in_test && readings.decides
-        return "assert"
-
-    if !readings.place.is_err()
-        return "place"
-    return ""
-
 # Why `_ = ` is a guess where the message names no other repair.
-function second_thoughts(readings: Readings, reading: str) -> [str]
+function second_thoughts(readings: discard_readings.Readings, reading: str) -> [str]
     out: [str] @= []
 
     if reading != ""
@@ -293,7 +248,12 @@ function discarded_failure_parameter(got: str, span: token.Span) -> diag.Diagnos
         span: span
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "give it a name, and answer the error in the body", replacement: "", span: span, certainty: .guess)
+        diag.Fix(
+            title: "give it a name, and answer the error in the body",
+            replacement: "",
+            span: span,
+            certainty: .guess
+        )
     )
     return d
 
@@ -313,11 +273,17 @@ function bound_unit(name: str, span: token.Span) -> diag.Diagnostic
 test "a discarded value splits on the place it was computed from, and certainty follows"
     span = token.Span(start: 20, end: 30)
     text = "function main()\n    xs.push(4)\n"
-    bare = discarded_value(got: "[i64]", fallible: false, readings: no_readings(), span: span, text: text)
+    bare = discarded_value(
+        got: "[i64]",
+        fallible: false,
+        readings: discard_readings.no_readings(),
+        span: span,
+        text: text
+    )
     assert bare.fixes.len() == 1
     assert bare.fixes[0].certainty == .certain
     assert bare.fixes[0].span.start == 20 && bare.fixes[0].span.end == 20
-    kept: Readings @= no_readings()
+    kept: discard_readings.Readings @= discard_readings.no_readings()
     kept.place @ ok("xs")
     named = discarded_value(got: "[i64]", fallible: false, readings: kept, span: span, text: text)
     assert named.fixes.len() == 2
@@ -333,7 +299,7 @@ test "a line that begins like the rest of the line above takes only a guessed di
     paren = discarded_value(
         got: "i64",
         fallible: false,
-        readings: no_readings(),
+        readings: discard_readings.no_readings(),
         span: token.Span(start: 31, end: 32),
         text: text
     )
@@ -343,14 +309,14 @@ test "a line that begins like the rest of the line above takes only a guessed di
     minus = discarded_value(
         got: "i64",
         fallible: false,
-        readings: no_readings(),
+        readings: discard_readings.no_readings(),
         span: token.Span(start: 38, end: 40),
         text: text
     )
     assert minus.fixes[0].certainty == .guess
 
     # And the `y` it negates is the continuation's operand, not a place.
-    operand: Readings @= no_readings()
+    operand: discard_readings.Readings @= discard_readings.no_readings()
     operand.place @ ok("y")
     continued = discarded_value(
         got: "i64",
@@ -365,7 +331,7 @@ test "a line that begins like the rest of the line above takes only a guessed di
     alone = discarded_value(
         got: "i64",
         fallible: false,
-        readings: no_readings(),
+        readings: discard_readings.no_readings(),
         span: token.Span(start: 45, end: 46),
         text: text
     )
@@ -378,20 +344,20 @@ test "a line that begins like the rest of the line above takes only a guessed di
 test "a bool, a line in a test and a function's last line each take `_ = ` as a guess"
     span = token.Span(start: 20, end: 26)
     text = "function main()\n    x == 5\n"
-    decides: Readings @= no_readings()
+    decides: discard_readings.Readings @= discard_readings.no_readings()
     decides.decides @ true
     comparison = discarded_value(got: "bool", fallible: false, readings: decides, span: span, text: text)
     assert comparison.fixes.len() == 1
     assert comparison.fixes[0].certainty == .guess
     assert comparison.notes.len() == 1
-    asserted: Readings @= decides
+    asserted: discard_readings.Readings @= decides
     asserted.in_test @ true
     lost = discarded_value(got: "bool", fallible: false, readings: asserted, span: span, text: text)
     assert lost.fixes.len() == 2
     assert lost.fixes[0].replacement == "assert "
     assert lost.fixes[0].certainty == .guess
     assert lost.fixes[1].certainty == .guess
-    ending: Readings @= no_readings()
+    ending: discard_readings.Readings @= discard_readings.no_readings()
     ending.tail @ true
     ending.returns @ true
     ended = discarded_value(got: "i64", fallible: false, readings: ending, span: span, text: text)
@@ -405,11 +371,17 @@ test "a bool, a line in a test and a function's last line each take `_ = ` as a 
 test "an arm's value is discarded in a block under the arm, and returned where it stands"
     text = "function main()\n    match n\n        0 => f(0)\n"
     span = token.Span(start: 41, end: 45)
-    in_arm = discarded_value(got: "i64", fallible: false, readings: no_readings(), span: span, text: text)
+    in_arm = discarded_value(
+        got: "i64",
+        fallible: false,
+        readings: discard_readings.no_readings(),
+        span: span,
+        text: text
+    )
     assert in_arm.fixes[0].certainty == .certain
     assert in_arm.fixes[0].span.start == 40 && in_arm.fixes[0].span.end == 41
     assert in_arm.fixes[0].replacement == "\n            _ = "
-    ending: Readings @= no_readings()
+    ending: discard_readings.Readings @= discard_readings.no_readings()
     ending.tail @ true
     ending.returns @ true
     returned = discarded_value(got: "i64", fallible: false, readings: ending, span: span, text: text)
@@ -421,11 +393,11 @@ test "an arm's value is discarded in a block under the arm, and returned where i
 test "a discarded FALLIBLE offers no `_ = ` at all, and says what answers an error instead"
     span = token.Span(start: 20, end: 30)
     text = "function main()\n    xs.push(4)\n"
-    bare = discarded_value(got: "()?", fallible: true, readings: no_readings(), span: span, text: text)
+    bare = discarded_value(got: "()?", fallible: true, readings: discard_readings.no_readings(), span: span, text: text)
     assert bare.fixes.len() == 0
     assert bare.notes.len() == 1
     assert bare.message == "this line's value has type `()?` and nothing receives it, and `_ = …` will not do either: a `T?` may not be discarded"
-    kept: Readings @= no_readings()
+    kept: discard_readings.Readings @= discard_readings.no_readings()
     kept.place @ ok("xs")
     named = discarded_value(got: "[i64]?", fallible: true, readings: kept, span: span, text: text)
     assert named.fixes.len() == 1

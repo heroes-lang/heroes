@@ -5,7 +5,7 @@
 # the file can write, read from the tree and never invented.
 #
 # Asked by two lines' messages, one rule in one place: `use rebel`, an entry
-# named whole with no brackets (`module/package_told.whole_entry`, defect
+# named whole with no brackets (`module/bare_entry.whole_entry`, defect
 # 2394), and `use <rebel>` alone, which the parser refuses before any
 # catalogue is read (`package_mark.hero`, `package_wants_a_module`). The
 # parser said `parse` was a file of the package, whatever the package held

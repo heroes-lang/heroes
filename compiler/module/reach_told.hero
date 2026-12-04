@@ -1,0 +1,83 @@
+# A name only modules out of a file's reach declare (defect 2379; spec § 1,
+# panel 235's R16): told with each module and why no `use` of the file can
+# name it, never a near name's rename, which points away from the cause.
+# Asked by `resolve/qualified.hero`'s `elsewhere` alone, once no module the
+# file can name declares the name.
+#
+# Out of `module/diagnostics.hero` since 2026-12-03, along the seam
+# `module/binding_taken.hero` took before it: the one module diagnostic whose
+# message is built from where each module stands, the program's, a package's
+# its catalogue does not list, or one private to another, when defect 2881's
+# formatter took that file past §11's 300 lines. Its lists are written as
+# that file writes every list, `diagnostics.listed`.
+
+use diag
+use module/diagnostics
+use module/placed
+use placed_use
+use source
+use token
+
+# A name only modules no `use` of this file can name declare (defect 2379):
+# `mine()` in a file of the package `rebel` where the program's own
+# `other/strings` alone declares `mine`. It was told `unknown_name` with a near
+# name's rename and a note on binding C, both pointing away from the cause.
+# Each module is named by its identity with why no line of `from` reaches
+# it, in three groups: the program's, which no file of a package names (spec
+# § 1: a package's `use` starts at its own root, and its brackets name the
+# entries of its own catalogue); a package's that `from`'s package lists in no
+# catalogue of its own; one private to another (panel 235's R16), the one
+# group whose module `placed.written_in` spells, the line being there and
+# refused. No fix: where the declaration should stand is the author's choice.
+function out_of_reach(name: str, modules: [str], s: source.Source, from: str, span: token.Span) -> diag.Diagnostic
+    program: [str] @= []
+    packaged: [str] @= []
+    held: [str] @= []
+    owners: [str] @= []
+
+    for module in modules
+        if placed.written_in(s.reached.aliases, from: from, module: module) != ""
+            held @ held.push(module)
+            owners @ owners.push(placed_use.internal_owner(module))
+        else if placed.is_package(module)
+            packaged @ packaged.push(module)
+        else
+            program @ program.push(module)
+
+    said: [str] @= []
+
+    if program.len() > 0
+        said @ said.push(
+            diagnostics.listed(program) + " " + counted(program, one: "is a module", many: "are modules") + " of the program, and no file of the package `" + placed.entry_of(from) + "` names a module of the program that uses it"
+        )
+
+    if packaged.len() > 0
+        said @ said.push(
+            diagnostics.listed(packaged) + " " + counted(packaged, one: "is a module of a package", many: "are modules of packages") + " that the package `" + placed.entry_of(from) + "` lists in no catalogue of its own"
+        )
+
+    for at in range(from: 0, to: held.len())
+        said @ said.push("`" + held[at] + "` is private to `" + owners[at] + "`")
+
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "unknown_name",
+        message: "nothing named `" + name + "` is in scope, and no `use` of this file can name a module declaring it: " + said.join("; "),
+        span: span
+    )
+
+    if program.len() + packaged.len() > 0
+        d.notes @ d.notes.push(
+            "inside a package a `use` starts at the package's own root, and its angle brackets name the entries of the package's own catalogue (spec § 1): what a package calls is declared in the package itself or in a package its catalogue lists"
+        )
+
+    if held.len() > 0
+        d.notes @ d.notes.push(
+            placed_use.PRIVATE_RULE + ": name what its owner offers instead"
+        )
+    return d
+
+# `one` for a single module, `many` for several.
+function counted(modules: [str], one: str, many: str) -> str
+    if modules.len() == 1
+        return one
+    return many

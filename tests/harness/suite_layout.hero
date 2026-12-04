@@ -604,16 +604,29 @@ constant CEILING: i64
 # every flag and command row past 120 columns, and `commands()` is the one
 # table the argv parser and the help both read (CLAUDE.md §10), so a cut
 # would put one table in two files.
+# **Two rows raised and one gone on 2026-12-03, for defect 2881** (batch 40,
+# lane b40-split-back), each measured by this suite's counter: 2881's
+# formatter opens an argument or an element whose own line would pass 120
+# columns, and it grew three files of this table with no code added.
+# `compiler/ir/flatten.hero` 1297 -> **1321**: two calls of `one_argument`,
+# eleven arguments each, opened one a line; the knot has no leaf of that size
+# to give, its map naming `bind_payload` alone outside the ring.
+# `compiler/grammar_expr.hero` 1085 -> **1095**: two `ast.Expr` and one
+# `ast.Arm` opened; the knot's one leaf of that size, its precedence table, is
+# read by its path by the `grammar` suite and `layout_top.hero`. And
+# `compiler/ir/mono.hero`'s row, 390, is gone: what one instance is,
+# `instantiate`, `apply` and `substituted_calls`, left for
+# `ir/mono_subst.hero`, which reads no record of the queue, so the cut makes
+# no ring, and the driver measures 299.
 constant DECIDED: [str]
     [
         "compiler/check/walk.hero 1821"
         "compiler/print/fmt.hero 1175"
-        "compiler/ir/flatten.hero 1297"
-        "compiler/grammar_expr.hero 1085"
+        "compiler/ir/flatten.hero 1321"
+        "compiler/grammar_expr.hero 1095"
         "compiler/ir/print.hero 470"
         "compiler/ast.hero 553"
         "compiler/check/table.hero 419"
-        "compiler/ir/mono.hero 390"
         "compiler/emit/ctype.hero 404"
         "compiler/emit/structural.hero 335"
         "compiler/emit/gate.hero 365"
@@ -1451,7 +1464,12 @@ test "the ceiling is per file, and a decided file keeps its own"
     # and `cli/table.hero` arrives, an ADDITION, the
     # argv table the formatter opened from 246 lines to 413 with no code
     # added. The reason is above DECIDED.
-    assert DECIDED.len() == 21
+    #
+    # and `ir/mono.hero` (defect 2881, batch 40)
+    # leaves, its substitution cut out to `ir/mono_subst.hero` and the driver
+    # under §11's own 300, a REMOVAL, the ratchet working. The reason is
+    # above DECIDED.
+    assert DECIDED.len() == 20
 
 # DEFECT 209, held as a test (2026-10-04): a narrowed walk that selects no
 # module records nothing, where it read one pass, and one that selects a module

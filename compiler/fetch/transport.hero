@@ -18,17 +18,8 @@
 # source that stops answering ends the fetch instead of holding it;
 # `--max-filesize`, the caller's bound, curl's exit 63; and `--write-out
 # %{http_code}`, so a 404 is told apart from a network that did not answer.
-# git: `protocol.allow=never` with `https` and `file` allowed, so git itself
-# refuses every other protocol, a redirect's included; `http.sslVerify=true`,
-# whatever a user's configuration says; `http.lowSpeedLimit=1` with
-# `http.lowSpeedTime=60`, curl's stall bound in git's words;
-# `transfer.fsckObjects=true`, so an object git would refuse to hold, a tree
-# naming `..` or `.git` among them, is refused as it arrives. And
-# `GIT_TERMINAL_PROMPT=0` with `GCM_INTERACTIVE=never` given to git at its
-# start (panel 242's R6), so a source asking for a password fails at once
-# instead of waiting for one; each only where the user's environment does not
-# hold it, since a value the user set is theirs (`unprompted`), and this
-# process's own environment is never written.
+# What git is given at every run, its settings and its environment, is
+# `fetch/git_given.hero`'s, said there.
 #
 # **A missing program is told by name, exit 2** (R10's note for row 83): a
 # `heroes` that cannot start `git` says `git` and what it is needed for. Every
@@ -42,6 +33,7 @@ use cli/read_back
 use cli/stands
 use cli/strings
 use fetch/address
+use fetch/git_given
 use fetch/git_words
 use fetch/made_repo
 use fetch/told
@@ -131,26 +123,6 @@ function local_said(path: str, shown: str) -> str
         .other     => return "`" + shown + "` is " + stands.said(path) + ", where a file was asked for"
         .unknown   => return "`" + shown + "` could not be asked what it is" + os_reason.because()
 
-# git's settings for every command it runs here, before its own words.
-function settings(tools: Tools) -> [str]
-    return [
-        tools.git
-        "-c"
-        "protocol.allow=never"
-        "-c"
-        "protocol.https.allow=always"
-        "-c"
-        "protocol.file.allow=always"
-        "-c"
-        "http.sslVerify=true"
-        "-c"
-        "http.lowSpeedLimit=1"
-        "-c"
-        "http.lowSpeedTime=60"
-        "-c"
-        "transfer.fsckObjects=true"
-    ]
-
 # git run with `words` after its settings, what it prints written into `out`;
 # a run that fails is told with git's own words under the code `failed_as`:
 # `unreachable` for a source on the network, `absent` for a local one, which
@@ -160,10 +132,10 @@ function git_ran(tools: Tools, words: [str], out: str, scratch: str, failed_as: 
     said_path = scratch + "/git-said.txt"
     ran = process.run_given(
         program: tools.git,
-        words: strings.with_all(list: settings(tools), more: words),
+        words: strings.with_all(list: git_given.settings(tools.git), more: words),
         out: out,
         err: said_path,
-        given: unprompted()
+        given: git_given.unprompted()
     )
 
     if !ran.started
@@ -176,16 +148,6 @@ function git_ran(tools: Tools, words: [str], out: str, scratch: str, failed_as: 
         return ok()
     git_said = strings.trimmed(read_back.words(said_path).default(""))
     return fail(code: failed_as, msg: "`git " + verb_of(words) + "` exited " + ran.code.to_str() + ": " + git_said)
-
-# What git is given so that it asks nothing of a person, git's own prompt
-# and Git Credential Manager's (panel 242's R6, its third choice): each only
-# where the user's environment does not hold it, empty included, so a
-# `GIT_TERMINAL_PROMPT=1` the user set keeps git asking (Go's correction in
-# its issue 12706, as panel 242's historian read it).
-function unprompted() -> [process.Variable]
-    return environment.unless_set(
-        [process.Variable(name: "GIT_TERMINAL_PROMPT", value: "0"), process.Variable(name: "GCM_INTERACTIVE", value: "never")]
-    )
 
 # The command a run of git's `words` names: the first word after git's own
 # options, `-C <folder>` and `--git-dir=<folder>`.
@@ -451,13 +413,3 @@ test "a file address outside the program's repository, or through a link below i
             .ok _  => assert false
             .err e => assert e.msg == "`file://../linked/a.txt` reaches its folder through the link `" + root.top + "/linked`, and a `file://` source is read through no link, which could name a place outside the program's repository"
     assert !process.remove_tree(SCRATCH).is_err()
-
-test "git is given its two quiet words, each only where the user's environment does not hold it (feature 2424)"
-    wanted: [process.Variable] @= []
-
-    if !environment.is_set("GIT_TERMINAL_PROMPT")
-        wanted @ wanted.push(process.Variable(name: "GIT_TERMINAL_PROMPT", value: "0"))
-
-    if !environment.is_set("GCM_INTERACTIVE")
-        wanted @ wanted.push(process.Variable(name: "GCM_INTERACTIVE", value: "never"))
-    assert unprompted() == wanted
