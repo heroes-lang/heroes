@@ -208,7 +208,15 @@ function op_bytes(op: ui.Op) -> [u8]?
             if !(s.width > 0.0)
                 return fail(code: failure.INVALID, msg: f"a stroke {s.width} wide: its width is above 0")
             return ok(
-                bytes.concat([shape_bytes(s.shape)?, [0x21], real(s.width, what: "a stroke's width")?, [cap_of(s.cap), join_of(s.join)], color_bytes(s.color)])
+                bytes.concat(
+                    [
+                        shape_bytes(s.shape)?
+                        [0x21]
+                        real(s.width, what: "a stroke's width")?
+                        [cap_of(s.cap), join_of(s.join)]
+                        color_bytes(s.color)
+                    ]
+                )
             )
         .clip c => return ok(bytes.concat([shape_bytes(c.shape)?, [0x22, rule_of(c.even_odd)]]))
         .text t =>
@@ -221,7 +229,18 @@ function op_bytes(op: ui.Op) -> [u8]?
                 return fail(code: failure.INVALID, msg: f"a font family of {family.len()} bytes: at most 65535")
             style = rule_of(t.bold) + 2 * rule_of(t.italic)
             return ok(
-                bytes.concat([[0x30], reals([t.x, t.y, t.size], what: "a text's number")?, [style], color_bytes(t.color), bytes.encode_u16_le(to_u16(family.len()).must()), bytes.encode_u32_le(to_u32(words.len()).must()), family, words])
+                bytes.concat(
+                    [
+                        [0x30]
+                        reals([t.x, t.y, t.size], what: "a text's number")?
+                        [style]
+                        color_bytes(t.color)
+                        bytes.encode_u16_le(to_u16(family.len()).must())
+                        bytes.encode_u32_le(to_u32(words.len()).must())
+                        family
+                        words
+                    ]
+                )
             )
         .picture p =>
             if !image.is_valid(p.img)
@@ -243,7 +262,15 @@ function op_bytes(op: ui.Op) -> [u8]?
                 )
             rgba = image.convert(p.img, to: .rgba)
             return ok(
-                bytes.concat([[0x31], reals([p.x, p.y, p.width, p.height], what: "a picture's number")?, bytes.encode_u32_le(to_u32(rgba.width).must()), bytes.encode_u32_le(to_u32(rgba.height).must()), rgba.pixels])
+                bytes.concat(
+                    [
+                        [0x31]
+                        reals([p.x, p.y, p.width, p.height], what: "a picture's number")?
+                        bytes.encode_u32_le(to_u32(rgba.width).must())
+                        bytes.encode_u32_le(to_u32(rgba.height).must())
+                        rgba.pixels
+                    ]
+                )
             )
         .save        => return ok([0x01])
         .restore     => return ok([0x02])
@@ -440,7 +467,15 @@ function pointer_told(app: ui.App, id: i64, taken: [i64]) -> ui.Event?
     if held.len() != 4
         return fail(code: failure.FAILED, msg: f"a pointer event of area {id} carried {held.len()} bytes, not 4")
     return ok(
-        pointer_event(check.widget_of(app, id: id), phase: phase_of(to_i64(held[0]).must()), x: to_f64(taken[2]) / 64.0, y: to_f64(taken[3]) / 64.0, button: button_of(to_i64(held[1]).must()), clicks: to_i64(held[2]).must(), held: to_i64(held[3]).must())
+        pointer_event(
+            check.widget_of(app, id: id),
+            phase: phase_of(to_i64(held[0]).must()),
+            x: to_f64(taken[2]) / 64.0,
+            y: to_f64(taken[3]) / 64.0,
+            button: button_of(to_i64(held[1]).must()),
+            clicks: to_i64(held[2]).must(),
+            held: to_i64(held[3]).must()
+        )
     )
 
 # The `.key` event the system told for area `id`, `taken` its four numbers,
@@ -474,7 +509,12 @@ function key_told(app: ui.App, id: i64, taken: [i64]) -> ui.Event?
         alt: modifiers / 4 % 2 == 1
     )
     return ok(
-        .key(widget: check.widget_of(app, id: id), phase: phase, shortcut: shortcut, typed: bytes.to_text(held.slice(from: at + 1, to: held.len()))?)
+        .key(
+            widget: check.widget_of(app, id: id),
+            phase: phase,
+            shortcut: shortcut,
+            typed: bytes.to_text(held.slice(from: at + 1, to: held.len()))?
+        )
     )
 
 ## Tests
@@ -505,7 +545,13 @@ test "encode: every operation written out as its display list, byte by byte (cat
     assert encode([.clip(shape: .ellipse(x: 1.0, y: 1.0, width: 1.0, height: 1.0), even_odd: true)]).must() == [0x10, 0x17, 0, 0, 0x80, 0x3f, 0, 0, 0x80, 0x3f, 0, 0, 0x80, 0x3f, 0, 0, 0x80, 0x3f, 0x22, 1]
 
     line: ui.Shape = .path(
-        steps: [.move_to(x: 1.0, y: 1.0), .line_to(x: 1.0, y: 1.0), .quad_to(control_x: 1.0, control_y: 1.0, x: 1.0, y: 1.0), .curve_to(first_x: 1.0, first_y: 1.0, second_x: 1.0, second_y: 1.0, x: 1.0, y: 1.0), .close]
+        steps: [
+            .move_to(x: 1.0, y: 1.0)
+            .line_to(x: 1.0, y: 1.0)
+            .quad_to(control_x: 1.0, control_y: 1.0, x: 1.0, y: 1.0)
+            .curve_to(first_x: 1.0, first_y: 1.0, second_x: 1.0, second_y: 1.0, x: 1.0, y: 1.0)
+            .close
+        ]
     )
     written = encode([.stroke(shape: line, color: red, width: 1.0, cap: .round, join: .bevel)]).must()
     assert written.len() == 1 + 1 + 8 + 1 + 8 + 1 + 16 + 1 + 24 + 1 + 1 + 4 + 2 + 4
@@ -565,23 +611,73 @@ test "point: the pointer's acts in a drawing area told as `.pointer` with their 
     seen: [ui.Event] @= []
     ui.inject(
         @app,
-        input: .point(widget: area, phase: .enter, x: 3.5, y: 4.25, button: .none, clicks: 0, primary: false, shift: false, alt: false)
+        input: .point(
+            widget: area,
+            phase: .enter,
+            x: 3.5,
+            y: 4.25,
+            button: .none,
+            clicks: 0,
+            primary: false,
+            shift: false,
+            alt: false
+        )
     ).must()
     ui.inject(
         @app,
-        input: .point(widget: area, phase: .down, x: 10.0, y: 20.0, button: .left, clicks: 2, primary: true, shift: false, alt: true)
+        input: .point(
+            widget: area,
+            phase: .down,
+            x: 10.0,
+            y: 20.0,
+            button: .left,
+            clicks: 2,
+            primary: true,
+            shift: false,
+            alt: true
+        )
     ).must()
     ui.inject(
         @app,
-        input: .point(widget: area, phase: .drag, x: 90.5, y: -3.0, button: .left, clicks: 0, primary: false, shift: true, alt: false)
+        input: .point(
+            widget: area,
+            phase: .drag,
+            x: 90.5,
+            y: -3.0,
+            button: .left,
+            clicks: 0,
+            primary: false,
+            shift: true,
+            alt: false
+        )
     ).must()
     ui.inject(
         @app,
-        input: .point(widget: area, phase: .up, x: 90.5, y: -3.0, button: .right, clicks: 1, primary: false, shift: false, alt: false)
+        input: .point(
+            widget: area,
+            phase: .up,
+            x: 90.5,
+            y: -3.0,
+            button: .right,
+            clicks: 1,
+            primary: false,
+            shift: false,
+            alt: false
+        )
     ).must()
     ui.inject(
         @app,
-        input: .point(widget: area, phase: .exit, x: 101.0, y: 5.0, button: .none, clicks: 0, primary: false, shift: false, alt: false)
+        input: .point(
+            widget: area,
+            phase: .exit,
+            x: 101.0,
+            y: 5.0,
+            button: .none,
+            clicks: 0,
+            primary: false,
+            shift: false,
+            alt: false
+        )
     ).must()
 
     while seen.len() < 5
@@ -608,7 +704,17 @@ test "point: the pointer's acts in a drawing area told as `.pointer` with their 
     ui.set_enabled(@app, widget: area, on: false).must()
     ui.inject(
         @app,
-        input: .point(widget: area, phase: .move, x: 1.0, y: 1.0, button: .none, clicks: 0, primary: false, shift: false, alt: false)
+        input: .point(
+            widget: area,
+            phase: .move,
+            x: 1.0,
+            y: 1.0,
+            button: .none,
+            clicks: 0,
+            primary: false,
+            shift: false,
+            alt: false
+        )
     ).must()
     assert fixture.code_of(ui.wait(@app, within: time.nanoseconds(0))) == ui.CLOSED
     ui.close(@app).must()
@@ -680,7 +786,59 @@ test "canvas: on the native side a drawing replayed by the system, read back pix
     ui.draw(
         @app,
         widget: area,
-        ops: [.fill(shape: .rect(x: 2.0, y: 2.0, width: 10.0, height: 10.0), color: red, even_odd: false), .fill(shape: .ellipse(x: 16.0, y: 2.0, width: 20.0, height: 10.0), color: blue, even_odd: false), .stroke(shape: .path(steps: [.move_to(x: 40.0, y: 7.0), .line_to(x: 58.0, y: 7.0)]), color: green, width: 4.0, cap: .butt, join: .miter), .picture(x: 2.0, y: 20.0, width: 8.0, height: 8.0, img: top_red_bottom_blue), .text(x: 16.0, y: 18.0, size: 12.0, text: "Hi", family: "", bold: true, italic: false, color: black), .save, .translate(dx: 60.0, dy: 25.0), .scale(sx: 2.0, sy: 2.0), .fill(shape: .rect(x: -2.0, y: -2.0, width: 4.0, height: 4.0), color: image.Color(r: 255, g: 0, b: 255, a: 255), even_odd: false), .restore, .save, .translate(dx: 70.0, dy: 10.0), .rotate(radians: 0.7853981633974483), .fill(shape: .rect(x: -5.0, y: -5.0, width: 10.0, height: 10.0), color: image.Color(r: 0, g: 255, b: 255, a: 255), even_odd: false), .restore, .save, .clip(shape: .rect(x: 2.0, y: 40.0, width: 20.0, height: 10.0), even_odd: false), .fill(shape: .rect(x: 0.0, y: 35.0, width: 80.0, height: 25.0), color: white, even_odd: false), .restore, .fill(shape: .path(steps: [.move_to(x: 60.0, y: 40.0), .line_to(x: 78.0, y: 40.0), .line_to(x: 78.0, y: 58.0), .line_to(x: 60.0, y: 58.0), .close, .move_to(x: 64.0, y: 44.0), .line_to(x: 74.0, y: 44.0), .line_to(x: 74.0, y: 54.0), .line_to(x: 64.0, y: 54.0), .close]), color: red, even_odd: true)]
+        ops: [
+            .fill(shape: .rect(x: 2.0, y: 2.0, width: 10.0, height: 10.0), color: red, even_odd: false)
+            .fill(shape: .ellipse(x: 16.0, y: 2.0, width: 20.0, height: 10.0), color: blue, even_odd: false)
+            .stroke(
+                shape: .path(steps: [.move_to(x: 40.0, y: 7.0), .line_to(x: 58.0, y: 7.0)]),
+                color: green,
+                width: 4.0,
+                cap: .butt,
+                join: .miter
+            )
+            .picture(x: 2.0, y: 20.0, width: 8.0, height: 8.0, img: top_red_bottom_blue)
+            .text(x: 16.0, y: 18.0, size: 12.0, text: "Hi", family: "", bold: true, italic: false, color: black)
+            .save
+            .translate(dx: 60.0, dy: 25.0)
+            .scale(sx: 2.0, sy: 2.0)
+            .fill(
+                shape: .rect(x: -2.0, y: -2.0, width: 4.0, height: 4.0),
+                color: image.Color(r: 255, g: 0, b: 255, a: 255),
+                even_odd: false
+            )
+            .restore
+            .save
+            .translate(dx: 70.0, dy: 10.0)
+            .rotate(radians: 0.7853981633974483)
+            .fill(
+                shape: .rect(x: -5.0, y: -5.0, width: 10.0, height: 10.0),
+                color: image.Color(r: 0, g: 255, b: 255, a: 255),
+                even_odd: false
+            )
+            .restore
+            .save
+            .clip(shape: .rect(x: 2.0, y: 40.0, width: 20.0, height: 10.0), even_odd: false)
+            .fill(shape: .rect(x: 0.0, y: 35.0, width: 80.0, height: 25.0), color: white, even_odd: false)
+            .restore
+            .fill(
+                shape: .path(
+                    steps: [
+                        .move_to(x: 60.0, y: 40.0)
+                        .line_to(x: 78.0, y: 40.0)
+                        .line_to(x: 78.0, y: 58.0)
+                        .line_to(x: 60.0, y: 58.0)
+                        .close
+                        .move_to(x: 64.0, y: 44.0)
+                        .line_to(x: 74.0, y: 44.0)
+                        .line_to(x: 74.0, y: 54.0)
+                        .line_to(x: 64.0, y: 54.0)
+                        .close
+                    ]
+                ),
+                color: red,
+                even_odd: true
+            )
+        ]
     ).must()
     shot = ui.snapshot(@app, widget: area).must()
     assert pixel(shot, x: 6, y: 6) == [255, 0, 0, 255] && pixel(shot, x: 14, y: 14) == [0, 0, 0, 0]
@@ -706,7 +864,13 @@ test "canvas: on the native side a drawing replayed by the system, read back pix
     ui.draw(
         @app,
         widget: area,
-        ops: [.fill(shape: .rect(x: 0.0, y: 0.0, width: 80.0, height: 60.0), color: image.Color(r: 10, g: 20, b: 30, a: 128), even_odd: false)]
+        ops: [
+            .fill(
+                shape: .rect(x: 0.0, y: 0.0, width: 80.0, height: 60.0),
+                color: image.Color(r: 10, g: 20, b: 30, a: 128),
+                even_odd: false
+            )
+        ]
     ).must()
     washed = pixel(ui.snapshot(@app, widget: area).must(), x: 40, y: 30)
     assert washed[3] == 128 && washed[0] >= 9 && washed[0] <= 11 && washed[2] >= 29 && washed[2] <= 31
@@ -760,16 +924,17 @@ function stray(e: ui.Event, given: [ui.Event]) -> bool
     return true
 
 # The next event of `app` that is not `stray` of `given`, each waited for up
-# to two seconds; after sixteen strays in a row, the next event whatever it
-# is, so the case's assertion names it.
+# to the fixture's patience and never by one window (defect 3063); after
+# sixteen strays in a row, the next event whatever it is, so the case's
+# assertion names it.
 function next_given(@app: ui.App, given: [ui.Event]) -> ui.Event
     for _ in range(from: 0, to: 16)
-        e = ui.wait(@app, within: time.seconds(2)).must()
+        e = fixture.first_event(@app).must()
 
         if !stray(e, given: given)
             return e
 
-    return ui.wait(@app, within: time.seconds(2)).must()
+    return fixture.first_event(@app).must()
 
 test "point and press_key: on the native side a press, a drag and a release sent through the window's own events, a move, an entry and an exit, and keys pressed with the area holding them, told with the point, the button, the clicks, the keys held and what each types (catalogue DR02, DR03)"
     if hero_ui.native_here() == 0
@@ -789,24 +954,184 @@ test "point and press_key: on the native side a press, a drag and a release sent
     left: ui.PointerButton = .left
     still: ui.PointerButton = .none
     steps: [ui.Input] = [
-        .point(widget: area, phase: .down, x: 12.5, y: 7.25, button: left, clicks: 1, primary: false, shift: true, alt: false)
-        .point(widget: area, phase: .drag, x: 40.0, y: 30.0, button: left, clicks: 0, primary: false, shift: false, alt: false)
-        .point(widget: area, phase: .up, x: 40.0, y: 30.0, button: left, clicks: 1, primary: false, shift: false, alt: false)
-        .point(widget: area, phase: .down, x: 20.0, y: 20.0, button: .right, clicks: 2, primary: false, shift: false, alt: false)
-        .point(widget: area, phase: .up, x: 20.0, y: 20.0, button: .right, clicks: 1, primary: false, shift: false, alt: false)
-        .point(widget: area, phase: .enter, x: 1.0, y: 2.0, button: still, clicks: 0, primary: false, shift: false, alt: false)
-        .point(widget: area, phase: .move, x: 5.5, y: 6.5, button: still, clicks: 0, primary: true, shift: false, alt: false)
-        .point(widget: area, phase: .exit, x: -4.0, y: 6.5, button: still, clicks: 0, primary: false, shift: false, alt: false)
+        .point(
+            widget: area,
+            phase: .down,
+            x: 12.5,
+            y: 7.25,
+            button: left,
+            clicks: 1,
+            primary: false,
+            shift: true,
+            alt: false
+        )
+        .point(
+            widget: area,
+            phase: .drag,
+            x: 40.0,
+            y: 30.0,
+            button: left,
+            clicks: 0,
+            primary: false,
+            shift: false,
+            alt: false
+        )
+        .point(
+            widget: area,
+            phase: .up,
+            x: 40.0,
+            y: 30.0,
+            button: left,
+            clicks: 1,
+            primary: false,
+            shift: false,
+            alt: false
+        )
+        .point(
+            widget: area,
+            phase: .down,
+            x: 20.0,
+            y: 20.0,
+            button: .right,
+            clicks: 2,
+            primary: false,
+            shift: false,
+            alt: false
+        )
+        .point(
+            widget: area,
+            phase: .up,
+            x: 20.0,
+            y: 20.0,
+            button: .right,
+            clicks: 1,
+            primary: false,
+            shift: false,
+            alt: false
+        )
+        .point(
+            widget: area,
+            phase: .enter,
+            x: 1.0,
+            y: 2.0,
+            button: still,
+            clicks: 0,
+            primary: false,
+            shift: false,
+            alt: false
+        )
+        .point(
+            widget: area,
+            phase: .move,
+            x: 5.5,
+            y: 6.5,
+            button: still,
+            clicks: 0,
+            primary: true,
+            shift: false,
+            alt: false
+        )
+        .point(
+            widget: area,
+            phase: .exit,
+            x: -4.0,
+            y: 6.5,
+            button: still,
+            clicks: 0,
+            primary: false,
+            shift: false,
+            alt: false
+        )
     ]
     expected: [ui.Event] = [
-        .pointer(widget: area, phase: .down, x: 12.5, y: 7.25, button: left, clicks: 1, primary: false, shift: true, alt: false)
-        .pointer(widget: area, phase: .drag, x: 40.0, y: 30.0, button: left, clicks: 0, primary: false, shift: false, alt: false)
-        .pointer(widget: area, phase: .up, x: 40.0, y: 30.0, button: left, clicks: 1, primary: false, shift: false, alt: false)
-        .pointer(widget: area, phase: .down, x: 20.0, y: 20.0, button: .right, clicks: 2, primary: false, shift: false, alt: false)
-        .pointer(widget: area, phase: .up, x: 20.0, y: 20.0, button: .right, clicks: 1, primary: false, shift: false, alt: false)
-        .pointer(widget: area, phase: .enter, x: 1.0, y: 2.0, button: still, clicks: 0, primary: false, shift: false, alt: false)
-        .pointer(widget: area, phase: .move, x: 5.5, y: 6.5, button: still, clicks: 0, primary: true, shift: false, alt: false)
-        .pointer(widget: area, phase: .exit, x: -4.0, y: 6.5, button: still, clicks: 0, primary: false, shift: false, alt: false)
+        .pointer(
+            widget: area,
+            phase: .down,
+            x: 12.5,
+            y: 7.25,
+            button: left,
+            clicks: 1,
+            primary: false,
+            shift: true,
+            alt: false
+        )
+        .pointer(
+            widget: area,
+            phase: .drag,
+            x: 40.0,
+            y: 30.0,
+            button: left,
+            clicks: 0,
+            primary: false,
+            shift: false,
+            alt: false
+        )
+        .pointer(
+            widget: area,
+            phase: .up,
+            x: 40.0,
+            y: 30.0,
+            button: left,
+            clicks: 1,
+            primary: false,
+            shift: false,
+            alt: false
+        )
+        .pointer(
+            widget: area,
+            phase: .down,
+            x: 20.0,
+            y: 20.0,
+            button: .right,
+            clicks: 2,
+            primary: false,
+            shift: false,
+            alt: false
+        )
+        .pointer(
+            widget: area,
+            phase: .up,
+            x: 20.0,
+            y: 20.0,
+            button: .right,
+            clicks: 1,
+            primary: false,
+            shift: false,
+            alt: false
+        )
+        .pointer(
+            widget: area,
+            phase: .enter,
+            x: 1.0,
+            y: 2.0,
+            button: still,
+            clicks: 0,
+            primary: false,
+            shift: false,
+            alt: false
+        )
+        .pointer(
+            widget: area,
+            phase: .move,
+            x: 5.5,
+            y: 6.5,
+            button: still,
+            clicks: 0,
+            primary: true,
+            shift: false,
+            alt: false
+        )
+        .pointer(
+            widget: area,
+            phase: .exit,
+            x: -4.0,
+            y: 6.5,
+            button: still,
+            clicks: 0,
+            primary: false,
+            shift: false,
+            alt: false
+        )
     ]
     told: [ui.Event] @= []
 

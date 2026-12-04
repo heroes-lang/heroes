@@ -349,7 +349,18 @@ function valued(app: ui.App, widget: ui.Widget, kind: i64) -> model.Node?
     return check.node_kind(
         app,
         widget: widget,
-        kinds: [hero_ui.HERO_UI_SLIDER, hero_ui.HERO_UI_SPIN, hero_ui.HERO_UI_PROGRESS, hero_ui.HERO_UI_SPLIT_ROW, hero_ui.HERO_UI_SPLIT_COLUMN, hero_ui.HERO_UI_DATE_PICKER, hero_ui.HERO_UI_TIME_PICKER, hero_ui.HERO_UI_DATE_TIME_PICKER, hero_ui.HERO_UI_CALENDAR, hero_ui.HERO_UI_COLOR_WELL],
+        kinds: [
+            hero_ui.HERO_UI_SLIDER
+            hero_ui.HERO_UI_SPIN
+            hero_ui.HERO_UI_PROGRESS
+            hero_ui.HERO_UI_SPLIT_ROW
+            hero_ui.HERO_UI_SPLIT_COLUMN
+            hero_ui.HERO_UI_DATE_PICKER
+            hero_ui.HERO_UI_TIME_PICKER
+            hero_ui.HERO_UI_DATE_TIME_PICKER
+            hero_ui.HERO_UI_CALENDAR
+            hero_ui.HERO_UI_COLOR_WELL
+        ],
         what: "a slider, a spin, a progress bar, a split, a picker, a calendar or a colour well"
     )
 
@@ -452,7 +463,16 @@ function chooser(app: ui.App, widget: ui.Widget) -> model.Node?
     return check.node_kind(
         app,
         widget: widget,
-        kinds: [hero_ui.HERO_UI_LIST, hero_ui.HERO_UI_LIST_MULTIPLE, hero_ui.HERO_UI_COMBO, hero_ui.HERO_UI_EDITABLE_COMBO, hero_ui.HERO_UI_RADIO_GROUP, hero_ui.HERO_UI_TABS, hero_ui.HERO_UI_TABLE, hero_ui.HERO_UI_TREE],
+        kinds: [
+            hero_ui.HERO_UI_LIST
+            hero_ui.HERO_UI_LIST_MULTIPLE
+            hero_ui.HERO_UI_COMBO
+            hero_ui.HERO_UI_EDITABLE_COMBO
+            hero_ui.HERO_UI_RADIO_GROUP
+            hero_ui.HERO_UI_TABS
+            hero_ui.HERO_UI_TABLE
+            hero_ui.HERO_UI_TREE
+        ],
         what: "a list, a combo box, an editable combo box, a radio group, tabs, a table or a tree"
     )
 
@@ -762,8 +782,8 @@ test "set_role: on the native side the About, Settings and Quit items take their
     ui.set_enabled(@app, widget: settings, on: true).must()
     ui.inject(@app, input: .choose_menu(item: about)).must()
     ui.inject(@app, input: .choose_menu(item: quit)).must()
-    first = ui.wait(@app, within: time.seconds(2)).must()
-    second = ui.wait(@app, within: time.seconds(2)).must()
+    first = fixture.first_event(@app).must()
+    second = fixture.first_event(@app).must()
     assert first == .menu_chosen(item: about)
     assert second == .menu_chosen(item: quit)
     ui.set_role(@app, item: about, role: .plain).must()
@@ -829,8 +849,8 @@ test "password_field and set_moving: on the native side a masked field set, type
     assert ui.text_of(app, widget: secret).must() == "first"
     ui.inject(@app, input: .type_text(widget: secret, text: "second")).must()
     ui.inject(@app, input: .submit(widget: secret)).must()
-    assert ui.wait(@app, within: time.seconds(2)).must() == .text_changed(widget: secret, text: "second")
-    assert ui.wait(@app, within: time.seconds(2)).must() == .submitted(widget: secret)
+    assert fixture.first_event(@app).must() == .text_changed(widget: secret, text: "second")
+    assert fixture.first_event(@app).must() == .submitted(widget: secret)
     assert ui.text_of(app, widget: secret).must() == "second"
     ui.set_moving(@app, widget: bar, on: true).must()
     _ = ui.wait(@app, within: time.milliseconds(100)).is_err()
@@ -966,11 +986,11 @@ test "editable_combo: on the native side the system's field typed into and its l
     first = ui.text_of(app, widget: combo).must()
     first_chosen = ui.selection_of(app, widget: combo).must()
     ui.inject(@app, input: .type_text(widget: combo, text: "12")).must()
-    typed = ui.wait(@app, within: time.seconds(2)).must()
+    typed = fixture.first_event(@app).must()
     chosen_by_typing = ui.selection_of(app, widget: combo).must()
     ui.inject(@app, input: .choose(widget: combo, indices: [0])).must()
-    picked = ui.wait(@app, within: time.seconds(2)).must()
-    then_text = ui.wait(@app, within: time.seconds(2)).must()
+    picked = fixture.first_event(@app).must()
+    then_text = fixture.first_event(@app).must()
     after_pick = ui.text_of(app, widget: combo).must()
     ui.set_items(@app, widget: combo, items: ["8", "9"]).must()
     kept = ui.text_of(app, widget: combo).must()
@@ -1027,7 +1047,7 @@ test "spin: on the native side the system's field and arrows, a number stepped t
     count = offered.must()
     first = ui.value_of(app, widget: count).must()
     ui.inject(@app, input: .slide(widget: count, value: 8)).must()
-    stepped = ui.wait(@app, within: time.seconds(2)).must()
+    stepped = fixture.first_event(@app).must()
     after_step = ui.value_of(app, widget: count).must()
     ui.set_value(@app, widget: count, value: 30).must()
     nothing = ui.wait(@app, within: time.milliseconds(100))
