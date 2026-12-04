@@ -81,10 +81,7 @@ function checks(build_dir: str, runtime_hint: str?, aside: str?) -> [Check]
     if !swift.is_err()
         out @ out.push(swift.must())
 
-    # `ok` only where `uname -m` answered (defect 3086; it was `ok` of any).
-    arch = doctor_asks.capture(program: "uname", words: ["uname", "-m"], scratch: scratch)
-    arch_said = doctor_asks.told(arch, otherwise: "unknown: `uname` is not on this machine")
-    out @ out.push(Check(name: "arch", ok: !arch.is_err(), detail: arch_said))
+    out @ out.push(arch_row(scratch: scratch, uname: "uname"))
     out @ out.push(runtime_row(runtime_hint))
     tool = archiver_row(runtime_hint: runtime_hint, scratch: scratch)
 
@@ -112,6 +109,14 @@ function checks(build_dir: str, runtime_hint: str?, aside: str?) -> [Check]
         detail @ build_dir + "/ writable"
     out @ out.push(Check(name: "build cache", ok: cache_ok, detail: detail))
     return out
+
+# The architecture's row (defect 3086): the architecture this compiler was
+# built for, the runtime's answer (`doctor_asks.architecture`), `uname` the
+# program asked for a note beside it.
+function arch_row(scratch: str?, uname: str) -> Check
+    match doctor_asks.architecture(scratch: scratch, uname: uname)
+        .ok said => return Check(name: "arch", ok: true, detail: said)
+        .err e   => return Check(name: "arch", ok: false, detail: e.msg)
 
 # The runtime — found by searching, so doctor is the place that says which
 # candidate won. A hint that cannot be read is named, never passed over for
@@ -499,7 +504,8 @@ test "doctor writes nothing in a placed package's tree, and its other rows are a
 
     # Every row a probe answers says it was not asked: the platform's linker
     # row and, on macOS, the swiftc row among them (defect 3083: the linker's
-    # was a row named `linker` until then, its platform asked of `uname`).
+    # was a row named `linker` until then, its platform asked of `uname`). The
+    # arch row is the runtime's, asked of no program (defect 3086).
     darwin = process.exe_suffix() != ".exe" && doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: ok("build")).default("") == "Darwin"
     swift: i64 @= 0
 
@@ -509,6 +515,8 @@ test "doctor writes nothing in a placed package's tree, and its other rows are a
     for one in unasked
         if one.name == "runtime"
             assert one.ok
+        else if one.name == "arch"
+            assert one.ok && one.detail == doctor_asks.built_for()
         else if one.name != "build cache"
             assert one.detail == "not asked: no folder"
             assert !one.ok
@@ -558,28 +566,64 @@ test "the swiftc row never says swiftc is not found where `xcode-select` named n
     assert swift_without(folder).detail == "not asked: no folder"
     assert doctor_asks.told(failed, otherwise: "not found — run `xcode-select --install`") == "`xcode-select -p` exited 2, saying `xcode-select: error: unable to get active developer directory` on its errors"
 
-# Defect 3086: the architecture's row is `ok` only where `uname -m` answered.
-# Where it could not be asked, here no folder for its answer being made, it
-# fails, saying why; on a machine whose `uname` answers, as every machine
-# these tests run on, it is `ok` with that answer.
-test "the arch row is ok only where `uname -m` answered (defect 3086)"
+# Defect 3086: the architecture's row is the architecture this compiler was
+# built for, the runtime's answer, `ok` with no `uname` to ask: none where the
+# row looks, as on a PATH holding none, a Windows prompt's; no folder for its
+# answer made; and, off Windows, which starts no script by its first line, one
+# stranded there, its `#!` program missing. Until then each read `FAIL` and
+# `heroes doctor` exited 2. A `uname` that names another architecture, a
+# program compiled here, is a note beside the runtime's name, never the row's
+# verdict; and where this machine's `uname -m` answers, it names the runtime's.
+test "the arch row is the runtime's architecture, ok with no `uname` or a stranded one (defect 3086)"
     dir = "build/selftest-doctor-3086"
     assert !process.remove_tree(dir).is_err()
     assert !process.mkdir_all(dir).is_err()
     assert !write_file(path: dir + "/a-file", text: "x").is_err()
-    shut = row_named(
-        rows: checks(build_dir: dir + "/a-file/build", runtime_hint: ok(""), aside: ok("build")),
-        name: "arch"
-    ).must()
-    made = "could not create the directory " + dir + "/a-file/build: "
-    assert !shut.ok
-    assert shut.detail.len() > made.len() && shut.detail.slice(from: 0, to: made.len()) == made
+    built = doctor_asks.built_for()
+    assert built != ""
+    no_folder: str? = fail(code: "unasked", msg: "not asked: no folder")
+    rows: [Check] @= [
+        arch_row(scratch: ok(dir), uname: dir + "/uname")
+        arch_row(scratch: ok(dir + "/a-file/answers"), uname: "uname")
+        arch_row(scratch: no_folder, uname: "uname")
+    ]
+
+    if process.exe_suffix() != ".exe"
+        stranded = dir + "/stranded-uname"
+        assert !write_file(path: stranded, text: "#!/nonexistent/heroes-no-shell\necho x\n").is_err()
+        made = process.run(
+            program: "chmod",
+            words: ["chmod", "755", stranded],
+            out: process.discard(),
+            err: process.discard()
+        )
+        assert made.started && made.code == 0
+        rows @ rows.push(arch_row(scratch: ok(dir), uname: stranded))
+
+    for row in rows
+        assert row.name == "arch" && row.ok && row.detail == built
+
+    unit = dir + "/vax.c"
+    liar = dir + "/vax" + process.exe_suffix()
+    assert !write_file(path: unit, text: "#include <stdio.h>\nint main(void) { return puts(\"vax\") < 0; }\n").is_err()
+    compiled = process.run(
+        program: "clang",
+        words: ["clang", unit, "-o", liar],
+        out: process.discard(),
+        err: process.discard()
+    )
+    assert compiled.started && compiled.code == 0
+    noted = arch_row(scratch: ok(dir), uname: liar)
+    assert noted.ok && noted.detail == built + ", the architecture this compiler was built for; `uname -m` answers vax"
     world = doctor_asks.capture(program: "uname", words: ["uname", "-m"], scratch: ok("build"))
-    here = row_named(rows: checks(build_dir: "build", runtime_hint: ok(""), aside: ok("build")), name: "arch").must()
-    assert here.ok == !world.is_err()
 
     if !world.is_err()
-        assert here.detail == world.must()
+        assert doctor_asks.same_architecture(built: built, said: world.must())
+        here = row_named(
+            rows: checks(build_dir: "build", runtime_hint: ok(""), aside: ok("build")),
+            name: "arch"
+        ).must()
+        assert here.ok && here.detail == built
     assert !process.remove_tree(dir).is_err()
 
 # Defect 3083: the linker's row and the swiftc row are the system's this
