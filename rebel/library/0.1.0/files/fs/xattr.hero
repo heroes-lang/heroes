@@ -39,6 +39,7 @@ use fs
 use fs/xattr/hero_xattr
 use fs/xattr/internal/calls
 use fs/xattr/internal/fixture
+use fs/xattr/internal/whys
 
 ## Codes
 
@@ -641,3 +642,10 @@ test "copy: a note carried to a file's copy"
             assert read(path: to, name: "user.notes").must() == octets.from_text("checked")
 
     fs.remove_all(dir).must()
+
+# Lane b41-errno-files: every reason a call of `hero_xattr.h` fails for is a
+# row of the floor's one table, its kind and its words beside it, and the
+# walk makes each row this machine can make, feeds the rest by its number,
+# and asserts each code and each message whole (`fs/xattr/internal/whys`).
+test "the xattr floor's one table: every reason a call fails for is walked, made where this machine makes it and fed by its number where it cannot, its code and words asserted (lane b41-errno-files)"
+    assert whys.walked_all()

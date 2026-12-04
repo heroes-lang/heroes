@@ -119,10 +119,34 @@ function words_of(kind: i64, number: i64) -> str
     return f"the system refused it, its number {number}"
 
 # The failure of `asked` where a call of the floor answered -1: its kind as a
-# code, and what the system found in words.
+# code, and the words of its reason, a row of the floor's one table (lane
+# b41-errno-files), or the kind's own words where the floor names no reason.
 function failed<T>(asked: str) -> T?
     kind = hero_xattr.last_error()
-    return fail(code: code_of(kind), msg: f"{asked}: {words_of(kind: kind, number: hero_xattr.last_os_error())}")
+    number = hero_xattr.last_os_error()
+    why = hero_xattr.last_why()
+
+    if why == 0
+        return fail(code: code_of(kind), msg: f"{asked}: {words_of(kind: kind, number: number)}")
+    return fail(code: code_of(kind), msg: f"{asked}: {said(why: why, number: number)}")
+
+# The words of the reason `why`, a row of the floor's one table, the
+# platform's number `number` in them; "" where this platform holds no row for
+# it.
+function said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_xattr.why_words(why: why, number: number, @none, n: 0)
+
+    if need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_xattr.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
 
 # The bytes of a list of names (`name` empty) or of one value, read once and
 # asked again with more room where they did not fit.
