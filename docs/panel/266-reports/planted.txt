@@ -1,0 +1,10 @@
+21:19:17
+internal error: the platform layer did not compile
+compiling the platform layer's hero_printing failed:
+/Users/joseph/Temp/heroes/heroes-lang/.claude/worktrees/lane-p266/build/p266-repro/runtime/platform/hero_printing.c:2599:2: error: "planted by panel 266's coordinator: this member does not compile here"
+ 2599 | #error "planted by panel 266's coordinator: this member does not compile here"
+      |  ^
+1 error generated.
+
+error: no platform layer
+build exit=2
