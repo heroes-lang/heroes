@@ -27,6 +27,7 @@ use check/layer_header
 use cli/flags
 use cli/io
 use cli/layer
+use cli/layer_refused
 use cli/layer_swift
 use cli/libraries
 use cli/link
@@ -45,8 +46,11 @@ use token
 # The platform layer's archive for a build of the program whose declarations
 # are `decls`, holding the Swift members its groups reach; its failure told as
 # the runtime object's is (`cli/produce.hero`, defect 134): a member clang
-# refused is the compiler's, *internal error* with clang's words; any other
-# failure is the machine's, said as itself by the caller.
+# refused is the machine's, its member, where clang stopped and its words
+# told, at exit 2 (`cli/layer_refused.hero`, panel 266's R2; until then
+# *internal error* with clang's words); any other failure is the machine's,
+# said as itself by the caller, and a clang refusal no member carries is the
+# compiler's.
 #
 # **None where no group of the program says `layer`** (panel 260; design.md
 # §1.11): the layer is linked into a program that says it needs it, by a group
@@ -70,6 +74,10 @@ function for_build(t: toolchain.Toolchain, level: str, sanitize: bool, s: source
     match made
         .ok words => return ok(words)
         .err e =>
+            if e.code == layer_refused.CODE
+                io.eprint(text: layer_refused.told(s, carried: e.msg))
+                return fail(code: "failed", msg: "no platform layer")
+
             if e.code == "clang"
                 io.eprint(text: "internal error: the platform layer did not compile\n" + e.msg)
                 return fail(code: "failed", msg: "no platform layer")
