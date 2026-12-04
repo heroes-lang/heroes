@@ -76,6 +76,14 @@ int64_t hero_frame_probes_asked(void);
  * Bound by `compiler/cli/flags.hero`. */
 int64_t hero_frame_records_asked(void);
 
+/* 1 where this runtime is compiled for an Apple system, whose linker and C
+ * libraries come with the Command Line Tools and whose `xcrun` clang reads
+ * `SDKROOT`, and 0 elsewhere (defect 3083, `parts/run.c`, bound by
+ * `compiler/cli/doctor_asks.hero`): the compile's answer, as
+ * `hero_run_exe_suffix` answers Windows, which no `uname` that cannot start
+ * can take away. */
+int64_t hero_apple_system(void);
+
 /* The binary32 nearest a decimal's value, read once in the C locale
  * (`parts/f32-literal.c`, bound by `compiler/emit/literal.hero`, defect 2276): what an
  * `f32` literal holds. A double narrowed to a float rounds twice, and at a

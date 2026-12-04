@@ -87,7 +87,10 @@
  * process's `PATH`, so `HERO_PROC_NOT_FOUND` is told by the start on every C
  * library, also one whose `posix_spawn` reports a failed `execve` only as a
  * child that exits 127. With a folder the path found is written whole, since
- * the child reads it after it has entered the folder.
+ * the child reads it after it has entered the folder. And a file found that
+ * the system then answers `ENOENT` or `ENOTDIR` for is no missing program but
+ * one whose interpreter is missing, `HERO_PROC_NO_INTERPRETER`, the file kept
+ * for `hero_proc_last_found` (defect 3075, `hero_proc_fail_absent`).
  *
  * DARWIN HAS NO CALL THAT MAKES A PIPE CLOSE-ON-EXEC IN ONE STEP, so between
  * `pipe` and `fcntl` another thread's child could inherit an end and hold it
@@ -316,6 +319,15 @@ static hero_proc_slots hero_proc_table;
 
 static _Thread_local int64_t hero_proc_kind;
 static _Thread_local int64_t hero_proc_os;
+
+#if !defined(_WIN32)
+/* The file the last start found and could not start, where it failed
+ * `HERO_PROC_NO_INTERPRETER` (defect 3075): room for every path the launch
+ * hands the system. `hero_proc_last_found` reads it only while the last
+ * failure is that one, so no other failure need clear it. */
+static _Thread_local char hero_proc_found[2 * HERO_PROC_PATH_ROOM];
+static _Thread_local size_t hero_proc_found_length;
+#endif
 
 #if defined(_WIN32)
 static SRWLOCK hero_proc_lock = SRWLOCK_INIT;
@@ -1552,6 +1564,38 @@ static bool hero_proc_resolve(const char *program, bool whole, char *out, size_t
     return true;
 }
 
+/* **A START THE SYSTEM ANSWERED `ENOENT` OR `ENOTDIR` IS NO MISSING PROGRAM
+ * WHERE ITS FILE IS THERE** (defect 3075, 2026-12-04). POSIX's `execve`
+ * answers `ENOENT` for a file whose interpreter is not there, a script's `#!`
+ * program or an ELF program's loader, exactly as for no file (Linux's
+ * execve(2): "The file pathname or a script or ELF interpreter does not
+ * exist"), and `ENOTDIR` where the interpreter's path runs through a file:
+ * measured on this Mac, a script of mode 755 opening `#!/nonexistent/...`
+ * answers 2 and one opening `#!/etc/hosts/sh` 20. The search found `path` a
+ * moment before, and where `stat` finds it there still the start is told
+ * `HERO_PROC_NO_INTERPRETER`, the file kept for `hero_proc_last_found`;
+ * Rebel's `not_found` said *nothing that runs is at* it until then. A spawn
+ * that sets the child's folder answers `ENOENT` for a folder gone since it was
+ * asked as well, so the folder is asked again first, its failure the folder's
+ * (`hero_proc_folder_ok` sets it); and `stat` follows a link, so a link to
+ * nothing is no file. `failed` is the system's answer, kept as its number. */
+static void hero_proc_fail_absent(const char *path, const char *where, int failed) {
+    struct stat is;
+
+    if (where != NULL && !hero_proc_folder_ok(where)) {
+        return;
+    }
+    if (stat(path, &is) != 0) {
+        hero_proc_failed_with((int64_t)failed);
+        return;
+    }
+    size_t length = strlen(path);
+
+    hero_proc_fail(HERO_PROC_NO_INTERPRETER, (int64_t)failed);
+    memcpy(hero_proc_found, path, length);
+    hero_proc_found_length = length;
+}
+
 /* Whether a spawn's file actions can name the child's folder here. */
 static bool hero_proc_spawn_enters(void) {
 #if defined(HERO_PROC_SPAWN_FOLDER_DARWIN)
@@ -1906,6 +1950,8 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
             hero_proc_fail(HERO_PROC_NOT_A_DIRECTORY, (int64_t)failed);
         } else if (stage == HERO_PROC_STAGE_GROUP) {
             hero_proc_fail(HERO_PROC_DENIED, (int64_t)failed);
+        } else if (stage == HERO_PROC_STAGE_PROGRAM && (failed == ENOENT || failed == ENOTDIR)) {
+            hero_proc_fail_absent(path, where, failed);
         } else {
             hero_proc_failed_with((int64_t)failed);
         }
@@ -2829,4 +2875,20 @@ int64_t hero_proc_last_error(void) {
 
 int64_t hero_proc_last_os_error(void) {
     return hero_proc_os;
+}
+
+int64_t hero_proc_last_found(void *buffer, uint64_t count) {
+#if defined(_WIN32)
+    (void)buffer;
+    (void)count;
+    return 0;
+#else
+    if (hero_proc_kind != HERO_PROC_NO_INTERPRETER) {
+        return 0;
+    }
+    if (buffer != NULL && (uint64_t)hero_proc_found_length <= count) {
+        memcpy(buffer, hero_proc_found, hero_proc_found_length);
+    }
+    return (int64_t)hero_proc_found_length;
+#endif
 }

@@ -80,8 +80,11 @@ function checks(build_dir: str, runtime_hint: str?, aside: str?) -> [Check]
 
     if !swift.is_err()
         out @ out.push(swift.must())
+
+    # `ok` only where `uname -m` answered (defect 3086; it was `ok` of any).
     arch = doctor_asks.capture(program: "uname", words: ["uname", "-m"], scratch: scratch)
-    out @ out.push(Check(name: "arch", ok: true, detail: doctor_asks.told(arch, otherwise: "unknown")))
+    arch_said = doctor_asks.told(arch, otherwise: "unknown: `uname` is not on this machine")
+    out @ out.push(Check(name: "arch", ok: !arch.is_err(), detail: arch_said))
     out @ out.push(runtime_row(runtime_hint))
     tool = archiver_row(runtime_hint: runtime_hint, scratch: scratch)
 
@@ -137,14 +140,14 @@ function archiver_row(runtime_hint: str?, scratch: str?) -> Check?
     runtime = runtime_places.located(hint)?
     machine = doctor_asks.capture(program: "clang", words: ["clang", "-dumpmachine"], scratch: scratch)
 
+    # A clang that did not start is the clang row's to tell (defect 3074),
+    # never this row's a second time.
     if machine.is_err()
-        return ok(
-            Check(
-                name: "archiver",
-                ok: false,
-                detail: doctor_asks.told(machine, otherwise: "not asked: clang named no target")
-            )
-        )
+        detail: str @= "not asked: clang named no target"
+
+        if doctor_asks.unasked(machine)
+            detail @ doctor_asks.told(machine, otherwise: detail)
+        return ok(Check(name: "archiver", ok: false, detail: detail))
     said = archiver.archiver_said(runtime: runtime, target: machine.must(), scratch: scratch)
 
     detail = match said
@@ -154,23 +157,18 @@ function archiver_row(runtime_hint: str?, scratch: str?) -> Check?
     return ok(Check(name: "archiver", ok: !said.is_err(), detail: detail))
 
 # Where the linker and the C libraries live, asked as each platform's
-# toolchain answers it (defect 336). **Windows is asked first, and by the
-# runtime** (`exe_suffix()`, the question `link_flags.link_flags` asks): its shell
-# may have no `uname` at all, and Git's answers `MINGW64_NT-…`, which read as
-# Linux and drew Linux's `cc` row and advice, FAIL on the Windows box where
-# `heroes build` built and ran programs (panel 191's compiler-engineer). The
-# other two keep the words they had: `uname -s` asked, a fact about the
-# machine in hand rather than a premise about which platforms exist.
+# toolchain answers it (defect 336). **The platform is the runtime's, never
+# `uname`'s**: Windows by `exe_suffix()`, the question `link_flags.link_flags`
+# asks, whose shell may have no `uname` and Git's answers `MINGW64_NT-…`, read
+# as Linux's `cc` row and advice, FAIL on the Windows box (panel 191's
+# compiler-engineer); an Apple system by `doctor_asks.apple_system()`, where a
+# `uname -s` that could not answer drew that row on a Mac too (defect 3083).
+# Every other system is asked `cc`.
 function linker_home(scratch: str?) -> Check
     if process.exe_suffix() == ".exe"
         return msvc_row(doctor_asks.links_here(scratch: scratch, source: doctor_asks.LINK_PROBE))
-    system = doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: scratch)
 
-    # Which platform's question is unknown where nothing could be asked.
-    if doctor_asks.unasked(system)
-        return Check(name: "linker", ok: false, detail: doctor_asks.told(system, otherwise: ""))
-
-    if system.default("unknown") == "Darwin"
+    if doctor_asks.apple_system()
         clt = doctor_asks.capture(program: "xcode-select", words: ["xcode-select", "-p"], scratch: scratch)
         return Check(
             name: "xcode CLT",
@@ -193,18 +191,12 @@ function linker_home(scratch: str?) -> Check
 function swift_row(scratch: str?) -> Check?
     none: Check? = fail(code: "none", msg: "no member of the platform layer is Swift off macOS")
 
-    if process.exe_suffix() == ".exe"
-        return none
-    system = doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: scratch)
-
-    if system.default("") != "Darwin"
+    if process.exe_suffix() == ".exe" || !doctor_asks.apple_system()
         return none
     clt = doctor_asks.capture(program: "xcode-select", words: ["xcode-select", "-p"], scratch: scratch)
 
     if clt.is_err()
-        return ok(
-            Check(name: "swiftc", ok: false, detail: "not found, there being no Command Line Tools — " + SWIFT_ADVICE)
-        )
+        return ok(swift_without(clt))
     said = doctor_asks.capture(program: "xcrun", words: ["xcrun", "swiftc", "--version"], scratch: scratch)
     return ok(
         Check(
@@ -213,6 +205,29 @@ function swift_row(scratch: str?) -> Check?
             detail: doctor_asks.told(said, otherwise: "not found — " + SWIFT_ADVICE)
         )
     )
+
+# The swiftc row where `xcode-select` named no folder, swiftc never asked: not
+# started, which the row above tells (defect 3074); not on this machine, or
+# started and named none, which the row above tells too, with the way to the
+# Command Line Tools (defect 3085); and any other reason in its own words.
+# Until defect 3074 a stranded `xcode-select` was told *not found, there being
+# no Command Line Tools* on a Mac that had them, and until defect 3085 so were
+# one that exited 1 and one not on the PATH.
+function swift_without(clt: str?) -> Check
+    if doctor_asks.unstarted(clt)
+        return Check(
+            name: "swiftc",
+            ok: false,
+            detail: "not asked: `xcode-select` could not be started, as the row above says"
+        )
+
+    if doctor_asks.nowhere(clt) || doctor_asks.ran_failed(clt)
+        return Check(
+            name: "swiftc",
+            ok: false,
+            detail: "not asked: `xcode-select -p` named no folder, as the row above says — " + SWIFT_ADVICE
+        )
+    return Check(name: "swiftc", ok: false, detail: doctor_asks.told(clt, otherwise: ""))
 
 constant SWIFT_ADVICE: str
     "the platform layer compiles its Swift members with it, for a program that reaches CryptoKit's ciphers or AppKit's windows; the Command Line Tools carry it: `xcode-select --install`"
@@ -229,7 +244,7 @@ function msvc_row(linked: str?) -> Check
     match linked
         .ok said => return Check(name: "MSVC", ok: true, detail: said)
         .err e =>
-            if e.code == "unasked"
+            if e.code == "unasked" || e.code == "unstarted"
                 return Check(name: "MSVC", ok: false, detail: e.msg)
             return Check(name: "MSVC", ok: false, detail: e.msg + " — " + MSVC_ADVICE)
 
@@ -482,14 +497,114 @@ test "doctor writes nothing in a placed package's tree, and its other rows are a
     none: str? = fail(code: "unasked", msg: "not asked: no folder")
     unasked = checks(build_dir: build, runtime_hint: ok(""), aside: none)
 
-    for one in unasked
-        if one.name == "clang" || one.name == "arch" || one.name == "linker" || one.name == "MSVC" || one.name == "archiver"
-            assert one.detail == "not asked: no folder"
-            assert one.name == "arch" || !one.ok
+    # Every row a probe answers says it was not asked: the platform's linker
+    # row and, on macOS, the swiftc row among them (defect 3083: the linker's
+    # was a row named `linker` until then, its platform asked of `uname`).
+    darwin = process.exe_suffix() != ".exe" && doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: ok("build")).default("") == "Darwin"
+    swift: i64 @= 0
 
+    if darwin
+        swift @ 1
+
+    for one in unasked
         if one.name == "runtime"
             assert one.ok
+        else if one.name != "build cache"
+            assert one.detail == "not asked: no folder"
+            assert !one.ok
 
-    assert unasked.len() == 6
+    assert unasked.len() == 6 + swift
+    assert darwin == (unasked[1].name == "xcode CLT" && unasked[2].name == "swiftc")
     assert !process.path_exists(build)
     assert !process.remove_tree(root).is_err()
+
+# Defect 3074: a program a row asks that did not start is told by why, which
+# its probe words (`doctor_asks.refused_start`), and the rows that depend on
+# it say so rather than its absence: the swiftc row is not asked where
+# `xcode-select` did not start, never *there being no Command Line Tools*, and
+# the MSVC row tells clang's start without the advice to install the Build
+# Tools.
+test "a row whose program did not start says why, and the rows after it never say it is absent (defect 3074)"
+    unstarted: str? = fail(
+        code: "unstarted",
+        msg: "xcode-select is on this machine, at `/x/xcode-select`, and could not be started"
+    )
+    none: str? = fail(code: "none", msg: "xcode-select is not on this machine")
+    assert swift_without(unstarted).detail == "not asked: `xcode-select` could not be started, as the row above says"
+    assert !swift_without(unstarted).ok
+    assert swift_without(none).detail == "not asked: `xcode-select -p` named no folder, as the row above says — " + SWIFT_ADVICE
+    assert doctor_asks.told(unstarted, otherwise: "not found") == "xcode-select is on this machine, at `/x/xcode-select`, and could not be started"
+    assert doctor_asks.told(none, otherwise: "not found") == "not found"
+    clang: str? = fail(code: "unstarted", msg: "clang could not be started, so nothing was linked")
+    assert msvc_row(clang).detail == "clang could not be started, so nothing was linked"
+    assert !strings.holds(text: msvc_row(clang).detail, needle: "Visual Studio")
+
+# Defect 3085: where `xcode-select` named no folder, because it is not on this
+# machine or ran and named none, swiftc was never asked, and its row says so
+# with the way to the Command Line Tools, never *not found*; a reason nothing
+# was asked is told in its own words.
+test "the swiftc row never says swiftc is not found where `xcode-select` named no folder (defect 3085)"
+    failed: str? = fail(
+        code: "failed",
+        msg: "`xcode-select -p` exited 2, saying `xcode-select: error: unable to get active developer directory` on its errors"
+    )
+    none: str? = fail(code: "none", msg: "xcode-select is not on this machine")
+
+    for clt in [failed, none]
+        assert !swift_without(clt).ok
+        assert swift_without(clt).detail == "not asked: `xcode-select -p` named no folder, as the row above says — " + SWIFT_ADVICE
+
+    folder: str? = fail(code: "unasked", msg: "not asked: no folder")
+    assert swift_without(folder).detail == "not asked: no folder"
+    assert doctor_asks.told(failed, otherwise: "not found — run `xcode-select --install`") == "`xcode-select -p` exited 2, saying `xcode-select: error: unable to get active developer directory` on its errors"
+
+# Defect 3086: the architecture's row is `ok` only where `uname -m` answered.
+# Where it could not be asked, here no folder for its answer being made, it
+# fails, saying why; on a machine whose `uname` answers, as every machine
+# these tests run on, it is `ok` with that answer.
+test "the arch row is ok only where `uname -m` answered (defect 3086)"
+    dir = "build/selftest-doctor-3086"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    assert !write_file(path: dir + "/a-file", text: "x").is_err()
+    shut = row_named(
+        rows: checks(build_dir: dir + "/a-file/build", runtime_hint: ok(""), aside: ok("build")),
+        name: "arch"
+    ).must()
+    made = "could not create the directory " + dir + "/a-file/build: "
+    assert !shut.ok
+    assert shut.detail.len() > made.len() && shut.detail.slice(from: 0, to: made.len()) == made
+    world = doctor_asks.capture(program: "uname", words: ["uname", "-m"], scratch: ok("build"))
+    here = row_named(rows: checks(build_dir: "build", runtime_hint: ok(""), aside: ok("build")), name: "arch").must()
+    assert here.ok == !world.is_err()
+
+    if !world.is_err()
+        assert here.detail == world.must()
+    assert !process.remove_tree(dir).is_err()
+
+# Defect 3083: the linker's row and the swiftc row are the system's this
+# compiler runs on, the runtime's answer, which `uname -s` names where it
+# answers, and never what an answer `uname` could not give stood for. Here no
+# folder for any answer can be made, so nothing is asked of `uname`; on a Mac
+# the row is still the Command Line Tools', never Linux's `cc` with its
+# *build-essential*, and the swiftc row is there.
+test "the linker's and swiftc's rows are the system's own where `uname` could not answer (defect 3083)"
+    dir = "build/selftest-doctor-3083"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    assert !write_file(path: dir + "/a-file", text: "x").is_err()
+    shut: str? = ok(dir + "/a-file/answers")
+    row = linker_home(scratch: shut)
+    system = doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: ok("build")).default("")
+    assert !row.ok
+
+    if process.exe_suffix() == ".exe"
+        assert row.name == "MSVC"
+    else if system == "Darwin"
+        assert row.name == "xcode CLT"
+        assert !strings.holds(text: row.detail, needle: "build-essential")
+        assert swift_row(scratch: shut).must().name == "swiftc"
+    else if system.len() > 0
+        assert row.name == "cc"
+        assert swift_row(scratch: shut).is_err()
+    assert !process.remove_tree(dir).is_err()

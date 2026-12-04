@@ -12,12 +12,26 @@
 # defect 2485 the probes made `build/` there before the cache's row was
 # asked, and the row said *nothing was written* beside the empty folder.
 
+use cli/clang_died
 use cli/environment
 use cli/os_reason
 use cli/process
 use cli/publish
 use cli/read_back
+use cli/stream_refused
 use module/reading
+
+extern "hero_compiler.h"
+    function hero_apple_system() -> i64
+
+# **Whether this compiler runs on an Apple system**, asked of the runtime it
+# was compiled with, as `process.exe_suffix` asks Windows (defect 3083). It
+# was `uname -s`, and a `uname` that could not answer, or none on the PATH,
+# was taken for another system: `heroes doctor` on a Mac asked Linux's `cc`
+# and advised *build-essential*, and a build under an `SDKROOT` past the room
+# started clang under it (`root_past.darwin`).
+function apple_system() -> bool
+    return hero_apple_system() == 1
 
 # Where the answers go where the build's cache may not be written: the
 # system's folder for temporary files, as its own variables name it. On
@@ -44,21 +58,77 @@ function aside() -> str?
         return ok(value)
     return ok("/tmp")
 
-# A row's words: what the program answered, the reason it was not asked
-# where it was not (`unasked`), or `otherwise` where it could not answer.
+# A row's words: what the program answered, or why it gave no answer in that
+# answer's own words: not asked (`unasked`), not started where it is there or
+# the machine refused it (`unstarted`, defect 3074), started and failed
+# (`failed`, defect 3085), or no folder for its answer made. `otherwise`, the
+# row's *not found* and its way to install, only where nothing of its name
+# stood where the start looked (`none`). Until defect 3085 every answer but
+# the first two was `otherwise`: a clang that ran and exited 1, and one whose
+# `build/` could not be made, were *not found — install a C toolchain*.
 function told(answer: str?, otherwise: str) -> str
     match answer
         .ok said => return said
         .err e =>
-            if e.code == "unasked"
-                return e.msg
-            return otherwise
+            if e.code == "none"
+                return otherwise
+            return e.msg
+
+# Whether `answer` is a probe's whose program is not on this machine.
+function nowhere(answer: str?) -> bool
+    match answer
+        .ok    => return false
+        .err e => return e.code == "none"
+
+# Whether `answer` is a probe's whose program started and gave no answer
+# (defect 3085).
+function ran_failed(answer: str?) -> bool
+    match answer
+        .ok    => return false
+        .err e => return e.code == "failed"
 
 # Whether `answer` is a probe's that was not asked, nothing given to write in.
 function unasked(answer: str?) -> bool
     match answer
         .ok    => return false
         .err e => return e.code == "unasked"
+
+# Whether `answer` is a probe's whose program did not start for a reason its
+# words tell (defect 3074).
+function unstarted(answer: str?) -> bool
+    match answer
+        .ok    => return false
+        .err e => return e.code == "unstarted"
+
+# **Why `program` did not start, as a row tells it** (defect 3074,
+# 2026-12-04). `none`, which the row tells as not found with its own way to
+# install it, only where nothing of that name stood where the start looked:
+# the system's 2 with no file the search found (defect 323's rule), or a
+# folder of its name, which is no program. `unstarted`, told in these words,
+# for a file that is there and could not start, named, a 2 being what it
+# needs to start missing and any other reason the machine refusing it (the
+# words `clang_asked` and `pkgconfig_answer` use since defect 3073); for a
+# file its answer goes to that could not be opened (defect 2858's words); and
+# for any other reason with no file, the machine refusing for its own. Until
+# then every start that failed was *the program is not on this machine*, and a
+# clang standing first on the PATH whose interpreter was missing, or of mode
+# 644, was told *not found — install a C toolchain*.
+function refused_start(program: str, ran: process.Ran) -> str?
+    if ran.stream >= 0
+        return fail(code: "unstarted", msg: stream_refused.said(ran: ran, program: program))
+
+    if ran.found.len() > 0 && !process.is_directory(ran.found)
+        return fail(
+            code: "unstarted",
+            msg: os_reason.found_unstarted(program: program, found: ran.found) + ": " + os_reason.told(ran.why) + " — " + os_reason.found_way(found: ran.found, why: ran.why)
+        )
+
+    if ran.why == 2 || ran.found.len() > 0
+        return fail(code: "none", msg: program + " is not on this machine")
+    return fail(
+        code: "unstarted",
+        msg: program + " could not be started: " + os_reason.told(ran.why) + " — any reason but 2 is the machine refusing to start it, for its own"
+    )
 
 # The first line of what a program said, or absent when it could not
 # run.
@@ -71,9 +141,14 @@ function unasked(answer: str?) -> bool
 # and the caller is the one command whose whole job is to tell an
 # author which of the two they are looking at.
 #
-# stderr is discarded rather than shown: a `--version` probe that
-# complains is a probe that failed, and its complaint is noise on a
-# report about the machine. The answer lands under a private name
+# **A program that started and gave no answer is told by what it did**
+# (defect 3085, 2026-12-04): its exit or the signal that ended it, with the
+# first line it wrote on its errors, which is kept for that alone; a silence;
+# or an answer that could not be read back. Each is `failed`, never `none`,
+# which until then they all were, and every row told them as *not found*: a
+# clang first on the PATH that ran, said `clang: broken` and exited 1 was
+# *not found — install a C toolchain*. An answer whose first line is blank is
+# no answer. The answer and the errors land under private names
 # (`cli/publish.hero`) in `scratch`, removed once read: it was
 # `build/doctor-out.txt` for every doctor in the tree until 2026-09-30
 # (defect 134), so two at once could read each other's `uname` as a clang
@@ -81,20 +156,45 @@ function unasked(answer: str?) -> bool
 function capture(program: str, words: [str], scratch: str?) -> str?
     dir = scratch?
     out_path = publish.private_name(dir + "/heroes-doctor-out.txt")
+    err_path = publish.private_name(dir + "/heroes-doctor-err.txt")
     process.mkdir_all(dir)?
-    ran = process.run(program: program, words: words, out: out_path, err: process.discard())
+    ran = process.run(program: program, words: words, out: out_path, err: err_path)
     said = read_back.words(out_path)
+    complaint = read_back.words(err_path).default("")
     publish.discard(out_path)
+    publish.discard(err_path)
 
     if !ran.started
-        return fail(code: "none", msg: "the program is not on this machine")
+        return refused_start(program: program, ran: ran)
+    asked = "`" + words.join(" ") + "`"
+
+    if ran.signal != 0
+        return fail(code: "failed", msg: asked + " was " + clang_died.ending(ran.signal) + on_errors(complaint))
 
     if ran.code != 0
-        return fail(code: "none", msg: "the command could not run")
+        return fail(code: "failed", msg: asked + " exited " + ran.code.to_str() + on_errors(complaint))
 
-    if said.is_err()
-        return fail(code: "none", msg: "nothing was said")
-    return ok(first_line(said.must()))
+    match said
+        .err e => return fail(code: "failed", msg: asked + " exited 0, and its answer could not be read back: " + e.msg)
+        .ok text =>
+            if first_line(text).len() == 0
+                return fail(code: "failed", msg: asked + " exited 0 and said nothing on its first line")
+            return ok(first_line(text))
+
+# The clause a failed probe's message ends with: the first line it wrote on
+# its errors that is not blank, or that it wrote none.
+function on_errors(complaint: str) -> str
+    run: [str] @= []
+
+    for ch in (complaint + "\n").chars()
+        if ch != "\n"
+            run @ run.push(ch)
+        else if trim_ends(run.join("")).len() > 0
+            return ", saying `" + trim_ends(run.join("")) + "` on its errors"
+        else
+            run @ []
+
+    return ", saying nothing on its errors"
 
 function first_line(text: str) -> str
     run: [str] @= []
@@ -146,6 +246,10 @@ function linked_and_ran(dir: str, source: str) -> str?
     built = process.run(program: "clang", words: ["clang", unit, "-o", binary], out: process.discard(), err: said)
 
     if !built.started
+        refused = refused_start(program: "clang", ran: built)
+
+        if unstarted(refused)
+            return fail(code: "unstarted", msg: told(refused, otherwise: "") + ", so nothing was linked")
         return fail(code: "none", msg: "clang is not on this machine, so nothing was linked")
 
     if built.code != 0
@@ -192,4 +296,142 @@ test "a probe answers from the folder it is given, and one given none says why (
     assert links_here(scratch: none, source: LINK_PROBE).is_err()
     assert !aside().is_err()
     assert aside().must() != ""
+    assert !process.remove_tree(dir).is_err()
+
+# Defect 3074: a probe whose program did not start is told by why. A name
+# nobody has is not found, the row's own words. And off Windows, which starts
+# no script by its first line, whose search names no file it found, and where
+# defect 2858's stream case is not asked either: a file the answer goes to
+# that could not be opened is told by that file (defect 2858's words); a
+# script of mode 755 whose interpreter is missing (2) and the same of mode 644
+# (13), each started by its path, are told by that file and why, never *not
+# found — install a C toolchain*; a folder of the program's name is no
+# program, and is not found.
+test "a program that is there and cannot start is told by its file and why, never as not found (defect 3074)"
+    dir = "build/selftest-doctor-asks-3074"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/clang-folder").is_err()
+    row = "not found — install a C toolchain"
+    absent = process.run(
+        program: "heroes-no-such-clang",
+        words: ["heroes-no-such-clang", "--version"],
+        out: process.discard(),
+        err: process.discard()
+    )
+    assert !absent.started && absent.found == ""
+    assert told(refused_start(program: "clang", ran: absent), otherwise: row) == row
+
+    if process.exe_suffix() == ".exe"
+        assert !process.remove_tree(dir).is_err()
+        return
+    lost = dir + "/no-such-folder/out.txt"
+    unopened = process.run(program: "clang", words: ["clang", "--version"], out: lost, err: process.discard())
+    assert !unopened.started && unopened.stream == 1
+    opening = "clang was not started: the file its output goes to, `" + lost + "`, could not be opened; "
+    stream = told(refused_start(program: "clang", ran: unopened), otherwise: row)
+    assert stream.len() > opening.len() && stream.slice(from: 0, to: opening.len()) == opening
+    tool = dir + "/clang"
+    assert !write_file(path: tool, text: "#!/nonexistent/heroes-no-shell\necho clang\n").is_err()
+    made = process.run(program: "chmod", words: ["chmod", "755", tool], out: process.discard(), err: process.discard())
+    assert made.started && made.code == 0
+    stranded = process.run(program: tool, words: [tool, "--version"], out: process.discard(), err: process.discard())
+    assert !stranded.started && stranded.why == 2 && stranded.found == tool
+    assert told(refused_start(program: "clang", ran: stranded), otherwise: row) == "clang is on this machine, at `" + tool + "`, and could not be started: the operating system's own reason is 2 — 2 of a file that is there is a file it needs to start that is missing, a script's interpreter or a program's loader: repair or replace `" + tool + "`"
+    assert unstarted(capture(program: tool, words: [tool, "--version"], scratch: ok(dir)))
+    made_644 = process.run(
+        program: "chmod",
+        words: ["chmod", "644", tool],
+        out: process.discard(),
+        err: process.discard()
+    )
+    assert made_644.started && made_644.code == 0
+    refused = process.run(program: tool, words: [tool, "--version"], out: process.discard(), err: process.discard())
+    assert !refused.started && refused.why == 13 && refused.found == tool
+    assert told(refused_start(program: "clang", ran: refused), otherwise: row) == "clang is on this machine, at `" + tool + "`, and could not be started: the operating system's own reason is 13 — the machine refused to start `" + tool + "`, for the reason that number names (13 is a file it may not run, on Linux and macOS): make it a program the machine starts"
+    folder = dir + "/clang-folder"
+    shelf = process.run(program: folder, words: [folder], out: process.discard(), err: process.discard())
+    assert !shelf.started && shelf.found == folder
+    assert told(refused_start(program: "clang", ran: shelf), otherwise: row) == row
+    assert !process.remove_tree(dir).is_err()
+
+# Defect 3085: a program that started and gave no answer is told by what it
+# did, never by the row's *not found*: its exit and the first line it wrote
+# on its errors, or its silence. Two programs of a few lines, compiled here,
+# answer as such a clang would on every platform. A folder for the answers
+# that could not be made is told by why; and off Windows, which starts no
+# script by its first line, an answer gone before it was read is told so.
+test "a probe that ran and gave no answer is told by what it did, never as not found (defect 3085)"
+    dir = "build/selftest-doctor-asks-3085"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    row = "not found — install a C toolchain"
+    shapes = [
+        [
+            "broken"
+            "fputs(\"\\nclang: broken\\n\", stderr); return 1;"
+            " exited 1, saying `clang: broken` on its errors"
+        ]
+        ["silent", "return 0;", " exited 0 and said nothing on its first line"]
+    ]
+
+    for shape in shapes
+        unit = dir + "/" + shape[0] + ".c"
+        program = dir + "/" + shape[0] + process.exe_suffix()
+        assert !write_file(path: unit, text: "#include <stdio.h>\nint main(void) { " + shape[1] + " }\n").is_err()
+        built = process.run(
+            program: "clang",
+            words: ["clang", unit, "-o", program],
+            out: process.discard(),
+            err: process.discard()
+        )
+        assert built.started && built.code == 0
+        answer = capture(program: program, words: [program, "--version"], scratch: ok(dir))
+        assert !unasked(answer) && !unstarted(answer)
+        assert told(answer, otherwise: row) == "`" + program + " --version`" + shape[2]
+
+    assert !write_file(path: dir + "/a-file", text: "x").is_err()
+    under = told(
+        capture(program: "clang", words: ["clang", "--version"], scratch: ok(dir + "/a-file/answers")),
+        otherwise: row
+    )
+    made = "could not create the directory " + dir + "/a-file/answers: "
+    assert under.len() > made.len() && under.slice(from: 0, to: made.len()) == made
+
+    if process.exe_suffix() == ".exe"
+        assert !process.remove_tree(dir).is_err()
+        return
+    gone = dir + "/gone"
+    assert !write_file(path: gone, text: "#!/bin/sh\nrm -f " + dir + "/heroes-doctor-out.txt.*\necho clang\n").is_err()
+    made_755 = process.run(
+        program: "chmod",
+        words: ["chmod", "755", gone],
+        out: process.discard(),
+        err: process.discard()
+    )
+    assert made_755.started && made_755.code == 0
+    lost = told(capture(program: gone, words: [gone, "--version"], scratch: ok(dir)), otherwise: row)
+    read = "`" + gone + " --version` exited 0, and its answer could not be read back: no file at " + dir + "/heroes-doctor-out.txt."
+    assert lost.len() > read.len() && lost.slice(from: 0, to: read.len()) == read
+    assert !process.remove_tree(dir).is_err()
+
+# Defect 3087: the doctor's clang row of a clang whose interpreter's path runs
+# through a file, 20, names that file and why, never *not found — install a C
+# toolchain*. The path is read from the folder the test runs in, as this
+# Mac's and the Linux arm64 image's kernels read one (measured); Windows
+# starts no script by its first line.
+test "a program whose interpreter's path runs through a file is told by its file and why, never as not found (defect 3087)"
+    if process.exe_suffix() == ".exe"
+        return
+    dir = "build/selftest-doctor-asks-3087"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    assert !write_file(path: dir + "/a-file", text: "x\n").is_err()
+    tool = dir + "/clang"
+    assert !write_file(path: tool, text: "#!" + dir + "/a-file/sh\necho clang\n").is_err()
+    made = process.run(program: "chmod", words: ["chmod", "755", tool], out: process.discard(), err: process.discard())
+    assert made.started && made.code == 0
+    ran = process.run(program: tool, words: [tool, "--version"], out: process.discard(), err: process.discard())
+    assert !ran.started && ran.why == 20 && ran.found == tool
+    assert told(refused_start(program: "clang", ran: ran), otherwise: "not found — install a C toolchain") == "clang is on this machine, at `" + tool + "`, and could not be started: the operating system's own reason is 20 — 20 of a file that is there is a path it needs to start, a script's interpreter or a program's loader, that runs through a file as if it were a folder: repair or replace `" + tool + "`"
+    assert unstarted(capture(program: tool, words: [tool, "--version"], scratch: ok(dir)))
     assert !process.remove_tree(dir).is_err()

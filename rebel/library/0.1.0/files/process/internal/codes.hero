@@ -94,7 +94,50 @@ function last<T>(asked: str, program: str, dir: str) -> T?
             asked: asked,
             why: f"\"{program}\" is no program this system starts; a batch file runs through `shell`"
         )
+
+    if kind == hero_proc.HERO_PROC_NO_INTERPRETER
+        return of(
+            code: INVALID,
+            asked: asked,
+            why: stranded(program: program, found: found_file(), os_number: os_number)
+        )
     return of(code: FAILED, asked: asked, why: f"the system refused (system error {os_number})")
+
+# **A program that is there and does not start, what it names to start it
+# missing, is `invalid`, never `not_found`** (defect 3075, 2026-12-04): POSIX's
+# `execve` answers `ENOENT` for a file whose interpreter is not there, a
+# script's `#!` program or a program's loader, as it answers for no file, and
+# the floor tells the two apart by the file its search found
+# (`HERO_PROC_NO_INTERPRETER`). It was *nothing that runs is at* the path, or
+# *no program in the folders of PATH* of one standing first there. `invalid`
+# is the code the floor's other file that is no program this system starts
+# fails with, another machine's program or a script with no `#!` line, and
+# the message names the file and what it lacks. `found` is the file the start
+# tried, "" where the floor named none.
+function stranded(program: str, found: str, os_number: i64) -> str
+    lacking = f"the interpreter it names, a script's `#!` program or a program's loader, is not there (system error {os_number})"
+
+    if found == "" || found == program
+        return f"\"{program}\" is there and does not start: {lacking}"
+    return f"\"{program}\" is there, at \"{found}\", and does not start: {lacking}"
+
+# The file the floor's last start found and could not start, its path as the
+# start handed it to the system; "" where the floor names none, or its bytes
+# are no text.
+function found_file() -> str
+    none: [u8] @= []
+    need = hero_proc.last_found(@none, n: 0)
+
+    if need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_proc.last_found(@room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
 
 # `why`, then what a child wrote to its error where it wrote text: its last
 # 400 bytes or fewer, cut where a character begins, without the line ends.
@@ -213,3 +256,39 @@ test "last: the floor's refusals as codes, a program that is not there, a folder
     match got
         .ok _  => assert false
         .err e => assert e.code == CLOSED
+
+test "stranded: a program that is there named by its path, and by a name with the file the start tried"
+    assert stranded(program: "./tool", found: "", os_number: 2) == "\"./tool\" is there and does not start: the interpreter it names, a script's `#!` program or a program's loader, is not there (system error 2)"
+    assert stranded(program: "./tool", found: "./tool", os_number: 20) == "\"./tool\" is there and does not start: the interpreter it names, a script's `#!` program or a program's loader, is not there (system error 20)"
+    assert stranded(program: "tool", found: "/opt/bin/tool", os_number: 2) == "\"tool\" is there, at \"/opt/bin/tool\", and does not start: the interpreter it names, a script's `#!` program or a program's loader, is not there (system error 2)"
+
+# Defect 3075: a program that is there and whose interpreter is not fails
+# `invalid`, the file named, by its path and by that path with a working
+# folder given, which the start makes whole; never `not_found`, which a
+# program that is not there keeps. POSIX's alone: Windows starts no script by
+# its first line.
+test "last: a program that is there and whose interpreter is not fails `invalid`, its file named, never `not_found` (defect 3075)"
+    match refused_start(program: "rebel-no-such-program", dir: "")
+        .ok _  => assert false
+        .err e => assert e.code == NOT_FOUND
+
+    if fixture.on_windows()
+        return
+    place = fixture.scratch("codes-stranded")
+    tool = fixture.stranded(place)
+
+    match refused_start(program: tool, dir: "")
+        .ok _ => assert false
+        .err e =>
+            assert e.code == INVALID
+            assert e.msg == "t: " + stranded(program: tool, found: "", os_number: hero_proc.last_os_error())
+
+    match refused_start(program: tool, dir: fixture.a_folder())
+        .ok _ => assert false
+        .err e =>
+            whole = found_file()
+            assert fixture.ends_with(text: whole, tail: "/" + tool) && whole.len() > tool.len()
+            assert e.code == INVALID
+            assert e.msg == "t: " + stranded(program: tool, found: whole, os_number: hero_proc.last_os_error())
+
+    assert fixture.cleared(place)

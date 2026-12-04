@@ -78,7 +78,8 @@ typedef struct hero_proc hero_proc;
 #define HERO_PROC_NOT_OPEN 2
 /* The program is not there: no file of that path, or of that name in any
  * folder the search reads. Told by the call that starts it, on every
- * platform, never by a child that ends quietly. */
+ * platform, never by a child that ends quietly. A file that is there and
+ * whose interpreter is not is `HERO_PROC_NO_INTERPRETER`. */
 #define HERO_PROC_NOT_FOUND 3
 /* The system refused: the file is not this user's to run, it is a folder, or
  * the process is not this user's to stop. */
@@ -107,6 +108,16 @@ typedef struct hero_proc hero_proc;
  * named by a process of it that runs or is stopped (`hero_proc_signal`,
  * `hero_proc_give_terminal`, a start joining a group). */
 #define HERO_PROC_ENDED 15
+/* The file is there, and the interpreter it names is not: a script whose `#!`
+ * line names a program nothing stands at, or a program whose loader is not
+ * (an ELF program's `PT_INTERP`). POSIX's `execve` answers `ENOENT` for it,
+ * or `ENOTDIR` where the interpreter's path runs through a file, exactly as
+ * for a file that is not there; the layer tells them apart by the file its
+ * search found, which `stat` finds there after the refusal, and the
+ * platform's number is the one `execve` answered (defect 3075).
+ * `hero_proc_last_found` names the file. Never on Windows, which starts no
+ * script by its first line and tells a missing DLL by the child's own exit. */
+#define HERO_PROC_NO_INTERPRETER 16
 
 /* What each of the child's input, output and error is, for
  * `hero_proc_start`. */
@@ -159,7 +170,8 @@ typedef struct hero_proc hero_proc;
  * On Windows the search is the system's own: this program's folder, this
  * process's folder and the system's folders, then `PATH`, and a name with no
  * extension is tried as `.exe`. One that is not there is
- * `HERO_PROC_NOT_FOUND`. The child's first word is `program` as written.
+ * `HERO_PROC_NOT_FOUND`, and one that is there and whose interpreter is not
+ * `HERO_PROC_NO_INTERPRETER`. The child's first word is `program` as written.
  *
  * THE ARGUMENTS, WHICH NEED NO QUOTING: `arguments` is `arguments_count`
  * bytes holding each argument followed by one zero byte, in order, so an
@@ -371,5 +383,14 @@ int64_t hero_proc_release(hero_proc *p);
  * layer itself refused). */
 int64_t hero_proc_last_error(void);
 int64_t hero_proc_last_os_error(void);
+
+/* THE FILE A START FOUND AND COULD NOT START (defect 3075): where the last
+ * call on this thread failed `HERO_PROC_NO_INTERPRETER`, the path of the file
+ * its search found, as the start handed it to the system (whole where the
+ * child was given a folder), into `buffer`, with no zero after it: answers
+ * its length in bytes, an answer greater than `count` saying the buffer was
+ * short, which then holds nothing. 0 after any other answer, and always on
+ * Windows. */
+int64_t hero_proc_last_found(void *buffer, uint64_t count);
 
 #endif

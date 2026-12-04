@@ -26,6 +26,13 @@
 extern "hero_os.h"
     function hero_fs_why() -> i64
 
+# The numbers this system gives a path that cannot be followed, from its own
+# `errno.h`: ELOOP is 62 on macOS and 40 on Linux (measured, defect 3087).
+extern "errno.h"
+    constant ENOTDIR: i64
+    constant ELOOP: i64
+    constant ENAMETOOLONG: i64
+
 # The clause a refusal of a filesystem call ends with, asked on the line
 # after the call that failed.
 function because() -> str
@@ -59,6 +66,46 @@ function found_unstarted(program: str, found: str) -> str
 # The way out of such a start, its 2 read for what it is.
 function found_missing(found: str) -> str
     return "2 of a file that is there is a file it needs to start that is missing, a script's interpreter or a program's loader: repair or replace `" + found + "`"
+
+# The way out of a start the machine refused a file that is there for any
+# other reason, 13 of a file of mode 644 among them (defect 3074), in the
+# words `pkgconfig_answer` tells such a refusal with, the file named.
+function found_refused(found: str) -> str
+    return "the machine refused to start `" + found + "`, for the reason that number names (13 is a file it may not run, on Linux and macOS): make it a program the machine starts"
+
+# The way out of a start that found `found` and could not start it, by its
+# reason: a path it needs to start that names nothing (2) or cannot be
+# followed (`needs_unreached`), any other the machine refusing.
+function found_way(found: str, why: i64) -> str
+    if why == 2
+        return found_missing(found)
+
+    if needs_unreached(why)
+        return found_unfollowed(found: found, why: why)
+    return found_refused(found)
+
+# **Whether a start that found a file failed on a path that file needs to
+# start**, a script's interpreter's or a program's loader's (defect 3087): 2
+# the path names nothing, ENOTDIR a part of it is a file, ELOOP its links
+# loop, ENAMETOOLONG a name in it is past what the system takes, each this
+# system's own number. POSIX's `execve` answers each of them for a file that
+# is there as for none, and the runtime's search kept the file for 2 alone
+# until then: a clang opening `#!/etc/hosts/sh` was *not found — install a C
+# toolchain*.
+function needs_unreached(why: i64) -> bool
+    return why == 2 || why == ENOTDIR || why == ELOOP || why == ENAMETOOLONG
+
+# The way out of a start whose file is there and whose interpreter's or
+# loader's path cannot be followed, `why` saying how.
+function found_unfollowed(found: str, why: i64) -> str
+    how: str @= "holds a name longer than this system takes"
+
+    if why == ENOTDIR
+        how @ "runs through a file as if it were a folder"
+
+    if why == ELOOP
+        how @ "runs through links that loop"
+    return why.to_str() + " of a file that is there is a path it needs to start, a script's interpreter or a program's loader, that " + how + ": repair or replace `" + found + "`"
 
 ## Tests
 
