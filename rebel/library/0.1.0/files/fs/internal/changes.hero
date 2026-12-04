@@ -180,7 +180,7 @@ test "renamed: a file moved, over a file, over a folder, a folder over a folder,
 
     match renamed(from: dir + "/none", to: dir + "/c")
         .ok _  => assert false
-        .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == f"renaming \"{dir}/none\" to \"{dir}/c\": nothing is there"
+        .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == f"renaming \"{dir}/none\" to \"{dir}/c\": nothing is there, or a link on the path names nothing"
 
     assert fixture.cleared(dir)
 

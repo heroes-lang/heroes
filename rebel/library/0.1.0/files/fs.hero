@@ -51,6 +51,7 @@ use fs/internal/tree
 use fs/internal/volumes as mounted
 use fs/internal/walking
 use fs/internal/whole
+use fs/internal/whys
 use io
 use io/hero_stream
 use os/hero_disk
@@ -1395,7 +1396,7 @@ test "info and link_info: a file, a folder, a link and what it names, and nothin
 
     match info(dir + "/none")
         .ok _  => assert false
-        .err e => assert e.code == FILE_NOT_FOUND && e.msg == f"reading the facts of \"{dir}/none\": nothing is there"
+        .err e => assert e.code == FILE_NOT_FOUND && e.msg == f"reading the facts of \"{dir}/none\": nothing is there, or a link on the path names nothing"
 
     assert fixture.cleared(dir)
 
@@ -2493,3 +2494,10 @@ test "unlock: the file free for another stream"
     assert !io.close(@first).is_err()
     assert !io.close(@second).is_err()
     assert fixture.cleared(dir)
+
+# Lane b41-errno-files: every reason a door of `hero_disk.h` fails for is a
+# row of the floor's one table, its kind and its words beside it, and the
+# walk makes each row this machine can make, feeds the rest by its number,
+# and asserts each code and each message whole (`fs/internal/whys`).
+test "the disk floor's one table: every reason a door fails for is walked, made where this machine makes it and fed by its number where it cannot, its code and words asserted (lane b41-errno-files)"
+    assert whys.walked_all()

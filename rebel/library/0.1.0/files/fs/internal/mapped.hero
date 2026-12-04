@@ -160,7 +160,7 @@ test "opened: nothing there, a folder, an empty file of size 0, and a zero byte"
 
     match opened(at: dir + "/none", how: hero_disk.HERO_DISK_MAP_READ)
         .ok _  => assert false
-        .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == f"mapping \"{dir}/none\": nothing is there"
+        .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == f"mapping \"{dir}/none\": nothing is there, or a link on the path names nothing"
 
     match opened(at: dir, how: hero_disk.HERO_DISK_MAP_READ)
         .ok _  => assert false

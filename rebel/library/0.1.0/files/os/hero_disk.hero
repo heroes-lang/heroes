@@ -72,6 +72,116 @@ extern "hero_disk.h" layer
     function hero_disk_set_link_owner(path: cstr lent, user: i64, group: i64) -> i64
     function hero_disk_last_error() -> i64
     function hero_disk_last_os_error() -> i64
+    # Where a door met the reason it failed for (lane b41-errno-files): the
+    # layer's own refusal, or one of its calls.
+    constant HERO_DISK_CALL_LAYER: i64
+    constant HERO_DISK_CALL_LOOK: i64
+    constant HERO_DISK_CALL_MAKE_FOLDER: i64
+    constant HERO_DISK_CALL_REMOVE: i64
+    constant HERO_DISK_CALL_RENAME: i64
+    constant HERO_DISK_CALL_SCAN: i64
+    constant HERO_DISK_CALL_LINK_TARGET: i64
+    constant HERO_DISK_CALL_CHANGE: i64
+    constant HERO_DISK_CALL_LENGTH: i64
+    constant HERO_DISK_CALL_ENTER: i64
+    constant HERO_DISK_CALL_SPACE: i64
+    constant HERO_DISK_CALL_LINK: i64
+    constant HERO_DISK_CALL_SYMLINK: i64
+    constant HERO_DISK_CALL_LOCK: i64
+    constant HERO_DISK_CALL_SYNC_FOLDER: i64
+    constant HERO_DISK_CALL_MAP_OPEN: i64
+    constant HERO_DISK_CALL_MAP_VIEW: i64
+    constant HERO_DISK_CALL_MAP_FLUSH: i64
+    constant HERO_DISK_CALL_MAP_CLOSE: i64
+    constant HERO_DISK_CALL_TEMP: i64
+    # Why a door failed: one row each of the floor's one table, the same
+    # number on every platform, each with its kind and its words.
+    constant HERO_DISK_WHY_ARGUMENT: i64
+    constant HERO_DISK_WHY_EMPTY_PATH: i64
+    constant HERO_DISK_WHY_PATH_ROOM: i64
+    constant HERO_DISK_WHY_NOT_TEXT: i64
+    constant HERO_DISK_WHY_LOCK_CLOSED: i64
+    constant HERO_DISK_WHY_LOCK_NO_FILE: i64
+    constant HERO_DISK_WHY_MAPS_FULL: i64
+    constant HERO_DISK_WHY_MAP_CLOSED: i64
+    constant HERO_DISK_WHY_MAP_RANGE: i64
+    constant HERO_DISK_WHY_SHRUNK: i64
+    constant HERO_DISK_WHY_MAP_READ_ONLY: i64
+    constant HERO_DISK_WHY_MAP_NOT_FILE: i64
+    constant HERO_DISK_WHY_LINK_ROOM: i64
+    constant HERO_DISK_WHY_SPACE_COUNT: i64
+    constant HERO_DISK_WHY_NO_BIRTH: i64
+    constant HERO_DISK_WHY_NO_OWNERS: i64
+    constant HERO_DISK_WHY_NO_FOLDER_SYNC: i64
+    constant HERO_DISK_WHY_REPARSE_MALFORMED: i64
+    constant HERO_DISK_WHY_TEMP_ROOM: i64
+    constant HERO_DISK_WHY_NAME_ROOM: i64
+    constant HERO_DISK_WHY_NOTHING: i64
+    constant HERO_DISK_WHY_NO_PARENT: i64
+    constant HERO_DISK_WHY_THROUGH_FILE: i64
+    constant HERO_DISK_WHY_NOT_A_FOLDER: i64
+    constant HERO_DISK_WHY_PATH_LONG: i64
+    constant HERO_DISK_WHY_TARGET_LONG: i64
+    constant HERO_DISK_WHY_PATH_LOOPS: i64
+    constant HERO_DISK_WHY_DENIED: i64
+    constant HERO_DISK_WHY_RENAME_DENIED: i64
+    constant HERO_DISK_WHY_READ_ONLY: i64
+    constant HERO_DISK_WHY_REFUSED_HERE: i64
+    constant HERO_DISK_WHY_NO_MEMORY: i64
+    constant HERO_DISK_WHY_NO_DESCRIPTOR: i64
+    constant HERO_DISK_WHY_NO_OPEN_FILE: i64
+    constant HERO_DISK_WHY_NO_SPACE: i64
+    constant HERO_DISK_WHY_QUOTA: i64
+    constant HERO_DISK_WHY_LINKS_FULL: i64
+    constant HERO_DISK_WHY_LENGTH_PAST: i64
+    constant HERO_DISK_WHY_EXISTS: i64
+    constant HERO_DISK_WHY_ROOT: i64
+    constant HERO_DISK_WHY_IS_FOLDER: i64
+    constant HERO_DISK_WHY_NOT_EMPTY: i64
+    constant HERO_DISK_WHY_CROSS_DEVICE: i64
+    constant HERO_DISK_WHY_BUSY: i64
+    constant HERO_DISK_WHY_RUNNING: i64
+    constant HERO_DISK_WHY_HELD: i64
+    constant HERO_DISK_WHY_NO_LOCKS: i64
+    constant HERO_DISK_WHY_IO: i64
+    constant HERO_DISK_WHY_INTERRUPTED: i64
+    constant HERO_DISK_WHY_DATALESS: i64
+    constant HERO_DISK_WHY_NAME_BYTES: i64
+    constant HERO_DISK_WHY_BAD_NAME: i64
+    constant HERO_DISK_WHY_INTO_ITSELF: i64
+    constant HERO_DISK_WHY_NOT_A_LINK: i64
+    constant HERO_DISK_WHY_DOT_NAME: i64
+    constant HERO_DISK_WHY_BAD_TIME: i64
+    constant HERO_DISK_WHY_NOT_LOCKABLE: i64
+    constant HERO_DISK_WHY_MAP_TOO_LARGE: i64
+    constant HERO_DISK_WHY_NO_SYNC_HERE: i64
+    constant HERO_DISK_WHY_REFUSED_VALUE: i64
+    constant HERO_DISK_WHY_NO_LINK_MODE: i64
+    constant HERO_DISK_WHY_NO_HARD_LINKS: i64
+    constant HERO_DISK_WHY_MAP_SOCKET: i64
+    constant HERO_DISK_WHY_MAP_DEVICE: i64
+    constant HERO_DISK_WHY_MAP_TERMINAL: i64
+    constant HERO_DISK_WHY_LEASED: i64
+    constant HERO_DISK_WHY_NO_MAPPING: i64
+    constant HERO_DISK_WHY_MAP_LOCKED: i64
+    constant HERO_DISK_WHY_MAP_OUTSIDE: i64
+    constant HERO_DISK_WHY_NO_CALL: i64
+    constant HERO_DISK_WHY_UNSUPPORTED: i64
+    constant HERO_DISK_WHY_LARGER: i64
+    constant HERO_DISK_WHY_FAULT: i64
+    constant HERO_DISK_WHY_NOT_CAPABLE: i64
+    constant HERO_DISK_WHY_BAD_DESCRIPTOR: i64
+    constant HERO_DISK_WHY_NETWORK_PATH: i64
+    constant HERO_DISK_WHY_PRIVILEGE: i64
+    constant HERO_DISK_WHY_SHARED: i64
+    constant HERO_DISK_WHY_MAPPED: i64
+    constant HERO_DISK_WHY_REFUSED: i64
+    function hero_disk_last_why() -> i64
+    function hero_disk_whys() -> i64
+    function hero_disk_why_at(row: i64) -> i64
+    function hero_disk_why_of(call: i64, number: i64) -> i64
+    function hero_disk_why_kind(why: i64, @call: i64, @number: i64, @arises: i64) -> i64
+    function hero_disk_why_words(why: i64, number: i64, @buffer: [u8] counted_by n lent, n: u64) -> i64
     # A lock handed what is no open stream.
     constant HERO_DISK_NOT_OPEN: i64
     # What `other_kind` answers: none for a file, a folder or a link, else
@@ -312,6 +422,56 @@ function last_error() -> i64
 # itself refused.
 function last_os_error() -> i64
     return hero_disk_last_os_error()
+
+# The reason the last door on this thread failed for, a `HERO_DISK_WHY_*`
+# (lane b41-errno-files); 0 after a door that did not fail.
+function last_why() -> i64
+    return hero_disk_last_why()
+
+# How many rows the floor's table holds on this platform, each a reason of
+# its own.
+function whys() -> i64
+    return hero_disk_whys()
+
+# The reason at row `row` of the table, from 0; 0 past them.
+#
+# - `row`: the row asked, 0 to `whys() - 1`.
+function why_at(row: i64) -> i64
+    return hero_disk_why_at(row)
+
+# The reason the floor gives the platform's number `number` at the call
+# `call`, where nothing more is asked: never a reason the floor finds itself.
+# The call's last row, or every call's, for a number no row holds; 0 for
+# none.
+#
+# - `call`: a `HERO_DISK_CALL_*`, or 0 for every call.
+# - `number`: the platform's number.
+function why_of(call: i64, number: i64) -> i64
+    return hero_disk_why_of(call: call, number: number)
+
+# The kind of the reason `why` on this platform, and its call, its number
+# (-1 where its row is a call's last) and 1 or 0 for whether a door can meet
+# it; -1, nothing set, where this platform holds no row for it.
+#
+# - `why`: a `HERO_DISK_WHY_*`.
+# - `call`: set to the row's `HERO_DISK_CALL_*`, 0 for every call.
+# - `number`: set to the row's number, the system's or, for the floor's own
+#   refusal, its bound or 0.
+# - `arises`: set to 1 where a door of the floor can meet the reason.
+function why_kind(why: i64, @call: i64, @number: i64, @arises: i64) -> i64
+    return hero_disk_why_kind(why: why, call: @call, number: @number, arises: @arises)
+
+# The words of the reason `why`, the platform's number `number` in them,
+# into `buffer`, with no zero after them: their length in bytes, an answer
+# greater than `n` saying the buffer was short, which then holds nothing; -1
+# where this platform holds no row for `why`.
+#
+# - `why`: a `HERO_DISK_WHY_*`.
+# - `number`: the platform's number the words name.
+# - `buffer`: filled from its first byte; left `n` long.
+# - `n`: the room `buffer` holds.
+function why_words(why: i64, number: i64, @buffer: [u8], n: u64) -> i64
+    return hero_disk_why_words(why: why, number: number, @buffer, n: n)
 
 # Which other `path` names, one of `HERO_DISK_OTHER_...`, `HERO_DISK_OTHER_NONE`
 # for a file, a folder or a link, or -1. `through` is 0 for the link itself

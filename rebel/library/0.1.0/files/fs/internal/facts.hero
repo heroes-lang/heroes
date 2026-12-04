@@ -122,7 +122,7 @@ test "of: a file's kind, size and times, a folder, through a link and of the lin
 
     match of(at: dir + "/none", through: true, asked: "reading \"none\"")
         .ok _  => assert false
-        .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == "reading \"none\": nothing is there"
+        .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == "reading \"none\": nothing is there, or a link on the path names nothing"
 
     assert fixture.cleared(dir)
 

@@ -129,10 +129,34 @@ function words_of(kind: i64, number: i64) -> str
     return f"the system refused it, its number {number}"
 
 # The failure of `asked` where a door of `hero_disk` answered -1: its kind as
-# a code, and what the system found in words.
+# a code, and the words of its reason, a row of the floor's one table (lane
+# b41-errno-files), or the kind's own words where the floor names no reason.
 function disk_failed<T>(asked: str) -> T?
     kind = hero_disk.last_error()
-    return fail(code: code_of(kind), msg: f"{asked}: {words_of(kind: kind, number: hero_disk.last_os_error())}")
+    number = hero_disk.last_os_error()
+    why = hero_disk.last_why()
+
+    if why == 0
+        return fail(code: code_of(kind), msg: f"{asked}: {words_of(kind: kind, number: number)}")
+    return fail(code: code_of(kind), msg: f"{asked}: {disk_said(why: why, number: number)}")
+
+# The words of the reason `why`, a row of the floor's one table, the
+# platform's number `number` in them; "" where this platform holds no row for
+# it.
+function disk_said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_disk.why_words(why: why, number: number, @none, n: 0)
+
+    if need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_disk.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
 
 # Whether the last call of `hero_disk` on this thread failed with `kind`.
 function last_was(kind: i64) -> bool
@@ -192,7 +216,7 @@ test "disk_failed: the kind the floor last answered, as a code and the words of 
 
     match failure
         .ok _  => assert false
-        .err e => assert e.code == FILE_NOT_FOUND && e.msg == "reading \"x\": nothing is there"
+        .err e => assert e.code == FILE_NOT_FOUND && e.msg == "reading \"x\": nothing is there, or a link on the path names nothing"
 
 test "words_of and code_of: a file cut shorter than its map, round 4's kind, is failed with its own words"
     assert code_of(hero_disk.HERO_DISK_SHRUNK) == FAILED
