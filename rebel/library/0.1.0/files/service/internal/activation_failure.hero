@@ -1,10 +1,19 @@
 # The one place a kind of the floor `service/hero_activation` becomes a code of
 # README § A4, with the words that say what was asked and what was found. The
 # floor's twin for the systemd and launchd half; `failure` is the Windows
-# half's. Private to the package (README § A2).
+# half's. Private to the package (README § A2). **A failure the system gave,
+# or one of the layer's own bounds, is told by its reason, a row of the
+# floor's one table** (lane b41-errno-sys, 2026-12-04): the row's kind gives
+# the code (`told`) and its words the message (`row_words`); the words by kind
+# alone are a refusal no row holds, an argument, a number no value is kept
+# under, a variable that is no number, a protocol this system has not.
 
 use service/hero_activation
 use service/internal/failure
+
+# A folder stands where the call needed a socket (README § A4).
+constant IS_A_DIRECTORY: str
+    "is_a_directory"
 
 # The layer's own words for the floor's last failure on this thread, "" where
 # it has none.
@@ -51,6 +60,17 @@ function told(kind: i64, os_error: i64, said: str) -> failure.Told
 
     if kind == hero_activation.HERO_ACTIVATION_TIMEOUT
         return failure.Told(code: failure.TIMEOUT, why: "the time allowed ran out")
+
+    if kind == hero_activation.HERO_ACTIVATION_CLOSED
+        return failure.Told(code: failure.CLOSED, why: with_said(said: said, fallback: "nothing receives there"))
+
+    if kind == hero_activation.HERO_ACTIVATION_IS_A_DIRECTORY
+        return failure.Told(code: IS_A_DIRECTORY, why: with_said(said: said, fallback: "a folder stands there"))
+
+    # Words with no system's number are the layer's alone: "(error 0)" would
+    # name a number the system never gave.
+    if os_error == 0 && said != ""
+        return failure.Told(code: failure.FAILED, why: said)
     return failure.Told(
         code: failure.FAILED,
         why: f"the system refused: {failure.with_words(os_error: os_error, words: said)}"
@@ -66,8 +86,40 @@ function with_said(said: str, fallback: str) -> str
 # message `asked` then what was answered. Called right after the floor's call,
 # before any other call of the floor on this thread, which would replace it.
 function last<T>(asked: str) -> T?
-    t = told(kind: hero_activation.last_error(), os_error: hero_activation.last_os_error(), said: words())
+    kind = hero_activation.last_error()
+    os_error = hero_activation.last_os_error()
+    why = hero_activation.last_why()
+
+    if why != 0
+        reason = row_words(why: why, number: os_error)
+
+        if reason != ""
+            return fail(code: told(kind: kind, os_error: os_error, said: reason).code, msg: f"{asked}: {reason}")
+    t = told(kind: kind, os_error: os_error, said: words())
     return fail(code: t.code, msg: f"{asked}: {t.why}")
+
+# The code a row's kind fails with: README § A4's one meaning of each.
+#
+# - `kind`: a `HERO_ACTIVATION_*` kind.
+function code_of(kind: i64) -> str
+    return told(kind: kind, os_error: 0, said: "").code
+
+# The words of the reason `why`, a row of the floor's one table, with the
+# system's number `number`; "" where this platform holds no row for it.
+#
+# - `why`: a `HERO_ACTIVATION_WHY_*`.
+# - `number`: the system's number the words end with.
+function row_words(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_activation.why_words(why: why, number: number, @none, n: 0)
+
+    if need <= 0
+        return ""
+    room: [u8] @= hero_activation.room(need)
+
+    if hero_activation.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
 
 test "told: every kind of the floor is a code of README § A4, and an unknown one is failed with its number"
     assert told(kind: hero_activation.HERO_ACTIVATION_INVALID, os_error: 0, said: "").code == failure.INVALID
@@ -81,6 +133,9 @@ test "told: every kind of the floor is a code of README § A4, and an unknown on
     assert told(kind: hero_activation.HERO_ACTIVATION_OTHER, os_error: 5, said: "").why == "the system refused: error number 5"
     assert told(kind: 99, os_error: -1, said: "").code == failure.FAILED
     assert told(kind: hero_activation.HERO_ACTIVATION_INVALID, os_error: 0, said: "LISTEN_PID is no number").why == "LISTEN_PID is no number"
+    assert told(kind: hero_activation.HERO_ACTIVATION_CLOSED, os_error: 61, said: "").code == failure.CLOSED
+    assert told(kind: hero_activation.HERO_ACTIVATION_IS_A_DIRECTORY, os_error: 38, said: "").code == IS_A_DIRECTORY
+    assert told(kind: hero_activation.HERO_ACTIVATION_OTHER, os_error: 0, said: "a word of the layer's").why == "a word of the layer's"
 
 test "last: the floor's own failure, read right after its call, with what was asked first"
     nothing: [u8] @= []
@@ -90,5 +145,14 @@ test "last: the floor's own failure, read right after its call, with what was as
     match r
         .ok _ => assert false
         .err e =>
-            assert e.code == failure.INVALID || e.code == failure.UNSUPPORTED
-            assert e.msg.len() > 11
+            if hero_activation.has(hero_activation.HERO_ACTIVATION_HAS_NOTIFY) == 1
+                assert e.code == failure.INVALID && e.msg == "notifying: a notice of no bytes"
+            else
+                assert e.code == failure.UNSUPPORTED && e.msg == "notifying: this system has no systemd and no launchd"
+
+test "row_words: a row's words with the system's number, and none for a reason this platform holds no row of"
+    assert row_words(why: 0, number: 2) == ""
+    assert row_words(why: 999, number: 2) == ""
+
+    if hero_activation.has(hero_activation.HERO_ACTIVATION_HAS_NOTIFY) == 1
+        assert row_words(why: hero_activation.HERO_ACTIVATION_WHY_SEND_REFUSED, number: 7) == "the system refused to send the notice to the socket (system error 7)"

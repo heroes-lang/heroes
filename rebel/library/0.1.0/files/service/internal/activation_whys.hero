@@ -1,0 +1,761 @@
+# The walk of the floor's one table of the reasons a call of `service`'s
+# systemd and launchd half fails for (lane b41-errno-sys, 2026-12-04; lane
+# b41-errno-net's shape, `poll/internal/whys.hero`), which `service`'s test of
+# that table runs (`walked_all`). No program calls it.
+#
+# **EVERY ROW THIS PLATFORM HOLDS IS WALKED.** Where this machine can make the
+# reason, it is made, and the reason, the code and the whole message a program
+# reads (`activation_failure.last`) are asserted: a notice longer than the
+# layer sends, a socket's path longer than an address holds, nothing at it, a
+# path through a file, links that loop, a link to a name longer than the
+# system takes, a folder on the path this user may not search (not as root), a
+# socket file nothing receives on, a stream's socket, a folder and a regular
+# file at the path, on Darwin a notice longer than its datagram and on Linux an
+# abstract name too long and one nothing holds; the receiving half's socket
+# made where something stands, below a folder that is not there, through a
+# file, through links that loop or to a name too long, in a folder this user
+# may not search, on Darwin on its read-only root; a wait that passes, a
+# datagram longer than its room; `$LISTEN_FDS` above the layer's bound; and on
+# Darwin a program launchd did not start asking it for sockets. Where it
+# cannot, a descriptor table full, a manager's full queue, a kernel out of
+# memory, a descriptor handed over that is not open, its number is fed to the
+# classifier (`hero_activation.why_of`), which must find the row back, and its
+# code and words are asserted. Every row says whether a call can meet it, and
+# that is asserted too. The rows each platform holds are listed below, so a
+# row left out of the table is a failure as much as a row the walk does not
+# know.
+#
+# Measured on 2026-12-04 on this Mac (Darwin 27.2.1); the Linux arm64 image's
+# rows are the lane's run; Windows holds no row, the system asked nothing.
+
+use fs
+use ipc
+use os
+use os/hero_sys
+use service/hero_activation
+use service/internal/activation_failure
+use service/internal/failure
+use time
+
+# The number of a row that stands for every number its stage holds no other
+# row for: the smallest `i64`, which no system's number is.
+constant ANY: i64
+    -9223372036854775808
+
+# The number a stage's last row is fed with: one no row of any platform's
+# table holds.
+constant UNHELD: i64
+    99999
+
+# What the table says of one reason on this platform.
+record Row
+    kind: i64
+    stage: i64
+    number: i64
+    arises: i64
+
+function row(why: i64) -> Row
+    stage: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    kind = hero_activation.why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+    return Row(kind: kind, stage: stage, number: number, arises: arises)
+
+function on_windows() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_WINDOWS
+
+function on_linux() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_LINUX
+
+function on_darwin() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_DARWIN
+
+# The reasons this platform's table holds, in no order.
+function owed_whys() -> [i64]
+    if on_windows()
+        return []
+    out: [i64] @= [
+        hero_activation.HERO_ACTIVATION_WHY_NOTICE_LONG
+        hero_activation.HERO_ACTIVATION_WHY_PATH_LONG
+        hero_activation.HERO_ACTIVATION_WHY_DATAGRAM_CUT
+        hero_activation.HERO_ACTIVATION_WHY_FDS_MOST
+        hero_activation.HERO_ACTIVATION_WHY_SPENT
+        hero_activation.HERO_ACTIVATION_WHY_TABLE_FULL
+        hero_activation.HERO_ACTIVATION_WHY_HELD
+        hero_activation.HERO_ACTIVATION_WHY_KEPT_FULL
+        hero_activation.HERO_ACTIVATION_WHY_UNNUMBERED
+        hero_activation.HERO_ACTIVATION_WHY_NO_DESCRIPTOR
+        hero_activation.HERO_ACTIVATION_WHY_NO_OPEN_FILE
+        hero_activation.HERO_ACTIVATION_WHY_NO_MEMORY
+        hero_activation.HERO_ACTIVATION_WHY_INTERRUPTED
+        hero_activation.HERO_ACTIVATION_WHY_FAULT
+        hero_activation.HERO_ACTIVATION_WHY_BAD_DESCRIPTOR
+        hero_activation.HERO_ACTIVATION_WHY_BAD_ARGUMENT
+        hero_activation.HERO_ACTIVATION_WHY_SOCKET_DENIED
+        hero_activation.HERO_ACTIVATION_WHY_SOCKET_BUFFERS
+        hero_activation.HERO_ACTIVATION_WHY_SOCKET_KIND
+        hero_activation.HERO_ACTIVATION_WHY_SOCKET_REFUSED
+        hero_activation.HERO_ACTIVATION_WHY_NOTHING
+        hero_activation.HERO_ACTIVATION_WHY_THROUGH_FILE
+        hero_activation.HERO_ACTIVATION_WHY_LOOPS
+        hero_activation.HERO_ACTIVATION_WHY_NAME_LONG
+        hero_activation.HERO_ACTIVATION_WHY_DENIED
+        hero_activation.HERO_ACTIVATION_WHY_CLOSED
+        hero_activation.HERO_ACTIVATION_WHY_NOT_A_SOCKET
+        hero_activation.HERO_ACTIVATION_WHY_STREAM
+        hero_activation.HERO_ACTIVATION_WHY_TOO_LONG
+        hero_activation.HERO_ACTIVATION_WHY_QUEUE_FULL
+        hero_activation.HERO_ACTIVATION_WHY_UNREAD_PATH
+        hero_activation.HERO_ACTIVATION_WHY_FLAGS
+        hero_activation.HERO_ACTIVATION_WHY_SEND_REFUSED
+        hero_activation.HERO_ACTIVATION_WHY_PATH_FOLDER
+        hero_activation.HERO_ACTIVATION_WHY_PATH_NOT_A_SOCKET
+        hero_activation.HERO_ACTIVATION_WHY_BIND_TAKEN
+        hero_activation.HERO_ACTIVATION_WHY_BIND_NO_FOLDER
+        hero_activation.HERO_ACTIVATION_WHY_BIND_THROUGH_FILE
+        hero_activation.HERO_ACTIVATION_WHY_BIND_LOOPS
+        hero_activation.HERO_ACTIVATION_WHY_BIND_NAME_LONG
+        hero_activation.HERO_ACTIVATION_WHY_BIND_DENIED
+        hero_activation.HERO_ACTIVATION_WHY_BIND_READ_ONLY
+        hero_activation.HERO_ACTIVATION_WHY_BIND_UNWRITTEN
+        hero_activation.HERO_ACTIVATION_WHY_BIND_REFUSED
+        hero_activation.HERO_ACTIVATION_WHY_WAIT_PASSED
+        hero_activation.HERO_ACTIVATION_WHY_WAIT_REFUSED
+        hero_activation.HERO_ACTIVATION_WHY_RECEIVE_CUT
+        hero_activation.HERO_ACTIVATION_WHY_RECEIVE_REFUSED
+        hero_activation.HERO_ACTIVATION_WHY_CLOCK_REFUSED
+        hero_activation.HERO_ACTIVATION_WHY_ADOPT_NOT_OPEN
+        hero_activation.HERO_ACTIVATION_WHY_ADOPT_REFUSED
+    ]
+
+    if on_linux()
+        for why in [hero_activation.HERO_ACTIVATION_WHY_ABSTRACT_LONG, hero_activation.HERO_ACTIVATION_WHY_SEND_BUFFERS, hero_activation.HERO_ACTIVATION_WHY_ABSTRACT_NONE]
+            out @ out.push(why)
+
+    if on_darwin()
+        for why in [hero_activation.HERO_ACTIVATION_WHY_LAUNCHD_MOST, hero_activation.HERO_ACTIVATION_WHY_NO_JOB, hero_activation.HERO_ACTIVATION_WHY_NO_SUCH_SOCKET, hero_activation.HERO_ACTIVATION_WHY_HANDED_ALREADY, hero_activation.HERO_ACTIVATION_WHY_LAUNCHD_INVALID, hero_activation.HERO_ACTIVATION_WHY_LAUNCHD_REFUSED]
+            out @ out.push(why)
+
+    return out
+
+# The reasons no call of the floor can meet, each kept as a row and said so.
+function never() -> [i64]
+    out: [i64] @= [
+        hero_activation.HERO_ACTIVATION_WHY_DATAGRAM_CUT
+        hero_activation.HERO_ACTIVATION_WHY_UNNUMBERED
+        hero_activation.HERO_ACTIVATION_WHY_INTERRUPTED
+        hero_activation.HERO_ACTIVATION_WHY_FAULT
+        hero_activation.HERO_ACTIVATION_WHY_BAD_DESCRIPTOR
+        hero_activation.HERO_ACTIVATION_WHY_BAD_ARGUMENT
+        hero_activation.HERO_ACTIVATION_WHY_SOCKET_KIND
+        hero_activation.HERO_ACTIVATION_WHY_FLAGS
+        hero_activation.HERO_ACTIVATION_WHY_CLOCK_REFUSED
+    ]
+
+    # Darwin answers a path that is no socket `ENOTSOCK`; elsewhere the
+    # number is the descriptor's alone. Linux carries more than a notice.
+    if !on_darwin()
+        out @ out.push(hero_activation.HERO_ACTIVATION_WHY_NOT_A_SOCKET)
+
+    if on_linux()
+        out @ out.push(hero_activation.HERO_ACTIVATION_WHY_TOO_LONG)
+
+    return out
+
+function holds(list: [i64], n: i64) -> bool
+    for one in list
+        if one == n
+            return true
+
+    return false
+
+# The code the reason `why` owes: README § A4's one meaning of each.
+function owed_code(why: i64) -> str
+    invalids = [
+        hero_activation.HERO_ACTIVATION_WHY_NOTICE_LONG
+        hero_activation.HERO_ACTIVATION_WHY_PATH_LONG
+        hero_activation.HERO_ACTIVATION_WHY_ABSTRACT_LONG
+        hero_activation.HERO_ACTIVATION_WHY_LOOPS
+        hero_activation.HERO_ACTIVATION_WHY_NAME_LONG
+        hero_activation.HERO_ACTIVATION_WHY_STREAM
+        hero_activation.HERO_ACTIVATION_WHY_PATH_NOT_A_SOCKET
+        hero_activation.HERO_ACTIVATION_WHY_BIND_LOOPS
+        hero_activation.HERO_ACTIVATION_WHY_BIND_NAME_LONG
+        hero_activation.HERO_ACTIVATION_WHY_ADOPT_NOT_OPEN
+        hero_activation.HERO_ACTIVATION_WHY_LAUNCHD_INVALID
+    ]
+    limits = [
+        hero_activation.HERO_ACTIVATION_WHY_FDS_MOST
+        hero_activation.HERO_ACTIVATION_WHY_TABLE_FULL
+        hero_activation.HERO_ACTIVATION_WHY_KEPT_FULL
+        hero_activation.HERO_ACTIVATION_WHY_LAUNCHD_MOST
+        hero_activation.HERO_ACTIVATION_WHY_NO_DESCRIPTOR
+        hero_activation.HERO_ACTIVATION_WHY_NO_OPEN_FILE
+        hero_activation.HERO_ACTIVATION_WHY_NO_MEMORY
+        hero_activation.HERO_ACTIVATION_WHY_SOCKET_BUFFERS
+        hero_activation.HERO_ACTIVATION_WHY_TOO_LONG
+        hero_activation.HERO_ACTIVATION_WHY_QUEUE_FULL
+        hero_activation.HERO_ACTIVATION_WHY_SEND_BUFFERS
+        hero_activation.HERO_ACTIVATION_WHY_RECEIVE_CUT
+    ]
+    exists = [
+        hero_activation.HERO_ACTIVATION_WHY_SPENT
+        hero_activation.HERO_ACTIVATION_WHY_HELD
+        hero_activation.HERO_ACTIVATION_WHY_BIND_TAKEN
+        hero_activation.HERO_ACTIVATION_WHY_HANDED_ALREADY
+    ]
+    denied = [
+        hero_activation.HERO_ACTIVATION_WHY_SOCKET_DENIED
+        hero_activation.HERO_ACTIVATION_WHY_DENIED
+        hero_activation.HERO_ACTIVATION_WHY_BIND_DENIED
+        hero_activation.HERO_ACTIVATION_WHY_BIND_READ_ONLY
+    ]
+    nothing = [
+        hero_activation.HERO_ACTIVATION_WHY_NOTHING
+        hero_activation.HERO_ACTIVATION_WHY_THROUGH_FILE
+        hero_activation.HERO_ACTIVATION_WHY_ABSTRACT_NONE
+        hero_activation.HERO_ACTIVATION_WHY_BIND_NO_FOLDER
+        hero_activation.HERO_ACTIVATION_WHY_BIND_THROUGH_FILE
+        hero_activation.HERO_ACTIVATION_WHY_NO_JOB
+        hero_activation.HERO_ACTIVATION_WHY_NO_SUCH_SOCKET
+    ]
+
+    if holds(invalids, n: why) || why == hero_activation.HERO_ACTIVATION_WHY_NOT_A_SOCKET && on_darwin()
+        return failure.INVALID
+
+    if holds(limits, n: why)
+        return failure.LIMIT
+
+    if holds(exists, n: why)
+        return failure.EXISTS
+
+    if holds(denied, n: why)
+        return failure.PERMISSION
+
+    if holds(nothing, n: why)
+        return failure.NOT_FOUND
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_CLOSED
+        return failure.CLOSED
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_PATH_FOLDER
+        return activation_failure.IS_A_DIRECTORY
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_WAIT_PASSED
+        return failure.TIMEOUT
+    return failure.FAILED
+
+# The words the reason `why` owes with the system's number `n`, on this
+# platform.
+function owed_words(why: i64, n: i64) -> str
+    number = f"(system error {n})"
+    same: str @= owed_layer(why)
+
+    if same != ""
+        return same
+    same @ owed_every(why: why, number: number)
+
+    if same != ""
+        return same
+    same @ owed_send(why: why, number: number)
+
+    if same != ""
+        return same
+    same @ owed_bind(why: why, number: number)
+
+    if same != ""
+        return same
+    return owed_launchd(why: why, number: number)
+
+# The words of the layer's own bounds and findings.
+function owed_layer(why: i64) -> str
+    if why == hero_activation.HERO_ACTIVATION_WHY_NOTICE_LONG
+        return "the notice is longer than the 4,096 bytes this layer sends in one datagram, as systemd's own sender does"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_PATH_LONG && on_darwin()
+        return "the socket's path is longer than the 103 bytes a local socket's address holds on this system"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_PATH_LONG && on_linux()
+        return "the socket's path is longer than the 107 bytes a local socket's address holds on this system"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_PATH_LONG
+        return "the socket's path is longer than a local socket's address holds on this system"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_ABSTRACT_LONG
+        return "the abstract name is longer than the 107 bytes a local socket's address holds after its `@`"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_DATAGRAM_CUT
+        return "the system sent part of the notice, which it never does of a local datagram: it goes whole or not at all"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_FDS_MOST
+        return "LISTEN_FDS says more descriptors than the 4,096 this layer takes"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_SPENT
+        return "the descriptors handed over were taken once already, and a process takes them once: their values are the program's since"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_TABLE_FULL
+        return "a table this layer takes descriptors into, of sockets, local sockets or streams, is full, and a descriptor handed over would be one more"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_HELD
+        return "a descriptor handed over is one this program holds already as a value of its own: something it opened took that number before the descriptors were taken"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_KEPT_FULL
+        return "more local sockets and streams were handed over than the 8,192 this layer keeps for a process"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_UNNUMBERED
+        return "a socket taken into the table had no number there, which a socket the table holds always has"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_LAUNCHD_MOST
+        return "launchd handed over more sockets under the name than the 64 this layer takes, and they were closed"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_WAIT_PASSED
+        return "the time allowed passed and no datagram came"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_RECEIVE_CUT
+        return "the datagram is longer than the room it was received into: its first bytes are there and the rest is gone"
+    return ""
+
+# The words every stage shares, and the socket's.
+function owed_every(why: i64, number: str) -> str
+    if why == hero_activation.HERO_ACTIVATION_WHY_NO_DESCRIPTOR
+        return f"this program holds as many descriptors as it may open, and the call needed one more {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_NO_OPEN_FILE
+        return f"the system holds as many open files as it allows, and the call needed one more {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_NO_MEMORY
+        return f"the system had no memory left for the call {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_INTERRUPTED
+        return f"a signal came while the system was asked, and the layer asks again: never a failure {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_FAULT
+        return f"the system was handed an address outside this process, which this layer never hands it {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_BAD_DESCRIPTOR
+        return f"the system was handed a descriptor that is not open, which this layer never hands it: the socket a call makes is its own until it answers {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_BAD_ARGUMENT
+        return f"the system refused an argument this layer hands it valid: a local datagram socket, flags it knows, a path within an address, one descriptor to wait on, its own clock {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_SOCKET_DENIED
+        return f"the system refuses this program a local socket, a rule of its own keeping it from one {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_SOCKET_BUFFERS
+        return f"the system had no buffer space left for a new socket {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_SOCKET_KIND
+        return f"the system has no local datagram socket, which every POSIX system this layer runs on has {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_SOCKET_REFUSED
+        return f"the system refused the local socket the call is made through {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_WAIT_REFUSED
+        return f"the system's wait for a datagram failed {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_RECEIVE_REFUSED
+        return f"the system refused to hand over the datagram {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_CLOCK_REFUSED
+        return f"the system's clock that never goes back could not be read, which every system this layer runs on has {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_ADOPT_NOT_OPEN
+        return f"a descriptor the manager's variables promise is not open: the manager handed fewer than they say, or the program closed one before taking them {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_ADOPT_REFUSED
+        return f"the system refused to take a descriptor handed over {number}"
+    return ""
+
+# The words of the notice sent, and of what stands at its path.
+function owed_send(why: i64, number: str) -> str
+    if why == hero_activation.HERO_ACTIVATION_WHY_NOTHING
+        return f"nothing is at the path, or a folder on it is missing: no manager's socket stands there {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_THROUGH_FILE
+        return f"the path runs through a file as if it were a folder, so no manager's socket stands there {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_LOOPS
+        return f"the path cannot be followed: it runs through links that loop, or through more links than the system follows {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_NAME_LONG
+        return f"the path, once its links are followed, holds a name longer than this system takes, or is longer than it takes {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_DENIED
+        return f"this program may not send to the socket: it is not this user's to write, a folder on its path is not this user's to search, or a rule of the system's keeps the program from it {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_CLOSED
+        return f"a socket file stands at the path and nothing receives on it: the manager that made it has stopped, and the file stays {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_NOT_A_SOCKET && on_darwin()
+        return f"what stands at the path is no socket, so no manager receives there {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_NOT_A_SOCKET
+        return f"the system was handed a descriptor that is no socket, which this layer never hands it {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_STREAM
+        return f"the socket at the path is a stream's, which takes connections, and a manager's notice socket takes datagrams {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_TOO_LONG && on_darwin()
+        return f"the notice is longer than this system carries in one local datagram, 2,048 bytes as Darwin's `net.local.dgram.maxdgram` stands unless it was changed {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_TOO_LONG && on_linux()
+        return f"the notice is longer than this system carries in one local datagram, which a notice of 4,096 bytes at most never is: Linux carries 212,960 unless `net.core.wmem_default` was made smaller {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_TOO_LONG
+        return f"the notice is longer than this system carries in one local datagram {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_QUEUE_FULL && on_linux()
+        return f"the manager's queue is full, the manager not having taken the notices sent before; a notice never waits {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_QUEUE_FULL
+        return f"the manager's queue is full, the manager not having taken the notices sent before, or the system had no buffer left for the datagram; a notice never waits {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_SEND_BUFFERS
+        return f"the system had no buffer space left for the notice {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_UNREAD_PATH
+        return f"the system could not read the path: an input or output error {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_FLAGS
+        return f"the system refused the send's flags, which this layer passes only where the system has them {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_SEND_REFUSED
+        return f"the system refused to send the notice to the socket {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_PATH_FOLDER
+        return f"a folder stands at the path, where the manager's socket would be {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_PATH_NOT_A_SOCKET
+        return f"what stands at the path is no socket, a file, a FIFO or a device, and no manager receives on it {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_ABSTRACT_NONE
+        return f"no socket is bound at the abstract name, which has no file: no manager receives there {number}"
+    return ""
+
+# The words of the receiving half's socket.
+function owed_bind(why: i64, number: str) -> str
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_TAKEN
+        return f"something stands at the path already, a file, a folder, a socket or a link, or a socket holds the abstract name, and a socket is made only where nothing is {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_NO_FOLDER
+        return f"a folder on the path is missing, so no socket can be made there {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_THROUGH_FILE
+        return f"the path runs through a file as if it were a folder, so no socket can be made there {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_LOOPS
+        return f"the path cannot be followed: its folders run through links that loop, or through more links than the system follows {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_NAME_LONG
+        return f"the path, once its links are followed, holds a name longer than this system takes, or is longer than it takes {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_DENIED
+        return f"this program may not make a socket at the path: a folder on it is not this user's to search, its folder not this user's to write, or a rule of the system's keeps the program from it, as macOS's sealed system volume does {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_READ_ONLY
+        return f"the path's folder is on a file system mounted read-only, where no socket can be made {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_UNWRITTEN
+        return f"the system could not write the socket's entry in its folder: an input or output error {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_REFUSED
+        return f"the system refused to make the socket at the path {number}"
+    return ""
+
+# The words of launchd's answers.
+function owed_launchd(why: i64, number: str) -> str
+    if why == hero_activation.HERO_ACTIVATION_WHY_NO_JOB
+        return f"this program is no launchd job: launchd did not start it, so it keeps no sockets for it {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_NO_SUCH_SOCKET
+        return f"the job's property list names no socket of that name under `Sockets` {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_HANDED_ALREADY
+        return f"launchd handed this job the name's sockets already, and it hands them over once {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_LAUNCHD_INVALID
+        return f"launchd refused the name as one it does not take {number}"
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_LAUNCHD_REFUSED
+        return f"launchd refused to hand over the name's sockets {number}"
+    return ""
+
+# The number a row is fed with: its own, or one no row holds for a stage's
+# last row.
+function fed_number(r: Row) -> i64
+    if r.number == ANY
+        return UNHELD
+    return r.number
+
+# Whether the reason `why` is the table's as owed: its kind's code, its
+# words, whether a call meets it, and, but for the rows the layer names
+# itself (its bounds and findings, what stands at the path), the row the
+# classifier finds for its number at its stage. What differs is printed.
+function fed(why: i64) -> bool
+    r = row(why)
+    n = fed_number(r)
+    code = activation_failure.code_of(r.kind)
+    words = activation_failure.row_words(why: why, number: n)
+    back = hero_activation.why_of(stage: r.stage, number: n)
+    named = r.stage == hero_activation.HERO_ACTIVATION_AT_LAYER || r.stage == hero_activation.HERO_ACTIVATION_AT_PATH
+    agrees = named || back == why
+    arises = r.arises == 1
+
+    if r.kind >= 0 && code == owed_code(why) && words == owed_words(why: why, n: n) && agrees && arises != holds(never(), n: why)
+        return true
+    print(f"reason {why}: fed ({code}, stage {r.stage}, found again as {back}, arises {r.arises}): {words}")
+    print(f"reason {why}: owed ({owed_code(why)}): {owed_words(why: why, n: n)}")
+    return false
+
+# Whether the call just made failed for one of `whys`, of its row's kind, its
+# message `t: ` and the words owed with the number it gave.
+function made_one_of(whys: [i64]) -> bool
+    got_why = hero_activation.last_why()
+    got_kind = hero_activation.last_error()
+    n = hero_activation.last_os_error()
+    answer: ()? = activation_failure.last(asked: "t")
+    want = "t: " + owed_words(why: got_why, n: n)
+
+    match answer
+        .ok _ =>
+            print(f"reason {whys[0]}: made nothing")
+            return false
+        .err e =>
+            if holds(whys, n: got_why) && got_kind == row(got_why).kind && e.code == owed_code(got_why) && e.msg == want
+                return true
+            print(f"reason {whys[0]}: made {got_why}, kind {got_kind} ({e.code}): {e.msg}")
+            return false
+
+function made(why: i64) -> bool
+    return made_one_of([why])
+
+# Whether a notice of `count` bytes sent to `name` fails for `why`.
+function sent(name: str, count: i64, why: i64) -> bool
+    data: [u8] @= hero_activation.room(count)
+    return hero_activation.notify(name, @data) == -1 && made(why)
+
+# Whether a datagram waited for at `path` for `within_ms` fails for `why`.
+function received(path: str, within_ms: i64, why: i64) -> bool
+    room: [u8] @= hero_activation.room(16)
+    return hero_activation.receive(path, within_ms: within_ms, @room) == -1 && made(why)
+
+# What a thread of `cut` waits at: the path and its room.
+record Cut
+    path: str
+
+# On a thread of its own: a datagram received at `c.path` into 4 bytes, and
+# whether it failed for a datagram longer than its room, asked on the thread
+# whose failure it is.
+function cut_on_thread(c: Cut) -> bool
+    room: [u8] @= hero_activation.room(4)
+    return hero_activation.receive(c.path, within_ms: 10000, @room) == -1 && made(hero_activation.HERO_ACTIVATION_WHY_RECEIVE_CUT)
+
+# A datagram of 16 bytes sent to a thread's socket of 4 bytes' room.
+function cut(path: str) -> bool
+    t = spawn(cut_on_thread, Cut(path: path)).must()
+    deadline = time.mark().must().nanoseconds + hero_activation.TEST_PATIENCE_NS
+
+    while !hero_activation.stands(path) && time.mark().must().nanoseconds < deadline
+        time.sleep(time.milliseconds(10))
+
+    data: [u8] @= hero_activation.room(16)
+    sent_whole = hero_activation.notify(path, @data) == 0
+    return t.wait() && sent_whole
+
+# Whether the reason `why`, one the walk makes on this machine, is made in a
+# folder of its own: the path each reason stands at, built and asked.
+function made_in(folder: str, why: i64) -> bool
+    if why == hero_activation.HERO_ACTIVATION_WHY_NOTICE_LONG
+        return sent(name: folder + "/none", count: 5000, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_PATH_LONG
+        return sent(name: folder + "/" + "x".repeat(200), count: 8, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_ABSTRACT_LONG
+        return sent(name: "@" + "a".repeat(108), count: 8, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_ABSTRACT_NONE
+        return sent(name: f"@hero-activation-walk-{os.pid()}-nobody", count: 8, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_NOTHING
+        return sent(name: folder + "/none", count: 8, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_THROUGH_FILE
+        write_file(path: folder + "/file", text: "x").must()
+        return sent(name: folder + "/file/x", count: 8, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_LOOPS
+        fs.symlink(target: "loop2", name: folder + "/loop1").must()
+        fs.symlink(target: "loop1", name: folder + "/loop2").must()
+        return sent(name: folder + "/loop1", count: 8, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_NAME_LONG
+        fs.symlink(target: "n".repeat(300), name: folder + "/long").must()
+        return sent(name: folder + "/long", count: 8, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_DENIED
+        fs.make_dir_with(folder + "/shut", permission: 0).must()
+        every = sent(name: folder + "/shut/x", count: 8, why: why)
+        fs.set_permission(folder + "/shut", permission: 0o700).must()
+        return every
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_CLOSED
+        # A listener's socket file moved away from it, and the listener
+        # closed: the file stays, and nothing holds it.
+        gone @= ipc.listen(folder + "/was", permission: 0o600).must()
+        fs.rename(from: folder + "/was", to: folder + "/stale").must()
+        ipc.close_listener(@gone).must()
+        return sent(name: folder + "/stale", count: 8, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_STREAM
+        l @= ipc.listen(folder + "/stream", permission: 0o600).must()
+        every = sent(name: folder + "/stream", count: 8, why: why)
+        ipc.close_listener(@l).must()
+        return every
+
+    # Above Darwin's 2,048 bytes and within a notice's 4,096.
+    if why == hero_activation.HERO_ACTIVATION_WHY_TOO_LONG
+        return sent(name: folder + "/none", count: 3000, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_PATH_FOLDER
+        fs.make_dir(folder + "/dir").must()
+        return sent(name: folder + "/dir", count: 8, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_PATH_NOT_A_SOCKET
+        write_file(path: folder + "/plain", text: "x").must()
+        return sent(name: folder + "/plain", count: 8, why: why)
+    return made_receiving(folder: folder, why: why)
+
+# The receiving half's reasons, and the variables' and launchd's.
+function made_receiving(folder: str, why: i64) -> bool
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_TAKEN
+        write_file(path: folder + "/taken", text: "x").must()
+        return received(path: folder + "/taken", within_ms: 0, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_NO_FOLDER
+        return received(path: folder + "/none/x", within_ms: 0, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_THROUGH_FILE
+        write_file(path: folder + "/file", text: "x").must()
+        return received(path: folder + "/file/x", within_ms: 0, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_LOOPS
+        fs.symlink(target: "loop2", name: folder + "/loop1").must()
+        fs.symlink(target: "loop1", name: folder + "/loop2").must()
+        return received(path: folder + "/loop1/x", within_ms: 0, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_NAME_LONG
+        fs.symlink(target: "n".repeat(300), name: folder + "/long").must()
+        return received(path: folder + "/long/x", within_ms: 0, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_DENIED
+        fs.make_dir_with(folder + "/shut", permission: 0).must()
+        every = received(path: folder + "/shut/x", within_ms: 0, why: why)
+        fs.set_permission(folder + "/shut", permission: 0o700).must()
+        return every
+
+    # Darwin's root is a read-only volume of its own.
+    if why == hero_activation.HERO_ACTIVATION_WHY_BIND_READ_ONLY
+        return received(path: f"/hero-activation-walk-{os.pid()}", within_ms: 0, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_WAIT_PASSED
+        return received(path: folder + "/late", within_ms: 0, why: why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_RECEIVE_CUT
+        return cut(folder + "/cut")
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_FDS_MOST
+        return hero_activation.count_for(pid_text: "1", count_text: "5000", pid: 1) == -1 && made(why)
+
+    if why == hero_activation.HERO_ACTIVATION_WHY_NO_JOB
+        entries: [hero_activation.Entry] @= []
+
+        for _ in range(from: 0, to: hero_activation.HERO_ACTIVATION_LAUNCHD_MOST)
+            entries @ entries.push(hero_activation.Entry(kind: 0, number: -1, descriptor: -1))
+
+        # A program a shell started is no job; one launchd started that
+        # names no such socket is told the other way, both measured kinds of
+        # nothing.
+        return hero_activation.launchd("heroes-activation-walk", @entries) == -1 && made_one_of([why, hero_activation.HERO_ACTIVATION_WHY_NO_SUCH_SOCKET])
+    return true
+
+# The reasons this machine makes: every POSIX system's paths and waits, a
+# folder this user may not search where it does not run as root, whom no
+# folder's mode stops, Darwin's long datagram, read-only root and launchd,
+# Linux's abstract names.
+function makes() -> [i64]
+    if on_windows()
+        return []
+    out: [i64] @= [
+        hero_activation.HERO_ACTIVATION_WHY_NOTICE_LONG
+        hero_activation.HERO_ACTIVATION_WHY_PATH_LONG
+        hero_activation.HERO_ACTIVATION_WHY_NOTHING
+        hero_activation.HERO_ACTIVATION_WHY_THROUGH_FILE
+        hero_activation.HERO_ACTIVATION_WHY_LOOPS
+        hero_activation.HERO_ACTIVATION_WHY_NAME_LONG
+        hero_activation.HERO_ACTIVATION_WHY_CLOSED
+        hero_activation.HERO_ACTIVATION_WHY_STREAM
+        hero_activation.HERO_ACTIVATION_WHY_PATH_FOLDER
+        hero_activation.HERO_ACTIVATION_WHY_PATH_NOT_A_SOCKET
+        hero_activation.HERO_ACTIVATION_WHY_BIND_TAKEN
+        hero_activation.HERO_ACTIVATION_WHY_BIND_NO_FOLDER
+        hero_activation.HERO_ACTIVATION_WHY_BIND_THROUGH_FILE
+        hero_activation.HERO_ACTIVATION_WHY_BIND_LOOPS
+        hero_activation.HERO_ACTIVATION_WHY_BIND_NAME_LONG
+        hero_activation.HERO_ACTIVATION_WHY_WAIT_PASSED
+        hero_activation.HERO_ACTIVATION_WHY_RECEIVE_CUT
+        hero_activation.HERO_ACTIVATION_WHY_FDS_MOST
+    ]
+
+    if hero_sys.effective_user_id() != 0
+        for why in [hero_activation.HERO_ACTIVATION_WHY_DENIED, hero_activation.HERO_ACTIVATION_WHY_BIND_DENIED]
+            out @ out.push(why)
+
+    if on_darwin()
+        for why in [hero_activation.HERO_ACTIVATION_WHY_TOO_LONG, hero_activation.HERO_ACTIVATION_WHY_BIND_READ_ONLY, hero_activation.HERO_ACTIVATION_WHY_NO_JOB]
+            out @ out.push(why)
+
+    if on_linux()
+        for why in [hero_activation.HERO_ACTIVATION_WHY_ABSTRACT_LONG, hero_activation.HERO_ACTIVATION_WHY_ABSTRACT_NONE]
+            out @ out.push(why)
+
+    return out
+
+# Whether `why` is walked: made where this machine makes it, and fed to the
+# classifier always.
+function walked(why: i64) -> bool
+    if !fed(why)
+        return false
+
+    if !holds(makes(), n: why)
+        return true
+    folder = fs.make_temp_dir(dir: "", pattern: "hero-activation-why-*").must()
+    every = made_in(folder: folder, why: why)
+    fs.remove_all(folder).must()
+    return every
+
+# Whether every row of the table this platform holds is walked, each reason
+# once, and the table holds every reason owed here and no other.
+function walked_all() -> bool
+    every: bool @= true
+    seen: [i64] @= []
+    owed = owed_whys()
+
+    for at in range(from: 0, to: hero_activation.whys())
+        why = hero_activation.why_at(at)
+
+        if why <= 0 || holds(seen, n: why) || !holds(owed, n: why)
+            print(f"row {at}: reason {why} twice, none, or not owed on this platform")
+            every @ false
+
+        seen @ seen.push(why)
+
+        if !walked(why)
+            every @ false
+
+    for why in owed
+        if !holds(seen, n: why)
+            print(f"reason {why}: owed on this platform and held by no row")
+            every @ false
+
+    return every && hero_activation.why_at(hero_activation.whys()) == 0
