@@ -315,8 +315,6 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int64_t h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body(int64_t h0_n);
 void h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_main(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 int64_t h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body(int64_t h0_n);
 int64_t h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body(void);
@@ -396,7 +394,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2752aclongjmpoveracallbackholdi
     t39 = h5_v4; t40 = h5_v4; t41 = h5_v4; t42 = h5_v4; t43 = h5_v4; t44 = h5_v4; t45 = h5_v4; t46 = h5_v4; t47 = *(h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E5 *)__builtin_memset(&t47, 0, sizeof t47); t47.f_a = t39; t47.f_b = t40; t47.f_c = t41; t47.f_d = t42; t47.f_e = t43; t47.f_f = t44; t47.f_g = t45; t47.f_h = t46; h6_v5 = t47;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.body", 81, 5}; (void)hero_ccd_h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_ab_throw(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ab_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
     t48 = h6_v5.f_a.f_a.f_a.f_a.f_a.f_x; hero_frame_give(hero_big_t47); hero_frame_give(hero_big_t46); hero_frame_give(hero_big_t45); hero_frame_give(hero_big_t44); hero_frame_give(hero_big_t43); hero_frame_give(hero_big_t42); hero_frame_give(hero_big_t41); hero_frame_give(hero_big_t40); hero_frame_give(hero_big_t39); hero_frame_give(hero_big_t38); hero_frame_give(hero_big_h6_v5); hero_frame_give(hero_big_h5_v4); return t48;
-#line 400 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
+#line 398 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
 }
 #undef h5_v4
 #undef h6_v5
@@ -434,7 +432,7 @@ __attribute__((__noinline__)) void h_fixedbugs2752aclongjmpoveracallbackholdingl
 #line 84
 #define t38 (*hero_big_t38)
 #line 84
-    h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E0 h0_w0; h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E1 h1_w1; h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E2 h2_w2; h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E3 h3_w3; h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E4 *const hero_big_h4_w4 = (h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E4)); int64_t h5_total; HERO_NODEBUG HeroArrayHeader *h6_xs0 = {0}, *h8_own8 = {0}, *t42, *t45, *t59, *t60; HERO_NODEBUG int64_t h7_i0, t1, t39, t40, t41, t43, t44, t46, t48, t50, t51, t52, t53, t54, t56, t58; HERO_NODEBUG h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E0 t2, t3, t4, t5, t6, t7, t8, t9, t10; HERO_NODEBUG h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E1 t11, t12, t13, t14, t15, t16, t17, t18, t19; HERO_NODEBUG h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E2 t20, t21, t22, t23, t24, t25, t26, t27, t28; HERO_NODEBUG h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E3 t29, t30, t31, t32, t33, t34, t35, t36, t37; HERO_NODEBUG h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E4 *const hero_big_t38 = (h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E4)); HERO_NODEBUG _Bool t47; HERO_NODEBUG h_0fn_48ac9712 t49; HERO_NODEBUG HeroStr t55, t57; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E0 h0_w0; h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E1 h1_w1; h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E2 h2_w2; h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E3 h3_w3; h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E4 *const hero_big_h4_w4 = (h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E4)); int64_t h5_total; HERO_NODEBUG int64_t h6_to0, h7_i0, t1, t39, t40, t41, t42, t43, t45, t47, t48, t49, t50, t51, t53, t55; HERO_NODEBUG h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E0 t2, t3, t4, t5, t6, t7, t8, t9, t10; HERO_NODEBUG h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E1 t11, t12, t13, t14, t15, t16, t17, t18, t19; HERO_NODEBUG h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E2 t20, t21, t22, t23, t24, t25, t26, t27, t28; HERO_NODEBUG h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E3 t29, t30, t31, t32, t33, t34, t35, t36, t37; HERO_NODEBUG h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E4 *const hero_big_t38 = (h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E4 *)hero_frame_take(sizeof(h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E4)); HERO_NODEBUG _Bool t44; HERO_NODEBUG h_0fn_48ac9712 t46; HERO_NODEBUG HeroStr t52, t54; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)2); t2 = (h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E0){.f_x = t1}; h0_w0 = t2;
     t3 = h0_w0; t4 = h0_w0; t5 = h0_w0; t6 = h0_w0; t7 = h0_w0; t8 = h0_w0; t9 = h0_w0; t10 = h0_w0; t11 = (h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E1){.f_a = t3, .f_b = t4, .f_c = t5, .f_d = t6, .f_e = t7, .f_f = t8, .f_g = t9, .f_h = t10}; h1_w1 = t11;
     t12 = h1_w1; t13 = h1_w1; t14 = h1_w1; t15 = h1_w1; t16 = h1_w1; t17 = h1_w1; t18 = h1_w1; t19 = h1_w1; t20 = (h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E2){.f_a = t12, .f_b = t13, .f_c = t14, .f_d = t15, .f_e = t16, .f_f = t17, .f_g = t18, .f_h = t19}; h2_w2 = t20;
@@ -442,40 +440,16 @@ __attribute__((__noinline__)) void h_fixedbugs2752aclongjmpoveracallbackholdingl
     t30 = h3_w3; t31 = h3_w3; t32 = h3_w3; t33 = h3_w3; t34 = h3_w3; t35 = h3_w3; t36 = h3_w3; t37 = h3_w3; t38 = *(h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E4 *)__builtin_memset(&t38, 0, sizeof t38); t38.f_a = t30; t38.f_b = t31; t38.f_c = t32; t38.f_d = t33; t38.f_e = t34; t38.f_f = t35; t38.f_g = t36; t38.f_h = t37; h4_w4 = t38;
     t39 = ((__INT64_TYPE__)0); h5_total = t39;
 #line 92
-    t40 = ((__INT64_TYPE__)0); t41 = ((__INT64_TYPE__)8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.main", 92, 14}; t42 = h_library_range(t40, t41, &hero_here); } t59 = h8_own8; h8_own8 = t42; hero_array_decref(t59); t60 = h6_xs0; hero_array_incref(t42); h6_xs0 = t42; hero_array_decref(t60); t43 = ((__INT64_TYPE__)0); h7_i0 = t43; goto hero_bb1; hero_bb1: t44 = h7_i0; t45 = h6_xs0; t46 = ((void)(t45 == ((void *)0) ? ((void)hero_array_len(t45), hero_unreachable()) : (void)0), t45->len); t47 = t44 < t46; if (t47) goto hero_bb2; else goto hero_bb4; hero_bb2:
-    t48 = h5_total; t49 = h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.main", 93, 25}; t50 = hero_ccd_h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_ab_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t49)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ab_try"); hero_unwind_returned(__builtin_frame_address(0)); } if (__builtin_add_overflow(t48, t50, &t51)) hero_panic_overflow_at("fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.main", 93, 17); h5_total = t51; goto hero_bb3; hero_bb3:
+    t40 = ((__INT64_TYPE__)0); t41 = ((__INT64_TYPE__)8); h6_to0 = t41; h7_i0 = t40; goto hero_bb1; hero_bb1: t42 = h7_i0; t43 = h6_to0; t44 = t42 < t43; if (t44) goto hero_bb2; else goto hero_bb4; hero_bb2:
+    t45 = h5_total; t46 = h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_body; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.main", 93, 25}; t47 = hero_ccd_h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_ab_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t46)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "ab_try"); hero_unwind_returned(__builtin_frame_address(0)); } if (__builtin_add_overflow(t45, t47, &t48)) hero_panic_overflow_at("fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.main", 93, 17); h5_total = t48; goto hero_bb3; hero_bb3:
 #line 92
-    t52 = h7_i0; t53 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t52, t53, &t54)) hero_panic_overflow_at("fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.main", 92, 9); h7_i0 = t54; goto hero_bb1; hero_bb4:
+    t49 = h7_i0; t50 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t49, t50, &t51)) hero_panic_overflow_at("fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.hero", "fixedbugs-2752-a-c-longjmp-over-a-callback-holding-large-values-gives-their-room-back.main", 92, 9); h7_i0 = t51; goto hero_bb1; hero_bb4:
 #line 95
-    t55 = HERO_STR_LIT(hero_str_43c1a33f); t56 = h5_total; t57 = HERO_STR_LIT(hero_str_757fdd4b); t58 = h4_w4.f_a.f_a.f_a.f_a.f_x; hero_print_str(t55); hero_print_int(t56); hero_print_str(t57); hero_print_int(t58); hero_print_end();
-#line 452 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
-    hero_array_release_at(&h6_xs0);
-    hero_array_release_at(&h8_own8);
-    hero_frame_give(hero_big_t38);
-    hero_frame_give(hero_big_h4_w4);
-    return;
+    t52 = HERO_STR_LIT(hero_str_43c1a33f); t53 = h5_total; t54 = HERO_STR_LIT(hero_str_757fdd4b); t55 = h4_w4.f_a.f_a.f_a.f_a.f_x; hero_print_str(t52); hero_print_int(t53); hero_print_str(t54); hero_print_int(t55); hero_print_end(); hero_frame_give(hero_big_t38); hero_frame_give(hero_big_h4_w4); return;
+#line 450 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
 }
 #undef h4_w4
 #undef t38
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 470 "fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
-}
 HERO_TU_LOCAL _Bool h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_0E0_eq(const h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E0 *hero_a, const h_fixedbugs2752aclongjmpoveracallbackholdinglargevaluesgivestheirroomback_E0 *hero_b) {
     if (!(hero_a->f_x == hero_b->f_x)) return false;
     return true;

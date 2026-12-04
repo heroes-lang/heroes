@@ -256,8 +256,6 @@ int64_t h_solve_steps(HeroArrayHeader * h0_path);
 _Bool h_solve_is_walkable(h_grid_Grid h0_g, HeroArrayHeader * h1_path);
 _Bool h_solve_contains(HeroArrayHeader * h0_known, int64_t h1_one);
 HeroArrayHeader * h_strings_split_lines(HeroStr h0_s);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 int64_t h_library_HERO_OS_OK(void);
 int64_t h_library_HERO_OS_NOT_FOUND(void);
 int64_t h_library_HERO_OS_NOT_TEXT(void);
@@ -282,7 +280,7 @@ HeroArrayHeader * h_main_text_arguments(void) { HeroArrayHeader * h0_given = {0}
     t29 = h2_i0; t30 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t29, t30, &t31)) hero_panic_overflow_at("main.hero", "main.text_arguments", 23, 9); h2_i0 = t31; goto hero_bb1; hero_bb4:
 #line 30
     t32 = h0_given;
-#line 286 "main.c"
+#line 284 "main.c"
     hero_array_incref(t32);
     hero_array_release_at(&h0_given);
     hero_array_release_at(&h1_xs0);
@@ -303,7 +301,7 @@ hero_bb6:
 #line 27
     t19 = h0_given; t20 = ((void)(t19 == ((void *)0) ? ((void)hero_array_len(t19), hero_unreachable()) : (void)0), t19->len); t21 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("main.hero", "main.text_arguments", 27, 41); t23 = HERO_STR_LIT(hero_str_1c77a238); t24 = hero_int_to_str(t22); t40 = h8_own8; h8_own8 = t24; hero_str_decref(t40); t25 = HERO_STR_LIT(hero_str_5cf4fc9f); t26 = hero_str_concat(t23, t24); t41 = h9_own9; h9_own9 = t26; hero_str_decref(t41); t27 = hero_str_concat(t26, t25); t42 = h10_own10; h10_own10 = t27; hero_str_decref(t42); hero_print_str(t27); hero_print_end();
     t28 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.text_arguments", 28, 17}; h_library_exit(t28, &hero_here); } hero_unreachable(); goto hero_bb5;
-#line 307 "main.c"
+#line 305 "main.c"
 }
 
 #line 32 "examples/maze/main.hero"
@@ -316,7 +314,7 @@ void h_main_main(void) { HeroArrayHeader * h0_given = {0}; HERO_NODEBUG h_0opt_f
 #line 36
     t6 = HERO_STR_LIT(hero_str_55806e41); hero_print_str(t6); hero_print_end();
     t7 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 37, 9}; h_library_exit(t7, &hero_here); } hero_unreachable(); goto hero_bb1; hero_bb3: goto hero_bb1; hero_bb4:
-#line 320 "main.c"
+#line 318 "main.c"
     hero_array_release_at(&h0_given);
     h_0opt_f87774a_release(hero_slot_escape(&h1_s0));
     hero_failure_release(&h2_e);
@@ -331,20 +329,20 @@ hero_bb5:
 #line 40 "examples/maze/main.hero"
     t14 = h1_s0; t15 = t14.hero_as.hero_err; t32 = h2_e; hero_failure_retain(&t15); h2_e = t15; hero_failure_release(&t32); t16 = HERO_STR_LIT(hero_str_2d78c599); t17 = h0_given; t18 = ((__INT64_TYPE__)0); t19 = ((void)((t17 == ((void *)0) || t18 < 0 || t18 >= t17->len) ? hero_panic_index_at(t17, t18, "main.hero", "main.main", 40, 43) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t17) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t17 + 1))[t18]); t20 = hero_str_concat(t16, t19); t33 = h6_own6; h6_own6 = t20; hero_str_decref(t33); t21 = HERO_STR_LIT(hero_str_1dce); t22 = hero_str_concat(t20, t21); t34 = h7_own7; h7_own7 = t22; hero_str_decref(t34); t23 = h2_e.hero_code; t24 = hero_str_concat(t22, t23); t35 = h8_own8; h8_own8 = t24; hero_str_decref(t35); h_main_stop(t24); goto hero_bb4; hero_bb6:
     t25 = h1_s0; t26 = t25.hero_as.hero_ok; t36 = h3_text; hero_str_incref(t26); h3_text = t26; hero_str_decref(t36); t27 = h3_text; h_main_lay_out(t27); goto hero_bb4;
-#line 335 "main.c"
+#line 333 "main.c"
 }
 
 #line 43 "examples/maze/main.hero"
 void h_main_stop(HeroStr h0_message) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_message; hero_print_str(t1); hero_print_end();
     t2 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.stop", 45, 5}; h_library_exit(t2, &hero_here); } hero_unreachable(); return;
-#line 342 "main.c"
+#line 340 "main.c"
 }
 
 #line 47 "examples/maze/main.hero"
 void h_main_lay_out(HeroStr h0_text) { HERO_NODEBUG h_0opt_7f9f63e h1_s0 = {0}, h4_own4 = {0}, t2, t3, t5, t12, t15, t16; HeroFailure h2_e = {0}; h_grid_Grid h3_g = {0}; HERO_NODEBUG HeroStr h5_own5 = {0}, h6_own6 = {0}, t1, t7, t8, t9, t10, t11, t18, t19; HERO_NODEBUG int64_t t4; HERO_NODEBUG HeroFailure t6, t17; HERO_NODEBUG h_grid_Grid t13, t14, t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_text; t2 = h_grid_read(t1); t15 = h4_own4; h4_own4 = t2; h_0opt_7f9f63e_release(&t15); t16 = h1_s0; h_0opt_7f9f63e_retain(&t2); h1_s0 = t2; h_0opt_7f9f63e_release(&t16); t3 = h1_s0; t4 = t3.hero_tag; switch (t4) { case 0: goto hero_bb3; case 1: goto hero_bb2; default: hero_unreachable(); } hero_bb1:
-#line 348 "main.c"
+#line 346 "main.c"
     h_0opt_7f9f63e_release(hero_slot_escape(&h1_s0));
     hero_failure_release(&h2_e);
     h_grid_0Grid_release(hero_slot_escape(&h3_g));
@@ -356,13 +354,13 @@ hero_bb2:
 #line 49 "examples/maze/main.hero"
     t5 = h1_s0; t6 = t5.hero_as.hero_err; t17 = h2_e; hero_failure_retain(&t6); h2_e = t6; hero_failure_release(&t17); t7 = h2_e.hero_code; t8 = HERO_STR_LIT(hero_str_1dce); t9 = hero_str_concat(t7, t8); t18 = h5_own5; h5_own5 = t9; hero_str_decref(t18); t10 = h2_e.hero_msg; t11 = hero_str_concat(t9, t10); t19 = h6_own6; h6_own6 = t11; hero_str_decref(t19); h_main_stop(t11); goto hero_bb1; hero_bb3:
     t12 = h1_s0; t13 = t12.hero_as.hero_ok; t20 = h3_g; h_grid_0Grid_retain(&t13); h3_g = t13; h_grid_0Grid_release(&t20); t14 = h3_g; h_main_walk(t14); goto hero_bb1;
-#line 360 "main.c"
+#line 358 "main.c"
 }
 
 #line 52 "examples/maze/main.hero"
 void h_main_walk(h_grid_Grid h0_g) { HERO_NODEBUG h_0opt_2270cbe7 h1_s0 = {0}, h4_own4 = {0}, t2, t3, t5, t12, t16, t17; HeroFailure h2_e = {0}; HeroArrayHeader * h3_path = {0}; HERO_NODEBUG HeroStr h5_own5 = {0}, h6_own6 = {0}, t7, t8, t9, t10, t11, t19, t20; HERO_NODEBUG h_grid_Grid t1, t14; HERO_NODEBUG int64_t t4; HERO_NODEBUG HeroFailure t6, t18; HERO_NODEBUG HeroArrayHeader *t13, *t15, *t21; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_g; t2 = h_solve_solve(t1); t16 = h4_own4; h4_own4 = t2; h_0opt_2270cbe7_release(&t16); t17 = h1_s0; h_0opt_2270cbe7_retain(&t2); h1_s0 = t2; h_0opt_2270cbe7_release(&t17); t3 = h1_s0; t4 = t3.hero_tag; switch (t4) { case 0: goto hero_bb3; case 1: goto hero_bb2; default: hero_unreachable(); } hero_bb1:
-#line 366 "main.c"
+#line 364 "main.c"
     h_0opt_2270cbe7_release(hero_slot_escape(&h1_s0));
     hero_failure_release(&h2_e);
     hero_array_release_at(&h3_path);
@@ -374,7 +372,7 @@ hero_bb2:
 #line 54 "examples/maze/main.hero"
     t5 = h1_s0; t6 = t5.hero_as.hero_err; t18 = h2_e; hero_failure_retain(&t6); h2_e = t6; hero_failure_release(&t18); t7 = h2_e.hero_code; t8 = HERO_STR_LIT(hero_str_1dce); t9 = hero_str_concat(t7, t8); t19 = h5_own5; h5_own5 = t9; hero_str_decref(t19); t10 = h2_e.hero_msg; t11 = hero_str_concat(t9, t10); t20 = h6_own6; h6_own6 = t11; hero_str_decref(t20); h_main_stop(t11); goto hero_bb1; hero_bb3:
     t12 = h1_s0; t13 = t12.hero_as.hero_ok; t21 = h3_path; hero_array_incref(t13); h3_path = t13; hero_array_decref(t21); t14 = h0_g; t15 = h3_path; h_main_show(t14, t15); goto hero_bb1;
-#line 378 "main.c"
+#line 376 "main.c"
 }
 
 #line 57 "examples/maze/main.hero"
@@ -385,7 +383,7 @@ void h_main_show(h_grid_Grid h0_g, HeroArrayHeader * h1_path) { HERO_NODEBUG Her
     t13 = h3_i0; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("main.hero", "main.show", 58, 9); h3_i0 = t15; goto hero_bb1; hero_bb4:
 #line 61
     t16 = HERO_STR_LIT(hero_str_203b7899); t17 = h1_path; t18 = h_solve_steps(t17); hero_print_str(t16); hero_print_int(t18); hero_print_end();
-#line 389 "main.c"
+#line 387 "main.c"
     hero_array_release_at(&h2_xs0);
     hero_str_release_at(&h4_line);
     hero_array_release_at(&h5_own5);
@@ -393,67 +391,63 @@ void h_main_show(h_grid_Grid h0_g, HeroArrayHeader * h1_path) { HERO_NODEBUG Her
 }
 
 #line 65 "examples/maze/main.hero"
-HeroArrayHeader * h_main_drawn(h_grid_Grid h0_g, HeroArrayHeader * h1_path) { HeroMapHeader * h2_on = {0}; HERO_NODEBUG HeroArrayHeader *h3_xs0 = {0}, *h7_xs1 = {0}, *h11_xs2 = {0}, *h20_own20 = {0}, *h21_own21 = {0}, *h22_own22 = {0}, *h23_own23 = {0}, *t2, *t5, *t8, *t16, *t19, *t22, *t25, *t28, *t31, *t34, *t37, *t80, *t87, *t90, *t91, *t92, *t93, *t94, *t95, *t96, *t97, *t98; HERO_NODEBUG int64_t h4_i0, h8_i1, h12_i2, t3, t4, t6, t9, t10, t11, t13, t14, t15, t17, t18, t20, t21, t23, t26, t27, t29, t30, t32, t33, t35, t38, t39, t41, t42, t43, t45, t63, t66, t67, t76, t77, t78, t84, t85, t86; int64_t h5_index; HeroArrayHeader * h6_out = {0}; int64_t h9_row; HeroArrayHeader * h10_pieces = {0}; int64_t h13_column; int64_t h14_index; uint8_t h15_here; HERO_NODEBUG _Bool h16_b0, h17_b1, t7, t12, t24, t36, t49, t52, t53, t56, t57, t68, t69; HERO_NODEBUG h_0opt_473cb9ae h18_f0 = {0}, h26_own26 = {0}, t64, t65, t101, t102; HERO_NODEBUG HeroMapHeader *h19_own19 = {0}, *t1, *t62, *t88, *t89; HERO_NODEBUG HeroStr h24_own24 = {0}, h25_own25 = {0}, t60, t71, t74, t81, t82, t99, t100; HERO_NODEBUG h_grid_Grid t40, t44; HERO_NODEBUG uint8_t t46, t47, t48, t50, t51, t54, t55, t59; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_map_new(&hero_desc_int, &hero_desc_bool, 0); t88 = h19_own19; h19_own19 = t1; hero_map_decref(t88); t89 = h2_on; hero_map_incref(t1); h2_on = t1; hero_map_decref(t89);
+HeroArrayHeader * h_main_drawn(h_grid_Grid h0_g, HeroArrayHeader * h1_path) { HeroMapHeader * h2_on = {0}; HERO_NODEBUG HeroArrayHeader *h3_xs0 = {0}, *h20_own20 = {0}, *h21_own21 = {0}, *t2, *t5, *t8, *t16, *t23, *t70, *t77, *t80, *t81, *t82, *t83, *t84; HERO_NODEBUG int64_t h4_i0, h7_to0, h8_i1, h11_to1, h12_i2, t3, t4, t6, t9, t10, t11, t13, t14, t15, t17, t18, t19, t20, t22, t24, t25, t26, t27, t29, t31, t32, t33, t35, t53, t56, t57, t66, t67, t68, t74, t75, t76; int64_t h5_index; HeroArrayHeader * h6_out = {0}; int64_t h9_row; HeroArrayHeader * h10_pieces = {0}; int64_t h13_column; int64_t h14_index; uint8_t h15_here; HERO_NODEBUG _Bool h16_b0, h17_b1, t7, t12, t21, t28, t39, t42, t43, t46, t47, t58, t59; HERO_NODEBUG h_0opt_473cb9ae h18_f0 = {0}, h24_own24 = {0}, t54, t55, t87, t88; HERO_NODEBUG HeroMapHeader *h19_own19 = {0}, *t1, *t52, *t78, *t79; HERO_NODEBUG HeroStr h22_own22 = {0}, h23_own23 = {0}, t50, t61, t64, t71, t72, t85, t86; HERO_NODEBUG h_grid_Grid t30, t34; HERO_NODEBUG uint8_t t36, t37, t38, t40, t41, t44, t45, t49; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = hero_map_new(&hero_desc_int, &hero_desc_bool, 0); t78 = h19_own19; h19_own19 = t1; hero_map_decref(t78); t79 = h2_on; hero_map_incref(t1); h2_on = t1; hero_map_decref(t79);
 #line 68
-    t2 = h1_path; t90 = h3_xs0; hero_array_incref(t2); h3_xs0 = t2; hero_array_decref(t90); t3 = ((__INT64_TYPE__)0); h4_i0 = t3; goto hero_bb1; hero_bb1: t4 = h4_i0; t5 = h3_xs0; t6 = ((void)(t5 == ((void *)0) ? ((void)hero_array_len(t5), hero_unreachable()) : (void)0), t5->len); t7 = t4 < t6; if (t7) goto hero_bb2; else goto hero_bb4; hero_bb2: t8 = h3_xs0; t9 = h4_i0; t10 = ((void)((t8 == ((void *)0) || t9 < 0 || t9 >= t8->len) ? hero_panic_index_at(t8, t9, "main.hero", "main.drawn", 68, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t8) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t8 + 1))[t9]); h5_index = t10;
+    t2 = h1_path; t80 = h3_xs0; hero_array_incref(t2); h3_xs0 = t2; hero_array_decref(t80); t3 = ((__INT64_TYPE__)0); h4_i0 = t3; goto hero_bb1; hero_bb1: t4 = h4_i0; t5 = h3_xs0; t6 = ((void)(t5 == ((void *)0) ? ((void)hero_array_len(t5), hero_unreachable()) : (void)0), t5->len); t7 = t4 < t6; if (t7) goto hero_bb2; else goto hero_bb4; hero_bb2: t8 = h3_xs0; t9 = h4_i0; t10 = ((void)((t8 == ((void *)0) || t9 < 0 || t9 >= t8->len) ? hero_panic_index_at(t8, t9, "main.hero", "main.drawn", 68, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t8) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t8 + 1))[t9]); h5_index = t10;
     t11 = h5_index; t12 = true; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.drawn", 69, 9}; hero_map_set_at(&(h2_on), &t11, &t12, &hero_here); } goto hero_bb3; hero_bb3:
 #line 68
     t13 = h4_i0; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("main.hero", "main.drawn", 68, 9); h4_i0 = t15; goto hero_bb1; hero_bb4:
 #line 71
-    t16 = hero_array_new(&hero_desc_str, 1); t91 = h20_own20; h20_own20 = t16; hero_array_decref(t91); t92 = h6_out; hero_array_incref(t16); h6_out = t16; hero_array_decref(t92);
+    t16 = hero_array_new(&hero_desc_str, 1); t81 = h20_own20; h20_own20 = t16; hero_array_decref(t81); t82 = h6_out; hero_array_incref(t16); h6_out = t16; hero_array_decref(t82);
 #line 73
-    t17 = ((__INT64_TYPE__)0); t18 = h0_g.f_height; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.drawn", 73, 16}; t19 = h_library_range(t17, t18, &hero_here); } t93 = h21_own21; h21_own21 = t19; hero_array_decref(t93); t94 = h7_xs1; hero_array_incref(t19); h7_xs1 = t19; hero_array_decref(t94); t20 = ((__INT64_TYPE__)0); h8_i1 = t20; goto hero_bb5; hero_bb5: t21 = h8_i1; t22 = h7_xs1; t23 = ((void)(t22 == ((void *)0) ? ((void)hero_array_len(t22), hero_unreachable()) : (void)0), t22->len); t24 = t21 < t23; if (t24) goto hero_bb6; else goto hero_bb8; hero_bb6: t25 = h7_xs1; t26 = h8_i1; t27 = ((void)((t25 == ((void *)0) || t26 < 0 || t26 >= t25->len) ? hero_panic_index_at(t25, t26, "main.hero", "main.drawn", 73, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t25) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t25 + 1))[t26]); h9_row = t27;
-    t28 = hero_array_new(&hero_desc_str, 1); t95 = h22_own22; h22_own22 = t28; hero_array_decref(t95); t96 = h10_pieces; hero_array_incref(t28); h10_pieces = t28; hero_array_decref(t96);
+    t17 = ((__INT64_TYPE__)0); t18 = h0_g.f_height; h7_to0 = t18; h8_i1 = t17; goto hero_bb5; hero_bb5: t19 = h8_i1; t20 = h7_to0; t21 = t19 < t20; if (t21) goto hero_bb6; else goto hero_bb8; hero_bb6: t22 = h8_i1; h9_row = t22;
+    t23 = hero_array_new(&hero_desc_str, 1); t83 = h21_own21; h21_own21 = t23; hero_array_decref(t83); t84 = h10_pieces; hero_array_incref(t23); h10_pieces = t23; hero_array_decref(t84);
 #line 76
-    t29 = ((__INT64_TYPE__)0); t30 = h0_g.f_width; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.drawn", 76, 23}; t31 = h_library_range(t29, t30, &hero_here); } t97 = h23_own23; h23_own23 = t31; hero_array_decref(t97); t98 = h11_xs2; hero_array_incref(t31); h11_xs2 = t31; hero_array_decref(t98); t32 = ((__INT64_TYPE__)0); h12_i2 = t32; goto hero_bb9; hero_bb7:
+    t24 = ((__INT64_TYPE__)0); t25 = h0_g.f_width; h11_to1 = t25; h12_i2 = t24; goto hero_bb9; hero_bb7:
 #line 73
-    t84 = h8_i1; t85 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t84, t85, &t86)) hero_panic_overflow_at("main.hero", "main.drawn", 73, 9); h8_i1 = t86; goto hero_bb5; hero_bb8:
+    t74 = h8_i1; t75 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t74, t75, &t76)) hero_panic_overflow_at("main.hero", "main.drawn", 73, 9); h8_i1 = t76; goto hero_bb5; hero_bb8:
 #line 89
-    t87 = h6_out;
-#line 415 "main.c"
-    hero_array_incref(t87);
+    t77 = h6_out;
+#line 413 "main.c"
+    hero_array_incref(t77);
     hero_map_release_at(&h2_on);
     hero_array_release_at(&h3_xs0);
     hero_array_release_at(&h6_out);
-    hero_array_release_at(&h7_xs1);
     hero_array_release_at(&h10_pieces);
-    hero_array_release_at(&h11_xs2);
     h_0opt_473cb9ae_release(hero_slot_escape(&h18_f0));
     hero_map_release_at(&h19_own19);
     hero_array_release_at(&h20_own20);
     hero_array_release_at(&h21_own21);
-    hero_array_release_at(&h22_own22);
-    hero_array_release_at(&h23_own23);
-    hero_str_release_at(&h24_own24);
-    hero_str_release_at(&h25_own25);
-    h_0opt_473cb9ae_release(hero_slot_escape(&h26_own26));
-    return t87;
+    hero_str_release_at(&h22_own22);
+    hero_str_release_at(&h23_own23);
+    h_0opt_473cb9ae_release(hero_slot_escape(&h24_own24));
+    return t77;
 hero_bb9:
 #line 76 "examples/maze/main.hero"
-    t33 = h12_i2; t34 = h11_xs2; t35 = ((void)(t34 == ((void *)0) ? ((void)hero_array_len(t34), hero_unreachable()) : (void)0), t34->len); t36 = t33 < t35; if (t36) goto hero_bb10; else goto hero_bb12; hero_bb10: t37 = h11_xs2; t38 = h12_i2; t39 = ((void)((t37 == ((void *)0) || t38 < 0 || t38 >= t37->len) ? hero_panic_index_at(t37, t38, "main.hero", "main.drawn", 76, 13) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t37) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t37 + 1))[t38]); h13_column = t39;
-    t40 = h0_g; t41 = h9_row; t42 = h13_column; t43 = h_grid_index_of(t40, t41, t42); h14_index = t43;
-    t44 = h0_g; t45 = h14_index; t46 = h_grid_at(t44, t45); h15_here = t46;
+    t26 = h12_i2; t27 = h11_to1; t28 = t26 < t27; if (t28) goto hero_bb10; else goto hero_bb12; hero_bb10: t29 = h12_i2; h13_column = t29;
+    t30 = h0_g; t31 = h9_row; t32 = h13_column; t33 = h_grid_index_of(t30, t31, t32); h14_index = t33;
+    t34 = h0_g; t35 = h14_index; t36 = h_grid_at(t34, t35); h15_here = t36;
 #line 80
-    t47 = h15_here; t48 = h_grid_WALL(); t49 = t47 == t48; h17_b1 = t49; if (t49) goto hero_bb15; else goto hero_bb14; hero_bb11:
+    t37 = h15_here; t38 = h_grid_WALL(); t39 = t37 == t38; h17_b1 = t39; if (t39) goto hero_bb15; else goto hero_bb14; hero_bb11:
 #line 76
-    t76 = h12_i2; t77 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t76, t77, &t78)) hero_panic_overflow_at("main.hero", "main.drawn", 76, 13); h12_i2 = t78; goto hero_bb9; hero_bb12:
+    t66 = h12_i2; t67 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t66, t67, &t68)) hero_panic_overflow_at("main.hero", "main.drawn", 76, 13); h12_i2 = t68; goto hero_bb9; hero_bb12:
 #line 87
-    t80 = h10_pieces; t81 = HERO_STR_LIT(hero_str_0); t82 = hero_str_join(t80, t81); t99 = h24_own24; h24_own24 = t82; hero_str_decref(t99); hero_array_push_owned(&h6_out, &t82); goto hero_bb7; hero_bb13: goto hero_bb11; hero_bb14:
+    t70 = h10_pieces; t71 = HERO_STR_LIT(hero_str_0); t72 = hero_str_join(t70, t71); t85 = h22_own22; h22_own22 = t72; hero_str_decref(t85); hero_array_push_owned(&h6_out, &t72); goto hero_bb7; hero_bb13: goto hero_bb11; hero_bb14:
 #line 80
-    t50 = h15_here; t51 = h_grid_START(); t52 = t50 == t51; h17_b1 = t52; goto hero_bb15; hero_bb15: t53 = h17_b1; h16_b0 = t53; if (t53) goto hero_bb17; else goto hero_bb16; hero_bb16: t54 = h15_here; t55 = h_grid_GOAL(); t56 = t54 == t55; h16_b0 = t56; goto hero_bb17; hero_bb17: t57 = h16_b0; if (t57) goto hero_bb18; else goto hero_bb19; hero_bb18:
-    t59 = h15_here; t60 = h_grid_one_char(t59); t100 = h25_own25; h25_own25 = t60; hero_str_decref(t100); hero_array_push_owned(&h10_pieces, &t60); goto hero_bb13; hero_bb19:
-    t62 = h2_on; t63 = h14_index; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.drawn", 82, 22}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t62, &t63, &hero_here); if (hero_found == ((void *)0)) { t64 = (h_0opt_473cb9ae){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t64 = (h_0opt_473cb9ae){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_bool)(&t64.hero_as.hero_ok, hero_found); } } t101 = h26_own26; h26_own26 = t64; h_0opt_473cb9ae_release(&t101); t102 = h18_f0; h_0opt_473cb9ae_retain(&t64); h18_f0 = t64; h_0opt_473cb9ae_release(&t102); t65 = h18_f0; t66 = t65.hero_tag; t67 = ((__INT64_TYPE__)1); t68 = t66 == t67; t69 = !t68; if (t69) goto hero_bb20; else goto hero_bb21; hero_bb20:
-    t71 = HERO_STR_LIT(hero_str_2a); hero_array_push_owned(&h10_pieces, &t71); goto hero_bb13; hero_bb21:
+    t40 = h15_here; t41 = h_grid_START(); t42 = t40 == t41; h17_b1 = t42; goto hero_bb15; hero_bb15: t43 = h17_b1; h16_b0 = t43; if (t43) goto hero_bb17; else goto hero_bb16; hero_bb16: t44 = h15_here; t45 = h_grid_GOAL(); t46 = t44 == t45; h16_b0 = t46; goto hero_bb17; hero_bb17: t47 = h16_b0; if (t47) goto hero_bb18; else goto hero_bb19; hero_bb18:
+    t49 = h15_here; t50 = h_grid_one_char(t49); t86 = h23_own23; h23_own23 = t50; hero_str_decref(t86); hero_array_push_owned(&h10_pieces, &t50); goto hero_bb13; hero_bb19:
+    t52 = h2_on; t53 = h14_index; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.drawn", 82, 22}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t52, &t53, &hero_here); if (hero_found == ((void *)0)) { t54 = (h_0opt_473cb9ae){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t54 = (h_0opt_473cb9ae){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_bool)(&t54.hero_as.hero_ok, hero_found); } } t87 = h24_own24; h24_own24 = t54; h_0opt_473cb9ae_release(&t87); t88 = h18_f0; h_0opt_473cb9ae_retain(&t54); h18_f0 = t54; h_0opt_473cb9ae_release(&t88); t55 = h18_f0; t56 = t55.hero_tag; t57 = ((__INT64_TYPE__)1); t58 = t56 == t57; t59 = !t58; if (t59) goto hero_bb20; else goto hero_bb21; hero_bb20:
+    t61 = HERO_STR_LIT(hero_str_2a); hero_array_push_owned(&h10_pieces, &t61); goto hero_bb13; hero_bb21:
 #line 85
-    t74 = HERO_STR_LIT(hero_str_2e); hero_array_push_owned(&h10_pieces, &t74); goto hero_bb13;
-#line 451 "main.c"
+    t64 = HERO_STR_LIT(hero_str_2e); hero_array_push_owned(&h10_pieces, &t64); goto hero_bb13;
+#line 445 "main.c"
 }
 
 #line 23 "examples/maze/grid.hero"
 HeroStr h_grid_ERR_EMPTY_MAZE(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_440ce163);
-#line 457 "main.c"
+#line 451 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -461,7 +455,7 @@ HeroStr h_grid_ERR_EMPTY_MAZE(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; 
 #line 26 "examples/maze/grid.hero"
 HeroStr h_grid_ERR_MISSING_MARK(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_38cfc0b5);
-#line 465 "main.c"
+#line 459 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -469,7 +463,7 @@ HeroStr h_grid_ERR_MISSING_MARK(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP
 #line 29 "examples/maze/grid.hero"
 HeroStr h_grid_ERR_RAGGED_MAZE(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_74ceed9d);
-#line 473 "main.c"
+#line 467 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -477,7 +471,7 @@ HeroStr h_grid_ERR_RAGGED_MAZE(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP;
 #line 32 "examples/maze/grid.hero"
 HeroStr h_grid_ERR_REPEATED_MARK(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_51bdfc8e);
-#line 481 "main.c"
+#line 475 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -485,19 +479,19 @@ HeroStr h_grid_ERR_REPEATED_MARK(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STO
 #line 40 "examples/maze/grid.hero"
 uint8_t h_grid_WALL(void) { HERO_NODEBUG uint8_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)35); return t1;
-#line 489 "main.c"
+#line 483 "main.c"
 }
 
 #line 43 "examples/maze/grid.hero"
 uint8_t h_grid_START(void) { HERO_NODEBUG uint8_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)83); return t1;
-#line 495 "main.c"
+#line 489 "main.c"
 }
 
 #line 46 "examples/maze/grid.hero"
 uint8_t h_grid_GOAL(void) { HERO_NODEBUG uint8_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__UINT64_TYPE__)69); return t1;
-#line 501 "main.c"
+#line 495 "main.c"
 }
 
 #line 49 "examples/maze/grid.hero"
@@ -536,7 +530,7 @@ h_0opt_7f9f63e h_grid_read(HeroStr h0_text) { HeroArrayHeader * h1_rows = {0}; H
     t85 = h9_g; h_grid_0Grid_retain(&t85); t86 = (h_0opt_7f9f63e){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t85}; t109 = h26_own26; h26_own26 = t86; h_0opt_7f9f63e_release(&t109); h12_ret0 = t86; goto hero_bb22; hero_bb21:
 #line 66
     t80 = h11_f1; t81 = t80.hero_as.hero_err; hero_failure_retain(&t81); t82 = (h_0opt_7f9f63e){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t81}; t110 = h27_own27; h27_own27 = t82; h_0opt_7f9f63e_release(&t110); h12_ret0 = t82; goto hero_bb22; hero_bb22:
-#line 540 "main.c"
+#line 534 "main.c"
     t87 = h12_ret0;
     h_0opt_7f9f63e_retain(&t87);
     hero_array_release_at(&h1_rows);
@@ -568,85 +562,81 @@ h_0opt_7f9f63e h_grid_read(HeroStr h0_text) { HeroArrayHeader * h1_rows = {0}; H
 #line 71 "examples/maze/grid.hero"
 int64_t h_grid_index_of(h_grid_Grid h0_g, int64_t h1_row, int64_t h2_column) { HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_row; t2 = h0_g.f_width; if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("grid.hero", "grid.index_of", 72, 12); t4 = h2_column; if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("grid.hero", "grid.index_of", 72, 12); return t5;
-#line 572 "main.c"
+#line 566 "main.c"
 }
 
 #line 74 "examples/maze/grid.hero"
 int64_t h_grid_row_of(h_grid_Grid h0_g, int64_t h1_index) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_index; t2 = h0_g.f_width; if (t2 == 0) hero_panic_at("division by zero", "grid.hero", "grid.row_of", 75, 12); if (t1 == (-__INT64_MAX__ - 1) && t2 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("grid.hero", "grid.row_of", 75, 12); t3 = t1 / t2; return t3;
-#line 578 "main.c"
+#line 572 "main.c"
 }
 
 #line 77 "examples/maze/grid.hero"
 int64_t h_grid_column_of(h_grid_Grid h0_g, int64_t h1_index) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_index; t2 = h0_g.f_width; if (t2 == 0) hero_panic_at("division by zero", "grid.hero", "grid.column_of", 78, 12); if (t1 == (-__INT64_MAX__ - 1) && t2 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "grid.hero", "grid.column_of", 78, 12); t3 = t1 % t2; return t3;
-#line 584 "main.c"
+#line 578 "main.c"
 }
 
 #line 80 "examples/maze/grid.hero"
 uint8_t h_grid_at(h_grid_Grid h0_g, int64_t h1_index) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG h_grid_Grid t2, t6; HERO_NODEBUG int64_t t3, t4, t7, t8; HERO_NODEBUG HeroStr t5; HERO_NODEBUG uint8_t t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_g.f_rows; t2 = h0_g; t3 = h1_index; t4 = h_grid_row_of(t2, t3); t5 = ((void)((t1 == ((void *)0) || t4 < 0 || t4 >= t1->len) ? hero_panic_index_at(t1, t4, "grid.hero", "grid.at", 81, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t1) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t1 + 1))[t4]); t6 = h0_g; t7 = h1_index; t8 = h_grid_column_of(t6, t7); t9 = ((void)((t5.ptr == ((void *)0) || t8 < 0 || t8 >= t5.len) ? hero_panic_byte_at(t5, t8, "grid.hero", "grid.at", 81, 12) : (void)0), (int64_t)(unsigned char)t5.ptr[t8]); return t9;
-#line 590 "main.c"
+#line 584 "main.c"
 }
 
 #line 83 "examples/maze/grid.hero"
 _Bool h_grid_inside(h_grid_Grid h0_g, int64_t h1_row, int64_t h2_column) { HERO_NODEBUG _Bool h3_b0, h4_b1, h5_b2, t3, t6, t7, t10, t11, t14, t15; HERO_NODEBUG int64_t t1, t2, t4, t5, t8, t9, t12, t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_row; t2 = ((__INT64_TYPE__)0); t3 = t1 >= t2; h5_b2 = t3; if (t3) goto hero_bb1; else goto hero_bb2; hero_bb1: t4 = h1_row; t5 = h0_g.f_height; t6 = t4 < t5; h5_b2 = t6; goto hero_bb2; hero_bb2: t7 = h5_b2; h4_b1 = t7; if (t7) goto hero_bb3; else goto hero_bb4; hero_bb3: t8 = h2_column; t9 = ((__INT64_TYPE__)0); t10 = t8 >= t9; h4_b1 = t10; goto hero_bb4; hero_bb4: t11 = h4_b1; h3_b0 = t11; if (t11) goto hero_bb5; else goto hero_bb6; hero_bb5: t12 = h2_column; t13 = h0_g.f_width; t14 = t12 < t13; h3_b0 = t14; goto hero_bb6; hero_bb6: t15 = h3_b0; return t15;
-#line 596 "main.c"
+#line 590 "main.c"
 }
 
 #line 86 "examples/maze/grid.hero"
 _Bool h_grid_is_open(h_grid_Grid h0_g, int64_t h1_index) { HERO_NODEBUG h_grid_Grid t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG uint8_t t3, t4; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_g; t2 = h1_index; t3 = h_grid_at(t1, t2); t4 = h_grid_WALL(); t5 = t3 != t4; return t5;
-#line 602 "main.c"
+#line 596 "main.c"
 }
 
 #line 91 "examples/maze/grid.hero"
-h_0opt_e201354 h_grid_locate(h_grid_Grid h0_g, uint8_t h1_mark) { int64_t h2_found; HERO_NODEBUG HeroArrayHeader *h3_xs0 = {0}, *h6_xs1 = {0}, *h11_own11 = {0}, *h12_own12 = {0}, *t6, *t9, *t12, *t17, *t20, *t23, *t67, *t68, *t69, *t70; HERO_NODEBUG int64_t h4_i0, h7_i1, t1, t2, t3, t4, t5, t7, t8, t10, t13, t14, t15, t16, t18, t19, t21, t24, t25, t27, t28, t29, t31, t35, t36, t46, t47, t48, t49, t50, t51, t52, t53, t54, t64; int64_t h5_row; int64_t h8_column; int64_t h9_index; HERO_NODEBUG h_0opt_e201354 h10_ret0 = {0}, h17_own17 = {0}, h18_own18 = {0}, h23_own23 = {0}, t45, t63, t65, t66, t75, t76, t81; HERO_NODEBUG HeroStr h13_own13 = {0}, h14_own14 = {0}, h15_own15 = {0}, h16_own16 = {0}, h19_own19 = {0}, h20_own20 = {0}, h21_own21 = {0}, h22_own22 = {0}, t38, t39, t41, t42, t43, t44, t56, t57, t59, t60, t61, t62, t71, t72, t73, t74, t77, t78, t79, t80; HERO_NODEBUG _Bool t11, t22, t34, t37, t55; HERO_NODEBUG h_grid_Grid t26, t30; HERO_NODEBUG uint8_t t32, t33, t40, t58; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+h_0opt_e201354 h_grid_locate(h_grid_Grid h0_g, uint8_t h1_mark) { int64_t h2_found; HERO_NODEBUG int64_t h3_to0, h4_i0, h6_to1, h7_i1, t1, t2, t3, t4, t5, t6, t7, t9, t10, t11, t12, t13, t15, t17, t18, t19, t21, t25, t26, t36, t37, t38, t39, t40, t41, t42, t43, t44, t54; int64_t h5_row; int64_t h8_column; int64_t h9_index; HERO_NODEBUG h_0opt_e201354 h10_ret0 = {0}, h15_own15 = {0}, h16_own16 = {0}, h21_own21 = {0}, t35, t53, t55, t56, t61, t62, t67; HERO_NODEBUG HeroStr h11_own11 = {0}, h12_own12 = {0}, h13_own13 = {0}, h14_own14 = {0}, h17_own17 = {0}, h18_own18 = {0}, h19_own19 = {0}, h20_own20 = {0}, t28, t29, t31, t32, t33, t34, t46, t47, t49, t50, t51, t52, t57, t58, t59, t60, t63, t64, t65, t66; HERO_NODEBUG _Bool t8, t14, t24, t27, t45; HERO_NODEBUG h_grid_Grid t16, t20; HERO_NODEBUG uint8_t t22, t23, t30, t48; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); t2 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t1, t2, &t3)) hero_panic_overflow_at("grid.hero", "grid.locate", 92, 19); h2_found = t3;
 #line 94
-    t4 = ((__INT64_TYPE__)0); t5 = h0_g.f_height; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"grid.hero", "grid.locate", 94, 16}; t6 = h_library_range(t4, t5, &hero_here); } t67 = h11_own11; h11_own11 = t6; hero_array_decref(t67); t68 = h3_xs0; hero_array_incref(t6); h3_xs0 = t6; hero_array_decref(t68); t7 = ((__INT64_TYPE__)0); h4_i0 = t7; goto hero_bb1; hero_bb1: t8 = h4_i0; t9 = h3_xs0; t10 = ((void)(t9 == ((void *)0) ? ((void)hero_array_len(t9), hero_unreachable()) : (void)0), t9->len); t11 = t8 < t10; if (t11) goto hero_bb2; else goto hero_bb4; hero_bb2: t12 = h3_xs0; t13 = h4_i0; t14 = ((void)((t12 == ((void *)0) || t13 < 0 || t13 >= t12->len) ? hero_panic_index_at(t12, t13, "grid.hero", "grid.locate", 94, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t12) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t12 + 1))[t13]); h5_row = t14;
-    t15 = ((__INT64_TYPE__)0); t16 = h0_g.f_width; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"grid.hero", "grid.locate", 95, 23}; t17 = h_library_range(t15, t16, &hero_here); } t69 = h12_own12; h12_own12 = t17; hero_array_decref(t69); t70 = h6_xs1; hero_array_incref(t17); h6_xs1 = t17; hero_array_decref(t70); t18 = ((__INT64_TYPE__)0); h7_i1 = t18; goto hero_bb5; hero_bb3:
+    t4 = ((__INT64_TYPE__)0); t5 = h0_g.f_height; h3_to0 = t5; h4_i0 = t4; goto hero_bb1; hero_bb1: t6 = h4_i0; t7 = h3_to0; t8 = t6 < t7; if (t8) goto hero_bb2; else goto hero_bb4; hero_bb2: t9 = h4_i0; h5_row = t9;
+    t10 = ((__INT64_TYPE__)0); t11 = h0_g.f_width; h6_to1 = t11; h7_i1 = t10; goto hero_bb5; hero_bb3:
 #line 94
-    t50 = h4_i0; t51 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t50, t51, &t52)) hero_panic_overflow_at("grid.hero", "grid.locate", 94, 9); h4_i0 = t52; goto hero_bb1; hero_bb4:
+    t40 = h4_i0; t41 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t40, t41, &t42)) hero_panic_overflow_at("grid.hero", "grid.locate", 94, 9); h4_i0 = t42; goto hero_bb1; hero_bb4:
 #line 103
-    t53 = h2_found; t54 = ((__INT64_TYPE__)0); t55 = t53 < t54; if (t55) goto hero_bb16; else goto hero_bb17; hero_bb5:
+    t43 = h2_found; t44 = ((__INT64_TYPE__)0); t45 = t43 < t44; if (t45) goto hero_bb16; else goto hero_bb17; hero_bb5:
 #line 95
-    t19 = h7_i1; t20 = h6_xs1; t21 = ((void)(t20 == ((void *)0) ? ((void)hero_array_len(t20), hero_unreachable()) : (void)0), t20->len); t22 = t19 < t21; if (t22) goto hero_bb6; else goto hero_bb8; hero_bb6: t23 = h6_xs1; t24 = h7_i1; t25 = ((void)((t23 == ((void *)0) || t24 < 0 || t24 >= t23->len) ? hero_panic_index_at(t23, t24, "grid.hero", "grid.locate", 95, 13) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t23) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t23 + 1))[t24]); h8_column = t25;
-    t26 = h0_g; t27 = h5_row; t28 = h8_column; t29 = h_grid_index_of(t26, t27, t28); h9_index = t29;
+    t12 = h7_i1; t13 = h6_to1; t14 = t12 < t13; if (t14) goto hero_bb6; else goto hero_bb8; hero_bb6: t15 = h7_i1; h8_column = t15;
+    t16 = h0_g; t17 = h5_row; t18 = h8_column; t19 = h_grid_index_of(t16, t17, t18); h9_index = t19;
 #line 98
-    t30 = h0_g; t31 = h9_index; t32 = h_grid_at(t30, t31); t33 = h1_mark; t34 = t32 == t33; if (t34) goto hero_bb10; else goto hero_bb11; hero_bb7:
+    t20 = h0_g; t21 = h9_index; t22 = h_grid_at(t20, t21); t23 = h1_mark; t24 = t22 == t23; if (t24) goto hero_bb10; else goto hero_bb11; hero_bb7:
 #line 95
-    t47 = h7_i1; t48 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t47, t48, &t49)) hero_panic_overflow_at("grid.hero", "grid.locate", 95, 13); h7_i1 = t49; goto hero_bb5; hero_bb8: goto hero_bb3; hero_bb9: goto hero_bb7; hero_bb10:
+    t37 = h7_i1; t38 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t37, t38, &t39)) hero_panic_overflow_at("grid.hero", "grid.locate", 95, 13); h7_i1 = t39; goto hero_bb5; hero_bb8: goto hero_bb3; hero_bb9: goto hero_bb7; hero_bb10:
 #line 99
-    t35 = h2_found; t36 = ((__INT64_TYPE__)0); t37 = t35 >= t36; if (t37) goto hero_bb13; else goto hero_bb14; hero_bb11: goto hero_bb9; hero_bb12:
+    t25 = h2_found; t26 = ((__INT64_TYPE__)0); t27 = t25 >= t26; if (t27) goto hero_bb13; else goto hero_bb14; hero_bb11: goto hero_bb9; hero_bb12:
 #line 101
-    t46 = h9_index; h2_found = t46; goto hero_bb9; hero_bb13:
+    t36 = h9_index; h2_found = t36; goto hero_bb9; hero_bb13:
 #line 100
-    t38 = h_grid_ERR_REPEATED_MARK(); t71 = h13_own13; h13_own13 = t38; hero_str_decref(t71); t39 = HERO_STR_LIT(hero_str_40c5abce); t40 = h1_mark; t41 = h_grid_one_char(t40); t72 = h14_own14; h14_own14 = t41; hero_str_decref(t72); t42 = hero_str_concat(t39, t41); t73 = h15_own15; h15_own15 = t42; hero_str_decref(t73); t43 = HERO_STR_LIT(hero_str_60); t44 = hero_str_concat(t42, t43); t74 = h16_own16; h16_own16 = t44; hero_str_decref(t74); hero_str_incref(t38); hero_str_incref(t44); t45 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t38, .hero_msg = t44}}; t75 = h17_own17; h17_own17 = t45; h_0opt_e201354_release(&t75); h10_ret0 = t45; goto hero_bb18; hero_bb14: goto hero_bb12; hero_bb15:
+    t28 = h_grid_ERR_REPEATED_MARK(); t57 = h11_own11; h11_own11 = t28; hero_str_decref(t57); t29 = HERO_STR_LIT(hero_str_40c5abce); t30 = h1_mark; t31 = h_grid_one_char(t30); t58 = h12_own12; h12_own12 = t31; hero_str_decref(t58); t32 = hero_str_concat(t29, t31); t59 = h13_own13; h13_own13 = t32; hero_str_decref(t59); t33 = HERO_STR_LIT(hero_str_60); t34 = hero_str_concat(t32, t33); t60 = h14_own14; h14_own14 = t34; hero_str_decref(t60); hero_str_incref(t28); hero_str_incref(t34); t35 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t28, .hero_msg = t34}}; t61 = h15_own15; h15_own15 = t35; h_0opt_e201354_release(&t61); h10_ret0 = t35; goto hero_bb18; hero_bb14: goto hero_bb12; hero_bb15:
 #line 105
-    t64 = h2_found; t65 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t64}; t76 = h18_own18; h18_own18 = t65; h_0opt_e201354_release(&t76); h10_ret0 = t65; goto hero_bb18; hero_bb16:
+    t54 = h2_found; t55 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t54}; t62 = h16_own16; h16_own16 = t55; h_0opt_e201354_release(&t62); h10_ret0 = t55; goto hero_bb18; hero_bb16:
 #line 104
-    t56 = h_grid_ERR_MISSING_MARK(); t77 = h19_own19; h19_own19 = t56; hero_str_decref(t77); t57 = HERO_STR_LIT(hero_str_3bf2cd6c); t58 = h1_mark; t59 = h_grid_one_char(t58); t78 = h20_own20; h20_own20 = t59; hero_str_decref(t78); t60 = hero_str_concat(t57, t59); t79 = h21_own21; h21_own21 = t60; hero_str_decref(t79); t61 = HERO_STR_LIT(hero_str_60); t62 = hero_str_concat(t60, t61); t80 = h22_own22; h22_own22 = t62; hero_str_decref(t80); hero_str_incref(t56); hero_str_incref(t62); t63 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t56, .hero_msg = t62}}; t81 = h23_own23; h23_own23 = t63; h_0opt_e201354_release(&t81); h10_ret0 = t63; goto hero_bb18; hero_bb17: goto hero_bb15; hero_bb18:
-#line 632 "main.c"
-    t66 = h10_ret0;
-    h_0opt_e201354_retain(&t66);
-    hero_array_release_at(&h3_xs0);
-    hero_array_release_at(&h6_xs1);
-    hero_array_release_at(&h11_own11);
-    hero_array_release_at(&h12_own12);
+    t46 = h_grid_ERR_MISSING_MARK(); t63 = h17_own17; h17_own17 = t46; hero_str_decref(t63); t47 = HERO_STR_LIT(hero_str_3bf2cd6c); t48 = h1_mark; t49 = h_grid_one_char(t48); t64 = h18_own18; h18_own18 = t49; hero_str_decref(t64); t50 = hero_str_concat(t47, t49); t65 = h19_own19; h19_own19 = t50; hero_str_decref(t65); t51 = HERO_STR_LIT(hero_str_60); t52 = hero_str_concat(t50, t51); t66 = h20_own20; h20_own20 = t52; hero_str_decref(t66); hero_str_incref(t46); hero_str_incref(t52); t53 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t46, .hero_msg = t52}}; t67 = h21_own21; h21_own21 = t53; h_0opt_e201354_release(&t67); h10_ret0 = t53; goto hero_bb18; hero_bb17: goto hero_bb15; hero_bb18:
+#line 626 "main.c"
+    t56 = h10_ret0;
+    h_0opt_e201354_retain(&t56);
+    hero_str_release_at(&h11_own11);
+    hero_str_release_at(&h12_own12);
     hero_str_release_at(&h13_own13);
     hero_str_release_at(&h14_own14);
-    hero_str_release_at(&h15_own15);
-    hero_str_release_at(&h16_own16);
-    h_0opt_e201354_release(hero_slot_escape(&h17_own17));
-    h_0opt_e201354_release(hero_slot_escape(&h18_own18));
+    h_0opt_e201354_release(hero_slot_escape(&h15_own15));
+    h_0opt_e201354_release(hero_slot_escape(&h16_own16));
+    hero_str_release_at(&h17_own17);
+    hero_str_release_at(&h18_own18);
     hero_str_release_at(&h19_own19);
     hero_str_release_at(&h20_own20);
-    hero_str_release_at(&h21_own21);
-    hero_str_release_at(&h22_own22);
-    h_0opt_e201354_release(hero_slot_escape(&h23_own23));
-    return t66;
+    h_0opt_e201354_release(hero_slot_escape(&h21_own21));
+    return t56;
 }
 
 #line 109 "examples/maze/grid.hero"
@@ -660,7 +650,7 @@ HeroStr h_grid_one_char(uint8_t h0_mark) { HERO_NODEBUG HeroStr h1_ret0 = {0}, t
     t9 = HERO_STR_LIT(hero_str_23); h1_ret0 = t9; goto hero_bb7; hero_bb5:
 #line 114
     t8 = HERO_STR_LIT(hero_str_45); h1_ret0 = t8; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 664 "main.c"
+#line 654 "main.c"
     t10 = h1_ret0;
     hero_str_incref(t10);
     return t10;
@@ -676,7 +666,7 @@ HeroArrayHeader * h_grid_neighbours(h_grid_Grid h0_g, int64_t h1_index) { int64_
     t22 = h0_g; t23 = h4_out; t24 = h2_row; t25 = h3_column; t26 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t25, t26, &t27)) hero_panic_overflow_at("grid.hero", "grid.neighbours", 124, 42); t28 = h_grid_step(t22, t23, t24, t27); t43 = h8_own8; h8_own8 = t28; hero_array_decref(t43); t44 = h4_out; hero_array_incref(t28); h4_out = t28; hero_array_decref(t44);
     t29 = h0_g; t30 = h4_out; t31 = h2_row; t32 = h3_column; t33 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t32, t33, &t34)) hero_panic_overflow_at("grid.hero", "grid.neighbours", 125, 42); t35 = h_grid_step(t29, t30, t31, t34); t45 = h9_own9; h9_own9 = t35; hero_array_decref(t45); t46 = h4_out; hero_array_incref(t35); h4_out = t35; hero_array_decref(t46);
     t36 = h4_out;
-#line 680 "main.c"
+#line 670 "main.c"
     hero_array_incref(t36);
     hero_array_release_at(&h4_out);
     hero_array_release_at(&h5_own5);
@@ -700,7 +690,7 @@ HeroArrayHeader * h_grid_step(h_grid_Grid h0_g, HeroArrayHeader * h1_out, int64_
     t16 = h1_out; t17 = h4_index; t18 = hero_array_push(t16, &t17); t20 = h6_own6; h6_own6 = t18; hero_array_decref(t20); h5_ret0 = t18; goto hero_bb7; hero_bb5:
 #line 134
     t15 = h1_out; h5_ret0 = t15; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 704 "main.c"
+#line 694 "main.c"
     t19 = h5_ret0;
     hero_array_incref(t19);
     hero_array_release_at(&h6_own6);
@@ -710,7 +700,7 @@ HeroArrayHeader * h_grid_step(h_grid_Grid h0_g, HeroArrayHeader * h1_out, int64_
 #line 21 "examples/maze/solve.hero"
 HeroStr h_solve_ERR_NO_PATH(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_45d1e739);
-#line 714 "main.c"
+#line 704 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -748,7 +738,7 @@ h_0opt_2270cbe7 h_solve_solve(h_grid_Grid h0_g) { HERO_NODEBUG h_0opt_e201354 h1
 #line 41
     t67 = h11_next; t68 = h8_here; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"solve.hero", "solve.solve", 41, 17}; hero_map_set_at(&(h5_came), &t67, &t68, &hero_here); }
     t70 = h11_next; hero_array_push_owned(&h6_queue, &t70); goto hero_bb15; hero_bb17: goto hero_bb15; hero_bb18:
-#line 752 "main.c"
+#line 742 "main.c"
     t78 = h13_ret0;
     h_0opt_2270cbe7_retain(&t78);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
@@ -781,7 +771,7 @@ HeroArrayHeader * h_solve_walk_back(HeroMapHeader * h0_came, int64_t h1_start, i
     t7 = h0_came; t8 = h4_at; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"solve.hero", "solve.walk_back", 53, 14}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t7, &t8, &hero_here); if (hero_found == ((void *)0)) { t9 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t9 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t9.hero_as.hero_ok, hero_found); } } t25 = h7_own7; h7_own7 = t9; h_0opt_e201354_release(&t25); t26 = h5_f0; h_0opt_e201354_retain(&t9); h5_f0 = t9; h_0opt_e201354_release(&t26); t10 = h5_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)0); t13 = t11 == t12; if (t13) goto hero_bb4; else goto hero_bb5; hero_bb3:
 #line 56
     t21 = h3_backwards; t22 = h_solve_reversed(t21); t27 = h8_own8; h8_own8 = t22; hero_array_decref(t27);
-#line 785 "main.c"
+#line 775 "main.c"
     hero_array_incref(t22);
     hero_array_release_at(&h3_backwards);
     h_0opt_e201354_release(hero_slot_escape(&h5_f0));
@@ -795,58 +785,54 @@ hero_bb4:
     t19 = h4_at; hero_array_push_owned(&h3_backwards, &t19); goto hero_bb1; hero_bb5:
 #line 53
     t14 = h5_f0; t15 = t14.hero_as.hero_err;
-#line 799 "main.c"
+#line 789 "main.c"
     hero_panic_must_at(t15, "solve.hero", "solve.walk_back", 53, 14);
     hero_unreachable();
 }
 
 #line 58 "examples/maze/solve.hero"
-HeroArrayHeader * h_solve_reversed(HeroArrayHeader * h0_xs) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h5_own5 = {0}, *h6_own6 = {0}, *t1, *t3, *t5, *t8, *t11, *t15, *t16, *t27, *t28, *t29, *t30, *t31; HERO_NODEBUG int64_t h3_i0, t2, t4, t6, t7, t9, t12, t13, t17, t18, t19, t20, t21, t22, t24, t25, t26; int64_t h4_i; HERO_NODEBUG _Bool t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t28 = h5_own5; h5_own5 = t1; hero_array_decref(t28); t29 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t29);
+HeroArrayHeader * h_solve_reversed(HeroArrayHeader * h0_xs) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG int64_t h2_to0, h3_i0, t2, t4, t5, t6, t8, t12, t13, t14, t15, t16, t17, t19, t20, t21; int64_t h4_i; HERO_NODEBUG HeroArrayHeader *h5_own5 = {0}, *t1, *t3, *t10, *t11, *t22, *t23, *t24; HERO_NODEBUG _Bool t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = hero_array_new(&hero_desc_int, 1); t23 = h5_own5; h5_own5 = t1; hero_array_decref(t23); t24 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t24);
 #line 61
-    t2 = ((__INT64_TYPE__)0); t3 = h0_xs; t4 = ((void)(t3 == ((void *)0) ? ((void)hero_array_len(t3), hero_unreachable()) : (void)0), t3->len); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"solve.hero", "solve.reversed", 61, 14}; t5 = h_library_range(t2, t4, &hero_here); } t30 = h6_own6; h6_own6 = t5; hero_array_decref(t30); t31 = h2_xs0; hero_array_incref(t5); h2_xs0 = t5; hero_array_decref(t31); t6 = ((__INT64_TYPE__)0); h3_i0 = t6; goto hero_bb1; hero_bb1: t7 = h3_i0; t8 = h2_xs0; t9 = ((void)(t8 == ((void *)0) ? ((void)hero_array_len(t8), hero_unreachable()) : (void)0), t8->len); t10 = t7 < t9; if (t10) goto hero_bb2; else goto hero_bb4; hero_bb2: t11 = h2_xs0; t12 = h3_i0; t13 = ((void)((t11 == ((void *)0) || t12 < 0 || t12 >= t11->len) ? hero_panic_index_at(t11, t12, "solve.hero", "solve.reversed", 61, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t11) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t11 + 1))[t12]); h4_i = t13;
-    t15 = h0_xs; t16 = h0_xs; t17 = ((void)(t16 == ((void *)0) ? ((void)hero_array_len(t16), hero_unreachable()) : (void)0), t16->len); t18 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t17, t18, &t19)) hero_panic_overflow_at("solve.hero", "solve.reversed", 62, 27); t20 = h4_i; if (__builtin_sub_overflow(t19, t20, &t21)) hero_panic_overflow_at("solve.hero", "solve.reversed", 62, 27); t22 = ((void)((t15 == ((void *)0) || t21 < 0 || t21 >= t15->len) ? hero_panic_index_at(t15, t21, "solve.hero", "solve.reversed", 62, 24) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t15) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t15 + 1))[t21]); hero_array_push_owned(&h1_out, &t22); goto hero_bb3; hero_bb3:
+    t2 = ((__INT64_TYPE__)0); t3 = h0_xs; t4 = ((void)(t3 == ((void *)0) ? ((void)hero_array_len(t3), hero_unreachable()) : (void)0), t3->len); h2_to0 = t4; h3_i0 = t2; goto hero_bb1; hero_bb1: t5 = h3_i0; t6 = h2_to0; t7 = t5 < t6; if (t7) goto hero_bb2; else goto hero_bb4; hero_bb2: t8 = h3_i0; h4_i = t8;
+    t10 = h0_xs; t11 = h0_xs; t12 = ((void)(t11 == ((void *)0) ? ((void)hero_array_len(t11), hero_unreachable()) : (void)0), t11->len); t13 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t12, t13, &t14)) hero_panic_overflow_at("solve.hero", "solve.reversed", 62, 27); t15 = h4_i; if (__builtin_sub_overflow(t14, t15, &t16)) hero_panic_overflow_at("solve.hero", "solve.reversed", 62, 27); t17 = ((void)((t10 == ((void *)0) || t16 < 0 || t16 >= t10->len) ? hero_panic_index_at(t10, t16, "solve.hero", "solve.reversed", 62, 24) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t10) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t10 + 1))[t16]); hero_array_push_owned(&h1_out, &t17); goto hero_bb3; hero_bb3:
 #line 61
-    t24 = h3_i0; t25 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t24, t25, &t26)) hero_panic_overflow_at("solve.hero", "solve.reversed", 61, 9); h3_i0 = t26; goto hero_bb1; hero_bb4:
+    t19 = h3_i0; t20 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("solve.hero", "solve.reversed", 61, 9); h3_i0 = t21; goto hero_bb1; hero_bb4:
 #line 64
-    t27 = h1_out;
-#line 814 "main.c"
-    hero_array_incref(t27);
+    t22 = h1_out;
+#line 804 "main.c"
+    hero_array_incref(t22);
     hero_array_release_at(&h1_out);
-    hero_array_release_at(&h2_xs0);
     hero_array_release_at(&h5_own5);
-    hero_array_release_at(&h6_own6);
-    return t27;
+    return t22;
 }
 
 #line 67 "examples/maze/solve.hero"
 int64_t h_solve_steps(HeroArrayHeader * h0_path) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2, t3, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_path; t2 = ((void)(t1 == ((void *)0) ? ((void)hero_array_len(t1), hero_unreachable()) : (void)0), t1->len); t3 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t2, t3, &t4)) hero_panic_overflow_at("solve.hero", "solve.steps", 68, 12); return t4;
-#line 826 "main.c"
+#line 814 "main.c"
 }
 
 #line 72 "examples/maze/solve.hero"
-_Bool h_solve_is_walkable(h_grid_Grid h0_g, HeroArrayHeader * h1_path) { HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h6_own6 = {0}, *h7_own7 = {0}, *t1, *t7, *t9, *t12, *t15, *t19, *t24, *t25, *t36, *t37, *t38; HERO_NODEBUG int64_t h3_i0, t2, t3, t6, t8, t10, t11, t13, t16, t17, t20, t21, t22, t23, t26, t27, t31, t32, t33; int64_t h4_i; HERO_NODEBUG _Bool h5_ret0, t4, t5, t14, t28, t29, t30, t34, t35; HERO_NODEBUG h_grid_Grid t18; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+_Bool h_solve_is_walkable(h_grid_Grid h0_g, HeroArrayHeader * h1_path) { HERO_NODEBUG int64_t h2_to0, h3_i0, t2, t3, t6, t8, t9, t10, t12, t15, t16, t17, t18, t21, t22, t26, t27, t28; int64_t h4_i; HERO_NODEBUG _Bool h5_ret0, t4, t5, t11, t23, t24, t25, t29, t30; HERO_NODEBUG HeroArrayHeader *h6_own6 = {0}, *t1, *t7, *t14, *t19, *t20, *t31; HERO_NODEBUG h_grid_Grid t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_path; t2 = ((void)(t1 == ((void *)0) ? ((void)hero_array_len(t1), hero_unreachable()) : (void)0), t1->len); t3 = ((__INT64_TYPE__)0); t4 = t2 == t3; if (t4) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 76
-    t6 = ((__INT64_TYPE__)1); t7 = h1_path; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"solve.hero", "solve.is_walkable", 76, 14}; t9 = h_library_range(t6, t8, &hero_here); } t36 = h6_own6; h6_own6 = t9; hero_array_decref(t36); t37 = h2_xs0; hero_array_incref(t9); h2_xs0 = t9; hero_array_decref(t37); t10 = ((__INT64_TYPE__)0); h3_i0 = t10; goto hero_bb4; hero_bb2:
+    t6 = ((__INT64_TYPE__)1); t7 = h1_path; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); h2_to0 = t8; h3_i0 = t6; goto hero_bb4; hero_bb2:
 #line 74
     t5 = false; h5_ret0 = t5; goto hero_bb11; hero_bb3: goto hero_bb1; hero_bb4:
 #line 76
-    t11 = h3_i0; t12 = h2_xs0; t13 = ((void)(t12 == ((void *)0) ? ((void)hero_array_len(t12), hero_unreachable()) : (void)0), t12->len); t14 = t11 < t13; if (t14) goto hero_bb5; else goto hero_bb7; hero_bb5: t15 = h2_xs0; t16 = h3_i0; t17 = ((void)((t15 == ((void *)0) || t16 < 0 || t16 >= t15->len) ? hero_panic_index_at(t15, t16, "solve.hero", "solve.is_walkable", 76, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t15) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t15 + 1))[t16]); h4_i = t17;
-    t18 = h0_g; t19 = h1_path; t20 = h4_i; t21 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t20, t21, &t22)) hero_panic_overflow_at("solve.hero", "solve.is_walkable", 77, 46); t23 = ((void)((t19 == ((void *)0) || t22 < 0 || t22 >= t19->len) ? hero_panic_index_at(t19, t22, "solve.hero", "solve.is_walkable", 77, 41) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t19) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t19 + 1))[t22]); t24 = h_grid_neighbours(t18, t23); t38 = h7_own7; h7_own7 = t24; hero_array_decref(t38); t25 = h1_path; t26 = h4_i; t27 = ((void)((t25 == ((void *)0) || t26 < 0 || t26 >= t25->len) ? hero_panic_index_at(t25, t26, "solve.hero", "solve.is_walkable", 77, 55) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t25) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t25 + 1))[t26]); t28 = h_solve_contains(t24, t27); t29 = !t28; if (t29) goto hero_bb9; else goto hero_bb10; hero_bb6:
+    t9 = h3_i0; t10 = h2_to0; t11 = t9 < t10; if (t11) goto hero_bb5; else goto hero_bb7; hero_bb5: t12 = h3_i0; h4_i = t12;
+    t13 = h0_g; t14 = h1_path; t15 = h4_i; t16 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t15, t16, &t17)) hero_panic_overflow_at("solve.hero", "solve.is_walkable", 77, 46); t18 = ((void)((t14 == ((void *)0) || t17 < 0 || t17 >= t14->len) ? hero_panic_index_at(t14, t17, "solve.hero", "solve.is_walkable", 77, 41) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t14) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t14 + 1))[t17]); t19 = h_grid_neighbours(t13, t18); t31 = h6_own6; h6_own6 = t19; hero_array_decref(t31); t20 = h1_path; t21 = h4_i; t22 = ((void)((t20 == ((void *)0) || t21 < 0 || t21 >= t20->len) ? hero_panic_index_at(t20, t21, "solve.hero", "solve.is_walkable", 77, 55) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t20) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t20 + 1))[t21]); t23 = h_solve_contains(t19, t22); t24 = !t23; if (t24) goto hero_bb9; else goto hero_bb10; hero_bb6:
 #line 76
-    t31 = h3_i0; t32 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t31, t32, &t33)) hero_panic_overflow_at("solve.hero", "solve.is_walkable", 76, 9); h3_i0 = t33; goto hero_bb4; hero_bb7:
+    t26 = h3_i0; t27 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t26, t27, &t28)) hero_panic_overflow_at("solve.hero", "solve.is_walkable", 76, 9); h3_i0 = t28; goto hero_bb4; hero_bb7:
 #line 80
-    t34 = true; h5_ret0 = t34; goto hero_bb11; hero_bb8: goto hero_bb6; hero_bb9:
+    t29 = true; h5_ret0 = t29; goto hero_bb11; hero_bb8: goto hero_bb6; hero_bb9:
 #line 78
-    t30 = false; h5_ret0 = t30; goto hero_bb11; hero_bb10: goto hero_bb8; hero_bb11:
-#line 845 "main.c"
-    t35 = h5_ret0;
-    hero_array_release_at(&h2_xs0);
+    t25 = false; h5_ret0 = t25; goto hero_bb11; hero_bb10: goto hero_bb8; hero_bb11:
+#line 833 "main.c"
+    t30 = h5_ret0;
     hero_array_release_at(&h6_own6);
-    hero_array_release_at(&h7_own7);
-    return t35;
+    return t30;
 }
 
 #line 82 "examples/maze/solve.hero"
@@ -859,7 +845,7 @@ _Bool h_solve_contains(HeroArrayHeader * h0_known, int64_t h1_one) { HERO_NODEBU
     t17 = false; h5_ret0 = t17; goto hero_bb8; hero_bb5: goto hero_bb3; hero_bb6:
 #line 85
     t13 = true; h5_ret0 = t13; goto hero_bb8; hero_bb7: goto hero_bb5; hero_bb8:
-#line 863 "main.c"
+#line 849 "main.c"
     t18 = h5_ret0;
     hero_array_release_at(&h2_xs0);
     return t18;
@@ -889,7 +875,7 @@ HeroArrayHeader * h_strings_split_lines(HeroStr h0_s) { HeroArrayHeader * h1_out
     t25 = h4_cut; t26 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t25, t26, &t27)) hero_panic_overflow_at("strings.hero", "strings.split_lines", 24, 23); h4_cut = t27; goto hero_bb7; hero_bb11: goto hero_bb7; hero_bb12:
 #line 31
     t51 = h1_out;
-#line 893 "main.c"
+#line 879 "main.c"
     hero_array_incref(t51);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h6_own6);
@@ -899,51 +885,32 @@ HeroArrayHeader * h_strings_split_lines(HeroStr h0_s) { HeroArrayHeader * h1_out
 hero_bb13:
 #line 30 "examples/maze/strings.hero"
     t45 = h0_s; t46 = h2_start; t47 = h0_s; t48 = hero_str_len(t47); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"strings.hero", "strings.split_lines", 30, 24}; t49 = hero_str_slice_at(t45, t46, t48, &hero_here); } t55 = h8_own8; h8_own8 = t49; hero_str_decref(t55); hero_array_push_owned(&h1_out, &t49); goto hero_bb12; hero_bb14: goto hero_bb12;
-#line 903 "main.c"
-}
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 914 "main.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
+#line 889 "main.c"
 }
 
 #line 109 "<heroes library>"
 int64_t h_library_HERO_OS_OK(void) { return HERO_OS_OK;
-#line 927 "main.c"
+#line 894 "main.c"
 }
 
 #line 110 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_FOUND(void) { return HERO_OS_NOT_FOUND;
-#line 932 "main.c"
+#line 899 "main.c"
 }
 
 #line 111 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_TEXT(void) { return HERO_OS_NOT_TEXT;
-#line 937 "main.c"
+#line 904 "main.c"
 }
 
 #line 112 "<heroes library>"
 int64_t h_library_HERO_OS_BAD_NAME(void) { return HERO_OS_BAD_NAME;
-#line 942 "main.c"
+#line 909 "main.c"
 }
 
 #line 122 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 947 "main.c"
+#line 914 "main.c"
 }
 
 #line 152 "<heroes library>"
@@ -963,7 +930,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 158
     t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 967 "main.c"
+#line 934 "main.c"
     t18 = h3_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h2_text);
@@ -1005,7 +972,7 @@ h_0opt_f87774a h_library_read_file(HeroStr h0_path, const HeroPlace *hero_caller
     t33 = HERO_STR_LIT(hero_str_3e46668); t34 = HERO_STR_LIT(hero_str_b908f30); t35 = h0_path; t36 = hero_str_concat(t34, t35); t45 = h9_own9; h9_own9 = t36; hero_str_decref(t45); hero_str_incref(t33); hero_str_incref(t36); t37 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t33, .hero_msg = t36}}; t46 = h10_own10; h10_own10 = t37; h_0opt_f87774a_release(&t46); h3_ret0 = t37; goto hero_bb13; hero_bb11:
 #line 181
     t26 = HERO_STR_LIT(hero_str_34624695); t27 = HERO_STR_LIT(hero_str_d028710); t28 = h0_path; t29 = hero_str_concat(t27, t28); t47 = h11_own11; h11_own11 = t29; hero_str_decref(t47); t30 = HERO_STR_LIT(hero_str_612f4355); t31 = hero_str_concat(t29, t30); t48 = h12_own12; h12_own12 = t31; hero_str_decref(t48); hero_str_incref(t26); hero_str_incref(t31); t32 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t26, .hero_msg = t31}}; t49 = h13_own13; h13_own13 = t32; h_0opt_f87774a_release(&t49); h3_ret0 = t32; goto hero_bb13; hero_bb12: goto hero_bb10; hero_bb13:
-#line 1009 "main.c"
+#line 976 "main.c"
     t38 = h3_ret0;
     h_0opt_f87774a_retain(&t38);
     hero_str_release_at(&h2_text);
@@ -1036,7 +1003,7 @@ HeroArrayHeader * h_library_args_checked(const HeroPlace *hero_caller) { HeroArr
     t7 = h1_i; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t8 = (const char *)hero_args_raw(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_raw"); } t9 = h_library_validated(t8, hero_caller); t17 = h3_own3; h3_own3 = t9; h_0opt_f87774a_release(&t17); hero_array_push_owned(&h0_out, &t9);
     t11 = h1_i; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h1_i = t13; goto hero_bb1; hero_bb3:
     t14 = h0_out;
-#line 1040 "main.c"
+#line 1007 "main.c"
     hero_array_incref(t14);
     hero_array_release_at(&h0_out);
     hero_array_release_at(&h2_own2);
@@ -1053,7 +1020,7 @@ void h_library_exit(int64_t h0_code, const HeroPlace *hero_caller) { HERO_NODEBU
     t1 = h0_code; t2 = ((__INT64_TYPE__)0); t3 = t1 < t2; h1_b0 = t3; if (t3) goto hero_bb3; else goto hero_bb2; hero_bb1:
 #line 235
     t23 = h0_code; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_exit(t23); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exit"); }
-#line 1057 "main.c"
+#line 1024 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_status));
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
     hero_str_release_at(&h4_own4);
@@ -1065,7 +1032,7 @@ hero_bb2:
     t4 = h0_code; t5 = ((__INT64_TYPE__)255); t6 = t4 > t5; h1_b0 = t6; goto hero_bb3; hero_bb3: t7 = h1_b0; if (t7) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t8 = HERO_STR_LIT(hero_str_2633b9f3); t9 = HERO_STR_LIT(hero_str_1744a71f); t10 = h0_code; t11 = hero_int_to_str(t10); t24 = h4_own4; h4_own4 = t11; hero_str_decref(t24); t12 = hero_str_concat(t9, t11); t25 = h5_own5; h5_own5 = t12; hero_str_decref(t25); hero_str_incref(t8); hero_str_incref(t12); t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t8, .hero_msg = t12}}; t26 = h6_own6; h6_own6 = t13; h_0opt_e201354_release(&t26); t27 = h2_status; h_0opt_e201354_retain(&t13); h2_status = t13; h_0opt_e201354_release(&t27);
     t14 = h2_status; t28 = h3_f0; h_0opt_e201354_retain(&t14); h3_f0 = t14; h_0opt_e201354_release(&t28); t15 = h3_f0; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb6; else goto hero_bb7; hero_bb5: goto hero_bb1; hero_bb6: goto hero_bb1; hero_bb7: t19 = h3_f0; t20 = t19.hero_as.hero_err;
-#line 1069 "main.c"
+#line 1036 "main.c"
     hero_panic_library_at(t20, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }

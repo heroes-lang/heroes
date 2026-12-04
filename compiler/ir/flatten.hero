@@ -50,6 +50,7 @@ use escape
 use inventory
 use ir
 use ir/build
+use ir/counted
 use ir/emissions
 use ir/in_place
 use ir/inout
@@ -119,7 +120,7 @@ function statement(@b: build.Lowering, a: ast.Ast, r: resolved.Resolved, c: stat
             while_loop(@b, a, r, c, s, decls, cond: w.cond, body: w.block)
             return fail(code: "none", msg: "a loop produces nothing")
         .for_in fi =>
-            for_loop(@b, a, r, c, s, decls, name: fi.name, iterable: fi.iterable, body: fi.block)
+            counted.for_in(@b, a, r, c, s, decls, name: fi.name, iterable: fi.iterable, body: fi.block)
             return fail(code: "none", msg: "a loop produces nothing")
         .expr_stmt e =>
             # A statement's type must be () (panel 003), with one
@@ -270,11 +271,10 @@ function while_loop(@b: build.Lowering, a: ast.Ast, r: resolved.Resolved, c: sta
     b.loops @ b.loops.slice(from: 0, to: b.loops.len() - 1)
     build.switch_to(@b, target: leave)
 
-# `for x in xs` — Part 5's row, erased: a while with an index. The
-# iterable is evaluated ONCE, into a slot, because `for x in f()` must
-# not call f per iteration. The index is $i<n>: a name the author
-# cannot have written, so it cannot shadow anything and cannot be
-# reported unused (§4.4 twice).
+# `for x in xs` — Part 5's row, erased: a while with an index, where a call
+# of `range` is counted (`ir/counted.hero`). The iterable is evaluated ONCE,
+# into a slot, since `for x in f()` must not call f per pass. The index is
+# $i<n>, no author's name: it shadows nothing and is never unused (§4.4 twice).
 function for_loop(@b: build.Lowering, a: ast.Ast, r: resolved.Resolved, c: state.Checked, s: source.Source, decls: [ast.Decl], name: token.Span, iterable: i64, body: ast.Block)
     int_id = table.int_ty_id(c.types)
     bool_id = table.bool_ty(c.types)

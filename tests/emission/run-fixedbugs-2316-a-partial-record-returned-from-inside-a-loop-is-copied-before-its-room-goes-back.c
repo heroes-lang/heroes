@@ -227,8 +227,6 @@ int64_t h_fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroo
 void h_fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback_make(struct fixedbugs_2316_held *hero_out, int64_t h0_n, int64_t h1_until);
 __attribute__((__unused__)) struct fixedbugs_2316_held hero_value_h_fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback_make(int64_t h0_n, int64_t h1_until);
 void h_fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback_main(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 void *hero_pad_nowhere(void);
 #pragma push_macro("first")
 #undef first
@@ -254,7 +252,7 @@ __attribute__((__noinline__)) int64_t h_fixedbugs2316apartialrecordreturnedfromi
     struct fixedbugs_2316_held *const hero_big_h1_h = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG struct fixedbugs_2316_held *const hero_big_t2 = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = *(struct fixedbugs_2316_held *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; h1_h = t2; hero_pad_fill(&h1_h, sizeof(struct fixedbugs_2316_held), 1, hero_pad_g_0, hero_pad_n_0);
     t3 = h1_h.first; hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h1_h); return t3;
-#line 258 "fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback.c"
+#line 256 "fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback.c"
 }
 #undef h1_h
 #undef t2
@@ -268,33 +266,31 @@ __attribute__((__noinline__)) void h_fixedbugs2316apartialrecordreturnedfrominsi
 #line 21
 #define t2 (*hero_big_t2)
 #line 21
+#define t14 (*hero_big_t14)
+#line 21
 #define t19 (*hero_big_t19)
 #line 21
-#define t24 (*hero_big_t24)
+#define t20 (*hero_big_t20)
 #line 21
-#define t25 (*hero_big_t25)
-#line 21
-    struct fixedbugs_2316_held *const hero_big_h2_out = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_NODEBUG HeroArrayHeader *h3_xs0 = {0}, *h7_own7 = {0}, *t5, *t8, *t11, *t26, *t27; HERO_NODEBUG int64_t h4_i0, t1, t3, t4, t6, t7, t9, t12, t13, t14, t15, t16, t17, t20, t21, t22, t23; int64_t h5_i; HERO_NODEBUG struct fixedbugs_2316_held *const hero_big_h6_ret0 = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_NODEBUG struct fixedbugs_2316_held *const hero_big_t2 = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_NODEBUG _Bool t10, t18; HERO_NODEBUG struct fixedbugs_2316_held *const hero_big_t19 = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_NODEBUG struct fixedbugs_2316_held *const hero_big_t24 = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_NODEBUG struct fixedbugs_2316_held *const hero_big_t25 = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    struct fixedbugs_2316_held *const hero_big_h2_out = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_NODEBUG int64_t h3_to0, h4_i0, t1, t3, t4, t5, t6, t8, t9, t10, t11, t12, t15, t16, t17, t18; int64_t h5_i; HERO_NODEBUG struct fixedbugs_2316_held *const hero_big_h6_ret0 = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_NODEBUG struct fixedbugs_2316_held *const hero_big_t2 = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_NODEBUG _Bool t7, t13; HERO_NODEBUG struct fixedbugs_2316_held *const hero_big_t14 = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_NODEBUG struct fixedbugs_2316_held *const hero_big_t19 = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_NODEBUG struct fixedbugs_2316_held *const hero_big_t20 = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = *(struct fixedbugs_2316_held *)__builtin_memset(&t2, 0, sizeof t2); __builtin_memset(&t2, 0, sizeof t2); t2.first = t1; h2_out = t2; hero_pad_fill(&h2_out, sizeof(struct fixedbugs_2316_held), 1, hero_pad_g_0, hero_pad_n_0);
 #line 24
-    t3 = ((__INT64_TYPE__)0); t4 = h1_until; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2316-a-partial-record-returned-from-inside-a-loop-is-copied-before-its-room-goes-back.hero", "fixedbugs-2316-a-partial-record-returned-from-inside-a-loop-is-copied-before-its-room-goes-back.make", 24, 14}; t5 = h_library_range(t3, t4, &hero_here); } t26 = h7_own7; h7_own7 = t5; hero_array_decref(t26); t27 = h3_xs0; hero_array_incref(t5); h3_xs0 = t5; hero_array_decref(t27); t6 = ((__INT64_TYPE__)0); h4_i0 = t6; goto hero_bb1; hero_bb1: t7 = h4_i0; t8 = h3_xs0; t9 = ((void)(t8 == ((void *)0) ? ((void)hero_array_len(t8), hero_unreachable()) : (void)0), t8->len); t10 = t7 < t9; if (t10) goto hero_bb2; else goto hero_bb4; hero_bb2: t11 = h3_xs0; t12 = h4_i0; t13 = ((void)((t11 == ((void *)0) || t12 < 0 || t12 >= t11->len) ? hero_panic_index_at(t11, t12, "fixedbugs-2316-a-partial-record-returned-from-inside-a-loop-is-copied-before-its-room-goes-back.hero", "fixedbugs-2316-a-partial-record-returned-from-inside-a-loop-is-copied-before-its-room-goes-back.make", 24, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t11) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t11 + 1))[t12]); h5_i = t13;
-    t14 = h5_i; t15 = h_fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback_helper(t14); hero_print_int(t15); hero_print_end();
+    t3 = ((__INT64_TYPE__)0); t4 = h1_until; h3_to0 = t4; h4_i0 = t3; goto hero_bb1; hero_bb1: t5 = h4_i0; t6 = h3_to0; t7 = t5 < t6; if (t7) goto hero_bb2; else goto hero_bb4; hero_bb2: t8 = h4_i0; h5_i = t8;
+    t9 = h5_i; t10 = h_fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback_helper(t9); hero_print_int(t10); hero_print_end();
 #line 27
-    t16 = h5_i; t17 = ((__INT64_TYPE__)2); t18 = t16 == t17; if (t18) goto hero_bb6; else goto hero_bb7; hero_bb3:
+    t11 = h5_i; t12 = ((__INT64_TYPE__)2); t13 = t11 == t12; if (t13) goto hero_bb6; else goto hero_bb7; hero_bb3:
 #line 24
-    t20 = h4_i0; t21 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("fixedbugs-2316-a-partial-record-returned-from-inside-a-loop-is-copied-before-its-room-goes-back.hero", "fixedbugs-2316-a-partial-record-returned-from-inside-a-loop-is-copied-before-its-room-goes-back.make", 24, 9); h4_i0 = t22; goto hero_bb1; hero_bb4:
+    t15 = h4_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-2316-a-partial-record-returned-from-inside-a-loop-is-copied-before-its-room-goes-back.hero", "fixedbugs-2316-a-partial-record-returned-from-inside-a-loop-is-copied-before-its-room-goes-back.make", 24, 9); h4_i0 = t17; goto hero_bb1; hero_bb4:
 #line 30
-    t23 = ((__INT64_TYPE__)0); t24 = *(struct fixedbugs_2316_held *)__builtin_memset(&t24, 0, sizeof t24); __builtin_memset(&t24, 0, sizeof t24); t24.first = t23; h6_ret0 = t24; hero_pad_fill(&h6_ret0, sizeof(struct fixedbugs_2316_held), 1, hero_pad_g_0, hero_pad_n_0); goto hero_bb8; hero_bb5: goto hero_bb3; hero_bb6:
+    t18 = ((__INT64_TYPE__)0); t19 = *(struct fixedbugs_2316_held *)__builtin_memset(&t19, 0, sizeof t19); __builtin_memset(&t19, 0, sizeof t19); t19.first = t18; h6_ret0 = t19; hero_pad_fill(&h6_ret0, sizeof(struct fixedbugs_2316_held), 1, hero_pad_g_0, hero_pad_n_0); goto hero_bb8; hero_bb5: goto hero_bb3; hero_bb6:
 #line 28
-    t19 = h2_out; h6_ret0 = t19; hero_pad_fill(&h6_ret0, sizeof(struct fixedbugs_2316_held), 1, hero_pad_g_0, hero_pad_n_0); goto hero_bb8; hero_bb7: goto hero_bb5; hero_bb8:
-#line 291 "fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback.c"
-    t25 = h6_ret0;
-    hero_array_release_at(&h3_xs0);
-    hero_array_release_at(&h7_own7);
-    if (hero_out != ((void *)0)) *hero_out = t25;
-    hero_frame_give(hero_big_t25);
-    hero_frame_give(hero_big_t24);
+    t14 = h2_out; h6_ret0 = t14; hero_pad_fill(&h6_ret0, sizeof(struct fixedbugs_2316_held), 1, hero_pad_g_0, hero_pad_n_0); goto hero_bb8; hero_bb7: goto hero_bb5; hero_bb8:
+#line 289 "fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback.c"
+    t20 = h6_ret0;
+    if (hero_out != ((void *)0)) *hero_out = t20;
+    hero_frame_give(hero_big_t20);
     hero_frame_give(hero_big_t19);
+    hero_frame_give(hero_big_t14);
     hero_frame_give(hero_big_t2);
     hero_frame_give(hero_big_h6_ret0);
     hero_frame_give(hero_big_h2_out);
@@ -303,9 +299,9 @@ __attribute__((__noinline__)) void h_fixedbugs2316apartialrecordreturnedfrominsi
 #undef h2_out
 #undef h6_ret0
 #undef t2
+#undef t14
 #undef t19
-#undef t24
-#undef t25
+#undef t20
 __attribute__((__unused__)) struct fixedbugs_2316_held hero_value_h_fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback_make(int64_t h0_n, int64_t h1_until) {
     HERO_NODEBUG struct fixedbugs_2316_held hero_result;
     h_fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback_make(&hero_result, h0_n, h1_until);
@@ -319,28 +315,9 @@ __attribute__((__noinline__)) void h_fixedbugs2316apartialrecordreturnedfrominsi
 #line 32
     HERO_NODEBUG int64_t t1, t2, t4; HERO_NODEBUG struct fixedbugs_2316_held *const hero_big_t3 = (struct fixedbugs_2316_held *)hero_frame_take(sizeof(struct fixedbugs_2316_held)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); t2 = ((__INT64_TYPE__)5); h_fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback_make(&t3, t1, t2); t4 = t3.first; hero_print_int(t4); hero_print_end(); hero_frame_give(hero_big_t3); return;
-#line 323 "fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback.c"
+#line 319 "fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback.c"
 }
 #undef t3
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 335 "fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
-}
 HERO_TU_LOCAL _Bool h_fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback_0Held_eq(const struct fixedbugs_2316_held *hero_a, const struct fixedbugs_2316_held *hero_b) {
     hero_panic("h_fixedbugs2316apartialrecordreturnedfrominsidealoopiscopiedbeforeitsroomgoesback_0Held_eq: a partial record has no structural equality");
 }

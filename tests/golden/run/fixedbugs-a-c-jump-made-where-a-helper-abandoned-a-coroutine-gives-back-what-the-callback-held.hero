@@ -13,6 +13,9 @@
 # Fix: the range ends where the frame it lies in or the coroutine's own
 # outermost frame was written over, or the thread was seen above it
 # (`runtime/parts/sigentries.c`, `hero_sig_range_gone`, and its twin).
+# Since 2026-12-04 (defect 2879) each count that read 1 reads 0: the 1 was
+# the list `range` made for the loop over the rounds, held to `main`'s end,
+# which a `for` over `range` no longer makes.
 extern "fixedbugs-carved-once-unwind.h"
     function cu_carve(kind: i64) -> i64
     function cu_guard_at(cb: (function(i64) -> i64), n: i64) -> i64

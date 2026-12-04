@@ -519,8 +519,6 @@ HeroArrayHeader * h_strings_split_lines(HeroStr h0_s);
 HeroStr h_strings_trim_space(HeroStr h0_s);
 int64_t h_strings_space_ending(HeroStr h0_s, int64_t h1_at);
 int64_t h_strings_space_at(HeroStr h0_s, int64_t h1_at);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 int64_t h_library_HERO_OS_OK(void);
 int64_t h_library_HERO_OS_NOT_FOUND(void);
 int64_t h_library_HERO_OS_NOT_TEXT(void);
@@ -545,7 +543,7 @@ HeroArrayHeader * h_main_text_arguments(void) { HeroArrayHeader * h0_given = {0}
     t29 = h2_i0; t30 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t29, t30, &t31)) hero_panic_overflow_at("main.hero", "main.text_arguments", 28, 9); h2_i0 = t31; goto hero_bb1; hero_bb4:
 #line 35
     t32 = h0_given;
-#line 549 "main.c"
+#line 547 "main.c"
     hero_array_incref(t32);
     hero_array_release_at(&h0_given);
     hero_array_release_at(&h1_xs0);
@@ -566,7 +564,7 @@ hero_bb6:
 #line 32
     t19 = h0_given; t20 = ((void)(t19 == ((void *)0) ? ((void)hero_array_len(t19), hero_unreachable()) : (void)0), t19->len); t21 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("main.hero", "main.text_arguments", 32, 48); t23 = HERO_STR_LIT(hero_str_6c87a103); t24 = hero_int_to_str(t22); t40 = h8_own8; h8_own8 = t24; hero_str_decref(t40); t25 = HERO_STR_LIT(hero_str_5cf4fc9f); t26 = hero_str_concat(t23, t24); t41 = h9_own9; h9_own9 = t26; hero_str_decref(t41); t27 = hero_str_concat(t26, t25); t42 = h10_own10; h10_own10 = t27; hero_str_decref(t42); hero_print_str(t27); hero_print_end();
     t28 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.text_arguments", 33, 17}; h_library_exit(t28, &hero_here); } hero_unreachable(); goto hero_bb5;
-#line 570 "main.c"
+#line 568 "main.c"
 }
 
 #line 37 "examples/spreadsheet/main.hero"
@@ -579,7 +577,7 @@ void h_main_main(void) { HeroArrayHeader * h0_given = {0}; HERO_NODEBUG h_0opt_f
 #line 41
     t6 = HERO_STR_LIT(hero_str_733425e1); hero_print_str(t6); hero_print_end();
     t7 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 42, 9}; h_library_exit(t7, &hero_here); } hero_unreachable(); goto hero_bb1; hero_bb3: goto hero_bb1; hero_bb4:
-#line 583 "main.c"
+#line 581 "main.c"
     hero_array_release_at(&h0_given);
     h_0opt_f87774a_release(hero_slot_escape(&h1_s0));
     hero_failure_release(&h2_e);
@@ -594,20 +592,20 @@ hero_bb5:
 #line 45 "examples/spreadsheet/main.hero"
     t14 = h1_s0; t15 = t14.hero_as.hero_err; t32 = h2_e; hero_failure_retain(&t15); h2_e = t15; hero_failure_release(&t32); t16 = HERO_STR_LIT(hero_str_2d78c599); t17 = h0_given; t18 = ((__INT64_TYPE__)0); t19 = ((void)((t17 == ((void *)0) || t18 < 0 || t18 >= t17->len) ? hero_panic_index_at(t17, t18, "main.hero", "main.main", 45, 43) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t17) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t17 + 1))[t18]); t20 = hero_str_concat(t16, t19); t33 = h6_own6; h6_own6 = t20; hero_str_decref(t33); t21 = HERO_STR_LIT(hero_str_1dce); t22 = hero_str_concat(t20, t21); t34 = h7_own7; h7_own7 = t22; hero_str_decref(t34); t23 = h2_e.hero_code; t24 = hero_str_concat(t22, t23); t35 = h8_own8; h8_own8 = t24; hero_str_decref(t35); h_main_stop(t24); goto hero_bb4; hero_bb6:
     t25 = h1_s0; t26 = t25.hero_as.hero_ok; t36 = h3_text; hero_str_incref(t26); h3_text = t26; hero_str_decref(t36); t27 = h3_text; h_main_evaluate(t27); goto hero_bb4;
-#line 598 "main.c"
+#line 596 "main.c"
 }
 
 #line 48 "examples/spreadsheet/main.hero"
 void h_main_stop(HeroStr h0_message) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_message; hero_print_str(t1); hero_print_end();
     t2 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.stop", 50, 5}; h_library_exit(t2, &hero_here); } hero_unreachable(); return;
-#line 605 "main.c"
+#line 603 "main.c"
 }
 
 #line 52 "examples/spreadsheet/main.hero"
 void h_main_evaluate(HeroStr h0_text) { HERO_NODEBUG h_0opt_2bbbbbdd h1_s0 = {0}, h4_own4 = {0}, t2, t3, t5, t12, t15, t16; HeroFailure h2_e = {0}; h_sheet_Sheet h3_s = {0}; HERO_NODEBUG HeroStr h5_own5 = {0}, h6_own6 = {0}, t1, t7, t8, t9, t10, t11, t18, t19; HERO_NODEBUG int64_t t4; HERO_NODEBUG HeroFailure t6, t17; HERO_NODEBUG h_sheet_Sheet t13, t14, t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_text; t2 = h_sheet_read(t1); t15 = h4_own4; h4_own4 = t2; h_0opt_2bbbbbdd_release(&t15); t16 = h1_s0; h_0opt_2bbbbbdd_retain(&t2); h1_s0 = t2; h_0opt_2bbbbbdd_release(&t16); t3 = h1_s0; t4 = t3.hero_tag; switch (t4) { case 0: goto hero_bb3; case 1: goto hero_bb2; default: hero_unreachable(); } hero_bb1:
-#line 611 "main.c"
+#line 609 "main.c"
     h_0opt_2bbbbbdd_release(hero_slot_escape(&h1_s0));
     hero_failure_release(&h2_e);
     h_sheet_0Sheet_release(hero_slot_escape(&h3_s));
@@ -619,7 +617,7 @@ hero_bb2:
 #line 54 "examples/spreadsheet/main.hero"
     t5 = h1_s0; t6 = t5.hero_as.hero_err; t17 = h2_e; hero_failure_retain(&t6); h2_e = t6; hero_failure_release(&t17); t7 = h2_e.hero_code; t8 = HERO_STR_LIT(hero_str_1dce); t9 = hero_str_concat(t7, t8); t18 = h5_own5; h5_own5 = t9; hero_str_decref(t18); t10 = h2_e.hero_msg; t11 = hero_str_concat(t9, t10); t19 = h6_own6; h6_own6 = t11; hero_str_decref(t19); h_main_stop(t11); goto hero_bb1; hero_bb3:
     t12 = h1_s0; t13 = t12.hero_as.hero_ok; t20 = h3_s; h_sheet_0Sheet_retain(&t13); h3_s = t13; h_sheet_0Sheet_release(&t20); t14 = h3_s; h_main_report(t14); goto hero_bb1;
-#line 623 "main.c"
+#line 621 "main.c"
 }
 
 #line 57 "examples/spreadsheet/main.hero"
@@ -640,7 +638,7 @@ void h_main_report(h_sheet_Sheet h0_s) { int64_t h1_broken; HERO_NODEBUG HeroArr
     t25 = h5_s0; t26 = t25.hero_as.hero_err; t60 = h7_e; hero_failure_retain(&t26); h7_e = t26; hero_failure_release(&t60);
     t27 = h1_broken; t28 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t27, t28, &t29)) hero_panic_overflow_at("main.hero", "main.report", 65, 26); h1_broken = t29;
     t30 = h4_name; t31 = h_main_padded(t30); t61 = h16_own16; h16_own16 = t31; hero_str_decref(t61); t32 = HERO_STR_LIT(hero_str_87223); t33 = h7_e.hero_code; hero_print_str(t31); hero_print_str(t32); hero_print_str(t33); hero_print_end(); goto hero_bb5; hero_bb8:
-#line 644 "main.c"
+#line 642 "main.c"
     hero_array_release_at(&h2_xs0);
     hero_str_release_at(&h4_name);
     h_0opt_db92a83_release(hero_slot_escape(&h5_s0));
@@ -658,7 +656,7 @@ void h_main_report(h_sheet_Sheet h0_s) { int64_t h1_broken; HERO_NODEBUG HeroArr
 hero_bb9:
 #line 71 "examples/spreadsheet/main.hero"
     t48 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.report", 71, 9}; h_library_exit(t48, &hero_here); } hero_unreachable(); goto hero_bb8; hero_bb10: goto hero_bb8;
-#line 662 "main.c"
+#line 660 "main.c"
 }
 
 #line 76 "examples/spreadsheet/main.hero"
@@ -669,7 +667,7 @@ HeroStr h_main_padded(HeroStr h0_name) { HeroStr h1_out = {0}; HERO_NODEBUG Hero
     t6 = h1_out; t7 = HERO_STR_LIT(hero_str_20); t8 = hero_str_concat(t6, t7); t11 = h2_own2; h2_own2 = t8; hero_str_decref(t11); t12 = h1_out; hero_str_incref(t8); h1_out = t8; hero_str_decref(t12); goto hero_bb1; hero_bb3:
 #line 82
     t9 = h1_out;
-#line 673 "main.c"
+#line 671 "main.c"
     hero_str_incref(t9);
     hero_str_release_at(&h1_out);
     hero_str_release_at(&h2_own2);
@@ -679,7 +677,7 @@ HeroStr h_main_padded(HeroStr h0_name) { HeroStr h1_out = {0}; HERO_NODEBUG Hero
 #line 23 "examples/spreadsheet/formula.hero"
 HeroStr h_formula_ERR_CIRCULAR_REFERENCE(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_3253dd13);
-#line 683 "main.c"
+#line 681 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -687,7 +685,7 @@ HeroStr h_formula_ERR_CIRCULAR_REFERENCE(void) { HERO_NODEBUG HeroStr t1; HERO_E
 #line 26 "examples/spreadsheet/formula.hero"
 HeroStr h_formula_ERR_DIVISION_BY_ZERO(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_3dbf07bc);
-#line 691 "main.c"
+#line 689 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -695,7 +693,7 @@ HeroStr h_formula_ERR_DIVISION_BY_ZERO(void) { HERO_NODEBUG HeroStr t1; HERO_ENT
 #line 29 "examples/spreadsheet/formula.hero"
 HeroStr h_formula_ERR_EXPECTED_PAREN(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_3f28650a);
-#line 699 "main.c"
+#line 697 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -703,7 +701,7 @@ HeroStr h_formula_ERR_EXPECTED_PAREN(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY
 #line 32 "examples/spreadsheet/formula.hero"
 HeroStr h_formula_ERR_TRAILING_INPUT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_1ab4f50e);
-#line 707 "main.c"
+#line 705 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -711,7 +709,7 @@ HeroStr h_formula_ERR_TRAILING_INPUT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY
 #line 35 "examples/spreadsheet/formula.hero"
 HeroStr h_formula_ERR_UNCLOSED_PAREN(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_7b0b513f);
-#line 715 "main.c"
+#line 713 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -719,7 +717,7 @@ HeroStr h_formula_ERR_UNCLOSED_PAREN(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY
 #line 38 "examples/spreadsheet/formula.hero"
 HeroStr h_formula_ERR_UNEXPECTED_CHARACTER(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_70ef3fbe);
-#line 723 "main.c"
+#line 721 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -727,7 +725,7 @@ HeroStr h_formula_ERR_UNEXPECTED_CHARACTER(void) { HERO_NODEBUG HeroStr t1; HERO
 #line 41 "examples/spreadsheet/formula.hero"
 HeroStr h_formula_ERR_UNEXPECTED_END(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_7423baed);
-#line 731 "main.c"
+#line 729 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -735,7 +733,7 @@ HeroStr h_formula_ERR_UNEXPECTED_END(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY
 #line 44 "examples/spreadsheet/formula.hero"
 HeroStr h_formula_ERR_UNKNOWN_NAME(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_7d34d37c);
-#line 739 "main.c"
+#line 737 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -743,19 +741,19 @@ HeroStr h_formula_ERR_UNKNOWN_NAME(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_S
 #line 51 "examples/spreadsheet/formula.hero"
 _Bool h_formula_at_end(h_formula_Parse h0_p) { HERO_NODEBUG int64_t t1, t3; HERO_NODEBUG HeroStr t2; HERO_NODEBUG _Bool t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_p.f_pos; t2 = h0_p.f_text; t3 = hero_str_len(t2); t4 = t1 >= t3; return t4;
-#line 747 "main.c"
+#line 745 "main.c"
 }
 
 #line 54 "examples/spreadsheet/formula.hero"
 uint8_t h_formula_here(h_formula_Parse h0_p) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_NODEBUG uint8_t t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_p.f_text; t2 = h0_p.f_pos; t3 = ((void)((t1.ptr == ((void *)0) || t2 < 0 || t2 >= t1.len) ? hero_panic_byte_at(t1, t2, "formula.hero", "formula.here", 55, 12) : (void)0), (int64_t)(unsigned char)t1.ptr[t2]); return t3;
-#line 753 "main.c"
+#line 751 "main.c"
 }
 
 #line 57 "examples/spreadsheet/formula.hero"
 void h_formula_advance(h_formula_Parse *ph0_p) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_p).f_pos; t2 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t1, t2, &t3)) hero_panic_overflow_at("formula.hero", "formula.advance", 58, 13); (*ph0_p).f_pos = t3; return;
-#line 759 "main.c"
+#line 757 "main.c"
 }
 
 #line 60 "examples/spreadsheet/formula.hero"
@@ -764,7 +762,7 @@ void h_formula_skip_space(h_formula_Parse *ph0_p) { HERO_NODEBUG _Bool h1_b0, h2
     h_formula_advance(&(*ph0_p)); goto hero_bb1; hero_bb3: return; hero_bb4:
 #line 61
     t4 = (*ph0_p); t5 = h_formula_here(t4); t6 = ((__UINT64_TYPE__)32); t7 = t5 == t6; h2_b1 = t7; if (t7) goto hero_bb7; else goto hero_bb6; hero_bb5: t13 = h1_b0; if (t13) goto hero_bb2; else goto hero_bb3; hero_bb6: t8 = (*ph0_p); t9 = h_formula_here(t8); t10 = ((__UINT64_TYPE__)9); t11 = t9 == t10; h2_b1 = t11; goto hero_bb7; hero_bb7: t12 = h2_b1; h1_b0 = t12; goto hero_bb5;
-#line 768 "main.c"
+#line 766 "main.c"
 }
 
 #line 64 "examples/spreadsheet/formula.hero"
@@ -777,7 +775,7 @@ _Bool h_formula_contains(HeroArrayHeader * h0_known, HeroStr h1_name) { HERO_NOD
     t17 = false; h5_ret0 = t17; goto hero_bb8; hero_bb5: goto hero_bb3; hero_bb6:
 #line 67
     t13 = true; h5_ret0 = t13; goto hero_bb8; hero_bb7: goto hero_bb5; hero_bb8:
-#line 781 "main.c"
+#line 779 "main.c"
     t18 = h5_ret0;
     hero_array_release_at(&h2_xs0);
     hero_str_release_at(&h4_one);
@@ -810,7 +808,7 @@ h_0opt_db92a83 h_formula_value_of(h_sheet_Sheet h0_s, HeroStr h1_name, HeroArray
     t55 = h8_v; t56 = (h_0opt_db92a83){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t55}; t74 = h20_own20; h20_own20 = t56; h_0opt_db92a83_release(&t74); h9_ret0 = t56; goto hero_bb15; hero_bb13:
 #line 87
     t47 = h_formula_ERR_TRAILING_INPUT(); t75 = h21_own21; h21_own21 = t47; hero_str_decref(t75); t48 = h1_name; t49 = HERO_STR_LIT(hero_str_733db619); t50 = hero_str_concat(t48, t49); t76 = h22_own22; h22_own22 = t50; hero_str_decref(t76); t51 = h6_p.f_pos; t52 = hero_int_to_str(t51); t77 = h23_own23; h23_own23 = t52; hero_str_decref(t77); t53 = hero_str_concat(t50, t52); t78 = h24_own24; h24_own24 = t53; hero_str_decref(t78); hero_str_incref(t47); hero_str_incref(t53); t54 = (h_0opt_db92a83){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t47, .hero_msg = t53}}; t79 = h25_own25; h25_own25 = t54; h_0opt_db92a83_release(&t79); h9_ret0 = t54; goto hero_bb15; hero_bb14: goto hero_bb12; hero_bb15:
-#line 814 "main.c"
+#line 812 "main.c"
     t57 = h9_ret0;
     h_0opt_db92a83_retain(&t57);
     h_0opt_f87774a_release(hero_slot_escape(&h3_f0));
@@ -864,7 +862,7 @@ h_0opt_db92a83 h_formula_expression(h_formula_Parse *ph0_p, h_sheet_Sheet h1_s, 
     t59 = false; h5_more = t59; goto hero_bb6; hero_bb17:
 #line 104
     t56 = h9_f2; t57 = t56.hero_as.hero_ok; t58 = t45 - t57; h4_total = t58; goto hero_bb6; hero_bb18: t53 = h9_f2; t54 = t53.hero_as.hero_err; hero_failure_retain(&t54); t55 = (h_0opt_db92a83){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t54}; t72 = h17_own17; h17_own17 = t55; h_0opt_db92a83_release(&t72); h10_ret0 = t55; goto hero_bb19; hero_bb19:
-#line 868 "main.c"
+#line 866 "main.c"
     t62 = h10_ret0;
     h_0opt_db92a83_retain(&t62);
     h_0opt_db92a83_release(hero_slot_escape(&h3_f0));
@@ -915,7 +913,7 @@ h_0opt_db92a83 h_formula_term(h_formula_Parse *ph0_p, h_sheet_Sheet h1_s, HeroAr
     t63 = h4_total; t64 = h10_divisor; t65 = t63 / t64; h4_total = t65; goto hero_bb6; hero_bb20:
 #line 125
     t60 = h_formula_ERR_DIVISION_BY_ZERO(); t80 = h19_own19; h19_own19 = t60; hero_str_decref(t80); t61 = HERO_STR_LIT(hero_str_6a75581a); hero_str_incref(t60); hero_str_incref(t61); t62 = (h_0opt_db92a83){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t60, .hero_msg = t61}}; t81 = h20_own20; h20_own20 = t62; h_0opt_db92a83_release(&t81); h11_ret0 = t62; goto hero_bb22; hero_bb21: goto hero_bb19; hero_bb22:
-#line 919 "main.c"
+#line 917 "main.c"
     t69 = h11_ret0;
     h_0opt_db92a83_retain(&t69);
     h_0opt_db92a83_release(hero_slot_escape(&h3_f0));
@@ -973,7 +971,7 @@ h_0opt_db92a83 h_formula_factor(h_formula_Parse *ph0_p, h_sheet_Sheet h1_s, Hero
     t63 = h_formula_ERR_UNEXPECTED_CHARACTER(); t85 = h22_own22; h22_own22 = t63; hero_str_decref(t85); t64 = HERO_STR_LIT(hero_str_2611b207); t65 = (*ph0_p).f_pos; t66 = hero_int_to_str(t65); t86 = h23_own23; h23_own23 = t66; hero_str_decref(t86); t67 = hero_str_concat(t64, t66); t87 = h24_own24; h24_own24 = t67; hero_str_decref(t87); hero_str_incref(t63); hero_str_incref(t67); t68 = (h_0opt_db92a83){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t63, .hero_msg = t67}}; t88 = h25_own25; h25_own25 = t68; h_0opt_db92a83_release(&t88); h8_ret0 = t68; goto hero_bb25; hero_bb23:
 #line 157
     t60 = h1_s; t61 = h2_visiting; t62 = h_formula_named(&(*ph0_p), t60, t61); t89 = h26_own26; h26_own26 = t62; h_0opt_db92a83_release(&t89); h8_ret0 = t62; goto hero_bb25; hero_bb24: goto hero_bb22; hero_bb25:
-#line 977 "main.c"
+#line 975 "main.c"
     t69 = h8_ret0;
     h_0opt_db92a83_retain(&t69);
     h_0opt_db92a83_release(hero_slot_escape(&h4_f0));
@@ -1011,7 +1009,7 @@ h_0opt_db92a83 h_formula_number(h_formula_Parse *ph0_p) { int64_t h1_start; HERO
     t5 = (*ph0_p); t6 = h_formula_here(t5); t7 = h_sheet_is_digit(t6); h2_b0 = t7; goto hero_bb5; hero_bb5: t8 = h2_b0; if (t8) goto hero_bb2; else goto hero_bb3; hero_bb6:
 #line 177
     t24 = (*ph0_p).f_text; t25 = h1_start; t26 = (*ph0_p).f_pos; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"formula.hero", "formula.number", 177, 32}; t27 = hero_str_slice_at(t24, t25, t26, &hero_here); } t29 = h5_own5; h5_own5 = t27; hero_str_decref(t29); t28 = h_numbers_parse_float(t27); t30 = h6_own6; h6_own6 = t28; h_0opt_db92a83_release(&t30);
-#line 1015 "main.c"
+#line 1013 "main.c"
     h_0opt_db92a83_retain(&t28);
     hero_str_release_at(&h5_own5);
     h_0opt_db92a83_release(hero_slot_escape(&h6_own6));
@@ -1025,7 +1023,7 @@ hero_bb7:
     h_formula_advance(&(*ph0_p)); goto hero_bb11; hero_bb13: goto hero_bb6; hero_bb14:
 #line 174
     t20 = (*ph0_p); t21 = h_formula_here(t20); t22 = h_sheet_is_digit(t21); h4_b2 = t22; goto hero_bb15; hero_bb15: t23 = h4_b2; if (t23) goto hero_bb12; else goto hero_bb13;
-#line 1029 "main.c"
+#line 1027 "main.c"
 }
 
 #line 180 "examples/spreadsheet/formula.hero"
@@ -1041,7 +1039,7 @@ h_0opt_db92a83 h_formula_named(h_formula_Parse *ph0_p, h_sheet_Sheet h1_s, HeroA
     t18 = h1_s; t19 = h3_word; t20 = h2_visiting; t21 = h_formula_value_of(t18, t19, t20); t26 = h7_own7; h7_own7 = t21; h_0opt_db92a83_release(&t26); h4_ret0 = t21; goto hero_bb7; hero_bb5:
 #line 187
     t11 = h_formula_ERR_UNKNOWN_NAME(); t27 = h8_own8; h8_own8 = t11; hero_str_decref(t27); t12 = HERO_STR_LIT(hero_str_60); t13 = h3_word; t14 = hero_str_concat(t12, t13); t28 = h9_own9; h9_own9 = t14; hero_str_decref(t28); t15 = HERO_STR_LIT(hero_str_f59f0be); t16 = hero_str_concat(t14, t15); t29 = h10_own10; h10_own10 = t16; hero_str_decref(t29); hero_str_incref(t11); hero_str_incref(t16); t17 = (h_0opt_db92a83){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t11, .hero_msg = t16}}; t30 = h11_own11; h11_own11 = t17; h_0opt_db92a83_release(&t30); h4_ret0 = t17; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 1045 "main.c"
+#line 1043 "main.c"
     t22 = h4_ret0;
     h_0opt_db92a83_retain(&t22);
     hero_str_release_at(&h3_word);
@@ -1063,14 +1061,14 @@ HeroStr h_formula_word_at(h_formula_Parse *ph0_p) { int64_t h1_start; HERO_NODEB
     h_formula_advance(&(*ph0_p)); goto hero_bb1; hero_bb3:
 #line 196
     t13 = (*ph0_p).f_text; t14 = h1_start; t15 = (*ph0_p).f_pos; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"formula.hero", "formula.word_at", 196, 12}; t16 = hero_str_slice_at(t13, t14, t15, &hero_here); } t17 = h4_own4; h4_own4 = t16; hero_str_decref(t17);
-#line 1067 "main.c"
+#line 1065 "main.c"
     hero_str_incref(t16);
     hero_str_release_at(&h4_own4);
     return t16;
 hero_bb4:
 #line 193 "examples/spreadsheet/formula.hero"
     t5 = (*ph0_p); t6 = h_formula_here(t5); t7 = h_sheet_is_letter(t6); h3_b1 = t7; if (t7) goto hero_bb7; else goto hero_bb6; hero_bb5: t12 = h2_b0; if (t12) goto hero_bb2; else goto hero_bb3; hero_bb6: t8 = (*ph0_p); t9 = h_formula_here(t8); t10 = h_sheet_is_digit(t9); h3_b1 = t10; goto hero_bb7; hero_bb7: t11 = h3_b1; h2_b0 = t11; goto hero_bb5;
-#line 1074 "main.c"
+#line 1072 "main.c"
 }
 
 #line 200 "examples/spreadsheet/formula.hero"
@@ -1108,7 +1106,7 @@ h_0opt_db92a83 h_formula_sum_of(h_formula_Parse *ph0_p, h_sheet_Sheet h1_s, Hero
     t67 = h7_total; t68 = (h_0opt_db92a83){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t67}; t83 = h22_own22; h22_own22 = t68; h_0opt_db92a83_release(&t83); h13_ret0 = t68; goto hero_bb22; hero_bb20:
 #line 218
     t61 = h12_f1; t62 = t61.hero_as.hero_ok; t63 = t49 + t62; h7_total = t63; goto hero_bb18; hero_bb21: t58 = h12_f1; t59 = t58.hero_as.hero_err; hero_failure_retain(&t59); t60 = (h_0opt_db92a83){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t59}; t84 = h23_own23; h23_own23 = t60; h_0opt_db92a83_release(&t84); h13_ret0 = t60; goto hero_bb22; hero_bb22:
-#line 1112 "main.c"
+#line 1110 "main.c"
     t69 = h13_ret0;
     h_0opt_db92a83_retain(&t69);
     hero_str_release_at(&h6_inside);
@@ -1132,7 +1130,7 @@ h_0opt_db92a83 h_formula_sum_of(h_formula_Parse *ph0_p, h_sheet_Sheet h1_s, Hero
 #line 285 "examples/spreadsheet/formula.hero"
 HeroStr h_formula_code_of(h_sheet_Sheet h0_s, HeroStr h1_name) { HERO_NODEBUG h_0opt_db92a83 h2_s0 = {0}, h6_own6 = {0}, t4, t5, t8, t13, t14; HERO_NODEBUG HeroStr h3_r0 = {0}, t2, t7, t10, t11, t15, t17; HeroFailure h4_e = {0}; HERO_NODEBUG HeroArrayHeader *h5_own5 = {0}, *t3, *t12; HERO_NODEBUG h_sheet_Sheet t1; HERO_NODEBUG int64_t t6; HERO_NODEBUG HeroFailure t9, t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_s; t2 = h1_name; t3 = hero_array_new(&hero_desc_str, 1); t12 = h5_own5; h5_own5 = t3; hero_array_decref(t12); t4 = h_formula_value_of(t1, t2, t3); t13 = h6_own6; h6_own6 = t4; h_0opt_db92a83_release(&t13); t14 = h2_s0; h_0opt_db92a83_retain(&t4); h2_s0 = t4; h_0opt_db92a83_release(&t14); t5 = h2_s0; t6 = t5.hero_tag; switch (t6) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t11 = h3_r0;
-#line 1136 "main.c"
+#line 1134 "main.c"
     hero_str_incref(t11);
     h_0opt_db92a83_release(hero_slot_escape(&h2_s0));
     hero_str_release_at(&h3_r0);
@@ -1149,13 +1147,13 @@ hero_bb2:
     t8 = h2_s0; t9 = t8.hero_as.hero_err; t16 = h4_e; hero_failure_retain(&t9); h4_e = t9; hero_failure_release(&t16); t10 = h4_e.hero_code;
 #line 286
     t17 = h3_r0; hero_str_incref(t10); h3_r0 = t10; hero_str_decref(t17); goto hero_bb1;
-#line 1153 "main.c"
+#line 1151 "main.c"
 }
 
 #line 20 "examples/spreadsheet/sheet.hero"
 HeroStr h_sheet_ERR_BAD_CELL_NAME(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_267d64cc);
-#line 1159 "main.c"
+#line 1157 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -1163,7 +1161,7 @@ HeroStr h_sheet_ERR_BAD_CELL_NAME(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_ST
 #line 23 "examples/spreadsheet/sheet.hero"
 HeroStr h_sheet_ERR_BAD_RANGE(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_df3d626);
-#line 1167 "main.c"
+#line 1165 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -1171,7 +1169,7 @@ HeroStr h_sheet_ERR_BAD_RANGE(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; 
 #line 26 "examples/spreadsheet/sheet.hero"
 HeroStr h_sheet_ERR_NO_ASSIGNMENT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_e72c1af);
-#line 1175 "main.c"
+#line 1173 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -1179,7 +1177,7 @@ HeroStr h_sheet_ERR_NO_ASSIGNMENT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_ST
 #line 29 "examples/spreadsheet/sheet.hero"
 HeroStr h_sheet_LETTERS(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_15cf97f9);
-#line 1183 "main.c"
+#line 1181 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -1187,13 +1185,13 @@ HeroStr h_sheet_LETTERS(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto h
 #line 39 "examples/spreadsheet/sheet.hero"
 _Bool h_sheet_is_letter(uint8_t h0_c) { HERO_NODEBUG _Bool h1_b0, t3, t6, t7; HERO_NODEBUG uint8_t t1, t2, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_c; t2 = ((__UINT64_TYPE__)65); t3 = t1 >= t2; h1_b0 = t3; if (t3) goto hero_bb1; else goto hero_bb2; hero_bb1: t4 = h0_c; t5 = ((__UINT64_TYPE__)90); t6 = t4 <= t5; h1_b0 = t6; goto hero_bb2; hero_bb2: t7 = h1_b0; return t7;
-#line 1191 "main.c"
+#line 1189 "main.c"
 }
 
 #line 42 "examples/spreadsheet/sheet.hero"
 _Bool h_sheet_is_digit(uint8_t h0_c) { HERO_NODEBUG _Bool h1_b0, t3, t6, t7; HERO_NODEBUG uint8_t t1, t2, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_c; t2 = ((__UINT64_TYPE__)48); t3 = t1 >= t2; h1_b0 = t3; if (t3) goto hero_bb1; else goto hero_bb2; hero_bb1: t4 = h0_c; t5 = ((__UINT64_TYPE__)57); t6 = t4 <= t5; h1_b0 = t6; goto hero_bb2; hero_bb2: t7 = h1_b0; return t7;
-#line 1197 "main.c"
+#line 1195 "main.c"
 }
 
 #line 54 "examples/spreadsheet/sheet.hero"
@@ -1228,7 +1226,7 @@ h_0opt_605417d4 h_sheet_cell_of(HeroStr h0_name) { HERO_NODEBUG _Bool h1_b0, t4,
 #line 69
     t60 = h_sheet_ERR_BAD_CELL_NAME(); t102 = h24_own24; h24_own24 = t60; hero_str_decref(t102); t61 = HERO_STR_LIT(hero_str_60); t62 = h0_name; t63 = hero_str_concat(t61, t62); t103 = h25_own25; h25_own25 = t63; hero_str_decref(t103); t64 = HERO_STR_LIT(hero_str_3a8f3948); t65 = hero_str_concat(t63, t64); t104 = h26_own26; h26_own26 = t65; hero_str_decref(t104); hero_str_incref(t60); hero_str_incref(t65); t66 = (h_0opt_605417d4){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t60, .hero_msg = t65}}; t105 = h27_own27; h27_own27 = t66; h_0opt_605417d4_release(&t105); h8_ret0 = t66; goto hero_bb20; hero_bb17: goto hero_bb15; hero_bb18:
     t79 = h7_f0; t80 = t79.hero_as.hero_ok; t81 = h6_row; t82 = (h_sheet_Cell){.f_column = t80, .f_row = t81}; t83 = (h_0opt_605417d4){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t82}; t106 = h28_own28; h28_own28 = t83; h_0opt_605417d4_release(&t106); h8_ret0 = t83; goto hero_bb20; hero_bb19: t77 = h7_f0; t78 = t77.hero_as.hero_err;
-#line 1232 "main.c"
+#line 1230 "main.c"
     hero_panic_must_at(t78, "sheet.hero", "sheet.cell_of", 70, 28);
     hero_unreachable();
 hero_bb20:
@@ -1262,7 +1260,7 @@ hero_bb20:
 #line 74 "examples/spreadsheet/sheet.hero"
 HeroStr h_sheet_name_of(h_sheet_Cell h0_c) { HERO_NODEBUG HeroStr h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, t1, t6, t8, t9, t10, t11, t12, t13; HERO_NODEBUG int64_t t2, t3, t4, t5, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_sheet_LETTERS(); t10 = h1_own1; h1_own1 = t1; hero_str_decref(t10); t2 = h0_c.f_column; t3 = h0_c.f_column; t4 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("sheet.hero", "sheet.name_of", 75, 46); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sheet.hero", "sheet.name_of", 75, 12}; t6 = hero_str_slice_at(t1, t2, t5, &hero_here); } t11 = h2_own2; h2_own2 = t6; hero_str_decref(t11); t7 = h0_c.f_row; t8 = hero_int_to_str(t7); t12 = h3_own3; h3_own3 = t8; hero_str_decref(t12); t9 = hero_str_concat(t6, t8); t13 = h4_own4; h4_own4 = t9; hero_str_decref(t13);
-#line 1266 "main.c"
+#line 1264 "main.c"
     hero_str_incref(t9);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -1274,49 +1272,49 @@ HeroStr h_sheet_name_of(h_sheet_Cell h0_c) { HERO_NODEBUG HeroStr h1_own1 = {0},
 #line 77 "examples/spreadsheet/sheet.hero"
 _Bool h_sheet_is_name(HeroStr h0_word) { HERO_NODEBUG h_0opt_605417d4 h1_f0 = {0}, h2_own2 = {0}, t2, t3, t8, t9; HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t4, t5; HERO_NODEBUG _Bool t6, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_word; t2 = h_sheet_cell_of(t1); t8 = h2_own2; h2_own2 = t2; h_0opt_605417d4_release(&t8); t9 = h1_f0; h_0opt_605417d4_retain(&t2); h1_f0 = t2; h_0opt_605417d4_release(&t9); t3 = h1_f0; t4 = t3.hero_tag; t5 = ((__INT64_TYPE__)1); t6 = t4 == t5; t7 = !t6;
-#line 1278 "main.c"
+#line 1276 "main.c"
     h_0opt_605417d4_release(hero_slot_escape(&h1_f0));
     h_0opt_605417d4_release(hero_slot_escape(&h2_own2));
     return t7;
 }
 
 #line 85 "examples/spreadsheet/sheet.hero"
-h_0opt_5a58f2ca h_sheet_expand(HeroStr h0_text) { HERO_NODEBUG h_0opt_10d3efb6 h1_s0 = {0}, h17_own17 = {0}, t3, t4, t6, t83, t84; HERO_NODEBUG h_strings_Halves h2_r0 = {0}, t7, t8, t16, t85, t89, t90; h_strings_Halves h3_halves = {0}; h_strings_Halves h4_corners = {0}; HERO_NODEBUG h_0opt_605417d4 h5_f0 = {0}, h7_f1 = {0}, h19_own19 = {0}, h25_own25 = {0}, t19, t20, t24, t27, t31, t32, t36, t39, t87, t88, t96, t97; h_sheet_Cell h6_from; h_sheet_Cell h8_to; HeroArrayHeader * h9_out = {0}; HERO_NODEBUG HeroArrayHeader *h10_xs0 = {0}, *h13_xs1 = {0}, *h27_own27 = {0}, *h28_own28 = {0}, *h30_own30 = {0}, *t41, *t46, *t49, *t52, *t59, *t62, *t65, *t80, *t99, *t100, *t101, *t102, *t104, *t105; HERO_NODEBUG int64_t h11_i0, h14_i1, t5, t21, t22, t33, t34, t42, t43, t44, t45, t47, t48, t50, t53, t54, t55, t56, t57, t58, t60, t61, t63, t66, t67, t69, t70, t74, t75, t76, t77, t78, t79; int64_t h12_row; int64_t h15_column; HERO_NODEBUG h_0opt_5a58f2ca h16_ret0 = {0}, h23_own23 = {0}, h26_own26 = {0}, h29_own29 = {0}, h31_own31 = {0}, t15, t26, t38, t81, t82, t94, t98, t103, t106; HERO_NODEBUG HeroStr h18_own18 = {0}, h20_own20 = {0}, h21_own21 = {0}, h22_own22 = {0}, h24_own24 = {0}, h32_own32 = {0}, t1, t2, t9, t10, t11, t12, t13, t14, t17, t18, t29, t30, t72, t86, t91, t92, t93, t95, t107; HERO_NODEBUG _Bool t23, t35, t51, t64; HERO_NODEBUG HeroFailure t25, t37; HERO_NODEBUG h_sheet_Cell t28, t40, t71; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_text; t2 = HERO_STR_LIT(hero_str_3a); t3 = h_strings_split_once(t1, t2); t83 = h17_own17; h17_own17 = t3; h_0opt_10d3efb6_release(&t83); t84 = h1_s0; h_0opt_10d3efb6_retain(&t3); h1_s0 = t3; h_0opt_10d3efb6_release(&t84); t4 = h1_s0; t5 = t4.hero_tag; switch (t5) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t16 = h2_r0; t85 = h4_corners; h_strings_0Halves_retain(&t16); h4_corners = t16; h_strings_0Halves_release(&t85);
+h_0opt_5a58f2ca h_sheet_expand(HeroStr h0_text) { HERO_NODEBUG h_0opt_10d3efb6 h1_s0 = {0}, h17_own17 = {0}, t3, t4, t6, t73, t74; HERO_NODEBUG h_strings_Halves h2_r0 = {0}, t7, t8, t16, t75, t79, t80; h_strings_Halves h3_halves = {0}; h_strings_Halves h4_corners = {0}; HERO_NODEBUG h_0opt_605417d4 h5_f0 = {0}, h7_f1 = {0}, h19_own19 = {0}, h25_own25 = {0}, t19, t20, t24, t27, t31, t32, t36, t39, t77, t78, t86, t87; h_sheet_Cell h6_from; h_sheet_Cell h8_to; HeroArrayHeader * h9_out = {0}; HERO_NODEBUG int64_t h10_to0, h11_i0, h13_to1, h14_i1, t5, t21, t22, t33, t34, t42, t43, t44, t45, t46, t47, t49, t50, t51, t52, t53, t54, t55, t57, t59, t60, t64, t65, t66, t67, t68, t69; int64_t h12_row; int64_t h15_column; HERO_NODEBUG h_0opt_5a58f2ca h16_ret0 = {0}, h23_own23 = {0}, h26_own26 = {0}, h28_own28 = {0}, h29_own29 = {0}, t15, t26, t38, t71, t72, t84, t88, t91, t92; HERO_NODEBUG HeroStr h18_own18 = {0}, h20_own20 = {0}, h21_own21 = {0}, h22_own22 = {0}, h24_own24 = {0}, h30_own30 = {0}, t1, t2, t9, t10, t11, t12, t13, t14, t17, t18, t29, t30, t62, t76, t81, t82, t83, t85, t93; HERO_NODEBUG HeroArrayHeader *h27_own27 = {0}, *t41, *t70, *t89, *t90; HERO_NODEBUG _Bool t23, t35, t48, t56; HERO_NODEBUG HeroFailure t25, t37; HERO_NODEBUG h_sheet_Cell t28, t40, t61; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_text; t2 = HERO_STR_LIT(hero_str_3a); t3 = h_strings_split_once(t1, t2); t73 = h17_own17; h17_own17 = t3; h_0opt_10d3efb6_release(&t73); t74 = h1_s0; h_0opt_10d3efb6_retain(&t3); h1_s0 = t3; h_0opt_10d3efb6_release(&t74); t4 = h1_s0; t5 = t4.hero_tag; switch (t5) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t16 = h2_r0; t75 = h4_corners; h_strings_0Halves_retain(&t16); h4_corners = t16; h_strings_0Halves_release(&t75);
 #line 90
-    t17 = h4_corners.f_before; t18 = h_strings_trim_space(t17); t86 = h18_own18; h18_own18 = t18; hero_str_decref(t86); t19 = h_sheet_cell_of(t18); t87 = h19_own19; h19_own19 = t19; h_0opt_605417d4_release(&t87); t88 = h5_f0; h_0opt_605417d4_retain(&t19); h5_f0 = t19; h_0opt_605417d4_release(&t88); t20 = h5_f0; t21 = t20.hero_tag; t22 = ((__INT64_TYPE__)0); t23 = t21 == t22; if (t23) goto hero_bb4; else goto hero_bb5; hero_bb2:
+    t17 = h4_corners.f_before; t18 = h_strings_trim_space(t17); t76 = h18_own18; h18_own18 = t18; hero_str_decref(t76); t19 = h_sheet_cell_of(t18); t77 = h19_own19; h19_own19 = t19; h_0opt_605417d4_release(&t77); t78 = h5_f0; h_0opt_605417d4_retain(&t19); h5_f0 = t19; h_0opt_605417d4_release(&t78); t20 = h5_f0; t21 = t20.hero_tag; t22 = ((__INT64_TYPE__)0); t23 = t21 == t22; if (t23) goto hero_bb4; else goto hero_bb5; hero_bb2:
 #line 87
-    t6 = h1_s0; t7 = t6.hero_as.hero_ok; t89 = h3_halves; h_strings_0Halves_retain(&t7); h3_halves = t7; h_strings_0Halves_release(&t89); t8 = h3_halves;
+    t6 = h1_s0; t7 = t6.hero_as.hero_ok; t79 = h3_halves; h_strings_0Halves_retain(&t7); h3_halves = t7; h_strings_0Halves_release(&t79); t8 = h3_halves;
 #line 86
-    t90 = h2_r0; h_strings_0Halves_retain(&t8); h2_r0 = t8; h_strings_0Halves_release(&t90); goto hero_bb1; hero_bb3:
+    t80 = h2_r0; h_strings_0Halves_retain(&t8); h2_r0 = t8; h_strings_0Halves_release(&t80); goto hero_bb1; hero_bb3:
 #line 88
-    t9 = h_sheet_ERR_BAD_RANGE(); t91 = h20_own20; h20_own20 = t9; hero_str_decref(t91); t10 = HERO_STR_LIT(hero_str_60); t11 = h0_text; t12 = hero_str_concat(t10, t11); t92 = h21_own21; h21_own21 = t12; hero_str_decref(t92); t13 = HERO_STR_LIT(hero_str_3e1d2a75); t14 = hero_str_concat(t12, t13); t93 = h22_own22; h22_own22 = t14; hero_str_decref(t93); hero_str_incref(t9); hero_str_incref(t14); t15 = (h_0opt_5a58f2ca){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t9, .hero_msg = t14}}; t94 = h23_own23; h23_own23 = t15; h_0opt_5a58f2ca_release(&t94); h16_ret0 = t15; goto hero_bb16; hero_bb4:
+    t9 = h_sheet_ERR_BAD_RANGE(); t81 = h20_own20; h20_own20 = t9; hero_str_decref(t81); t10 = HERO_STR_LIT(hero_str_60); t11 = h0_text; t12 = hero_str_concat(t10, t11); t82 = h21_own21; h21_own21 = t12; hero_str_decref(t82); t13 = HERO_STR_LIT(hero_str_3e1d2a75); t14 = hero_str_concat(t12, t13); t83 = h22_own22; h22_own22 = t14; hero_str_decref(t83); hero_str_incref(t9); hero_str_incref(t14); t15 = (h_0opt_5a58f2ca){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t9, .hero_msg = t14}}; t84 = h23_own23; h23_own23 = t15; h_0opt_5a58f2ca_release(&t84); h16_ret0 = t15; goto hero_bb16; hero_bb4:
 #line 90
     t27 = h5_f0; t28 = t27.hero_as.hero_ok; h6_from = t28;
-    t29 = h4_corners.f_after; t30 = h_strings_trim_space(t29); t95 = h24_own24; h24_own24 = t30; hero_str_decref(t95); t31 = h_sheet_cell_of(t30); t96 = h25_own25; h25_own25 = t31; h_0opt_605417d4_release(&t96); t97 = h7_f1; h_0opt_605417d4_retain(&t31); h7_f1 = t31; h_0opt_605417d4_release(&t97); t32 = h7_f1; t33 = t32.hero_tag; t34 = ((__INT64_TYPE__)0); t35 = t33 == t34; if (t35) goto hero_bb6; else goto hero_bb7; hero_bb5:
+    t29 = h4_corners.f_after; t30 = h_strings_trim_space(t29); t85 = h24_own24; h24_own24 = t30; hero_str_decref(t85); t31 = h_sheet_cell_of(t30); t86 = h25_own25; h25_own25 = t31; h_0opt_605417d4_release(&t86); t87 = h7_f1; h_0opt_605417d4_retain(&t31); h7_f1 = t31; h_0opt_605417d4_release(&t87); t32 = h7_f1; t33 = t32.hero_tag; t34 = ((__INT64_TYPE__)0); t35 = t33 == t34; if (t35) goto hero_bb6; else goto hero_bb7; hero_bb5:
 #line 90
-    t24 = h5_f0; t25 = t24.hero_as.hero_err; hero_failure_retain(&t25); t26 = (h_0opt_5a58f2ca){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t25}; t98 = h26_own26; h26_own26 = t26; h_0opt_5a58f2ca_release(&t98); h16_ret0 = t26; goto hero_bb16; hero_bb6:
+    t24 = h5_f0; t25 = t24.hero_as.hero_err; hero_failure_retain(&t25); t26 = (h_0opt_5a58f2ca){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t25}; t88 = h26_own26; h26_own26 = t26; h_0opt_5a58f2ca_release(&t88); h16_ret0 = t26; goto hero_bb16; hero_bb6:
     t39 = h7_f1; t40 = t39.hero_as.hero_ok; h8_to = t40;
-    t41 = hero_array_new(&hero_desc_str, 1); t99 = h27_own27; h27_own27 = t41; hero_array_decref(t99); t100 = h9_out; hero_array_incref(t41); h9_out = t41; hero_array_decref(t100);
+    t41 = hero_array_new(&hero_desc_str, 1); t89 = h27_own27; h27_own27 = t41; hero_array_decref(t89); t90 = h9_out; hero_array_incref(t41); h9_out = t41; hero_array_decref(t90);
 #line 94
-    t42 = h6_from.f_row; t43 = h8_to.f_row; t44 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t43, t44, &t45)) hero_panic_overflow_at("sheet.hero", "sheet.expand", 94, 42); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sheet.hero", "sheet.expand", 94, 16}; t46 = h_library_range(t42, t45, &hero_here); } t101 = h28_own28; h28_own28 = t46; hero_array_decref(t101); t102 = h10_xs0; hero_array_incref(t46); h10_xs0 = t46; hero_array_decref(t102); t47 = ((__INT64_TYPE__)0); h11_i0 = t47; goto hero_bb8; hero_bb7:
+    t42 = h6_from.f_row; t43 = h8_to.f_row; t44 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t43, t44, &t45)) hero_panic_overflow_at("sheet.hero", "sheet.expand", 94, 42); h10_to0 = t45; h11_i0 = t42; goto hero_bb8; hero_bb7:
 #line 91
-    t36 = h7_f1; t37 = t36.hero_as.hero_err; hero_failure_retain(&t37); t38 = (h_0opt_5a58f2ca){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t37}; t103 = h29_own29; h29_own29 = t38; h_0opt_5a58f2ca_release(&t103); h16_ret0 = t38; goto hero_bb16; hero_bb8:
+    t36 = h7_f1; t37 = t36.hero_as.hero_err; hero_failure_retain(&t37); t38 = (h_0opt_5a58f2ca){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t37}; t91 = h28_own28; h28_own28 = t38; h_0opt_5a58f2ca_release(&t91); h16_ret0 = t38; goto hero_bb16; hero_bb8:
 #line 94
-    t48 = h11_i0; t49 = h10_xs0; t50 = ((void)(t49 == ((void *)0) ? ((void)hero_array_len(t49), hero_unreachable()) : (void)0), t49->len); t51 = t48 < t50; if (t51) goto hero_bb9; else goto hero_bb11; hero_bb9: t52 = h10_xs0; t53 = h11_i0; t54 = ((void)((t52 == ((void *)0) || t53 < 0 || t53 >= t52->len) ? hero_panic_index_at(t52, t53, "sheet.hero", "sheet.expand", 94, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t52) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t52 + 1))[t53]); h12_row = t54;
-    t55 = h6_from.f_column; t56 = h8_to.f_column; t57 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t56, t57, &t58)) hero_panic_overflow_at("sheet.hero", "sheet.expand", 95, 52); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sheet.hero", "sheet.expand", 95, 23}; t59 = h_library_range(t55, t58, &hero_here); } t104 = h30_own30; h30_own30 = t59; hero_array_decref(t104); t105 = h13_xs1; hero_array_incref(t59); h13_xs1 = t59; hero_array_decref(t105); t60 = ((__INT64_TYPE__)0); h14_i1 = t60; goto hero_bb12; hero_bb10:
+    t46 = h11_i0; t47 = h10_to0; t48 = t46 < t47; if (t48) goto hero_bb9; else goto hero_bb11; hero_bb9: t49 = h11_i0; h12_row = t49;
+    t50 = h6_from.f_column; t51 = h8_to.f_column; t52 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t51, t52, &t53)) hero_panic_overflow_at("sheet.hero", "sheet.expand", 95, 52); h13_to1 = t53; h14_i1 = t50; goto hero_bb12; hero_bb10:
 #line 94
-    t77 = h11_i0; t78 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t77, t78, &t79)) hero_panic_overflow_at("sheet.hero", "sheet.expand", 94, 9); h11_i0 = t79; goto hero_bb8; hero_bb11:
+    t67 = h11_i0; t68 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t67, t68, &t69)) hero_panic_overflow_at("sheet.hero", "sheet.expand", 94, 9); h11_i0 = t69; goto hero_bb8; hero_bb11:
 #line 98
-    t80 = h9_out; hero_array_incref(t80); t81 = (h_0opt_5a58f2ca){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t80}; t106 = h31_own31; h31_own31 = t81; h_0opt_5a58f2ca_release(&t106); h16_ret0 = t81; goto hero_bb16; hero_bb12:
+    t70 = h9_out; hero_array_incref(t70); t71 = (h_0opt_5a58f2ca){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t70}; t92 = h29_own29; h29_own29 = t71; h_0opt_5a58f2ca_release(&t92); h16_ret0 = t71; goto hero_bb16; hero_bb12:
 #line 95
-    t61 = h14_i1; t62 = h13_xs1; t63 = ((void)(t62 == ((void *)0) ? ((void)hero_array_len(t62), hero_unreachable()) : (void)0), t62->len); t64 = t61 < t63; if (t64) goto hero_bb13; else goto hero_bb15; hero_bb13: t65 = h13_xs1; t66 = h14_i1; t67 = ((void)((t65 == ((void *)0) || t66 < 0 || t66 >= t65->len) ? hero_panic_index_at(t65, t66, "sheet.hero", "sheet.expand", 95, 13) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t65) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t65 + 1))[t66]); h15_column = t67;
-    t69 = h15_column; t70 = h12_row; t71 = (h_sheet_Cell){.f_column = t69, .f_row = t70}; t72 = h_sheet_name_of(t71); t107 = h32_own32; h32_own32 = t72; hero_str_decref(t107); hero_array_push_owned(&h9_out, &t72); goto hero_bb14; hero_bb14:
+    t54 = h14_i1; t55 = h13_to1; t56 = t54 < t55; if (t56) goto hero_bb13; else goto hero_bb15; hero_bb13: t57 = h14_i1; h15_column = t57;
+    t59 = h15_column; t60 = h12_row; t61 = (h_sheet_Cell){.f_column = t59, .f_row = t60}; t62 = h_sheet_name_of(t61); t93 = h30_own30; h30_own30 = t62; hero_str_decref(t93); hero_array_push_owned(&h9_out, &t62); goto hero_bb14; hero_bb14:
 #line 95
-    t74 = h14_i1; t75 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t74, t75, &t76)) hero_panic_overflow_at("sheet.hero", "sheet.expand", 95, 13); h14_i1 = t76; goto hero_bb12; hero_bb15: goto hero_bb10; hero_bb16:
-#line 1318 "main.c"
-    t82 = h16_ret0;
-    h_0opt_5a58f2ca_retain(&t82);
+    t64 = h14_i1; t65 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t64, t65, &t66)) hero_panic_overflow_at("sheet.hero", "sheet.expand", 95, 13); h14_i1 = t66; goto hero_bb12; hero_bb15: goto hero_bb10; hero_bb16:
+#line 1316 "main.c"
+    t72 = h16_ret0;
+    h_0opt_5a58f2ca_retain(&t72);
     h_0opt_10d3efb6_release(hero_slot_escape(&h1_s0));
     h_strings_0Halves_release(hero_slot_escape(&h2_r0));
     h_strings_0Halves_release(hero_slot_escape(&h3_halves));
@@ -1324,8 +1322,6 @@ h_0opt_5a58f2ca h_sheet_expand(HeroStr h0_text) { HERO_NODEBUG h_0opt_10d3efb6 h
     h_0opt_605417d4_release(hero_slot_escape(&h5_f0));
     h_0opt_605417d4_release(hero_slot_escape(&h7_f1));
     hero_array_release_at(&h9_out);
-    hero_array_release_at(&h10_xs0);
-    hero_array_release_at(&h13_xs1);
     h_0opt_10d3efb6_release(hero_slot_escape(&h17_own17));
     hero_str_release_at(&h18_own18);
     h_0opt_605417d4_release(hero_slot_escape(&h19_own19));
@@ -1337,12 +1333,10 @@ h_0opt_5a58f2ca h_sheet_expand(HeroStr h0_text) { HERO_NODEBUG h_0opt_10d3efb6 h
     h_0opt_605417d4_release(hero_slot_escape(&h25_own25));
     h_0opt_5a58f2ca_release(hero_slot_escape(&h26_own26));
     hero_array_release_at(&h27_own27);
-    hero_array_release_at(&h28_own28);
+    h_0opt_5a58f2ca_release(hero_slot_escape(&h28_own28));
     h_0opt_5a58f2ca_release(hero_slot_escape(&h29_own29));
-    hero_array_release_at(&h30_own30);
-    h_0opt_5a58f2ca_release(hero_slot_escape(&h31_own31));
-    hero_str_release_at(&h32_own32);
-    return t82;
+    hero_str_release_at(&h30_own30);
+    return t72;
 }
 
 #line 103 "examples/spreadsheet/sheet.hero"
@@ -1377,7 +1371,7 @@ h_0opt_2bbbbbdd h_sheet_read(HeroStr h0_text) { HeroMapHeader * h1_cells = {0}; 
     t51 = h11_name; t52 = h10_assignment.f_after; t53 = h_strings_trim_space(t52); t81 = h24_own24; h24_own24 = t53; hero_str_decref(t81); hero_str_incref(t53); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sheet.hero", "sheet.read", 120, 9}; hero_map_set_at(&(h1_cells), &t51, &t53, &hero_here); } goto hero_bb3; hero_bb14:
 #line 119
     t44 = h_sheet_ERR_BAD_CELL_NAME(); t82 = h25_own25; h25_own25 = t44; hero_str_decref(t82); t45 = HERO_STR_LIT(hero_str_60); t46 = h11_name; t47 = hero_str_concat(t45, t46); t83 = h26_own26; h26_own26 = t47; hero_str_decref(t83); t48 = HERO_STR_LIT(hero_str_59af7519); t49 = hero_str_concat(t47, t48); t84 = h27_own27; h27_own27 = t49; hero_str_decref(t84); hero_str_incref(t44); hero_str_incref(t49); t50 = (h_0opt_2bbbbbdd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t44, .hero_msg = t49}}; t85 = h28_own28; h28_own28 = t50; h_0opt_2bbbbbdd_release(&t85); h12_ret0 = t50; goto hero_bb16; hero_bb15: goto hero_bb13; hero_bb16:
-#line 1381 "main.c"
+#line 1375 "main.c"
     t60 = h12_ret0;
     h_0opt_2bbbbbdd_retain(&t60);
     hero_map_release_at(&h1_cells);
@@ -1409,43 +1403,39 @@ h_0opt_2bbbbbdd h_sheet_read(HeroStr h0_text) { HeroMapHeader * h1_cells = {0}; 
 }
 
 #line 127 "examples/spreadsheet/sheet.hero"
-HeroArrayHeader * h_sheet_names(h_sheet_Sheet h0_s) { HeroArrayHeader * h1_known = {0}; HeroArrayHeader * h2_out = {0}; HERO_NODEBUG HeroArrayHeader *h3_xs0 = {0}, *h6_xs1 = {0}, *h11_own11 = {0}, *h12_own12 = {0}, *h13_own13 = {0}, *h14_own14 = {0}, *h15_own15 = {0}, *t2, *t3, *t4, *t6, *t10, *t13, *t16, *t21, *t24, *t27, *t51, *t52, *t53, *t54, *t55, *t56, *t57, *t58, *t59, *t60; HERO_NODEBUG int64_t h4_i0, h7_i1, t5, t7, t8, t9, t11, t12, t14, t17, t18, t19, t20, t22, t23, t25, t28, t29, t30, t31, t38, t39, t45, t46, t47, t48, t49, t50; int64_t h5_row; int64_t h8_column; HeroStr h9_name = {0}; HERO_NODEBUG h_0opt_f87774a h10_f0 = {0}, h17_own17 = {0}, t36, t37, t63, t64; HERO_NODEBUG HeroStr h16_own16 = {0}, t33, t35, t43, t61, t62; HERO_NODEBUG HeroMapHeader *t1, *t34; HERO_NODEBUG _Bool t15, t26, t40, t41; HERO_NODEBUG h_sheet_Cell t32; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_s.f_cells; t2 = hero_map_keys(t1); t52 = h11_own11; h11_own11 = t2; hero_array_decref(t52); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sheet.hero", "sheet.names", 128, 13}; t3 = hero_array_sort_at(t2, &hero_here); } t53 = h12_own12; h12_own12 = t3; hero_array_decref(t53); t54 = h1_known; hero_array_incref(t3); h1_known = t3; hero_array_decref(t54);
-    t4 = hero_array_new(&hero_desc_str, 1); t55 = h13_own13; h13_own13 = t4; hero_array_decref(t55); t56 = h2_out; hero_array_incref(t4); h2_out = t4; hero_array_decref(t56);
+HeroArrayHeader * h_sheet_names(h_sheet_Sheet h0_s) { HeroArrayHeader * h1_known = {0}; HeroArrayHeader * h2_out = {0}; HERO_NODEBUG int64_t h3_to0, h4_i0, h6_to1, h7_i1, t5, t7, t8, t9, t10, t11, t13, t14, t15, t16, t17, t19, t20, t21, t28, t29, t35, t36, t37, t38, t39, t40; int64_t h5_row; int64_t h8_column; HeroStr h9_name = {0}; HERO_NODEBUG h_0opt_f87774a h10_f0 = {0}, h15_own15 = {0}, t26, t27, t49, t50; HERO_NODEBUG HeroArrayHeader *h11_own11 = {0}, *h12_own12 = {0}, *h13_own13 = {0}, *t2, *t3, *t4, *t6, *t41, *t42, *t43, *t44, *t45, *t46; HERO_NODEBUG HeroStr h14_own14 = {0}, t23, t25, t33, t47, t48; HERO_NODEBUG HeroMapHeader *t1, *t24; HERO_NODEBUG _Bool t12, t18, t30, t31; HERO_NODEBUG h_sheet_Cell t22; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_s.f_cells; t2 = hero_map_keys(t1); t42 = h11_own11; h11_own11 = t2; hero_array_decref(t42); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sheet.hero", "sheet.names", 128, 13}; t3 = hero_array_sort_at(t2, &hero_here); } t43 = h12_own12; h12_own12 = t3; hero_array_decref(t43); t44 = h1_known; hero_array_incref(t3); h1_known = t3; hero_array_decref(t44);
+    t4 = hero_array_new(&hero_desc_str, 1); t45 = h13_own13; h13_own13 = t4; hero_array_decref(t45); t46 = h2_out; hero_array_incref(t4); h2_out = t4; hero_array_decref(t46);
 #line 131
-    t5 = ((__INT64_TYPE__)1); t6 = h1_known; t7 = h_sheet_highest_row(t6); t8 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("sheet.hero", "sheet.names", 131, 35); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sheet.hero", "sheet.names", 131, 16}; t10 = h_library_range(t5, t9, &hero_here); } t57 = h14_own14; h14_own14 = t10; hero_array_decref(t57); t58 = h3_xs0; hero_array_incref(t10); h3_xs0 = t10; hero_array_decref(t58); t11 = ((__INT64_TYPE__)0); h4_i0 = t11; goto hero_bb1; hero_bb1: t12 = h4_i0; t13 = h3_xs0; t14 = ((void)(t13 == ((void *)0) ? ((void)hero_array_len(t13), hero_unreachable()) : (void)0), t13->len); t15 = t12 < t14; if (t15) goto hero_bb2; else goto hero_bb4; hero_bb2: t16 = h3_xs0; t17 = h4_i0; t18 = ((void)((t16 == ((void *)0) || t17 < 0 || t17 >= t16->len) ? hero_panic_index_at(t16, t17, "sheet.hero", "sheet.names", 131, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t16) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t16 + 1))[t17]); h5_row = t18;
-    t19 = ((__INT64_TYPE__)0); t20 = ((__INT64_TYPE__)26); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sheet.hero", "sheet.names", 132, 23}; t21 = h_library_range(t19, t20, &hero_here); } t59 = h15_own15; h15_own15 = t21; hero_array_decref(t59); t60 = h6_xs1; hero_array_incref(t21); h6_xs1 = t21; hero_array_decref(t60); t22 = ((__INT64_TYPE__)0); h7_i1 = t22; goto hero_bb5; hero_bb3:
+    t5 = ((__INT64_TYPE__)1); t6 = h1_known; t7 = h_sheet_highest_row(t6); t8 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("sheet.hero", "sheet.names", 131, 35); h3_to0 = t9; h4_i0 = t5; goto hero_bb1; hero_bb1: t10 = h4_i0; t11 = h3_to0; t12 = t10 < t11; if (t12) goto hero_bb2; else goto hero_bb4; hero_bb2: t13 = h4_i0; h5_row = t13;
+    t14 = ((__INT64_TYPE__)0); t15 = ((__INT64_TYPE__)26); h6_to1 = t15; h7_i1 = t14; goto hero_bb5; hero_bb3:
 #line 131
-    t48 = h4_i0; t49 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t48, t49, &t50)) hero_panic_overflow_at("sheet.hero", "sheet.names", 131, 9); h4_i0 = t50; goto hero_bb1; hero_bb4:
+    t38 = h4_i0; t39 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t38, t39, &t40)) hero_panic_overflow_at("sheet.hero", "sheet.names", 131, 9); h4_i0 = t40; goto hero_bb1; hero_bb4:
 #line 138
-    t51 = h2_out;
-#line 1423 "main.c"
-    hero_array_incref(t51);
+    t41 = h2_out;
+#line 1417 "main.c"
+    hero_array_incref(t41);
     hero_array_release_at(&h1_known);
     hero_array_release_at(&h2_out);
-    hero_array_release_at(&h3_xs0);
-    hero_array_release_at(&h6_xs1);
     hero_str_release_at(&h9_name);
     h_0opt_f87774a_release(hero_slot_escape(&h10_f0));
     hero_array_release_at(&h11_own11);
     hero_array_release_at(&h12_own12);
     hero_array_release_at(&h13_own13);
-    hero_array_release_at(&h14_own14);
-    hero_array_release_at(&h15_own15);
-    hero_str_release_at(&h16_own16);
-    h_0opt_f87774a_release(hero_slot_escape(&h17_own17));
-    return t51;
+    hero_str_release_at(&h14_own14);
+    h_0opt_f87774a_release(hero_slot_escape(&h15_own15));
+    return t41;
 hero_bb5:
 #line 132 "examples/spreadsheet/sheet.hero"
-    t23 = h7_i1; t24 = h6_xs1; t25 = ((void)(t24 == ((void *)0) ? ((void)hero_array_len(t24), hero_unreachable()) : (void)0), t24->len); t26 = t23 < t25; if (t26) goto hero_bb6; else goto hero_bb8; hero_bb6: t27 = h6_xs1; t28 = h7_i1; t29 = ((void)((t27 == ((void *)0) || t28 < 0 || t28 >= t27->len) ? hero_panic_index_at(t27, t28, "sheet.hero", "sheet.names", 132, 13) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t27) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t27 + 1))[t28]); h8_column = t29;
-    t30 = h8_column; t31 = h5_row; t32 = (h_sheet_Cell){.f_column = t30, .f_row = t31}; t33 = h_sheet_name_of(t32); t61 = h16_own16; h16_own16 = t33; hero_str_decref(t61); t62 = h9_name; hero_str_incref(t33); h9_name = t33; hero_str_decref(t62);
+    t16 = h7_i1; t17 = h6_to1; t18 = t16 < t17; if (t18) goto hero_bb6; else goto hero_bb8; hero_bb6: t19 = h7_i1; h8_column = t19;
+    t20 = h8_column; t21 = h5_row; t22 = (h_sheet_Cell){.f_column = t20, .f_row = t21}; t23 = h_sheet_name_of(t22); t47 = h14_own14; h14_own14 = t23; hero_str_decref(t47); t48 = h9_name; hero_str_incref(t23); h9_name = t23; hero_str_decref(t48);
 #line 135
-    t34 = h0_s.f_cells; t35 = h9_name; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sheet.hero", "sheet.names", 135, 17}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t34, &t35, &hero_here); if (hero_found == ((void *)0)) { t36 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t36 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_str)(&t36.hero_as.hero_ok, hero_found); } } t63 = h17_own17; h17_own17 = t36; h_0opt_f87774a_release(&t63); t64 = h10_f0; h_0opt_f87774a_retain(&t36); h10_f0 = t36; h_0opt_f87774a_release(&t64); t37 = h10_f0; t38 = t37.hero_tag; t39 = ((__INT64_TYPE__)1); t40 = t38 == t39; t41 = !t40; if (t41) goto hero_bb10; else goto hero_bb11; hero_bb7:
+    t24 = h0_s.f_cells; t25 = h9_name; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"sheet.hero", "sheet.names", 135, 17}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t24, &t25, &hero_here); if (hero_found == ((void *)0)) { t26 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t26 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_str)(&t26.hero_as.hero_ok, hero_found); } } t49 = h15_own15; h15_own15 = t26; h_0opt_f87774a_release(&t49); t50 = h10_f0; h_0opt_f87774a_retain(&t26); h10_f0 = t26; h_0opt_f87774a_release(&t50); t27 = h10_f0; t28 = t27.hero_tag; t29 = ((__INT64_TYPE__)1); t30 = t28 == t29; t31 = !t30; if (t31) goto hero_bb10; else goto hero_bb11; hero_bb7:
 #line 132
-    t45 = h7_i1; t46 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t45, t46, &t47)) hero_panic_overflow_at("sheet.hero", "sheet.names", 132, 13); h7_i1 = t47; goto hero_bb5; hero_bb8: goto hero_bb3; hero_bb9: goto hero_bb7; hero_bb10:
+    t35 = h7_i1; t36 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t35, t36, &t37)) hero_panic_overflow_at("sheet.hero", "sheet.names", 132, 13); h7_i1 = t37; goto hero_bb5; hero_bb8: goto hero_bb3; hero_bb9: goto hero_bb7; hero_bb10:
 #line 136
-    t43 = h9_name; hero_array_push_owned(&h2_out, &t43); goto hero_bb9; hero_bb11: goto hero_bb9;
-#line 1449 "main.c"
+    t33 = h9_name; hero_array_push_owned(&h2_out, &t33); goto hero_bb9; hero_bb11: goto hero_bb9;
+#line 1439 "main.c"
 }
 
 #line 140 "examples/spreadsheet/sheet.hero"
@@ -1458,7 +1448,7 @@ int64_t h_sheet_highest_row(HeroArrayHeader * h0_known) { int64_t h1_best; HERO_
     t20 = h3_i0; t21 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("sheet.hero", "sheet.highest_row", 143, 9); h3_i0 = t22; goto hero_bb1; hero_bb4:
 #line 148
     t23 = h1_best;
-#line 1462 "main.c"
+#line 1452 "main.c"
     hero_array_release_at(&h2_xs0);
     hero_str_release_at(&h4_name);
     h_0opt_605417d4_release(hero_slot_escape(&h5_s0));
@@ -1469,7 +1459,7 @@ hero_bb5:
 hero_bb6:
 #line 145 "examples/spreadsheet/sheet.hero"
     t15 = h5_s0; t16 = t15.hero_as.hero_ok; h6_c = t16; t17 = h1_best; t18 = h6_c.f_row; t19 = h_sheet_larger(t17, t18); h1_best = t19; goto hero_bb5; hero_bb7: goto hero_bb3;
-#line 1473 "main.c"
+#line 1463 "main.c"
 }
 
 #line 150 "examples/spreadsheet/sheet.hero"
@@ -1479,7 +1469,7 @@ int64_t h_sheet_larger(int64_t h0_a, int64_t h1_b) { HERO_NODEBUG int64_t h2_ret
     t5 = h1_b; h2_ret0 = t5; goto hero_bb4; hero_bb2:
 #line 152
     t4 = h0_a; h2_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 1483 "main.c"
+#line 1473 "main.c"
     t6 = h2_ret0;
     return t6;
 }
@@ -1487,7 +1477,7 @@ int64_t h_sheet_larger(int64_t h0_a, int64_t h1_b) { HERO_NODEBUG int64_t h2_ret
 #line 22 "examples/spreadsheet/numbers.hero"
 HeroStr h_numbers_NOT_A_NUMBER(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_71877a9b);
-#line 1491 "main.c"
+#line 1481 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -1495,13 +1485,13 @@ HeroStr h_numbers_NOT_A_NUMBER(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP;
 #line 29 "examples/spreadsheet/numbers.hero"
 int64_t h_numbers_CUTOFF(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)-922337203685477580); return t1;
-#line 1499 "main.c"
+#line 1489 "main.c"
 }
 
 #line 32 "examples/spreadsheet/numbers.hero"
 int64_t h_numbers_CUTLIM(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)8); return t1;
-#line 1505 "main.c"
+#line 1495 "main.c"
 }
 
 #line 38 "examples/spreadsheet/numbers.hero"
@@ -1533,7 +1523,7 @@ h_0opt_e201354 h_numbers_atoi(HeroStr h0_s) { int64_t h1_at; HERO_NODEBUG _Bool 
     t65 = h4_total; t66 = h_numbers_CUTOFF(); t67 = t65 < t66; h8_b3 = t67; if (t67) goto hero_bb23; else goto hero_bb22; hero_bb20:
 #line 51
     t61 = h6_f0; t62 = t61.hero_as.hero_err;
-#line 1537 "main.c"
+#line 1527 "main.c"
     hero_panic_must_at(t62, "numbers.hero", "numbers.atoi", 51, 17);
     hero_unreachable();
 hero_bb21:
@@ -1551,7 +1541,7 @@ hero_bb21:
     t110 = h4_total; if (__builtin_sub_overflow(((__INT64_TYPE__)0), t110, &t111)) hero_panic_overflow_at("numbers.hero", "numbers.atoi", 63, 15); t112 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t111}; t128 = h24_own24; h24_own24 = t112; h_0opt_e201354_release(&t128); h10_ret0 = t112; goto hero_bb34; hero_bb32:
 #line 62
     t104 = HERO_STR_LIT(hero_str_2633b9f3); t105 = h0_s; t106 = h_numbers_quoted(t105); t129 = h25_own25; h25_own25 = t106; hero_str_decref(t129); t107 = HERO_STR_LIT(hero_str_34adc7ac); t108 = hero_str_concat(t106, t107); t130 = h26_own26; h26_own26 = t108; hero_str_decref(t130); hero_str_incref(t104); hero_str_incref(t108); t109 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t104, .hero_msg = t108}}; t131 = h27_own27; h27_own27 = t109; h_0opt_e201354_release(&t131); h10_ret0 = t109; goto hero_bb34; hero_bb33: goto hero_bb31; hero_bb34:
-#line 1555 "main.c"
+#line 1545 "main.c"
     t113 = h10_ret0;
     h_0opt_e201354_retain(&t113);
     h_0opt_e201354_release(hero_slot_escape(&h6_f0));
@@ -1593,7 +1583,7 @@ h_0opt_db92a83 h_numbers_parse_float(HeroStr h0_s) { HERO_NODEBUG _Bool h1_b0, h
     t45 = h4_value; t46 = (h_0opt_db92a83){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t45}; t53 = h11_own11; h11_own11 = t46; h_0opt_db92a83_release(&t53); h5_ret0 = t46; goto hero_bb16; hero_bb14:
 #line 85
     t39 = HERO_STR_LIT(hero_str_2633b9f3); t40 = h0_s; t41 = h_numbers_quoted(t40); t54 = h12_own12; h12_own12 = t41; hero_str_decref(t54); t42 = HERO_STR_LIT(hero_str_5e47de5e); t43 = hero_str_concat(t41, t42); t55 = h13_own13; h13_own13 = t43; hero_str_decref(t55); hero_str_incref(t39); hero_str_incref(t43); t44 = (h_0opt_db92a83){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t39, .hero_msg = t43}}; t56 = h14_own14; h14_own14 = t44; h_0opt_db92a83_release(&t56); h5_ret0 = t44; goto hero_bb16; hero_bb15: goto hero_bb13; hero_bb16:
-#line 1597 "main.c"
+#line 1587 "main.c"
     t47 = h5_ret0;
     h_0opt_db92a83_retain(&t47);
     h_0opt_db92a83_release(hero_slot_escape(&h6_own6));
@@ -1650,7 +1640,7 @@ _Bool h_numbers_decimal(HeroStr h0_s) { int64_t h1_at; HERO_NODEBUG _Bool h2_b0,
     t97 = h1_at; t98 = h11_power; if (__builtin_add_overflow(t97, t98, &t99)) hero_panic_overflow_at("numbers.hero", "numbers.decimal", 116, 14); h1_at = t99; goto hero_bb16; hero_bb31:
 #line 115
     t96 = false; h12_ret0 = t96; goto hero_bb33; hero_bb32: goto hero_bb30; hero_bb33:
-#line 1654 "main.c"
+#line 1644 "main.c"
     t104 = h12_ret0;
     return t104;
 }
@@ -1665,7 +1655,7 @@ int64_t h_numbers_digits_from(HeroStr h0_s, int64_t h1_at) { int64_t h2_end; HER
     t21 = h2_end; t22 = h1_at; if (__builtin_sub_overflow(t21, t22, &t23)) hero_panic_overflow_at("numbers.hero", "numbers.digits_from", 127, 12); return t23; hero_bb4:
 #line 124
     t6 = h0_s; t7 = h2_end; t8 = ((void)((t6.ptr == ((void *)0) || t7 < 0 || t7 >= t6.len) ? hero_panic_byte_at(t6, t7, "numbers.hero", "numbers.digits_from", 124, 28) : (void)0), (int64_t)(unsigned char)t6.ptr[t7]); t9 = ((__UINT64_TYPE__)48); t10 = t8 >= t9; h4_b1 = t10; goto hero_bb5; hero_bb5: t11 = h4_b1; h3_b0 = t11; if (t11) goto hero_bb6; else goto hero_bb7; hero_bb6: t12 = h0_s; t13 = h2_end; t14 = ((void)((t12.ptr == ((void *)0) || t13 < 0 || t13 >= t12.len) ? hero_panic_byte_at(t12, t13, "numbers.hero", "numbers.digits_from", 124, 45) : (void)0), (int64_t)(unsigned char)t12.ptr[t13]); t15 = ((__UINT64_TYPE__)57); t16 = t14 <= t15; h3_b0 = t16; goto hero_bb7; hero_bb7: t17 = h3_b0; if (t17) goto hero_bb2; else goto hero_bb3;
-#line 1669 "main.c"
+#line 1659 "main.c"
 }
 
 #line 131 "examples/spreadsheet/numbers.hero"
@@ -1675,7 +1665,7 @@ HeroStr h_numbers_quoted(HeroStr h0_s) { HERO_NODEBUG HeroStr h1_ret0 = {0}, h2_
     t12 = h0_s; t13 = HERO_STR_LIT(hero_str_22); t14 = HERO_STR_LIT(hero_str_22); t15 = hero_str_concat(t13, t12); t18 = h2_own2; h2_own2 = t15; hero_str_decref(t18); t16 = hero_str_concat(t15, t14); t19 = h3_own3; h3_own3 = t16; hero_str_decref(t19); h1_ret0 = t16; goto hero_bb4; hero_bb2:
 #line 133
     t5 = h0_s; t6 = hero_str_len(t5); t7 = HERO_STR_LIT(hero_str_75bf279b); t8 = hero_int_to_str(t6); t20 = h4_own4; h4_own4 = t8; hero_str_decref(t20); t9 = HERO_STR_LIT(hero_str_391e7e27); t10 = hero_str_concat(t7, t8); t21 = h5_own5; h5_own5 = t10; hero_str_decref(t21); t11 = hero_str_concat(t10, t9); t22 = h6_own6; h6_own6 = t11; hero_str_decref(t22); h1_ret0 = t11; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 1679 "main.c"
+#line 1669 "main.c"
     t17 = h1_ret0;
     hero_str_incref(t17);
     hero_str_release_at(&h2_own2);
@@ -1698,7 +1688,7 @@ h_0opt_e201354 h_strings_first_at(HeroStr h0_s, HeroStr h1_part) { int64_t h2_at
     t15 = h2_at; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("strings.hero", "strings.first_at", 20, 14); h2_at = t17; goto hero_bb1; hero_bb5:
 #line 19
     t13 = h2_at; t14 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t29 = h7_own7; h7_own7 = t14; h_0opt_e201354_release(&t29); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 1702 "main.c"
+#line 1692 "main.c"
     t25 = h3_ret0;
     h_0opt_e201354_retain(&t25);
     hero_str_release_at(&h4_own4);
@@ -1720,7 +1710,7 @@ _Bool h_strings_holds_at(HeroStr h0_s, HeroStr h1_part, int64_t h2_at) { int64_t
     t16 = h3_i; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("strings.hero", "strings.holds_at", 32, 13); h3_i = t18; goto hero_bb1; hero_bb5:
 #line 31
     t15 = false; h4_ret0 = t15; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 1724 "main.c"
+#line 1714 "main.c"
     t20 = h4_ret0;
     return t20;
 }
@@ -1731,7 +1721,7 @@ h_0opt_10d3efb6 h_strings_split_once(HeroStr h0_s, HeroStr h1_sep) { HERO_NODEBU
     t13 = h0_s; t14 = ((__INT64_TYPE__)0); t15 = h3_at; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"strings.hero", "strings.split_once", 46, 30}; t16 = hero_str_slice_at(t13, t14, t15, &hero_here); } t30 = h6_own6; h6_own6 = t16; hero_str_decref(t30); t17 = h0_s; t18 = h3_at; t19 = h1_sep; t20 = hero_str_len(t19); if (__builtin_add_overflow(t18, t20, &t21)) hero_panic_overflow_at("strings.hero", "strings.split_once", 46, 77); t22 = h0_s; t23 = hero_str_len(t22); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"strings.hero", "strings.split_once", 46, 63}; t24 = hero_str_slice_at(t17, t21, t23, &hero_here); } t31 = h7_own7; h7_own7 = t24; hero_str_decref(t31); hero_str_incref(t16); hero_str_incref(t24); t25 = (h_strings_Halves){.f_before = t16, .f_after = t24}; t32 = h8_own8; h8_own8 = t25; h_strings_0Halves_release(&t32); h_strings_0Halves_retain(&t25); t26 = (h_0opt_10d3efb6){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t25}; t33 = h9_own9; h9_own9 = t26; h_0opt_10d3efb6_release(&t33); h4_ret0 = t26; goto hero_bb3; hero_bb2:
 #line 45
     t8 = h2_f0; t9 = t8.hero_as.hero_err; hero_failure_retain(&t9); t10 = (h_0opt_10d3efb6){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t9}; t34 = h10_own10; h10_own10 = t10; h_0opt_10d3efb6_release(&t34); h4_ret0 = t10; goto hero_bb3; hero_bb3:
-#line 1735 "main.c"
+#line 1725 "main.c"
     t27 = h4_ret0;
     h_0opt_10d3efb6_retain(&t27);
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
@@ -1768,7 +1758,7 @@ HeroArrayHeader * h_strings_split_lines(HeroStr h0_s) { HeroArrayHeader * h1_out
     t25 = h4_cut; t26 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t25, t26, &t27)) hero_panic_overflow_at("strings.hero", "strings.split_lines", 61, 23); h4_cut = t27; goto hero_bb7; hero_bb11: goto hero_bb7; hero_bb12:
 #line 68
     t51 = h1_out;
-#line 1772 "main.c"
+#line 1762 "main.c"
     hero_array_incref(t51);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h6_own6);
@@ -1778,7 +1768,7 @@ HeroArrayHeader * h_strings_split_lines(HeroStr h0_s) { HeroArrayHeader * h1_out
 hero_bb13:
 #line 67 "examples/spreadsheet/strings.hero"
     t45 = h0_s; t46 = h2_start; t47 = h0_s; t48 = hero_str_len(t47); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"strings.hero", "strings.split_lines", 67, 24}; t49 = hero_str_slice_at(t45, t46, t48, &hero_here); } t55 = h8_own8; h8_own8 = t49; hero_str_decref(t55); hero_array_push_owned(&h1_out, &t49); goto hero_bb12; hero_bb14: goto hero_bb12;
-#line 1782 "main.c"
+#line 1772 "main.c"
 }
 
 #line 71 "examples/spreadsheet/strings.hero"
@@ -1796,14 +1786,14 @@ HeroStr h_strings_trim_space(HeroStr h0_s) { int64_t h1_start; HERO_NODEBUG _Boo
     t28 = h3_end; t29 = h0_s; t30 = h3_end; t31 = h_strings_space_ending(t29, t30); if (__builtin_sub_overflow(t28, t31, &t32)) hero_panic_overflow_at("strings.hero", "strings.trim_space", 80, 15); h3_end = t32; goto hero_bb6; hero_bb8:
 #line 82
     t33 = h0_s; t34 = h1_start; t35 = h3_end; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"strings.hero", "strings.trim_space", 82, 12}; t36 = hero_str_slice_at(t33, t34, t35, &hero_here); } t37 = h5_own5; h5_own5 = t36; hero_str_decref(t37);
-#line 1800 "main.c"
+#line 1790 "main.c"
     hero_str_incref(t36);
     hero_str_release_at(&h5_own5);
     return t36;
 hero_bb9:
 #line 79 "examples/spreadsheet/strings.hero"
     t22 = h0_s; t23 = h3_end; t24 = h_strings_space_ending(t22, t23); t25 = ((__INT64_TYPE__)0); t26 = t24 > t25; h4_b1 = t26; goto hero_bb10; hero_bb10: t27 = h4_b1; if (t27) goto hero_bb7; else goto hero_bb8;
-#line 1807 "main.c"
+#line 1797 "main.c"
 }
 
 #line 87 "examples/spreadsheet/strings.hero"
@@ -1820,7 +1810,7 @@ int64_t h_strings_space_ending(HeroStr h0_s, int64_t h1_at) { int64_t h2_first; 
     t32 = ((__INT64_TYPE__)0); h5_ret0 = t32; goto hero_bb11; hero_bb9:
 #line 94
     t29 = h1_at; t30 = h2_first; if (__builtin_sub_overflow(t29, t30, &t31)) hero_panic_overflow_at("strings.hero", "strings.space_ending", 94, 16); h5_ret0 = t31; goto hero_bb11; hero_bb10: goto hero_bb8; hero_bb11:
-#line 1824 "main.c"
+#line 1814 "main.c"
     t33 = h5_ret0;
     return t33;
 }
@@ -1867,53 +1857,34 @@ int64_t h_strings_space_at(HeroStr h0_s, int64_t h1_at) { uint8_t h2_c; HERO_NOD
 #line 126
     t115 = h8_second; t116 = ((__UINT64_TYPE__)128); t117 = t115 == t116; h21_b16 = t117; goto hero_bb51; hero_bb51: t118 = h21_b16; h20_b15 = t118; if (t118) goto hero_bb52; else goto hero_bb53; hero_bb52: t119 = h9_third; t120 = ((__UINT64_TYPE__)128); t121 = t119 == t120; h20_b15 = t121; goto hero_bb53; hero_bb53: t122 = h20_b15; if (t122) goto hero_bb54; else goto hero_bb55; hero_bb54:
     t123 = ((__INT64_TYPE__)3); h22_ret0 = t123; goto hero_bb56; hero_bb55: goto hero_bb49; hero_bb56:
-#line 1871 "main.c"
+#line 1861 "main.c"
     t125 = h22_ret0;
     return t125;
 }
 
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 1884 "main.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
-}
-
 #line 109 "<heroes library>"
 int64_t h_library_HERO_OS_OK(void) { return HERO_OS_OK;
-#line 1897 "main.c"
+#line 1868 "main.c"
 }
 
 #line 110 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_FOUND(void) { return HERO_OS_NOT_FOUND;
-#line 1902 "main.c"
+#line 1873 "main.c"
 }
 
 #line 111 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_TEXT(void) { return HERO_OS_NOT_TEXT;
-#line 1907 "main.c"
+#line 1878 "main.c"
 }
 
 #line 112 "<heroes library>"
 int64_t h_library_HERO_OS_BAD_NAME(void) { return HERO_OS_BAD_NAME;
-#line 1912 "main.c"
+#line 1883 "main.c"
 }
 
 #line 122 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 1917 "main.c"
+#line 1888 "main.c"
 }
 
 #line 152 "<heroes library>"
@@ -1933,7 +1904,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 158
     t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 1937 "main.c"
+#line 1908 "main.c"
     t18 = h3_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h2_text);
@@ -1975,7 +1946,7 @@ h_0opt_f87774a h_library_read_file(HeroStr h0_path, const HeroPlace *hero_caller
     t33 = HERO_STR_LIT(hero_str_3e46668); t34 = HERO_STR_LIT(hero_str_b908f30); t35 = h0_path; t36 = hero_str_concat(t34, t35); t45 = h9_own9; h9_own9 = t36; hero_str_decref(t45); hero_str_incref(t33); hero_str_incref(t36); t37 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t33, .hero_msg = t36}}; t46 = h10_own10; h10_own10 = t37; h_0opt_f87774a_release(&t46); h3_ret0 = t37; goto hero_bb13; hero_bb11:
 #line 181
     t26 = HERO_STR_LIT(hero_str_34624695); t27 = HERO_STR_LIT(hero_str_d028710); t28 = h0_path; t29 = hero_str_concat(t27, t28); t47 = h11_own11; h11_own11 = t29; hero_str_decref(t47); t30 = HERO_STR_LIT(hero_str_612f4355); t31 = hero_str_concat(t29, t30); t48 = h12_own12; h12_own12 = t31; hero_str_decref(t48); hero_str_incref(t26); hero_str_incref(t31); t32 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t26, .hero_msg = t31}}; t49 = h13_own13; h13_own13 = t32; h_0opt_f87774a_release(&t49); h3_ret0 = t32; goto hero_bb13; hero_bb12: goto hero_bb10; hero_bb13:
-#line 1979 "main.c"
+#line 1950 "main.c"
     t38 = h3_ret0;
     h_0opt_f87774a_retain(&t38);
     hero_str_release_at(&h2_text);
@@ -2006,7 +1977,7 @@ HeroArrayHeader * h_library_args_checked(const HeroPlace *hero_caller) { HeroArr
     t7 = h1_i; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t8 = (const char *)hero_args_raw(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_raw"); } t9 = h_library_validated(t8, hero_caller); t17 = h3_own3; h3_own3 = t9; h_0opt_f87774a_release(&t17); hero_array_push_owned(&h0_out, &t9);
     t11 = h1_i; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h1_i = t13; goto hero_bb1; hero_bb3:
     t14 = h0_out;
-#line 2010 "main.c"
+#line 1981 "main.c"
     hero_array_incref(t14);
     hero_array_release_at(&h0_out);
     hero_array_release_at(&h2_own2);
@@ -2023,7 +1994,7 @@ void h_library_exit(int64_t h0_code, const HeroPlace *hero_caller) { HERO_NODEBU
     t1 = h0_code; t2 = ((__INT64_TYPE__)0); t3 = t1 < t2; h1_b0 = t3; if (t3) goto hero_bb3; else goto hero_bb2; hero_bb1:
 #line 235
     t23 = h0_code; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_exit(t23); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exit"); }
-#line 2027 "main.c"
+#line 1998 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_status));
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
     hero_str_release_at(&h4_own4);
@@ -2035,7 +2006,7 @@ hero_bb2:
     t4 = h0_code; t5 = ((__INT64_TYPE__)255); t6 = t4 > t5; h1_b0 = t6; goto hero_bb3; hero_bb3: t7 = h1_b0; if (t7) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t8 = HERO_STR_LIT(hero_str_2633b9f3); t9 = HERO_STR_LIT(hero_str_1744a71f); t10 = h0_code; t11 = hero_int_to_str(t10); t24 = h4_own4; h4_own4 = t11; hero_str_decref(t24); t12 = hero_str_concat(t9, t11); t25 = h5_own5; h5_own5 = t12; hero_str_decref(t25); hero_str_incref(t8); hero_str_incref(t12); t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t8, .hero_msg = t12}}; t26 = h6_own6; h6_own6 = t13; h_0opt_e201354_release(&t26); t27 = h2_status; h_0opt_e201354_retain(&t13); h2_status = t13; h_0opt_e201354_release(&t27);
     t14 = h2_status; t28 = h3_f0; h_0opt_e201354_retain(&t14); h3_f0 = t14; h_0opt_e201354_release(&t28); t15 = h3_f0; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb6; else goto hero_bb7; hero_bb5: goto hero_bb1; hero_bb6: goto hero_bb1; hero_bb7: t19 = h3_f0; t20 = t19.hero_as.hero_err;
-#line 2039 "main.c"
+#line 2010 "main.c"
     hero_panic_library_at(t20, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }

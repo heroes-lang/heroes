@@ -116,8 +116,6 @@ int64_t h_aliteralarmtakesthewidthitmatches_wide(uint64_t h0_n);
 int64_t h_aliteralarmtakesthewidthitmatches_signed_edge(int64_t h0_n);
 int64_t h_aliteralarmtakesthewidthitmatches_small(int8_t h0_n);
 void h_aliteralarmtakesthewidthitmatches_main(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 
 #line 11 "tests/golden/run/a-literal-arm-takes-the-width-it-matches.hero"
 HeroStr h_aliteralarmtakesthewidthitmatches_byte_class(uint8_t h0_b) { HERO_NODEBUG uint8_t h1_s0, t1, t2, t3, t5, t6, t8, t9, t11, t12, t14, t15, t17, t18, t20, t21, t23, t24; HERO_NODEBUG HeroStr h2_r0 = {0}, t26, t27, t28, t29, t30, t31, t32, t33, t34; HERO_NODEBUG _Bool t4, t7, t10, t13, t16, t19, t22, t25; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
@@ -125,7 +123,7 @@ HeroStr h_aliteralarmtakesthewidthitmatches_byte_class(uint8_t h0_b) { HERO_NODE
     t3 = ((__UINT64_TYPE__)97);
 #line 12
     t4 = t2 == t3; if (t4) goto hero_bb2; else goto hero_bb3; hero_bb1: t30 = h2_r0;
-#line 129 "aliteralarmtakesthewidthitmatches.c"
+#line 127 "aliteralarmtakesthewidthitmatches.c"
     hero_str_incref(t30);
     hero_str_release_at(&h2_r0);
     return t30;
@@ -170,7 +168,7 @@ hero_bb2:
     t29 = HERO_STR_LIT(hero_str_2c18a733);
 #line 12
     t34 = h2_r0; hero_str_incref(t29); h2_r0 = t29; hero_str_decref(t34); goto hero_bb1;
-#line 174 "aliteralarmtakesthewidthitmatches.c"
+#line 172 "aliteralarmtakesthewidthitmatches.c"
 }
 
 #line 18 "tests/golden/run/a-literal-arm-takes-the-width-it-matches.hero"
@@ -194,7 +192,7 @@ int64_t h_aliteralarmtakesthewidthitmatches_narrow(int32_t h0_n) { HERO_NODEBUG 
     t10 = ((__INT64_TYPE__)0);
 #line 19
     h2_r0 = t10; goto hero_bb1;
-#line 198 "aliteralarmtakesthewidthitmatches.c"
+#line 196 "aliteralarmtakesthewidthitmatches.c"
 }
 
 #line 24 "tests/golden/run/a-literal-arm-takes-the-width-it-matches.hero"
@@ -218,7 +216,7 @@ int64_t h_aliteralarmtakesthewidthitmatches_wide(uint64_t h0_n) { HERO_NODEBUG u
     t10 = ((__INT64_TYPE__)0);
 #line 25
     h2_r0 = t10; goto hero_bb1;
-#line 222 "aliteralarmtakesthewidthitmatches.c"
+#line 220 "aliteralarmtakesthewidthitmatches.c"
 }
 
 #line 30 "tests/golden/run/a-literal-arm-takes-the-width-it-matches.hero"
@@ -242,7 +240,7 @@ int64_t h_aliteralarmtakesthewidthitmatches_signed_edge(int64_t h0_n) { HERO_NOD
     t10 = ((__INT64_TYPE__)0);
 #line 31
     h2_r0 = t10; goto hero_bb1;
-#line 246 "aliteralarmtakesthewidthitmatches.c"
+#line 244 "aliteralarmtakesthewidthitmatches.c"
 }
 
 #line 36 "tests/golden/run/a-literal-arm-takes-the-width-it-matches.hero"
@@ -274,55 +272,34 @@ int64_t h_aliteralarmtakesthewidthitmatches_small(int8_t h0_n) { HERO_NODEBUG in
     t14 = ((__INT64_TYPE__)0);
 #line 37
     h2_r0 = t14; goto hero_bb1;
-#line 278 "aliteralarmtakesthewidthitmatches.c"
+#line 276 "aliteralarmtakesthewidthitmatches.c"
 }
 
 #line 43 "tests/golden/run/a-literal-arm-takes-the-width-it-matches.hero"
-void h_aliteralarmtakesthewidthitmatches_main(void) { HeroStr h0_text = {0}; HeroArrayHeader * h1_classes = {0}; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h5_own5 = {0}, *h6_own6 = {0}, *t2, *t6, *t9, *t12, *t24, *t59, *t60, *t61, *t62; HERO_NODEBUG int64_t h3_i0, t3, t5, t7, t8, t10, t13, t14, t17, t21, t22, t23, t33, t35, t37, t39, t41, t43, t44, t45, t46, t47, t48, t49, t51, t53, t55, t57; int64_t h4_i; HERO_NODEBUG HeroStr h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, h10_own10 = {0}, t1, t4, t16, t19, t25, t26, t28, t29, t31, t58, t63, t64, t65, t66; HERO_NODEBUG _Bool t11; HERO_NODEBUG uint8_t t18, t27, t30; HERO_NODEBUG int32_t t32, t34, t36; HERO_NODEBUG uint64_t t38, t40, t42; HERO_NODEBUG int8_t t50, t52, t54, t56; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_6548112e); t58 = h0_text; hero_str_incref(t1); h0_text = t1; hero_str_decref(t58);
-    t2 = hero_array_new(&hero_desc_str, 1); t59 = h5_own5; h5_own5 = t2; hero_array_decref(t59); t60 = h1_classes; hero_array_incref(t2); h1_classes = t2; hero_array_decref(t60);
+void h_aliteralarmtakesthewidthitmatches_main(void) { HeroStr h0_text = {0}; HeroArrayHeader * h1_classes = {0}; HERO_NODEBUG int64_t h2_to0, h3_i0, t3, t5, t6, t7, t9, t12, t16, t17, t18, t28, t30, t32, t34, t36, t38, t39, t40, t41, t42, t43, t44, t46, t48, t50, t52; int64_t h4_i; HERO_NODEBUG HeroArrayHeader *h5_own5 = {0}, *t2, *t19, *t54, *t55; HERO_NODEBUG HeroStr h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, t1, t4, t11, t14, t20, t21, t23, t24, t26, t53, t56, t57, t58, t59; HERO_NODEBUG _Bool t8; HERO_NODEBUG uint8_t t13, t22, t25; HERO_NODEBUG int32_t t27, t29, t31; HERO_NODEBUG uint64_t t33, t35, t37; HERO_NODEBUG int8_t t45, t47, t49, t51; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = HERO_STR_LIT(hero_str_6548112e); t53 = h0_text; hero_str_incref(t1); h0_text = t1; hero_str_decref(t53);
+    t2 = hero_array_new(&hero_desc_str, 1); t54 = h5_own5; h5_own5 = t2; hero_array_decref(t54); t55 = h1_classes; hero_array_incref(t2); h1_classes = t2; hero_array_decref(t55);
 #line 47
-    t3 = ((__INT64_TYPE__)0); t4 = h0_text; t5 = hero_str_len(t4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-literal-arm-takes-the-width-it-matches.hero", "a-literal-arm-takes-the-width-it-matches.main", 47, 14}; t6 = h_library_range(t3, t5, &hero_here); } t61 = h6_own6; h6_own6 = t6; hero_array_decref(t61); t62 = h2_xs0; hero_array_incref(t6); h2_xs0 = t6; hero_array_decref(t62); t7 = ((__INT64_TYPE__)0); h3_i0 = t7; goto hero_bb1; hero_bb1: t8 = h3_i0; t9 = h2_xs0; t10 = ((void)(t9 == ((void *)0) ? ((void)hero_array_len(t9), hero_unreachable()) : (void)0), t9->len); t11 = t8 < t10; if (t11) goto hero_bb2; else goto hero_bb4; hero_bb2: t12 = h2_xs0; t13 = h3_i0; t14 = ((void)((t12 == ((void *)0) || t13 < 0 || t13 >= t12->len) ? hero_panic_index_at(t12, t13, "a-literal-arm-takes-the-width-it-matches.hero", "a-literal-arm-takes-the-width-it-matches.main", 47, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t12) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t12 + 1))[t13]); h4_i = t14;
-    t16 = h0_text; t17 = h4_i; t18 = ((void)((t16.ptr == ((void *)0) || t17 < 0 || t17 >= t16.len) ? hero_panic_byte_at(t16, t17, "a-literal-arm-takes-the-width-it-matches.hero", "a-literal-arm-takes-the-width-it-matches.main", 48, 43) : (void)0), (int64_t)(unsigned char)t16.ptr[t17]); t19 = h_aliteralarmtakesthewidthitmatches_byte_class(t18); t63 = h7_own7; h7_own7 = t19; hero_str_decref(t63); hero_array_push_owned(&h1_classes, &t19); goto hero_bb3; hero_bb3:
+    t3 = ((__INT64_TYPE__)0); t4 = h0_text; t5 = hero_str_len(t4); h2_to0 = t5; h3_i0 = t3; goto hero_bb1; hero_bb1: t6 = h3_i0; t7 = h2_to0; t8 = t6 < t7; if (t8) goto hero_bb2; else goto hero_bb4; hero_bb2: t9 = h3_i0; h4_i = t9;
+    t11 = h0_text; t12 = h4_i; t13 = ((void)((t11.ptr == ((void *)0) || t12 < 0 || t12 >= t11.len) ? hero_panic_byte_at(t11, t12, "a-literal-arm-takes-the-width-it-matches.hero", "a-literal-arm-takes-the-width-it-matches.main", 48, 43) : (void)0), (int64_t)(unsigned char)t11.ptr[t12]); t14 = h_aliteralarmtakesthewidthitmatches_byte_class(t13); t56 = h6_own6; h6_own6 = t14; hero_str_decref(t56); hero_array_push_owned(&h1_classes, &t14); goto hero_bb3; hero_bb3:
 #line 47
-    t21 = h3_i0; t22 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t21, t22, &t23)) hero_panic_overflow_at("a-literal-arm-takes-the-width-it-matches.hero", "a-literal-arm-takes-the-width-it-matches.main", 47, 9); h3_i0 = t23; goto hero_bb1; hero_bb4:
+    t16 = h3_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("a-literal-arm-takes-the-width-it-matches.hero", "a-literal-arm-takes-the-width-it-matches.main", 47, 9); h3_i0 = t18; goto hero_bb1; hero_bb4:
 #line 50
-    t24 = h1_classes; t25 = HERO_STR_LIT(hero_str_20); t26 = hero_str_join(t24, t25); t64 = h8_own8; h8_own8 = t26; hero_str_decref(t64); hero_print_str(t26); hero_print_end();
-    t27 = ((__UINT64_TYPE__)255); t28 = h_aliteralarmtakesthewidthitmatches_byte_class(t27); t65 = h9_own9; h9_own9 = t28; hero_str_decref(t65); t29 = HERO_STR_LIT(hero_str_20); t30 = ((__UINT64_TYPE__)0); t31 = h_aliteralarmtakesthewidthitmatches_byte_class(t30); t66 = h10_own10; h10_own10 = t31; hero_str_decref(t66); hero_print_str(t28); hero_print_str(t29); hero_print_str(t31); hero_print_end();
-    t32 = ((__INT64_TYPE__)-2147483648); t33 = h_aliteralarmtakesthewidthitmatches_narrow(t32); t34 = ((__INT64_TYPE__)2147483647); t35 = h_aliteralarmtakesthewidthitmatches_narrow(t34); t36 = ((__INT64_TYPE__)0); t37 = h_aliteralarmtakesthewidthitmatches_narrow(t36); hero_print_int(t33); hero_print_int(t35); hero_print_int(t37); hero_print_end();
-    t38 = ((__UINT64_TYPE__)18446744073709551615U); t39 = h_aliteralarmtakesthewidthitmatches_wide(t38); t40 = ((__UINT64_TYPE__)0); t41 = h_aliteralarmtakesthewidthitmatches_wide(t40); t42 = ((__UINT64_TYPE__)7); t43 = h_aliteralarmtakesthewidthitmatches_wide(t42); hero_print_int(t39); hero_print_int(t41); hero_print_int(t43); hero_print_end();
-    t44 = (-__INT64_MAX__ - 1); t45 = h_aliteralarmtakesthewidthitmatches_signed_edge(t44); t46 = ((__INT64_TYPE__)9223372036854775807); t47 = h_aliteralarmtakesthewidthitmatches_signed_edge(t46); t48 = ((__INT64_TYPE__)1); t49 = h_aliteralarmtakesthewidthitmatches_signed_edge(t48); hero_print_int(t45); hero_print_int(t47); hero_print_int(t49); hero_print_end();
-    t50 = ((__INT64_TYPE__)-128); t51 = h_aliteralarmtakesthewidthitmatches_small(t50); t52 = ((__INT64_TYPE__)127); t53 = h_aliteralarmtakesthewidthitmatches_small(t52); t54 = ((__INT64_TYPE__)0); t55 = h_aliteralarmtakesthewidthitmatches_small(t54); t56 = ((__INT64_TYPE__)5); t57 = h_aliteralarmtakesthewidthitmatches_small(t56); hero_print_int(t51); hero_print_int(t53); hero_print_int(t55); hero_print_int(t57); hero_print_end();
-#line 297 "aliteralarmtakesthewidthitmatches.c"
+    t19 = h1_classes; t20 = HERO_STR_LIT(hero_str_20); t21 = hero_str_join(t19, t20); t57 = h7_own7; h7_own7 = t21; hero_str_decref(t57); hero_print_str(t21); hero_print_end();
+    t22 = ((__UINT64_TYPE__)255); t23 = h_aliteralarmtakesthewidthitmatches_byte_class(t22); t58 = h8_own8; h8_own8 = t23; hero_str_decref(t58); t24 = HERO_STR_LIT(hero_str_20); t25 = ((__UINT64_TYPE__)0); t26 = h_aliteralarmtakesthewidthitmatches_byte_class(t25); t59 = h9_own9; h9_own9 = t26; hero_str_decref(t59); hero_print_str(t23); hero_print_str(t24); hero_print_str(t26); hero_print_end();
+    t27 = ((__INT64_TYPE__)-2147483648); t28 = h_aliteralarmtakesthewidthitmatches_narrow(t27); t29 = ((__INT64_TYPE__)2147483647); t30 = h_aliteralarmtakesthewidthitmatches_narrow(t29); t31 = ((__INT64_TYPE__)0); t32 = h_aliteralarmtakesthewidthitmatches_narrow(t31); hero_print_int(t28); hero_print_int(t30); hero_print_int(t32); hero_print_end();
+    t33 = ((__UINT64_TYPE__)18446744073709551615U); t34 = h_aliteralarmtakesthewidthitmatches_wide(t33); t35 = ((__UINT64_TYPE__)0); t36 = h_aliteralarmtakesthewidthitmatches_wide(t35); t37 = ((__UINT64_TYPE__)7); t38 = h_aliteralarmtakesthewidthitmatches_wide(t37); hero_print_int(t34); hero_print_int(t36); hero_print_int(t38); hero_print_end();
+    t39 = (-__INT64_MAX__ - 1); t40 = h_aliteralarmtakesthewidthitmatches_signed_edge(t39); t41 = ((__INT64_TYPE__)9223372036854775807); t42 = h_aliteralarmtakesthewidthitmatches_signed_edge(t41); t43 = ((__INT64_TYPE__)1); t44 = h_aliteralarmtakesthewidthitmatches_signed_edge(t43); hero_print_int(t40); hero_print_int(t42); hero_print_int(t44); hero_print_end();
+    t45 = ((__INT64_TYPE__)-128); t46 = h_aliteralarmtakesthewidthitmatches_small(t45); t47 = ((__INT64_TYPE__)127); t48 = h_aliteralarmtakesthewidthitmatches_small(t47); t49 = ((__INT64_TYPE__)0); t50 = h_aliteralarmtakesthewidthitmatches_small(t49); t51 = ((__INT64_TYPE__)5); t52 = h_aliteralarmtakesthewidthitmatches_small(t51); hero_print_int(t46); hero_print_int(t48); hero_print_int(t50); hero_print_int(t52); hero_print_end();
+#line 295 "aliteralarmtakesthewidthitmatches.c"
     hero_str_release_at(&h0_text);
     hero_array_release_at(&h1_classes);
-    hero_array_release_at(&h2_xs0);
     hero_array_release_at(&h5_own5);
-    hero_array_release_at(&h6_own6);
+    hero_str_release_at(&h6_own6);
     hero_str_release_at(&h7_own7);
     hero_str_release_at(&h8_own8);
     hero_str_release_at(&h9_own9);
-    hero_str_release_at(&h10_own10);
     return;
-}
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 318 "aliteralarmtakesthewidthitmatches.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

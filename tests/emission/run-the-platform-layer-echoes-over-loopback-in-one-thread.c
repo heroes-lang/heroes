@@ -335,12 +335,10 @@ HeroArrayHeader * h_theplatformlayerechoesoverloopbackinonethread_bytes_of(HeroS
 HeroStr h_theplatformlayerechoesoverloopbackinonethread_kind(void);
 HeroStr h_theplatformlayerechoesoverloopbackinonethread_refused(void);
 HeroStr h_theplatformlayerechoesoverloopbackinonethread_invalid(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 
 #line 15 "tests/golden/run/the-platform-layer-echoes-over-loopback-in-one-thread.hero"
 int64_t h_theplatformlayerechoesoverloopbackinonethread_HERO_NET_INVALID(void) {
-#line 344 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 342 "theplatformlayerechoesoverloopbackinonethread.c"
     _Static_assert(HERO_RET_INT(HERO_NET_INVALID), "heroes-ffi-return HERO_NET_INVALID i64");
     _Static_assert(__builtin_constant_p(HERO_NET_INVALID), "heroes-ffi-const HERO_NET_INVALID");
 #pragma clang diagnostic push
@@ -352,7 +350,7 @@ int64_t h_theplatformlayerechoesoverloopbackinonethread_HERO_NET_INVALID(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 15 "tests/golden/run/the-platform-layer-echoes-over-loopback-in-one-thread.hero"
     return HERO_NET_INVALID;
-#line 356 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 354 "theplatformlayerechoesoverloopbackinonethread.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -370,7 +368,7 @@ int64_t h_theplatformlayerechoesoverloopbackinonethread_HERO_NET_INVALID(void) {
 
 #line 16 "tests/golden/run/the-platform-layer-echoes-over-loopback-in-one-thread.hero"
 int64_t h_theplatformlayerechoesoverloopbackinonethread_HERO_NET_REFUSED(void) {
-#line 374 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 372 "theplatformlayerechoesoverloopbackinonethread.c"
     _Static_assert(HERO_RET_INT(HERO_NET_REFUSED), "heroes-ffi-return HERO_NET_REFUSED i64");
     _Static_assert(__builtin_constant_p(HERO_NET_REFUSED), "heroes-ffi-const HERO_NET_REFUSED");
 #pragma clang diagnostic push
@@ -382,7 +380,7 @@ int64_t h_theplatformlayerechoesoverloopbackinonethread_HERO_NET_REFUSED(void) {
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 16 "tests/golden/run/the-platform-layer-echoes-over-loopback-in-one-thread.hero"
     return HERO_NET_REFUSED;
-#line 386 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 384 "theplatformlayerechoesoverloopbackinonethread.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -404,7 +402,7 @@ void h_theplatformlayerechoesoverloopbackinonethread_main(void) { HERO_NODEBUG h
 #line 31
     t19 = h_theplatformlayerechoesoverloopbackinonethread_refused(); t23 = h4_own4; h4_own4 = t19; hero_str_decref(t23); hero_print_str(t19); hero_print_end();
     t20 = h_theplatformlayerechoesoverloopbackinonethread_invalid(); t24 = h5_own5; h5_own5 = t20; hero_str_decref(t24); hero_print_str(t20); hero_print_end();
-#line 408 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 406 "theplatformlayerechoesoverloopbackinonethread.c"
     h_0opt_f87774a_release(hero_slot_escape(&h0_s0));
     hero_str_release_at(&h1_said);
     hero_failure_release(&h2_e);
@@ -420,7 +418,7 @@ hero_bb2:
 #line 28 "tests/golden/run/the-platform-layer-echoes-over-loopback-in-one-thread.hero"
     t5 = h0_s0; t6 = t5.hero_as.hero_ok; t25 = h1_said; hero_str_incref(t6); h1_said = t6; hero_str_decref(t25); t7 = HERO_STR_LIT(hero_str_55e95ecf); t8 = h1_said; t9 = hero_str_concat(t7, t8); t26 = h6_own6; h6_own6 = t9; hero_str_decref(t26); hero_print_str(t9); hero_print_end(); goto hero_bb1; hero_bb3:
     t10 = h0_s0; t11 = t10.hero_as.hero_err; t27 = h2_e; hero_failure_retain(&t11); h2_e = t11; hero_failure_release(&t27); t12 = HERO_STR_LIT(hero_str_afb1c50); t13 = h2_e.hero_code; t14 = hero_str_concat(t12, t13); t28 = h7_own7; h7_own7 = t14; hero_str_decref(t28); t15 = HERO_STR_LIT(hero_str_16a4); t16 = hero_str_concat(t14, t15); t29 = h8_own8; h8_own8 = t16; hero_str_decref(t29); t17 = h2_e.hero_msg; t18 = hero_str_concat(t16, t17); t30 = h9_own9; h9_own9 = t18; hero_str_decref(t30); hero_print_str(t18); hero_print_end(); goto hero_bb1;
-#line 424 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 422 "theplatformlayerechoesoverloopbackinonethread.c"
 }
 
 #line 36 "tests/golden/run/the-platform-layer-echoes-over-loopback-in-one-thread.hero"
@@ -434,7 +432,7 @@ h_0opt_f87774a h_theplatformlayerechoesoverloopbackinonethread_echoed(HeroStr h0
     t16 = h2_said; h3_ret0 = t16; goto hero_bb4; hero_bb2:
 #line 40
     t8 = HERO_STR_LIT(hero_str_b0ec027); t9 = h_theplatformlayerechoesoverloopbackinonethread_kind(); t20 = h5_own5; h5_own5 = t9; hero_str_decref(t20); hero_str_incref(t8); hero_str_incref(t9); t10 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t8, .hero_msg = t9}}; t21 = h6_own6; h6_own6 = t10; h_0opt_f87774a_release(&t21); h3_ret0 = t10; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 438 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 436 "theplatformlayerechoesoverloopbackinonethread.c"
     t17 = h3_ret0;
     h_0opt_f87774a_retain(&t17);
     h_0opt_f87774a_release(hero_slot_escape(&h2_said));
@@ -461,7 +459,7 @@ h_0opt_f87774a h_theplatformlayerechoesoverloopbackinonethread_through(hero_net_
     t25 = h4_said; h5_ret0 = t25; goto hero_bb7; hero_bb5:
 #line 53
     t16 = HERO_STR_LIT(hero_str_7f399e9); t17 = h_theplatformlayerechoesoverloopbackinonethread_kind(); t31 = h9_own9; h9_own9 = t17; hero_str_decref(t31); hero_str_incref(t16); hero_str_incref(t17); t18 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t16, .hero_msg = t17}}; t32 = h10_own10; h10_own10 = t18; h_0opt_f87774a_release(&t32); h5_ret0 = t18; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 465 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 463 "theplatformlayerechoesoverloopbackinonethread.c"
     t26 = h5_ret0;
     h_0opt_f87774a_retain(&t26);
     h_0opt_f87774a_release(hero_slot_escape(&h4_said));
@@ -484,7 +482,7 @@ h_0opt_f87774a h_theplatformlayerechoesoverloopbackinonethread_served(hero_net_s
     t15 = h4_said; h5_ret0 = t15; goto hero_bb4; hero_bb2:
 #line 62
     t6 = HERO_STR_LIT(hero_str_57a7ee73); t7 = h_theplatformlayerechoesoverloopbackinonethread_kind(); t19 = h7_own7; h7_own7 = t7; hero_str_decref(t19); hero_str_incref(t6); hero_str_incref(t7); t8 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t6, .hero_msg = t7}}; t20 = h8_own8; h8_own8 = t8; h_0opt_f87774a_release(&t20); h5_ret0 = t8; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 488 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 486 "theplatformlayerechoesoverloopbackinonethread.c"
     t16 = h5_ret0;
     h_0opt_f87774a_retain(&t16);
     h_0opt_f87774a_release(hero_slot_escape(&h4_said));
@@ -512,7 +510,7 @@ h_0opt_f87774a h_theplatformlayerechoesoverloopbackinonethread_exchanged(hero_ne
     t52 = h8_back; { HERO_NODEBUG int64_t hero_vb_status = 0; HERO_NODEBUG HeroStr hero_vb_text = hero_str_try_from_array(t52, &hero_vb_status); if (hero_vb_status == HERO_STR_OK) { t53 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_vb_text}; } else { t53 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_not_text()}; } } t69 = h18_own18; h18_own18 = t53; h_0opt_f87774a_release(&t69); h9_ret0 = t53; goto hero_bb9; hero_bb8:
 #line 73
     t47 = h7_f3; t48 = t47.hero_as.hero_err; hero_failure_retain(&t48); t49 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t48}; t70 = h19_own19; h19_own19 = t49; h_0opt_f87774a_release(&t70); h9_ret0 = t49; goto hero_bb9; hero_bb9:
-#line 516 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 514 "theplatformlayerechoesoverloopbackinonethread.c"
     t54 = h9_ret0;
     h_0opt_f87774a_retain(&t54);
     h_0opt_a8ea2_release(hero_slot_escape(&h3_f0));
@@ -548,7 +546,7 @@ h_0opt_a8ea2 h_theplatformlayerechoesoverloopbackinonethread_sent(hero_net_socke
     t19 = h4_n; t20 = ((__INT64_TYPE__)0); t21 = t19 < t20; if (t21) goto hero_bb7; else goto hero_bb8; hero_bb5:
 #line 81
     t14 = h3_f0; t15 = t14.hero_as.hero_err;
-#line 552 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 550 "theplatformlayerechoesoverloopbackinonethread.c"
     hero_panic_must_at(t15, "the-platform-layer-echoes-over-loopback-in-one-thread.hero", "the-platform-layer-echoes-over-loopback-in-one-thread.sent", 81, 40);
     hero_unreachable();
 hero_bb6:
@@ -556,7 +554,7 @@ hero_bb6:
     t25 = h2_left; t26 = h4_n; t27 = h2_left; t28 = ((void)(t27 == ((void *)0) ? ((void)hero_array_len(t27), hero_unreachable()) : (void)0), t27->len); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-echoes-over-loopback-in-one-thread.hero", "the-platform-layer-echoes-over-loopback-in-one-thread.sent", 85, 16}; t29 = hero_array_slice_at(t25, t26, t28, &hero_here); } t36 = h8_own8; h8_own8 = t29; hero_array_decref(t36); t37 = h2_left; hero_array_incref(t29); h2_left = t29; hero_array_decref(t37); goto hero_bb1; hero_bb7:
 #line 84
     t22 = HERO_STR_LIT(hero_str_2ea7a6b0); t23 = h_theplatformlayerechoesoverloopbackinonethread_kind(); t38 = h9_own9; h9_own9 = t23; hero_str_decref(t38); hero_str_incref(t22); hero_str_incref(t23); t24 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t22, .hero_msg = t23}}; t39 = h10_own10; h10_own10 = t24; h_0opt_a8ea2_release(&t39); h5_ret0 = t24; goto hero_bb9; hero_bb8: goto hero_bb6; hero_bb9:
-#line 560 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 558 "theplatformlayerechoesoverloopbackinonethread.c"
     t31 = h5_ret0;
     h_0opt_a8ea2_retain(&t31);
     hero_array_release_at(&h2_left);
@@ -584,7 +582,7 @@ h_0opt_4d1c207c h_theplatformlayerechoesoverloopbackinonethread_received(hero_ne
     t22 = h5_n; t23 = ((__INT64_TYPE__)0); t24 = t22 < t23; if (t24) goto hero_bb7; else goto hero_bb8; hero_bb5:
 #line 95
     t17 = h4_f0; t18 = t17.hero_as.hero_err;
-#line 588 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 586 "theplatformlayerechoesoverloopbackinonethread.c"
     hero_panic_must_at(t18, "the-platform-layer-echoes-over-loopback-in-one-thread.hero", "the-platform-layer-echoes-over-loopback-in-one-thread.received", 95, 42);
     hero_unreachable();
 hero_bb6:
@@ -601,7 +599,7 @@ hero_bb6:
     t58 = h8_b; hero_array_push_owned(&h2_got, &t58); goto hero_bb14; hero_bb14:
 #line 103
     t60 = h7_i0; t61 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t60, t61, &t62)) hero_panic_overflow_at("the-platform-layer-echoes-over-loopback-in-one-thread.hero", "the-platform-layer-echoes-over-loopback-in-one-thread.received", 103, 13); h7_i0 = t62; goto hero_bb12; hero_bb15: goto hero_bb1; hero_bb16:
-#line 605 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 603 "theplatformlayerechoesoverloopbackinonethread.c"
     t65 = h9_ret0;
     h_0opt_4d1c207c_retain(&t65);
     hero_array_release_at(&h2_got);
@@ -626,28 +624,26 @@ hero_bb6:
 }
 
 #line 108 "tests/golden/run/the-platform-layer-echoes-over-loopback-in-one-thread.hero"
-HeroArrayHeader * h_theplatformlayerechoesoverloopbackinonethread_bytes_of(HeroStr h0_text) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h5_own5 = {0}, *h6_own6 = {0}, *t1, *t5, *t8, *t11, *t22, *t23, *t24, *t25, *t26; HERO_NODEBUG int64_t h3_i0, t2, t4, t6, t7, t9, t12, t13, t16, t19, t20, t21; int64_t h4_at; HERO_NODEBUG HeroStr t3, t15; HERO_NODEBUG _Bool t10; HERO_NODEBUG uint8_t t17; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_u8, 1); t23 = h5_own5; h5_own5 = t1; hero_array_decref(t23); t24 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t24);
+HeroArrayHeader * h_theplatformlayerechoesoverloopbackinonethread_bytes_of(HeroStr h0_text) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG int64_t h2_to0, h3_i0, t2, t4, t5, t6, t8, t11, t14, t15, t16; int64_t h4_at; HERO_NODEBUG HeroArrayHeader *h5_own5 = {0}, *t1, *t17, *t18, *t19; HERO_NODEBUG HeroStr t3, t10; HERO_NODEBUG _Bool t7; HERO_NODEBUG uint8_t t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = hero_array_new(&hero_desc_u8, 1); t18 = h5_own5; h5_own5 = t1; hero_array_decref(t18); t19 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t19);
 #line 111
-    t2 = ((__INT64_TYPE__)0); t3 = h0_text; t4 = hero_str_len(t3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-echoes-over-loopback-in-one-thread.hero", "the-platform-layer-echoes-over-loopback-in-one-thread.bytes_of", 111, 15}; t5 = h_library_range(t2, t4, &hero_here); } t25 = h6_own6; h6_own6 = t5; hero_array_decref(t25); t26 = h2_xs0; hero_array_incref(t5); h2_xs0 = t5; hero_array_decref(t26); t6 = ((__INT64_TYPE__)0); h3_i0 = t6; goto hero_bb1; hero_bb1: t7 = h3_i0; t8 = h2_xs0; t9 = ((void)(t8 == ((void *)0) ? ((void)hero_array_len(t8), hero_unreachable()) : (void)0), t8->len); t10 = t7 < t9; if (t10) goto hero_bb2; else goto hero_bb4; hero_bb2: t11 = h2_xs0; t12 = h3_i0; t13 = ((void)((t11 == ((void *)0) || t12 < 0 || t12 >= t11->len) ? hero_panic_index_at(t11, t12, "the-platform-layer-echoes-over-loopback-in-one-thread.hero", "the-platform-layer-echoes-over-loopback-in-one-thread.bytes_of", 111, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t11) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t11 + 1))[t12]); h4_at = t13;
-    t15 = h0_text; t16 = h4_at; t17 = ((void)((t15.ptr == ((void *)0) || t16 < 0 || t16 >= t15.len) ? hero_panic_byte_at(t15, t16, "the-platform-layer-echoes-over-loopback-in-one-thread.hero", "the-platform-layer-echoes-over-loopback-in-one-thread.bytes_of", 112, 24) : (void)0), (int64_t)(unsigned char)t15.ptr[t16]); hero_array_push_owned(&h1_out, &t17); goto hero_bb3; hero_bb3:
+    t2 = ((__INT64_TYPE__)0); t3 = h0_text; t4 = hero_str_len(t3); h2_to0 = t4; h3_i0 = t2; goto hero_bb1; hero_bb1: t5 = h3_i0; t6 = h2_to0; t7 = t5 < t6; if (t7) goto hero_bb2; else goto hero_bb4; hero_bb2: t8 = h3_i0; h4_at = t8;
+    t10 = h0_text; t11 = h4_at; t12 = ((void)((t10.ptr == ((void *)0) || t11 < 0 || t11 >= t10.len) ? hero_panic_byte_at(t10, t11, "the-platform-layer-echoes-over-loopback-in-one-thread.hero", "the-platform-layer-echoes-over-loopback-in-one-thread.bytes_of", 112, 24) : (void)0), (int64_t)(unsigned char)t10.ptr[t11]); hero_array_push_owned(&h1_out, &t12); goto hero_bb3; hero_bb3:
 #line 111
-    t19 = h3_i0; t20 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("the-platform-layer-echoes-over-loopback-in-one-thread.hero", "the-platform-layer-echoes-over-loopback-in-one-thread.bytes_of", 111, 9); h3_i0 = t21; goto hero_bb1; hero_bb4:
+    t14 = h3_i0; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("the-platform-layer-echoes-over-loopback-in-one-thread.hero", "the-platform-layer-echoes-over-loopback-in-one-thread.bytes_of", 111, 9); h3_i0 = t16; goto hero_bb1; hero_bb4:
 #line 114
-    t22 = h1_out;
-#line 639 "theplatformlayerechoesoverloopbackinonethread.c"
-    hero_array_incref(t22);
+    t17 = h1_out;
+#line 637 "theplatformlayerechoesoverloopbackinonethread.c"
+    hero_array_incref(t17);
     hero_array_release_at(&h1_out);
-    hero_array_release_at(&h2_xs0);
     hero_array_release_at(&h5_own5);
-    hero_array_release_at(&h6_own6);
-    return t22;
+    return t17;
 }
 
 #line 116 "tests/golden/run/the-platform-layer-echoes-over-loopback-in-one-thread.hero"
 HeroStr h_theplatformlayerechoesoverloopbackinonethread_kind(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, t2, t3, t4, t5, t6; HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-echoes-over-loopback-in-one-thread.hero", "the-platform-layer-echoes-over-loopback-in-one-thread.kind", 117, 32}; t1 = hero_net_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_last_error"); } t2 = HERO_STR_LIT(hero_str_2bc4f826); t3 = hero_int_to_str(t1); t5 = h0_own0; h0_own0 = t3; hero_str_decref(t5); t4 = hero_str_concat(t2, t3); t6 = h1_own1; h1_own1 = t4; hero_str_decref(t6);
-#line 651 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 647 "theplatformlayerechoesoverloopbackinonethread.c"
     hero_str_incref(t4);
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
@@ -672,7 +668,7 @@ HeroStr h_theplatformlayerechoesoverloopbackinonethread_refused(void) { hero_net
     t30 = HERO_STR_LIT(hero_str_5e713a0e); h3_ret0 = t30; goto hero_bb7; hero_bb5:
 #line 130
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-echoes-over-loopback-in-one-thread.hero", "the-platform-layer-echoes-over-loopback-in-one-thread.refused", 130, 51}; t22 = hero_net_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_last_error"); } t23 = h_theplatformlayerechoesoverloopbackinonethread_HERO_NET_REFUSED(); t24 = t22 == t23; t25 = HERO_STR_LIT(hero_str_43da8edb); t26 = hero_bool_to_str(t24); t34 = h6_own6; h6_own6 = t26; hero_str_decref(t34); t27 = hero_str_concat(t25, t26); t35 = h7_own7; h7_own7 = t27; hero_str_decref(t35); h3_ret0 = t27; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 676 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 672 "theplatformlayerechoesoverloopbackinonethread.c"
     t31 = h3_ret0;
     hero_str_incref(t31);
     hero_str_release_at(&h4_own4);
@@ -697,7 +693,7 @@ HeroStr h_theplatformlayerechoesoverloopbackinonethread_invalid(void) { hero_net
     t32 = h0_wide; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-echoes-over-loopback-in-one-thread.hero", "the-platform-layer-echoes-over-loopback-in-one-thread.invalid", 143, 13}; { hero_handle_alive_at(t32, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t32, "hero_net_close", ((void *)0), &hero_here); (void)hero_net_close(t32); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t32, hero_life_0_0) && h0_wide == t32) h0_wide = hero_handle_dead(); } } goto hero_bb7; hero_bb9: goto hero_bb7; hero_bb10:
 #line 147
     t39 = h7_said;
-#line 701 "theplatformlayerechoesoverloopbackinonethread.c"
+#line 697 "theplatformlayerechoesoverloopbackinonethread.c"
     hero_str_incref(t39);
     hero_str_release_at(&h7_said);
     hero_str_release_at(&h8_own8);
@@ -706,26 +702,7 @@ HeroStr h_theplatformlayerechoesoverloopbackinonethread_invalid(void) { hero_net
 hero_bb11:
 #line 146 "tests/golden/run/the-platform-layer-echoes-over-loopback-in-one-thread.hero"
     t37 = h2_empty; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-echoes-over-loopback-in-one-thread.hero", "the-platform-layer-echoes-over-loopback-in-one-thread.invalid", 146, 13}; { hero_handle_alive_at(t37, "the argument `s` of `hero_net_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t37, "hero_net_close", ((void *)0), &hero_here); (void)hero_net_close(t37); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_net_close"); if (hero_handle_ended(t37, hero_life_0_0) && h2_empty == t37) h2_empty = hero_handle_dead(); } } goto hero_bb10; hero_bb12: goto hero_bb10;
-#line 710 "theplatformlayerechoesoverloopbackinonethread.c"
-}
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 721 "theplatformlayerechoesoverloopbackinonethread.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
+#line 706 "theplatformlayerechoesoverloopbackinonethread.c"
 }
 HERO_TU_LOCAL _Bool h_theplatformlayerechoesoverloopbackinonethread_0Socket_eq(hero_net_socket * const *hero_a, hero_net_socket * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

@@ -120,28 +120,24 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 HeroStr h_fixedbugs283textastringspellswithisheldasitself_bytes_of(HeroStr h0_s);
 void h_fixedbugs283textastringspellswithisheldasitself_main(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 
 #line 10 "tests/golden/run/fixedbugs-283-text-a-string-spells-with-is-held-as-itself.hero"
-HeroStr h_fixedbugs283textastringspellswithisheldasitself_bytes_of(HeroStr h0_s) { HeroStr h1_out = {0}; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h5_own5 = {0}, *t5, *t8, *t11, *t27, *t28; HERO_NODEBUG int64_t h3_i0, t2, t4, t6, t7, t9, t12, t13, t18, t22, t23, t24; int64_t h4_i; HERO_NODEBUG HeroStr h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, t1, t3, t14, t15, t16, t17, t20, t21, t25, t26, t29, t30, t31, t32; HERO_NODEBUG _Bool t10; HERO_NODEBUG uint8_t t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_0); t26 = h1_out; hero_str_incref(t1); h1_out = t1; hero_str_decref(t26);
+HeroStr h_fixedbugs283textastringspellswithisheldasitself_bytes_of(HeroStr h0_s) { HeroStr h1_out = {0}; HERO_NODEBUG int64_t h2_to0, h3_i0, t2, t4, t5, t6, t8, t13, t17, t18, t19; int64_t h4_i; HERO_NODEBUG HeroStr h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, t1, t3, t9, t10, t11, t12, t15, t16, t20, t21, t22, t23, t24, t25; HERO_NODEBUG _Bool t7; HERO_NODEBUG uint8_t t14; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = HERO_STR_LIT(hero_str_0); t21 = h1_out; hero_str_incref(t1); h1_out = t1; hero_str_decref(t21);
 #line 13
-    t2 = ((__INT64_TYPE__)0); t3 = h0_s; t4 = hero_str_len(t3); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-283-text-a-string-spells-with-is-held-as-itself.hero", "fixedbugs-283-text-a-string-spells-with-is-held-as-itself.bytes_of", 13, 14}; t5 = h_library_range(t2, t4, &hero_here); } t27 = h5_own5; h5_own5 = t5; hero_array_decref(t27); t28 = h2_xs0; hero_array_incref(t5); h2_xs0 = t5; hero_array_decref(t28); t6 = ((__INT64_TYPE__)0); h3_i0 = t6; goto hero_bb1; hero_bb1: t7 = h3_i0; t8 = h2_xs0; t9 = ((void)(t8 == ((void *)0) ? ((void)hero_array_len(t8), hero_unreachable()) : (void)0), t8->len); t10 = t7 < t9; if (t10) goto hero_bb2; else goto hero_bb4; hero_bb2: t11 = h2_xs0; t12 = h3_i0; t13 = ((void)((t11 == ((void *)0) || t12 < 0 || t12 >= t11->len) ? hero_panic_index_at(t11, t12, "fixedbugs-283-text-a-string-spells-with-is-held-as-itself.hero", "fixedbugs-283-text-a-string-spells-with-is-held-as-itself.bytes_of", 13, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t11) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t11 + 1))[t12]); h4_i = t13;
-    t14 = h1_out; t15 = HERO_STR_LIT(hero_str_20); t16 = hero_str_concat(t14, t15); t29 = h6_own6; h6_own6 = t16; hero_str_decref(t29); t17 = h0_s; t18 = h4_i; t19 = ((void)((t17.ptr == ((void *)0) || t18 < 0 || t18 >= t17.len) ? hero_panic_byte_at(t17, t18, "fixedbugs-283-text-a-string-spells-with-is-held-as-itself.hero", "fixedbugs-283-text-a-string-spells-with-is-held-as-itself.bytes_of", 14, 27) : (void)0), (int64_t)(unsigned char)t17.ptr[t18]); t20 = hero_int_to_str(t19); t30 = h7_own7; h7_own7 = t20; hero_str_decref(t30); t21 = hero_str_concat(t16, t20); t31 = h8_own8; h8_own8 = t21; hero_str_decref(t31); t32 = h1_out; hero_str_incref(t21); h1_out = t21; hero_str_decref(t32); goto hero_bb3; hero_bb3:
+    t2 = ((__INT64_TYPE__)0); t3 = h0_s; t4 = hero_str_len(t3); h2_to0 = t4; h3_i0 = t2; goto hero_bb1; hero_bb1: t5 = h3_i0; t6 = h2_to0; t7 = t5 < t6; if (t7) goto hero_bb2; else goto hero_bb4; hero_bb2: t8 = h3_i0; h4_i = t8;
+    t9 = h1_out; t10 = HERO_STR_LIT(hero_str_20); t11 = hero_str_concat(t9, t10); t22 = h5_own5; h5_own5 = t11; hero_str_decref(t22); t12 = h0_s; t13 = h4_i; t14 = ((void)((t12.ptr == ((void *)0) || t13 < 0 || t13 >= t12.len) ? hero_panic_byte_at(t12, t13, "fixedbugs-283-text-a-string-spells-with-is-held-as-itself.hero", "fixedbugs-283-text-a-string-spells-with-is-held-as-itself.bytes_of", 14, 27) : (void)0), (int64_t)(unsigned char)t12.ptr[t13]); t15 = hero_int_to_str(t14); t23 = h6_own6; h6_own6 = t15; hero_str_decref(t23); t16 = hero_str_concat(t11, t15); t24 = h7_own7; h7_own7 = t16; hero_str_decref(t24); t25 = h1_out; hero_str_incref(t16); h1_out = t16; hero_str_decref(t25); goto hero_bb3; hero_bb3:
 #line 13
-    t22 = h3_i0; t23 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t22, t23, &t24)) hero_panic_overflow_at("fixedbugs-283-text-a-string-spells-with-is-held-as-itself.hero", "fixedbugs-283-text-a-string-spells-with-is-held-as-itself.bytes_of", 13, 9); h3_i0 = t24; goto hero_bb1; hero_bb4:
+    t17 = h3_i0; t18 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t17, t18, &t19)) hero_panic_overflow_at("fixedbugs-283-text-a-string-spells-with-is-held-as-itself.hero", "fixedbugs-283-text-a-string-spells-with-is-held-as-itself.bytes_of", 13, 9); h3_i0 = t19; goto hero_bb1; hero_bb4:
 #line 16
-    t25 = h1_out;
-#line 137 "fixedbugs283textastringspellswithisheldasitself.c"
-    hero_str_incref(t25);
+    t20 = h1_out;
+#line 135 "fixedbugs283textastringspellswithisheldasitself.c"
+    hero_str_incref(t20);
     hero_str_release_at(&h1_out);
-    hero_array_release_at(&h2_xs0);
-    hero_array_release_at(&h5_own5);
+    hero_str_release_at(&h5_own5);
     hero_str_release_at(&h6_own6);
     hero_str_release_at(&h7_own7);
-    hero_str_release_at(&h8_own8);
-    return t25;
+    return t20;
 }
 
 #line 18 "tests/golden/run/fixedbugs-283-text-a-string-spells-with-is-held-as-itself.hero"
@@ -152,7 +148,7 @@ void h_fixedbugs283textastringspellswithisheldasitself_main(void) { HERO_NODEBUG
     t10 = HERO_STR_LIT(hero_str_9506771); t11 = HERO_STR_LIT(hero_str_2ca7000d); t12 = h_fixedbugs283textastringspellswithisheldasitself_bytes_of(t11); t22 = h3_own3; h3_own3 = t12; hero_str_decref(t22); hero_print_str(t10); hero_print_str(t12); hero_print_end();
     t13 = HERO_STR_LIT(hero_str_24829e4a); t14 = HERO_STR_LIT(hero_str_451c6397); t15 = h_fixedbugs283textastringspellswithisheldasitself_bytes_of(t14); t23 = h4_own4; h4_own4 = t15; hero_str_decref(t23); hero_print_str(t13); hero_print_str(t15); hero_print_end();
     t16 = HERO_STR_LIT(hero_str_22cdf42d); t17 = HERO_STR_LIT(hero_str_d3286cf); t18 = h_fixedbugs283textastringspellswithisheldasitself_bytes_of(t17); t24 = h5_own5; h5_own5 = t18; hero_str_decref(t24); hero_print_str(t16); hero_print_str(t18); hero_print_end();
-#line 156 "fixedbugs283textastringspellswithisheldasitself.c"
+#line 152 "fixedbugs283textastringspellswithisheldasitself.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
@@ -160,25 +156,6 @@ void h_fixedbugs283textastringspellswithisheldasitself_main(void) { HERO_NODEBUG
     hero_str_release_at(&h4_own4);
     hero_str_release_at(&h5_own5);
     return;
-}
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 174 "fixedbugs283textastringspellswithisheldasitself.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

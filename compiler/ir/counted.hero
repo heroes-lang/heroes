@@ -1,0 +1,141 @@
+# A `for` over the built-in `range`, lowered as the count it is (defect
+# 2879; design.md §4.7, Part 5's row; spec § 8 and § 11).
+#
+# `range(from: a, to: b)` is an `[i64]`, and `for k in` it made that whole
+# list before its first pass: a loop to twenty million summing `k` held
+# 431,439,872 bytes of resident set, and holds 2,572,288 counted (this Mac,
+# 2026-12-04, `/usr/bin/time -l`), and a bound read from a file was a list
+# of that many words. The list never escapes the loop, so
+# no program can tell it is gone: the loop counts from `a` while below `b`,
+# the two bounds evaluated once, `from` first, as the call evaluated them,
+# and `b` held in a slot of its own, so a body that changes what `b` read
+# changes nothing, as it changed nothing of the list. `k + 1` cannot
+# overflow: `k` is below `b`, and `b` is at most the largest `i64`.
+#
+# What is counted is the built-in called by its name, `range(from: a, to:
+# b)`, or with a dot, `a.range(to: b)`; every other iterable, a `range`
+# taken as a value or a list a name holds included, is walked as a list
+# by `flatten.for_loop`, which this module hands it to.
+#
+# Part of `ir/flatten.hero`'s knot, a ring since panel 252's R1: the bounds
+# are flatten's expressions and the body its block. Its skeleton is
+# `flatten.for_loop`'s, the four blocks and their notes, `continue` landing
+# on the step; the hidden slots are `$to<n>` and `$i<n>`, names the author
+# cannot have written.
+
+use ast
+use check/contextual
+use check/state
+use check/table
+use ir/build
+use ir/flatten
+use ir/questions
+use resolved
+use source
+use token
+
+# `for name in iterable`, counted where `iterable` calls the built-in
+# `range`, walked as a list everywhere else.
+function for_in(@b: build.Lowering, a: ast.Ast, r: resolved.Resolved, c: state.Checked, s: source.Source, decls: [ast.Decl], name: token.Span, iterable: i64, body: ast.Block)
+    ends = bounds(a, r, c, s, decls, iterable: iterable)
+
+    if ends.is_err()
+        flatten.for_loop(@b, a, r, c, s, decls, name: name, iterable: iterable, body: body)
+        return
+    counted(@b, a, r, c, s, decls, name: name, ends: ends.must(), body: body)
+
+# The two bounds of `iterable`, `from` then `to`, where it calls the
+# built-in `range`; else a failure. The dotted form asks for an `i64`
+# receiver because `flatten.method` asks for a field first, and an `i64`
+# has none, so the call is the built-in's whatever else is in scope.
+function bounds(a: ast.Ast, r: resolved.Resolved, c: state.Checked, s: source.Source, decls: [ast.Decl], iterable: i64) -> [i64]?
+    match a.exprs[iterable].kind
+        .call cl =>
+            if cl.rest < 0 && cl.args.len() == 2 && names_range(a, r, s, decls, at: cl.callee)
+                return ok([cl.args[0].value, cl.args[1].value])
+        .method m =>
+            if m.rest < 0 && m.args.len() == 1 && c.expr_types[m.receiver] == table.int_ty_id(c.types) && is_range(r, s, decls, at: iterable)
+                return ok([m.receiver, m.args[0].value])
+        .int_lit | .float_lit | .str_lit | .char_lit | .bool_lit | .interp | .null_ptr => _ = 0
+        .name | .hole | .unary | .binary | .field | .field_name | .index               => _ = 0
+        .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error    => _ = 0
+
+    return fail(code: "none", msg: "not a call of the built-in range")
+
+# Whether the callee at `at` is the name `range` meaning the built-in, as
+# `flatten.call` asks it: a name, no constant, the resolver's answer.
+function names_range(a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], at: i64) -> bool
+    match a.exprs[at].kind
+        .name => return !questions.names_a_constant(r, decls, at) && is_range(r, s, decls, at: at)
+        .int_lit | .float_lit | .str_lit | .char_lit | .bool_lit | .interp | .null_ptr => return false
+        .hole | .unary | .binary | .field | .field_name | .index | .call | .method => return false
+        .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error => return false
+
+    return false
+
+# Whether the resolver filed the built-in `range` at `at`: a built-in of
+# Heroes' own tier, so the library's declaration of that name, the one file
+# the compiler embeds (`library_source.hero`), which no program can shadow.
+function is_range(r: resolved.Resolved, s: source.Source, decls: [ast.Decl], at: i64) -> bool
+    match r.uses[at]
+        .top t => return source.is_library(s, decls[t.at].name.start) && source.span_text(s, decls[t.at].name) == "range"
+        .builtin | .local | .module | .unresolved => return false
+
+    return false
+
+# The count: `$i` from `from` while below `$to`, the loop variable a copy
+# of `$i` at each pass.
+function counted(@b: build.Lowering, a: ast.Ast, r: resolved.Resolved, c: state.Checked, s: source.Source, decls: [ast.Decl], name: token.Span, ends: [i64], body: ast.Block)
+    int_id = table.int_ty_id(c.types)
+    bool_id = table.bool_ty(c.types)
+    start = flatten.expr(@b, a, r, c, s, decls, id: ends[0])
+    end = flatten.expr(@b, a, r, c, s, decls, id: ends[1])
+    limit = build.synthetic(@b, prefix: "to", ty: int_id)
+    build.store_slot(@b, slot_id: limit, value: end, span: name)
+    index = build.synthetic(@b, prefix: "i", ty: int_id)
+    build.store_slot(@b, slot_id: index, value: start, span: name)
+
+    # `for _ in` names nothing (§4.7), so it gets no slot.
+    element: i64? @= fail(code: "none", msg: "no loop variable")
+    local = build.local_at(b, name)
+
+    if !local.is_err()
+        slot = build.slot(
+            @b,
+            name: source.span_text(s, name),
+            ty: c.local_types[local.must()],
+            kind: build.local_kind(r, local)
+        )
+        build.bind_local(@b, local: local.must(), slot_id: slot)
+        element @ ok(slot)
+    head = build.block(@b, note: "for: test")
+    inside = build.block(@b, note: "for: body")
+    step = build.block(@b, note: "for: step")
+    leave = build.block(@b, note: "for: exit")
+    build.terminate(@b, .jump(to: head))
+    build.switch_to(@b, target: head)
+    i = build.load_slot(@b, slot_id: index, span: name)
+    bound = build.load_slot(@b, slot_id: limit, span: name)
+    more = build.emit(@b, op: .binary(op: .lt, left: i, right: bound), ty: bool_id, span: name)
+    build.terminate(@b, .branch(cond: more, then_to: inside, else_to: leave))
+    build.switch_to(@b, target: inside)
+
+    if !element.is_err()
+        now = build.load_slot(@b, slot_id: index, span: name)
+        build.store_slot(@b, slot_id: element.must(), value: now, span: name)
+    b.loops @ b.loops.push(build.LoopEdges(break_to: leave, continue_to: step))
+    _ = flatten.block(@b, a, r, c, s, decls, body: body, wants_value: false).is_err()
+    build.terminate(@b, .jump(to: step))
+    b.loops @ b.loops.slice(from: 0, to: b.loops.len() - 1)
+    build.switch_to(@b, target: step)
+    i_step = build.load_slot(@b, slot_id: index, span: name)
+    one = build.emit(
+        @b,
+        op: .lit(value: .int_const(value: contextual.LitValue(negative: false, magnitude: 1))),
+        ty: int_id,
+        span: name
+    )
+    after = build.emit(@b, op: .binary(op: .add, left: i_step, right: one), ty: int_id, span: name)
+    build.store_slot(@b, slot_id: index, value: after, span: name)
+    build.terminate(@b, .jump(to: head))
+    build.switch_to(@b, target: leave)
